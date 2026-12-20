@@ -30,7 +30,7 @@ Besides the installed programs, a few small tools of this PC live in the launche
 - **Keys**: every key, the same list as `Super+/`.
 - **Read text**: copy the text in a part of the screen.
 
-Each program in the list comes with its own icon. The launcher does not run commands or answer sums; those have their own places: the terminal and the calculator.
+Each program shows by its name, centred in the box. The launcher does not run commands or answer sums; those have their own places: the terminal and the calculator.
 
 ## example
 Start Firefox in four key presses:

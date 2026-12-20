@@ -40,3 +40,4 @@ Each rule comes from a correction by the owner or an incident; the newest are la
 - **Test the mouse as a person uses it.** Menus picked only on a double click, and the bar answered only on the letters; keys-only tests saw neither.
 - **A state file read and written by clicks needs a lock.** Two quick clicks read it half written, and the calendar went to the year 0.
 - **What looks active must be active.** A menu had the keys, but the close key still meant the window behind it.
+- **A program's own download reaches more than it needs.** Qalculate also asked a crypto exchange, and its failure showed as an error in the calculator.

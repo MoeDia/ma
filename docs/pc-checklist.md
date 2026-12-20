@@ -85,7 +85,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 |---|---|---|---|
 | Super+Enter | terminal | [ ] | [ ] |
 | Super+D | app launcher (empty field) | [ ] | [ ] |
-| Super+C | calculator; `100 usd to aed` gives a currency answer; Enter copies | [ ] | [ ] |
+| Super+C | calculator; the gold line shows; `100 usd to aed` shows only the answer; Enter copies | [ ] | [ ] |
 | Super+V | clipboard with picture thumbnails; Enter pastes the chosen one back | [ ] | [ ] |
 | Super+/ | the keys list, aligned, in plain words | [ ] | [ ] |
 | Super+S | pick a region → satty opens; saved in ~/Pictures/Screenshots and copied | [ ] | [ ] |

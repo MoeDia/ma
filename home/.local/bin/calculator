@@ -1,0 +1,48 @@
+#!/bin/bash
+# The calculator (Super+C): sums, currencies and gold, in rofi; it shows only the answer, and
+# Enter copies it. "gold" is the price of one gram of pure (24k) gold, in dirhams unless you
+# ask for another currency: "10 gold", "gold to USD". Rates are the day's: the ECB's for the
+# euro, and currency-api's for every other currency and for gold, fetched at most every 6 hours.
+#   calculator          open it
+#   calculator -s …     rofi runs it as qalc, for each answer (rofi-calc's -qalc-binary)
+set -euo pipefail
+data=${XDG_DATA_HOME:-$HOME/.local/share}/qalculate
+
+get() {   # URL FILE WORD: keep the new copy only if it came whole
+    curl -fsSL -m 30 -o "$data/$2.part" "$1" && grep -q "$3" "$data/$2.part" &&
+        mv "$data/$2.part" "$data/$2"
+}
+refresh() {
+    mkdir -p "$data"
+    exec 9>"$data/.lock"; flock -n 9 || return 0
+    get https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml eurofxref-daily.xml "currency='USD'" || true
+    for site in https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies \
+                https://latest.currency-api.pages.dev/v1/currencies; do
+        get "$site/eur.json" rates.json '"xau"' && break
+    done
+    rm -f "$data"/*.part "$data/btc.json"
+}
+
+if [ "${1:-}" = -s ]; then
+    # rofi asks qalc to fetch the rates itself, from more sites than these: refresh does it
+    [ "${1:-} ${2:-}" != "-s update_exchange_rates 1days" ] || shift 2
+    sum=${*: -1}
+    [[ ${sum,,} =~ (^|[^a-z_])gold([^a-z_]|$) ]] || exec qalc -s 'update_exchange_rates 0' "$@"
+    # one gram of gold: a troy ounce is 31.1034768 g
+    sum=$(sed -E ':a; s/(^|[^a-z_])gold($|[^a-z_])/\1(XAU\/oz_t*g)\2/; ta' <<< "${sum,,}")
+    [[ $sum =~ [[:space:]]to[[:space:]] ]] || sum+=" to AED"
+    exec qalc -s 'update_exchange_rates 0' -s 'maxdeci 2' "${@:1:$#-1}" "$sum"
+fi
+
+[ -n "$(find "$data/rates.json" -mmin -360 2>/dev/null)" ] || (refresh &)
+# the day's gold price, before anything is typed; none until the first rates have come
+hint='Gold: no rates yet'
+if day=$(grep -o '"date": *"[0-9-]*"' "$data/rates.json" 2>/dev/null); then
+    day=${day//[^0-9-]/}
+    hint="24k gold 1 g: $("$0" -s 'update_exchange_rates 1days' -t gold)"
+    # rates more than 3 days old (no network) say their date
+    [ $(($(date +%s) - $(date -d "$day" +%s))) -lt 345600 ] || hint+=" · $(date -d "$day" '+%-d %b')"
+fi
+exec "$HOME/.local/bin/front" menu calculator -show calc -modi calc -qalc-binary "$0" -terse \
+    -no-show-match -no-sort -no-history -hint-result '' -hint-welcome "$hint" \
+    -calc-command "echo -n '{result}' | wl-copy" -theme ~/.config/rofi/calc.rasi

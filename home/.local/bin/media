@@ -1,9 +1,9 @@
 #!/bin/sh
 # Media keys, for mpd (mpc) and any MPRIS player (playerctl: Firefox, mpv). They act on what
-# plays now, else on what they paused last, else on another paused player.
+# plays now, else on what was playing last, else on another paused player.
 #   media toggle|next|previous
 set -eu
-last=${XDG_RUNTIME_DIR:?}/media.last   # what the key paused: the player and its page
+last=${XDG_RUNTIME_DIR:?}/media.last   # the player the key paused last
 
 page() { playerctl -p "$1" metadata xesam:url 2>/dev/null || true; }
 status_of() {
@@ -12,12 +12,10 @@ status_of() {
         *) playerctl -p "$1" status 2>/dev/null | tr '[:upper:]' '[:lower:]' || true ;;
     esac
 }
-# YouTube keeps a paused video alive, out of sight, after you leave its page: that one is over,
-# unless the key itself paused it there (its small player stays in sight)
+# YouTube keeps a paused video alive, out of sight, after you leave its page: only the video's
+# own page starts it again
 gone() {
-    url=$(page "$1")
-    [ "$1 $url" != "$(cat "$last" 2>/dev/null)" ] || return 1
-    case $url in
+    case $(page "$1") in
         *//www.youtube.com/watch*|*//www.youtube.com/shorts/*|*//www.youtube.com/live/*) return 1 ;;
         *//www.youtube.com/*) return 0 ;;
         *) return 1 ;;
@@ -26,7 +24,7 @@ gone() {
 
 action=${1:-}
 case $action in toggle|next|previous) ;; *) echo "usage: media toggle|next|previous" >&2; exit 2 ;; esac
-read -r recent _ < "$last" 2>/dev/null || recent=
+recent=$(cat "$last" 2>/dev/null || true)
 player='' state=''
 for p in $recent $(playerctl -l 2>/dev/null) mpd; do
     case $(status_of "$p") in
@@ -36,7 +34,7 @@ for p in $recent $(playerctl -l 2>/dev/null) mpd; do
 done
 [ -n "$player" ] || { [ -n "$(status_of mpd)" ] && player=mpd; } || exit 0   # stopped: play starts it
 
-if [ "$action$state" = toggleplaying ]; then echo "$player $(page "$player")" > "$last"; fi
+if [ "$action$state" = toggleplaying ]; then echo "$player" > "$last"; fi
 case $player$action in
     mpdprevious) mpc -q prev ;;
     mpd*) mpc -q "$action" ;;
