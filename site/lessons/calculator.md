@@ -8,13 +8,13 @@ needs: [launcher]
 ---
 
 ## idea
-`Super+C` opens the calculator. It is a small box in the middle of the screen, drawn by rofi like the launcher. Its sums are worked out by Qalculate, a calculator that knows units and money.
+`Super+C` opens the calculator: one line in the middle of the screen, drawn by rofi like the launcher. Its sums are worked out by Qalculate, a calculator that knows units and money.
 
 ```term Qalculate
 the calculator library behind Super+C; it understands units, percentages and currencies
 ```
 
-Type a sum: only the answer shows under the line, as you type; there is no button to press. `Enter` copies the answer to the clipboard and closes the box; `Esc` closes it.
+Type a sum and press `Enter`: the answer takes the line, in green. Go on from it by typing an operator, such as `/ 2` or `+ 5%`, or `to usd`; anything else starts a new sum. `Enter` on the answer alone copies it to the clipboard and closes the box; `Esc` closes it. Each time it opens empty: nothing from last time is kept.
 
 It reads sums the way you would say them:
 
@@ -33,11 +33,12 @@ Three and a half hours, in minutes:
 
 ```keys
 Super+C          the calculator opens, an empty line
-3.5 h to min     the answer shows as you type: 210 min
-Enter            210 is copied, and the calculator closes
+3.5 h to min     what you type
+Enter            the line becomes 210 min, in green
+Enter            210 min is copied, and the calculator closes
 ```
 ```output
-one row under the line, with the answer: 210 min
+one line: first the sum, then the answer 210 min
 ```
 
 ## exercise
@@ -66,7 +67,8 @@ a: It copies the answer and closes the calculator.
 ```
 
 ## mistakes
-- Waiting for an `=` key: there is none. The answer shows as you type.
+- Looking for an `=` key: there is none. `Enter` gives the answer.
+- Typing a number right after an answer: it starts a new sum. To go on from the answer, begin with an operator: `* 3`, not `3`.
 - Writing `5 ft cm` without `to`: Qalculate does not read it as a conversion, and the answer makes no sense. Write `5 ft to cm`.
 - Trusting a currency answer while offline: the rate may be old. Connect the cable and open the calculator again.
 - Writing `gold to aed per gram`: `gold` is already one gram. Write `gold`, or `5 gold` for five grams.

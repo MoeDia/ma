@@ -92,3 +92,5 @@ what they saw.
 - [ ] 61. The key list is compact: the keys end and the actions start at the middle of the box, written as on the keyboard (Super+D, Super+/).
 - [ ] 62. The home folder is grey like every other folder.
 - [ ] 63. After the calendar or the USB panel closes, the window under the pointer is the active one.
+- [ ] 64. The calculator is one line: the answer comes on Enter, Enter again copies it; nothing old is kept.
+- [ ] 65. The timer menu is narrow and its entries centred.

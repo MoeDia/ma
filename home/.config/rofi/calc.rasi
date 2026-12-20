@@ -1,7 +1,7 @@
-/* the calculator: type, read the answer, Enter copies it. The answer is rofi-calc's message line. */
+/* the calculator: one line, the answer in green at its start, then what you type */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10.5"; }
 window { width: 260px; }
-mainbox { children: [ inputbar, message ]; }
-message { padding: 12px; }
-textbox { text-color: @accent; }
+mainbox { children: [ inputbar ]; }
+inputbar { children: [ prompt, entry ]; padding: 12px; spacing: 0; }
+prompt { text-color: @accent; }

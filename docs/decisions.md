@@ -56,7 +56,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
 | Bar | Waybar: three floating chunks along the top, framed like windows, 90 % black (owner, 18 Dec 2026) |
-| Launcher | rofi + rofi-calc (Qalculate): sums, currencies and 24k gold per gram in AED, the answer only (owner, 21 Dec 2026) |
+| Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one line, the answer on Enter, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |

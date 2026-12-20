@@ -57,7 +57,7 @@ a: Click the clock, or start Timer from the launcher.
 ```
 ```quiz
 q: How do you stop the stopwatch?
-a: Open Timer again and pick stopwatch; a notice shows how long it ran.
+a: Open Timer again and pick stop stopwatch; a notice shows how long it ran.
 ```
 
 ## mistakes

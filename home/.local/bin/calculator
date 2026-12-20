@@ -1,40 +1,49 @@
 #!/bin/bash
-# The calculator (Super+C): sums, currencies and gold, in rofi; it shows only the answer, and
-# Enter copies it. "gold" is the price of one gram of pure (24k) gold, in dirhams unless you
-# ask for another currency: "10 gold", "gold to USD". Rates are the day's: the ECB's for the
-# euro, and currency-api's for every other currency and for gold, fetched at most every 6 hours.
-#   calculator          open it
-#   calculator -s …     rofi runs it as qalc, for each answer (rofi-calc's -qalc-binary)
-set -euo pipefail
+# The calculator (Super+C): one line. Type a sum and press Enter: the answer takes the line, in
+# green. Type on from it with + - * / ^ or "to" ("/ 2", "to usd"), or type a new sum. Enter on the
+# answer alone copies it and closes; Esc closes. Every opening starts empty: nothing is kept.
+# Qalculate works the sums: units, percentages, currencies, and "gold", one gram of pure (24k)
+# gold, in dirhams unless you name another currency ("10 gold", "gold to usd"). The rates are the
+# day's, from the ECB (the euro) and currency-api (the rest, and gold), at most every 6 hours.
+set -uo pipefail
 data=${XDG_DATA_HOME:-$HOME/.local/share}/qalculate
 
 get() {   # URL FILE WORD: keep the new copy only if it came whole
-    curl -fsSL -m 30 -o "$data/$2.part" "$1" && grep -q "$3" "$data/$2.part" &&
-        mv "$data/$2.part" "$data/$2"
+    curl -fsSL -m 30 -o "$data/$2.part" "$1" && grep -q "$3" "$data/$2.part" && mv "$data/$2.part" "$data/$2"
 }
 refresh() {
     mkdir -p "$data"
     exec 9>"$data/.lock"; flock -n 9 || return 0
-    get https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml eurofxref-daily.xml "currency='USD'" || true
-    for site in https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies \
-                https://latest.currency-api.pages.dev/v1/currencies; do
-        get "$site/eur.json" rates.json '"xau"' && break
-    done
-    rm -f "$data"/*.part "$data/btc.json"
+    get https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml eurofxref-daily.xml "currency='USD'"
+    get https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json rates.json '"xau"' ||
+        get https://latest.currency-api.pages.dev/v1/currencies/eur.json rates.json '"xau"'
+    rm -f "$data"/*.part
+}
+answer() {
+    local sum=$1 more=()
+    shopt -s nocasematch
+    if [[ $sum =~ (^|[^a-z_])gold([^a-z_]|$) ]]; then
+        # a troy ounce of gold (XAU) is 31.1 g
+        sum=$(sed -E ':a; s/(^|[^a-z_])gold($|[^a-z_])/\1(XAU\/oz_t*g)\2/I; ta' <<< "$sum")
+        [[ $sum =~ [[:space:]]to[[:space:]] ]] || sum+=' to AED'
+        more=(-s 'maxdeci 2')
+    fi
+    # Qalculate never fetches rates itself (it would ask more sites than these two),
+    # and money stays in the currency it is in, so an answer can be carried on from
+    qalc -s 'update_exchange_rates 0' -s 'currency_conversion 0' "${more[@]}" -t "$sum" 2>/dev/null
 }
 
-if [ "${1:-}" = -s ]; then
-    # rofi asks qalc to fetch the rates itself, from more sites than these: refresh does it
-    [ "${1:-} ${2:-}" != "-s update_exchange_rates 1days" ] || shift 2
-    sum=${*: -1}
-    [[ ${sum,,} =~ (^|[^a-z_])gold([^a-z_]|$) ]] || exec qalc -s 'update_exchange_rates 0' "$@"
-    # one gram of gold: a troy ounce is 31.1034768 g
-    sum=$(sed -E ':a; s/(^|[^a-z_])gold($|[^a-z_])/\1(XAU\/oz_t*g)\2/; ta' <<< "${sum,,}")
-    [[ $sum =~ [[:space:]]to[[:space:]] ]] || sum+=" to AED"
-    exec qalc -s 'update_exchange_rates 0' -s 'maxdeci 2' "${@:1:$#-1}" "$sum"
+# rofi runs this script again after each Enter: the typed line is $1, the last answer ROFI_DATA
+if [ -z "${ROFI_RETV:-}" ]; then
+    [ -n "$(find "$data/rates.json" -mmin -360 2>/dev/null)" ] || (refresh >/dev/null 2>&1 &)
+    exec "$HOME/.local/bin/front" menu calculator -show calc -modes "calc:$0" -theme ~/.config/rofi/calc.rasi
 fi
-
-[ -n "$(find "$data/rates.json" -mmin -360 2>/dev/null)" ] || (refresh &)
-exec "$HOME/.local/bin/front" menu calculator -show calc -modi calc -qalc-binary "$0" -terse \
-    -no-show-match -no-sort -no-history -hint-result '' -hint-welcome "" \
-    -calc-command "echo -n '{result}' | wl-copy" -theme ~/.config/rofi/calc.rasi
+last=${ROFI_DATA:-} sum=${1:-}
+sum=${sum#"${sum%%[! ]*}"}   # no spaces in front
+[ "$ROFI_RETV" != 0 ] || { printf '\0prompt\037\n'; exit 0; }   # opening: an empty line
+# Enter on the answer alone picks the one hidden, empty row; anything typed matches no row
+if [ "$ROFI_RETV" = 1 ]; then printf '%s' "$last" | wl-copy; exit 0; fi
+[ -n "$sum" ] || exit 0
+case $sum in [-+*/^×÷%]*|to\ *) [ -z "$last" ] || sum="$last $sum" ;; esac
+answer=$(answer "$sum") || answer=$last
+printf '\0prompt\037%s\n\0data\037%s\n \n' "$answer" "$answer"

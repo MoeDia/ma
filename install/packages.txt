@@ -52,7 +52,6 @@ gtklock
 dconf
 Waybar
 rofi
-rofi-calc
 libqalculate
 fnott
 eww
