@@ -43,6 +43,8 @@ for_window [app_id="^popup$"] floating enable, border pixel 1, move absolute pos
 for_window [app_id="^popup-"] floating enable, resize set 896 560, move absolute position center
 # Thunar's dialogs (rename, properties, copying) float at their own size; its main windows tile
 for_window [app_id="^thunar$" title="^(Rename|New |Create |Attention|Confirm|Properties|File Operation|Error|Warning|Open With|Preferences|File Manager Preferences)|( - Properties|- Properties)$"] floating enable, move position center
+# Transmission's dialogs (adding a torrent, properties, preferences) float at their own size
+for_window [app_id="^transmission-gtk$"] floating enable, move position center
 # games open on workspace 3
 assign [class="^steam_app_.*$"] workspace number 3
 
@@ -62,8 +64,7 @@ bindsym --to-code --no-repeat $mod+slash exec $bin/keys
 bindsym --to-code --no-repeat $mod+Shift+b exec $bin/popup bluetooth bluetui --ascii
 bindsym --to-code --no-repeat $mod+m exec $bin/popup sound wiremix
 bindsym --to-code --no-repeat $mod+Shift+w exec $bin/wallpaper
-bindsym --to-code --no-repeat $mod+t exec $bin/torrent
-bindsym --to-code --no-repeat $mod+Shift+t exec $bin/torrent add
+bindsym --to-code --no-repeat $mod+t exec transmission-gtk
 bindsym --to-code $mod+minus exec $bin/level volume -5
 bindsym --to-code $mod+equal exec $bin/level volume +5
 bindsym --to-code --no-repeat $mod+0 exec $bin/level volume mute

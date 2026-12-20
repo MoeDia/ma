@@ -98,8 +98,7 @@ Thunar
 # small pictures of photos and films in the file manager
 tumbler
 gvfs
-rtorrent
-dtach
+transmission-gtk
 # only the word processor, spreadsheet and slides, with their GTK look
 libreoffice-writer
 libreoffice-calc

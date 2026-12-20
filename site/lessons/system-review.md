@@ -32,7 +32,7 @@ Super+Shift+- /= ddcutil, eww          ~/.local/bin/level
 Super+[ ] \      mpc, playerctl        ~/.local/bin/media
 Super+Shift+B    bluetui               ~/.local/bin/popup
 Super+M          wiremix               ~/.local/bin/popup
-Super+T          rTorrent, rofi, fzf   ~/.local/bin/torrent
+Super+T          Transmission          ~/.config/transmission/
 ```
 
 Under the keys sits the system. runit starts the services linked in `/var/service`, and turnstile starts yours from `~/.config/service`. xbps installs and updates every package, when you type `update`. socklog keeps the logs in `/var/log/socklog/`. Your settings are plain files in your home; the system's are in `/etc` and `/usr/local`, where updates do not overwrite them.

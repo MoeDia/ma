@@ -23,3 +23,58 @@ progressbar > trough > progress { background-color: #62b086; background-image: n
 .messagedialog .heading-bin { min-height: 0; padding: 0; margin: 0; font-size: 0; }
 .messagedialog .message-area { padding: 24px 16px 8px 16px; border-spacing: 8px; }
 .messagedialog .response-area { padding: 16px; border-spacing: 8px; }
+
+/* --- the parts of a full app (Transmission): bars, lists, tabs, ticks, menus ------------------ */
+menubar { background-color: #000000; box-shadow: none; padding: 0 4px; }
+menubar > item { color: #8f8f8f; padding: 4px 8px; }
+menubar > item:hover, menubar > item:selected { color: #62b086; background-color: transparent; box-shadow: none; }
+popover.menu > contents { background-color: #000000; padding: 4px 0; }
+popover.menu modelbutton { color: #8f8f8f; min-height: 28px; padding: 0 12px; }
+popover.menu modelbutton:hover, popover.menu modelbutton:selected { background-color: transparent; color: #62b086; }
+popover.menu modelbutton accelerator { color: #4a4a4a; }
+popover.menu separator { background-color: #333333; margin: 4px 0; min-height: 1px; }
+popover > arrow { background-color: transparent; border: none; }
+.toolbar { background-color: #000000; padding: 8px; border-spacing: 8px; border-bottom: 1px solid #333333; }
+.toolbar > separator { background-color: transparent; min-width: 8px; }
+check, radio { background-color: #000000; background-image: none; border: 1px solid #4a4a4a; color: transparent; }
+check { border-radius: 0; }
+check:checked, radio:checked { background-color: #000000; border-color: #62b086; color: #62b086; -gtk-icon-source: -gtk-icontheme("object-select-symbolic"); }
+checkbutton:hover check, checkbutton:hover radio { border-color: #62b086; }
+notebook > header { background-color: #000000; border-bottom: 1px solid #333333; box-shadow: none; }
+notebook > header tab { color: #8f8f8f; padding: 6px 12px; box-shadow: none; border: none; background-color: transparent; }
+notebook > header tab:hover { color: #cccccc; }
+notebook > header tab:checked { color: #62b086; box-shadow: inset 0 -1px #62b086; }
+notebook > stack { background-color: #000000; }
+treeview.view, columnview.view { background-color: #000000; color: #cccccc; }
+treeview.view:selected, treeview.view:selected:focus { background-color: transparent; color: #62b086; }
+treeview.view header button, columnview > header > button {
+    background-color: #000000; color: #8f8f8f; border: none; border-bottom: 1px solid #333333; min-height: 28px; padding: 0 8px;
+}
+spinbutton, dropdown > button, combobox > box > button { background-color: #000000; border: 1px solid #4a4a4a; color: #cccccc; }
+spinbutton > button { border: none; min-height: 30px; padding: 0 8px; }
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider { background-color: #4a4a4a; min-width: 4px; min-height: 4px; border: none; }
+scrollbar slider:hover { background-color: #62b086; }
+switch { background-color: #333333; border: 1px solid #4a4a4a; }
+switch:checked { background-color: #62b086; }
+switch slider { background-color: #cccccc; }
+scale trough { background-color: #333333; min-height: 2px; }
+scale highlight { background-color: #62b086; }
+scale slider { background-color: #000000; border: 1px solid #62b086; }
+/* Transmission's list: a torrent per row, green bar while it comes in, grey when it sits */
+.tr-workarea, .tr-workarea > listview { background-color: #000000; border: none; }
+.tr-workarea row { padding: 8px 12px; border-bottom: 1px solid #1a1a1a; }
+.tr-workarea row:selected { background-color: transparent; }
+.tr-workarea row:selected label { color: #62b086; }
+row .tr-list-item label { color: #cccccc; font-weight: normal; }
+row .tr-list-item .tr-small { color: #8f8f8f; font-size: 9pt; }
+row .tr-list-item progressbar > trough { background-color: #333333; min-height: 2px; margin: 4px 0; }
+row .tr-list-item.tr-transfer-down progressbar progress { background-color: #62b086; border-color: #62b086; }
+row .tr-list-item.tr-transfer-up progressbar progress { background-color: #478061; border-color: #478061; }
+row .tr-list-item.tr-transfer-idle progressbar progress { background-color: #4a4a4a; border-color: #4a4a4a; }
+row:not(:selected) .tr-list-item.tr-error label { color: #f58e84; }
+#statusbar { border-top: 1px solid #333333; padding: 4px 8px; color: #8f8f8f; }
+#statusbar button { border: none; min-height: 24px; padding: 0 6px; }
+/* room for long file names: adding a torrent, and its properties */
+.tr-dialog-content > grid > scrolledwindow { min-width: 720px; min-height: 320px; }
+.tr-dialog-content > notebook { min-width: 720px; }

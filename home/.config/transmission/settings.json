@@ -1,0 +1,9 @@
+{
+    "user-has-given-informed-consent": true,
+    "show-options-window": true,
+    "show-notification-area-icon": false,
+    "show-filterbar": false,
+    "show-statusbar": false,
+    "trash-original-torrent-files": false,
+    "torrent-complete-sound-enabled": false
+}

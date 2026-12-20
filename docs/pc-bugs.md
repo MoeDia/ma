@@ -94,3 +94,4 @@ what they saw.
 - [ ] 63. After the calendar or the USB panel closes, the window under the pointer is the active one.
 - [ ] 64. The calculator is one line: the answer comes on Enter, Enter again copies it; nothing old is kept.
 - [ ] 65. The timer menu is narrow and its entries centred.
+- [ ] 66. Super+T opens Transmission, in the desktop's look; no torrent script. Add a magnet, pick files, open the folder, set the download folder, copy a magnet link.

@@ -1,4 +1,0 @@
-/* the torrents: one line each, the keys below */
-@import "clipboard.rasi"
-window { width: 760px; }
-element { children: [ element-text ]; }

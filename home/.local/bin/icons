@@ -6,8 +6,8 @@
 # an update to pick up new folder icons. The smaller pointer (the pointer script) lands in it too.
 set -eu
 src=/usr/share/icons/Papirus-Dark
-# the launcher entries of ours (learn, wallpapers, timer, keys, read-text, sound, music, torrents)
-entries="accessories-dictionary preferences-desktop-wallpaper alarm-timer preferences-desktop-keyboard-shortcuts gimagereader multimedia-volume-control multimedia-audio-player downloader-arrow"
+# the launcher entries of ours (learn, wallpapers, timer, keys, read-text, sound, music)
+entries="accessories-dictionary preferences-desktop-wallpaper alarm-timer preferences-desktop-keyboard-shortcuts gimagereader multimedia-volume-control multimedia-audio-player"
 theme=${XDG_DATA_HOME:-$HOME/.local/share}/icons/Void
 dst=$theme.new   # built aside, then swapped in, so no icon is ever missing on the screen
 [ -d "$src" ] || { echo "icons: Papirus-Dark is not installed" >&2; exit 1; }

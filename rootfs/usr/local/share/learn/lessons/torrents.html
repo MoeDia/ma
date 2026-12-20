@@ -7,29 +7,30 @@
 <p class="term"><dfn>torrent</dfn> a small file, or a magnet link, that describes a download and how to find the people who share it</p>
 <p class="term"><dfn>magnet link</dfn> a link starting with magnet: that does the job of a torrent file, without a file</p>
 <p class="term"><dfn>seeding</dfn> sending the pieces you have to other people; it goes on while the torrent stays in the list</p>
-<p>rTorrent is the program that downloads. It works out of sight; two keys are all you need.</p>
-<p><code>Super+Shift+T</code> takes the magnet link you copied. A window lists the files inside, each with its size, and nothing downloads until you choose. <code>Space</code> ticks a file, <code>Ctrl+A</code> ticks all or none, typing narrows the list, and <code>Enter</code> downloads what is ticked. <code>Esc</code> cancels, and nothing is kept. Clicking a magnet link in Firefox, or opening a <code>.torrent</code> file in Thunar, opens the same window.</p>
-<p><code>Super+T</code> opens your list: how far each torrent is and how fast. There, <code>Enter</code> on one opens its files again, so you can take more or fewer. <code>Alt+C</code> copies its magnet link, to send to someone. <code>Alt+P</code> pauses it or carries on, <code>Alt+O</code> opens its folder, and <code>Delete</code> takes it off the list while the files stay. <code>Alt+W</code> shows rTorrent itself.</p>
-<p>Downloads go to <code>~/Downloads</code>. They carry on in the background when every window is closed. After a restart, the next <code>Super+T</code> starts them again where they stopped.</p>
+<p>Transmission is the program that downloads. <code>Super+T</code> opens it: one window with a row per torrent, its bar green while it comes in.</p>
+<ul><li><strong>Add a magnet link.</strong> Copy the link (in Firefox: right-click it, Copy Link), then press <code>Ctrl+U</code> in Transmission, or File, Open URL. The link is already in the field; press <code>Enter</code>. Clicking a magnet link in Firefox, or opening a <code>.torrent</code> file in Thunar, does the same.</li><li><strong>Pick the files.</strong> A window lists the files inside, each with a tick. Untick what you do not want, then press Open. Later, right-click the torrent, Properties, Files: tick or untick more.</li><li><strong>Open where it went.</strong> Right-click the torrent, Open Folder, or <code>Ctrl+E</code>: Thunar opens on it.</li><li><strong>Choose where downloads go.</strong> For one torrent: the Destination folder in the same window, before Open. For every torrent from now on: Edit, Preferences, Downloading, Save to Location. Downloads start in <code>~/Downloads</code>.</li><li><strong>Copy a torrent&#x27;s magnet link,</strong> to send to someone: right-click it, Copy Magnet Link to Clipboard.</li></ul>
+<p>Downloads carry on while the window is open. Closing it stops them; the next <code>Super+T</code> goes on where they stopped. <code>Delete</code> takes a torrent off the list and keeps its files.</p>
 <p>Download only what you have the right to download, such as Linux images and freely licensed films.</p>
 <h2 id="example">example</h2>
 <p>A page offers a free film as a magnet link. Take the film and leave the rest.</p>
-<table class="keys"><tr><td><kbd>(copy the link)</kbd></td><td>in Firefox: right-click it, Copy Link</td></tr><tr><td><kbd>Super+Shift+T</kbd></td><td>a window lists the files inside</td></tr><tr><td><kbd>Ctrl+A</kbd></td><td>every tick goes</td></tr><tr><td><kbd>mp4</kbd></td><td>the list narrows to the film</td></tr><tr><td><kbd>Space</kbd></td><td>the film is ticked</td></tr><tr><td><kbd>Enter</kbd></td><td>the window closes and the download starts</td></tr><tr><td><kbd>Super+T</kbd></td><td>the list shows how far it is</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre> 38%  Film                                                  4.2 MB/s</pre></figure>
+<table class="keys"><tr><td><kbd>(copy the link)</kbd></td><td>in Firefox: right-click it, Copy Link</td></tr><tr><td><kbd>Super+T</kbd></td><td>Transmission opens</td></tr><tr><td><kbd>Ctrl+U</kbd></td><td>the link is in the field</td></tr><tr><td><kbd>Enter</kbd></td><td>a window lists the files inside</td></tr><tr><td><kbd>(untick)</kbd></td><td>everything but the film</td></tr><tr><td><kbd>Open</kbd></td><td>the download starts</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>Film
+45.3 MB of 1.21 GB (3.7%) - 4 min, 12 sec remaining
+Downloading from 18 of 42 connected peers - 4.2 MB/s</pre></figure>
 <p>The name and the speed depend on the torrent and on how many people share it.</p>
 <h2 id="exercise">exercise</h2>
-<p>A download finished. You want to watch the film, send its magnet link to a friend, then stop seeding but keep the file. Which keys do you press, and in what order?</p>
-<details class="hint"><summary>show hint</summary><pre>Everything starts from the list, `Super+T`. The last step takes the torrent off the list.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+T, choose the torrent, Alt+O: its folder opens in Thunar; open the film from there.
-Super+T, choose it, Alt+C: the magnet link is copied; paste it to your friend.
-Super+T, choose it, Delete: it leaves the list and the seeding stops. The file stays.
-Alt+P also stops the seeding, but leaves the torrent in the list.</pre></details>
+<p>A download finished. You want to watch the film, send its magnet link to a friend, then stop seeding but keep the file. What do you do, and in what order?</p>
+<details class="hint"><summary>show hint</summary><pre>Everything starts from the torrent&#x27;s row in Transmission: right-click it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>Right-click it, Open Folder: Thunar opens on it; open the film from there.
+Right-click it, Copy Magnet Link to Clipboard; paste it to your friend.
+Select it and press Delete, then Remove: it leaves the list and the seeding stops. The file stays.
+Pause also stops the seeding, but leaves the torrent in the list.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key takes the magnet link you copied?</p><details><summary>show answer</summary><p>Super+Shift+T</p></details></div>
-<div class="quiz"><p>How do you take one more file from a torrent you already have?</p><details><summary>show answer</summary><p>Super+T, Enter on it, tick the file with Space, then Enter.</p></details></div>
-<div class="quiz"><p>Does Delete in the list erase the downloaded files?</p><details><summary>show answer</summary><p>No. The torrent leaves the list; the files stay in ~/Downloads.</p></details></div>
+<div class="quiz"><p>Which key adds the magnet link you copied, inside Transmission?</p><details><summary>show answer</summary><p>Ctrl+U, then Enter.</p></details></div>
+<div class="quiz"><p>How do you take one more file from a torrent you already have?</p><details><summary>show answer</summary><p>Right-click it, Properties, Files, and tick the file.</p></details></div>
+<div class="quiz"><p>Does Delete in the list erase the downloaded files?</p><details><summary>show answer</summary><p>No. The torrent leaves the list; the files stay. &quot;Delete Files and Remove&quot; is the one that erases.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Super+Shift+T</code> before copying the link: a notice says no link is copied. Right-click the link, Copy Link, then press it again.</li><li>Expecting <code>Delete</code> to free disk space: it keeps the files. Delete them in Thunar.</li><li>Waiting on a link that never shows its files: nobody who has them is online. Press <code>Esc</code> and try another link.</li><li>Downloading something from an unknown source and running it: a torrent can carry anything. Open only files you trust, and never run a program from one.</li></ul>
+<ul><li>Pressing <code>Ctrl+U</code> before copying the link: the field is empty. Copy the link, then try again.</li><li>Expecting <code>Delete</code> to free disk space: it keeps the files. Delete them in Thunar.</li><li>Closing Transmission and expecting the download to go on: it stops until you open it again.</li><li>Waiting on a link that never shows its files: nobody who has them is online. Remove it and try another link.</li><li>Downloading something from an unknown source and running it: a torrent can carry anything. Open only files you trust, and never run a program from one.</li></ul>
 <h2 id="next">next</h2>
 <p>Next, how sound works on this PC: PipeWire, and wiremix to pick where it goes.</p><button class="finish" data-id="torrents" data-after="syncplay-and-mpv"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

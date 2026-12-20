@@ -67,7 +67,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Screenshots / recording | grim + slurp + satty / wf-recorder |
 | Clipboard | cliphist, in rofi with thumbnails: arrows only, no typing field; Enter copies, D forgets, Shift+D forgets all (owner, 21 Dec 2026) |
 | Network / Bluetooth | dhcpcd / bluetui |
-| Torrents | rTorrent behind dtach, driven by the `torrent` script: magnet in, files picked, magnet out (owner, 19 Dec 2026); a link that names no tracker is given a public one, so its files show in seconds |
+| Torrents | Transmission (GTK), stock, in the desktop's look: magnet in (Ctrl+U), files ticked when added, Open Folder, Copy Magnet Link; no script (owner, 21 Dec 2026) |
 | Phone and PC files | LocalSend (owner, 19 Dec 2026) |
 | Office | LibreOffice Writer, Calc and Impress only (owner, 19 Dec 2026) + zathura |
 | Level pop-up | eww, showing pre-drawn pictures (18 Dec 2026) |
@@ -100,7 +100,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Sound:** Super+- / Super+= volume, Super+0 mute, Super+[ ] \ music.
 - **Brightness:** Super+Shift+- / Super+Shift+= (they replace Sway's scratchpad key).
 - **Focus:** the window under the pointer has the focus (owner, 18 Dec 2026).
-- **Torrents:** Super+T the list, Super+Shift+T takes the copied magnet link (19 Dec 2026).
+- **Torrents:** Super+T opens Transmission (owner, 21 Dec 2026).
 - **Bluetooth:** Super+Shift+B. **Sound mixer:** Super+M. The same key closes them, and so does Super+Shift+Q.
 - **Wallpapers:** Super+Shift+W (owner, 18 Dec 2026).
 - **Wallpapers and learning:** from the launcher.

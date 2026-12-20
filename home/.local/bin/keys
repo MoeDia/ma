@@ -14,7 +14,7 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
     sed -E 's/level volume -5/volume down/; s/level volume \+5/volume up/; s/level volume mute/mute/;
             s/level brightness -5/brightness down/; s/level brightness \+5/brightness up/;
             s/media previous/previous track/; s/media next/next track/; s/media toggle/play or pause/;
-            s/record toggle/record/; s/move window to workspace/window to workspace/; s/ splith/ split sideways/;
+            s/record toggle/record/; s/transmission-gtk/torrents/; s/move window to workspace/window to workspace/; s/ splith/ split sideways/;
             s/layout toggle split/split the other way/; s/layout tabbed/tabs/; s/floating toggle/float/;
             s/focus mode_toggle/focus floating or tiled/; s/resize (shrink|grow) (width|height) 10px/\1 \2/' |
     # the keys end and the actions start at the middle of the box
