@@ -65,7 +65,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Video / pictures | mpv / imv |
 | Music | mpd + rmpc |
 | Screenshots / recording | grim + slurp + satty / wf-recorder |
-| Clipboard | cliphist, in rofi with thumbnails |
+| Clipboard | cliphist, in rofi with thumbnails: arrows only, no typing field; Enter copies, D forgets, Shift+D forgets all (owner, 21 Dec 2026) |
 | Network / Bluetooth | dhcpcd / bluetui |
 | Torrents | rTorrent behind dtach, driven by the `torrent` script: magnet in, files picked, magnet out (owner, 19 Dec 2026); a link that names no tracker is given a public one, so its files show in seconds |
 | Phone and PC files | LocalSend (owner, 19 Dec 2026) |

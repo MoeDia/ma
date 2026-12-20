@@ -10,15 +10,22 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
     sed -E 's/ exec / /; s/\$bin\///; s/\$term/terminal/; s/front menu ([a-z]+) .*/\1/; s/front close/close the window/;
             s/popup ([a-z]+) .*/\1/; s/ number / /; s/move container to/move window to/;
             s/mode "resize"/resize mode/; s/(Return|Escape) mode "default"/\1 leave resize mode/' |
-    # two columns, every line as long as the longest, so centring keeps the columns in line
+    # short words, so the list stays narrow
+    sed -E 's/level volume -5/volume down/; s/level volume \+5/volume up/; s/level volume mute/mute/;
+            s/level brightness -5/brightness down/; s/level brightness \+5/brightness up/;
+            s/media previous/previous track/; s/media next/next track/; s/media toggle/play or pause/;
+            s/record toggle/record/; s/move window to workspace/window to workspace/; s/ splith/ split sideways/;
+            s/layout toggle split/split the other way/; s/layout tabbed/tabs/; s/floating toggle/float/;
+            s/focus mode_toggle/focus floating or tiled/; s/resize (shrink|grow) (width|height) 10px/\1 \2/' |
+    # the keys end and the actions start at the middle of the box
     # keys as printed on them: Super+D, Super+/
-    awk 'BEGIN {split("slash / backslash \\ bracketleft [ bracketright ] minus - equal = comma , period .", m, " ")
-                for (i = 1; i < 18; i += 2) sign[m[i]] = m[i + 1]}
+    awk 'BEGIN {split("slash / backslash \\ bracketleft [ bracketright ] minus - equal = comma , period . space Space", m, " ")
+                for (i = 1; i < 20; i += 2) sign[m[i]] = m[i + 1]}
          {n = split($1, p, "+"); if (p[n] in sign) p[n] = sign[p[n]]; else if (length(p[n]) == 1) p[n] = toupper(p[n])
           $1 = p[1]; for (i = 2; i <= n; i++) $1 = $1 "+" p[i]
           k[NR] = $1; $1 = ""; sub(/^ /, ""); c[NR] = $0
-          if (length(k[NR]) > w) w = length(k[NR]); if (length($0) > v) v = length($0)}
-         END {for (i = 1; i <= NR; i++) printf "%-*s   %-*s\n", w, k[i], v, c[i]}' > "$list"
+          if (length(k[NR]) > w) w = length(k[NR]); if (length($0) > w) w = length($0)}
+         END {for (i = 1; i <= NR; i++) printf "%*s   %-*s\n", w, k[i], w, c[i]}' > "$list"
 # the box fits the longest line: 8 px a letter, 12 px each side, the 1 px frame
 width=$(( ($(head -1 "$list" | wc -m) - 1) * 8 + 26 ))
 "$HOME/.local/bin/front" menu keys -dmenu -sync -i -theme ~/.config/rofi/keys.rasi \

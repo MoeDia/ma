@@ -1,6 +1,6 @@
 #!/bin/sh
-# Clipboard history in rofi: Enter copies an entry back, Delete forgets it, Shift+Delete forgets
-# all of them. Pictures show as thumbnails, made once and kept while the picture is in the history.
+# Clipboard history in rofi, by the arrows alone: Enter copies an entry back, D forgets it,
+# Shift+D forgets all of them. There is no typing field: typing changes nothing. Pictures show as thumbnails, made once and kept while the picture is in the history.
 set -eu
 thumbs=${XDG_RUNTIME_DIR:?}/clipboard
 mkdir -p "$thumbs"
@@ -12,10 +12,10 @@ entries() {   # each entry's text, a picture as its kind and size with its thumb
             if (system("test -f \"" f "\"") != 0)
                 system("printf %s \"" $1 "\" | cliphist decode | magick - -thumbnail 128x64 png:\"" f "\"")
             n = split($2, w, " ")
-            printf "picture, %s\0icon\x1f%s\x1finfo\x1f%s\n", w[n - 1], f, $1
+            printf "picture, %s\0icon\x1f%s\x1finfo\x1f%s\x1fpermanent\x1ftrue\n", w[n - 1], f, $1
             next
         }
-        NF { id = $1; sub(/^[^\t]*\t/, ""); printf "%s\0info\x1f%s\n", $0, id }'
+        NF { id = $1; sub(/^[^\t]*\t/, ""); printf "%s\0info\x1f%s\x1fpermanent\x1ftrue\n", $0, id }'
 }
 prune() {   # thumbnails of pictures no longer in the history
     ids=$(cliphist list | cut -f1)
@@ -29,12 +29,12 @@ prune() {   # thumbnails of pictures no longer in the history
 # rofi runs this script for its list and after each key, so the open window changes in place
 if [ -z "${ROFI_RETV:-}" ]; then
     prune
-    exec "$HOME/.local/bin/front" menu clipboard -show clipboard -modes "clipboard:$0" -i -kb-remove-char-forward Control+d -kb-delete-entry '' \
-        -kb-custom-1 Delete -kb-custom-2 Shift+Delete -theme ~/.config/rofi/clipboard.rasi
+    exec "$HOME/.local/bin/front" menu clipboard -show clipboard -modes "clipboard:$0" -kb-delete-entry '' \
+        -kb-custom-1 d -kb-custom-2 Shift+d -theme ~/.config/rofi/clipboard.rasi
 fi
 case $ROFI_RETV in
     0)  printf '\0use-hot-keys\037true\n\0no-custom\037true\n\0keep-selection\037true\n'
-        printf '\0message\037Enter copy   Delete forget   Shift+Delete all\n' ;;
+        printf '\0message\037Enter copy   D forget   Shift+D all\n' ;;
     1)  printf '%s' "$ROFI_INFO" | cliphist decode | wl-copy >/dev/null 2>&1; exit 0 ;;
     10) [ -z "${ROFI_INFO:-}" ] || { printf '%s\t' "$ROFI_INFO" | cliphist delete; prune; } ;;
     11) cliphist wipe; wl-copy --clear; prune; exit 0 ;;

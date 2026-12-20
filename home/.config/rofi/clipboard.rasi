@@ -1,13 +1,13 @@
-/* the clipboard: one centred line per entry, a picture with its thumbnail on the right, the keys below */
+/* the clipboard, by the arrows: one centred line per entry, a picture with its thumbnail on the right, the keys below */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
 window { width: 420px; }
-mainbox { children: [ inputbar, listview, message ]; }
-listview { lines: 8; fixed-height: false; dynamic: true; }
+/* no typing field: every row is permanent, so typing filters nothing */
+mainbox { children: [ listview, message ]; }
+listview { lines: 8; fixed-height: false; dynamic: true; padding: 12px 0 8px 0; }
 /* the left side as wide as the thumbnail and its gap on the right, so the text stays in the middle */
 element { children: [ element-text, element-icon ]; padding: 4px 12px 4px 56px; spacing: 12px; }
 element-text { horizontal-align: 0.5; }
 element-icon { size: 32px; }
 message { padding: 4px 12px 12px 12px; }
-entry { horizontal-align: 0.5; }
 textbox { text-color: @faint; horizontal-align: 0.5; }

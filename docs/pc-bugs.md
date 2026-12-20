@@ -88,5 +88,5 @@ what they saw.
 - [ ] 57. A YouTube video left paused on another page does not start again from the key.
 - [x] 58. The launcher is a smaller box with its entries centred.
 - [ ] 59. The calculator is a smaller box that shows only the answer; currencies, sums and 24k gold per gram in AED; no crypto site and no error.
-- [ ] 60. The clipboard list is narrower and its entries centred.
-- [ ] 61. The key list is compact and centred, keys written as on the keyboard (Super+D, Super+/).
+- [ ] 60. The clipboard list is narrower, its entries centred, no typing field: arrows, Enter, D and Shift+D.
+- [ ] 61. The key list is compact: the keys end and the actions start at the middle of the box, written as on the keyboard (Super+D, Super+/).
