@@ -14,14 +14,14 @@ needs: [launcher]
 the calculator library behind Super+C; it understands units, percentages and currencies
 ```
 
-Before you type, the box shows the price of one gram of pure (24-carat) gold in dirhams. Type a sum: only the answer shows under the line, as you type; there is no button to press. `Enter` copies the answer to the clipboard and closes the box; `Esc` closes it.
+Type a sum: only the answer shows under the line, as you type; there is no button to press. `Enter` copies the answer to the clipboard and closes the box; `Esc` closes it.
 
 It reads sums the way you would say them:
 
 - `12*7` or `2^10` for plain sums.
 - `500 + 25%` for percentages.
 - `90 min to h` or `5 ft to cm` to convert between units. Write `to` between them.
-- `100 usd to aed` for money. The rates are the day's, fetched from the internet at most every 6 hours while the calculator is used. When they are more than 3 days old (the PC was offline), the gold line shows their date.
+- `100 usd to aed` for money. The rates are the day's, fetched from the internet at most every 6 hours while the calculator is used. When the PC has been offline, they can be old.
 - `gold` for one gram of gold in dirhams, `10 gold` for ten grams, `gold to usd` in dollars. It is the world market price of pure gold that day; a shop asks a little more, and jewellery adds a charge for the making.
 
 ```term unit
@@ -68,7 +68,7 @@ a: It copies the answer and closes the calculator.
 ## mistakes
 - Waiting for an `=` key: there is none. The answer shows as you type.
 - Writing `5 ft cm` without `to`: Qalculate does not read it as a conversion, and the answer makes no sense. Write `5 ft to cm`.
-- Trusting a currency answer while offline: the rate may be old. The gold line says so with a date. Connect the cable and open the calculator again.
+- Trusting a currency answer while offline: the rate may be old. Connect the cable and open the calculator again.
 - Writing `gold to aed per gram`: `gold` is already one gram. Write `gold`, or `5 gold` for five grams.
 
 ## next

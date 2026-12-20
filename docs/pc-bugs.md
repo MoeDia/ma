@@ -86,5 +86,7 @@ what they saw.
 - [ ] 55. Quick clicks on the calendar never send the year to 0.
 - [ ] 56. Every pop-up is the active window: green frame, grey windows behind, and the close key means it (it closed the window behind).
 - [ ] 57. A YouTube video left paused on another page does not start again from the key.
-- [ ] 58. The launcher is a smaller box with its entries centred.
+- [x] 58. The launcher is a smaller box with its entries centred.
 - [ ] 59. The calculator is a smaller box that shows only the answer; currencies, sums and 24k gold per gram in AED; no crypto site and no error.
+- [ ] 60. The clipboard list is narrower and its entries centred.
+- [ ] 61. The key list is compact and centred, keys written as on the keyboard (Super+D, Super+/).

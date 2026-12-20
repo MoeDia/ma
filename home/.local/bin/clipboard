@@ -34,7 +34,7 @@ if [ -z "${ROFI_RETV:-}" ]; then
 fi
 case $ROFI_RETV in
     0)  printf '\0use-hot-keys\037true\n\0no-custom\037true\n\0keep-selection\037true\n'
-        printf '\0message\037Enter copy   Delete forget   Shift+Delete forget all\n' ;;
+        printf '\0message\037Enter copy   Delete forget   Shift+Delete all\n' ;;
     1)  printf '%s' "$ROFI_INFO" | cliphist decode | wl-copy >/dev/null 2>&1; exit 0 ;;
     10) [ -z "${ROFI_INFO:-}" ] || { printf '%s\t' "$ROFI_INFO" | cliphist delete; prune; } ;;
     11) cliphist wipe; wl-copy --clear; prune; exit 0 ;;
