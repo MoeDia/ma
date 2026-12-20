@@ -90,3 +90,5 @@ what they saw.
 - [ ] 59. The calculator is a smaller box that shows only the answer; currencies, sums and 24k gold per gram in AED; no crypto site and no error.
 - [ ] 60. The clipboard list is narrower, its entries centred, no typing field: arrows, Enter, D and Shift+D.
 - [ ] 61. The key list is compact: the keys end and the actions start at the middle of the box, written as on the keyboard (Super+D, Super+/).
+- [ ] 62. The home folder is grey like every other folder.
+- [ ] 63. After the calendar or the USB panel closes, the window under the pointer is the active one.

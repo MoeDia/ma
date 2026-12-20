@@ -41,3 +41,5 @@ Each rule comes from a correction by the owner or an incident; the newest are la
 - **A state file read and written by clicks needs a lock.** Two quick clicks read it half written, and the calendar went to the year 0.
 - **What looks active must be active.** A menu had the keys, but the close key still meant the window behind it.
 - **A program's own download reaches more than it needs.** Qalculate also asked a crypto exchange, and its failure showed as an error in the calculator.
+- **A theme's colour variants are not named alike.** Papirus calls its grey home folder user-grey-home, not folder-grey-home, so the home folder stayed blue.
+- **A panel that takes the keyboard stops focus from following the mouse.** The calendar only needs Escape, which a Sway key gives it.
