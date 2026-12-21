@@ -4,6 +4,7 @@
 # Enter opens it. Type anything else and press Enter: Qalculate works it out, and the line
 # becomes the answer, as ordinary text: go on from it ("/ 2", "to usd") or delete it. Enter on
 # an answer copies it and closes; Esc closes. Every opening starts empty: nothing is kept.
+# "n:" and some text adds the text to ~/notes.md, after a line of dashes if notes are there.
 # Sums: units, percentages, currencies, and "gold", one gram of pure (24k) gold, in dirhams
 # unless you name another currency ("10 gold", "gold to usd"). The rates are the day's, from the
 # ECB (the euro) and currency-api (the rest, and gold), at most every 6 hours.
@@ -76,6 +77,13 @@ case ${ROFI_RETV:-} in
 1)  setsid -f gtk-launch "$ROFI_INFO" >/dev/null 2>&1 ;;   # a program chosen: open it
 2)  sum=${1:-}; sum=${sum#"${sum%%[! ]*}"}
     [ -n "$sum" ] || exit 0
+    if [[ $sum == n:* ]]; then   # a note
+        note=${sum#n:}; note=${note#"${note%%[! ]*}"}
+        [ -n "$note" ] || exit 0
+        if [ -s ~/notes.md ]; then note=$'-----------\n'$note; fi
+        printf '%s\n' "$note" >> ~/notes.md
+        exit 0
+    fi
     if [ "$sum" = "${CALC_ANSWER:-}" ]; then printf '%s' "$sum" | wl-copy; exit 0; fi
     open "$(answer "$sum" || printf '%s' "$sum")" answer
     sleep 0.15 ;;   # the new box shows; then this one closes

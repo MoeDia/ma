@@ -30,6 +30,8 @@ Besides the installed programs, a few small tools of this PC live in the launche
 
 Each program shows by its name, centred in the box. When nothing matches what you typed, `Enter` works it out as a sum instead: the next lesson.
 
+The box also keeps notes. Type `n:` and the note, such as `n:call the bank at 9`, and press `Enter`. The note is added to the end of `notes.md` in your home folder, after a line of dashes, and the box closes. Open the file in any text editor to read them all.
+
 ## example
 Start Firefox in four key presses:
 
@@ -65,6 +67,10 @@ a: Press Esc.
 ```quiz
 q: Which launcher entry opens this course?
 a: Learn
+```
+```quiz
+q: What do you type in the launcher to keep a note?
+a: n: and the note, then Enter. It goes to ~/notes.md.
 ```
 
 ## mistakes
