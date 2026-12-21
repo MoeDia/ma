@@ -26,7 +26,7 @@ A function can take more than one, with commas between them: `def shout(text, ti
 Each call first does an assignment for each parameter: `text = "go"`, `times = 3`. Then the block runs. When it ends, those names are gone again; the next call makes them afresh.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Make a practice folder and go into it:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

@@ -32,7 +32,7 @@ the program that reads a .py file and does its orders. On Void the command is py
 Before it does anything, `python3` reads your whole file and turns each line into small steps called bytecode. Then it does the steps one by one. The steps for `print` send your text to the terminal, followed by a new line, and the terminal draws the letters.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder for Python and step into it. The `~` is your home folder.
+Open a terminal with `Super+Enter`. Make a practice folder for Python and step into it. The `~` is your home folder.
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

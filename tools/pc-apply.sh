@@ -13,7 +13,7 @@ email=$(git config --global user.email || true)
 keep=$(mktemp -d)
 own=".local/share/org.localsend.localsend_app .config/xfce4/xfconf .config/libreoffice .config/transmission"
 (cd ~ && for d in $own; do [ ! -d "$d" ] || cp -a --parents "$d" "$keep"; done)
-for f in "$here"/home/.[!.]*; do cp -a "$f" ~/; done
+(cd "$here"/home && git ls-files -z -co --exclude-standard) | (cd "$here"/home && xargs -0 cp -a --parents -t ~)
 cp -a "$keep"/.[!.]* ~/
 rm -r "$keep"
 [ -z "$name" ] || git config --global user.name "$name"

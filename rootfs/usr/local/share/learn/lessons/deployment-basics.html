@@ -12,7 +12,7 @@
 <p>Third, nothing may depend on the folder you stand in. A relative path starts in the working folder, and a timer starts your program in another one. Build paths from <code>Path.home()</code> instead.</p>
 <p>On this PC, <code>~/.local/bin</code> is in PATH, so a runnable file there works by its name alone. For a project with packages, <code>uv tool install</code> does the same job properly: it gives the program its own private Python packages and puts a link to its command in that folder. <code>uv tool dir --bin</code> prints which folder that is.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code>. Make a folder and a two-line Python file in it:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a folder and a two-line Python file in it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/deploy &amp;&amp; cd ~/code/deploy
 printf &#x27;#!/usr/bin/env python3\nprint(&quot;hello from anywhere&quot;)\n&#x27; &gt; hello.py</pre></figure>
 <p>Run it by its own name. The first try fails, and the <code>echo</code> after <code>||</code> runs. <code>chmod +x</code> fixes it:</p>

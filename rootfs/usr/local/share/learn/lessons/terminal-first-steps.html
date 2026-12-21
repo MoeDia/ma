@@ -3,7 +3,7 @@
 <title>The terminal opens</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
 <main><article><p class="label">linux and this system · 12 min</p><h1>The terminal opens</h1><h2 id="idea">idea</h2>
-<p><code>Super+Return</code> opens a terminal. On this PC the terminal is foot: a plain black window, nearly opaque, with green text where the shell is ready for you.</p>
+<p><code>Super+Enter</code> opens a terminal. On this PC the terminal is foot: a plain black window, nearly opaque, with green text where the shell is ready for you.</p>
 <p class="term"><dfn>terminal</dfn> a window where you type orders for the computer, one line at a time</p>
 <p class="term"><dfn>shell</dfn> the program inside the terminal that reads each line you type and runs it; here it is bash</p>
 <p class="term"><dfn>command</dfn> one line for the shell: a program&#x27;s name first, then the words it is given</p>
@@ -13,7 +13,7 @@
 <p>A few keys belong to foot itself. <code>Ctrl+Shift+C</code> copies the text you marked with the mouse, and <code>Ctrl+Shift+V</code> pastes. <code>Shift+PageUp</code> and <code>Shift+PageDown</code> scroll back through what has gone past. <code>Ctrl+=</code> and <code>Ctrl+-</code> make the text bigger or smaller, and <code>Ctrl+0</code> resets it. <code>Ctrl+Shift+N</code> opens a second terminal. <code>Ctrl+C</code> does not copy here: it stops the program that is running.</p>
 <h2 id="example">example</h2>
 <p>Open a terminal and look around.</p>
-<table class="keys"><tr><td><kbd>Super+Return</kbd></td><td>a terminal opens; the prompt reads ~ $</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter        /home/ and your name: the folder you are in</td></tr><tr><td><kbd>ls</kbd></td><td>Enter         your folders: Desktop, Documents, Downloads, Music, Pictures and more</td></tr><tr><td><kbd>cd Pictures</kbd></td><td>Enter   the prompt now reads Pictures $</td></tr><tr><td><kbd>cd</kbd></td><td>Enter         the prompt reads ~ $ again</td></tr></table>
+<table class="keys"><tr><td><kbd>Super+Enter</kbd></td><td>a terminal opens; the prompt reads ~ $</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter        /home/ and your name: the folder you are in</td></tr><tr><td><kbd>ls</kbd></td><td>Enter         your folders: Desktop, Documents, Downloads, Music, Pictures and more</td></tr><tr><td><kbd>cd Pictures</kbd></td><td>Enter   the prompt now reads Pictures $</td></tr><tr><td><kbd>cd</kbd></td><td>Enter         the prompt reads ~ $ again</td></tr></table>
 <figure class="code"><figcaption>output</figcaption><pre>~ $ pwd
 /home/you
 ~ $ cd Pictures
@@ -22,7 +22,7 @@ Pictures $ cd
 <h2 id="exercise">exercise</h2>
 <p>Open a terminal. Go into <code>Downloads</code>, print where you are, then come home. Next type <code>sleep 30</code> and press <code>Enter</code>: the prompt goes away while <code>sleep</code> waits. Stop it before the 30 seconds are up. Then type <code>nothinghere</code> and press <code>Enter</code>, and watch the colour of the <code>$</code> that follows. Last, make the text one step bigger, then reset it.</p>
 <details class="hint"><summary>show hint</summary><pre>The key that stops a running program is the one that copies in other places, but here it does not copy.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+Return, then:
+<details class="answer"><summary>show answer</summary><pre>Super+Enter, then:
   cd Downloads     the prompt reads Downloads $
   pwd              prints /home/you/Downloads
   cd               the prompt reads ~ $
@@ -30,7 +30,7 @@ Pictures $ cd
   nothinghere      bash: nothinghere: command not found, and the next $ is red
 Ctrl+=  makes the text bigger; Ctrl+0 resets it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key opens a terminal?</p><details><summary>show answer</summary><p>Super+Return</p></details></div>
+<div class="quiz"><p>Which key opens a terminal?</p><details><summary>show answer</summary><p>Super+Enter</p></details></div>
 <div class="quiz"><p>The $ in the prompt is red. What does that tell you?</p><details><summary>show answer</summary><p>The command before it failed.</p></details></div>
 <div class="quiz"><p>How do you paste into foot?</p><details><summary>show answer</summary><p>Ctrl+Shift+V</p></details></div>
 <div class="quiz"><p>What does cd with nothing after it do?</p><details><summary>show answer</summary><p>It takes you back to your home folder.</p></details></div>

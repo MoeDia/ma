@@ -24,7 +24,7 @@ A script ends with the code of its last command. `exit 1` ends it at once, with 
 On this PC the prompt reads the code too: after a failed command, the `$` at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Make a practice folder and go into it:
 
 ```bash
 mkdir -p ~/code/bash && cd ~/code/bash

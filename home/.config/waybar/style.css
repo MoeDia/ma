@@ -51,10 +51,10 @@ window#waybar { background: transparent; color: @ink; }
 #workspaces button.urgent { color: @red; }
 #workspaces button:hover { color: @accent; }
 
-/* green under the pointer: labels that answer a click */
 /* a resize under way (Super+Shift+R) */
 #mode { color: @accent; }
-#custom-drives:hover, #clock.date:hover, #custom-layout:hover { color: @accent; }
+/* green under the pointer: labels that answer a click */
+#custom-clock:hover, #custom-drives:hover, #clock.date:hover, #custom-layout:hover { color: @accent; }
 #custom-recording { color: @red; }
 tooltip { background: @ground; border: 1px solid @strong; border-radius: 0; }
 tooltip label { color: @ink; font-family: "IBM Plex Mono"; }

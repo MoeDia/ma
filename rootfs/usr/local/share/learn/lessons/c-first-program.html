@@ -11,7 +11,7 @@
 <p>The gcc line in this track is long, and each word earns its place. <code>-std=c23</code> asks for modern C, the 2023 standard. <code>-Wall -Wextra</code> turn on warnings, and <code>-Werror</code> makes every warning stop the build: in C a warning is often a real bug. <code>-g</code> keeps your line numbers for the debugger. <code>-fsanitize=address,undefined</code> builds in two checkers, AddressSanitizer and UBSan, that stop the program at a memory mistake or at code C gives no meaning to, and name the line. <code>-fno-sanitize-recover=all</code> stops at the first one. <code>-o hello</code> names the program gcc makes.</p>
 <p>On Void the checkers&#x27; libraries come in a separate package, <code>libsanitizer-devel</code>. Install it once, as the example shows.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code>. Install the checkers once, make a practice folder and go into it:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Install the checkers once, make a practice folder and go into it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>sudo xbps-install libsanitizer-devel
 mkdir -p ~/code/c &amp;&amp; cd ~/code/c
 nvim hello.c</pre></figure>

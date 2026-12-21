@@ -11,7 +11,7 @@
 <p>The kernel checks the bits on every open. It asks who is acting and what the bits give that person. A program you start can do exactly what you can do, no more and no less. <code>id</code> shows who you are and which groups you are in; the bits are read against that.</p>
 <p>Void follows the same rule for its own services. Each one is a runit service, and many of them, such as the database server, run as their own small user instead of root, so a fault in one cannot touch your files.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code>. Make a practice folder and go into it:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and go into it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/security &amp;&amp; cd ~/code/security</pre></figure>
 <p>Make a ledger, take away its write bits, and try to change it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;paid\n&#x27; &gt; ledger.txt

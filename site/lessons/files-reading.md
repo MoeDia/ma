@@ -34,7 +34,7 @@ enumerate(f, 1) gives pairs: a count from 1, and each line; for number, line in 
 The name `books.txt` is a relative path. Python looks for it in the folder you ran the program from, not the folder the program is in.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder. Make a file of three books:
+Open a terminal with `Super+Enter` and go to your practice folder. Make a file of three books:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

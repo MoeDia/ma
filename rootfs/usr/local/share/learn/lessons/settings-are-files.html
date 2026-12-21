@@ -13,10 +13,11 @@
 <h2 id="example">example</h2>
 <p>Find the gaps between windows in Sway&#x27;s config file.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>rg -n gaps ~/.config/sway/config</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>18:# --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
-22:gaps inner 8
-23:gaps outer 0</pre></figure>
-<p>Line 18 starts with <code>#</code>: it is a comment, a note for people that Sway skips. Line 22 sets 8 pixels between windows. Sway can also change a setting for now, without the file: <code>swaymsg gaps inner all set 24</code> widens the gaps at once. Press <code>Super+Shift+C</code> and Sway reads the file again, back to 8.</p>
+<figure class="code"><figcaption>output</figcaption><pre>23:# --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
+27:gaps inner 8
+28:gaps outer 0
+30:gaps top 34</pre></figure>
+<p>Line 23 starts with <code>#</code>: it is a comment, a note for people that Sway skips. Line 27 sets 8 pixels between windows, and line 30 keeps the top 34 pixels for the bar. Sway can also change a setting for now, without the file: <code>swaymsg gaps inner all set 24</code> widens the gaps at once. Press <code>Super+Shift+C</code> and Sway reads the file again, back to 8.</p>
 <h2 id="exercise">exercise</h2>
 <p>Give yourself a new command <code>today</code> that prints the day of the week, using <code>~/.bashrc.local</code>. Then prove it works in a new terminal.</p>
 <details class="hint"><summary>show hint</summary><pre>`date +%A` prints the day. An alias line looks like `alias name=&#x27;command&#x27;`.</pre></details>
@@ -26,7 +27,7 @@ Add this line, then save and quit with :wq
 
 alias today=&#x27;date +%A&#x27;
 
-Open a new terminal with Super+Return and type:
+Open a new terminal with Super+Enter and type:
 
 today
 

@@ -38,12 +38,12 @@ Use `D` after you copied a password by hand, so it does not stay in the history.
 Copy two words, then bring back the older one.
 
 ```keys
-Super+Return     a terminal opens
+Super+Enter     a terminal opens
 echo moon sun    type it and press Enter: the line "moon sun" appears
 (select moon)    double-click "moon", then Ctrl+Shift+C: moon is copied
 (select sun)     double-click "sun", then Ctrl+Shift+C: sun replaces moon
 Super+V          the history: sun on top, moon under it
-moo              the list narrows to moon
+Down             moon is the chosen row
 Enter            moon is on the clipboard again; the list closes
 Ctrl+Shift+V     moon is pasted at the prompt
 ```

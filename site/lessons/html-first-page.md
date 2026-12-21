@@ -36,7 +36,7 @@ the tree of elements a browser builds from the HTML, before it draws anything.
 ```
 
 ## example
-Open a terminal with `Super+Return`. Make a folder for your site and a first page:
+Open a terminal with `Super+Enter`. Make a folder for your site and a first page:
 
 ```bash
 mkdir -p ~/code/web && cd ~/code/web

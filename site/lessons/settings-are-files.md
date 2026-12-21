@@ -37,12 +37,13 @@ rg -n gaps ~/.config/sway/config
 ```
 
 ```output
-18:# --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
-22:gaps inner 8
-23:gaps outer 0
+23:# --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
+27:gaps inner 8
+28:gaps outer 0
+30:gaps top 34
 ```
 
-Line 18 starts with `#`: it is a comment, a note for people that Sway skips. Line 22 sets 8 pixels between windows. Sway can also change a setting for now, without the file: `swaymsg gaps inner all set 24` widens the gaps at once. Press `Super+Shift+C` and Sway reads the file again, back to 8.
+Line 23 starts with `#`: it is a comment, a note for people that Sway skips. Line 27 sets 8 pixels between windows, and line 30 keeps the top 34 pixels for the bar. Sway can also change a setting for now, without the file: `swaymsg gaps inner all set 24` widens the gaps at once. Press `Super+Shift+C` and Sway reads the file again, back to 8.
 
 ## exercise
 Give yourself a new command `today` that prints the day of the week, using `~/.bashrc.local`. Then prove it works in a new terminal.
@@ -58,7 +59,7 @@ Add this line, then save and quit with :wq
 
 alias today='date +%A'
 
-Open a new terminal with Super+Return and type:
+Open a new terminal with Super+Enter and type:
 
 today
 

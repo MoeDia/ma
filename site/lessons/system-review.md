@@ -18,7 +18,7 @@ Almost every key lives in one file, `~/.config/sway/config`. Each `bindsym` line
 
 ```text
 key              program               settings or script
-Super+Return     foot                  ~/.config/foot/foot.ini
+Super+Enter     foot                  ~/.config/foot/foot.ini
 Super+D          rofi, qalc            ~/.local/bin/launcher
 Super+V          cliphist, rofi        ~/.local/bin/clipboard
 Super+S          grim, slurp, satty    ~/.local/bin/shot
@@ -47,7 +47,7 @@ type: record     the list narrows to the recording key
 Esc              the list closes
 ```
 ```output
-Super+r                exec $bin/record toggle
+Super+R   record
 ```
 
 `$bin` is `~/.local/bin`, so the key runs `~/.local/bin/record`, which runs wf-recorder.
@@ -61,7 +61,7 @@ grep -n 'Shift+b\|+0 ' ~/.config/sway/config
 
 ```answer
 grep -n 'Shift+b\|+0 ' ~/.config/sway/config
-  Super+Shift+B: exec ~/.local/bin/popup bluetooth bluetui --ascii
+  Super+Shift+B: exec $bin/popup bluetooth bluetui --ascii
       bluetui talks to the bluetoothd system service: sudo sv status bluetoothd
   Super+0: exec $bin/level volume mute
       ~/.local/bin/level runs wpctl, which talks to PipeWire,

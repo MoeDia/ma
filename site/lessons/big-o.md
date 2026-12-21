@@ -24,7 +24,7 @@ Big-O drops the small print. It does not say how many seconds; it says what a bi
 Pick by growth, not by feel. This is also why `x in a_set` beats `x in a_list` on a big list: the list is walked, the set is not.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

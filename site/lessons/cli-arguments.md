@@ -22,7 +22,7 @@ When the shell starts a program, it hands over the words as a list. Python keeps
 The `argparse` module reads that list for you. `add_argument("name")` makes a required word. `add_argument("--times", type=int, default=1)` makes a flag that holds a number and is 1 when left out. `parse_args()` matches each word to an `add_argument` and turns the text into the type you asked for. Give it nothing, and it reads what you typed. It also writes a `--help` page for free.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

@@ -13,7 +13,7 @@
 <p>A new repository is an empty notebook: git records nothing until you ask. Inside a repository, the prompt on this PC shows the branch name in grey after the folder name.</p>
 <p><code>.git</code> holds everything git knows. Its <code>objects</code> folder keeps the saved files, <code>refs</code> names the lines of history, and <code>HEAD</code> says which line you are on. Never edit them by hand: git does that. Delete <code>.git</code> and the files stay, but the whole history is gone.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code>. Make a practice folder, and in it a new repository called <code>notes</code>:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder, and in it a new repository called <code>notes</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/git &amp;&amp; cd ~/code/git
 git init -q -b main notes
 git -C notes status</pre></figure>

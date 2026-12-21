@@ -8,7 +8,7 @@ needs: [launcher]
 ---
 
 ## idea
-Every menu on this PC is drawn by rofi, the same program as the launcher. Each is a square box in the middle of the screen with a short list. The chosen row has green text. `Up` and `Down` move, typing narrows the list, `Enter` does the chosen row, and `Esc` closes the menu without doing anything.
+Every menu on this PC is drawn by rofi, the same program as the launcher. Each is a square box with a short list. The chosen row has green text. `Up` and `Down` move, `Enter` does the chosen row, and `Esc` closes the menu without doing anything. Typing narrows only the launcher and the key list; in the other menus it picks nothing.
 
 Four menus are worth knowing now:
 
@@ -17,11 +17,7 @@ Four menus are worth knowing now:
 - **Timer**, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or type any number of minutes and press `Enter`. What is left shows beside the clock, and goes when the time is up. While a timer runs, the menu's first row stops it. Start stopwatch starts it, and Stop stopwatch stops it; while it runs, its time shows beside the clock too.
 - **Screen sharing**: when a program, such as Firefox in a video call, asks to share your screen, a menu asks which screen. Pick it with `Enter`, or refuse with `Esc`.
 
-```term notice
-a small box in the top-right corner that tells you something, then goes away by itself
-```
-
-A row you type yourself also works. In the timer, type `7` and press `Enter` for a 7-minute timer. If your number also matches a row (like `3`, which matches `30`), press `Ctrl+Return` instead: it takes exactly what you typed.
+The timer also takes a number you type: type `7` and press `Enter` for a 7-minute timer. What you type is never matched to a row, so `3` gives 3 minutes, not 30.
 
 ## example
 Set a short timer:
@@ -62,7 +58,7 @@ a: Open Timer again and pick Stop stopwatch; its time leaves the bar.
 
 ## mistakes
 - Pressing `Enter` in the power menu just to look: the screen locks. Use `Esc` to leave.
-- Typing `3` in the timer and pressing `Enter`: the row 30 matches, so you get 30 minutes. Use `Ctrl+Return` for exactly what you typed.
+- Typing a word in the power menu to find a row: typing does nothing there. Use `Up` and `Down`.
 - Choosing Restart or Power off with unsaved work: programs close without asking. Save first.
 
 ## next

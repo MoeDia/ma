@@ -26,7 +26,7 @@ The `csv` module reads one row at a time, as a list of cells. CSV has no types, 
 Open a CSV file with `newline=""`. The `csv` module then handles line breaks itself, even ones inside a cell.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

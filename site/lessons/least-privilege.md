@@ -26,7 +26,7 @@ The kernel checks the bits on every open. It asks who is acting and what the bit
 Void follows the same rule for its own services. Each one is a runit service, and many of them, such as the database server, run as their own small user instead of root, so a fault in one cannot touch your files.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Make a practice folder and go into it:
 
 ```bash
 mkdir -p ~/code/security && cd ~/code/security

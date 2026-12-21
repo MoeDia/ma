@@ -62,7 +62,7 @@ The fifth way has no row in the menu. It is a command for Sway.
 ```
 
 ```answer
-In a terminal (Super+Return), type:
+In a terminal (Super+Enter), type:
 swaymsg exit
 The windows close and the text screen shows for a moment. Auto-login on tty1 logs you in, and the login starts Sway again, locked. Type your password: the bar and an empty workspace 1 come back. Firefox and the terminal are gone; open them again if you need them.
 ```

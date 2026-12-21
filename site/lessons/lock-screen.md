@@ -51,7 +51,7 @@ The script lives in the folder of small programs in your home: `~/.local/bin`.
 ```
 
 ```answer
-Super+Return, type: hello (no Enter).
+Super+Enter, type: hello (no Enter).
 Super+Escape. Type a wrong password and press Enter: the box clears, the lock stays.
 Type the right password and press Enter: the desktop returns, and "hello" is still at the prompt, because locking closes nothing.
 Then, in the terminal (Ctrl+U clears the word first):

@@ -50,7 +50,7 @@ a notice with a red frame at the top right: Tea / Put the kettle on?
 the terminal waits; it prints nothing yet
 ```
 
-In a second terminal (`Super+Return`):
+In a second terminal (`Super+Enter`):
 
 ```keys
 fnottctl actions    a rofi list opens with two rows: Yes, No

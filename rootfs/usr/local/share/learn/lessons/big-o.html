@@ -10,7 +10,7 @@
 <p>Big-O drops the small print. It does not say how many seconds; it says what a bigger input does to the work. A walk over a list is O(n). A loop inside a loop over the same list is O(n * n): every item is paired with every item. Doubling the input doubles an O(n) walk and makes an O(n * n) one four times the work, so the two part ways quickly.</p>
 <p>Pick by growth, not by feel. This is also why <code>x in a_set</code> beats <code>x in a_list</code> on a big list: the list is walked, the set is not.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code> and go to your practice folder:</p>
+<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
 <p>In <code>nvim growth.py</code>, count the steps of a search that walks a list from the front:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def steps(items, want):

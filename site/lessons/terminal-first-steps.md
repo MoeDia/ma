@@ -8,7 +8,7 @@ needs: [six-keys]
 ---
 
 ## idea
-`Super+Return` opens a terminal. On this PC the terminal is foot: a plain black window, nearly opaque, with green text where the shell is ready for you.
+`Super+Enter` opens a terminal. On this PC the terminal is foot: a plain black window, nearly opaque, with green text where the shell is ready for you.
 
 ```term terminal
 a window where you type orders for the computer, one line at a time
@@ -36,7 +36,7 @@ A few keys belong to foot itself. `Ctrl+Shift+C` copies the text you marked with
 Open a terminal and look around.
 
 ```keys
-Super+Return      a terminal opens; the prompt reads ~ $
+Super+Enter      a terminal opens; the prompt reads ~ $
 pwd  Enter        /home/ and your name: the folder you are in
 ls  Enter         your folders: Desktop, Documents, Downloads, Music, Pictures and more
 cd Pictures  Enter   the prompt now reads Pictures $
@@ -58,7 +58,7 @@ The key that stops a running program is the one that copies in other places, but
 ```
 
 ```answer
-Super+Return, then:
+Super+Enter, then:
   cd Downloads     the prompt reads Downloads $
   pwd              prints /home/you/Downloads
   cd               the prompt reads ~ $
@@ -70,7 +70,7 @@ Ctrl+=  makes the text bigger; Ctrl+0 resets it.
 ## quiz
 ```quiz
 q: Which key opens a terminal?
-a: Super+Return
+a: Super+Enter
 ```
 ```quiz
 q: The $ in the prompt is red. What does that tell you?

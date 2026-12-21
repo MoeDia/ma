@@ -31,8 +31,8 @@ A terminal on desk 2, the file manager on desk 1:
 
 ```keys
 Super+2        desk 2: empty; the 2 turns green
-Super+Return   a terminal fills desk 2
-Super+1        desk 1; the 2 is now brighter grey: it holds a window
+Super+Enter   a terminal fills desk 2
+Super+1        desk 1; the 2 is now grey: it holds a window
 Super+D        the launcher; type thu and press Enter for Thunar
 Super+2        back to the terminal, untouched
 ```
@@ -48,7 +48,7 @@ Sending moves the window, not you.
 ```
 
 ```answer
-You stay on desk 2, now empty. The terminal waits on desk 3, whose number turns brighter grey. To bring it back: Super+3, then Super+Shift+2, then Super+2, then Super+Shift+Q.
+You stay on desk 2, now empty. The terminal waits on desk 3, whose number now shows in grey. To bring it back: Super+3, then Super+Shift+2, then Super+2, then Super+Shift+Q.
 ```
 
 ## quiz

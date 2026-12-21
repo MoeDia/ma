@@ -26,7 +26,7 @@ The gcc line in this track is long, and each word earns its place. `-std=c23` as
 On Void the checkers' libraries come in a separate package, `libsanitizer-devel`. Install it once, as the example shows.
 
 ## example
-Open a terminal with `Super+Return`. Install the checkers once, make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Install the checkers once, make a practice folder and go into it:
 
 ```bash
 sudo xbps-install libsanitizer-devel

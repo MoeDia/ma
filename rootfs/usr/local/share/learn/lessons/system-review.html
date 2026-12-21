@@ -7,7 +7,7 @@
 <p class="term"><dfn>review</dfn> using what you learnt again, so it stays</p>
 <p>Almost every key lives in one file, <code>~/.config/sway/config</code>. Each <code>bindsym</code> line names a key and what it runs. Many of them run a small script in <code>~/.local/bin</code>, and each script uses one program:</p>
 <figure class="code"><figcaption>text</figcaption><pre>key              program               settings or script
-Super+Return     foot                  ~/.config/foot/foot.ini
+Super+Enter     foot                  ~/.config/foot/foot.ini
 Super+D          rofi, qalc            ~/.local/bin/launcher
 Super+V          cliphist, rofi        ~/.local/bin/clipboard
 Super+S          grim, slurp, satty    ~/.local/bin/shot
@@ -26,13 +26,13 @@ Super+T          Transmission          ~/.config/transmission/</pre></figure>
 <h2 id="example">example</h2>
 <p>Let the key-help sheet confirm one row of the map.</p>
 <table class="keys"><tr><td><kbd>Super+/</kbd></td><td>the key list opens, read from the Sway config</td></tr><tr><td><kbd>type: record</kbd></td><td>the list narrows to the recording key</td></tr><tr><td><kbd>Esc</kbd></td><td>the list closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>Super+r                exec $bin/record toggle</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Super+R   record</pre></figure>
 <p><code>$bin</code> is <code>~/.local/bin</code>, so the key runs <code>~/.local/bin/record</code>, which runs wf-recorder.</p>
 <h2 id="exercise">exercise</h2>
 <p>Pick <code>Super+Shift+B</code> and <code>Super+0</code>. For each, find its line in the Sway config, the script or program it runs, and one more place it touches: a settings file, a service or a log.</p>
 <details class="hint"><summary>show hint</summary><pre>grep -n &#x27;Shift+b\|+0 &#x27; ~/.config/sway/config</pre></details>
 <details class="answer"><summary>show answer</summary><pre>grep -n &#x27;Shift+b\|+0 &#x27; ~/.config/sway/config
-  Super+Shift+B: exec ~/.local/bin/popup bluetooth bluetui --ascii
+  Super+Shift+B: exec $bin/popup bluetooth bluetui --ascii
       bluetui talks to the bluetoothd system service: sudo sv status bluetoothd
   Super+0: exec $bin/level volume mute
       ~/.local/bin/level runs wpctl, which talks to PipeWire,

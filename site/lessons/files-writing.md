@@ -34,7 +34,7 @@ A few big writes are much faster than many small ones. Closing the file empties 
 A file outlives the program. One program writes it today; another, or the same one, reads it tomorrow.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

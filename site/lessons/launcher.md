@@ -30,7 +30,7 @@ Besides the installed programs, a few small tools of this PC live in the launche
 
 Each program shows by its name, centred in the box. When nothing matches what you typed, `Enter` works it out as a sum instead: the next lesson.
 
-The box also keeps notes. Type `n:` and the note, such as `n:call the bank at 9`, and press `Enter`. The note is added to the end of `notes.md` in your home folder, after a line of dashes, and the box closes. Open the file in any text editor to read them all.
+The box also keeps notes. Type `n:` and the note, such as `n:call the bank at 9`, and press `Enter`. The note is added to the end of `notes.md` in your home folder, below a line of dashes that parts it from the note before, and the box closes. Open the file in any text editor to read them all.
 
 ## example
 Start Firefox in four key presses:
@@ -75,7 +75,7 @@ a: n: and the note, then Enter. It goes to ~/notes.md.
 
 ## mistakes
 - Typing the whole name: two or three letters usually do. Look at the chosen row, then press `Enter`.
-- Pressing `Enter` with no match: nothing starts. Delete a letter or two with `Backspace` and check the spelling.
+- Pressing `Enter` on a misspelt name: with no match, the box works it out as a sum instead. Delete a letter or two with `Backspace` and check the spelling.
 
 ## next
 Next: sums, in the same box.

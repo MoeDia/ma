@@ -38,7 +38,7 @@ Enter            the line becomes 210 min, in green
 Enter            210 min is copied, and the box closes
 ```
 ```output
-one line: first the sum, then the answer 210 min
+the line holds only the answer: 210 min
 ```
 
 ## exercise

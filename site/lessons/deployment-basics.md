@@ -28,7 +28,7 @@ Third, nothing may depend on the folder you stand in. A relative path starts in 
 On this PC, `~/.local/bin` is in PATH, so a runnable file there works by its name alone. For a project with packages, `uv tool install` does the same job properly: it gives the program its own private Python packages and puts a link to its command in that folder. `uv tool dir --bin` prints which folder that is.
 
 ## example
-Open a terminal with `Super+Return`. Make a folder and a two-line Python file in it:
+Open a terminal with `Super+Enter`. Make a folder and a two-line Python file in it:
 
 ```bash
 mkdir -p ~/code/deploy && cd ~/code/deploy

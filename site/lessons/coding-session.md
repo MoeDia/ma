@@ -24,7 +24,7 @@ The loop:
 the same short cycle, again and again: test, change, run, look, keep
 ```
 
-Two windows side by side are enough: Neovim on the left, a terminal on the right for running and for git. `Super+Return` opens the second terminal; Sway puts it beside the first.
+Two windows side by side are enough: Neovim on the left, a terminal on the right for running and for git. `Super+Enter` opens the second terminal; Sway puts it beside the first.
 
 When you forget a command, `tldr` and a name shows short examples, and `man` and a name the full manual.
 

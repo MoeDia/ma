@@ -61,7 +61,7 @@ Filter by the name `yes`. Select it with `j` or `k`, then the key that stops a p
 ```
 
 ```answer
-Open a second terminal with Super+Return and type top.
+Open a second terminal with Super+Enter and type top.
 
 The cpu box shows one core near 100 %. Press f, type yes and press Enter: the list shows the yes process. Select it with j or k, press t, then confirm.
 

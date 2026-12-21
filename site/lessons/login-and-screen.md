@@ -34,7 +34,7 @@ The first window most people open is the terminal, a window where you type comma
 Open a terminal and ask the PC who you are:
 
 ```keys
-Super+Return   a terminal window opens and fills the screen
+Super+Enter   a terminal window opens and fills the screen
 whoami         then Enter: your user name
 hostname       then Enter: the computer's name
 ```
@@ -43,7 +43,7 @@ the two names you typed when this PC was installed, one under the other
 ```
 
 ## exercise
-Open a terminal with `Super+Return`. Press `Alt+Shift` and type a few letters: they come out in Arabic. Look at the bar's right end while you do it. Press `Alt+Shift` again and check you are back in English. Then close the terminal with `Super+Shift+Q`.
+Open a terminal with `Super+Enter`. Press `Alt+Shift` and type a few letters: they come out in Arabic. Look at the bar's right end while you do it. Press `Alt+Shift` again and check you are back in English. Then close the terminal with `Super+Shift+Q`.
 
 ```hint
 Watch which of EN and ع is bright before and after each switch.

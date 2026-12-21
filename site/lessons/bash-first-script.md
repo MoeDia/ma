@@ -30,7 +30,7 @@ Then run it as `./morning.sh`. The `./` means this folder. A bare name, `morning
 When you run `./morning.sh`, Linux opens the file and reads its first two characters. `#!` means: run the program named on this line, and give it the file. So `/usr/bin/env` finds bash, and bash reads the file line by line. Much of a Linux desktop is made of small scripts like this one.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Make a practice folder and go into it:
 
 ```bash
 mkdir -p ~/code/bash && cd ~/code/bash

@@ -115,3 +115,4 @@ what they saw.
 - [ ] 85. Menus without a typing field ignore typing (power, wallpapers, clipboard, notice actions, screen share): a stray key never picks a row.
 - [x] 86. Notices take the bar's look (its font, no frame) on solid black.
 - [x] 87. The empty clipboard says "Nothing copied yet", centred in its box.
+- [ ] 88. Bug hunt (21 Dec 2026): the notice-action and screen-share pickers no longer narrow as you type and get the usual menu frame; the clock turns green under the pointer like other clickable labels; the key list says Super+Enter; lessons, decisions and the checklist match the system again.

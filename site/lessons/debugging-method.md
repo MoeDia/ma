@@ -25,7 +25,7 @@ If a change does not help, put it back before you try the next. Two guesses stac
 Most bugs are found in the third step, not by staring at the code. Once you know where expected and real part ways, the fix is usually small.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder and go into it:
+Open a terminal with `Super+Enter`. Make a practice folder and go into it:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

@@ -24,7 +24,7 @@ A set keeps its values in a table, so asking "is this value in it?" takes the sa
 Unpacking takes a tuple apart: `x, y = (3, 4)` puts 3 in `x` and 4 in `y`.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

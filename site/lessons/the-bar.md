@@ -21,13 +21,10 @@ The middle box: the time, 12-hour, with seconds. Click it for the timer; while a
 On the right, each in its own box:
 
 - A red square and a running time, only while the screen is being recorded.
+- The name of a USB drive, only while one is plugged in. Click it to open or eject it.
 - Your user name, in green.
 - The date, as a short weekday and day/month, like `Wed 16/12`. Click it and a month calendar appears, today in green; click again and it goes.
 - The keyboard layout you are typing in: `EN` or `ع`. A click switches, like `Alt+Shift`.
-
-```term tooltip
-a small box that appears while the mouse rests on something, and goes when it leaves
-```
 
 There is no tray of icons. Volume and brightness are not on the bar either: their keys show a small pop-up with the level when you change them. Each thing you need has a part of the bar or a key.
 
@@ -72,7 +69,7 @@ a: The screen is being recorded.
 ## mistakes
 - Looking for a tray of small icons: there is none. Each program has a part of the bar or a key.
 - Resting the mouse on the date and waiting: nothing shows. Click it.
-- Thinking the play sign is missing because music is broken: it shows only while something is playing or paused.
+- Looking for the volume on the bar: there is none. Press `Super+-` or `Super+=` and its pop-up shows the level.
 
 ## next
 Next: the launcher, the quickest way to start any program.

@@ -14,7 +14,7 @@
 <p>A few big writes are much faster than many small ones. Closing the file empties the buffer, so the end of the <code>with</code> block is the moment it is all saved.</p>
 <p>A file outlives the program. One program writes it today; another, or the same one, reads it tomorrow.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code> and go to your practice folder:</p>
+<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
 <p>In <code>nvim log.py</code>, a reading log: one book written, one added, then the file read back.</p>
 <figure class="code"><figcaption>python</figcaption><pre>with open(&quot;read.txt&quot;, &quot;w&quot;) as f:

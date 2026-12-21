@@ -1,9 +1,7 @@
 #!/bin/sh
-# Power menu: lock, sleep, restart, power off. By the arrows: typing neither searches nor counts
-# (rows stay, no typed entry), so a stray key can never pick Power off.
+# Power menu: lock, sleep, restart, power off. By the arrows: a stray key can never pick Power off.
 set -eu
-choice=$(printf '%s\0permanent\037true\n' Lock Sleep Restart 'Power off' |
-    "$HOME/.local/bin/front" menu power -dmenu -sync -no-custom -theme ~/.config/rofi/menu.rasi) || exit 0
+choice=$(printf 'Lock\nSleep\nRestart\nPower off\n' | "$HOME/.local/bin/front" pick power -theme ~/.config/rofi/menu.rasi) || exit 0
 case $choice in
     Lock) exec lock ;;
     Sleep)   # wakes up locked; /etc/zzz.d turns the lights off and on, the cooler display needs 3 s

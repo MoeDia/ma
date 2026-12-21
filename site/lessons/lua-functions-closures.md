@@ -26,7 +26,7 @@ Write `local function name`, not a bare `function name`. A bare one is global: a
 The full rules are in the [Lua 5.4 manual, function definitions](https://www.lua.org/manual/5.4/manual.html#3.4.11).
 
 ## example
-Open a terminal with `Super+Return` and make a practice folder:
+Open a terminal with `Super+Enter` and make a practice folder:
 
 ```bash
 mkdir -p ~/code/lua && cd ~/code/lua

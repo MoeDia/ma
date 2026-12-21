@@ -18,7 +18,7 @@ the right one: the lock closes</pre></figure>
 <h2 id="exercise">exercise</h2>
 <p>Open a terminal and type a word at the prompt without pressing <code>Enter</code>. Lock the screen, type a wrong password on purpose, then the right one. Check whether the word is still waiting in the terminal. Then find the two waiting times in the lock script.</p>
 <details class="hint"><summary>show hint</summary><pre>The script lives in the folder of small programs in your home: `~/.local/bin`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+Return, type: hello (no Enter).
+<details class="answer"><summary>show answer</summary><pre>Super+Enter, type: hello (no Enter).
 Super+Escape. Type a wrong password and press Enter: the box clears, the lock stays.
 Type the right password and press Enter: the desktop returns, and &quot;hello&quot; is still at the prompt, because locking closes nothing.
 Then, in the terminal (Ctrl+U clears the word first):

@@ -18,8 +18,8 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
             s/layout toggle split/toggle split/; s/layout tabbed/tabs/; s/floating toggle/float/;
             s/focus mode_toggle/focus float\/tile/; s/resize (shrink|grow) (width|height) 10px/\1 \2/' |
     # keys as printed on them: Super+D, Super+/
-    awk 'BEGIN {split("slash / backslash \\ bracketleft [ bracketright ] minus - equal = comma , period . space Space", m, " ")
-                for (i = 1; i < 20; i += 2) sign[m[i]] = m[i + 1]}
+    awk 'BEGIN {k = split("slash / backslash \\ bracketleft [ bracketright ] minus - equal = comma , period . space Space Return Enter", m, " ")
+                for (i = 1; i < k; i += 2) sign[m[i]] = m[i + 1]}
          {n = split($1, p, "+"); if (p[n] in sign) p[n] = sign[p[n]]; else if (length(p[n]) == 1) p[n] = toupper(p[n])
           k = p[1]; for (i = 2; i <= n; i++) k = k "+" p[i]
           $1 = ""; sub(/^ /, ""); print k "\t" $0}' |

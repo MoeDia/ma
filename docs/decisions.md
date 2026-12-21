@@ -1,9 +1,9 @@
 # Decisions
 
-What the system is and why, as it stands. The design's measurements are in `design/README.md`.
+What the system is and why, as it stands, with the design's measurements.
 
 ## Rules
-1. **Zero layout defects.** No alignment, spacing, layout or border problem ships. Every real screen is measured against `design/README.md` by script and fixed without asking.
+1. **Zero layout defects.** No alignment, spacing, layout or border problem ships. Every real screen is measured against the sizes here and fixed without asking.
 2. **Zero problems.** No warnings, errors, instability, build issues, unclean or slow code, or unreliable methods. It is a daily driver and must work 100 %.
 3. **Clean and unrelated (owner, 19 Dec 2026).** The repo, the ISO and the PC relate to no outside project, person or entity: no other distribution, desktop or project, none of the owner's other work, no personal names, no sources or credits. Allowed: the programs the system runs, Void itself, and public names that are an intentional part of a lesson. Code is clean, structured, precise and fast, with plain names checked against Void's packages. The ISO and the PC are scanned by hand before release (`pc-checklist.md` § 14); no scan script exists, and its words are never written down here. At the very end the working files go (`CLAUDE.md`, `PROGRESS.md`, `docs/` and the test tools; the list confirmed with the owner then) and git history is flattened into one commit by a neutral author.
 4. **Survives updates.** Every setting lives where xbps never overwrites it: our own files under /etc and /usr/local, configuration files xbps keeps on update, and the user's home. No package-owned file is replaced. A full `xbps-install -Su` in the test VM must leave the system clean.
@@ -46,7 +46,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Files on the PC:** plain files. `rootfs/` is copied to `/`, `home/` into the user's home; the installer keeps nothing else.
 
 ## Desktop
-- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Workspaces 1–3 always shown; games open on 3.
+- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Only the workspaces in use show on the bar; games open on 3.
 - **Keyboard layouts:** US and Arabic, Alt+Shift.
 - **Apps:**
 
@@ -78,7 +78,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Clock:** 12-hour with seconds; the date as a short weekday and dd/mm (`Wed 16/12 9:41:07 PM`).
 - **Folders:** standard names. Screenshots go to `~/Pictures/Screenshots`, recordings to `~/Videos/Recordings`; both are also copied to the clipboard.
 - **Idle:** the screen never locks or blanks on its own.
-- **Not wanted:** night light, do-not-disturb, chat apps, weather, quick settings, a downloads tracker, notes, a theme switch.
+- **Not wanted:** night light, do-not-disturb, chat apps, weather, quick settings, a downloads tracker, a notes app (the launcher's `n:` notes are enough), a theme switch.
 
 ## Features (small scripts)
 - **Media:** one mpv window reused; music and any MPRIS player controlled from the keys; no sign in the bar (owner, 19 Dec 2026). A YouTube video left paused on a page you have gone away from stays paused.
@@ -110,10 +110,10 @@ What the system is and why, as it stands. The design's measurements are in `desi
   - ground pitch black `#000000` (owner, 17 Dec 2026), text `#cccccc` (13.1 : 1), muted `#8f8f8f` (6.5 : 1), faint `#727272` (4.4 : 1);
   - accent, meaning "here": Void's dark-mode green `#62b086` (8.1 : 1);
   - Void's logo greens (`#478061`, `#295340`): only Void's logo and the PC's lights.
-- **One accent means "here":** the focused window, the active workspace, the text cursor, and the chosen item in any list or menu. No exceptions: folders are grey (owner, 17 Dec 2026).
+- **One accent means "here":** the focused window, the active workspace, the text cursor, and the chosen item in any list or menu. Folders are grey (owner, 17 Dec 2026). Also green: the user name on the bar, a worked-out answer in the launcher and a notice's progress bar (owner, 21 Dec 2026).
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.
-- **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
-- **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
+- **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen, except the timer under the clock and the calendar and drives panels under their labels. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
+- **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026), and the bar's boxes, 70 % black (owner, 21 Dec 2026).
 - **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
 - **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.

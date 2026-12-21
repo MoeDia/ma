@@ -32,7 +32,7 @@ Raise when a value makes no sense, such as a book of zero pages. Carrying on wou
 An exception is a value, like a number or a text. `raise` throws it up out of the function, to the caller: the line that called it. Then to the caller's caller. If nobody catches it, it reaches the top, and Python prints the traceback and stops.
 
 ## example
-Open a terminal with `Super+Return` and go to your practice folder:
+Open a terminal with `Super+Enter` and go to your practice folder:
 
 ```bash
 mkdir -p ~/code/python && cd ~/code/python

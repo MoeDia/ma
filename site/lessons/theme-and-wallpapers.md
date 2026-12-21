@@ -84,4 +84,4 @@ a: icons; the update command runs it after the packages are updated.
 - Changing colours inside one app to match: the look comes from the shared settings above. Leave each app on its defaults.
 
 ## next
-Next, the terminal: the window where you type commands, opened with `Super+Return`.
+Next, the terminal: the window where you type commands, opened with `Super+Enter`.

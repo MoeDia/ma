@@ -9,7 +9,7 @@
 <p>When the shell starts a program, it hands over the words as a list. Python keeps that list in <code>sys.argv</code>, the script&#x27;s own name first.</p>
 <p>The <code>argparse</code> module reads that list for you. <code>add_argument(&quot;name&quot;)</code> makes a required word. <code>add_argument(&quot;--times&quot;, type=int, default=1)</code> makes a flag that holds a number and is 1 when left out. <code>parse_args()</code> matches each word to an <code>add_argument</code> and turns the text into the type you asked for. Give it nothing, and it reads what you typed. It also writes a <code>--help</code> page for free.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Return</code> and go to your practice folder:</p>
+<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
 <p>First, the raw list the shell hands over:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import sys; print(sys.argv)&#x27; Ren --times 2</pre></figure>

@@ -3,6 +3,7 @@
 # and Escape and the close key mean it. The key or click that opened it closes it again.
 #   front menu NAME ROFI-OPTIONS...   a menu; opening another one replaces it
 #   front run NAME COMMAND...         the same, for a command that opens its own menus
+#   front pick NAME ROFI-OPTIONS...   a menu of the rows on stdin, by the arrows: typing picks nothing
 #   front panel calendar|drives       open or close a panel under the bar
 #   front close [PANEL]               close what is in front, else the window; or only that panel
 set -eu
@@ -20,7 +21,7 @@ close_panel() {
 }
 
 case ${1:-} in
-menu|run)
+menu|run|pick)
     how=$1 name=$2; shift 2
     panel=$(open_panel); [ -z "$panel" ] || close_panel "$panel"
     # a menu holds this lock while it is open
@@ -34,7 +35,12 @@ menu|run)
     echo "$name" > "$run"
     trap active EXIT
     behind
-    if [ "$how" = run ]; then "$@" 9>&-; else rofi "$@" 9>&-; fi ;;
+    case $how in
+        run) "$@" 9>&- ;;
+        menu) rofi "$@" 9>&- ;;
+        pick) while IFS= read -r row; do printf '%s\0permanent\037true\n' "$row"; done |
+            rofi -dmenu -sync -no-custom "$@" 9>&- ;;
+    esac ;;
 panel)
     exec 8>"$run.panel"; flock 8   # quick clicks take turns
     close_menu || true
@@ -50,5 +56,5 @@ close)
         panel=$(open_panel)
         if [ -n "$panel" ]; then close_panel "$panel"; else swaymsg -q kill; fi
     fi ;;
-*) echo "usage: front menu NAME ROFI-OPTIONS..., front run NAME COMMAND..., front panel NAME, or front close [PANEL]" >&2; exit 2 ;;
+*) echo "usage: front menu|pick NAME ROFI-OPTIONS..., front run NAME COMMAND..., front panel NAME, or front close [PANEL]" >&2; exit 2 ;;
 esac

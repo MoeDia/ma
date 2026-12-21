@@ -17,7 +17,7 @@ keys held down together, written with a + between them, like Super+D
 Six chords open most of what you need on the first day:
 
 - `Super+D` opens the launcher. Type a few letters of a program's name, then `Enter`.
-- `Super+Return` opens a terminal.
+- `Super+Enter` opens a terminal.
 - `Super+/` lists every key. Type a word and the list narrows.
 - `Super+Shift+Q` closes the window you are in.
 - `Super+Escape` locks the screen.
@@ -30,7 +30,7 @@ a box where you type a few letters of a program's name to start it
 Some chords open a window. A window stays until you close it with `Super+Shift+Q`. Others open a menu over everything for a moment. `Esc` closes a menu, and so does the chord that opened it or `Super+Shift+Q`. Its frame is green while it is in front, and the windows behind go grey.
 
 ```term menu
-a short list over the windows; arrows or letters pick a row, Enter does it, Esc closes it
+a short list over the windows; the arrows pick a row, Enter does it, Esc closes it
 ```
 
 The key list is read straight from the desktop's own settings. So it is never out of date: if a key is not in it, the key does nothing.
@@ -56,7 +56,7 @@ On the lock screen, type your password and press Enter to come back.
 ```
 
 ```answer
-Windows: Super+Return (terminal); Super+D, Super+/ and Super+Shift+E open menus that Esc closes; Super+Escape locks (your password brings you back); Super+Shift+Q closes the window you are in. Typing lock in the key list leaves one line: Super+Escape, which runs the lock.
+Windows: Super+Enter (terminal); Super+D, Super+/ and Super+Shift+E open menus that Esc closes; Super+Escape locks (your password brings you back); Super+Shift+Q closes the window you are in. Typing lock in the key list leaves one line: Super+Escape, which runs the lock.
 ```
 
 ## quiz

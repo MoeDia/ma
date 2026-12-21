@@ -62,37 +62,38 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [x] Nothing listens to the outside: `ss -tlnp` shows only 127.0.0.1 addresses (mpd 6600; 8417 once the site is open).
 
 ## 5. How the desktop looks
-- [ ] The bar: three chunks along the top (workspaces, the clock, the rest), framed like windows.
-      Their outer edges line up with the windows' frames.
-- [ ] Workspaces: open windows on 4, 5, 7 and 9. The left chunk grows evenly in order (1 2 3 4 5 7 9),
-      the active one green. Close them: back to 1 2 3. The middle and right chunks never move.
-- [ ] Clock: 12-hour with seconds. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
+- [ ] The bar: see-through black boxes with no frame (workspaces, the clock, then one each on the right).
+      The outer edges line up with the windows' frames.
+- [ ] Workspaces: open windows on 4, 5, 7 and 9. Only desks in use show, in order (1 4 5 7 9), the active
+      one green. Close them: back to the one you are on. The clock and the right boxes never move.
+- [ ] Clock: 12-hour with seconds, one colour; a running timer and stopwatch show beside it. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
 - [ ] Date: `Sat 19/12`. Click it: the calendar opens; click again: it closes.
 - [ ] User name, then the date, then EN or ع. Switching layouts moves nothing else.
 - [ ] Recording sign: red ■ with the time while recording.
 - [ ] Windows: thin borders, 8 px gaps, the focused border green; no animation.
-- [ ] The terminal shows the wallpaper through, dimmed; everything else is opaque black.
+- [ ] The terminal shows the wallpaper through, dimmed; the bar's boxes are 70 % black; everything else is opaque black.
 - [ ] Square corners everywhere: bar, menus, notices, pop-ups, GTK apps, Firefox, the lock field.
-- [ ] Fonts: Plex Sans in apps, Plex Mono in the bar, Fira Mono in terminals; Arabic text
+- [ ] Fonts: Plex Sans in apps, Plex Mono in the bar and notices, Fira Mono in terminals; Arabic text
       (a site in Firefox, a file name in Thunar) shows in Plex Sans Arabic, not boxes.
 - [ ] Icons: each app its own icon; Thunar's folders grey, file types from Papirus.
 - [ ] Every GTK and Qt app is dark (Thunar, Transmission, LibreOffice, zathura, Syncplay, Steam's own look aside).
-- [ ] Notices (`notify-send hello`): square, readable, gone after a few seconds.
-- [ ] Pointer: Adwaita black, the same size over every app.
+- [ ] Notices (`notify-send hello`): solid black, the bar's font, no frame, gone after a few seconds.
+- [ ] Pointer: white (Vanilla DMZ, 24 px), the same size over every app.
 
 ## 6. Every key (try each in EN, then again with ع active)
 | Keys | Should do | EN | ع |
 |---|---|---|---|
 | Super+Enter | terminal | [ ] | [ ] |
-| Super+D | app launcher (empty field) | [ ] | [ ] |
-| Super+C | calculator; `gold` gives 1 g of 24k in AED; `100 usd to aed` shows only the answer; Enter copies | [ ] | [ ] |
-| Super+V | clipboard with picture thumbnails; Enter pastes the chosen one back | [ ] | [ ] |
+| Super+D | launcher: programs as you type; a sum and Enter gives the answer in green (`gold` = 1 g of 24k in AED), Enter again copies it; `n:text` adds a note to ~/notes.md | [ ] | [ ] |
+| Super+V | clipboard with 96 px pictures; Enter copies the chosen one back; typing does nothing | [ ] | [ ] |
 | Super+/ | the keys list, aligned, in plain words | [ ] | [ ] |
 | Super+S | pick a region → satty opens; saved in ~/Pictures/Screenshots and copied | [ ] | [ ] |
 | Super+Shift+S | whole screen saved and copied | [ ] | [ ] |
 | Super+R | recording on (red sign); again: off, saved in ~/Videos/Recordings and copied | [ ] | [ ] |
 | Super+Escape | lock; the monitor goes off after 8 s | [ ] | [ ] |
 | Super+Shift+E | power menu: Lock, Sleep, Restart, Power off | [ ] | [ ] |
+| Super+T | Transmission | [ ] | [ ] |
+| Super+M | sound pop-up (wiremix), centred | [ ] | [ ] |
 | Super+Shift+B | Bluetooth pop-up (bluetui), centred | [ ] | [ ] |
 | Super+Shift+W | wallpaper picker: opens at the picture in use, title and painter on top, no lines, no search | [ ] | [ ] |
 | Super+- / Super+= / Super+0 | volume down / up (stops at 0 and 100) / mute; pop-up each time | [ ] | [ ] |
@@ -129,13 +130,14 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] **zathura**: opens a PDF from Thunar; keys work.
 - [ ] **mpv**: opening a second video from Thunar reuses the same window; it resumes where you stopped.
 - [ ] **imv**: opens a picture from Thunar; next and previous.
-- [ ] **mpd + rmpc**: put music in ~/Music; `rmpc` lists and plays it; the bar's sign follows.
+- [ ] **mpd + rmpc**: put music in ~/Music; `rmpc` lists and plays it; Super+[ ] \ control it.
 - [ ] **wiremix**: shows the output and mic, and changes volume.
 - [ ] **Syncplay**: opens, dark, and joins a room.
 - [ ] **Steam**: logs in; a native game and a Proton game install and run at 144 Hz with sound; the game opens on
       workspace 3; quitting returns cleanly.
 - [ ] **OCR** (launcher → read text): an English and an Arabic region are copied as text.
-- [ ] **Timer** (launcher → timer): 5 minutes gives a notice at the end; the stopwatch starts and stops.
+- [ ] **Timer** (a click on the clock): 5 minutes shows beside the clock and goes at the end, with no notice;
+      a typed 3 gives 3 minutes; Start stopwatch counts beside the clock, Stop stopwatch ends it.
 - [ ] **shrink**: `shrink photo.jpg` writes `photo-small.jpg` next to it; `shrink file.pdf pdf-small` works.
 - [ ] **Wallpapers**: pick one; it stays after Super+Shift+C and after a restart; deleting the current
       picture from ~/Pictures/Wallpapers leaves black and no error.
@@ -160,7 +162,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] Sound in a 32-bit game (Steam) and in a Proton game.
 
 ## 10. Files, drives, clipboard, screenshots
-- [ ] Plug in a USB stick: a notice appears; it opens in Thunar; eject from Thunar is safe (the notice says so).
+- [ ] Plug in a USB stick: its name shows on the bar; a click opens it in Thunar or ejects it (a notice says when to pull it out).
 - [ ] Clipboard: copy text and a picture; Super+V shows both, the picture as a sharp thumbnail.
 - [ ] Screenshots and recordings land in the right folders with sensible names and paste into Firefox.
 

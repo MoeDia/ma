@@ -31,9 +31,10 @@ window zathura       ".app_id == \"org.pwmt.zathura\""         zathura
 window mpv           ".app_id == \"mpv\""                      mpv --idle --force-window
 window imv           ".app_id == \"imv\""                      imv "$img"
 window satty         ".app_id == \"com.gabm.satty\""           satty --filename "$img"
+window transmission  ".app_id | startswith(\"com.transmissionbt.transmission\")" transmission-gtk
 window syncplay      ".app_id == \"syncplay\" or .window_properties.class == \"Syncplay\"" syncplay
 window bluetui       ".app_id == \"popup-bluetooth\""          "$HOME/.local/bin/popup" bluetooth bluetui --ascii
-window wiremix       ".app_id == \"wiremix\""                  foot --app-id wiremix wiremix
+window wiremix       ".app_id == \"popup-sound\""             "$HOME/.local/bin/popup" sound wiremix
 window rmpc          ".app_id == \"rmpc\""                     foot --app-id rmpc rmpc
 window btop          ".app_id == \"btop\""                     foot --app-id btop btop
 window nvim          ".app_id == \"nvim\""                     foot --app-id nvim nvim

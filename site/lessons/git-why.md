@@ -32,7 +32,7 @@ A new repository is an empty notebook: git records nothing until you ask. Inside
 `.git` holds everything git knows. Its `objects` folder keeps the saved files, `refs` names the lines of history, and `HEAD` says which line you are on. Never edit them by hand: git does that. Delete `.git` and the files stay, but the whole history is gone.
 
 ## example
-Open a terminal with `Super+Return`. Make a practice folder, and in it a new repository called `notes`:
+Open a terminal with `Super+Enter`. Make a practice folder, and in it a new repository called `notes`:
 
 ```bash
 mkdir -p ~/code/git && cd ~/code/git

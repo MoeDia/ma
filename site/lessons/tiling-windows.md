@@ -35,9 +35,9 @@ To change sizes, press `Super+Shift+R`. Now `H` and `L` shrink and grow the widt
 Three terminals, then a change of shape:
 
 ```keys
-Super+Return   one terminal fills the screen
-Super+Return   two terminals, side by side
-Super+Return   three columns of equal width
+Super+Enter   one terminal fills the screen
+Super+Enter   two terminals, side by side
+Super+Enter   three columns of equal width
 Super+E        the three become rows, one above the other
 Super+E        back to three columns
 ```
