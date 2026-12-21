@@ -14,7 +14,7 @@ Four menus are worth knowing now:
 
 - **Power**, `Super+Shift+E`: Lock, Sleep, Restart, Power off. The first row is chosen when it opens, so `Enter` right away locks the screen.
 - **Keys**, `Super+/`, or Keys in the launcher: every key of the desktop, read from Sway's own settings. Type a word to narrow it. It only shows; `Enter` and `Esc` both close it.
-- **Timer**, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or the stopwatch. What is left shows beside the clock. When the time is up, a notice tells you. While a timer runs, the menu's first row stops it. Pick stopwatch once to start it and again to stop it; a notice shows the time it ran.
+- **Timer**, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or the stopwatch. What is left shows beside the clock, and goes when the time is up. While a timer runs, the menu's first row stops it. Pick stopwatch once to start it and again to stop it; while it runs, its time shows beside the clock too.
 - **Screen sharing**: when a program, such as Firefox in a video call, asks to share your screen, a menu asks which screen. Pick it with `Enter`, or refuse with `Esc`.
 
 ```term notice
@@ -32,7 +32,7 @@ tim  Enter     the timer menu: 5, 10, 15, 30, 60, stopwatch
 Down  Enter    10 minutes are set; the menu closes
 ```
 ```output
-10:00, counting down, beside the clock; at the end a notice reads "10 min are up"
+10:00, counting down, beside the clock; at the end it goes
 ```
 
 ## exercise
@@ -57,7 +57,7 @@ a: Click the clock, or start Timer from the launcher.
 ```
 ```quiz
 q: How do you stop the stopwatch?
-a: Open Timer again and pick stop stopwatch; a notice shows how long it ran.
+a: Open Timer again and pick stop stopwatch; its time leaves the bar.
 ```
 
 ## mistakes

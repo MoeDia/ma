@@ -101,8 +101,13 @@ what they saw.
 - [ ] 70. The bar is separate boxes: workspaces as squares (green where you are), user, date and layout each in its own box.
 - [x] 71. The bar's boxes are back, a little see-through; the workspaces in use are triangles with an empty eye.
 - [x] 72. Super+D is one small box for programs and sums; Super+C is gone.
-- [ ] 77. A worked-out answer in the Super+D box shows in green, and Backspace makes it plain.
+- [x] 77. A worked-out answer in the Super+D box shows in green, and Backspace makes it plain.
 - [x] 73. Typing in the timer sits in the middle of its box; no circle beside the clock.
 - [x] 74. The pointer is white and a comfortable size.
 - [x] 76. The terminal prompt ends in a green `$`, red after a failed command.
-- [ ] 78. In Super+D, `n:` and text adds a note to ~/notes.md, parted by a line of dashes.
+- [x] 78. In Super+D, `n:` and text adds a note to ~/notes.md, parted by a line of dashes.
+- [ ] 79. Clipboard pictures show sharp.
+- [ ] 80. The key list is grouped under headings, repeated keys on one row.
+- [ ] 81. The bar's boxes have no frame; the desks are Void green dots; the clock's seconds are plain.
+- [ ] 82. The stopwatch shows on the bar; the timer and stopwatch send no notices.
+- [ ] 83. Notices look like a small terminal: its font, size and black, compact.

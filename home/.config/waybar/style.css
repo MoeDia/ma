@@ -23,11 +23,11 @@ window#waybar { background: transparent; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
 
 /* each part is its own box, 8 px apart like the windows: 70 % black, so the painting shows a little
-   through, with a frame of the same black */
+   through, and no frame (its 1 px stays, so nothing moves) */
 #workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
 #clock.date, #custom-layout {
     background: rgba(0, 0, 0, 0.70);
-    border: 1px solid rgba(0, 0, 0, 0.70);
+    border: 1px solid transparent;
     color: @ink;
     margin: 0 0 0 8px;
     padding: 0 12px;
@@ -38,17 +38,17 @@ window#waybar { background: transparent; color: @ink; }
 #custom-layout { min-width: 16px; }
 #custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
-/* workspaces: only those in use, a triangle with an empty eye each (desk*.svg), 16 x 14 px, 8 apart,
-   in one box: an outline, filled green where you are, red where a window asks for you */
+/* workspaces: only those in use, an 8 px Void green dot each, 8 apart, in one box: a ring, and
+   filled where you are; red where a window asks for you */
 #workspaces { margin: 0; padding: 0 8px; }
 #workspaces button {
-    min-width: 16px; min-height: 14px; padding: 0; margin: 5px 4px;   /* 5 + 14 + 5 + the frame = 26 */
-    border: none; box-shadow: none;
-    background: url("desk.svg") center / 16px 14px no-repeat;
+    min-width: 6px; min-height: 6px; padding: 0; margin: 8px 4px;   /* 8 + 8 + 8 + the frame = 26 */
+    border: 1px solid @accent; border-radius: 50%; box-shadow: none;
+    background: transparent;
 }
 #workspaces button label { padding: 0; margin: 0; font-size: 1px; }
-#workspaces button.focused { background-image: url("desk-here.svg"); }
-#workspaces button.urgent { background-image: url("desk-alert.svg"); }
+#workspaces button.focused { background: @accent; }
+#workspaces button.urgent { background: @red; border-color: @red; }
 
 /* green under the pointer: labels that answer a click */
 /* a resize under way (Super+Shift+R) */

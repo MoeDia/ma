@@ -17,16 +17,43 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
             s/record toggle/record/; s/transmission-gtk/torrents/; s/move window to workspace/move window to/; s/ splith/ split sideways/;
             s/layout toggle split/toggle split/; s/layout tabbed/tabs/; s/floating toggle/float/;
             s/focus mode_toggle/focus float\/tile/; s/resize (shrink|grow) (width|height) 10px/\1 \2/' |
-    # the keys end and the actions start at the middle of the box
     # keys as printed on them: Super+D, Super+/
     awk 'BEGIN {split("slash / backslash \\ bracketleft [ bracketright ] minus - equal = comma , period . space Space", m, " ")
                 for (i = 1; i < 20; i += 2) sign[m[i]] = m[i + 1]}
          {n = split($1, p, "+"); if (p[n] in sign) p[n] = sign[p[n]]; else if (length(p[n]) == 1) p[n] = toupper(p[n])
-          $1 = p[1]; for (i = 2; i <= n; i++) $1 = $1 "+" p[i]
-          k[NR] = $1; $1 = ""; sub(/^ /, ""); c[NR] = $0
-          if (length(k[NR]) > w) w = length(k[NR]); if (length($0) > w) w = length($0)}
-         END {for (i = 1; i <= NR; i++) printf "%*s   %-*s\n", w, k[i], w, c[i]}' > "$list"
+          k = p[1]; for (i = 2; i <= n; i++) k = k "+" p[i]
+          $1 = ""; sub(/^ /, ""); print k "\t" $0}' |
+    # keys that differ by a number or a direction share one row; the rows go under headings
+    awk -F'\t' '
+        function add(g, k, c) { if ((k, c) in seen) return; seen[k, c]; n[g]++; key[g, n[g]] = k; act[g, n[g]] = c
+                                 if (length(k) > kw) kw = length(k); if (length(c) > cw) cw = length(c) }
+        $2 ~ /^workspace [1-9]$/              { add("desks", "Super+1-9", "go to desk"); next }
+        $2 ~ /^move window to [1-9]$/         { add("desks", "Super+Shift+1-9", "move window there"); next }
+        $2 ~ /^focus (left|down|up|right)$/   { add("windows", "Super+H J K L", "focus"); next }
+        $2 ~ /^move (left|down|up|right)$/    { add("windows", "Super+Shift+H J K L", "move window"); next }
+        $2 ~ /^(shrink|grow) /                { add("resizing", "H J K L, arrows", "resize"); next }
+        $2 == "end resize"                     { add("resizing", "Enter, Esc", "end resize"); next }
+        $2 ~ /^volume /                        { add("sound", "Super+- =", "volume"); next }
+        $2 ~ /^brightness /                    { add("sound", "Super+Shift+- =", "brightness"); next }
+        $2 ~ /track$/                          { add("sound", "Super+[ ]", "track"); next }
+        $2 ~ /^(mute|play or pause)$/          { add("sound", $1, $2); next }
+        $2 ~ /^(shot|record)/                  { add("screen", $1, $2); next }
+        $2 ~ /^(lock|power|reload)$/           { add("system", $1, $2); next }
+        $2 == "resize mode"                    { first = $1; next }   # it heads its group
+        $2 ~ /^(close|split|toggle|tabs|fullscreen|float|focus)/ { add("windows", $1, $2); next }
+        { add("apps", $1, $2) }
+        END {
+            if (first != "") { for (i = n["resizing"]; i > 0; i--) { key["resizing", i + 1] = key["resizing", i]; act["resizing", i + 1] = act["resizing", i] }
+                               n["resizing"]++; key["resizing", 1] = first; act["resizing", 1] = "resize mode" }
+            # the keys end and the actions start at the middle of the box
+            w = kw > cw ? kw : cw; print 2 * w + 3
+            split("apps screen sound windows desks resizing system", order, " "); name["sound"] = "sound and light"
+            for (o = 1; o <= 7; o++) { g = order[o]; if (!n[g]) continue
+                printf "%s<span foreground=\"#727272\">%s</span>\n", (o > 1 ? "\n" : ""), (g in name ? name[g] : g)
+                for (i = 1; i <= n[g]; i++) printf "%*s   %-*s\n", w, key[g, i], w, act[g, i] }
+        }' > "$list"
 # the box fits the longest line: 8 px a letter, 12 px each side, the 1 px frame
-width=$(( ($(head -1 "$list" | wc -m) - 1) * 8 + 26 ))
-"$HOME/.local/bin/front" menu keys -dmenu -sync -i -theme ~/.config/rofi/keys.rasi \
+width=$(( $(head -1 "$list") * 8 + 26 ))
+sed -i 1d "$list"
+"$HOME/.local/bin/front" menu keys -dmenu -sync -i -markup-rows -selected-row 1 -theme ~/.config/rofi/keys.rasi \
     -theme-str "window { width: ${width}px; }" < "$list" >/dev/null || true

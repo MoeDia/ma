@@ -10,7 +10,7 @@ entries() {   # each entry's text, a picture as its kind and size with its thumb
         $2 ~ /^\[\[ binary data .* (png|jpe?g|bmp|webp) / {
             f = d "/" $1 ".png"
             if (system("test -f \"" f "\"") != 0)
-                system("printf %s \"" $1 "\" | cliphist decode | magick - -thumbnail 128x64 png:\"" f "\"")
+                system("printf %s \"" $1 "\" | cliphist decode | magick - -thumbnail 40x40^ -gravity center -extent 40x40 png:\"" f "\"")
             n = split($2, w, " ")
             printf "picture, %s\0icon\x1f%s\x1finfo\x1f%s\x1fpermanent\x1ftrue\n", w[n - 1], f, $1
             next

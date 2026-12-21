@@ -1,12 +1,16 @@
 #!/bin/bash
-# Waybar: the time as "9:41:07 PM", the seconds in Void green, and while a timer runs, what is left
-# of it. Wakes at the start of each second, so the seconds never drift; starts no program.
+# Waybar: the time as "9:41:07 PM"; beside it what is left of a timer and the stopwatch's time, while
+# they run (the timer script's files). Wakes at the start of each second, so the seconds never
+# drift; starts no program.
 run=${XDG_RUNTIME_DIR:?}/timer
 while :; do
-    left=""
+    more=""
     if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( s = end - EPOCHSECONDS, s > 0 )); then
-        printf -v left '   %d:%02d' $((s / 60)) $((s % 60))
+        printf -v more '   %d:%02d' $((s / 60)) $((s % 60))
     fi
-    printf '{"text":"%(%-I:%M:)T<span foreground=\\"#62b086\\">%(%S)T</span>%( %p)T%s"}\n' -1 -1 -1 "$left"
+    if [[ -r $run/stopwatch ]] && read -r start < "$run/stopwatch" && (( s = EPOCHSECONDS - start, s >= 0 )); then
+        printf -v more '%s   %d:%02d' "$more" $((s / 60)) $((s % 60))
+    fi
+    printf '{"text":"%(%-I:%M:%S %p)T%s"}\n' -1 "$more"
     sleep "0.$(printf '%06d' $((999999 - 10#${EPOCHREALTIME#*.})))"
 done

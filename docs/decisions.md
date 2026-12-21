@@ -55,9 +55,9 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Terminal | foot (no ligatures, no Arabic shaping); the prompt is the folder in green, the branch in grey, then `$` in green, red after a failed command (owner, 21 Dec 2026) |
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
-| Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, with a frame of the same black: the workspaces in use only, as triangles with an empty eye in one box (outlines; filled green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
+| Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, no frame: the workspaces in use only, as 8 px Void green dots in one box (rings; filled where you are; no numbers; the one round shape), the clock in one colour, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
 | Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green; the first Backspace turns it into ordinary text. `n:` and text adds a note to `~/notes.md`, notes parted by `-----------`, no dates (owner, 21 Dec 2026). Sums, currencies and 24k gold per gram in AED |
-| Notifications | fnott |
+| Notifications | fnott, looking like a small terminal: Fira Mono 16 px, 90 % black, 16 px inside, a grey 1 px frame, title and text on two lines, 320–400 px wide (owner, 21 Dec 2026) |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
 | Sound | PipeWire with WirePlumber, the Pulse bridge and ALSA; wiremix |
@@ -84,7 +84,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Media:** one mpv window reused; music and any MPRIS player controlled from the keys; no sign in the bar (owner, 19 Dec 2026). A YouTube video left paused on a page you have gone away from stays paused.
 - **mpv:** any format, GPU decoding with automatic CPU fallback, the high-quality profile, display-resample for 144 Hz, a 1 GiB / 512 MiB in-memory cache so seeks inside it skip the disk, resume where stopped.
 - **Screen:** OCR of a region to the clipboard (tesseract, English and Arabic); a rofi picker for screen sharing.
-- **Everyday:** a timer and stopwatch, opened by a click on the clock, with what is left shown beside it, no picture (owner, 21 Dec 2026); a calendar, opened by a click on the date, its month and year each centred between their arrows. The same click closes either (owner, 19 Dec 2026).
+- **Everyday:** a timer and stopwatch, opened by a click on the clock; what is left of the timer and the stopwatch's time show beside the clock, and neither sends a notice (owner, 21 Dec 2026); a calendar, opened by a click on the date, its month and year each centred between their arrows. The same click closes either (owner, 19 Dec 2026).
 - **Files:** shrink or convert a picture or PDF (`shrink FILE`); USB drives mount by themselves (udiskie) and show by name in the bar; a click gives room left, Open and Eject (owner, 19 Dec 2026).
 - **System:** a key-help sheet generated from the Sway config; a Bluetooth pop-up.
 - **Lights and cooler display:** the MSI Mystic Light board, the Redragon K617, the card's logo and the cooler display (USB 1a2c:4184).
@@ -112,7 +112,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
   - Void's logo greens (`#478061`, `#295340`): only Void's logo and the PC's lights.
 - **One accent means "here":** the focused window, the active workspace, the text cursor, and the chosen item in any list or menu. No exceptions: folders are grey (owner, 17 Dec 2026).
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.
-- **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
+- **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded but the desk dots on the bar (owner, 21 Dec 2026): the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
 - **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
 - **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
 - **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.

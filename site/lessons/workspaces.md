@@ -20,9 +20,9 @@ a desk: a full screen of its own for one kind of work; Sway calls it a workspace
 move the focused window to another desk without going there yourself
 ```
 
-The left end of the bar shows your desks as small triangles, the lowest number first. Only desks in use show: the one you are on, and any that holds a window. The filled green triangle is the desk you are on; the others are outlines. A red triangle means a window there wants your attention.
+The left end of the bar shows your desks as small green dots, the lowest number first. Only desks in use show: the one you are on, and any that holds a window. The filled dot is the desk you are on; the others are rings. A red dot means a window there wants your attention.
 
-You can click a triangle to go to that desk.
+You can click a dot to go to that desk.
 
 Give each kind of work the same desk every day, for example 1 the browser, 2 terminals, 3 games. Steam games always open on desk 3 by themselves. Your hands soon know the way.
 
@@ -57,7 +57,7 @@ q: Which chord sends the focused window to desk 4?
 a: Super+Shift+4
 ```
 ```quiz
-q: In the bar, what does the green triangle mean?
+q: In the bar, what does the filled dot mean?
 a: The desk you are on now.
 ```
 ```quiz
