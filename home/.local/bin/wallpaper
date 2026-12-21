@@ -57,7 +57,7 @@ rows() {   # each picture on standard input as its title, its painter in grey, a
             if (name in title) text = title[name]
             text = plain(text)
             if (name in painter) text = text "   <span foreground=\"#8f8f8f\">" plain(painter[name]) "</span>"
-            printf "%s%cicon%c%s/%s.png\n", text, 0, 31, thumbs, file
+            printf "%s%cicon%c%s/%s.png%cpermanent%ctrue\n", text, 0, 31, thumbs, file, 31, 31
         }'
 }
 
@@ -72,7 +72,7 @@ pick)
     [ -n "$files" ] || exit 0
     # it opens on the picture in use
     now=$(printf '%s\n' "$files" | grep -nxF "$(cat "$state" 2>/dev/null || true)" | cut -d: -f1)
-    choice=$(printf '%s\n' "$files" | rows | "$HOME/.local/bin/front" menu wallpapers -dmenu -sync -markup-rows -show-icons -format i \
+    choice=$(printf '%s\n' "$files" | rows | "$HOME/.local/bin/front" menu wallpapers -dmenu -sync -no-custom -markup-rows -show-icons -format i \
         -selected-row $((${now:-1} - 1)) -theme ~/.config/rofi/wallpapers.rasi) || exit 0
     set_wall "$(printf '%s\n' "$files" | sed -n "$((choice + 1))p")" ;;
 *) echo "usage: wallpaper [pick|restore|cache]" >&2; exit 2 ;;

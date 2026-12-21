@@ -108,6 +108,8 @@ what they saw.
 - [x] 78. In Super+D, `n:` and text adds a note to ~/notes.md, parted by a line of dashes.
 - [ ] 79. Clipboard pictures show sharp.
 - [ ] 80. The key list is grouped under headings, repeated keys on one row.
-- [ ] 81. The bar's boxes have no frame; the desks are Void green dots; the clock's seconds are plain.
+- [ ] 81. The bar's boxes have no frame; the desks are numbers again, only those in use; the clock's seconds are plain.
 - [ ] 82. The stopwatch shows on the bar; the timer and stopwatch send no notices.
 - [ ] 83. Notices look like a small terminal: its font, size and black, compact.
+- [ ] 84. The timer menu says Start stopwatch; a typed number of minutes is used as typed, not matched to a row.
+- [ ] 85. Menus without a typing field ignore typing (power, wallpapers, clipboard, notice actions, screen share): a stray key never picks a row.

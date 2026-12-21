@@ -1,27 +1,33 @@
-#!/bin/sh
+#!/bin/bash
 # Timer: pick or type minutes; what is left shows beside the clock until it runs out.
 # Stopwatch: start and stop; the time so far shows beside the clock. No notices.
-# Opened by the launcher or a click on the clock. The clock script reads both files:
+# Opened by the launcher or a click on the clock. Typing does not search the list: a number typed
+# and Enter starts that many minutes; with nothing typed, Enter takes the chosen row.
+# The clock script reads both files:
 #   $run/end         when the timer ends (seconds since 1970) and how long it is
 #   $run/stopwatch   when the stopwatch started
-set -eu
+set -u
 run=${XDG_RUNTIME_DIR:?}/timer
 mkdir -p "$run"
-left=0
-[ -s "$run/end" ] && left=$(( $(cut -d' ' -f1 "$run/end") - $(date +%s) ))
 
-menu() {
-    [ "$left" -gt 0 ] && printf 'stop timer\n'
-    printf '%s min\n' 5 10 15 30 60
-    if [ -f "$run/stopwatch" ]; then echo 'stop stopwatch'; else echo 'stopwatch'; fi
+start() {   # MINUTES, 1 to 9999
+    case $1 in ''|*[!0-9]*|0*|?????*) return ;; esac
+    echo "$((EPOCHSECONDS + $1 * 60)) $(($1 * 60))" > "$run/end"
 }
 
-choice=$(menu | "$HOME/.local/bin/front" menu timer -dmenu -sync -i -theme ~/.config/rofi/timer.rasi) || exit 0
-case $choice in
-    'stop timer') rm -f "$run/end" ;;
-    'stop stopwatch') rm -f "$run/stopwatch" ;;
-    stopwatch) date +%s > "$run/stopwatch" ;;
-    *)  minutes=${choice%% *}
-        case $minutes in ''|*[!0-9]*|0*|?????*) exit 0 ;; esac   # 1 to 9999
-        echo "$(( $(date +%s) + minutes * 60 )) $((minutes * 60))" > "$run/end" ;;
+case ${ROFI_RETV:-} in
+'') exec "$HOME/.local/bin/front" menu timer -show timer -modes "timer:$0" -theme ~/.config/rofi/timer.rasi ;;
+0)  # the rows stay while you type
+    row() { printf '%s\0permanent\037true\n' "$1"; }
+    if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( end > EPOCHSECONDS )); then row 'Stop timer'; fi
+    for m in 5 10 15 30 60; do row "$m min"; done
+    if [ -f "$run/stopwatch" ]; then row 'Stop stopwatch'; else row 'Start stopwatch'; fi ;;
+*)  typed=${ROFI_INPUT:-}; typed=${typed// /}
+    if [ -n "$typed" ]; then start "${typed%min}"; exit 0; fi
+    case ${1:-} in
+        'Stop timer') rm -f "$run/end" ;;
+        'Stop stopwatch') rm -f "$run/stopwatch" ;;
+        'Start stopwatch') echo "$EPOCHSECONDS" > "$run/stopwatch" ;;
+        *' min') start "${1% min}" ;;
+    esac ;;
 esac

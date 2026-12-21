@@ -4,11 +4,11 @@
 window { width: 420px; }
 /* no typing field: every row is permanent, so typing filters nothing */
 mainbox { children: [ listview, message ]; }
-listview { lines: 8; fixed-height: false; dynamic: true; padding: 12px 0 8px 0; }
+listview { lines: 7; fixed-height: false; dynamic: true; padding: 12px 0 8px 0; }
 /* the left side as wide as the thumbnail and its gap on the right, so the text stays in the middle */
-element { children: [ element-text, element-icon ]; padding: 4px 12px 4px 64px; spacing: 12px; }
+element { children: [ element-text, element-icon ]; padding: 4px 12px 4px 88px; spacing: 12px; }
 element-text { horizontal-align: 0.5; }
-/* the picture's middle, drawn at this size by the clipboard script, so rofi never scales it */
-element-icon { size: 40px; }
+/* the whole picture, drawn to fit this size by the clipboard script, so rofi never scales it */
+element-icon { size: 64px; }
 message { padding: 4px 12px 12px 12px; }
 textbox { text-color: @faint; horizontal-align: 0.5; }

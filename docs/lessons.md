@@ -45,3 +45,4 @@ Each rule comes from a correction by the owner or an incident; the newest are la
 - **A panel that takes the keyboard stops focus from following the mouse.** The calendar only needs Escape, which a Sway key gives it.
 - **A stock app beats a script around another.** The torrent script needed three programs and many keys; Transmission does the five things the owner wants by itself.
 - **Taking a frame away must not move what was inside it (21 Dec 2026).** The bar lost its boxes and its words slid 10 px; keep the spacing, make the frame invisible.
+- **A menu with no typing field still searches what is typed (21 Dec 2026).** rofi filters a hidden line, so "p" and Enter in the power menu chose Power off; such rows must be permanent, with no typed entry.

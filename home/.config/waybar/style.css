@@ -38,17 +38,18 @@ window#waybar { background: transparent; color: @ink; }
 #custom-layout { min-width: 16px; }
 #custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
-/* workspaces: only those in use, an 8 px Void green dot each, 8 apart, in one box: a ring, and
-   filled where you are; red where a window asks for you */
-#workspaces { margin: 0; padding: 0 8px; }
+/* workspaces: only those in use, as numerals 24 apart (an 8 px slot, 8 px either side), the first
+   12 px inside the box like the other words: Void green where you are, grey elsewhere */
+#workspaces { margin: 0; padding: 0 4px; }
 #workspaces button {
-    min-width: 6px; min-height: 6px; padding: 0; margin: 8px 4px;   /* 8 + 8 + 8 + the frame = 26 */
-    border: 1px solid @accent; border-radius: 50%; box-shadow: none;
-    background: transparent;
+    padding: 0; margin: 0 8px; min-width: 0;
+    border: none; box-shadow: none; background: transparent;
+    color: @muted;
 }
-#workspaces button label { padding: 0; margin: 0; font-size: 1px; }
-#workspaces button.focused { background: @accent; }
-#workspaces button.urgent { background: @red; border-color: @red; }
+#workspaces button label { padding: 0; margin: 0; }
+#workspaces button.focused { color: @accent; }
+#workspaces button.urgent { color: @red; }
+#workspaces button:hover { color: @accent; }
 
 /* green under the pointer: labels that answer a click */
 /* a resize under way (Super+Shift+R) */

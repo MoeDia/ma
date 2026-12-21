@@ -44,7 +44,7 @@
     },
     "sway/workspaces": {
         "disable-scroll": true,
-        "format": " ",
+        "format": "{name}",
         "all-outputs": true
     },
     "clock#date": {
