@@ -113,5 +113,5 @@ what they saw.
 - [ ] 83. Notices look like a small terminal: its font, size and black, compact.
 - [ ] 84. The timer menu says Start stopwatch; a typed number of minutes is used as typed, not matched to a row.
 - [ ] 85. Menus without a typing field ignore typing (power, wallpapers, clipboard, notice actions, screen share): a stray key never picks a row.
-- [ ] 86. Notices take the bar's look (its font, its see-through black, no frame).
-- [ ] 87. The empty clipboard says "Nothing copied yet", centred in its box.
+- [x] 86. Notices take the bar's look (its font, no frame) on solid black.
+- [x] 87. The empty clipboard says "Nothing copied yet", centred in its box.

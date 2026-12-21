@@ -57,7 +57,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Editor | Neovim, own small config |
 | Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, no frame: the workspaces in use only, as numbers in one box (Void green where you are, grey elsewhere), the clock in one colour, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
 | Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green; the first Backspace turns it into ordinary text. `n:` and text adds a note to `~/notes.md`, notes parted by `-----------`, no dates (owner, 21 Dec 2026). Sums, currencies and 24k gold per gram in AED |
-| Notifications | fnott, in the bar's look: IBM Plex Mono 13 px, 70 % black, no frame, 12 px inside, title and text on two lines, 240–360 px wide (owner, 21 Dec 2026) |
+| Notifications | fnott, in the bar's look: IBM Plex Mono 13 px, solid black, no frame, 12 px inside, title and text on two lines, 240–360 px wide (owner, 21 Dec 2026) |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
 | Sound | PipeWire with WirePlumber, the Pulse bridge and ALSA; wiremix |
