@@ -1,9 +1,9 @@
-// Waybar: a black rail down the screen's left edge, 48 px wide; each word centred in it, stacked.
+// Waybar: a black rail down the screen's left edge, 40 px wide; each word centred in it, stacked.
 // The desks at the top, the time in the middle, the date and the layout at the foot.
 {
     "layer": "top",
     "position": "left",
-    "width": 48,
+    "width": 40,
     "spacing": 0,
     "fixed-center": true,
     "modules-left":   ["sway/workspaces", "sway/mode"],

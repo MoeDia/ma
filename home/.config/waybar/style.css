@@ -1,4 +1,4 @@
-/* Waybar: a black rail down the left edge; every word centred in its 48 px. */
+/* Waybar: a black rail down the left edge; every word centred in its 40 px. */
 @define-color ground  #000000;
 @define-color line    #333333;
 @define-color strong  #4a4a4a;
@@ -10,7 +10,7 @@
 
 * {
     font-family: "IBM Plex Mono", monospace;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     min-height: 0;
     border: none;
@@ -22,7 +22,7 @@
 window#waybar { background: @ground; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; margin: 0; }
 /* the first desk's digit starts on the windows' top frame line (y 8), EN ends on their bottom one */
-.modules-left { margin-top: 0; }
+.modules-left { margin-top: 2px; }
 .modules-right { margin-bottom: 4px; }
 
 #workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #clock.date, #custom-layout {
@@ -30,7 +30,7 @@ window#waybar { background: @ground; color: @ink; }
     color: @ink;
     margin: 0;
     padding: 0;
-    min-width: 48px;   /* the rail's width, so the words stand in its middle */
+    min-width: 40px;   /* the rail's width, so the words stand in its middle */
 }
 /* the foot's parts 16 px apart */
 #custom-recording, #custom-drives, #clock.date { margin-bottom: 16px; }
@@ -38,10 +38,10 @@ window#waybar { background: @ground; color: @ink; }
 /* ع as tall as EN, on its middle row */
 #custom-layout.ar { padding-bottom: 2px; }
 
-/* workspaces: only those in use, as numerals 24 apart down the rail: Void green where you are,
+/* workspaces: only those in use, as numerals 20 apart down the rail: Void green where you are,
    grey elsewhere */
 #workspaces button {
-    padding: 0; margin: 0; min-width: 0; min-height: 24px;
+    padding: 0; margin: 0; min-width: 0; min-height: 20px;
     border: none; box-shadow: none; background: transparent;
     color: @muted;
 }
