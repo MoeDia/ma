@@ -27,7 +27,7 @@ Make a plan, copy it, rename the copy, and remove it.
 
 ```keys
 mkdir -p ~/Documents/trips  Enter   a folder, and Documents too if it was missing
-cd ~/Documents/trips  Enter         the prompt reads trips ❯
+cd ~/Documents/trips  Enter         the prompt reads trips $
 echo Kyoto > plan.txt  Enter        a file holding the word Kyoto
 cp plan.txt plan-2.txt  Enter       a second file with the same word
 mv plan-2.txt draft.txt  Enter      the copy is renamed
@@ -35,9 +35,9 @@ rm -i draft.txt  Enter              rm asks first; type y and Enter
 ls  Enter                           plan.txt alone again
 ```
 ```output
-trips ❯ rm -i draft.txt
+trips $ rm -i draft.txt
 rm: remove regular file 'draft.txt'? y
-trips ❯ ls
+trips $ ls
 plan.txt
 ```
 

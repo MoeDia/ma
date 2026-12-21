@@ -13,9 +13,9 @@
 <h2 id="example">example</h2>
 <p>Two files with names that start alike, and what <code>Tab</code> does.</p>
 <table class="keys"><tr><td><kbd>mkdir -p ~/tab-demo &amp;&amp; cd ~/tab-demo</kbd></td><td>Enter   a fresh folder</td></tr><tr><td><kbd>touch packing.txt packed.sh</kbd></td><td>Enter           two empty files</td></tr><tr><td><kbd>ls pack</kbd></td><td>Tab                                 nothing more: two names share &quot;pack&quot;</td></tr><tr><td><kbd>Tab</kbd></td><td>bash lists packed.sh and packing.txt</td></tr><tr><td><kbd>i</kbd></td><td>Tab                                       the line becomes ls packing.txt</td></tr><tr><td><kbd>Enter</kbd></td><td>prints packing.txt</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>tab-demo ❯ ls pack
+<figure class="code"><figcaption>output</figcaption><pre>tab-demo $ ls pack
 packed.sh    packing.txt
-tab-demo ❯ ls packing.txt
+tab-demo $ ls packing.txt
 packing.txt</pre></figure>
 <h2 id="exercise">exercise</h2>
 <p>Without typing it again, run the <code>touch</code> command from the example a second time, using a search. Then find the <code>mkdir</code> command from the example the same way, change <code>tab-demo</code> to <code>tab-demo-2</code> on the line, and run it.</p>

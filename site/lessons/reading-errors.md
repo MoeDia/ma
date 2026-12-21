@@ -8,7 +8,7 @@ needs: [copy-move-remove]
 ---
 
 ## idea
-When a command fails, two things tell you. The `❯` in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.
+When a command fails, two things tell you. The `$` in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.
 
 ```text
 mv: cannot stat 'japn': No such file or directory
@@ -20,7 +20,7 @@ mv: cannot stat 'japn': No such file or directory
 a number every command leaves behind when it ends: 0 means it went well, anything else means it failed
 ```
 
-The shell keeps the last exit code in `$?`. `echo $?` prints it, and the red `❯` is drawn from it. A few codes come back often: `1` is a plain failure, `2` usually means the command was called the wrong way, and `127` means bash found no program by that name.
+The shell keeps the last exit code in `$?`. `echo $?` prints it, and the red `$` is drawn from it. A few codes come back often: `1` is a plain failure, `2` usually means the command was called the wrong way, and `127` means bash found no program by that name.
 
 `command not found` has two causes. Either you misspelt the name, or the program is not installed. To find out which package holds it, search Void's package list:
 

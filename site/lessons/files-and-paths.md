@@ -38,18 +38,18 @@ One thing is special on this PC: `cd` also remembers the folders you visit and c
 Walk down the tree and back up.
 
 ```keys
-cd /usr/share  Enter     from the very top: the prompt reads share ❯
+cd /usr/share  Enter     from the very top: the prompt reads share $
 pwd  Enter               /usr/share
-cd ..  Enter             one folder up: the prompt reads usr ❯
+cd ..  Enter             one folder up: the prompt reads usr $
 cd ~/Pictures  Enter     home, then Pictures, in one step
 ls ..  Enter             the folder above Pictures: your home's folders
 ```
 ```output
-share ❯ pwd
+share $ pwd
 /usr/share
-share ❯ cd ..
-usr ❯ cd ~/Pictures
-Pictures ❯
+share $ cd ..
+usr $ cd ~/Pictures
+Pictures $
 ```
 
 ## exercise

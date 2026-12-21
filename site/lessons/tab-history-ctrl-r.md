@@ -40,9 +40,9 @@ i  Tab                                       the line becomes ls packing.txt
 Enter                                        prints packing.txt
 ```
 ```output
-tab-demo ❯ ls pack
+tab-demo $ ls pack
 packed.sh    packing.txt
-tab-demo ❯ ls packing.txt
+tab-demo $ ls packing.txt
 packing.txt
 ```
 

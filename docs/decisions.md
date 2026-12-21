@@ -52,10 +52,10 @@ What the system is and why, as it stands. The design's measurements are in `desi
 
 | Job | App |
 |---|---|
-| Terminal | foot (no ligatures, no Arabic shaping) |
+| Terminal | foot (no ligatures, no Arabic shaping); the prompt is the folder in green, the branch in grey, then `$` in green, red after a failed command (owner, 21 Dec 2026) |
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
-| Bar | Waybar: small floating boxes along the top, each framed like a window, 90 % black: three 14 px workspace squares (dark; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
+| Bar | Waybar: no boxes; the words float on the wallpaper with a soft dark halo, so they read on a light painting too: three 10 px workspace squares (dark with a light edge; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
 | Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one small line, typing centred; on Enter the line becomes the answer as ordinary text, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
@@ -118,9 +118,9 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
-- **Launcher:** its own 280 px box on the bar, 8 px left of the clock, while Super+D is open: what you type, and beside it the likeliest program in green, matched by name; no icons (owner, 21 Dec 2026).
+- **Launcher:** words on the bar, right of the workspace squares, while Super+D is open: what you type, and beside it the likeliest program in green, matched by name, shown only once you type (a space shows the first; the arrows walk on); a thin dark edge on the letters instead of a halo, which rofi cannot draw; no icons (owner, 21 Dec 2026).
 - **Calculator rates:** the day's, from the ECB and currency-api only, at most every 6 hours, by the `calculator` script; Qalculate's own download (which also asks a crypto exchange) is off (owner, 21 Dec 2026).
-- **The bar's boxes** are black with a black frame, so they blend with the wallpaper (owner, 21 Dec 2026). Every spot of a box answers a click.
+- **The bar's words** each answer a click on the whole height of the bar and 12 px either side (owner, 21 Dec 2026).
 - **A pop-up is the active window** while it is open (owner, 19 Dec 2026): its frame is green, the windows behind go grey, and Esc, the close key and the key or click that opened it close it (`front`). One at a time.
 - **The mouse in menus:** the row under it is the chosen one, and one click takes it (owner, 19 Dec 2026).
 - **No lines inside menus, panels or app bars** (owner, 19 Dec 2026): space parts things; a line is only a frame.

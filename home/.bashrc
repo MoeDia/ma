@@ -1,5 +1,5 @@
 # bash (interactive): a one-line prompt
-# (folder · branch · ❯, the ❯ red after a failed command), fzf, zoxide, eza, bat, delta.
+# (folder · branch · $ in green, the $ red after a failed command), fzf, zoxide, eza, bat, delta.
 case $- in *i*) ;; *) return ;; esac
 
 HISTSIZE=50000
@@ -12,8 +12,8 @@ _prompt() {
     local s=$? dir=${PWD/#$HOME/\~} branch
     dir=${dir##*/}; [ -z "$dir" ] && dir=/
     branch=$(git symbolic-ref --short HEAD 2>/dev/null)
-    local mark='\[\e[37m\]❯'
-    [ "$s" -ne 0 ] && mark='\[\e[31m\]❯'
+    local mark='\[\e[32m\]$'
+    [ "$s" -ne 0 ] && mark='\[\e[31m\]$'
     PS1="\[\e[32m\]${dir}\[\e[0m\]${branch:+ \[\e[38;2;143;143;143m\]$branch} ${mark}\[\e[0m\] "
 }
 PROMPT_COMMAND="_prompt; $PROMPT_COMMAND"

@@ -9,7 +9,7 @@
 <p>Each program says what its numbers mean, in its <code>man</code> page under &quot;EXIT STATUS&quot;. <code>grep</code> gives 0 when it found a line, 1 when it found none, and 2 on an error, such as a missing file.</p>
 <p>Two signs act on the code. <code>A &amp;&amp; B</code> runs B only if A gave 0. <code>A || B</code> runs B only if A did not give 0.</p>
 <p>A script ends with the code of its last command. <code>exit 1</code> ends it at once, with the code 1.</p>
-<p>On this PC the prompt reads the code too: after a failed command, the <code>❯</code> at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.</p>
+<p>On this PC the prompt reads the code too: after a failed command, the <code>$</code> at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.</p>
 <h2 id="example">example</h2>
 <p>Open a terminal with <code>Super+Return</code>. Make a practice folder and go into it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash &amp;&amp; cd ~/code/bash</pre></figure>
@@ -33,11 +33,11 @@ grep: /nothing-here: No such file or directory
 2</pre></figure>
 <h2 id="exercise">exercise</h2>
 <p>In <code>~/code/bash</code>, make a packing list and a script that checks one item on it.</p>
-<p>First, guess: type <code>false</code> and press Enter. What colour is the <code>❯</code> now? Type <code>echo $?</code> twice. Why is the second answer 0?</p>
+<p>First, guess: type <code>false</code> and press Enter. What colour is the <code>$</code> now? Type <code>echo $?</code> twice. Why is the second answer 0?</p>
 <p>Then open <code>nvim packing.txt</code>, press <code>i</code>, and write two lines: <code>passport</code> and <code>charger</code>. Press Esc, type <code>:wq</code> and press Enter. Open <code>nvim packed.sh</code> and write a script of five lines: the shebang; <code>item=&quot;passport&quot;</code>; a <code>grep -q</code> line that prints <code>passport: packed</code> and ends with code 0 when the item is on the list; a line that prints <code>passport: missing</code>; and <code>exit 1</code>. Make it runnable, run it, and print its code.</p>
 <p>Last, change <code>passport</code> to <code>umbrella</code> in the script. Before you run it, say what it will print and what <code>echo $?</code> will show.</p>
 <details class="hint"><summary>show hint</summary><pre>`false` does nothing and fails. The first `echo $?` shows its code; the second shows the first echo&#x27;s code.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After false the ❯ is red. echo $? prints 1, then 0: the second one reads the code of the first echo, which worked.
+<details class="answer"><summary>show answer</summary><pre>After false the $ is red. echo $? prints 1, then 0: the second one reads the code of the first echo, which worked.
 
 packed.sh:
 

@@ -14,12 +14,12 @@
 <p>One thing is special on this PC: <code>cd</code> also remembers the folders you visit and can jump back to them by a part of their name. A later lesson shows that. Every other command, such as <code>ls</code>, has no memory: a relative path for it always starts where you are.</p>
 <h2 id="example">example</h2>
 <p>Walk down the tree and back up.</p>
-<table class="keys"><tr><td><kbd>cd /usr/share</kbd></td><td>Enter     from the very top: the prompt reads share ❯</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter               /usr/share</td></tr><tr><td><kbd>cd ..</kbd></td><td>Enter             one folder up: the prompt reads usr ❯</td></tr><tr><td><kbd>cd ~/Pictures</kbd></td><td>Enter     home, then Pictures, in one step</td></tr><tr><td><kbd>ls ..</kbd></td><td>Enter             the folder above Pictures: your home&#x27;s folders</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>share ❯ pwd
+<table class="keys"><tr><td><kbd>cd /usr/share</kbd></td><td>Enter     from the very top: the prompt reads share $</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter               /usr/share</td></tr><tr><td><kbd>cd ..</kbd></td><td>Enter             one folder up: the prompt reads usr $</td></tr><tr><td><kbd>cd ~/Pictures</kbd></td><td>Enter     home, then Pictures, in one step</td></tr><tr><td><kbd>ls ..</kbd></td><td>Enter             the folder above Pictures: your home&#x27;s folders</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>share $ pwd
 /usr/share
-share ❯ cd ..
-usr ❯ cd ~/Pictures
-Pictures ❯</pre></figure>
+share $ cd ..
+usr $ cd ~/Pictures
+Pictures $</pre></figure>
 <h2 id="exercise">exercise</h2>
 <p>Start at home with <code>cd</code>. Using relative paths only, go into <code>Pictures</code>, then from there into <code>Music</code> in two steps or one. Print where you are. Then predict: from <code>/</code>, what does <code>cd ..</code> do? Try it and print where you are.</p>
 <details class="hint"><summary>show hint</summary><pre>From Pictures, Music is next door: one folder up, then down into Music.</pre></details>

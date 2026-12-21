@@ -3,11 +3,11 @@
 <title>Read the error, not the panic</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
 <main><article><p class="label">linux and this system · 12 min</p><h1>Read the error, not the panic</h1><h2 id="idea">idea</h2>
-<p>When a command fails, two things tell you. The <code>❯</code> in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.</p>
+<p>When a command fails, two things tell you. The <code>$</code> in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.</p>
 <figure class="code"><figcaption>text</figcaption><pre>mv: cannot stat &#x27;japn&#x27;: No such file or directory</pre></figure>
 <p><code>mv</code> spoke. <code>japn</code> is the name it could not find. <code>No such file or directory</code> is the reason. Fix the name, not the reason: here the folder is <code>japan</code>, misspelt.</p>
 <p class="term"><dfn>exit code</dfn> a number every command leaves behind when it ends: 0 means it went well, anything else means it failed</p>
-<p>The shell keeps the last exit code in <code>$?</code>. <code>echo $?</code> prints it, and the red <code>❯</code> is drawn from it. A few codes come back often: <code>1</code> is a plain failure, <code>2</code> usually means the command was called the wrong way, and <code>127</code> means bash found no program by that name.</p>
+<p>The shell keeps the last exit code in <code>$?</code>. <code>echo $?</code> prints it, and the red <code>$</code> is drawn from it. A few codes come back often: <code>1</code> is a plain failure, <code>2</code> usually means the command was called the wrong way, and <code>127</code> means bash found no program by that name.</p>
 <p><code>command not found</code> has two causes. Either you misspelt the name, or the program is not installed. To find out which package holds it, search Void&#x27;s package list:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>xbps-query -Rs &lt;name&gt;</pre></figure>
 <p>Read the first error, not the last. One mistake often causes more lines below it, and those only repeat the first.</p>

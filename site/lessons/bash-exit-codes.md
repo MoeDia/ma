@@ -21,7 +21,7 @@ Two signs act on the code. `A && B` runs B only if A gave 0. `A || B` runs B onl
 
 A script ends with the code of its last command. `exit 1` ends it at once, with the code 1.
 
-On this PC the prompt reads the code too: after a failed command, the `❯` at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.
+On this PC the prompt reads the code too: after a failed command, the `$` at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.
 
 ## example
 Open a terminal with `Super+Return`. Make a practice folder and go into it:
@@ -65,7 +65,7 @@ grep: /nothing-here: No such file or directory
 ## exercise
 In `~/code/bash`, make a packing list and a script that checks one item on it.
 
-First, guess: type `false` and press Enter. What colour is the `❯` now? Type `echo $?` twice. Why is the second answer 0?
+First, guess: type `false` and press Enter. What colour is the `$` now? Type `echo $?` twice. Why is the second answer 0?
 
 Then open `nvim packing.txt`, press `i`, and write two lines: `passport` and `charger`. Press Esc, type `:wq` and press Enter. Open `nvim packed.sh` and write a script of five lines: the shebang; `item="passport"`; a `grep -q` line that prints `passport: packed` and ends with code 0 when the item is on the list; a line that prints `passport: missing`; and `exit 1`. Make it runnable, run it, and print its code.
 
@@ -76,7 +76,7 @@ Last, change `passport` to `umbrella` in the script. Before you run it, say what
 ```
 
 ```answer
-After false the ❯ is red. echo $? prints 1, then 0: the second one reads the code of the first echo, which worked.
+After false the $ is red. echo $? prints 1, then 0: the second one reads the code of the first echo, which worked.
 
 packed.sh:
 

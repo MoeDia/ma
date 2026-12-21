@@ -99,8 +99,9 @@ what they saw.
 - [ ] 68. The timer menu and the key list are smaller.
 - [ ] 69. Super+D is a box on the bar that guesses the program as you type.
 - [ ] 70. The bar is separate boxes: workspaces as squares (green where you are), user, date and layout each in its own box.
-- [ ] 71. The bar's boxes are black (no green frame); the workspace squares are small.
-- [ ] 72. Super+D is its own compact box left of the clock.
-- [ ] 73. Typing in the timer sits in the middle of its box; no circle beside the clock.
-- [ ] 74. The pointer is white and a comfortable size.
+- [ ] 71. The bar has no boxes: words float on the wallpaper, readable on light paintings; the workspace squares are small.
+- [ ] 72. Super+D types on the bar right of the squares; guesses only once you type (space, then arrows, to browse).
+- [x] 73. Typing in the timer sits in the middle of its box; no circle beside the clock.
+- [x] 74. The pointer is white and a comfortable size.
 - [ ] 75. No text smoothing settings of our own: the defaults.
+- [ ] 76. The terminal prompt ends in a green `$`, red after a failed command.
