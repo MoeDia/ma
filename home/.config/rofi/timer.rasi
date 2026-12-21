@@ -9,3 +9,5 @@ entry { placeholder: "minutes"; horizontal-align: 0.5; }
 listview { lines: 7; dynamic: true; fixed-height: false; padding: 0 0 8px 0; }
 element { children: [ element-text ]; padding: 2px 12px 3px 12px; }
 element-text { horizontal-align: 0.5; }
+/* typing searches nothing here, so no letters are marked */
+element-text { highlight: none; }

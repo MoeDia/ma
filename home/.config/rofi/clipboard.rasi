@@ -1,14 +1,16 @@
 /* the clipboard, by the arrows: one centred line per entry, a picture with its thumbnail on the right, the keys below */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
-window { width: 420px; }
+window { width: 480px; }
 /* no typing field: every row is permanent, so typing filters nothing */
 mainbox { children: [ listview, message ]; }
-listview { lines: 7; fixed-height: false; dynamic: true; padding: 12px 0 8px 0; }
+listview { lines: 5; fixed-height: false; dynamic: true; padding: 12px 0 8px 0; }
 /* the left side as wide as the thumbnail and its gap on the right, so the text stays in the middle */
-element { children: [ element-text, element-icon ]; padding: 4px 12px 4px 88px; spacing: 12px; }
+element { children: [ element-text, element-icon ]; padding: 4px 12px 4px 120px; spacing: 12px; }
 element-text { horizontal-align: 0.5; }
 /* the whole picture, drawn to fit this size by the clipboard script, so rofi never scales it */
-element-icon { size: 64px; }
+element-icon { size: 96px; }
 message { padding: 4px 12px 12px 12px; }
 textbox { text-color: @faint; horizontal-align: 0.5; }
+/* typing searches nothing here, so no letters are marked */
+element-text { highlight: none; }

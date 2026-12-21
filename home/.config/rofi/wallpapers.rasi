@@ -10,3 +10,5 @@ listview { columns: 4; lines: 3; padding: 15px; spacing: 12px; flow: horizontal;
 element { children: [ element-icon ]; padding: -48px 1px; border: 1px; border-color: transparent; }
 element-icon { size: 224px; horizontal-align: 0.5; }
 element selected.normal { border-color: @accent; }
+/* typing searches nothing here, so no letters are marked */
+element-text { highlight: none; }
