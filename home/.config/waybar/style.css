@@ -21,15 +21,14 @@
 
 window#waybar { background: @ground; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
-/* the ends 8 px in, over the windows' frames */
-.modules-left { margin-left: 8px; }
-.modules-right { margin-right: 8px; }
+/* the first and last letters stand over the windows' outer frame lines, 8 px from the screen's edges */
+.modules-left { margin-left: 7px; }
+.modules-right { margin-right: 7px; }
 
 /* each part sits in the strip as it sat in its box: 12 px either side, 8 px apart */
 #workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
 #clock.date, #custom-layout {
     background: transparent;
-    border: 1px solid transparent;
     color: @ink;
     margin: 0 0 0 8px;
     padding: 0 12px;
@@ -37,12 +36,13 @@ window#waybar { background: @ground; color: @ink; }
 #custom-clock { min-width: 88px; padding: 0 16px; margin: 0; }   /* alone in the middle, as wide as "10:00:00 AM" */
 #custom-user { color: @accent; }   /* who is here */
 /* as wide as EN whichever layout shows; ع sits in its middle */
-#custom-layout { min-width: 16px; }
+#custom-layout { min-width: 16px; padding-right: 0; }
 #custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
 /* workspaces: only those in use, as numerals 24 apart (an 8 px slot, 8 px either side), the first
    12 px inside the box like the other words: Void green where you are, grey elsewhere */
-#workspaces { margin: 0; padding: 0 4px; }
+#workspaces { margin: 0; padding: 0; }
+#workspaces button:first-child { margin-left: 0; }
 #workspaces button {
     padding: 0; margin: 0 8px; min-width: 0;
     border: none; box-shadow: none; background: transparent;

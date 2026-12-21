@@ -117,4 +117,4 @@ what they saw.
 - [x] 87. The empty clipboard says "Nothing copied yet", centred in its box.
 - [ ] 88. Bug hunt (21 Dec 2026): the notice-action and screen-share pickers no longer narrow as you type and get the usual menu frame; the clock turns green under the pointer like other clickable labels; the key list says Super+Enter; lessons, decisions and the checklist match the system again.
 - [ ] 89. The bar is one black strip on the top edge, not separate boxes.
-- [x] 90. The lights no longer flash when changes are applied: they restart only when their program changes.
+- [ ] 90. The lights no longer flash when changes are applied: they restart only when their program changes.
