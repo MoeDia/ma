@@ -50,12 +50,14 @@ programs() {   # "Name<NUL>info<US>id.desktop" for each program a menu would sho
         END { done() }' {} + 2>/dev/null
 }
 
-open() {   # a box with this text in its line, an answer in green; Enter on it unchanged copies it
-    local ink=@ink; [ -z "$1" ] || ink=@accent
+open() {   # TEXT [answer]: a box with TEXT in its line. An answer is green, Enter on it copies it,
+    # and the first Backspace (kept for this script) turns it into plain text in a plain box
+    local ink=@ink keys=()
+    if [ -n "${2:-}" ]; then ink=@accent keys=(-kb-remove-char-back Control+h -kb-custom-1 BackSpace); fi
     # without rofi's own variables: one it sets for its scripts stops a rofi from starting
-    env -u ROFI_OUTSIDE -u ROFI_RETV -u ROFI_DATA -u ROFI_INFO -u ROFI_INPUT CALC_ANSWER="$1" setsid rofi \
+    env -u ROFI_OUTSIDE -u ROFI_RETV -u ROFI_DATA -u ROFI_INFO -u ROFI_INPUT CALC_ANSWER="${2:+$1}" setsid rofi \
         -show launcher -modes "launcher:$0" -sort -sorting-method fzf -filter "$1" -pid "$box.$RANDOM.pid" \
-        -theme ~/.config/rofi/launcher.rasi -theme-str "entry { text-color: $ink; }" \
+        -theme ~/.config/rofi/launcher.rasi -theme-str "entry { text-color: $ink; }" "${keys[@]}" \
         </dev/null >/dev/null 2>&1 &
     echo $! > "$box"
 }
@@ -67,11 +69,16 @@ case ${ROFI_RETV:-} in
     open ''
     while pid=$(cat "$box") && tail --pid="$pid" -f /dev/null && [ "$(cat "$box")" != "$pid" ]; do :; done
     rm -f "$box" "$box".*.pid ;;
-0)  printf '\0prompt\037\n'; programs ;;   # the box opens: the programs, shown once you type
+0)  # the box opens: the programs, shown once you type; an answer's box takes its Backspace
+    printf '\0prompt\037\n'
+    [ -z "${CALC_ANSWER:-}" ] || printf '\0use-hot-keys\037true\n'
+    programs ;;
 1)  setsid -f gtk-launch "$ROFI_INFO" >/dev/null 2>&1 ;;   # a program chosen: open it
 2)  sum=${1:-}; sum=${sum#"${sum%%[! ]*}"}
     [ -n "$sum" ] || exit 0
     if [ "$sum" = "${CALC_ANSWER:-}" ]; then printf '%s' "$sum" | wl-copy; exit 0; fi
-    open "$(answer "$sum" || printf '%s' "$sum")"
+    open "$(answer "$sum" || printf '%s' "$sum")" answer
     sleep 0.15 ;;   # the new box shows; then this one closes
+10) open "${ROFI_INPUT%?}"; sleep 0.15 ;;   # Backspace on an answer
+*)  open "$CALC_ANSWER" answer; sleep 0.15 ;;   # another custom key: the answer stays
 esac

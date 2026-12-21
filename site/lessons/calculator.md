@@ -14,7 +14,7 @@ The launcher's box is also the calculator. Press `Super+D`, type a sum, and pres
 the calculator library behind the launcher's sums; it understands units, percentages and currencies
 ```
 
-Type a sum and press `Enter`: the line becomes the answer, in green, as ordinary text. Go on from it by typing more, such as ` / 2` or ` to usd`, or delete it with `Backspace` and start again. `Enter` on the answer alone copies it to the clipboard and closes the box; `Esc` closes it. Each time it opens empty: nothing from last time is kept.
+Type a sum and press `Enter`: the line becomes the answer, in green. Go on from it by typing more, such as ` / 2` or ` to usd`. `Backspace` turns it into ordinary text you can change or delete. `Enter` on the answer alone copies it to the clipboard and closes the box; `Esc` closes it. Each time it opens empty: nothing from last time is kept.
 
 It reads sums the way you would say them:
 

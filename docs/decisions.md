@@ -55,8 +55,8 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Terminal | foot (no ligatures, no Arabic shaping); the prompt is the folder in green, the branch in grey, then `$` in green, red after a failed command (owner, 21 Dec 2026) |
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
-| Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, with a frame of the same black: the workspaces as triangles in one box (outlines; filled green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
-| Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green, as ordinary text. Sums, currencies and 24k gold per gram in AED |
+| Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, with a frame of the same black: the workspaces in use only, as triangles with an empty eye in one box (outlines; filled green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
+| Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green; the first Backspace turns it into ordinary text. Sums, currencies and 24k gold per gram in AED |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |

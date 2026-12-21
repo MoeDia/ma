@@ -14,7 +14,7 @@ The bar is a row of small dark boxes along the top of the screen, the wallpaper 
 the program that draws the bar and keeps each part of it up to date
 ```
 
-On the left, a triangle for each desk; the green, filled one is the desk you are on.
+On the left, a small triangle for each desk in use; the green, filled one is the desk you are on.
 
 The middle box: the time, 12-hour, the seconds in green. Click it for the timer; while one runs, the time left shows beside it. Click again and the menu closes.
 

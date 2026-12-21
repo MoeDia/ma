@@ -99,9 +99,9 @@ what they saw.
 - [ ] 68. The timer menu and the key list are smaller.
 - [ ] 69. Super+D is a box on the bar that guesses the program as you type.
 - [ ] 70. The bar is separate boxes: workspaces as squares (green where you are), user, date and layout each in its own box.
-- [ ] 71. The bar's boxes are back, a little see-through; the workspaces are triangles.
+- [ ] 71. The bar's boxes are back, a little see-through; the workspaces in use are triangles with an empty eye.
 - [x] 72. Super+D is one small box for programs and sums; Super+C is gone.
-- [ ] 77. A worked-out answer in the Super+D box shows in green.
+- [ ] 77. A worked-out answer in the Super+D box shows in green, and Backspace makes it plain.
 - [x] 73. Typing in the timer sits in the middle of its box; no circle beside the clock.
 - [x] 74. The pointer is white and a comfortable size.
 - [x] 76. The terminal prompt ends in a green `$`, red after a failed command.

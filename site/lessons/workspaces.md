@@ -20,7 +20,7 @@ a desk: a full screen of its own for one kind of work; Sway calls it a workspace
 move the focused window to another desk without going there yourself
 ```
 
-The left end of the bar shows your desks as small triangles, desk 1 first. Desks 1, 2 and 3 are always shown. A higher desk shows only while it holds a window. The filled green triangle is the desk you are on; the others are outlines. A red triangle means a window there wants your attention.
+The left end of the bar shows your desks as small triangles, the lowest number first. Only desks in use show: the one you are on, and any that holds a window. The filled green triangle is the desk you are on; the others are outlines. A red triangle means a window there wants your attention.
 
 You can click a triangle to go to that desk.
 
@@ -68,7 +68,7 @@ a: Desk 3.
 ## mistakes
 - Pressing `Super+Shift+2` and expecting to follow the window: you stay. Press `Super+2` to go after it.
 - A window seems gone: it is on another desk. Visit them with `Super+1`, `Super+2` and `Super+3`.
-- Looking for desk 5 in the bar while it is empty: higher desks show only while they hold a window. `Super+5` still takes you there.
+- Looking for an empty desk in the bar: only desks in use show. `Super+5` still takes you to desk 5.
 
 ## next
 Next: the bar itself, read from left to right.
