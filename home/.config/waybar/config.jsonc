@@ -1,13 +1,8 @@
-// Waybar: small floating boxes like windows, 8 px from the screen's top and sides.
+// Waybar: one black strip along the screen's top edge; its words line up with the windows' frames.
 {
     "layer": "top",
     "position": "top",
-    // no strip of its own: Sway's top gap keeps the windows clear, so the launcher can open on it
-    "exclusive": false,
     "height": 26,
-    "margin-top": 8,
-    "margin-left": 8,
-    "margin-right": 8,
     "spacing": 0,
     "fixed-center": true,
     "modules-left":   ["sway/workspaces", "sway/mode"],

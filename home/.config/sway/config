@@ -26,8 +26,6 @@ default_floating_border pixel 1
 titlebar_border_thickness 1
 gaps inner 8
 gaps outer 0
-# the bar's row: 8 px, its 26 px boxes; the windows' own 8 px gap comes below
-gaps top 34
 #                       border   background text     indicator child_border
 client.focused          #62b086  #000000    #cccccc  #62b086   #62b086
 client.focused_inactive #333333  #000000    #8f8f8f  #333333   #333333

@@ -22,13 +22,15 @@ rm -r "$keep"
 ~/.local/bin/icons
 # the same steps as install/setup.sh, for the files that already exist
 sudo sh -eu -c '
+# the lights restart only when their program or service changed: a restart flashes them
+lights=$(cat /usr/local/bin/lights /etc/sv/lights/* 2>/dev/null | md5sum)
 cp -dR --preserve=mode,timestamps "$1/rootfs/." /
 chmod 440 /etc/sudoers.d/20-power
 visudo -cq
 dconf update
 make -s -C "$1/src/lights" install PREFIX=/usr/local
 make -s -C "$1/src/lights" clean
-sv restart lights >/dev/null
+[ "$(cat /usr/local/bin/lights /etc/sv/lights/* 2>/dev/null | md5sum)" = "$lights" ] || sv restart lights >/dev/null
 grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 /etc/kernel.d/post-install/60-quiet-boot
 ' sh "$here"

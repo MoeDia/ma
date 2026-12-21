@@ -8,7 +8,7 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is a row of small dark boxes along the top of the screen, the wallpaper showing a little through them and between them. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
+The bar is a black strip along the top edge of the screen. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
 
 ```term Waybar
 the program that draws the bar and keeps each part of it up to date
@@ -16,9 +16,9 @@ the program that draws the bar and keeps each part of it up to date
 
 On the left, the number of each desk in use; the green one is the desk you are on.
 
-The middle box: the time, 12-hour, with seconds. Click it for the timer; while a timer or the stopwatch runs, its time shows beside the clock. Click again and the menu closes.
+In the middle: the time, 12-hour, with seconds. Click it for the timer; while a timer or the stopwatch runs, its time shows beside the clock. Click again and the menu closes.
 
-On the right, each in its own box:
+On the right:
 
 - A red square and a running time, only while the screen is being recorded.
 - The name of a USB drive, only while one is plugged in. Click it to open or eject it.
@@ -49,7 +49,7 @@ The green number marks the desk. The layout key is `Alt+Shift`.
 ```
 
 ```answer
-The desk is the green number on the left. The layout is the last box on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
+The desk is the green number on the left. The layout is the last word on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
 ```
 
 ## quiz

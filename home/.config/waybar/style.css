@@ -1,4 +1,4 @@
-/* Waybar: small boxes along the top, the painting showing a little through them. */
+/* Waybar: one black strip along the top edge, the parts spaced along it. */
 @define-color ground  #000000;
 @define-color line    #333333;
 @define-color strong  #4a4a4a;
@@ -19,14 +19,16 @@
     text-shadow: none;
 }
 
-window#waybar { background: transparent; color: @ink; }
+window#waybar { background: @ground; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
+/* the ends 8 px in, over the windows' frames */
+.modules-left { margin-left: 8px; }
+.modules-right { margin-right: 8px; }
 
-/* each part is its own box, 8 px apart like the windows: 70 % black, so the painting shows a little
-   through, and no frame (its 1 px stays, so nothing moves) */
+/* each part sits in the strip as it sat in its box: 12 px either side, 8 px apart */
 #workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
 #clock.date, #custom-layout {
-    background: rgba(0, 0, 0, 0.70);
+    background: transparent;
     border: 1px solid transparent;
     color: @ink;
     margin: 0 0 0 8px;

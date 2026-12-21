@@ -62,8 +62,8 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [x] Nothing listens to the outside: `ss -tlnp` shows only 127.0.0.1 addresses (mpd 6600; 8417 once the site is open).
 
 ## 5. How the desktop looks
-- [ ] The bar: see-through black boxes with no frame (workspaces, the clock, then one each on the right).
-      The outer edges line up with the windows' frames.
+- [ ] The bar: one black strip on the screen's top edge (workspaces, the clock, the rest on the right).
+      Its words start and end over the windows' frames.
 - [ ] Workspaces: open windows on 4, 5, 7 and 9. Only desks in use show, in order (1 4 5 7 9), the active
       one green. Close them: back to the one you are on. The clock and the right boxes never move.
 - [ ] Clock: 12-hour with seconds, one colour; a running timer and stopwatch show beside it. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
@@ -71,7 +71,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] User name, then the date, then EN or ع. Switching layouts moves nothing else.
 - [ ] Recording sign: red ■ with the time while recording.
 - [ ] Windows: thin borders, 8 px gaps, the focused border green; no animation.
-- [ ] The terminal shows the wallpaper through, dimmed; the bar's boxes are 70 % black; everything else is opaque black.
+- [ ] The terminal shows the wallpaper through, dimmed; everything else is opaque black.
 - [ ] Square corners everywhere: bar, menus, notices, pop-ups, GTK apps, Firefox, the lock field.
 - [ ] Fonts: Plex Sans in apps, Plex Mono in the bar and notices, Fira Mono in terminals; Arabic text
       (a site in Firefox, a file name in Thunar) shows in Plex Sans Arabic, not boxes.
