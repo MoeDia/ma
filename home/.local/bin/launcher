@@ -50,11 +50,12 @@ programs() {   # "Name<NUL>info<US>id.desktop" for each program a menu would sho
         END { done() }' {} + 2>/dev/null
 }
 
-open() {   # a box with this text in its line; Enter on it unchanged copies it
+open() {   # a box with this text in its line, an answer in green; Enter on it unchanged copies it
+    local ink=@ink; [ -z "$1" ] || ink=@accent
     # without rofi's own variables: one it sets for its scripts stops a rofi from starting
     env -u ROFI_OUTSIDE -u ROFI_RETV -u ROFI_DATA -u ROFI_INFO -u ROFI_INPUT CALC_ANSWER="$1" setsid rofi \
         -show launcher -modes "launcher:$0" -sort -sorting-method fzf -filter "$1" -pid "$box.$RANDOM.pid" \
-        -theme ~/.config/rofi/launcher.rasi \
+        -theme ~/.config/rofi/launcher.rasi -theme-str "entry { text-color: $ink; }" \
         </dev/null >/dev/null 2>&1 &
     echo $! > "$box"
 }

@@ -8,13 +8,13 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is a row of small dark boxes along the top of the screen, with the wallpaper between them. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
+The bar is a row of small dark boxes along the top of the screen, the wallpaper showing a little through them and between them. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
 
 ```term Waybar
 the program that draws the bar and keeps each part of it up to date
 ```
 
-On the left, a small square for each desk; the green one is the desk you are on.
+On the left, a triangle for each desk; the green, filled one is the desk you are on.
 
 The middle box: the time, 12-hour, the seconds in green. Click it for the timer; while one runs, the time left shows beside it. Click again and the menu closes.
 
@@ -48,11 +48,11 @@ the bar answers the mouse without opening a window
 Without the mouse: find which desk you are on, which keyboard layout is active, and switch the layout and back.
 
 ```hint
-The green square marks the desk. The layout key is `Alt+Shift`.
+The green triangle marks the desk. The layout key is `Alt+Shift`.
 ```
 
 ```answer
-The desk is the green square on the left; count from the left to know its number. The layout is the last box on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
+The desk is the green triangle on the left; count from the left to know its number. The layout is the last box on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
 ```
 
 ## quiz

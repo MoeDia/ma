@@ -45,7 +45,8 @@
     "sway/workspaces": {
         "persistent-workspaces": { "1": [], "2": [], "3": [] },
         "disable-scroll": true,
-        "format": " ",
+        "format": "{icon}",
+        "format-icons": { "focused": "▲", "urgent": "▲", "default": "△" },
         "all-outputs": true
     },
     "clock#date": {
