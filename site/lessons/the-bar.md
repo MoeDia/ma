@@ -8,17 +8,17 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is three small dark boxes along the top of the screen, framed like windows, with the wallpaper between them. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
+The bar is a row of small dark boxes along the top of the screen, with the wallpaper between them. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
 
 ```term Waybar
 the program that draws the bar and keeps each part of it up to date
 ```
 
-The left box: your desks, as numbers; the green one is the desk you are on.
+On the left, a small square for each desk; the green one is the desk you are on.
 
-The middle box: the time, 12-hour, the seconds in green. Click it for the timer; while one runs, the time left and a circle that slowly empties show beside it. Click again and the menu closes.
+The middle box: the time, 12-hour, the seconds in green. Click it for the timer; while one runs, the time left shows beside it. Click again and the menu closes.
 
-The right box:
+On the right, each in its own box:
 
 - A red square and a running time, only while the screen is being recorded.
 - Your user name, in green.
@@ -48,11 +48,11 @@ the bar answers the mouse without opening a window
 Without the mouse: find which desk you are on, which keyboard layout is active, and switch the layout and back.
 
 ```hint
-Green on the left box marks the desk. The layout key is `Alt+Shift`.
+The green square marks the desk. The layout key is `Alt+Shift`.
 ```
 
 ```answer
-The desk is the green number in the left box. The layout is the last thing in the right box: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
+The desk is the green square on the left; count from the left to know its number. The layout is the last box on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
 ```
 
 ## quiz

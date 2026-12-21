@@ -2,9 +2,10 @@
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
 window { location: north; anchor: north; y-offset: 42px; width: 144px; }
-inputbar { children: [ entry ]; }
+/* the typing in the middle: 8 above and below, also once the list is empty */
+inputbar { children: [ entry ]; padding: 8px 12px 8px 12px; }
 entry { placeholder: "minutes"; horizontal-align: 0.5; }
 /* 24 px rows: 2 + a 19 px line + 3 */
-listview { lines: 7; dynamic: true; fixed-height: false; padding: 4px 0 8px 0; }
+listview { lines: 7; dynamic: true; fixed-height: false; padding: 0 0 8px 0; }
 element { children: [ element-text ]; padding: 2px 12px 3px 12px; }
 element-text { horizontal-align: 0.5; }

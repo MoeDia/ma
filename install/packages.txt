@@ -90,6 +90,7 @@ font-crosextra-caladea-ttf
 liberation-fonts-ttf
 papirus-icon-theme
 adwaita-icon-theme
+xcursor-vanilla-dmz
 
 # apps
 firefox

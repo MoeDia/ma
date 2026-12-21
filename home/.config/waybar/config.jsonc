@@ -11,7 +11,7 @@
     "spacing": 0,
     "fixed-center": true,
     "modules-left":   ["sway/workspaces", "sway/mode"],
-    "modules-center": ["custom/clock", "image#timer"],
+    "modules-center": ["custom/clock"],
     "modules-right":  ["custom/recording", "custom/drives", "custom/user", "clock#date", "custom/layout"],
 
     "custom/user": {
@@ -23,15 +23,6 @@
         "exec": "~/.local/bin/clock",
         "return-type": "json",
         "restart-interval": 1,
-        "on-click": "~/.local/bin/timer",
-        "tooltip": false
-    },
-    // the circle that empties while a timer runs: the clock script says which picture
-    "image#timer": {
-        "exec": "cat $XDG_RUNTIME_DIR/timer/circle 2>/dev/null",
-        "size": 14,
-        "interval": "once",
-        "signal": 11,
         "on-click": "~/.local/bin/timer",
         "tooltip": false
     },

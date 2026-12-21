@@ -92,10 +92,15 @@ what they saw.
 - [ ] 61. The key list is compact: the keys end and the actions start at the middle of the box, written as on the keyboard (Super+D, Super+/).
 - [ ] 62. The home folder is grey like every other folder.
 - [ ] 63. After the calendar or the USB panel closes, the window under the pointer is the active one.
-- [ ] 64. The calculator is one line: the answer comes on Enter, Enter again copies it; nothing old is kept.
+- [x] 64. The calculator is one line: the answer comes on Enter, Enter again copies it; nothing old is kept.
 - [ ] 65. The timer menu is narrow and its entries centred.
 - [ ] 66. Super+T opens Transmission, in the desktop's look; no torrent script. Add a magnet, pick files, open the folder, set the download folder, copy a magnet link.
-- [ ] 67. The calculator box is smaller, typing centred; the answer is ordinary text (Backspace edits it).
+- [x] 67. The calculator box is smaller, typing centred; the answer is ordinary text (Backspace edits it).
 - [ ] 68. The timer menu and the key list are smaller.
 - [ ] 69. Super+D is a box on the bar that guesses the program as you type.
 - [ ] 70. The bar is separate boxes: workspaces as squares (green where you are), user, date and layout each in its own box.
+- [ ] 71. The bar's boxes are black (no green frame); the workspace squares are small.
+- [ ] 72. Super+D is its own compact box left of the clock.
+- [ ] 73. Typing in the timer sits in the middle of its box; no circle beside the clock.
+- [ ] 74. The pointer is white and a comfortable size.
+- [ ] 75. No text smoothing settings of our own: the defaults.

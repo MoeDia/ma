@@ -20,14 +20,9 @@ a desk: a full screen of its own for one kind of work; Sway calls it a workspace
 move the focused window to another desk without going there yourself
 ```
 
-The left end of the bar shows your desks by number. Desks 1, 2 and 3 are always shown. A higher desk shows only while it holds a window.
+The left end of the bar shows your desks as small squares, desk 1 first. Desks 1, 2 and 3 are always shown. A higher desk shows only while it holds a window. The green square is the desk you are on; the others are dark. A red square means a window there wants your attention.
 
-- A dim grey number is an empty desk.
-- A brighter grey number is a desk with windows on it.
-- The green number is the desk you are on now.
-- A red number means a window there wants your attention.
-
-You can click a number to go to that desk.
+You can click a square to go to that desk.
 
 Give each kind of work the same desk every day, for example 1 the browser, 2 terminals, 3 games. Steam games always open on desk 3 by themselves. Your hands soon know the way.
 
@@ -62,7 +57,7 @@ q: Which chord sends the focused window to desk 4?
 a: Super+Shift+4
 ```
 ```quiz
-q: In the bar, what does a green number mean?
+q: In the bar, what does the green square mean?
 a: The desk you are on now.
 ```
 ```quiz
@@ -72,7 +67,7 @@ a: Desk 3.
 
 ## mistakes
 - Pressing `Super+Shift+2` and expecting to follow the window: you stay. Press `Super+2` to go after it.
-- A window seems gone: look at the bar for a brighter grey number, and visit that desk.
+- A window seems gone: it is on another desk. Visit them with `Super+1`, `Super+2` and `Super+3`.
 - Looking for desk 5 in the bar while it is empty: higher desks show only while they hold a window. `Super+5` still takes you there.
 
 ## next

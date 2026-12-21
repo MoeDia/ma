@@ -18,7 +18,7 @@ input type:keyboard {
     xkb_layout us,ara
     xkb_options grp:alt_shift_toggle
 }
-seat * xcursor_theme Void 16
+seat * xcursor_theme Vanilla-DMZ 24
 
 # --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
 default_border pixel 1
@@ -54,7 +54,7 @@ assign [class="^steam_app_.*$"] workspace number 3
 # every key works the same on the Arabic layout (--to-code: bound by its place on the keyboard);
 # one press is one action (--no-repeat), except the levels, which follow a held key
 bindsym --to-code --no-repeat $mod+Return exec $term
-bindsym --to-code --no-repeat $mod+d exec $bin/front menu launcher -show drun -drun-match-fields name -sort -sorting-method fzf -theme ~/.config/rofi/launcher.rasi
+bindsym --to-code --no-repeat $mod+d exec $bin/launcher
 bindsym --to-code --no-repeat $mod+c exec $bin/calculator
 bindsym --to-code --no-repeat $mod+v exec $bin/clipboard
 bindsym --to-code --no-repeat $mod+s exec $bin/shot region

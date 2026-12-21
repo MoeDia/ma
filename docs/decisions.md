@@ -55,7 +55,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Terminal | foot (no ligatures, no Arabic shaping) |
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
-| Bar | Waybar: small floating boxes along the top, each framed like a window, 90 % black: three workspace squares (dark; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
+| Bar | Waybar: small floating boxes along the top, each framed like a window, 90 % black: three 14 px workspace squares (dark; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
 | Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one small line, typing centred; on Enter the line becomes the answer as ordinary text, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
@@ -84,7 +84,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Media:** one mpv window reused; music and any MPRIS player controlled from the keys; no sign in the bar (owner, 19 Dec 2026). A YouTube video left paused on a page you have gone away from stays paused.
 - **mpv:** any format, GPU decoding with automatic CPU fallback, the high-quality profile, display-resample for 144 Hz, a 1 GiB / 512 MiB in-memory cache so seeks inside it skip the disk, resume where stopped.
 - **Screen:** OCR of a region to the clipboard (tesseract, English and Arabic); a rofi picker for screen sharing.
-- **Everyday:** a timer and stopwatch, opened by a click on the clock, with what is left shown beside it and a circle that empties; a calendar, opened by a click on the date, its month and year each centred between their arrows. The same click closes either (owner, 19 Dec 2026).
+- **Everyday:** a timer and stopwatch, opened by a click on the clock, with what is left shown beside it, no picture (owner, 21 Dec 2026); a calendar, opened by a click on the date, its month and year each centred between their arrows. The same click closes either (owner, 19 Dec 2026).
 - **Files:** shrink or convert a picture or PDF (`shrink FILE`); USB drives mount by themselves (udiskie) and show by name in the bar; a click gives room left, Open and Eject (owner, 19 Dec 2026).
 - **System:** a key-help sheet generated from the Sway config; a Bluetooth pop-up.
 - **Lights and cooler display:** the MSI Mystic Light board, the Redragon K617, the card's logo and the cooler display (USB 1a2c:4184).
@@ -114,15 +114,14 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.
 - **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
 - **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
-- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
-- **Cursor (owner, 19 Dec 2026):** Adwaita's black cursor at 16 px. Its smallest is 24, so the `pointer` script draws the smaller one from it, beside the icon theme.
+- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Text drawn as fontconfig and GTK draw it by default, nothing tuned (owner, 21 Dec 2026).
+- **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
-- **Launcher:** a box on the bar's row, over the clock: what you type, and beside it the programs it may mean, the likeliest first in green; names only, no icons (owner, 21 Dec 2026).
+- **Launcher:** its own 280 px box on the bar, 8 px left of the clock, while Super+D is open: what you type, and beside it the likeliest program in green, matched by name; no icons (owner, 21 Dec 2026).
 - **Calculator rates:** the day's, from the ECB and currency-api only, at most every 6 hours, by the `calculator` script; Qalculate's own download (which also asks a crypto exchange) is off (owner, 21 Dec 2026).
-- **The bar's boxes** have the green frame of a window in use (owner, 19 Dec 2026). Every spot of a box answers a click.
+- **The bar's boxes** are black with a black frame, so they blend with the wallpaper (owner, 21 Dec 2026). Every spot of a box answers a click.
 - **A pop-up is the active window** while it is open (owner, 19 Dec 2026): its frame is green, the windows behind go grey, and Esc, the close key and the key or click that opened it close it (`front`). One at a time.
-- **The timer's circle** is in the green of Void's logo: a filled shape in the accent looks lighter than its letters (owner, 19 Dec 2026).
 - **The mouse in menus:** the row under it is the chosen one, and one click takes it (owner, 19 Dec 2026).
 - **No lines inside menus, panels or app bars** (owner, 19 Dec 2026): space parts things; a line is only a frame.
 - **Questions ("Save Document?"):** framed like a window, the question, then buttons 8 px apart, the default one green (owner, 19 Dec 2026).

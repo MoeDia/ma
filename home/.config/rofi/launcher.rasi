@@ -1,13 +1,14 @@
-/* the launcher (Super+D): a box on the bar's row, over the clock, in the bar's letters. What you
-   type, then the programs it could mean, the likeliest first and in green: Enter opens it; Tab
-   and the arrows move along. */
+/* the launcher (Super+D): a 280 px box on the bar's row, black like the bar's boxes, in the bar's
+   letters: what you type, and beside it the likeliest program in green. The launcher script
+   puts it 8 px left of the clock. */
 @import "base.rasi"
 * { font: "IBM Plex Mono Medium 9.75"; }   /* 13 px, as in the bar */
 /* 8 px from the top, 26 px tall with its frame */
-window { location: north; anchor: north; y-offset: 8px; width: 560px; height: 26px; }
+window { location: north; anchor: north; y-offset: 8px; width: 280px; height: 26px;
+    border-color: @ground; background-color: rgba(0, 0, 0, 0.90); }
 mainbox { orientation: horizontal; children: [ entry, listview ]; }
-entry { expand: false; width: 136px; padding: 0 12px; vertical-align: 0.5; placeholder: "open"; }
-listview { layout: horizontal; lines: 4; fixed-height: false; padding: 0; spacing: 0; }
-/* the names 3 px lower, on the bar's line */
-element { padding: 3px 12px 0 12px; children: [ element-text ]; }
-element-text { vertical-align: 0.5; }
+entry { width: 112px; expand: false; padding: 0 8px; horizontal-align: 0.5; vertical-align: 0.5; placeholder: ""; }
+listview { layout: horizontal; lines: 1; fixed-height: false; padding: 0; spacing: 0; }
+/* the name 3 px lower, on the bar's line */
+element { padding: 3px 8px 0 8px; children: [ element-text ]; }
+element-text { horizontal-align: 0.5; vertical-align: 0.5; }

@@ -3,7 +3,7 @@
 # (hicolor); folders (grey), file types and the icons of the launcher entries in
 # ~/.local/share/applications come from Papirus-Dark; system symbols from Adwaita. Only links, no copies, and
 # nothing in the Papirus package is edited, so xbps updates never undo it. Re-run after
-# an update to pick up new folder icons. The smaller pointer (the pointer script) lands in it too.
+# an update to pick up new folder icons.
 set -eu
 src=/usr/share/icons/Papirus-Dark
 # the launcher entries of ours (learn, wallpapers, timer, keys, read-text, sound, music)
@@ -50,7 +50,6 @@ done
     done
 } > "$dst/index.theme"
 gtk-update-icon-cache -qf "$dst" 2>/dev/null || true
-"$HOME/.local/bin/pointer" "$dst/cursors"
 rm -rf "$theme.old"
 [ ! -d "$theme" ] || mv "$theme" "$theme.old"
 mv "$dst" "$theme"

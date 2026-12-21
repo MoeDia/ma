@@ -1,0 +1,9 @@
+#!/bin/bash
+# The launcher (Super+D): its own box on the bar, 8 px left of the clock's box, which is 122 px
+# wide, or 186 while a timer runs (the bar's style.css). Programs match by name; the likeliest
+# shows, Enter opens it, Tab shows the next.
+clock=122 run=${XDG_RUNTIME_DIR:?}/timer
+if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( end > EPOCHSECONDS )); then clock=186; fi
+# the box is 280 px wide and rofi places its middle
+exec "$HOME/.local/bin/front" menu launcher -show drun -drun-match-fields name -sort -sorting-method fzf \
+    -theme ~/.config/rofi/launcher.rasi -theme-str "window { x-offset: $((-clock / 2 - 8 - 140))px; }"

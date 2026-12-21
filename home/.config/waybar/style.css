@@ -1,4 +1,4 @@
-/* Waybar: small boxes that look like windows, each with its own frame, the wallpaper between. */
+/* Waybar: small black boxes floating like windows, the wallpaper between. */
 @define-color ground  #000000;
 @define-color line    #333333;
 @define-color strong  #4a4a4a;
@@ -22,38 +22,31 @@
 window#waybar { background: transparent; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
 
-/* every part is its own box, floating 8 px apart like the windows: a 1 px green frame, 90 % black
-   like the terminal, the wallpaper between */
+/* every part is its own box, floating 8 px apart like the windows: 90 % black like the terminal,
+   a black frame, the wallpaper between */
 #workspaces button, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
 #clock.date, #custom-layout {
     background: rgba(0, 0, 0, 0.90);
-    border: 1px solid @accent;
+    border: 1px solid @ground;
     color: @ink;
     margin: 0 0 0 8px;
     padding: 0 12px;
 }
-/* the clock and the timer's circle share one box */
-#custom-clock { min-width: 88px; padding: 0 16px; }   /* as wide as "10:00:00 AM" */
-#custom-clock.timing { border-right: none; padding-right: 8px; }
-#image.timer {
-    background: rgba(0, 0, 0, 0.90);
-    border: 1px solid @accent; border-left: none;
-    padding: 0 12px 0 0; margin: 0;
-}
-#image.timer.empty { padding: 0; margin: 0; border: none; background: transparent; }
+/* the clock alone in the middle: 122 px wide, as "10:00:00 AM"; 186 while a timer runs, as
+   "10:00:00 AM   59:59" (the launcher script counts on these) */
+#custom-clock { min-width: 88px; padding: 0 16px; margin: 0; }
+#custom-clock.timing { min-width: 152px; }
 #custom-user { color: @accent; }   /* who is here */
 /* as wide as EN whichever layout shows; ع sits in its middle */
 #custom-layout { min-width: 16px; }
 #custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
-/* workspaces: no numbers, a square each: dark, and full green where you are */
+/* workspaces: no numbers, a 14 px square each, on the bar's middle: dark, and green where you are */
 #workspaces { margin: 0; padding: 0; }
-#workspaces button { min-width: 24px; padding: 0; margin: 0 8px 0 0; }
-#workspaces button label { padding: 0; margin: 0; }
-#workspaces button.focused { background: @accent; }
-#workspaces button.urgent { border-color: @red; }
-#workspaces button:hover { background: rgba(98, 176, 134, 0.35); }
-#workspaces button.focused:hover { background: @accent; }
+#workspaces button { min-width: 12px; min-height: 12px; padding: 0; margin: 6px 8px 6px 0; }
+#workspaces button label { padding: 0; margin: 0; font-size: 1px; }
+#workspaces button.focused { background: @accent; border-color: @accent; }
+#workspaces button.urgent { background: @red; border-color: @red; }
 
 /* green under the pointer: labels that answer a click */
 /* a resize under way (Super+Shift+R) */
