@@ -57,7 +57,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Editor | Neovim, own small config |
 | Bar | Waybar: small boxes 8 px apart, 70 % black so the painting shows a little through, no frame: the workspaces in use only, as numbers in one box (Void green where you are, grey elsewhere), the clock in one colour, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
 | Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green; the first Backspace turns it into ordinary text. `n:` and text adds a note to `~/notes.md`, notes parted by `-----------`, no dates (owner, 21 Dec 2026). Sums, currencies and 24k gold per gram in AED |
-| Notifications | fnott, looking like a small terminal: Fira Mono 16 px, 90 % black, 16 px inside, a grey 1 px frame, title and text on two lines, 320–400 px wide (owner, 21 Dec 2026) |
+| Notifications | fnott, in the bar's look: IBM Plex Mono 13 px, 70 % black, no frame, 12 px inside, title and text on two lines, 240–360 px wide (owner, 21 Dec 2026) |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
 | Sound | PipeWire with WirePlumber, the Pulse bridge and ALSA; wiremix |
@@ -114,7 +114,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.
 - **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
 - **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
-- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
+- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
 - **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
