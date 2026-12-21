@@ -115,7 +115,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen, except the timer beside the clock and the calendar and drives panels beside the date. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
 - **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
 - **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
-- **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
+- **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size, through the Void theme, which adds the newer pointer names the set lacks (without them imv crashed).
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
 - **Launcher:** a box like the other menus, in the middle; programs by name only, no icons (owner, 21 Dec 2026).

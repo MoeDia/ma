@@ -18,7 +18,7 @@ input type:keyboard {
     xkb_layout us,ara
     xkb_options grp:alt_shift_toggle
 }
-seat * xcursor_theme Vanilla-DMZ 24
+seat * xcursor_theme Void 24
 
 # --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
 default_border pixel 1

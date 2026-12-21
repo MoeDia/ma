@@ -119,3 +119,4 @@ what they saw.
 - [ ] 89. The bar is one black strip on the top edge, not separate boxes.
 - [ ] 90. The lights no longer flash when changes are applied: they restart only when their program changes.
 - [ ] 91. The bar is a 48 px rail down the left edge: desks at the top, the stacked time in the middle, the date and layout at the foot; pop-ups open beside it.
+- [ ] 92. imv no longer crashes when a photo is opened from Thunar: the pointer theme now has every pointer name programs ask for.
