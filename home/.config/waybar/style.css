@@ -22,31 +22,31 @@
 window#waybar { background: transparent; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
 
-/* no boxes: the words float on the wallpaper, 24 px apart, each with a soft dark halo so it reads
-   on a light painting too. The ends line up with the windows' frames. */
+/* no boxes, but each part keeps a box's place: 8 px apart, a 1 px edge and 12 px inside, so the words
+   sit where the framed boxes had them. A dark halo keeps them readable on a light painting. */
 #workspaces button, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
 #clock.date, #custom-layout {
     background: transparent;
+    border: 1px solid transparent;
     color: @ink;
-    margin: 0;
+    margin: 0 0 0 8px;
     padding: 0 12px;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 0 1px #000000, 0 0 2px #000000, 0 0 4px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
 }
-#custom-layout { padding-right: 0; min-width: 16px; }   /* as wide as EN whichever layout shows */
-#custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
-/* the clock alone in the middle; 186 px while a timer runs, so the time stays put */
-#custom-clock { min-width: 88px; padding: 0 16px; }
-#custom-clock.timing { min-width: 152px; }
+#custom-clock { min-width: 88px; padding: 0 16px; margin: 0; }   /* alone in the middle, as wide as "10:00:00 AM" */
 #custom-user { color: @accent; }   /* who is here */
+/* as wide as EN whichever layout shows; ع sits in its middle */
+#custom-layout { min-width: 16px; }
+#custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
 /* workspaces: a 10 px square each, 8 apart, on the bar's middle. Dark with a light edge, so it shows
    on any painting; green where you are, red where a window asks for you. */
 #workspaces { margin: 0; padding: 0; }
 #workspaces button {
     min-width: 8px; min-height: 8px; padding: 0; margin: 8px 8px 8px 0;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid rgba(204, 204, 204, 0.55);
-    box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(204, 204, 204, 0.6);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
 }
 #workspaces button label { padding: 0; margin: 0; font-size: 1px; }
 #workspaces button.focused { background: @accent; border-color: @accent; }

@@ -8,19 +8,17 @@ needs: [six-keys]
 ---
 
 ## idea
-The launcher is the quickest way to start anything. Press `Super+D`. A box opens in the middle of the screen. Its field is empty, waiting for you to type, and below it is a short list of programs.
+The launcher is the quickest way to start anything. Press `Super+D`. A small box opens in the middle of the screen: one empty line, waiting for you to type.
 
 ```term rofi
 the program that draws the launcher and every other menu on this PC
 ```
 
-Type part of a name. The list shrinks to what matches. `Enter` starts the row that is chosen; its text is green. `Down` and `Up` choose another row. `Esc` closes the launcher without starting anything.
+Type part of a name. The programs it may mean show below, the likeliest first. `Enter` starts the row that is chosen; its text is green. `Down` and `Up` choose another row. `Esc` closes the launcher without starting anything.
 
 ```term match
 a list entry whose name holds the letters you typed
 ```
-
-The launcher remembers what you start. Programs you use often move up the list, so after a few days two or three letters are enough.
 
 Besides the installed programs, a few small tools of this PC live in the launcher too:
 
@@ -30,7 +28,7 @@ Besides the installed programs, a few small tools of this PC live in the launche
 - **Keys**: every key, the same list as `Super+/`.
 - **Read text**: copy the text in a part of the screen.
 
-Each program shows by its name, centred in the box. The launcher does not run commands or answer sums; those have their own places: the terminal and the calculator.
+Each program shows by its name, centred in the box. When nothing matches what you typed, `Enter` works it out as a sum instead: the next lesson.
 
 ## example
 Start Firefox in four key presses:
@@ -52,7 +50,7 @@ Every name that holds the letters stays in the list, not only names that start w
 ```
 
 ```answer
-After t many rows stay, because many names hold a t. tim is usually enough to leave Timer alone or on top. Esc closes the launcher and starts nothing.
+After t many rows stay, because many names hold a t. ti is usually enough to put Timer on top. Esc closes the launcher and starts nothing.
 ```
 
 ## quiz
@@ -71,8 +69,7 @@ a: Learn
 
 ## mistakes
 - Typing the whole name: two or three letters usually do. Look at the chosen row, then press `Enter`.
-- Typing a sum like `12*7` into the launcher: nothing matches. Use the calculator, `Super+C`.
 - Pressing `Enter` with no match: nothing starts. Delete a letter or two with `Backspace` and check the spelling.
 
 ## next
-Next: the calculator, one key away.
+Next: sums, in the same box.

@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>The calculator, one key away</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Sums in the launcher</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>The calculator, one key away</h1><h2 id="idea">idea</h2>
-<p><code>Super+C</code> opens the calculator: one line in the middle of the screen, drawn by rofi like the launcher. Its sums are worked out by Qalculate, a calculator that knows units and money.</p>
-<p class="term"><dfn>Qalculate</dfn> the calculator library behind Super+C; it understands units, percentages and currencies</p>
-<p>Type a sum and press <code>Enter</code>: the answer takes the line, in green. Go on from it by typing an operator, such as <code>/ 2</code> or <code>+ 5%</code>, or <code>to usd</code>; anything else starts a new sum. <code>Enter</code> on the answer alone copies it to the clipboard and closes the box; <code>Esc</code> closes it. Each time it opens empty: nothing from last time is kept.</p>
+<main><article><p class="label">linux and this system · 10 min</p><h1>Sums in the launcher</h1><h2 id="idea">idea</h2>
+<p>The launcher&#x27;s box is also the calculator. Press <code>Super+D</code>, type a sum, and press <code>Enter</code>. When no program matches what you typed, the line is worked out by Qalculate, a calculator that knows units and money.</p>
+<p class="term"><dfn>Qalculate</dfn> the calculator library behind the launcher&#x27;s sums; it understands units, percentages and currencies</p>
+<p>Type a sum and press <code>Enter</code>: the line becomes the answer, as ordinary text. Go on from it by typing more, such as <code> / 2</code> or <code> to usd</code>, or delete it with <code>Backspace</code> and start again. <code>Enter</code> on the answer alone copies it to the clipboard and closes the box; <code>Esc</code> closes it. Each time it opens empty: nothing from last time is kept.</p>
 <p>It reads sums the way you would say them:</p>
-<ul><li><code>12*7</code> or <code>2^10</code> for plain sums.</li><li><code>500 + 25%</code> for percentages.</li><li><code>90 min to h</code> or <code>5 ft to cm</code> to convert between units. Write <code>to</code> between them.</li><li><code>100 usd to aed</code> for money. The rates are the day&#x27;s, fetched from the internet at most every 6 hours while the calculator is used. When the PC has been offline, they can be old.</li><li><code>gold</code> for one gram of gold in dirhams, <code>10 gold</code> for ten grams, <code>gold to usd</code> in dollars. It is the world market price of pure gold that day; a shop asks a little more, and jewellery adds a charge for the making.</li></ul>
+<ul><li><code>12*7</code> or <code>2^10</code> for plain sums.</li><li><code>500 + 25%</code> for percentages.</li><li><code>90 min to h</code> or <code>5 ft to cm</code> to convert between units. Write <code>to</code> between them.</li><li><code>100 usd to aed</code> for money. The rates are the day&#x27;s, fetched from the internet at most every 6 hours while the launcher is used. When the PC has been offline, they can be old.</li><li><code>gold</code> for one gram of gold in dirhams, <code>10 gold</code> for ten grams, <code>gold to usd</code> in dollars. It is the world market price of pure gold that day; a shop asks a little more, and jewellery adds a charge for the making.</li></ul>
 <p class="term"><dfn>unit</dfn> a measure a number is counted in, such as h for hours or cm for centimetres</p>
 <h2 id="example">example</h2>
 <p>Three and a half hours, in minutes:</p>
-<table class="keys"><tr><td><kbd>Super+C</kbd></td><td>the calculator opens, an empty line</td></tr><tr><td><kbd>3.5 h to min</kbd></td><td>what you type</td></tr><tr><td><kbd>Enter</kbd></td><td>the line becomes 210 min, in green</td></tr><tr><td><kbd>Enter</kbd></td><td>210 min is copied, and the calculator closes</td></tr></table>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens, an empty line</td></tr><tr><td><kbd>3.5 h to min</kbd></td><td>what you type</td></tr><tr><td><kbd>Enter</kbd></td><td>the line becomes 210 min</td></tr><tr><td><kbd>Enter</kbd></td><td>210 min is copied, and the box closes</td></tr></table>
 <figure class="code"><figcaption>output</figcaption><pre>one line: first the sum, then the answer 210 min</pre></figure>
 <h2 id="exercise">exercise</h2>
-<p>Open the calculator. Find out how many minutes are in a week, and what 15 % of 2400 is (type it as <code>2400 * 15%</code>). Predict each answer before you look.</p>
+<p>Open the launcher. Find out how many minutes are in a week, and what 15 % of 2400 is (type it as <code>2400 * 15%</code>). Predict each answer before you look.</p>
 <details class="hint"><summary>show hint</summary><pre>A week is a unit Qalculate knows: try 1 week to min.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>1 week to min gives 10080 min. 2400 * 15% gives 360. Esc closes the calculator.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 week to min gives 10080 min. 2400 * 15% gives 360. Esc closes the box.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which chord opens the calculator?</p><details><summary>show answer</summary><p>Super+C</p></details></div>
+<div class="quiz"><p>Which chord opens the box that works sums?</p><details><summary>show answer</summary><p>Super+D</p></details></div>
 <div class="quiz"><p>Which word goes between two units to convert one into the other?</p><details><summary>show answer</summary><p>to</p></details></div>
-<div class="quiz"><p>What does Enter do in the calculator?</p><details><summary>show answer</summary><p>It copies the answer and closes the calculator.</p></details></div>
+<div class="quiz"><p>What does Enter do on an answer you did not change?</p><details><summary>show answer</summary><p>It copies the answer and closes the box.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for an <code>=</code> key: there is none. <code>Enter</code> gives the answer.</li><li>Typing a number right after an answer: it starts a new sum. To go on from the answer, begin with an operator: <code>* 3</code>, not <code>3</code>.</li><li>Writing <code>5 ft cm</code> without <code>to</code>: Qalculate does not read it as a conversion, and the answer makes no sense. Write <code>5 ft to cm</code>.</li><li>Trusting a currency answer while offline: the rate may be old. Connect the cable and open the calculator again.</li><li>Writing <code>gold to aed per gram</code>: <code>gold</code> is already one gram. Write <code>gold</code>, or <code>5 gold</code> for five grams.</li></ul>
+<ul><li>Looking for an <code>=</code> key: there is none. <code>Enter</code> gives the answer.</li><li>Typing a number right after an answer: it joins the answer&#x27;s last digits. Put an operator first: <code> * 3</code>, not <code>3</code>.</li><li>Typing a sum that is also part of a program&#x27;s name, such as <code>calc</code>: the program shows, and <code>Enter</code> starts it. A sum has numbers in it.</li><li>Writing <code>5 ft cm</code> without <code>to</code>: Qalculate does not read it as a conversion, and the answer makes no sense. Write <code>5 ft to cm</code>.</li><li>Trusting a currency answer while offline: the rate may be old. Connect the cable and open the launcher again.</li><li>Writing <code>gold to aed per gram</code>: <code>gold</code> is already one gram. Write <code>gold</code>, or <code>5 gold</code> for five grams.</li></ul>
 <h2 id="next">next</h2>
 <p>Next: the other menus of this PC, all drawn the same way.</p><button class="finish" data-id="calculator" data-after="launcher"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

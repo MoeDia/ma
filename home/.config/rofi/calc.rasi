@@ -1,7 +1,0 @@
-/* the calculator: one line, typing in the middle */
-@import "base.rasi"
-* { font: "IBM Plex Mono 10.5"; }
-window { width: 200px; }
-mainbox { children: [ inputbar ]; }
-inputbar { children: [ entry ]; padding: 12px; }
-entry { horizontal-align: 0.5; }

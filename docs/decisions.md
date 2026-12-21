@@ -56,7 +56,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
 | Bar | Waybar: no boxes; the words float on the wallpaper with a soft dark halo, so they read on a light painting too: three 10 px workspace squares (dark with a light edge; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
-| Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one small line, typing centred; on Enter the line becomes the answer as ordinary text, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
+| Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer as ordinary text. Sums, currencies and 24k gold per gram in AED |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
@@ -94,7 +94,7 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Wallpapers (owner, 18 Dec 2026):** 94 dark, apocalyptic old-master works (public domain or CC0), cut to 1920 × 1080, kept in the repo (`home/Pictures/Wallpapers`, named after their titles, no metadata) and installed into `~/Pictures/Wallpapers`; the PC never downloads them. The picker keeps only thumbnails, and a deleted picture leaves nothing behind. The picker opens at the picture in use and shows its title and painter on top, from `~/.local/share/wallpapers.tsv`; it has no search (owner, 19 Dec 2026). Nothing names a source.
 
 ## Keys (Super, plus Sway's defaults)
-- **Apps:** Super+D apps, Super+C calculator, Super+V clipboard, Super+/ key help.
+- **Apps:** Super+D programs and sums, Super+V clipboard, Super+/ key help.
 - **Screen:** Super+S region (then satty), Super+Shift+S full screen, Super+R record (resize moves to Super+Shift+R).
 - **Lock and power:** Super+Escape lock, Super+Shift+E power menu.
 - **Sound:** Super+- / Super+= volume, Super+0 mute, Super+[ ] \ music.
@@ -114,12 +114,12 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.
 - **Shapes (owner, 18 Dec 2026):** square corners everywhere, nothing rounded: the bar, marks, the level pop-up, the lock field, menus, notices, windows, GTK apps, Firefox and the site. Pop-ups centred on the screen. No grey box behind a chosen item; its text turns accent green instead (owner, 17 Dec 2026).
 - **Spacing:** an 8 px grid; windows 8 px apart and 8 px from the edges and from the bar, whose ends line up with the windows' frames. Everything opaque pitch black except the terminal, which is 90 % solid so the wallpaper shows through, dimmed (owner, 18 Dec 2026).
-- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Text drawn as fontconfig and GTK draw it by default, nothing tuned (owner, 21 Dec 2026).
+- **Fonts:** IBM Plex Sans for the interface, IBM Plex Mono for the bar, Fira Mono for terminals and notices, IBM Plex Sans Arabic for Arabic. Packaged fonts only. Smoothed for the monitor's red-green-blue stripes (`/etc/fonts/local.conf`; owner, 19 Dec 2026).
 - **Cursor (owner, 21 Dec 2026):** white, Vanilla DMZ at 24 px, its own size.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
-- **Launcher:** words on the bar, right of the workspace squares, while Super+D is open: what you type, and beside it the likeliest program in green, matched by name, shown only once you type (a space shows the first; the arrows walk on); a thin dark edge on the letters instead of a halo, which rofi cannot draw; no icons (owner, 21 Dec 2026).
-- **Calculator rates:** the day's, from the ECB and currency-api only, at most every 6 hours, by the `calculator` script; Qalculate's own download (which also asks a crypto exchange) is off (owner, 21 Dec 2026).
+- **Launcher:** a box like the other menus, in the middle; programs by name only, no icons (owner, 21 Dec 2026).
+- **Calculator rates:** the day's, from the ECB and currency-api only, at most every 6 hours, by the `launcher` script; Qalculate's own download (which also asks a crypto exchange) is off (owner, 21 Dec 2026).
 - **The bar's words** each answer a click on the whole height of the bar and 12 px either side (owner, 21 Dec 2026).
 - **A pop-up is the active window** while it is open (owner, 19 Dec 2026): its frame is green, the windows behind go grey, and Esc, the close key and the key or click that opened it close it (`front`). One at a time.
 - **The mouse in menus:** the row under it is the chosen one, and one click takes it (owner, 19 Dec 2026).

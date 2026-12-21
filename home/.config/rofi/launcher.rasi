@@ -1,15 +1,10 @@
-/* the launcher (Super+D): words on the bar, right of the workspace squares, in the bar's letters.
-   What you type, then the likeliest program in green, shown once you type (a space shows the
-   first, and the arrows walk on). No box: like the bar's words, these have a dark edge, so they
-   read on a light painting too. The launcher script sets where the words start. */
+/* the launcher (Super+D): one small line, typing in the middle; the programs it may mean show
+   below once you type, centred, the likeliest in green */
 @import "base.rasi"
-* { font: "IBM Plex Mono Medium 9.75";   /* 13 px, as in the bar */
-    text-outline: true; text-outline-color: rgba(0, 0, 0, 0.7); text-outline-width: 0.6; }
-window { location: northwest; anchor: northwest; width: 560px; height: 42px; border: 0; background-color: transparent; }
-/* the bar's row: 8 px from the top, 26 tall */
-mainbox { orientation: horizontal; children: [ entry, listview ]; margin: 8px 0 8px 0; }
-/* the typing starts 12 px in, like the bar's words; both lines sit on the bar's (measured) */
-entry { width: 88px; expand: false; padding: 1px 12px 0 12px; vertical-align: 0.5; placeholder: ""; }
-listview { layout: horizontal; lines: 1; fixed-height: false; padding: 0; spacing: 0; require-input: true; }
-element { padding: 4px 12px 0 12px; children: [ element-text ]; }
-element-text { vertical-align: 0.5; }
+* { font: "IBM Plex Mono 10.5"; }
+window { width: 220px; }
+inputbar { children: [ entry ]; padding: 12px; }
+entry { horizontal-align: 0.5; }
+listview { lines: 4; dynamic: true; fixed-height: false; padding: 0 0 8px 0; require-input: true; }
+element { children: [ element-text ]; padding: 2px 12px 3px 12px; }
+element-text { horizontal-align: 0.5; }

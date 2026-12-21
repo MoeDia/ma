@@ -8,7 +8,7 @@ needs: [menus]
 ---
 
 ## idea
-Every menu on this PC is the same program: rofi. The launcher, the calculator, the clipboard history, the power menu, the timer, the wallpaper picker and the key list are all rofi lists. So are two menus that open by themselves: the action picker of a notice, and the picker that asks which screen to share. Each one looks the same, a square box in the middle of the screen, and each one takes the same keys.
+Every menu on this PC is the same program: rofi. The launcher (which also works sums), the clipboard history, the power menu, the timer, the wallpaper picker and the key list are all rofi lists. So are two menus that open by themselves: the action picker of a notice, and the picker that asks which screen to share. Each one looks the same, a square box in the middle of the screen, and each one takes the same keys.
 
 ```term rofi
 the program that draws every menu on this PC: a list you narrow by typing and pick from with Enter

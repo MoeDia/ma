@@ -19,8 +19,7 @@ Almost every key lives in one file, `~/.config/sway/config`. Each `bindsym` line
 ```text
 key              program               settings or script
 Super+Return     foot                  ~/.config/foot/foot.ini
-Super+D          rofi                  ~/.config/rofi/
-Super+C          rofi, qalc            ~/.local/bin/calculator
+Super+D          rofi, qalc            ~/.local/bin/launcher
 Super+V          cliphist, rofi        ~/.local/bin/clipboard
 Super+S          grim, slurp, satty    ~/.local/bin/shot
 Super+R          wf-recorder           ~/.local/bin/record
