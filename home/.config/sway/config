@@ -26,6 +26,8 @@ default_floating_border pixel 1
 titlebar_border_thickness 1
 gaps inner 8
 gaps outer 0
+# the bar's row: 8 px, its 26 px boxes; the windows' own 8 px gap comes below
+gaps top 34
 #                       border   background text     indicator child_border
 client.focused          #62b086  #000000    #cccccc  #62b086   #62b086
 client.focused_inactive #333333  #000000    #8f8f8f  #333333   #333333
@@ -52,7 +54,7 @@ assign [class="^steam_app_.*$"] workspace number 3
 # every key works the same on the Arabic layout (--to-code: bound by its place on the keyboard);
 # one press is one action (--no-repeat), except the levels, which follow a held key
 bindsym --to-code --no-repeat $mod+Return exec $term
-bindsym --to-code --no-repeat $mod+d exec $bin/front menu launcher -show drun -theme ~/.config/rofi/launcher.rasi
+bindsym --to-code --no-repeat $mod+d exec $bin/front menu launcher -show drun -drun-match-fields name -sort -sorting-method fzf -theme ~/.config/rofi/launcher.rasi
 bindsym --to-code --no-repeat $mod+c exec $bin/calculator
 bindsym --to-code --no-repeat $mod+v exec $bin/clipboard
 bindsym --to-code --no-repeat $mod+s exec $bin/shot region

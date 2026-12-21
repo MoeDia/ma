@@ -55,8 +55,8 @@ What the system is and why, as it stands. The design's measurements are in `desi
 | Terminal | foot (no ligatures, no Arabic shaping) |
 | Browser | Firefox, hardened by enterprise policy (`rootfs/etc/firefox/policies/policies.json`); extension updates on, Firefox's own updater off |
 | Editor | Neovim, own small config |
-| Bar | Waybar: three floating chunks along the top, framed like windows, 90 % black (owner, 18 Dec 2026) |
-| Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one line, the answer on Enter, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
+| Bar | Waybar: small floating boxes along the top, each framed like a window, 90 % black: three workspace squares (dark; full green where you are; no numbers), the clock, the user, the date, the layout (owner, 21 Dec 2026). The bar keeps no strip of its own: Sway's top gap holds the windows 42 px down |
+| Launcher | rofi; the calculator is rofi + Qalculate (`calculator`): one small line, typing centred; on Enter the line becomes the answer as ordinary text, sums, currencies and 24k gold per gram in AED (owner, 21 Dec 2026) |
 | Notifications | fnott |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
@@ -118,9 +118,9 @@ What the system is and why, as it stands. The design's measurements are in `desi
 - **Cursor (owner, 19 Dec 2026):** Adwaita's black cursor at 16 px. Its smallest is 24, so the `pointer` script draws the smaller one from it, beside the icon theme.
 - **Icons:** each app's own icon; folders and file types from Papirus, folders grey.
 - **Lock screen:** the desktop's wallpaper as it is (owner, 19 Dec 2026), a square password field and nothing else (no quote: owner, 18 Dec 2026); a wrong password just clears the box.
-- **Launcher:** an empty field, no words (owner, 18 Dec 2026); a narrow box, the names centred, no icons (owner, 21 Dec 2026).
+- **Launcher:** a box on the bar's row, over the clock: what you type, and beside it the programs it may mean, the likeliest first in green; names only, no icons (owner, 21 Dec 2026).
 - **Calculator rates:** the day's, from the ECB and currency-api only, at most every 6 hours, by the `calculator` script; Qalculate's own download (which also asks a crypto exchange) is off (owner, 21 Dec 2026).
-- **The bar's three boxes** have the green frame of a window in use (owner, 19 Dec 2026). Every spot of a box answers a click.
+- **The bar's boxes** have the green frame of a window in use (owner, 19 Dec 2026). Every spot of a box answers a click.
 - **A pop-up is the active window** while it is open (owner, 19 Dec 2026): its frame is green, the windows behind go grey, and Esc, the close key and the key or click that opened it close it (`front`). One at a time.
 - **The timer's circle** is in the green of Void's logo: a filled shape in the accent looks lighter than its letters (owner, 19 Dec 2026).
 - **The mouse in menus:** the row under it is the chosen one, and one click takes it (owner, 19 Dec 2026).

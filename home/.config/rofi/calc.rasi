@@ -1,7 +1,7 @@
-/* the calculator: one line, the answer in green at its start, then what you type */
+/* the calculator: one line, typing in the middle */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10.5"; }
-window { width: 260px; }
+window { width: 200px; }
 mainbox { children: [ inputbar ]; }
-inputbar { children: [ prompt, entry ]; padding: 12px; spacing: 0; }
-prompt { text-color: @accent; }
+inputbar { children: [ entry ]; padding: 12px; }
+entry { horizontal-align: 0.5; }

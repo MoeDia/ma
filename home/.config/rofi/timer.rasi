@@ -1,9 +1,10 @@
-/* the timer: hangs under the clock, 8 px below the bar like the windows; type any number of minutes */
+/* the timer: hangs under the clock, 8 px below the bar like the windows (8 + 26 + 8); type any number of minutes */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
-window { location: north; anchor: north; y-offset: 8px; width: 176px; }
+window { location: north; anchor: north; y-offset: 42px; width: 144px; }
 inputbar { children: [ entry ]; }
 entry { placeholder: "minutes"; horizontal-align: 0.5; }
-listview { lines: 7; dynamic: true; fixed-height: false; }
-element { children: [ element-text ]; }
+/* 24 px rows: 2 + a 19 px line + 3 */
+listview { lines: 7; dynamic: true; fixed-height: false; padding: 4px 0 8px 0; }
+element { children: [ element-text ]; padding: 2px 12px 3px 12px; }
 element-text { horizontal-align: 0.5; }

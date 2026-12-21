@@ -1,7 +1,9 @@
-// Waybar: three floating chunks like small windows, 8 px from the screen's top and sides.
+// Waybar: small floating boxes like windows, 8 px from the screen's top and sides.
 {
     "layer": "top",
     "position": "top",
+    // no strip of its own: Sway's top gap keeps the windows clear, so the launcher can open on it
+    "exclusive": false,
     "height": 26,
     "margin-top": 8,
     "margin-left": 8,
@@ -52,7 +54,7 @@
     "sway/workspaces": {
         "persistent-workspaces": { "1": [], "2": [], "3": [] },
         "disable-scroll": true,
-        "format": "{name}",
+        "format": " ",
         "all-outputs": true
     },
     "clock#date": {

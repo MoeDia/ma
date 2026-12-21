@@ -17,6 +17,8 @@ while :; do
         echo "$pictures/timer-${step:-off}.png" > "$run/circle"
         pkill -RTMIN+11 -x waybar
     fi
-    printf '{"text":"%(%-I:%M:)T<span foreground=\\"#62b086\\">%(%S)T</span>%( %p)T%s"}\n' -1 -1 -1 "$left"
+    # class "timing": the clock's box opens on its right side to take the circle in
+    printf '{"text":"%(%-I:%M:)T<span foreground=\\"#62b086\\">%(%S)T</span>%( %p)T%s","class":"%s"}\n' \
+        -1 -1 -1 "$left" "${left:+timing}"
     sleep "0.$(printf '%06d' $((999999 - 10#${EPOCHREALTIME#*.})))"
 done

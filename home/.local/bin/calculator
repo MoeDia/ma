@@ -1,12 +1,15 @@
 #!/bin/bash
-# The calculator (Super+C): one line. Type a sum and press Enter: the answer takes the line, in
-# green. Type on from it with + - * / ^ or "to" ("/ 2", "to usd"), or type a new sum. Enter on the
-# answer alone copies it and closes; Esc closes. Every opening starts empty: nothing is kept.
+# The calculator (Super+C): one line. Type a sum and press Enter: the line becomes the answer, as
+# ordinary text: go on from it ("/ 2", "to usd") or delete it. Enter on the answer copies it and
+# closes; Esc closes. Every opening starts empty: nothing is kept.
 # Qalculate works the sums: units, percentages, currencies, and "gold", one gram of pure (24k)
 # gold, in dirhams unless you name another currency ("10 gold", "gold to usd"). The rates are the
 # day's, from the ECB (the euro) and currency-api (the rest, and gold), at most every 6 hours.
+# rofi cannot change the text in its line, so each answer comes in a new box, opened over the
+# old one before that one closes.
 set -uo pipefail
 data=${XDG_DATA_HOME:-$HOME/.local/share}/qalculate
+box=${XDG_RUNTIME_DIR:?}/calculator   # the open box
 
 get() {   # URL FILE WORD: keep the new copy only if it came whole
     curl -fsSL -m 30 -o "$data/$2.part" "$1" && grep -q "$3" "$data/$2.part" && mv "$data/$2.part" "$data/$2"
@@ -33,17 +36,25 @@ answer() {
     qalc -s 'update_exchange_rates 0' -s 'currency_conversion 0' "${more[@]}" -t "$sum" 2>/dev/null
 }
 
-# rofi runs this script again after each Enter: the typed line is $1, the last answer ROFI_DATA
-if [ -z "${ROFI_RETV:-}" ]; then
-    [ -n "$(find "$data/rates.json" -mmin -360 2>/dev/null)" ] || (refresh >/dev/null 2>&1 &)
-    exec "$HOME/.local/bin/front" menu calculator -show calc -modes "calc:$0" -theme ~/.config/rofi/calc.rasi
-fi
-last=${ROFI_DATA:-} sum=${1:-}
-sum=${sum#"${sum%%[! ]*}"}   # no spaces in front
-[ "$ROFI_RETV" != 0 ] || { printf '\0prompt\037\n'; exit 0; }   # opening: an empty line
-# Enter on the answer alone picks the one hidden, empty row; anything typed matches no row
-if [ "$ROFI_RETV" = 1 ]; then printf '%s' "$last" | wl-copy; exit 0; fi
-[ -n "$sum" ] || exit 0
-case $sum in [-+*/^×÷%]*|to\ *) [ -z "$last" ] || sum="$last $sum" ;; esac
-answer=$(answer "$sum") || answer=$last
-printf '\0prompt\037%s\n\0data\037%s\n \n' "$answer" "$answer"
+open() {   # a box with this text in its line; Enter on it unchanged copies it
+    # without rofi's own variables: one it sets for its scripts stops a rofi from starting
+    env -u ROFI_OUTSIDE -u ROFI_RETV -u ROFI_DATA -u ROFI_INFO -u ROFI_INPUT CALC_ANSWER="$1" setsid rofi \
+        -show calc -modes "calc:$0" -filter "$1" -pid "$box.$RANDOM.pid" -theme ~/.config/rofi/calc.rasi \
+        </dev/null >/dev/null 2>&1 &
+    echo $! > "$box"
+}
+
+case ${ROFI_RETV:-} in
+'') [ -n "$(find "$data/rates.json" -mmin -360 2>/dev/null)" ] || (refresh >/dev/null 2>&1 &)
+    # front greys the windows behind while the boxes last
+    [ "${1:-}" = boxes ] || exec "$HOME/.local/bin/front" run calculator "$0" boxes
+    open ''
+    while pid=$(cat "$box") && tail --pid="$pid" -f /dev/null && [ "$(cat "$box")" != "$pid" ]; do :; done
+    rm -f "$box" "$box".*.pid ;;
+0)  printf '\0prompt\037\n' ;;   # the box opens: no rows
+2)  sum=${1:-}; sum=${sum#"${sum%%[! ]*}"}
+    [ -n "$sum" ] || exit 0
+    if [ "$sum" = "${CALC_ANSWER:-}" ]; then printf '%s' "$sum" | wl-copy; exit 0; fi
+    open "$(answer "$sum" || printf '%s' "$sum")"
+    sleep 0.15 ;;   # the new box shows; then this one closes
+esac

@@ -1,7 +1,13 @@
+/* the launcher (Super+D): a box on the bar's row, over the clock, in the bar's letters. What you
+   type, then the programs it could mean, the likeliest first and in green: Enter opens it; Tab
+   and the arrows move along. */
 @import "base.rasi"
-window { width: 200px; }
-entry { horizontal-align: 0.5; }
-element-text { horizontal-align: 0.5; }
-inputbar { children: [ entry ]; }
-listview { lines: 5; }
-element { children: [ element-text ]; }
+* { font: "IBM Plex Mono Medium 9.75"; }   /* 13 px, as in the bar */
+/* 8 px from the top, 26 px tall with its frame */
+window { location: north; anchor: north; y-offset: 8px; width: 560px; height: 26px; }
+mainbox { orientation: horizontal; children: [ entry, listview ]; }
+entry { expand: false; width: 136px; padding: 0 12px; vertical-align: 0.5; placeholder: "open"; }
+listview { layout: horizontal; lines: 4; fixed-height: false; padding: 0; spacing: 0; }
+/* the names 3 px lower, on the bar's line */
+element { padding: 3px 12px 0 12px; children: [ element-text ]; }
+element-text { vertical-align: 0.5; }

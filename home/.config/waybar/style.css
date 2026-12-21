@@ -1,6 +1,4 @@
-/* Waybar: three chunks (workspaces, clock, the rest) that look like windows: a 1 px grey frame on
-   the windows' frame lines, 90 % black like the terminal, the wallpaper between. Text 16 px in
-   from each frame; 24 between groups, 8 inside a group. */
+/* Waybar: small boxes that look like windows, each with its own frame, the wallpaper between. */
 @define-color ground  #000000;
 @define-color line    #333333;
 @define-color strong  #4a4a4a;
@@ -22,50 +20,44 @@
 }
 
 window#waybar { background: transparent; color: @ink; }
-.modules-left, .modules-center, .modules-right {
+.modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
+
+/* every part is its own box, floating 8 px apart like the windows: a 1 px green frame, 90 % black
+   like the terminal, the wallpaper between */
+#workspaces button, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
+#clock.date, #custom-layout {
     background: rgba(0, 0, 0, 0.90);
     border: 1px solid @accent;
-    padding: 0;
-}
-.modules-left { padding: 0 8px; }   /* the workspace buttons bring their own 8 px */
-.modules-right { padding: 0 4px; }
-
-/* the 24 px between groups are halved into their own 12 px sides, so a click beside the letters
-   counts too: every spot of a box belongs to the nearest group */
-#custom-recording, #custom-drives, #custom-user, #clock.date, #custom-layout {
-    padding: 0 12px;
-    margin: 0;
     color: @ink;
+    margin: 0 0 0 8px;
+    padding: 0 12px;
 }
-/* as wide as "10:00:00 AM", so the chunk keeps its edges when the hour gains a digit */
-#custom-clock { padding: 0 16px; margin: 0; min-width: 88px; color: @ink; }
-#image.timer { padding: 0 16px 0 0; margin: 0 0 0 -8px; }
-#image.timer.empty { padding: 0; margin: 0; }
+/* the clock and the timer's circle share one box */
+#custom-clock { min-width: 88px; padding: 0 16px; }   /* as wide as "10:00:00 AM" */
+#custom-clock.timing { border-right: none; padding-right: 8px; }
+#image.timer {
+    background: rgba(0, 0, 0, 0.90);
+    border: 1px solid @accent; border-left: none;
+    padding: 0 12px 0 0; margin: 0;
+}
+#image.timer.empty { padding: 0; margin: 0; border: none; background: transparent; }
 #custom-user { color: @accent; }   /* who is here */
-/* as wide as EN whichever layout shows, so the chunk keeps its edge; ع sits in its middle */
+/* as wide as EN whichever layout shows; ع sits in its middle */
 #custom-layout { min-width: 16px; }
-#custom-layout.ar { margin: -1px 0 1px 0; }   /* 1 px higher, on the text's middle row */
+#custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
 
-/* workspaces: numerals 24 apart, each in an 8 px slot with 8 px either side, the first 16 px
-   inside the frame. Here in Void green; with windows muted; empty faint. */
+/* workspaces: no numbers, a square each: dark, and full green where you are */
 #workspaces { margin: 0; padding: 0; }
-#workspaces button {
-    padding: 0;
-    margin: 0 8px;
-    min-width: 0;
-    background: transparent;
-    color: @faint;
-}
+#workspaces button { min-width: 24px; padding: 0; margin: 0 8px 0 0; }
 #workspaces button label { padding: 0; margin: 0; }
-/* one class each, so the order decides: empty, then has windows, then here */
-#workspaces button:not(.empty) { color: @muted; }
-#workspaces button.focused { color: @accent; }
-#workspaces button.urgent { color: @red; }
-#workspaces button:hover { color: @accent; }
+#workspaces button.focused { background: @accent; }
+#workspaces button.urgent { border-color: @red; }
+#workspaces button:hover { background: rgba(98, 176, 134, 0.35); }
+#workspaces button.focused:hover { background: @accent; }
 
 /* green under the pointer: labels that answer a click */
 /* a resize under way (Super+Shift+R) */
-#mode { color: @accent; margin: 0 8px 0 16px; }
+#mode { color: @accent; }
 #custom-drives:hover, #clock.date:hover, #custom-layout:hover { color: @accent; }
 #custom-recording { color: @red; }
 tooltip { background: @ground; border: 1px solid @strong; border-radius: 0; }
