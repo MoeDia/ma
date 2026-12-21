@@ -1,7 +1,7 @@
-/* the timer: hangs under the clock, 8 px below the bar like the windows (8 + 26 + 8); type any number of minutes */
+/* the timer: beside the rail's clock, 8 px right of the rail like the windows; type any number of minutes */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
-window { location: north; anchor: north; y-offset: 42px; width: 168px; }
+window { location: west; anchor: west; x-offset: 8px; width: 168px; }
 /* the typing in the middle: 8 above and below, also once the list is empty */
 inputbar { children: [ entry ]; padding: 8px 12px 8px 12px; }
 entry { placeholder: "minutes"; horizontal-align: 0.5; }

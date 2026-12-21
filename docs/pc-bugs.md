@@ -118,3 +118,4 @@ what they saw.
 - [ ] 88. Bug hunt (21 Dec 2026): the notice-action and screen-share pickers no longer narrow as you type and get the usual menu frame; the clock turns green under the pointer like other clickable labels; the key list says Super+Enter; lessons, decisions and the checklist match the system again.
 - [ ] 89. The bar is one black strip on the top edge, not separate boxes.
 - [ ] 90. The lights no longer flash when changes are applied: they restart only when their program changes.
+- [ ] 91. The bar is a 48 px rail down the left edge: desks at the top, the stacked time in the middle, the date and layout at the foot; pop-ups open beside it.

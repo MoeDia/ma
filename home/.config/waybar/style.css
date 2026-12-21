@@ -1,4 +1,4 @@
-/* Waybar: one black strip along the top edge, the parts spaced along it. */
+/* Waybar: a black rail down the left edge; every word centred in its 48 px. */
 @define-color ground  #000000;
 @define-color line    #333333;
 @define-color strong  #4a4a4a;
@@ -20,31 +20,28 @@
 }
 
 window#waybar { background: @ground; color: @ink; }
-.modules-left, .modules-center, .modules-right { background: transparent; padding: 0; }
-/* the first and last letters stand over the windows' outer frame lines, 8 px from the screen's edges */
-.modules-left { margin-left: 7px; }
-.modules-right { margin-right: 7px; }
+.modules-left, .modules-center, .modules-right { background: transparent; padding: 0; margin: 0; }
+/* the first desk's digit starts on the windows' top frame line (y 8), EN ends on their bottom one */
+.modules-left { margin-top: 0; }
+.modules-right { margin-bottom: 4px; }
 
-/* each part sits in the strip as it sat in its box: 12 px either side, 8 px apart */
-#workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #custom-user,
-#clock.date, #custom-layout {
+#workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #clock.date, #custom-layout {
     background: transparent;
     color: @ink;
-    margin: 0 0 0 8px;
-    padding: 0 12px;
+    margin: 0;
+    padding: 0;
+    min-width: 48px;   /* the rail's width, so the words stand in its middle */
 }
-#custom-clock { min-width: 88px; padding: 0 16px; margin: 0; }   /* alone in the middle, as wide as "10:00:00 AM" */
-#custom-user { color: @accent; }   /* who is here */
-/* as wide as EN whichever layout shows; ع sits in its middle */
-#custom-layout { min-width: 16px; padding-right: 0; }
-#custom-layout.ar { padding-top: 0; padding-bottom: 2px; }   /* 1 px higher, on the text's middle row */
+/* the foot's parts 16 px apart */
+#custom-recording, #custom-drives, #clock.date { margin-bottom: 16px; }
+#mode { margin-top: 16px; }
+/* ع as tall as EN, on its middle row */
+#custom-layout.ar { padding-bottom: 2px; }
 
-/* workspaces: only those in use, as numerals 24 apart (an 8 px slot, 8 px either side), the first
-   12 px inside the box like the other words: Void green where you are, grey elsewhere */
-#workspaces { margin: 0; padding: 0; }
-#workspaces button:first-child { margin-left: 0; }
+/* workspaces: only those in use, as numerals 24 apart down the rail: Void green where you are,
+   grey elsewhere */
 #workspaces button {
-    padding: 0; margin: 0 8px; min-width: 0;
+    padding: 0; margin: 0; min-width: 0; min-height: 24px;
     border: none; box-shadow: none; background: transparent;
     color: @muted;
 }
@@ -52,6 +49,7 @@ window#waybar { background: @ground; color: @ink; }
 #workspaces button.focused { color: @accent; }
 #workspaces button.urgent { color: @red; }
 #workspaces button:hover { color: @accent; }
+
 
 /* a resize under way (Super+Shift+R) */
 #mode { color: @accent; }

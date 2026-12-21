@@ -20,7 +20,7 @@ a desk: a full screen of its own for one kind of work; Sway calls it a workspace
 move the focused window to another desk without going there yourself
 ```
 
-The left end of the bar shows your desks by number. Only desks in use show: the one you are on, and any that holds a window. The green number is the desk you are on; the others are grey. A red number means a window there wants your attention.
+The top of the bar shows your desks by number, one under another. Only desks in use show: the one you are on, and any that holds a window. The green number is the desk you are on; the others are grey. A red number means a window there wants your attention.
 
 You can click a number to go to that desk.
 

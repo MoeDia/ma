@@ -3,8 +3,8 @@
 <title>Notices, and the ones that ask</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
 <main><article><p class="label">linux and this system · 11 min</p><h1>Notices, and the ones that ask</h1><h2 id="idea">idea</h2>
-<p>A notice is a small box at the top right of the screen. A program sends it to tell you something: a drive is safe to pull out, a download finished. On this PC the program that draws them is fnott.</p>
-<p class="term"><dfn>notice</dfn> a short message a program shows at the top right of the screen for a few seconds</p>
+<p>A notice is a small box in the top-right corner of the screen. A program sends it to tell you something: a drive is safe to pull out, a download finished. On this PC the program that draws them is fnott.</p>
+<p class="term"><dfn>notice</dfn> a short message a program shows in the top-right corner of the screen for a few seconds</p>
 <p class="term"><dfn>fnott</dfn> the program that draws notices on this PC</p>
 <p>Most notices just tell, then go. A normal notice stays for six seconds. A critical one, with a red frame, stays until you close it, because red means something is live or wrong. A click on a notice closes it.</p>
 <p>A few notices also ask. They carry actions, such as &quot;Open&quot; or &quot;Eject&quot;. fnott does not draw buttons for them. Instead, <code>fnottctl actions</code> opens the actions of the newest notice as a rofi list. Pick one with the arrows and <code>Enter</code>, the same as any other menu.</p>
@@ -16,7 +16,7 @@
 <h2 id="example">example</h2>
 <p>Send a critical notice that asks a question, and answer it from a second terminal.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>notify-send -u critical -A yes=Yes -A no=No &quot;Tea&quot; &quot;Put the kettle on?&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>a notice with a red frame at the top right: Tea / Put the kettle on?
+<figure class="code"><figcaption>output</figcaption><pre>a notice with a red frame in the top-right corner: Tea / Put the kettle on?
 the terminal waits; it prints nothing yet</pre></figure>
 <p>In a second terminal (<code>Super+Enter</code>):</p>
 <table class="keys"><tr><td><kbd>fnottctl actions</kbd></td><td>a rofi list opens with two rows: Yes, No</td></tr><tr><td><kbd>Enter</kbd></td><td>Yes is chosen; the notice closes</td></tr></table>
@@ -26,7 +26,7 @@ the terminal waits; it prints nothing yet</pre></figure>
 <p>Send yourself a normal notice that says &quot;stretch your legs&quot;, watch how long it stays, then send a critical one and close it from the terminal instead of with the mouse.</p>
 <details class="hint"><summary>show hint</summary><pre>`-u critical` makes a notice stay. One fnottctl command closes the newest notice.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>notify-send &quot;Break&quot; &quot;stretch your legs&quot;
-It shows at the top right and goes by itself after about six seconds.
+It shows in the top-right corner and goes by itself after about six seconds.
 notify-send -u critical &quot;Break&quot; &quot;stretch your legs&quot;
 It has a red frame and stays. Close it with:
 fnottctl dismiss

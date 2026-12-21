@@ -25,7 +25,7 @@ show() {
     last=$now
     eww update "drives=$now" >/dev/null 2>&1 || true
     [ "$now" != '[]' ] || "$HOME/.local/bin/front" close drives
-    jq -c '{text: (if length == 0 then "" elif length == 1 then .[0].name[:16] else "\(length) drives" end)}' <<< "$now"
+    jq -c '{text: (if length == 0 then "" elif length == 1 then "USB" else "USB\n\(length)" end)}' <<< "$now"
 }
 one() { list | jq -r --arg d "$1" ".[] | select(.disk == \$d) | .$2"; }
 

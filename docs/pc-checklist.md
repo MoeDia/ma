@@ -62,14 +62,14 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [x] Nothing listens to the outside: `ss -tlnp` shows only 127.0.0.1 addresses (mpd 6600; 8417 once the site is open).
 
 ## 5. How the desktop looks
-- [ ] The bar: one black strip on the screen's top edge (workspaces, the clock, the rest on the right).
-      Its words start and end over the windows' frames.
+- [ ] The bar: a black rail down the left edge (desks at the top, the clock in the middle, the rest at the foot).
+      The first desk and EN line up with the windows' top and bottom frames; every word is centred.
 - [ ] Workspaces: open windows on 4, 5, 7 and 9. Only desks in use show, in order (1 4 5 7 9), the active
-      one green. Close them: back to the one you are on. The clock and the right boxes never move.
-- [ ] Clock: 12-hour with seconds, one colour; a running timer and stopwatch show beside it. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
-- [ ] Date: `Sat 19/12`. Click it: the calendar opens; click again: it closes.
-- [ ] User name, then the date, then EN or ع. Switching layouts moves nothing else.
-- [ ] Recording sign: red ■ with the time while recording.
+      one green. Close them: back to the one you are on. The clock and the foot never move.
+- [ ] Clock: 12-hour with seconds, stacked, one colour; a running timer and stopwatch show under it, and the time does not move. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
+- [ ] Date: `Sat`, `19`, `12` stacked. Click it: the calendar opens beside it; click again: it closes.
+- [ ] The date, then EN or ع at the foot. Switching layouts moves nothing else.
+- [ ] Recording sign: a red ■ over the time while recording.
 - [ ] Windows: thin borders, 8 px gaps, the focused border green; no animation.
 - [ ] The terminal shows the wallpaper through, dimmed; everything else is opaque black.
 - [ ] Square corners everywhere: bar, menus, notices, pop-ups, GTK apps, Firefox, the lock field.
@@ -136,8 +136,8 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] **Steam**: logs in; a native game and a Proton game install and run at 144 Hz with sound; the game opens on
       workspace 3; quitting returns cleanly.
 - [ ] **OCR** (launcher → read text): an English and an Arabic region are copied as text.
-- [ ] **Timer** (a click on the clock): 5 minutes shows beside the clock and goes at the end, with no notice;
-      a typed 3 gives 3 minutes; Start stopwatch counts beside the clock, Stop stopwatch ends it.
+- [ ] **Timer** (a click on the clock): 5 minutes shows under the clock and goes at the end, with no notice;
+      a typed 3 gives 3 minutes; Start stopwatch counts under the clock, Stop stopwatch ends it.
 - [ ] **shrink**: `shrink photo.jpg` writes `photo-small.jpg` next to it; `shrink file.pdf pdf-small` works.
 - [ ] **Wallpapers**: pick one; it stays after Super+Shift+C and after a restart; deleting the current
       picture from ~/Pictures/Wallpapers leaves black and no error.
@@ -162,7 +162,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] Sound in a 32-bit game (Steam) and in a Proton game.
 
 ## 10. Files, drives, clipboard, screenshots
-- [ ] Plug in a USB stick: its name shows on the bar; a click opens it in Thunar or ejects it (a notice says when to pull it out).
+- [ ] Plug in a USB stick: USB shows on the bar; a click opens it in Thunar or ejects it (a notice says when to pull it out).
 - [ ] Clipboard: copy text and a picture; Super+V shows both, the picture as a sharp thumbnail.
 - [ ] Screenshots and recordings land in the right folders with sensible names and paste into Firefox.
 

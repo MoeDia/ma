@@ -83,4 +83,4 @@ a: The monitor and the PC's lights turn off; a key or the mouse turns them back 
 - Pressing `Super+Escape` again while locked: nothing happens; one lock is enough.
 
 ## next
-Next, notices: the small boxes that appear at the top right, and how to answer one that asks you something.
+Next, notices: the small boxes that appear in the top-right corner, and how to answer one that asks you something.

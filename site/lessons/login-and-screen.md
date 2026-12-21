@@ -16,13 +16,13 @@ the PC starts your user's desktop by itself; here it stays behind the lock scree
 
 Your password still matters. You type it in two places: on the lock screen, at every start too, and when a command asks for the right to change the system. Keep it to yourself.
 
-The desktop is plain on purpose. There is a wallpaper, the windows you open, and the bar along the top of the screen. There is no start button, no tray of small icons, and no title bars on windows. You reach things by keys, and the bar tells you what is going on.
+The desktop is plain on purpose. There is a wallpaper, the windows you open, and the bar down the left edge of the screen. There is no start button, no tray of small icons, and no title bars on windows. You reach things by keys, and the bar tells you what is going on.
 
 ```term bar
-three small dark boxes along the top edge: your desks on the left, the time in the middle, sound, brightness, date and keyboard layout on the right
+a narrow black rail down the left edge: your desks at the top, the time in the middle, the date and keyboard layout at the foot
 ```
 
-At the right end of the bar you see `EN` or `ع`: the keyboard layout you are typing in, English or Arabic. `Alt+Shift` switches between them.
+At the foot of the bar you see `EN` or `ع`: the keyboard layout you are typing in, English or Arabic. `Alt+Shift` switches between them.
 
 ```term window
 a program's own rectangle on the screen; it stays until you close it

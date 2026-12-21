@@ -8,10 +8,10 @@ needs: [six-keys]
 ---
 
 ## idea
-A notice is a small box at the top right of the screen. A program sends it to tell you something: a drive is safe to pull out, a download finished. On this PC the program that draws them is fnott.
+A notice is a small box in the top-right corner of the screen. A program sends it to tell you something: a drive is safe to pull out, a download finished. On this PC the program that draws them is fnott.
 
 ```term notice
-a short message a program shows at the top right of the screen for a few seconds
+a short message a program shows in the top-right corner of the screen for a few seconds
 ```
 
 ```term fnott
@@ -46,7 +46,7 @@ Send a critical notice that asks a question, and answer it from a second termina
 notify-send -u critical -A yes=Yes -A no=No "Tea" "Put the kettle on?"
 ```
 ```output
-a notice with a red frame at the top right: Tea / Put the kettle on?
+a notice with a red frame in the top-right corner: Tea / Put the kettle on?
 the terminal waits; it prints nothing yet
 ```
 
@@ -71,7 +71,7 @@ Send yourself a normal notice that says "stretch your legs", watch how long it s
 
 ```answer
 notify-send "Break" "stretch your legs"
-It shows at the top right and goes by itself after about six seconds.
+It shows in the top-right corner and goes by itself after about six seconds.
 notify-send -u critical "Break" "stretch your legs"
 It has a red frame and stays. Close it with:
 fnottctl dismiss

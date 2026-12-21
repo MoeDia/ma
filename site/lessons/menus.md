@@ -14,7 +14,7 @@ Four menus are worth knowing now:
 
 - **Power**, `Super+Shift+E`: Lock, Sleep, Restart, Power off. The first row is chosen when it opens, so `Enter` right away locks the screen.
 - **Keys**, `Super+/`, or Keys in the launcher: every key of the desktop, read from Sway's own settings. Type a word to narrow it. It only shows; `Enter` and `Esc` both close it.
-- **Timer**, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or type any number of minutes and press `Enter`. What is left shows beside the clock, and goes when the time is up. While a timer runs, the menu's first row stops it. Start stopwatch starts it, and Stop stopwatch stops it; while it runs, its time shows beside the clock too.
+- **Timer**, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or type any number of minutes and press `Enter`. What is left shows under the clock, and goes when the time is up. While a timer runs, the menu's first row stops it. Start stopwatch starts it, and Stop stopwatch stops it; while it runs, its time shows under the clock too.
 - **Screen sharing**: when a program, such as Firefox in a video call, asks to share your screen, a menu asks which screen. Pick it with `Enter`, or refuse with `Esc`.
 
 The timer also takes a number you type: type `7` and press `Enter` for a 7-minute timer. What you type is never matched to a row, so `3` gives 3 minutes, not 30.
@@ -28,7 +28,7 @@ tim  Enter     the timer menu: 5, 10, 15, 30, 60 min, Start stopwatch
 Down  Enter    10 minutes are set; the menu closes
 ```
 ```output
-10:00, counting down, beside the clock; at the end it goes
+10:00, counting down, under the clock; at the end it goes
 ```
 
 ## exercise

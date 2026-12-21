@@ -8,23 +8,22 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is a black strip along the top edge of the screen. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from left to right.
+The bar is a narrow black rail down the left edge of the screen. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.
 
 ```term Waybar
 the program that draws the bar and keeps each part of it up to date
 ```
 
-On the left, the number of each desk in use; the green one is the desk you are on.
+At the top, the number of each desk in use, one under another; the green one is the desk you are on.
 
-In the middle: the time, 12-hour, with seconds. Click it for the timer; while a timer or the stopwatch runs, its time shows beside the clock. Click again and the menu closes.
+In the middle: the time, 12-hour, stacked as hour, minutes, seconds and AM or PM. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
 
-On the right:
+At the foot:
 
-- A red square and a running time, only while the screen is being recorded.
-- The name of a USB drive, only while one is plugged in. Click it to open or eject it.
-- Your user name, in green.
-- The date, as a short weekday and day/month, like `Wed 16/12`. Click it and a month calendar appears, today in green; click again and it goes.
-- The keyboard layout you are typing in: `EN` or `ع`. A click switches, like `Alt+Shift`.
+- A red square over a running time, only while the screen is being recorded.
+- `USB`, only while a USB drive is plugged in (with a number under it when there are more). Click it to open or eject them.
+- The date, stacked as weekday, day and month, like `Wed`, `16`, `12`. Click it and a month calendar appears beside it, today in green; click again and it goes.
+- The keyboard layout you are typing in, last: `EN` or `ع`. A click switches, like `Alt+Shift`.
 
 There is no tray of icons. Volume and brightness are not on the bar either: their keys show a small pop-up with the level when you change them. Each thing you need has a part of the bar or a key.
 
@@ -49,20 +48,20 @@ The green number marks the desk. The layout key is `Alt+Shift`.
 ```
 
 ```answer
-The desk is the green number on the left. The layout is the last word on the right: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
+The desk is the green number at the top. The layout is the last word at the foot: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.
 ```
 
 ## quiz
 ```quiz
 q: Where do you look to see today's date in a calendar?
-a: Click the date at the right of the bar.
+a: Click the date near the foot of the bar.
 ```
 ```quiz
 q: Where do you see the volume?
 a: Not on the bar: change it with its keys and a small pop-up shows the level, like 40%.
 ```
 ```quiz
-q: A red square with a time appears on the right. What is happening?
+q: A red square with a time appears near the foot of the bar. What is happening?
 a: The screen is being recorded.
 ```
 

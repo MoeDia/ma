@@ -10,7 +10,7 @@
   (image :path picture))
 
 ; The calendar: a click on the bar's date opens it, another closes it (the calendar script). Its
-; frame sits on the windows' frames: 8 px below the bar, 8 px from the right edge. Seven columns
+; frame sits on the windows' frames: beside the rail's date, 8 px right of the rail and 8 px up from the bottom. Seven columns
 ; of 36 px; the month and the year each stand in the middle between their own arrows.
 (defvar month "{}")
 ; a label in an eventbox, not a button: the GTK theme frames every button
@@ -18,7 +18,7 @@
   (eventbox :class class :onclick "~/.local/bin/calendar ${do} &" (label :width width :text text)))
 (defwindow calendar
   :monitor 0
-  :geometry (geometry :anchor "top right" :x "8px" :y "42px" :width "286px")
+  :geometry (geometry :anchor "bottom left" :x "8px" :y "8px" :width "286px")
   :stacking "overlay"
   :exclusive false
   :focusable false
@@ -42,7 +42,7 @@
 (defvar ejecting "")
 (defwindow drives
   :monitor 0
-  :geometry (geometry :anchor "top right" :x "8px" :y "42px" :width "280px")
+  :geometry (geometry :anchor "bottom left" :x "8px" :y "8px" :width "280px")
   :stacking "overlay"
   :exclusive false
   :focusable false
