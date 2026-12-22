@@ -110,7 +110,7 @@ zathura
 zathura-pdf-mupdf
 mpv
 mpv-mpris
-imv
+gthumb
 mpd
 rmpc
 wiremix

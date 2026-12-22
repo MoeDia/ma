@@ -1,6 +1,6 @@
 ---
 id: opening-files
-title: Opening files with Thunar, imv, zathura and LibreOffice
+title: Opening files with Thunar, gThumb, zathura and LibreOffice
 part: system
 order: 310
 minutes: 15
@@ -11,7 +11,7 @@ needs: [home-folders]
 Each kind of file has one program on this PC that opens it.
 
 - **Thunar** shows your folders and files in a window. Start it from the launcher: `Super+D`, type `thunar`, `Enter`.
-- **imv** shows pictures.
+- **gThumb** shows pictures, and edits them: rotate, flip, crop and resize, then save.
 - **zathura** shows PDFs.
 - **LibreOffice** opens and writes documents, spreadsheets and slides. Start Writer, Calc or Impress from the launcher. It saves in its own format; choose **File, Save As** for a Word file, or **File, Export as PDF**.
 - **mpv** plays video, in a lesson of its own.
@@ -33,26 +33,25 @@ a label such as image/png or application/pdf that tells the PC what a file holds
 
 A few keys, from the programs' manual pages:
 
-- imv: arrow left and right for the previous and next picture, `+` and `-` to zoom, `r` to reset the zoom, `f` for full screen, `q` to quit.
+- gThumb: `Space` and `Backspace` for the next and previous picture, `f` for full screen, `Esc` back to the folder's pictures. The palette button (Edit File) holds rotate, flip, crop and resize; **Save As** keeps the original.
 - zathura: `J` and `K` for the next and previous page, `j` and `k` to scroll, `/` to search, `a` to fit the page, `s` to fit the width, `Tab` for the table of contents, `q` to quit.
 
 ## example
-Open every screenshot you have taken in imv, then step through them.
+Open a screenshot you have taken in gThumb, then step through the others.
 
 ```bash
-imv ~/Pictures/Screenshots/*.png
+gthumb ~/Pictures/Screenshots/*.png
 ```
 
 ```keys
-Right      the next screenshot
-Left       the one before
-+          zoom in
-r          back to the normal zoom
-q          imv closes
+Space      the next screenshot
+Backspace  the one before
+f          full screen, and back
+Esc        all the folder's pictures
 ```
 
 ```output
-a window with the first screenshot; its file name shows in the title
+a window with the first screenshot; its file name shows at the top
 ```
 
 ## exercise
@@ -93,8 +92,8 @@ a: J and K (or Page Down and Page Up)
 ```
 
 ```quiz
-q: In imv, which key closes it?
-a: q
+q: In gThumb, which key shows the next picture?
+a: Space
 ```
 
 ## mistakes

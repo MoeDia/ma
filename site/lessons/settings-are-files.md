@@ -89,4 +89,4 @@ a: ~/.bashrc.local
 - Changing a file you cannot undo: copy it first, for example `cp file file.bak`.
 
 ## next
-Next you open files with the right program: Thunar, imv, zathura and LibreOffice.
+Next you open files with the right program: Thunar, gThumb, zathura and LibreOffice.

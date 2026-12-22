@@ -29,7 +29,7 @@ window localsend     ".app_id == \"org.localsend.localsend_app\""             "$
 window libreoffice   ".app_id == \"libreoffice-writer\" or .app_id == \"soffice\"" libreoffice --writer
 window zathura       ".app_id == \"org.pwmt.zathura\""         zathura
 window mpv           ".app_id == \"mpv\""                      mpv --idle --force-window
-window imv           ".app_id == \"imv\""                      imv "$img"
+window gthumb        ".app_id == \"org.gnome.gThumb\""         gthumb "$img"
 window satty         ".app_id == \"com.gabm.satty\""           satty --filename "$img"
 window transmission  ".app_id | startswith(\"com.transmissionbt.transmission\")" transmission-gtk
 window syncplay      ".app_id == \"syncplay\" or .window_properties.class == \"Syncplay\"" syncplay

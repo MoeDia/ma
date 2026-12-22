@@ -120,3 +120,5 @@ what they saw.
 - [ ] 90. The lights no longer flash when changes are applied: they restart only when their program changes.
 - [ ] 91. The bar is a 40 px rail down the left edge: desks at the top, the stacked time in the middle, the date and layout at the foot; pop-ups open beside it.
 - [ ] 92. imv no longer crashes when a photo is opened from Thunar: the pointer theme now has every pointer name programs ask for.
+- [ ] 93. Pictures open in gThumb, which also rotates, flips, crops and resizes, and saves; imv is gone.
+- [ ] 94. The rail's first desk and its layout sit just inside the windows' frame lines.

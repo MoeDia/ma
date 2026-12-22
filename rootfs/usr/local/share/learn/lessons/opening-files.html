@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Opening files with Thunar, imv, zathura and LibreOffice</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Opening files with Thunar, gThumb, zathura and LibreOffice</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 15 min</p><h1>Opening files with Thunar, imv, zathura and LibreOffice</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">linux and this system · 15 min</p><h1>Opening files with Thunar, gThumb, zathura and LibreOffice</h1><h2 id="idea">idea</h2>
 <p>Each kind of file has one program on this PC that opens it.</p>
-<ul><li><strong>Thunar</strong> shows your folders and files in a window. Start it from the launcher: <code>Super+D</code>, type <code>thunar</code>, <code>Enter</code>.</li><li><strong>imv</strong> shows pictures.</li><li><strong>zathura</strong> shows PDFs.</li><li><strong>LibreOffice</strong> opens and writes documents, spreadsheets and slides. Start Writer, Calc or Impress from the launcher. It saves in its own format; choose <strong>File, Save As</strong> for a Word file, or <strong>File, Export as PDF</strong>.</li><li><strong>mpv</strong> plays video, in a lesson of its own.</li></ul>
+<ul><li><strong>Thunar</strong> shows your folders and files in a window. Start it from the launcher: <code>Super+D</code>, type <code>thunar</code>, <code>Enter</code>.</li><li><strong>gThumb</strong> shows pictures, and edits them: rotate, flip, crop and resize, then save.</li><li><strong>zathura</strong> shows PDFs.</li><li><strong>LibreOffice</strong> opens and writes documents, spreadsheets and slides. Start Writer, Calc or Impress from the launcher. It saves in its own format; choose <strong>File, Save As</strong> for a Word file, or <strong>File, Export as PDF</strong>.</li><li><strong>mpv</strong> plays video, in a lesson of its own.</li></ul>
 <p>Double-click a file in Thunar, or press <code>Enter</code> on it, and it opens in its program. Right-click it and choose <strong>Open With</strong> to pick another one. <code>Ctrl+H</code> shows hidden files, and <code>Ctrl+L</code> lets you type a path.</p>
 <p>Thunar&#x27;s right-click menu holds two extra actions:</p>
 <ul><li><strong>Unpack here</strong>, on an archive (zip, tar, 7z, rar, iso and more), unpacks it into a new folder beside it, named after the archive.</li><li><strong>Pack as zip</strong>, on a selection, packs it into one zip beside it, named after the first file you picked.</li></ul>
@@ -12,12 +12,12 @@
 <p class="term"><dfn>file type</dfn> a label such as image/png or application/pdf that tells the PC what a file holds</p>
 <p><code>xdg-mime query filetype FILE</code> prints a file&#x27;s type. <code>xdg-mime query default TYPE</code> prints which program opens that type.</p>
 <p>A few keys, from the programs&#x27; manual pages:</p>
-<ul><li>imv: arrow left and right for the previous and next picture, <code>+</code> and <code>-</code> to zoom, <code>r</code> to reset the zoom, <code>f</code> for full screen, <code>q</code> to quit.</li><li>zathura: <code>J</code> and <code>K</code> for the next and previous page, <code>j</code> and <code>k</code> to scroll, <code>/</code> to search, <code>a</code> to fit the page, <code>s</code> to fit the width, <code>Tab</code> for the table of contents, <code>q</code> to quit.</li></ul>
+<ul><li>gThumb: <code>Space</code> and <code>Backspace</code> for the next and previous picture, <code>f</code> for full screen, <code>Esc</code> back to the folder&#x27;s pictures. The palette button (Edit File) holds rotate, flip, crop and resize; <strong>Save As</strong> keeps the original.</li><li>zathura: <code>J</code> and <code>K</code> for the next and previous page, <code>j</code> and <code>k</code> to scroll, <code>/</code> to search, <code>a</code> to fit the page, <code>s</code> to fit the width, <code>Tab</code> for the table of contents, <code>q</code> to quit.</li></ul>
 <h2 id="example">example</h2>
-<p>Open every screenshot you have taken in imv, then step through them.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>imv ~/Pictures/Screenshots/*.png</pre></figure>
-<table class="keys"><tr><td><kbd>Right</kbd></td><td>the next screenshot</td></tr><tr><td><kbd>Left</kbd></td><td>the one before</td></tr><tr><td><kbd>+</kbd></td><td>zoom in</td></tr><tr><td><kbd>r</kbd></td><td>back to the normal zoom</td></tr><tr><td><kbd>q</kbd></td><td>imv closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>a window with the first screenshot; its file name shows in the title</pre></figure>
+<p>Open a screenshot you have taken in gThumb, then step through the others.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gthumb ~/Pictures/Screenshots/*.png</pre></figure>
+<table class="keys"><tr><td><kbd>Space</kbd></td><td>the next screenshot</td></tr><tr><td><kbd>Backspace</kbd></td><td>the one before</td></tr><tr><td><kbd>f</kbd></td><td>full screen, and back</td></tr><tr><td><kbd>Esc</kbd></td><td>all the folder&#x27;s pictures</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>a window with the first screenshot; its file name shows at the top</pre></figure>
 <h2 id="exercise">exercise</h2>
 <p>In Thunar, make a folder <code>~/try/pack</code> with two small files in it. Pack both files as one zip. Delete the two files, then get them back from the zip with Thunar&#x27;s actions. Last, find out from the terminal which program opens a PDF.</p>
 <details class="hint"><summary>show hint</summary><pre>Select both files with `Ctrl` and a click before you right-click. Both actions are near the bottom of the right-click menu.</pre></details>
@@ -36,7 +36,7 @@ It prints the name of a .desktop file with zathura in it: zathura opens PDFs.</p
 <div class="quiz"><p>Which Thunar action turns a zip into a folder beside it?</p><details><summary>show answer</summary><p>Unpack here</p></details></div>
 <div class="quiz"><p>Which command opens a file in its program from the terminal?</p><details><summary>show answer</summary><p>xdg-open FILE</p></details></div>
 <div class="quiz"><p>In zathura, which keys go to the next and the previous page?</p><details><summary>show answer</summary><p>J and K (or Page Down and Page Up)</p></details></div>
-<div class="quiz"><p>In imv, which key closes it?</p><details><summary>show answer</summary><p>q</p></details></div>
+<div class="quiz"><p>In gThumb, which key shows the next picture?</p><details><summary>show answer</summary><p>Space</p></details></div>
 <h2 id="mistakes">mistakes</h2>
 <ul><li>Unpacking an archive by double-click and expecting a folder: Thunar opens it in another program, if any. Use <strong>Unpack here</strong>.</li><li>Packing one file of a folder and expecting the whole folder: <strong>Pack as zip</strong> packs exactly what you selected. Select the folder itself to pack all of it.</li><li>Opening a PDF from a website and expecting zathura: Firefox shows PDFs itself. Save it first, then open it from Thunar.</li></ul>
 <h2 id="next">next</h2>

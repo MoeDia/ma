@@ -18,7 +18,7 @@ Then, on the real PC: `check-lights`, plus the GPU, 144 Hz and Steam checks.
 | M1 | Every program, its reason and its lesson | no program without a lesson | done |
 | M2 | Base install: ISO, installer, services, sound, auto-login into Sway | VM install boots to Sway, clean logs | done; final clean install pending |
 | M3 | Desktop: Sway, Waybar, rofi, fnott, gtklock, eww, foot, fonts, GTK, cursor, icons, wallpaper | screenshots pass the measurements | — |
-| M4 | Apps: Firefox, Neovim, herdr, Claude Code, terminal tools, mpd/rmpc, Thunar, Transmission, LibreOffice, zathura, mpv/imv, screenshots and recording, cliphist, bluetui, Steam, ddcutil | a start-and-do test per app | — |
+| M4 | Apps: Firefox, Neovim, herdr, Claude Code, terminal tools, mpd/rmpc, Thunar, Transmission, LibreOffice, zathura, mpv/gThumb, screenshots and recording, cliphist, bluetui, Steam, ddcutil | a start-and-do test per app | — |
 | M5 | Lights and cooler display (`src/lights`) | 48 unit tests; `check-lights` on the PC | code done |
 | M6 | Learning site engine, typing, chess | perft, engine answers over http | done |
 | M7 | Course content | every tool covered, 0 errors | done (232 lessons) |

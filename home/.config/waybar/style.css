@@ -21,9 +21,9 @@
 
 window#waybar { background: @ground; color: @ink; }
 .modules-left, .modules-center, .modules-right { background: transparent; padding: 0; margin: 0; }
-/* the first desk's digit starts on the windows' top frame line (y 8), EN ends on their bottom one */
-.modules-left { margin-top: 2px; }
-.modules-right { margin-bottom: 4px; }
+/* the first desk's digit starts just inside the windows' top frame line (y 9), EN ends just inside their bottom one (y 1070) */
+.modules-left { margin-top: 3px; }
+.modules-right { margin-bottom: 5px; }
 
 #workspaces, #mode, #custom-clock, #custom-recording, #custom-drives, #clock.date, #custom-layout {
     background: transparent;

@@ -129,7 +129,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] **LibreOffice**: Writer and Calc open, save, reopen a file; dark; menus readable.
 - [ ] **zathura**: opens a PDF from Thunar; keys work.
 - [ ] **mpv**: opening a second video from Thunar reuses the same window; it resumes where you stopped.
-- [ ] **imv**: opens a picture from Thunar; next and previous.
+- [ ] **gThumb**: opens a picture from Thunar; next and previous; rotate and Save As.
 - [ ] **mpd + rmpc**: put music in ~/Music; `rmpc` lists and plays it; Super+[ ] \ control it.
 - [ ] **wiremix**: shows the output and mic, and changes volume.
 - [ ] **Syncplay**: opens, dark, and joins a room.

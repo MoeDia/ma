@@ -40,10 +40,12 @@ for size in "$src"/*x*; do
     fi
     [ -d "$size/mimetypes" ] && ln -sfn "$size/mimetypes" "$dst/$s/mimetypes" && dirs="$dirs${dirs:+,}$s/mimetypes"
 done
-# The pointer: the white Vanilla DMZ set (inherited below), plus the newer names it lacks, each
-# linked to its older picture. A program that asks for a missing name can crash: imv did, for "default".
+# The pointer: every picture of the white Vanilla DMZ set, plus the newer names it lacks, each linked
+# to its older picture. A program that asks for a missing name can crash. The set is linked, not
+# inherited: GTK reads an inherited theme as icons and warns that it has none.
 dmz=/usr/share/icons/Vanilla-DMZ/cursors
 mkdir -p "$dst/cursors"
+for f in "$dmz"/*; do ln -s "$f" "$dst/cursors/${f##*/}"; done
 for pair in default:left_ptr context-menu:left_ptr zoom-in:left_ptr zoom-out:left_ptr pointer:hand2 \
             text:xterm vertical-text:xterm wait:watch progress:left_ptr_watch not-allowed:crossed_circle \
             no-drop:crossed_circle grab:hand1 all-scroll:fleur cell:plus alias:dnd-link \
@@ -52,10 +54,10 @@ for pair in default:left_ptr context-menu:left_ptr zoom-in:left_ptr zoom-out:lef
             w-resize:left_side ne-resize:top_right_corner nw-resize:top_left_corner \
             se-resize:bottom_right_corner sw-resize:bottom_left_corner nesw-resize:fd_double_arrow \
             nwse-resize:bd_double_arrow; do
-    [ ! -e "$dmz/${pair#*:}" ] || ln -s "$dmz/${pair#*:}" "$dst/cursors/${pair%%:*}"
+    [ ! -e "$dmz/${pair#*:}" ] || [ -e "$dst/cursors/${pair%%:*}" ] || ln -s "$dmz/${pair#*:}" "$dst/cursors/${pair%%:*}"
 done
 {
-    printf '[Icon Theme]\nName=Void\nInherits=Vanilla-DMZ,hicolor,Adwaita\nDirectories=%s\n\n' "$dirs"
+    printf '[Icon Theme]\nName=Void\nInherits=hicolor,Adwaita\nDirectories=%s\n\n' "$dirs"
     for d in $(printf '%s' "$dirs" | tr ',' ' '); do
         sz=${d%%x*}
         case ${d##*/} in mimetypes) ctx=MimeTypes ;; apps) ctx=Applications ;; *) ctx=Places ;; esac
