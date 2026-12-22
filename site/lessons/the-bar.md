@@ -8,7 +8,7 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is a narrow black rail down the left edge of the screen, as tall as the windows beside it. It is drawn by a program called eww. It is not a window: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.
+The bar is a narrow black rail down the left edge of the screen, framed in green and as tall as the windows beside it. It is drawn by a program called eww. It looks like a window but is not one: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.
 
 ```term eww
 the program that draws the bar and its small panels, and keeps each part up to date
@@ -16,14 +16,14 @@ the program that draws the bar and its small panels, and keeps each part up to d
 
 At the top, under the small word DESK, the number of each desk in use, one under another; the green one is the desk you are on. Click a number to go there.
 
-The middle of the rail is a ruler of the day: a small grey tick for every hour, from midnight at the top to midnight at the foot, a longer one with a faint number every three hours (3, 6, 9 and so on). The time rides on it, 12-hour, stacked as hour, minutes, seconds and AM or PM, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
+The middle of the rail is a ruler of the day: a short grey tick every 10 minutes and a longer one every hour, from midnight at the top to midnight at the foot, the longest with a faint number every three hours (3, 6, 9 and so on). The time rides on it, 12-hour, stacked: the hour in white, the minutes in green, then the seconds and AM or PM small, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
 
 At the foot:
 
 - A red square over a running time, only while the screen is being recorded.
 - `USB`, only while a USB drive is plugged in (with a number under it when there are more). Click it to open or eject them.
-- The date, stacked as weekday, day and month, like `WED`, `16`, `DEC`. Click it and a month calendar appears beside it, today in green; click again and it goes.
-- The keyboard layout you are typing in, last: `EN` or `ع`. A click switches, like `Alt+Shift`.
+- The date, stacked as weekday, day and month, like `WED`, `16`, `DEC`, the day large. Click it and a month calendar appears beside it, today in green; click again and it goes.
+- The keyboard layout you are typing in, last, in a small key: `EN` or `ع`. A click switches, like `Alt+Shift`.
 
 There is no tray of icons. Volume and brightness are not on the bar either: their keys show a small pop-up with the level when you change them. Each thing you need has a part of the bar or a key.
 

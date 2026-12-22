@@ -81,6 +81,7 @@ ImageMagick
 
 # fonts and look
 font-ibm-plex-ttf
+font-iosevka
 font-fira-otf
 noto-fonts-emoji
 # the widths of Word's and Excel's own fonts, so their files keep their layout

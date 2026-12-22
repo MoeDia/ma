@@ -32,29 +32,34 @@ window { background-color: transparent; }
 .drives button:hover { border-color: #62b086; color: #62b086; }
 .drives button:disabled { color: #727272; }
 
-// The rail: a framed tile, everything on black; the ruler's ticks grey on the right, its hours faint
-// on the left, both a little in from the frame.
-.rail { border: 1px solid #62b086; background-color: #000000; font-family: "IBM Plex Mono"; font-size: 12px; font-weight: 500; color: #cccccc; }
-.ruler .lead { min-height: 93px; }    // hour 0's tick 99 px inside the frame: the 13 px mark row centres it
-.ruler .mark { min-height: 13px; }
-.ruler .rest { min-height: 23px; }    // 13 + 23 = 36 px an hour
-.ruler .n { font-size: 9px; color: #727272; margin-left: 6px; }
-.ruler .tick { min-height: 1px; margin-right: 5px; }
+// The rail: a framed tile, everything on black, in Iosevka. The ruler's ticks grey on the right, its
+// hours faint on the left, both in from the frame; the words 12 px inside it.
+.rail { border: 1px solid #62b086; background-color: #000000; font-family: "Iosevka"; font-size: 13px; font-weight: 500; color: #cccccc; }
+.ruler .lead { min-height: 99px; }    // hour 0's tick 99 px inside the frame
+.ruler .tick { min-height: 1px; margin: 0 5px 5px 0; }   // 6 px apart: every 10 minutes
+.ruler .minor { min-width: 3px; background-color: #333333; }
+.ruler .hour { min-width: 7px; background-color: #4a4a4a; }
 .ruler .major { min-width: 12px; background-color: #4a4a4a; }
-.ruler .minor { min-width: 6px; background-color: #333333; }
+.hours { margin-top: 201px; }         // each number's middle on its three-hour tick (99 + 108 - 6)
+.hours .n { background-color: rgba(0, 0, 0, 0); min-height: 108px; margin-left: 9px; font-family: "IBM Plex Mono"; font-size: 9px; color: #727272; }   // clear, or the theme paints over the ticks
 .top label, .foot label, .now label { background-color: #000000; }   // black under each word only
-.top .name { font-size: 8px; letter-spacing: 1px; color: #727272; }
+.top .name { margin-top: 9px; margin-bottom: 4px; font-family: "IBM Plex Mono"; font-size: 7px; letter-spacing: 1.5px; color: #727272; }
 .desk label { min-height: 20px; color: #8f8f8f; }
-.desk.focused label { color: #62b086; }
+.desk.focused label { color: #62b086; font-weight: 600; }
 .desk.urgent label { color: #f58e84; }
 .mode { color: #62b086; margin-top: 16px; }
 .recording { color: #f58e84; }
-.recording, .drive label, .date label { margin-bottom: 16px; }
-// the first and last letters 8 px inside the frame (y 17 and 1062)
-.top .name { margin-top: 4px; }
-.layout label { margin-bottom: 4px; }
-.now label { padding: 2px 0; }
+.recording, .drive label { margin-bottom: 16px; }
+.small { font-family: "IBM Plex Mono"; font-size: 8px; letter-spacing: 1.5px; color: #8f8f8f; }
+.big, .now .h { font-size: 17px; font-weight: 600; color: #ffffff; }
+.now .h { padding-top: 3px; }
+.now .m { font-size: 17px; font-weight: 600; color: #62b086; }
+.now .s { font-size: 11px; color: #8f8f8f; }
+.now .p { font-family: "IBM Plex Mono"; font-size: 8px; letter-spacing: 1.5px; color: #8f8f8f; padding-bottom: 3px; }
+.now .more { font-size: 11px; color: #cccccc; }
+// the layout as a small key: EN, or ع in its own font with its ink as tall as EN's
+.layout > box { margin: 12px 0 12px 0; }
+.layout .key { font-size: 10px; color: #ffffff; border: 1px solid #8f8f8f; padding: 1px 3px; min-width: 13px; }   // EN and ع keys the same size
+.layout.ar .key { font-family: "IBM Plex Sans Arabic"; font-size: 9px; }
 .link:hover label { color: #62b086; }
-// ع in its own font, sized so its ink is as tall as EN, on the same rows, and its line as tall as EN's
-.layout label { min-height: 16px; }
-.layout.ar label { font-family: "IBM Plex Sans Arabic"; font-size: 9px; padding-bottom: 2px; margin-top: -1px; }
+.link.layout:hover .key { border-color: #62b086; }
