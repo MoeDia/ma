@@ -16,14 +16,14 @@ a text file a program reads when it starts, to know how to behave
 
 The files live in three places:
 
-- **Your home folder.** `~/.config` holds one folder per program: `sway/config` for windows and keys, `waybar/` for the bar, `foot/foot.ini` for the terminal, `rofi/` for the menus, `fnott/fnott.ini` for notices, `mpv/mpv.conf` for video. `~/.bashrc` sets up the shell. Updates never touch your home folder.
+- **Your home folder.** `~/.config` holds one folder per program: `sway/config` for windows and keys, `foot/foot.ini` for the terminal, `rofi/` for the menus, `fnott/fnott.ini` for notices, `mpv/mpv.conf` for video. `~/.bashrc` sets up the shell. Updates never touch your home folder.
 - **`/etc`.** System settings, owned by root: you need `sudo` to change them. When a package update brings a new version of a settings file you changed, xbps keeps your copy (`man xbps.d` explains the details).
 - **`/usr/local`.** Files made for this PC alone, outside any package.
 
 A program reads its file when it starts. So after a change, the program must start again or be told to reload:
 
 - Sway: press `Super+Shift+C`.
-- Waybar: `pkill -USR2 waybar` tells it to reload its files.
+- eww (the bar and its panels): it reloads its files by itself the moment they are saved.
 - foot: open a new terminal window.
 - Bash: open a new terminal, or type `source ~/.bashrc`.
 

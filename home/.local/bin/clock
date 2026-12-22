@@ -1,19 +1,23 @@
 #!/bin/bash
-# Waybar's rail: the time stacked as hour, minutes, seconds, AM/PM ("9", "41", "07", "PM"); under it,
-# while they run, what is left of a timer and the stopwatch's time (the timer script's files), each
-# after an empty line. Wakes at the start of each second, so the seconds never
-# drift; starts no program.
+# The rail's time, for eww: the time stacked as hour, minutes, seconds, AM/PM ("9", "41", "07",
+# "PM"); under it, while they run, what is left of a timer and the stopwatch's time (the timer
+# script's files); and y, where its chip stands on the ruler of the day (eww.yuck): the ruler's
+# hour 0 is 76 px down the rail, each hour 38 px, and the time's middle sits on the moment.
+# Wakes at the start of each second, so the seconds never drift; starts no program.
 run=${XDG_RUNTIME_DIR:?}/timer
+top=76 day=912 middle=36 lowest=$((1064 - 72))
 while :; do
     more=""
     if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( s = end - EPOCHSECONDS, s > 0 )); then
-        printf -v more '\\n\\n%d:%02d' $((s / 60)) $((s % 60))
+        printf -v more '\\n%d:%02d' $((s / 60)) $((s % 60))
     fi
     if [[ -r $run/stopwatch ]] && read -r start < "$run/stopwatch" && (( s = EPOCHSECONDS - start, s >= 0 )); then
-        printf -v more '%s\\n\\n%d:%02d' "$more" $((s / 60)) $((s % 60))
+        printf -v more '%s\\n%d:%02d' "$more" $((s / 60)) $((s % 60))
     fi
-    # as many empty lines above as were added below, so the time itself never moves
-    above=${more//[!\\]/}
-    printf '{"text":"%s%(%-I\n%M\n%S\n%p)T%s"}\n' "${above//\\/\\n}" -1 "$more"
+    printf -v hms '%(%H %M %S)T' -1
+    read -r h m s <<< "$hms"
+    (( y = top + day * (10#$h * 3600 + 10#$m * 60 + 10#$s) / 86400 - middle,
+       y = y < 0 ? 0 : y > lowest ? lowest : y ))
+    printf '{"t":"%(%-I\n%M\n%S\n%p)T","more":"%s","y":%d}\n' -1 "${more#\\n}" "$y"
     sleep "0.$(printf '%06d' $((999999 - 10#${EPOCHREALTIME#*.})))"
 done

@@ -130,6 +130,4 @@ exec dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 exec turnstile-update-runit-env WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway GTK_THEME
 # the lock screen first; the bar and everything else start behind it (the session script)
 exec $bin/lock start || swaymsg exit
-# a reload of Sway reloads the bar too
-exec_always pkill -USR2 -x waybar
 include /etc/sway/config.d/*

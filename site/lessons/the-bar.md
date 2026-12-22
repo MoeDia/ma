@@ -8,21 +8,21 @@ needs: [workspaces]
 ---
 
 ## idea
-The bar is a narrow black rail down the left edge of the screen. It is drawn by a program called Waybar. It is not a window: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.
+The bar is a narrow black rail down the left edge of the screen, as tall as the windows beside it. It is drawn by a program called eww. It is not a window: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.
 
-```term Waybar
-the program that draws the bar and keeps each part of it up to date
+```term eww
+the program that draws the bar and its small panels, and keeps each part up to date
 ```
 
-At the top, the number of each desk in use, one under another; the green one is the desk you are on.
+At the top, under the small word DESK, the number of each desk in use, one under another; the green one is the desk you are on. Click a number to go there.
 
-In the middle: the time, 12-hour, stacked as hour, minutes, seconds and AM or PM. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
+The middle of the rail is a ruler of the day: a small grey tick for every hour, from midnight at the top to midnight at the foot, a longer one with a faint number every three hours (3, 6, 9 and so on). The time rides on it, 12-hour, stacked as hour, minutes, seconds and AM or PM, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
 
 At the foot:
 
 - A red square over a running time, only while the screen is being recorded.
 - `USB`, only while a USB drive is plugged in (with a number under it when there are more). Click it to open or eject them.
-- The date, stacked as weekday, day and month, like `Wed`, `16`, `12`. Click it and a month calendar appears beside it, today in green; click again and it goes.
+- The date, stacked as weekday, day and month, like `WED`, `16`, `DEC`. Click it and a month calendar appears beside it, today in green; click again and it goes.
 - The keyboard layout you are typing in, last: `EN` or `ع`. A click switches, like `Alt+Shift`.
 
 There is no tray of icons. Volume and brightness are not on the bar either: their keys show a small pop-up with the level when you change them. Each thing you need has a part of the bar or a key.
@@ -55,6 +55,10 @@ The desk is the green number at the top. The layout is the last word at the foot
 ```quiz
 q: Where do you look to see today's date in a calendar?
 a: Click the date near the foot of the bar.
+```
+```quiz
+q: The time stands a little above the middle of the rail. Is it morning or afternoon?
+a: Morning: noon is the middle, and the time moves down the rail through the day.
 ```
 ```quiz
 q: Where do you see the volume?

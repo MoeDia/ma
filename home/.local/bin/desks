@@ -1,0 +1,18 @@
+#!/bin/sh
+# The rail's desks, for eww: those in use, in order, each marked focused, urgent or neither, and
+# "SIZE" while a resize (Super+Shift+R) is under way. Reads Sway's events, so a change shows at once.
+set -eu
+show() {
+    swaymsg -t get_workspaces -r | jq -c --arg mode "$mode" '{mode: $mode, desks: [sort_by(.num)[]
+        | {n: .name, c: (if .focused then "focused" elif .urgent then "urgent" else "" end)}]}'
+}
+mode=""
+show
+swaymsg -t subscribe -m '["workspace","mode"]' |
+    jq --unbuffered -r 'if has("pango_markup") then "mode \(.change)" else "desk" end' |
+    while read -r kind change; do
+        if [ "$kind" = mode ]; then
+            if [ "$change" = default ]; then mode=""; else mode=SIZE; fi
+        fi
+        show
+    done

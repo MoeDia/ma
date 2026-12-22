@@ -1,4 +1,4 @@
-/* the timer: beside the rail's clock, 8 px right of the rail like the windows; type any number of minutes */
+/* the timer: beside the rail's clock (the timer script sets its height), 8 px right of the rail like the windows; type any number of minutes */
 @import "base.rasi"
 * { font: "IBM Plex Mono 10"; }
 window { location: west; anchor: west; x-offset: 8px; width: 168px; }

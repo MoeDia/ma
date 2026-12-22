@@ -1,14 +1,13 @@
 #!/bin/sh
-# Waybar: the active keyboard layout only, "EN" or "ع".
-# ع is drawn at 75 % and raised 3 px so its ink is exactly as tall as EN and shares its centre
-# row, like the rest of the bar's text.
+# The rail (eww): the active keyboard layout only, "EN" or "ع"; the rail's style sizes ع so its ink
+# is as tall as EN and shares its centre row.
 # Reads the layout from Sway's input events, so a switch shows at once.
 set -eu
 show() {   # $1: active layout index (0 English, 1 Arabic)
     if [ "$1" = 1 ]; then
-        printf '{"text":"<span font_family=\\"IBM Plex Sans Arabic\\" size=\\"7488\\" rise=\\"3072\\">ع</span>","class":"ar"}\n'
+        printf '{"text":"ع","class":"ar"}\n'
     else
-        printf '{"text":"EN"}\n'
+        printf '{"text":"EN","class":""}\n'
     fi
 }
 

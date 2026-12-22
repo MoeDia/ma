@@ -18,6 +18,6 @@ cp -a \$t/home/. ~/
 echo test | sudo -S -p '' cp -dR --preserve=mode,timestamps \$t/rootfs/. /
 rm -rf \$t
 pkill -x sway
-until pgrep -x waybar >/dev/null; do sleep 1; done
+until pgrep -x eww >/dev/null; do sleep 1; done
 echo synced
 " --timeout 300
