@@ -122,4 +122,4 @@ what they saw.
 - [x] 92. Pictures no longer close the moment they open: imv was replaced by gThumb (93); the pointer theme has every pointer name and still looks the same.
 - [x] 93. Pictures open in gThumb, which also rotates, flips, crops and resizes, and saves; imv is gone.
 - [ ] 94. The rail's first desk and its layout sit just inside the windows' frame lines.
-- [ ] 95. The rail is a ruler of the day (eww): hour ticks, the time riding on it, DESK over the desks, its ends on the window frames; the timer opens beside the clock wherever it stands.
+- [ ] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: hour ticks, the time riding on it, DESK over the desks, everything 8 px inside the frame; the timer opens beside the clock wherever it stands.

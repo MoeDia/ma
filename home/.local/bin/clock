@@ -2,10 +2,10 @@
 # The rail's time, for eww: the time stacked as hour, minutes, seconds, AM/PM ("9", "41", "07",
 # "PM"); under it, while they run, what is left of a timer and the stopwatch's time (the timer
 # script's files); and y, where its chip stands on the ruler of the day (eww.yuck): the ruler's
-# hour 0 is 76 px down the rail, each hour 38 px, and the time's middle sits on the moment.
+# hour 0 is 99 px inside the rail's frame, each hour 36 px, and the time's middle sits on the moment.
 # Wakes at the start of each second, so the seconds never drift; starts no program.
 run=${XDG_RUNTIME_DIR:?}/timer
-top=76 day=912 middle=36 lowest=$((1064 - 72))
+top=99 day=864 middle=36 lowest=$((1062 - 72))
 while :; do
     more=""
     if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( s = end - EPOCHSECONDS, s > 0 )); then

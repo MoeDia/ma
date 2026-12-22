@@ -17,10 +17,10 @@ start() {   # MINUTES, 1 to 9999
 
 case ${ROFI_RETV:-} in
 '') # beside the clock wherever it stands on the rail: the menu's middle level with the time's
-    # (the chip's top is y px down the rail, the rail 8 px down the screen, the time 36 px tall
-    # from there), kept 8 px inside the screen
-    y=$(eww get clock 2>/dev/null | jq -r '.y // 504' 2>/dev/null) || y=504
-    (( off = 8 + ${y:-504} + 36 - 540, off = off < -416 ? -416 : off > 416 ? 416 : off ))
+    # (the chip's top is y px inside the rail's frame, the frame 8 px down the screen, the time's
+    # middle 36 px down the chip), kept 8 px inside the screen
+    y=$(eww get clock 2>/dev/null | jq -r '.y // 503' 2>/dev/null) || y=503
+    (( off = 9 + ${y:-503} + 36 - 540, off = off < -416 ? -416 : off > 416 ? 416 : off ))
     exec "$HOME/.local/bin/front" menu timer -show timer -modes "timer:$0" -theme ~/.config/rofi/timer.rasi \
         -theme-str "window { y-offset: ${off}px; }" ;;
 0)  # the rows stay while you type

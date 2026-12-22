@@ -32,16 +32,17 @@ window { background-color: transparent; }
 .drives button:hover { border-color: #62b086; color: #62b086; }
 .drives button:disabled { color: #727272; }
 
-// The rail: everything on black; the ruler's ticks grey on the right, its hours faint on the left.
-.rail { background-color: #000000; font-family: "IBM Plex Mono"; font-size: 12px; font-weight: 500; color: #cccccc; }
-.ruler .lead { min-height: 70px; }    // hour 0's tick at 76 px: the 13 px mark row centres it
+// The rail: a framed tile, everything on black; the ruler's ticks grey on the right, its hours faint
+// on the left, both a little in from the frame.
+.rail { border: 1px solid #62b086; background-color: #000000; font-family: "IBM Plex Mono"; font-size: 12px; font-weight: 500; color: #cccccc; }
+.ruler .lead { min-height: 93px; }    // hour 0's tick 99 px inside the frame: the 13 px mark row centres it
 .ruler .mark { min-height: 13px; }
-.ruler .rest { min-height: 25px; }    // 13 + 25 = 38 px an hour
-.ruler .n { font-size: 9px; color: #727272; margin-left: 4px; }
-.ruler .tick { min-height: 1px; }
+.ruler .rest { min-height: 23px; }    // 13 + 23 = 36 px an hour
+.ruler .n { font-size: 9px; color: #727272; margin-left: 6px; }
+.ruler .tick { min-height: 1px; margin-right: 5px; }
 .ruler .major { min-width: 12px; background-color: #4a4a4a; }
 .ruler .minor { min-width: 6px; background-color: #333333; }
-.top, .foot, .now { background-color: #000000; }
+.top label, .foot label, .now label { background-color: #000000; }   // black under each word only
 .top .name { font-size: 8px; letter-spacing: 1px; color: #727272; }
 .desk label { min-height: 20px; color: #8f8f8f; }
 .desk.focused label { color: #62b086; }
@@ -49,10 +50,10 @@ window { background-color: transparent; }
 .mode { color: #62b086; margin-top: 16px; }
 .recording { color: #f58e84; }
 .recording, .drive label, .date label { margin-bottom: 16px; }
-// the first and last letters 1 px inside the windows' frame lines (y 9 and 1070)
-.top .name { margin-top: -3px; }
-.layout label { margin-bottom: -3px; }
-.now { padding: 4px 0; }
+// the first and last letters 8 px inside the frame (y 17 and 1062)
+.top .name { margin-top: 4px; }
+.layout label { margin-bottom: 4px; }
+.now label { padding: 2px 0; }
 .link:hover label { color: #62b086; }
 // ع in its own font, sized so its ink is as tall as EN, on the same rows, and its line as tall as EN's
 .layout label { min-height: 16px; }
