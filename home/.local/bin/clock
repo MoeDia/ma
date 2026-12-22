@@ -1,10 +1,12 @@
 #!/bin/bash
-# The rail's time, for eww: hour, minutes, seconds and AM/PM ("9", "41", "07", "PM"); under it, while they run, what is left of a timer and the stopwatch's time (the timer
-# script's files); and y, where its chip stands on the ruler of the day (eww.yuck): the ruler's
-# hour 0 is 99 px inside the rail's frame, each hour 36 px, and the time's middle sits on the moment.
+# The rail's time, for eww: hour, minutes, seconds and AM/PM ("9", "41", "07", "PM"); under it,
+# while they run, what is left of a timer and the stopwatch's time (the timer script's files) and
+# how many lines they take; and y, where its chip stands on the ruler of the day
+# (eww.yuck): hour 0 is 99 px inside the rail's frame, each hour 36 px, the chip's middle on the
+# moment. The rail keeps the chip clear of the desks and the foot.
 # Wakes at the start of each second, so the seconds never drift; starts no program.
 run=${XDG_RUNTIME_DIR:?}/timer
-top=99 day=864 middle=36 lowest=$((1062 - 71))
+top=99 day=864 middle=38
 while :; do
     more=""
     if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( s = end - EPOCHSECONDS, s > 0 )); then
@@ -15,8 +17,8 @@ while :; do
     fi
     printf -v hms '%(%H %M %S)T' -1
     read -r h m s <<< "$hms"
-    (( y = top + day * (10#$h * 3600 + 10#$m * 60 + 10#$s) / 86400 - middle,
-       y = y < 0 ? 0 : y > lowest ? lowest : y ))
-    printf '{"h":"%(%-I)T","m":"%(%M)T","s":"%(%S)T","p":"%(%p)T","more":"%s","y":%d}\n' -1 -1 -1 -1 "${more#\\n}" "$y"
+    lines=${more//[!\\]/}
+    (( y = top + day * (10#$h * 3600 + 10#$m * 60 + 10#$s) / 86400 - middle ))
+    printf '{"h":"%(%-I)T","m":"%(%M)T","s":"%(%S)T","p":"%(%p)T","more":"%s","n":%d,"y":%d}\n' -1 -1 -1 -1 "${more#\\n}" ${#lines} "$y"
     sleep "0.$(printf '%06d' $((999999 - 10#${EPOCHREALTIME#*.})))"
 done

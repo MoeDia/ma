@@ -59,7 +59,8 @@ window { background-color: transparent; }
 .now .more { font-size: 11px; color: #cccccc; }
 // the layout as a small key: EN, or ع in its own font with its ink as tall as EN's
 .layout > box { margin: 12px 0 12px 0; }
-.layout .key { font-size: 10px; color: #ffffff; border: 1px solid #8f8f8f; padding: 1px 3px; min-width: 13px; }   // EN and ع keys the same size
-.layout.ar .key { font-family: "IBM Plex Sans Arabic"; font-size: 9px; }
+.layout .key { font-size: 10px; color: #ffffff; border: 1px solid #8f8f8f; padding: 1px 3px; min-width: 13px; min-height: 14px; }   // EN and ع keys the same size: ع's line is the taller
+.layout .key { padding-top: 2px; padding-bottom: 0; }      // EN's ink on the key's middle row
+.layout.ar .key { font-family: "IBM Plex Sans Arabic"; font-size: 9px; padding-top: 0; padding-bottom: 2px; }   // and ع's
 .link:hover label { color: #62b086; }
 .link.layout:hover .key { border-color: #62b086; }

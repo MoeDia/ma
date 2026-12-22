@@ -5,7 +5,7 @@
 ; desks stand above, the date and the layout below, each 12 px inside the frame. Every word sits on
 ; black, so no tick shows through it.
 (deflisten desks :initial '{"mode":"","desks":[]}' "~/.local/bin/desks")
-(deflisten clock :initial '{"h":"","m":"","s":"","p":"","more":"","y":0}' "~/.local/bin/clock")
+(deflisten clock :initial '{"h":"","m":"","s":"","p":"","more":"","n":0,"y":0}' "~/.local/bin/clock")
 (deflisten drive :initial '{"text":""}' "~/.local/bin/drives status")
 (deflisten layout :initial '{"text":"EN","class":""}' "~/.local/bin/layout")
 (defpoll recording :interval "1s" :initial '{"text":""}' "~/.local/bin/record status")
@@ -33,20 +33,29 @@
       (for k in "[3,6,9,12,15,18,21]" (label :class "n" :xalign 0 :yalign 0 :text k)))
     (box :class "top" :orientation "v" :valign "start" :space-evenly false
       (label :class "name" :text "DESK")
-      (for d in {desks.desks}
-        (link :class "desk ${d.c}" :do "swaymsg -q workspace '${d.n}'" :text {d.n}))
+      (box :orientation "v" :space-evenly false   ; its own box, so SIZE stays under the desks
+        (for d in {desks.desks}
+          (link :class "desk ${d.c}" :do "swaymsg -q workspace '${d.n}'" :text {d.n})))
       (label :class "mode" :visible {desks.mode != ""} :text {desks.mode}))
     (box :class "foot" :orientation "v" :valign "end" :space-evenly false
       (label :class "recording" :visible {recording.text != ""} :justify "center" :text {recording.text})
-      (link :class "drive" :visible {drive.text != ""} :do "~/.local/bin/drives panel" :text {drive.text})
+      (box :visible {drive.text != ""}   ; a box hides; a widget of our own does not
+        (link :class "drive" :do "~/.local/bin/drives panel" :text {drive.text}))
       (eventbox :class "link date" :onclick "~/.local/bin/calendar &"
         (box :orientation "v" :space-evenly false
           (label :class "small" :text {date.W}) (label :class "big" :text {date.D}) (label :class "small" :text {date.M})))
       (eventbox :class "link layout ${layout.class}" :onclick "swaymsg -q input type:keyboard xkb_switch_layout next &"
         (box :halign "center" (label :class "key" :text {layout.text}))))
     ; the time's chip: hour white, minutes green, seconds and AM/PM small; a running timer and
-    ; stopwatch under it
-    (box :class "now" :orientation "v" :valign "start" :space-evenly false :style "margin-top: ${clock.y}px"
+    ; stopwatch under it. Its middle marks the moment, but it stops 4 px short of the desks (20 px
+    ; each after 26, SIZE 32 more) and of the foot (970 less the recording's 50 and USB's 33 or 50);
+    ; it is 77 px tall and 15 more for each line under it.
+    (box :class "now" :orientation "v" :valign "start" :space-evenly false
+      :style "margin-top: ${clock.y < 26 + 20 * arraylength(desks.desks) + (desks.mode == "" ? 0 : 32)
+        ? 26 + 20 * arraylength(desks.desks) + (desks.mode == "" ? 0 : 32)
+        : (clock.y > 970 - (recording.text == "" ? 0 : 50) - (drive.text == "" ? 0 : (strlength(drive.text) > 3 ? 50 : 33)) - 77 - 15 * clock.n
+          ? 970 - (recording.text == "" ? 0 : 50) - (drive.text == "" ? 0 : (strlength(drive.text) > 3 ? 50 : 33)) - 77 - 15 * clock.n
+          : clock.y)}px"
       (eventbox :class "link time" :onclick "~/.local/bin/timer &"
         (box :orientation "v" :space-evenly false
           (label :class "h" :text {clock.h}) (label :class "m" :text {clock.m})
