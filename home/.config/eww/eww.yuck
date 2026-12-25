@@ -30,7 +30,9 @@
             (box :class "tick minor" :halign "end") (box :class "tick minor" :halign "end")
             (box :class "tick minor" :halign "end")))))
     (box :class "hours" :orientation "v" :valign "start" :space-evenly false
-      (for k in "[3,6,9,12,15,18,21]" (label :class "n" :xalign 0 :yalign 0 :text k)))
+      (for k in "[3,6,9,12,15,18,21]"   ; a number the time's chip touches goes whole, never half
+        (label :xalign 0 :yalign 0 :text k
+          :class {105 + 36 * k > clock.y && 93 + 36 * k < clock.y + 77 + 15 * clock.n ? "n off" : "n"})))
     (box :class "top" :orientation "v" :valign "start" :space-evenly false
       (label :class "name" :text "DESK")
       (box :orientation "v" :space-evenly false   ; its own box, so SIZE stays under the desks
