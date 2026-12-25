@@ -1,0 +1,10 @@
+#!/bin/sh
+# The rail (eww.yuck): open it, and open it again each time the screen changes (back from sleep, or
+# a monitor plugged in again): a screen that goes away takes the rail with it, and eww does not
+# notice.
+set -u
+eww open rail >/dev/null 2>&1
+swaymsg -t subscribe -m '["output"]' | while read -r _; do
+    eww close rail >/dev/null 2>&1
+    eww open rail >/dev/null 2>&1
+done

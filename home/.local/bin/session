@@ -22,7 +22,7 @@ start udiskie --no-tray --no-notify   # the bar and the drives script tell you w
 # the rail, the level pop-up, the calendar and the drives
 stop eww
 eww daemon >/dev/null 2>&1 || true
-eww open rail >/dev/null 2>&1 || true
+start rail
 wallpaper restore
 
 # Firefox's square corners: each profile reads chrome/userChrome.css (Firefox 147+ may keep

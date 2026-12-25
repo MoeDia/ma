@@ -123,3 +123,4 @@ what they saw.
 - [x] 93. Pictures open in gThumb, which also rotates, flips, crops and resizes, and saves; imv is gone.
 - [ ] 94. The rail's first desk and its layout sit just inside the windows' frame lines.
 - [ ] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: a tick every 10 minutes, the time riding on it in Iosevka (white hour, green minutes), DESK over the desks, the date with a large day, EN as a small key, everything 12 px inside the frame.
+- [ ] 96. The rail comes back by itself after sleep, or when the monitor is unplugged and plugged in.
