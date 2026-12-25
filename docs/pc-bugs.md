@@ -111,7 +111,7 @@ what they saw.
 - [ ] 81. The bar's boxes have no frame; the desks are numbers again, only those in use; the clock's seconds are plain.
 - [ ] 82. The stopwatch shows on the bar; the timer and stopwatch send no notices.
 - [ ] 83. Notices look like a small terminal: its font, size and black, compact.
-- [ ] 84. The timer menu says Start stopwatch; a typed number of minutes is used as typed, not matched to a row.
+- [x] 84. The timer menu says Start stopwatch; a typed number of minutes is used as typed, not matched to a row.
 - [ ] 85. Menus without a typing field ignore typing (power, wallpapers, clipboard, notice actions, screen share): a stray key never picks a row.
 - [x] 86. Notices take the bar's look (its font, no frame) on solid black.
 - [x] 87. The empty clipboard says "Nothing copied yet", centred in its box.
@@ -121,7 +121,7 @@ what they saw.
 - [ ] 91. The bar is a 40 px rail down the left edge: desks at the top, the stacked time in the middle, the date and layout at the foot; pop-ups open beside it.
 - [x] 92. Pictures no longer close the moment they open: imv was replaced by gThumb (93); the pointer theme has every pointer name and still looks the same.
 - [x] 93. Pictures open in gThumb, which also rotates, flips, crops and resizes, and saves; imv is gone.
-- [ ] 94. The rail's first desk and its layout sit just inside the windows' frame lines.
-- [ ] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: a tick every 10 minutes, the time riding on it in Iosevka (white hour, green minutes), DESK over the desks, the date with a large day, EN as a small key, everything 12 px inside the frame.
+- [x] 94. The rail's first word and its layout line up with the window frames (now 12 px inside its own frame; see 95 and 97).
+- [x] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: a tick every 10 minutes, the time riding on it in Iosevka (white hour, green minutes), DESK over the desks, the date with a large day, EN as a small key, everything 12 px inside the frame.
 - [ ] 96. The rail comes back by itself after sleep, or when the monitor is unplugged and plugged in.
-- [ ] 97. The rail is calmer: one font, three sizes, one grey for words, a darker ruler numbered only at 6, 12 and 18; ↓ marks the timer and ↑ the stopwatch.
+- [x] 97. The rail is calmer: one font, three sizes, one grey for words, a darker ruler numbered only at 6, 12 and 18; ↓ marks the timer and ↑ the stopwatch.
