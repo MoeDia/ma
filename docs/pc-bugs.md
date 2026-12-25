@@ -124,3 +124,4 @@ what they saw.
 - [ ] 94. The rail's first desk and its layout sit just inside the windows' frame lines.
 - [ ] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: a tick every 10 minutes, the time riding on it in Iosevka (white hour, green minutes), DESK over the desks, the date with a large day, EN as a small key, everything 12 px inside the frame.
 - [ ] 96. The rail comes back by itself after sleep, or when the monitor is unplugged and plugged in.
+- [ ] 97. The rail is calmer: one font, three sizes, one grey for words, a darker ruler numbered only at 6, 12 and 18; ↓ marks the timer and ↑ the stopwatch.

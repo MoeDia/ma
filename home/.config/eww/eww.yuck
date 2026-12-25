@@ -1,9 +1,9 @@
 ; The rail: a black tile 40 px wide, floating like a window: a 1 px Void green frame, 8 px from
 ; the screen's left edge, its top and bottom on the windows' frame lines (y 8 and 1071), and the
 ; windows 8 px to its right. Its middle is a ruler of the day, 36 px an hour and a tick every 10
-; minutes, centred: hour 0 99 px inside the frame; the time rides on it in a black chip, so where it stands tells the time of day. The
-; desks stand above, the date and the layout below, each 12 px inside the frame. Every word sits on
-; black, so no tick shows through it.
+; minutes, centred: hour 0 99 px inside the frame; the time rides on it in a black chip, so where
+; it stands tells the time of day. The desks stand above, the date and the layout below, each 12 px
+; inside the frame. Every word sits on black, so no tick shows through it.
 (deflisten desks :initial '{"mode":"","desks":[]}' "~/.local/bin/desks")
 (deflisten clock :initial '{"h":"","m":"","s":"","p":"","more":"","n":0,"y":0}' "~/.local/bin/clock")
 (deflisten drive :initial '{"text":""}' "~/.local/bin/drives status")
@@ -12,27 +12,25 @@
 (defpoll date :interval "60s" :initial '{"W":"","D":"","M":""}' "date '+{\"w\":\"%a\",\"d\":\"%d\",\"m\":\"%b\"}' | tr a-z A-Z")
 (defwidget link [class do text]
   (eventbox :class "link ${class}" :onclick "${do} &" (label :justify "center" :text text)))
-(defwindow rail
-  :monitor 0
-  :geometry (geometry :anchor "center left" :x "8px" :width "40px" :height "1064px")
-  :stacking "fg"
-  :exclusive true
-  :focusable false
+; y: where the time's chip stands, px inside the frame
+(defwidget between [low high]
+  (face :y {clock.y < low ? low : (clock.y > high ? high : clock.y)}))
+(defwidget face [y]
   (box :class "rail" (overlay
-    ; a tick every 10 minutes, 6 px apart; longer each hour, longest every three hours
+    ; a tick every 10 minutes, 6 px apart, longer each hour; only 6, 12 and 18 are numbered
     (box :class "ruler" :orientation "v" :space-evenly false
       (box :class "lead")
       (for k in "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]"
         (box :orientation "v" :space-evenly false
-          (box :class {k % 3 == 0 ? "tick major" : "tick hour"} :halign "end")
+          (box :class "tick hour" :halign "end")
           (box :orientation "v" :space-evenly false :visible {k < 24}
             (box :class "tick minor" :halign "end") (box :class "tick minor" :halign "end")
             (box :class "tick minor" :halign "end") (box :class "tick minor" :halign "end")
             (box :class "tick minor" :halign "end")))))
     (box :class "hours" :orientation "v" :valign "start" :space-evenly false
-      (for k in "[3,6,9,12,15,18,21]"   ; a number the time's chip touches goes whole, never half
+      (for k in "[6,12,18]"   ; a number the time's chip touches goes whole, never half
         (label :xalign 0 :yalign 0 :text k
-          :class {105 + 36 * k > clock.y && 93 + 36 * k < clock.y + 77 + 15 * clock.n ? "n off" : "n"})))
+          :class {107 + 36 * k > y && 91 + 36 * k < y + 80 + 15 * clock.n ? "n off" : "n"})))
     (box :class "top" :orientation "v" :valign "start" :space-evenly false
       (label :class "name" :text "DESK")
       (box :orientation "v" :space-evenly false   ; its own box, so SIZE stays under the desks
@@ -48,21 +46,25 @@
           (label :class "small" :text {date.W}) (label :class "big" :text {date.D}) (label :class "small" :text {date.M})))
       (eventbox :class "link layout ${layout.class}" :onclick "swaymsg -q input type:keyboard xkb_switch_layout next &"
         (box :halign "center" (label :class "key" :text {layout.text}))))
-    ; the time's chip: hour white, minutes green, seconds and AM/PM small; a running timer and
-    ; stopwatch under it. Its middle marks the moment, but it stops 4 px short of the desks (20 px
-    ; each after 26, SIZE 32 more) and of the foot (970 less the recording's 50 and USB's 33 or 50);
-    ; it is 77 px tall and 15 more for each line under it.
-    (box :class "now" :orientation "v" :valign "start" :space-evenly false
-      :style "margin-top: ${clock.y < 26 + 20 * arraylength(desks.desks) + (desks.mode == "" ? 0 : 32)
-        ? 26 + 20 * arraylength(desks.desks) + (desks.mode == "" ? 0 : 32)
-        : (clock.y > 970 - (recording.text == "" ? 0 : 50) - (drive.text == "" ? 0 : (strlength(drive.text) > 3 ? 50 : 33)) - 77 - 15 * clock.n
-          ? 970 - (recording.text == "" ? 0 : 50) - (drive.text == "" ? 0 : (strlength(drive.text) > 3 ? 50 : 33)) - 77 - 15 * clock.n
-          : clock.y)}px"
-      (eventbox :class "link time" :onclick "~/.local/bin/timer &"
+    ; the time's chip: hour white, minutes green, the rest grey; under it a running timer (↓) and
+    ; stopwatch (↑)
+    (box :class "now" :orientation "v" :valign "start" :space-evenly false :style "margin-top: ${y}px"
+      (eventbox :class "link time" :onclick "~/.local/bin/timer ${y} &"
         (box :orientation "v" :space-evenly false
           (label :class "h" :text {clock.h}) (label :class "m" :text {clock.m})
           (label :class "s" :text {clock.s}) (label :class "p" :text {clock.p})))
       (label :class "more" :visible {clock.more != ""} :justify "center" :text {clock.more})))))
+(defwindow rail
+  :monitor 0
+  :geometry (geometry :anchor "center left" :x "8px" :width "40px" :height "1064px")
+  :stacking "fg"
+  :exclusive true
+  :focusable false
+  ; the time stops 4 px short of the desks (20 px each, SIZE 31 more) and of the foot (a line of it
+  ; is 15 px, 16 px between its parts); the time is 80 px tall and 15 more for each line under it
+  (between :low {32 + 20 * arraylength(desks.desks) + (desks.mode == "" ? 0 : 31)}
+    :high {883 - 15 * clock.n - (recording.text == "" ? 0 : 46)
+      - (drive.text == "" ? 0 : (drive.text == "USB" ? 31 : 46))}))
 
 ; The level pop-up: one of the pictures render-levels draws (frame, icon and line), shown over
 ; everything, never taking focus. level opens it, changes its picture and closes it.

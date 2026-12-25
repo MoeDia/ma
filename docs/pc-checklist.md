@@ -66,7 +66,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
       The first desk and EN line up with the windows' top and bottom frames; every word is centred.
 - [ ] Workspaces: open windows on 4, 5, 7 and 9. Only desks in use show, in order (1 4 5 7 9), the active
       one green. Close them: back to the one you are on. The clock and the foot never move.
-- [ ] Clock: 12-hour with seconds, stacked, one colour; a running timer and stopwatch show under it, and the time does not move. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
+- [ ] Clock: 12-hour with seconds, stacked, the hour white and the minutes green; a running timer (↓) and stopwatch (↑) show under it, and the time does not move. It never shifts sideways when the time changes width (watch 9:59:59 → 10:00:00).
 - [ ] Date: `Sat`, `19`, `12` stacked. Click it: the calendar opens beside it; click again: it closes.
 - [ ] The date, then EN or ع at the foot. Switching layouts moves nothing else.
 - [ ] Recording sign: a red ■ over the time while recording.

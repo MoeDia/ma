@@ -16,7 +16,7 @@ the program that draws the bar and its small panels, and keeps each part up to d
 
 At the top, under the small word DESK, the number of each desk in use, one under another; the green one is the desk you are on. Click a number to go there.
 
-The middle of the rail is a ruler of the day: a short grey tick every 10 minutes and a longer one every hour, from midnight at the top to midnight at the foot, the longest with a faint number every three hours (3, 6, 9 and so on). The time rides on it, 12-hour, stacked: the hour in white, the minutes in green, then the seconds and AM or PM small, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock. Click again and the menu closes.
+The middle of the rail is a ruler of the day: a short grey tick every 10 minutes and a longer one every hour, from midnight at the top to midnight at the foot, with a faint number at 6, 12 and 18. The time rides on it, 12-hour, stacked: the hour in white, the minutes in green, then the seconds and AM or PM small, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock: `↓` for the timer, counting down, `↑` for the stopwatch, counting up. Click again and the menu closes.
 
 At the foot:
 
