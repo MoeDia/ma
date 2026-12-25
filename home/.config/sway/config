@@ -38,9 +38,10 @@ focus_follows_mouse yes
 # a dialog that asks to draw its own frame ("Save Document?") gets the same one as every window
 for_window [app_id=".*"] border pixel 1
 # pop-up windows float, centred on the screen
-for_window [app_id="^popup$"] floating enable, border pixel 1, move absolute position center
-# terminal programs in a pop-up (the popup script)
-for_window [app_id="^popup-"] floating enable, resize set 896 560, move absolute position center
+for_window [app_id="^popup$"] floating enable, border pixel 1, move position center
+# terminal programs in a pop-up (the popup script); the size is whole letters, so the terminal
+# keeps it and the pop-up stays in the middle
+for_window [app_id="^popup-"] floating enable, resize set 894 538, move position center
 # Thunar's dialogs (rename, properties, copying) float at their own size; its main windows tile
 for_window [app_id="^thunar$" title="^(Rename|New |Create |Attention|Confirm|Properties|File Operation|Error|Warning|Open With|Preferences|File Manager Preferences)|( - Properties|- Properties)$"] floating enable, move position center
 # Transmission's dialogs (adding a torrent, properties, preferences) float at their own size

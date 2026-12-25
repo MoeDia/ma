@@ -38,7 +38,7 @@ what they saw.
 - [ ] 23. Clipboard menu: delete one entry, delete all.
 - [ ] 24. Bluetooth menu: cleaner and larger; its key pressed again behaves.
 - [ ] 25. Bluetooth menu closes with the normal close key.
-- [ ] 26. Volume and brightness pop-ups: no glitches; brightness works (broken now).
+- [x] 26. Volume and brightness pop-ups: no glitches; brightness works (broken now).
 - [ ] 27. The calculator works, menu and function (broken now).
 - [ ] 28. WireMix: an icon in the launcher, and a key of its own.
 
