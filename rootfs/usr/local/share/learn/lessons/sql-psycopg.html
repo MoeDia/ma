@@ -2,62 +2,157 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>&quot;psycopg 3: PostgreSQL from Python, safely&quot;</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>&quot;psycopg 3: PostgreSQL from Python, safely&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Why is a PostgreSQL database not backed up by copying the server&#x27;s files with cp while the server runs? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>The server changes those files all the time, so files copied one after another show different moments and do not fit together. They also belong to another user and suit only the same version. pg_dump asks the server instead and gets the state of one moment as SQL.</p></details></div><div class="quiz"><p>A row of books has NULL in author_id. Why does a plain SQL JOIN to authors leave that book out, and which join keeps it? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>For each of its pairs the test <code>a.id = b.author_id</code> compares with NULL and is unknown, and ON keeps only true. <code>FROM books b LEFT JOIN authors a ON ...</code> keeps every row of books and shows NULL for the author&#x27;s columns.</p></details></div><div class="quiz"><p>In Neovim you press <code>$</code> on a long line and then <code>j</code> three times, over lines of different lengths. Where is the cursor on each line, and what rule decides it? <span class="from">· <a href="nvim-moves.html">The editor&#x27;s moves</a></span></p><details><summary>show answer</summary><p>At the end of each line. <code>j</code> and <code>k</code> keep the column that was asked for, and <code>$</code> asks for &quot;the end&quot;, not for a column number. After a motion such as <code>0</code> or <code>w</code>, they keep that column instead.</p></details></div><h2 id="idea">idea</h2>
-<p>psycopg is the library Python uses to talk to PostgreSQL; version 3 is imported as <code>psycopg</code>. It is not part of Python, so uv brings it for each run: <code>uv run --with &quot;psycopg[binary]&quot; file.py</code>. The first run downloads it and needs the internet once; after that it comes from uv&#x27;s cache.</p>
-<p><code>psycopg.connect(&quot;host=/tmp&quot;)</code> opens your own database, as plain <code>psql</code> does: the user and the database are your login name. The <code>host=/tmp</code> is the folder where the server&#x27;s socket lives. Void&#x27;s build keeps PostgreSQL&#x27;s usual folder, <code>/tmp</code>. The binary package brings its own copy of libpq, the client library, and that copy may look somewhere else, so the lesson says it plainly. <code>psql -c &#x27;SHOW unix_socket_directories&#x27;</code> shows the folder on your PC.</p>
-<p class="term"><dfn>socket</dfn> a file through which two programs on one PC talk; psql reaches the server through one</p>
-<p class="term"><dfn>%s</dfn> a placeholder in psycopg&#x27;s SQL; the value comes from the tuple after the SQL</p>
-<p><code>conn.execute</code> runs a statement. A <code>SELECT</code> gives back rows, and each row is a tuple: its values in round brackets, in a fixed order. A <code>for</code> loop unpacks them; <code>fetchone()</code> gives just the first row.</p>
-<p>Values never go into the SQL string with an f-string. They go in a tuple after it, one <code>%s</code> for each, and psycopg sends them apart from the SQL. A title like Ken&#x27;s Diary then stays a title, quote and all, and nothing typed in can become SQL. Text that someone types and the database then runs as SQL is called SQL injection. One value is still a tuple: <code>(200,)</code>, with the comma.</p>
-<p>The <code>with</code> block is one transaction. When it ends without an error, psycopg runs <code>COMMIT</code>; when an error leaves it, <code>ROLLBACK</code>. Then the connection is closed.</p>
+<main><article><p class="label">programming · 28 min</p><h1>&quot;psycopg 3: PostgreSQL from Python, safely&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Why is a PostgreSQL database not backed up by copying the server&#x27;s files with cp while the server runs? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>The server changes those files all the time, so files copied one after another show different moments and do not fit together. They also belong to another user and suit only the same version. pg_dump asks the server instead and gets the state of one moment as SQL.</p></details></div><div class="quiz"><p>A row of books has NULL in author_id. Why does a plain SQL JOIN to authors leave that book out, and which join keeps it? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>For each of its pairs the test <code>a.id = b.author_id</code> compares with NULL and is unknown, and ON keeps only true. <code>FROM books b LEFT JOIN authors a ON ...</code> keeps every row of books and shows NULL for the author&#x27;s columns.</p></details></div><div class="quiz"><p>In Neovim you press <code>$</code> on a long line and then <code>j</code> three times, over lines of different lengths. Where is the cursor on each line, and what rule decides it? <span class="from">· <a href="nvim-moves.html">The editor&#x27;s moves</a></span></p><details><summary>show answer</summary><p>At the end of each line. <code>j</code> and <code>k</code> keep the column that was asked for, and <code>$</code> asks for &quot;the end&quot;, not for a column number. After a motion such as <code>0</code> or <code>w</code>, they keep that column instead.</p></details></div><h2 id="idea">idea</h2>
+<p>psql is a tool for a person: you type, it draws a table. A program needs the same conversation without the drawing. It wants to send a statement and get the rows back as Python values. Starting psql from Python and picking its text apart would be slow and fragile. A library can do what psql does, and speak to the server directly.</p>
+<p class="term"><dfn>socket</dfn> a two-way channel between two running programs. The PostgreSQL server waits at one whose name is the file <code>/tmp/.s.PGSQL.5432</code>. psql connects to it, and so does psycopg.</p>
+<p class="term"><dfn>psycopg</dfn> the Python library that talks to PostgreSQL. Version 3 is imported as <code>psycopg</code>. It is a client, as psql is: it holds no data, and every answer comes from the server.</p>
+<p>psycopg is not part of Python, so uv fetches it.</p>
+<p class="term"><dfn>uv run --with</dfn> <code>uv run --with package file.py</code> runs a Python file with that package at hand. The first run downloads the package, which needs the internet once. Later runs use the copy that uv keeps, apart from the PC&#x27;s own Python.</p>
+<p><code>psycopg.connect(&quot;host=/tmp&quot;)</code> opens a connection to your own database, as plain <code>psql</code> does. <code>host=/tmp</code> names the folder of the socket file. <code>conn.execute(...)</code> sends one statement. For a SELECT it gives back something to loop over, and each row is a tuple: its values in the order of the list.</p>
+<p>Sooner or later a statement needs a value that comes from outside: a title someone typed. Building the statement with an f-string is the mistake this lesson is about, because the typed text becomes part of the SQL.</p>
+<p class="term"><dfn>placeholder</dfn> <code>%s</code> in the text of a statement: a mark for &quot;a value belongs here&quot;. The values follow as a tuple, one for each mark: <code>conn.execute(&quot;... WHERE pages &gt; %s&quot;, (200,))</code>.</p>
+<p class="term"><dfn>SQL injection</dfn> text from outside that is pasted into a statement and changes what the statement means. The server cannot tell which part of the text the programmer wrote.</p>
+<p>With placeholders, psycopg sends the statement and the values apart. The server fixes what the statement means before it looks at any value, so a value can never become SQL.</p>
+<p>The <code>with</code> block is one transaction: left without an error it ends in COMMIT, and left by an exception it ends in ROLLBACK.</p>
 <h2 id="example">example</h2>
-<p>Python opens the database, makes a table, puts two books in and asks for the long one. Save this as <code>~/code/sql/long.py</code>:</p>
+<p>A table of books you want, filled and asked from Python. In <code>~/code/sql</code>, save this as <code>long.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import psycopg
+
+books = [(&quot;Kokoro&quot;, 248), (&quot;Snow Country&quot;, 175)]
 
 with psycopg.connect(&quot;host=/tmp&quot;) as conn:
     conn.execute(&quot;DROP TABLE IF EXISTS wishlist&quot;)
-    conn.execute(&quot;CREATE TABLE wishlist (title text PRIMARY KEY, pages int)&quot;)
-    for title, pages in [(&quot;Kokoro&quot;, 248), (&quot;Snow Country&quot;, 175)]:
-        conn.execute(&quot;INSERT INTO wishlist VALUES (%s, %s)&quot;, (title, pages))
-    for title, pages in conn.execute(&quot;SELECT title, pages FROM wishlist WHERE pages &gt; %s&quot;, (200,)):
+    conn.execute(
+        &quot;CREATE TABLE wishlist (title text PRIMARY KEY, pages int)&quot;
+    )
+    for title, pages in books:
+        conn.execute(
+            &quot;INSERT INTO wishlist VALUES (%s, %s)&quot;, (title, pages)
+        )
+    rows = conn.execute(
+        &quot;SELECT title, pages FROM wishlist WHERE pages &gt; %s&quot;, (200,)
+    )
+    for title, pages in rows:
         print(title, pages)</pre></figure>
+<p>If psql cannot connect, start the server first with <code>sudo sv up postgresql18</code>. Then:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
 uv run --with &quot;psycopg[binary]&quot; long.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro 248</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>wishlist.py</code>. It makes the <code>wishlist</code> table again and puts three books in with <code>%s</code>: Kokoro, 248 pages; Musashi, 970 pages; Hokusai&#x27;s Fuji, 102 pages. It prints the number of books, then every book over 200 pages, longest first, each as <code>title: pages</code>.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter, then <code>nvim wishlist.py</code>. Neovim may say psycopg could not be resolved: uv brings it only when the file runs, so that is expected. Save, then run <code>uv run --with &quot;psycopg[binary]&quot; wishlist.py</code>.</p>
-<p>Then predict: if the <code>INSERT</code> were built with an f-string, <code>f&quot;INSERT INTO wishlist VALUES (&#x27;{title}&#x27;, {pages})&quot;</code>, what would Hokusai&#x27;s Fuji do?</p>
-<details class="hint"><summary>show hint</summary><pre>The count is one row with one value: conn.execute(&quot;SELECT count(*) FROM wishlist&quot;).fetchone()[0].</pre></details>
-<details class="answer"><summary>show answer</summary><pre>wishlist.py:
+<p><code>[binary]</code> asks for psycopg together with its ready-made helper library, so nothing has to be compiled. The statements are the SQL you know, without the semicolon. Each INSERT has two marks and gets a tuple of two values. <code>(200,)</code> is a tuple of one value; the comma makes it one. The loop unpacks each row into <code>title</code> and <code>pages</code>, and <code>pages</code> arrives as a Python int. When the block ended without an error, psycopg sent COMMIT, so <code>psql -c &quot;SELECT * FROM wishlist&quot;</code> shows both books.</p>
+<p>Now the case that surprises. A search by title, where the title stands for text that someone typed into a form. Nobody has a book with this strange title, so guess what each of the two searches finds. Save it as <code>search.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import psycopg
 
-import psycopg
-
-books = [(&quot;Kokoro&quot;, 248), (&quot;Musashi&quot;, 970), (&quot;Hokusai&#x27;s Fuji&quot;, 102)]
+wanted = &quot;x&#x27; OR &#x27;x&#x27; = &#x27;x&quot;
 
 with psycopg.connect(&quot;host=/tmp&quot;) as conn:
-    conn.execute(&quot;DROP TABLE IF EXISTS wishlist&quot;)
-    conn.execute(&quot;CREATE TABLE wishlist (title text PRIMARY KEY, pages int)&quot;)
-    for title, pages in books:
-        conn.execute(&quot;INSERT INTO wishlist VALUES (%s, %s)&quot;, (title, pages))
-    print(conn.execute(&quot;SELECT count(*) FROM wishlist&quot;).fetchone()[0], &quot;books&quot;)
-    rows = conn.execute(&quot;SELECT title, pages FROM wishlist WHERE pages &gt; %s ORDER BY pages DESC&quot;, (200,))
-    for title, pages in rows:
-        print(f&quot;{title}: {pages}&quot;)
+    glued = f&quot;SELECT title FROM wishlist WHERE title = &#x27;{wanted}&#x27;&quot;
+    print(glued)
+    print(conn.execute(glued).fetchall())
+    safe = &quot;SELECT title FROM wishlist WHERE title = %s&quot;
+    print(conn.execute(safe, (wanted,)).fetchall())</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>uv run --with &quot;psycopg[binary]&quot; search.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>SELECT title FROM wishlist WHERE title = &#x27;x&#x27; OR &#x27;x&#x27; = &#x27;x&#x27;
+[(&#x27;Kokoro&#x27;,), (&#x27;Snow Country&#x27;,)]
+[]</pre></figure>
+<p><code>fetchall()</code> gives all rows at once, as a list of tuples. The first line shows what the f-string made. The quote inside the value closed the text early, and the rest was read as SQL: <code>OR &#x27;x&#x27; = &#x27;x&#x27;</code> is true for every row, so the search found every book. Had the statement been a DELETE, every row would be gone. The second search sent the same value through a placeholder. There it is one title, quotes and all, compared with each row&#x27;s title. No book is called that, and the list is empty.</p>
+<h2 id="deeper">deeper</h2>
+<p>What travels through the socket in the two cases:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> f-string: one message, glued in Python before it is sent
 
-It prints:
-3 books
-Musashi: 970
-Kokoro: 248
+   SELECT title FROM wishlist WHERE title = &#x27;x&#x27; OR &#x27;x&#x27; = &#x27;x&#x27;
+   the server reads all of it as SQL
 
-With the f-string, the quote in Hokusai&#x27;s ends the SQL string early, and PostgreSQL stops with a syntax error at the s. The error leaves the with block, so psycopg rolls back everything in it, the DROP TABLE too. A title like x&#x27; OR &#x27;x&#x27; = &#x27;x in a SELECT is worse: it changes what the query means and finds every row. The placeholder sends the value on its own, so it is only ever data.</pre></details>
+ placeholder: two parts, kept apart all the way
+
+   1  SELECT title FROM wishlist WHERE title = $1
+      the server checks the words and names, and fixes
+      what the statement means
+   2  $1 = x&#x27; OR &#x27;x&#x27; = &#x27;x
+      a value for the hole; it is never read as SQL</pre></figure>
+<p>psycopg turns each <code>%s</code> into a numbered hole, <code>$1</code>, <code>$2</code>, and sends the values in a separate part of the message. You can see the statement as the server received it by asking for something a value cannot be. Replace the lines inside the <code>with</code> block of <code>search.py</code> by one, <code>conn.execute(&quot;SELECT count(*) FROM %s&quot;, (&quot;wishlist&quot;,))</code>, and run it. The traceback ends:</p>
+<figure class="code"><figcaption>output</figcaption><pre>psycopg.errors.SyntaxError: syntax error at or near &quot;$1&quot;
+LINE 1: SELECT count(*) FROM $1
+                             ^</pre></figure>
+<p>The server quotes its own copy of the statement, and the hole is still a hole. This is also the limit of placeholders. The server checks the names and decides its plan before any value arrives, so a table or column name cannot be a value. Names are written into the text, and never taken from what a user typed.</p>
+<p>Values are converted both ways by their type. Asked for <code>count(*), current_date, 0.1 + 0.2, NULL</code> from the table of two books, psycopg handed back <code>(2, datetime.date(2026, 12, 31), Decimal(&#x27;0.3&#x27;), None)</code>: an int, the day&#x27;s date as a date object, an exact decimal, and <code>None</code> for NULL. On the way in, a Python <code>None</code> becomes NULL and a <code>date</code> becomes a date. You never write quotes around a placeholder; the type says what the value is.</p>
+<p>A connection is not in the mode psql is in. psycopg sends BEGIN by itself before the first statement, and nothing is kept until COMMIT. The <code>with</code> block commits at its end, or rolls back when an exception leaves it, the way <code>with open(...)</code> closes a file either way. So a block is all or nothing. An error in its fifth statement undoes the first four, a <code>DROP TABLE</code> included.</p>
+<p>Why <code>host=/tmp</code>? The package brings its own copy of the client library, built to look for the socket in another folder, <code>/var/run/postgresql</code>. Void&#x27;s server puts it in <code>/tmp</code>, and psql knows that. psycopg has to be told.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/sql</code>. Neovim may mark the first line with <code>Import &quot;psycopg&quot; could not be resolved</code>: uv brings the package only when the file runs.</p>
+<ol><li>Write <code>wishlist.py</code>. It makes the table <code>wishlist</code> anew, as <code>long.py</code> does, and puts in three books with placeholders: Kokoro, 248 pages; Musashi, 970; Hokusai&#x27;s Fuji, 102. It prints the number of books, then every book over 200 pages, the longest first, as <code>title: pages</code>. Predict the output, then run it with <code>uv run --with &quot;psycopg[binary]&quot; wishlist.py</code>.</li><li>Run <code>long.py</code> again, so that the table holds its two books. Predict, then change one thing in <code>wishlist.py</code>: build the INSERT with an f-string, <code>f&quot;INSERT INTO wishlist VALUES (&#x27;{title}&#x27;, {pages})&quot;</code>. Run it. Which book stops it, and which books does <code>psql -c &quot;SELECT title FROM wishlist&quot;</code> show afterwards?</li><li>Put the placeholders back. Predict, then change the list so that Kokoro is in it twice. Which exception ends the program, and how many books are in the table?</li><li>Predict the type and value of <code>row</code> for <code>row = conn.execute(&quot;SELECT max(pages), min(title) FROM wishlist WHERE pages &gt; %s&quot;, (5000,)).fetchone()</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The count is one row with one value:
+conn.execute(&quot;SELECT count(*) FROM wishlist&quot;).fetchone()[0].
+An exception that leaves the with block rolls back everything
+the block did, from its first statement on.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. wishlist.py:
+
+   import psycopg
+
+   books = [(&quot;Kokoro&quot;, 248), (&quot;Musashi&quot;, 970),
+            (&quot;Hokusai&#x27;s Fuji&quot;, 102)]
+
+   with psycopg.connect(&quot;host=/tmp&quot;) as conn:
+       conn.execute(&quot;DROP TABLE IF EXISTS wishlist&quot;)
+       conn.execute(
+           &quot;CREATE TABLE wishlist (title text PRIMARY KEY, pages int)&quot;
+       )
+       for title, pages in books:
+           conn.execute(
+               &quot;INSERT INTO wishlist VALUES (%s, %s)&quot;, (title, pages)
+           )
+       count = conn.execute(
+           &quot;SELECT count(*) FROM wishlist&quot;
+       ).fetchone()[0]
+       print(count, &quot;books&quot;)
+       rows = conn.execute(
+           &quot;SELECT title, pages FROM wishlist&quot;
+           &quot; WHERE pages &gt; %s ORDER BY pages DESC&quot;,
+           (200,),
+       )
+       for title, pages in rows:
+           print(f&quot;{title}: {pages}&quot;)
+
+   3 books
+   Musashi: 970
+   Kokoro: 248
+
+   The quote in Hokusai&#x27;s Fuji is no trouble: the title travels
+   as a value.
+
+2. Hokusai&#x27;s Fuji stops it:
+
+   psycopg.errors.SyntaxError: syntax error at or near &quot;s&quot;
+   LINE 1: INSERT INTO wishlist VALUES (&#x27;Hokusai&#x27;s Fuji&#x27;, 102)
+                                                 ^
+
+   The quote in the title ended the text after Hokusai. The
+   table then shows Kokoro and Snow Country, the two books of
+   long.py. The exception left the with block, and the
+   ROLLBACK undid all of it: the two INSERTs that had worked,
+   the CREATE TABLE and the DROP TABLE.
+
+3. psycopg.errors.UniqueViolation: duplicate key value
+   violates unique constraint &quot;wishlist_pkey&quot;. The table again
+   holds the two books from before the run, for the same
+   reason. The server&#x27;s rules reach Python as exceptions, and
+   try and except can catch them.
+
+4. A tuple, (None, None). No book has over 5000 pages, and an
+   aggregate with no GROUP BY still answers with one row. Both
+   values are NULL, which Python receives as None. fetchone()
+   gives None itself only when there is no row at all.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What stands for a value in psycopg&#x27;s SQL?</p><details><summary>show answer</summary><p>%s</p></details></div>
-<div class="quiz"><p>Which word does psycopg run when a with block ends without an error?</p><details><summary>show answer</summary><p>COMMIT</p></details></div>
-<div class="quiz"><p>How is the one value 200 written as parameters?</p><details><summary>show answer</summary><p>(200,)</p></details></div>
+<div class="quiz"><p>A Python program runs <code>conn.execute(&quot;SELECT title FROM books WHERE title = %s&quot;, (text,))</code> with psycopg, and <code>text</code> contains a single quote. Why can the quote not change the statement?</p><details><summary>show answer</summary><p>psycopg sends the statement with a numbered hole and the value in a separate part of the message. The server fixes what the statement means from the text alone, then uses the value only as a value. It is never read as SQL, so a quote in it ends nothing.</p></details></div>
+<div class="quiz"><p>A query is built with an f-string: <code>f&quot;SELECT title FROM books WHERE title = &#x27;{wanted}&#x27;&quot;</code>. Someone types <code>x&#x27; OR &#x27;x&#x27; = &#x27;x</code>. What does the server receive, and what comes back?</p><details><summary>show answer</summary><p>It receives <code>... WHERE title = &#x27;x&#x27; OR &#x27;x&#x27; = &#x27;x&#x27;</code>. The typed quote closed the text, and the rest became part of the SQL. The OR is true for every row, so every title comes back. This is SQL injection; a placeholder prevents it.</p></details></div>
+<div class="quiz"><p>With psycopg, <code>conn.execute(&quot;SELECT * FROM %s&quot;, (&quot;books&quot;,))</code> fails with: syntax error at or near &quot;$1&quot;. Why can a placeholder not stand for a table name?</p><details><summary>show answer</summary><p>The server receives the text with a hole, <code>$1</code>, and must check the names and plan the statement before any value arrives. A table name is part of the statement&#x27;s meaning, not a value. Names are written in the SQL text itself.</p></details></div>
+<div class="quiz"><p>Inside <code>with psycopg.connect(...) as conn:</code> a program inserts three rows, and the third INSERT raises an exception that is not caught. How many of the rows are in the table afterwards, and why?</p><details><summary>show answer</summary><p>None. The with block is one transaction: psycopg begins it before the first statement and commits only when the block ends without an error. An exception that leaves the block makes it roll back, so the two rows that worked are undone as well.</p></details></div>
+<div class="quiz"><p>A row from PostgreSQL holds a whole number, a text, a date and a NULL. What does psycopg hand to Python for it?</p><details><summary>show answer</summary><p>A tuple with an int, a str, a <code>datetime.date</code> and <code>None</code>, in the order of the query&#x27;s list. psycopg converts each value by its column type, so no text has to be picked apart.</p></details></div>
+<div class="quiz"><p>A script calls <code>conn = psycopg.connect(&quot;host=/tmp&quot;)</code> without a with block, runs an INSERT, and ends. The row is not in the table. Why?</p><details><summary>show answer</summary><p>psycopg starts a transaction before the first statement, and nothing is kept until COMMIT. With no with block and no <code>conn.commit()</code>, the connection closes with the transaction open, and the server rolls it back.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing one value as <code>(200)</code>: it is only a number, and psycopg stops with a TypeError. Write <code>(200,)</code>.</li><li>Using <code>%s</code> for a table or column name: PostgreSQL answers syntax error at or near &quot;$1&quot;. A placeholder stands for a value only; write names in the SQL itself.</li><li>Opening <code>conn = psycopg.connect(&quot;host=/tmp&quot;)</code> without a <code>with</code> block: nothing is kept until <code>conn.commit()</code>, so the rows are gone when the script ends. Use the <code>with</code> block, or call <code>conn.commit()</code>.</li><li>Leaving out <code>host=/tmp</code> and getting &quot;No such file or directory&quot; about a socket: the library looked in another folder. Add <code>host=/tmp</code>, or the folder <code>SHOW unix_socket_directories</code> names.</li></ul>
+<ul><li>Building SQL with an f-string, <code>+</code> or <code>.format</code>. A quote in the value breaks the statement, and chosen text rewrites it. Every value goes through <code>%s</code> and the tuple.</li><li>One value written as <code>(200)</code>. That is the number 200 in brackets, and psycopg stops with <code>TypeError: object of type &#x27;int&#x27; has no len()</code>. A tuple of one needs the comma: <code>(200,)</code>.</li><li><code>%s</code> for a table or column name. The server answers <code>syntax error at or near &quot;$1&quot;</code>. A placeholder stands for a value only.</li><li>No <code>with</code> block and no <code>conn.commit()</code>. The program prints the right rows while it runs, and the table is unchanged afterwards, because the open transaction was rolled back.</li><li>Leaving out <code>host=/tmp</code>. The error names a socket in <code>/var/run/postgresql</code> and says <code>No such file or directory</code>: the library looked in the wrong folder.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>psycopg is a client like psql: it connects to the server&#x27;s socket, sends statements, and hands rows back as tuples of Python values.</li><li>A value never goes into the SQL text. It goes through <code>%s</code> and a tuple, and travels apart from the statement.</li><li>The server fixes the meaning of the statement before it sees the values, which is why injection cannot happen and why a name cannot be a placeholder.</li><li>A <code>with psycopg.connect(...)</code> block is one transaction: COMMIT at its end, ROLLBACK when an exception leaves it.</li><li>NULL arrives as <code>None</code>, and numbers, text and dates as their Python types.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the bookshelf, your own books in a schema of your own, the database a web app reads later.</p><button class="finish" data-id="sql-psycopg" data-after="sql-backups"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the bookshelf, a set of tables for your own books that the server numbers by itself, and that later lessons read from a web page.</p><button class="finish" data-id="sql-psycopg" data-after="sql-backups"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
