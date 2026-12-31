@@ -2,28 +2,93 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Practise a little every day</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">typing · 10 min</p><h1>Practise a little every day</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many characters make one &quot;word&quot; in words per minute? <span class="from">· <a href="typing-speed-accuracy.html">Speed, accuracy and time</a></span></p><details><summary>show answer</summary><p>Five, counting spaces and punctuation.</p></details></div><div class="quiz"><p>A C library has <code>double half(double x)</code>. Python calls <code>lib.half(3)</code> through <code>ctypes</code> without declaring any types and gets 0, with no error. Why is the answer wrong, and why is there no error? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>Undeclared, ctypes assumes ints: it passes 3 in an integer register and reads the answer from <code>eax</code>. The ABI passes and returns a <code>double</code> in the <code>xmm</code> registers, so the function never saw the 3 and the caller never saw its answer. There is no error because the library file holds names only, no types, so nothing can check.</p></details></div><div class="quiz"><p><code>claude -c</code> brings back yesterday&#x27;s conversation in a folder. A language model keeps nothing between requests. How can both be true? <span class="from">· <a href="agents-session.html">Claude Code, one session from start to finish</a></span></p><details><summary>show answer</summary><p>Claude Code saves every session in a file on the PC. <code>claude -c</code> reads the newest one for the current folder and puts its text back into the context. The model then sees the old conversation as part of its input; it did not remember anything.</p></details></div><h2 id="idea">idea</h2>
-<p>Typing is a movement skill, like playing an instrument. It improves through short, regular practice far more than through long sessions now and then. Fifteen to twenty minutes a day, most days, beats two hours once a week: your hands consolidate what they practised between sessions, and short sessions keep you fresh enough to stay accurate.</p>
-<p>A good session has three parts:</p>
-<ol><li><strong>Warm up</strong> for two minutes on a stage you already know well. Find the home row by feel first.</li><li><strong>Work</strong> for ten to fifteen minutes on your current stage. Type each line once at a calm pace. If a line goes badly, type it again.</li><li><strong>Stop</strong> while it still feels good. Tired hands make mistakes, and mistakes become habits.</li></ol>
-<p>Move on to the next stage when the current one feels easy: your accuracy stays at 95% or higher across the whole stage, and you no longer look down. Going back to an earlier stage is fine; it is not a step backwards.</p>
-<p>The stages go from the home row through the top and bottom rows, capitals, words, sentences, punctuation, numbers and symbols, to lines of shell commands and Python. Most people need several weeks to get through them. There is no deadline.</p>
-<p>Once you can touch type, use it everywhere: in the terminal, in notes, in messages. Real typing is practice too, as long as you keep your eyes off the keys.</p>
+<main><article><p class="label">typing · 18 min</p><h1>Practise a little every day</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this course&#x27;s typing page, how is the speed in words per minute worked out, and what counts as a word? <span class="from">· <a href="typing-speed-accuracy.html">Speed, accuracy and time</a></span></p><details><summary>show answer</summary><p>The page takes the key presses that were right, divides by five, and divides by the minutes since the first key of the stage. A word is five presses, spaces and signs included. Wrong presses and <code>Backspace</code> add nothing, and time spent resting or repairing still counts.</p></details></div><div class="quiz"><p>A C library has <code>double half(double x)</code>. Python calls <code>lib.half(3)</code> through <code>ctypes</code> without declaring any types and gets 0, with no error. Why is the answer wrong, and why is there no error? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>Undeclared, ctypes assumes ints: it passes 3 in an integer register and reads the answer from <code>eax</code>. The ABI passes and returns a <code>double</code> in the <code>xmm</code> registers, so the function never saw the 3 and the caller never saw its answer. There is no error because the library file holds names only, no types, so nothing can check.</p></details></div><div class="quiz"><p><code>claude -c</code> brings back yesterday&#x27;s conversation in a folder. A language model keeps nothing between requests. How can both be true? <span class="from">· <a href="agents-session.html">Claude Code, one session from start to finish</a></span></p><details><summary>show answer</summary><p>Claude Code saves every session in a file on the PC. <code>claude -c</code> reads the newest one for the current folder and puts its text back into the context. The model then sees the old conversation as part of its input; it did not remember anything.</p></details></div><h2 id="idea">idea</h2>
+<p>The course gives typing five minutes a day and no more. That can look too small to build anything. The problem this lesson answers is how a skill of the hands is built at all, and why the page is arranged the way it is: short sessions, fixed stages, and a rule for moving on that you have met without having it explained.</p>
+<p>A movement skill is not stored by understanding it. It is stored by repetition, and the storing goes on after the practice has ended. A movement practised today is steadier tomorrow than it was at the end of today&#x27;s session. Two things follow.</p>
+<p>First, the gaps do work. Ten sessions of five minutes, with nights between them, build more than one session of fifty minutes, as the course&#x27;s first lesson said of memories of facts. Second, tired practice does harm. Late in a long session the errors rise, and the last lesson showed that errors are practised too. Five minutes ends before that point.</p>
+<p class="term"><dfn>stage</dfn> one step of the typing practice: a title, a goal, and about twenty lines to type. There are 32, from the eight home keys to sentences about this course. A stage is done when its last line is typed, and then the next one opens.</p>
+<p class="term"><dfn>session</dfn> one day&#x27;s typing. Its clock starts at your first key press, not when the page opens. Five minutes later the <strong>finish</strong> button appears.</p>
+<p>The rules of the page are few, and worth knowing exactly.</p>
+<ul><li>The five minutes run from the first key. A reload of the page on the same day does not reset them.</li><li><strong>finish</strong> appears at 5:00. <code>Enter</code> presses it and leads to the chess puzzle. Before 5:00, <code>Enter</code> does nothing on this page.</li><li>You may type on after 5:00. The clock goes on counting, and the button waits.</li><li>A line counts when it is exactly right. The page then saves your place: the stage, and the number of the line.</li><li>A stage is done when its last line is right, on whatever day that is.</li></ul>
+<p>The saved place is what lets five minutes be enough, and the example shows it, together with what is not saved.</p>
 <h2 id="example">example</h2>
-<p>A twenty-minute session on the stage &quot;Sentences&quot;:</p>
-<figure class="code"><figcaption>text</figcaption><pre>2 min   warm up: one pass of &quot;Home row with G and H&quot;
-15 min  &quot;Sentences&quot;, line by line, eyes on the screen
-3 min   note today&#x27;s speed and accuracy, then stop</pre></figure>
-<p>If accuracy across the session stays at 95% or more and nothing made you look down, start &quot;Punctuation&quot; tomorrow.</p>
+<p>Say you are on the stage called sentences. The page shows its title, a label, its goal, the line to type, and the row of numbers:</p>
+<figure class="code"><figcaption>output</figcaption><pre>sentences
+typing · stage 8 of 32
+Type whole sentences with capitals, commas and full stops at an even pace.</pre></figure>
+<p>You place your hands and type calmly. At five minutes the row reads:</p>
+<figure class="code"><figcaption>output</figcaption><pre>[##########----------] 10/20   19 wpm   96 %   5:00 of 5:00</pre></figure>
+<p>Ten lines of twenty in five minutes. <strong>finish</strong> is on the page. You press <code>Enter</code>, do the chess puzzle, and the day is finished.</p>
+<p>Now the case that surprises. The next day, after the lesson, the typing page opens:</p>
+<figure class="code"><figcaption>output</figcaption><pre>[##########----------] 10/20   0 wpm   100 %   0:00 of 5:00</pre></figure>
+<p>The count stands where you stopped, and the eleventh line waits. The page kept the stage and the line. Speed and accuracy did not come along: they are back at 0 and 100. Those two belong to one sitting. They are counted from the first key you press after the page opens, so yesterday&#x27;s slips and yesterday&#x27;s pace are gone from them.</p>
+<p>One more thing is not kept: a line you had begun. Had you pressed <code>Enter</code> on <strong>finish</strong> half-way through the eleventh line, it would start again at its first character today. The page saves a line only when it is finished.</p>
+<p>So a stage needs no single sitting. This stage has about 950 characters. At 19 words per minute that is ten minutes of typing: two days. When the last line is right, a box in the corner says <code>stage done</code>, and the next stage opens at once, with its count at 0.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> stages   what they train
+  1 - 6   the keys: home keys, home row with G and H, E I R U,
+          the top row, the bottom row, capital letters
+  7 - 12  text: common words, sentences, punctuation, numbers,
+          symbols, full text
+ 13 - 27  code: Bash, Python, mixed code, git, this system&#x27;s
+          commands, the shell&#x27;s signs, more Python, Lua, Neovim&#x27;s
+          command line, SQL, HTML, CSS, JavaScript, C, Rust
+ 28 - 32  sentences that state facts from the course: the desktop,
+          the terminal, the machine, writing programs, chess
+
+ after stage 32 the practice starts again at stage 7</pre></figure>
+<p>The order is the order of the skill. First each key gets its finger. Then letters join into words, which is where speed comes from. Then the signs, which prose hardly uses and code is full of. The last five stages are whole sentences again, and each sentence is a true statement from the course, so the typing doubles as recall. After the last stage the page goes back to common words, not to single keys: the keys are known by then, and fluency is never finished.</p>
+<p>How long does a stage hold you? Most stages have between 800 and 1050 characters. A few stages of commands are shorter, and the five stages of facts are longer, up to about 1350. All 32 together have about 31 000.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> your pace    in five minutes     a stage of 900     all 32 stages
+              you type            characters lasts   last
+ 10 wpm       250 characters      about 4 days       about 124 days
+ 20 wpm       500 characters      about 2 days       about 62 days
+ 30 wpm       750 characters      a little over 1    about 41 days
+ 40 wpm       1000 characters     under a day        about 31 days</pre></figure>
+<p>The page asks one thing of a line: that it ends exactly right. It does not ask how fast it was typed or how many repairs it took. So the page never holds you back, and it never sends you back. Each line comes once in a round, and a line that took six repairs counts the same as a clean one. Judging the line is left to you.</p>
+<p>That leaves two honest choices when a line went badly, and each gives something up. Type its last character and move on: you cover more ground, but the movement that failed gets no second try until the round comes back to it, weeks or months later. Or, before the last character, take the line back with <code>Backspace</code> and type it again: the weak movement gets its repetitions now, at the price of fewer new lines today.</p>
+<p>A sound way to use both: move on from a line with one or two slips, and type a line again when it needed more. At 5:00, finish the line you are in before you press <code>Enter</code>, since a half-typed line is not kept.</p>
+<p>Where the simple story ends. Five minutes a day is the course&#x27;s floor, not a ceiling for typing as a whole. Everything you type elsewhere with your eyes on the screen and each finger on its own keys is practice too. And everything typed the old way is practice of the old way.</p>
 <h2 id="exercise">exercise</h2>
-<p>Plan your practice for the next seven days. For each day write the time of day, the stage, and the minutes. Keep it to a plan you would really follow.</p>
-<details class="answer"><summary>show answer</summary><pre>Any honest plan works. One example: Monday to Friday at 08:00, 15 minutes on the current stage with a 2-minute warm-up; Saturday 10 minutes reviewing an earlier stage; Sunday off. The fixed time of day matters more than the exact length: practice tied to a daily routine is the practice that happens.</pre></details>
+<p>Steps 1 and 2 are worked out first, steps 3 and 4 belong to the typing part of today and tomorrow.</p>
+<ol><li>A stage has 20 lines of 46 characters each. You begin it today, and your pace on it is 23 words per minute. Predict: which count stands in the row at 5:00?</li><li>You press <code>Enter</code> at that moment. Predict the whole row the next day when the typing page opens, and say what became of the line you were in.</li><li>Today, before your first key, read the stage&#x27;s label and goal. When a line needs more than two repairs, stop before its last character, take it back with <code>Backspace</code> and type it again. At 5:00 finish your line first. Say what the second go at a line gave up.</li><li>Change one thing tomorrow and predict its effect: start one second after the page opens, with no settling of the hands. Then on the day after, settle first: feel the ridges, drop the shoulders, read the first line through. Compare the accuracy after the first three lines.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, turn words per minute into characters per minute by
+multiplying by five, then into characters in five minutes. For
+step 2, remember what the page keeps and what it does not:
+the place, the numbers, a line that was begun. For
+step 4, ask when the clock starts.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 23 wpm is 115 right presses a minute, 575 in five minutes.
+   575 / 46 is 12.5, so the row shows 12/20, with the thirteenth
+   line half typed.
+
+2. [############--------] 12/20   0 wpm   100 %   0:00 of 5:00
+
+   The same stage, at the line where you stopped. Speed and
+   accuracy start fresh with each sitting, and the clock starts
+   at the first key. The thirteenth line was half typed and is
+   not kept: it begins again at its first character. Finishing
+   it before Enter would have cost about ten seconds.
+
+3. The second go gives up ground: a line typed twice is a line
+   not reached further on, and the stage lasts a little longer.
+   It buys repetitions of the movement that failed, on the day
+   it failed. Nothing else on the page will give it those.
+
+4. Most people find the settled start more accurate. The clock
+   starts at the first key, so the settling costs no part of the
+   five minutes, and the first lines set the pace and the care
+   of all that follow.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which is better: 2 hours on Sunday, or 15 minutes on six days?</p><details><summary>show answer</summary><p>15 minutes on six days. Short, regular sessions train the movements better and keep accuracy high.</p></details></div>
-<div class="quiz"><p>When do you move to the next stage?</p><details><summary>show answer</summary><p>When the current stage feels easy: accuracy stays at 95% or higher across the stage and you no longer look at the keys.</p></details></div>
+<div class="quiz"><p>The course&#x27;s typing page gives five minutes a day. Why does a short session every day build a typing skill better than one long session a week of the same total length?</p><details><summary>show answer</summary><p>A movement is made steady by repetition, and the steadying continues between sessions, so each gap adds to what was practised. A long session also runs into tiredness, where errors rise, and errors made in practice are learnt too. Short daily sessions get the gaps and avoid the tired part.</p></details></div>
+<div class="quiz"><p>On this course&#x27;s typing page, you stop for the day in the middle of a stage, with 11 of its 20 lines typed and the twelfth half done. What does the page show the next day?</p><details><summary>show answer</summary><p>The same stage with the count at 11 of 20, and the twelfth line from its first character. The page saves the stage and the number of each finished line, but not a line that was only begun. Speed and accuracy start again at 0 and 100, because they are counted for one sitting.</p></details></div>
+<div class="quiz"><p>When does the five-minute clock of the typing page start, and what does that allow you to do first?</p><details><summary>show answer</summary><p>At the first key press, not when the page opens. So you can settle before it starts: find the ridges on F and J, sit properly, and read the first line, at no cost to the five minutes.</p></details></div>
+<div class="quiz"><p>A typing stage has about 900 characters, and a person types it at 20 words per minute, five minutes a day. How many days does the stage take, and does anything have to be typed twice?</p><details><summary>show answer</summary><p>About two days. 20 words per minute is 100 presses a minute, so 500 characters fit in five minutes and 900 need nine. The page keeps the place, so the second day goes on at the next unfinished line. Only a line left half typed is begun again.</p></details></div>
+<div class="quiz"><p>After the last of the 32 typing stages, the practice starts again at the stage of common words, not at the home keys. What is the reasoning?</p><details><summary>show answer</summary><p>The first six stages teach which finger owns which key, and that is settled once learnt. What goes on improving is fluency: letters joined into words, signs, and code. So the round that repeats is the round of whole text.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Long sessions while tired.</strong> Accuracy drops and you train mistakes. Stop while it still feels good.</li><li><strong>Skipping ahead to the code stages.</strong> Symbols are hard without a sure grip on letters and numbers. Take the stages in order.</li><li><strong>Practising only in the course&#x27;s daily typing.</strong> The habit stays tied to one page. Touch type in the terminal and in notes too.</li></ul>
+<ul><li>Opening the page and typing at once. The first lines are then typed cold and set a hurried pace. The clock waits for your first key: settle first.</li><li>Pressing <code>Enter</code> at the end of a line out of habit, or in the middle of one. Before 5:00 nothing happens; after 5:00 it presses <strong>finish</strong>, the session ends, and a line you had begun is not kept. A line needs no <code>Enter</code>: it is done when its last character is right.</li><li>Letting a line full of repairs pass because the page accepted it. The page checks that a line ends right, not how it got there, and it will not show you that line again for a long time. Take such a line back and type it once more.</li><li>Staying an hour to push through several stages. The late part of such a session is tired practice, and the gaps that do the work are missing. Keep it short, and come back tomorrow.</li><li>Typing when the letters will not go in and a box says to switch the keyboard. The Arabic layout is on, and the page takes no key from it. <code>Alt+Shift</code> switches back.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A movement skill is built by repetition and settles between sessions, so short daily practice beats long rare practice.</li><li>The session&#x27;s five minutes run from your first key; <strong>finish</strong> appears at 5:00, and you may type on.</li><li>The page keeps your stage and the line you reached, so a stage can take several days; speed and accuracy start fresh each sitting, and a half-typed line is not kept.</li><li>The 32 stages go from keys to text to code to sentences of facts, and then repeat from common words.</li><li>The page accepts any line that ends right; whether to type a poor line again is your choice, and it trades ground for repetitions.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn the extra habits that typing code needs: symbols, brackets and the shell&#x27;s editing keys.</p><button class="finish" data-id="typing-daily" data-after="typing-speed-accuracy"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, typing code: why the code stages feel different from sentences, and what changes in the hands and in the habits.</p><button class="finish" data-id="typing-daily" data-after="typing-speed-accuracy"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

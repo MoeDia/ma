@@ -9,7 +9,7 @@ needs: [harmony-services]
 ## idea
 You can now write the same program in five languages, and you have measured what each does with it. That leaves the question a real job starts with: which one? The usual answers are tastes. This lesson makes it a reckoning, from numbers you took yourself on this PC.
 
-No language won every column of your measurements. C started fastest and its rounds were the cheapest, but it let you leak and gave wrong answers without a word. Python caught mistakes with a traceback that names the line, and paid a hundred times more per round. Bash needed one line where C needed twenty, and took six seconds for a loop. A choice is a trade, and a trade needs to know what the job spends.
+No language won every column of your measurements. C started fastest and its rounds were the cheapest, but it let you leak and gave wrong answers without a word. Python caught mistakes with a traceback that names the line, and paid a hundred times more per round. Bash needed one line where C needed seven, and took six seconds for a loop. A choice is a trade, and a trade needs to know what the job spends.
 
 ```term trade-off
 a choice where gaining one thing costs another. Naming both sides, what you get and what you give up, is what separates a reason from a taste.
@@ -117,7 +117,7 @@ Read it by columns and each language's place on the map follows.
  one slow function in an easy program      C or Rust behind the ABI
 ```
 
-This PC made the same choices. Of the small tools in `~/.local/bin`, most are shell scripts, because each mostly starts other programs. Two are Python, because they draw pictures and work out positions. The lights service is C: it runs from start-up to shutdown and talks to devices.
+This PC made the same choices. Of the small tools in `~/.local/bin`, most are shell scripts, because each mostly starts other programs. Two are Python: one draws pictures, and one sends JSON to a running program through a socket. Both need data and a library, which is where a shell script ends. The lights service is C: it runs from start-up to shutdown and talks to devices.
 
 Where the simple story ends: the table measures small programs, and a large one adds costs it does not show. What you know well beats what is best on paper, because a program you can read is one you can repair. And measure before you move anything: the last three lessons each held a number that a guess would have got wrong.
 

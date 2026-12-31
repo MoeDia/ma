@@ -107,7 +107,7 @@ python3 stops.py | jq '[.[].nights] | add'
 7
 ```
 
-`jq` is written in C and never saw Python. It read the same marks: quotes around text, none around numbers. `[.[].nights]` collects the nights into a list and `add` sums them, with no `int`, because the shape says they are numbers.
+`-c` prints the answer on one line. `jq` is written in C and never saw Python. It read the same marks: quotes around text, none around numbers. `[.[].nights]` collects the nights into a list and `add` sums them, with no `int`, because the shape says they are numbers.
 
 ## deeper
 ```picture

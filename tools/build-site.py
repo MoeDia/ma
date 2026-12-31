@@ -21,7 +21,6 @@ OUT = ROOT / "rootfs/usr/local/share/learn"
 PARTS = [("system", "Linux and this system"), ("programming", "Programming"), ("agents", "Agents"),
          ("projects", "Projects"), ("typing", "Typing"), ("chess", "Chess")]
 SECTIONS = ["idea", "example", "deeper", "exercise", "quiz", "mistakes", "recap", "next"]
-SHORT = ["idea", "example", "exercise", "quiz", "mistakes", "next"]   # lessons not yet deepened
 RECALL = (1, 6, 24)   # a lesson asks again one question from the lessons this many places before it
 HIDDEN = {"answer": "show answer", "hint": "show hint"}
 
@@ -144,7 +143,7 @@ def read_lesson(path: Path) -> dict:
         raise LessonError(f"unknown part '{lesson['part']}'")
     prose = re.sub(r"^```.*?^```", "", lesson["body"], flags=re.M | re.S)   # headings inside code are code
     found = re.findall(r"^## (\w+)", prose, re.M)
-    if found not in (SECTIONS, SHORT):
+    if found != SECTIONS:
         raise LessonError(f"sections {found} must be {SECTIONS}")
     lesson["quizzes"] = re.findall(r"^```quiz\s*\n(.*?)^```", lesson["body"], re.M | re.S)
     return lesson
@@ -190,23 +189,20 @@ def lint(names: list) -> int:
             continue
         parts = dict(zip(*[iter(re.split(r"^## (\w+)\n", re.sub(r"^```.*?^```", lambda m: m.group().replace("\n## ", "\n ## "), lesson["body"], flags=re.M | re.S), flags=re.M)[1:])] * 2))
         said = []
-        if "deeper" not in parts:
-            said.append("not deepened yet")
-        else:
-            for name, low, high in (("idea", 200, 450), ("deeper", 150, 400)):
-                if not low <= words(parts[name]) <= high:
-                    said.append(f"{name} has {words(parts[name])} words ({low}-{high})")
-            if not 3 <= len(re.findall(r"^- ", parts["recap"], re.M)) <= 5:
-                said.append("recap needs 3-5 lines")
-            if not 4 <= len(lesson["quizzes"]) <= 6:
-                said.append(f"{len(lesson['quizzes'])} quiz questions (4-6)")
-            if "```answer" not in parts["exercise"]:
-                said.append("exercise has no answer")
-            if len(re.findall(r"^- ", parts["mistakes"], re.M)) < 3:
-                said.append("mistakes needs 3 or more")
-            long = [l for b in re.findall(r"^```(?:picture|output|text|bash|python|c|rust|lua|sql|html|css|js)\b.*?\n(.*?)^```", lesson["body"], re.M | re.S) for l in b.splitlines() if len(l) > 76]
-            if long:
-                said.append(f"{len(long)} lines in blocks wider than 76 characters")
+        for name, low, high in (("idea", 200, 450), ("deeper", 150, 400)):
+            if not low <= words(parts[name]) <= high:
+                said.append(f"{name} has {words(parts[name])} words ({low}-{high})")
+        if not 3 <= len(re.findall(r"^- ", parts["recap"], re.M)) <= 5:
+            said.append("recap needs 3-5 lines")
+        if not 4 <= len(lesson["quizzes"]) <= 6:
+            said.append(f"{len(lesson['quizzes'])} quiz questions (4-6)")
+        if "```answer" not in parts["exercise"]:
+            said.append("exercise has no answer")
+        if len(re.findall(r"^- ", parts["mistakes"], re.M)) < 3:
+            said.append("mistakes needs 3 or more")
+        long = [l for b in re.findall(r"^```(?:picture|output|text|bash|python|c|rust|lua|sql|html|css|js)\b.*?\n(.*?)^```", lesson["body"], re.M | re.S) for l in b.splitlines() if len(l) > 76]
+        if long:
+            said.append(f"{len(long)} lines in blocks wider than 76 characters")
         if lesson["title"][:1] in "\"'":
             said.append("the title is in quotes, which would show on the page")
         if said:

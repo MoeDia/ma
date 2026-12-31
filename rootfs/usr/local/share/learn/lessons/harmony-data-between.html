@@ -55,7 +55,7 @@ print(json.dumps(stops))</pre></figure>
 python3 stops.py | jq &#x27;[.[].nights] | add&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>{&quot;stop&quot;:&quot;Mount Koya&quot;,&quot;nights&quot;:1}
 7</pre></figure>
-<p><code>jq</code> is written in C and never saw Python. It read the same marks: quotes around text, none around numbers. <code>[.[].nights]</code> collects the nights into a list and <code>add</code> sums them, with no <code>int</code>, because the shape says they are numbers.</p>
+<p><code>-c</code> prints the answer on one line. <code>jq</code> is written in C and never saw Python. It read the same marks: quotes around text, none around numbers. <code>[.[].nights]</code> collects the nights into a list and <code>add</code> sums them, with no <code>int</code>, because the shape says they are numbers.</p>
 <h2 id="deeper">deeper</h2>
 <figure class="code"><figcaption>picture</figcaption><pre>            found by         both running?   keeps data   direction
  pipe       the shell hands  yes             no           one way

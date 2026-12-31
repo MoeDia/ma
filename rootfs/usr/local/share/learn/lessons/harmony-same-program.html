@@ -46,7 +46,7 @@ write(1, &quot;hi\n&quot;, 3)                     = 3
 349 lines: python3 hi.py
 write(1, &quot;hi\n&quot;, 3)                     = 3</pre></figure>
 <p>The line that does the job is the same five times, letter for letter. The kernel cannot tell the five apart by it. Everything else is start-up: 36 lines for C and 348 for Python. The counts differ a little from PC to PC.</p>
-<p>Time the start-up. One run is too short to measure, so <code>start.sh</code> runs each a hundred times:</p>
+<p>Time the start-up. One run is too short to measure, so <code>start.sh</code> runs each a hundred times. The round brackets make the whole loop one command for <code>time</code> to measure:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
 for cmd in ./hi_c ./hi_rs &quot;lua hi.lua&quot; &quot;bash hi.sh&quot; &quot;python3 hi.py&quot;; do
     echo &quot;100 times: $cmd&quot;

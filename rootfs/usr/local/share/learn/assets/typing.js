@@ -1,4 +1,4 @@
-// Typing, part of each day: five minutes at the stage you reached, line by line; after a stage's
+// Typing, part of each day: five minutes from the stage and line you reached, line by line; after a stage's
 // last line the next one starts, and after the last stage the round of whole text starts again. Five minutes after the first key (kept across a reload) the
 // finish button appears and leads to chess.
 "use strict";
@@ -23,15 +23,19 @@
         go("chess.html");
     });
 
-    function open(i) {
-        stage = i; line = 0; keys = 0; errors = 0; started = 0;
-        const s = progress(); s.typing = i; store.write(s);
+    function open(i, l = 0) {
+        stage = i; keys = 0; errors = 0; started = 0;
         box.querySelector("h1").textContent = stages[i].title.toLowerCase();
         box.querySelector(".label").textContent = `typing · stage ${i + 1} of ${stages.length}`;
         box.querySelector(".goal").textContent = stages[i].goal;
-        next(0);
+        next(l);
     }
-    function next(l) { line = l; typed = ""; draw(); }
+    // the stage and the line are both kept, so tomorrow goes on where today stopped
+    function next(l) {
+        line = l; typed = "";
+        const s = progress(); s.typing = stage; s.line = l; store.write(s);
+        draw();
+    }
 
     function draw() {
         const text = stages[stage].lines[line];
@@ -75,5 +79,7 @@
     setInterval(() => { if (begun) draw(); }, 1000);
 
     const fromHash = stages.findIndex(s => "#" + s.id === location.hash);
-    open(fromHash >= 0 ? fromHash : Math.min(progress().typing || 0, stages.length - 1));
+    const at = Math.min(progress().typing || 0, stages.length - 1);
+    if (fromHash >= 0) open(fromHash);
+    else open(at, Math.min(progress().line || 0, stages[at].lines.length - 1));
 })();

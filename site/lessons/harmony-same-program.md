@@ -83,7 +83,7 @@ write(1, "hi\n", 3)                     = 3
 
 The line that does the job is the same five times, letter for letter. The kernel cannot tell the five apart by it. Everything else is start-up: 36 lines for C and 348 for Python. The counts differ a little from PC to PC.
 
-Time the start-up. One run is too short to measure, so `start.sh` runs each a hundred times:
+Time the start-up. One run is too short to measure, so `start.sh` runs each a hundred times. The round brackets make the whole loop one command for `time` to measure:
 
 ```bash
 #!/usr/bin/env bash

@@ -71,8 +71,9 @@ step is the reminder to discuss updating (checklist § 13).
   scratch folders stayed. Work around: four helpers at a time, each told to write a lesson file
   as soon as it is checked, a commit after every report. The scratchpad `course/` survived; the
   copy in `/var/tmp/course/` is the spare.
-- Batch still running at 21:40 on 31 Dec, the last: 29 (Harmony and typing).
-- Batches done, reviewed and committed: 1-28, 30, 31.
+- All 31 batches are done, reviewed and committed (31 Dec, 22:00): 318 lessons, all in the
+  deeper form, and the builder now refuses a lesson without the eight parts. Still owed: the
+  report to the owner (percentage and level), the question cards below, then the rail.
 - The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
   bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
   by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
