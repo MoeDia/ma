@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Dates and times without tears</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Dates and times without tears</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is Python&#x27;s standard library, and why look there before writing a helper function yourself? <span class="from">· <a href="standard-library.html">What Python already brings</a></span></p><details><summary>show answer</summary><p>It is the set of modules installed with Python itself, about two hundred of them. What it offers is already written and well tested, and other people recognise it when they read your program, so using it means less code and fewer faults.</p></details></div><div class="quiz"><p>A Python loop <code>for line in f:</code> prints each line of a file with <code>print(line)</code>, and an empty line appears after each one. Where does it come from? <span class="from">· <a href="files-reading.html">Reading a file</a></span></p><details><summary>show answer</summary><p>Each line still ends with its newline character, and <code>print</code> adds one more. <code>print(line.strip())</code> removes the line&#x27;s own newline first.</p></details></div><div class="quiz"><p>A <code>print(&quot;done&quot;)</code> that should run once after a Python <code>for</code> loop is indented by mistake, and the list has five values. What happens, and why is there no error? <span class="from">· <a href="loops.html">Do it again, and again</a></span></p><details><summary>show answer</summary><p><code>done</code> is printed five times, once a turn. The indent makes the line part of the block, and a longer block is a well formed program. Only the indent says what is repeated.</p></details></div><h2 id="idea">idea</h2>
+<p>A date looks like three numbers, and it does not behave like numbers. Months have 28, 29, 30 or 31 days. Sixty minutes after 23:30 is a different day, and sometimes a different year. In many places the clocks are moved an hour twice a year, so a day there can last 23 or 25 hours. And &quot;12:00&quot; is a different moment in every part of the world. Sums done by hand on days and hours go wrong at each of these edges. The <code>datetime</code> module of the standard library knows the calendar, and gives you three kinds of value.</p>
+<p class="term"><dfn>date</dfn> a day in the calendar: date(2026, 12, 31). It knows its year, month, day and weekday.</p>
+<p class="term"><dfn>datetime</dfn> a day together with a time of day: datetime(2026, 12, 31, 23, 30).</p>
+<p class="term"><dfn>timedelta</dfn> a length of time, such as 60 days or 90 minutes: timedelta(days=60). Taking one date from another gives a timedelta, and adding a timedelta to a date gives a date.</p>
+<p>Text goes in and out in two ways. <code>d.isoformat()</code> writes a date as year, month, day, <code>2026-12-31</code>, and <code>date.fromisoformat(text)</code> reads that form back. For any other form you give a pattern of codes: <code>strftime</code> writes by a pattern and <code>strptime</code> reads by one. <code>%d/%m/%Y</code> is a day, a month and a four-digit year with slashes, <code>%H:%M</code> is hours and minutes, and <code>%A</code> and <code>%B</code> are the names of the weekday and the month.</p>
+<p>Underneath, a moment in time is a single number: the seconds since the start of 1970, counted on a clock that is the same everywhere and is never moved for summer or winter.</p>
+<p class="term"><dfn>UTC</dfn> the world&#x27;s reference clock. It has no summer time. Every place&#x27;s local time is UTC plus or minus a number of hours that the place has chosen, and may change.</p>
+<p class="term"><dfn>aware</dfn> a datetime that knows which clock it was read from, so it names one exact moment. A datetime without that is called naive: a reading of some clock, nobody knows where.</p>
+<p>The whole lesson comes to one rule. Keep and compare moments in UTC, and turn them into a local time only to show them to a person.</p>
+<h2 id="example">example</h2>
+<p>Days first. In <code>~/code/python</code>, write <code>days.py</code>, and guess the fourth line:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from datetime import date, timedelta
+
+today = date(2026, 12, 31)
+trip = date(2027, 3, 1)
+wait = trip - today
+print(wait)
+print(wait.days)
+print(today + timedelta(days=1))
+print(date(2028, 3, 1) - timedelta(days=1))
+print(trip.strftime(&quot;%A %d %B %Y&quot;))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 days.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>60 days, 0:00:00
+60
+2027-01-01
+2028-02-29
+Monday 01 March 2027</pre></figure>
+<p>A date minus a date is a timedelta, and <code>.days</code> is its number of days. One day after 31 December is in the next year. The day before 1 March 2028 is the 29th of February, because 2028 is a leap year, and you did not have to know. <code>strftime</code> wrote the weekday and the month in words.</p>
+<p>Text with a time in it, in <code>stamp.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from datetime import datetime, timedelta
+
+t = datetime.strptime(&quot;31/12/2026 23:30&quot;, &quot;%d/%m/%Y %H:%M&quot;)
+print(t)
+print(t + timedelta(hours=1))
+print(t.isoformat())</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2026-12-31 23:30:00
+2027-01-01 00:30:00
+2026-12-31T23:30:00</pre></figure>
+<p><code>strptime</code> read the text by the pattern and built a datetime. One hour later is another day, month and year. <code>isoformat</code> puts a <code>T</code> between the date and the time.</p>
+<p>Now the case that surprises. In London the clocks went forward one hour in the night after 28 March 2026. Write <code>zones.py</code>. It takes noon on that day, adds one day, and measures the gap two ways:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+london = ZoneInfo(&quot;Europe/London&quot;)
+utc = timezone.utc
+
+noon = datetime(2026, 3, 28, 12, 0, tzinfo=london)
+later = noon + timedelta(days=1)
+print(noon)
+print(later)
+print(later - noon)
+print(later.astimezone(utc) - noon.astimezone(utc))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2026-03-28 12:00:00+00:00
+2026-03-29 12:00:00+01:00
+1 day, 0:00:00
+23:00:00</pre></figure>
+<p>These two datetimes are aware: each ends with its distance from UTC, <code>+00:00</code> and then <code>+01:00</code>. Adding a day moved the hands of the London clock to the same reading on the next day. The third line says one day passed. The fourth line turns both into UTC first, and gives what a stopwatch would have shown: 23 hours. Sums on local times count what the clock on the wall says. Sums in UTC count the time that passed.</p>
+<h2 id="deeper">deeper</h2>
+<p>One moment, written on three clocks:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the moment 1782907200 seconds after the start of 1970, UTC
+
+ UTC              2026-07-01 12:00:00+00:00
+ Europe/London    2026-07-01 13:00:00+01:00
+ Asia/Tokyo       2026-07-01 21:00:00+09:00
+
+ three ways to write it, one moment: all three are == in Python</pre></figure>
+<p><code>t.astimezone(zone)</code> does not change the moment. It writes the same moment as another clock shows it. <code>t.timestamp()</code> gives the number of seconds, and <code>datetime.fromtimestamp(n, timezone.utc)</code> goes back. The modification time of a file, <code>p.stat().st_mtime</code>, is such a number, and so is what <code>time.time()</code> gives for now.</p>
+<p>A naive datetime has no place on this picture. <code>datetime(2026, 7, 1, 12, 0)</code> could be any of the three lines, or none. Python therefore refuses to mix the two kinds: comparing a naive with an aware one stops with <code>TypeError: can&#x27;t compare offset-naive and offset-aware datetimes</code>. <code>datetime.now()</code> is naive, a reading of this PC&#x27;s clock. <code>datetime.now(timezone.utc)</code> is aware, and is the one to store.</p>
+<p>A zone is a set of rules, not a fixed number of hours. London is at <code>+00:00</code> in winter and <code>+01:00</code> in summer, and governments change such rules. The rules for every zone are kept in files under <code>/usr/share/zoneinfo</code>, which <code>ZoneInfo</code> reads, and they are renewed with the system&#x27;s updates. That is why a zone is named by a place, such as <code>Asia/Tokyo</code>, and not by its hours.</p>
+<p>Local clocks also have readings that do not exist and readings that come twice. In London, 01:30 on 29 March 2026 never happened: the clock went from 01:00 to 02:00. On 25 October it showed 01:30 two times. A time stored as a local reading can therefore be impossible, or mean two moments. UTC has neither fault, which is the reason behind the rule.</p>
+<p>The year-first form has one more use. Strings compare character by character, as the lesson on sorting said, so <code>&quot;2026-12-31&quot;</code> sorts before <code>&quot;2027-01-15&quot;</code>: text order is date order. With <code>31/12/2026</code> and <code>15/01/2027</code> it is not.</p>
+<p>A timedelta keeps days and seconds apart. For <code>timedelta(hours=36)</code>, <code>.days</code> is 1 and <code>.seconds</code> is 43200, the part left over. The whole length is <code>.total_seconds()</code>, here 129600.0.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what do <code>date(2027, 3, 1) - date(2027, 2, 1)</code> and <code>date(2028, 3, 1) - date(2028, 2, 1)</code> give? Check with a <code>python3 -c</code> line that starts with <code>from datetime import date;</code>.</li><li>Write <code>until.py</code>. A trip starts on the day written as the text <code>&quot;01/03/2027&quot;</code>, day first. Read it with <code>strptime</code>, and take the date out of the result with <code>.date()</code>. Print how many days that is after 31 December 2026, and the name of its weekday.</li><li>Predict, then change one thing: make the text <code>&quot;2027-03-01&quot;</code> and leave the pattern as it is. What is the last line on the screen? Then repair the program for the new text with one call that needs no pattern.</li><li>A call is set for 15:00 UTC on 1 July 2026. Write <code>call.py</code>: make that moment as an aware datetime, and print it as the clocks in <code>Asia/Tokyo</code> and <code>Europe/London</code> show it. Predict both lines: Tokyo is 9 hours ahead of UTC all year, and London is 1 hour ahead in July. Last, print whether the two are <code>==</code>.</li><li>Predict: is <code>datetime(2026, 7, 1, 12, 0) &lt; datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)</code> True, False or an error?</li><li>Predict the three values for <code>t = timedelta(hours=36)</code>: <code>t.days</code>, <code>t.seconds</code> and <code>t.total_seconds()</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>strptime takes the text first and the pattern second, and gives a
+datetime. An aware datetime is made with tzinfo=timezone.utc as its
+last argument, and moment.astimezone(ZoneInfo(&quot;Asia/Tokyo&quot;)) shows
+it on another clock. For step 3, look at the idea for the call that
+reads the year-first form.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 28 days, 0:00:00 and 29 days, 0:00:00. February has 28 days in
+   2027 and 29 in 2028, a leap year.
+
+2. until.py:
+
+   from datetime import date, datetime
+
+   text = &quot;01/03/2027&quot;
+   trip = datetime.strptime(text, &quot;%d/%m/%Y&quot;).date()
+   today = date(2026, 12, 31)
+   print((trip - today).days, &quot;days&quot;)
+   print(trip.strftime(&quot;%A&quot;))
+
+   60 days
+   Monday
+
+3. ValueError: time data &#x27;2027-03-01&#x27; does not match format &#x27;%d/%m/%Y&#x27;
+   The pattern is exact: it wants two digits and a slash first.
+   For the year-first form no pattern is needed:
+
+   trip = date.fromisoformat(text)
+
+4. call.py:
+
+   from datetime import datetime, timezone
+   from zoneinfo import ZoneInfo
+
+   call = datetime(2026, 7, 1, 15, 0, tzinfo=timezone.utc)
+   tokyo = call.astimezone(ZoneInfo(&quot;Asia/Tokyo&quot;))
+   london = call.astimezone(ZoneInfo(&quot;Europe/London&quot;))
+   print(tokyo)
+   print(london)
+   print(tokyo == london)
+
+   2026-07-02 00:00:00+09:00
+   2026-07-01 16:00:00+01:00
+   True
+
+   In Tokyo the call is at midnight, and on the next day. The two
+   lines look different and are equal: they are one moment.
+
+5. An error:
+   TypeError: can&#x27;t compare offset-naive and offset-aware datetimes
+   The first datetime is naive. Without a clock it names no exact
+   moment, so Python cannot say which comes first.
+
+6. 1, 43200 and 129600.0. A timedelta holds whole days and the
+   seconds left over: 36 hours is 1 day and 12 hours. Only
+   total_seconds() is the whole length.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Python&#x27;s datetime module, what do you get when you take one <code>date</code> from another, and what when you add a <code>timedelta</code> to a <code>date</code>?</p><details><summary>show answer</summary><p>A date minus a date gives a timedelta, a length of time such as 60 days. A date plus a timedelta gives a new date. The calendar&#x27;s rules for month lengths and leap years are applied for you.</p></details></div>
+<div class="quiz"><p>Why should a program store moments in UTC and turn them into local time only when showing them to a person?</p><details><summary>show answer</summary><p>UTC is never moved for summer time and is the same everywhere, so every stored value names one exact moment, and gaps between them are true. Local clocks are moved for summer time: some readings never happen, some happen twice, and a day can be 23 or 25 hours long.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between a naive and an aware datetime, and what happens when the two are compared with <code>&lt;</code>?</p><details><summary>show answer</summary><p>An aware datetime knows the clock it was read from, so it names one moment. A naive one is a reading with no clock attached and could be any of many moments. Python refuses to compare them and stops with a TypeError.</p></details></div>
+<div class="quiz"><p>In a zone where the clocks go forward one hour during a certain night, a Python program adds <code>timedelta(days=1)</code> to an aware datetime at noon the day before. What time does the result show, and how many hours really passed?</p><details><summary>show answer</summary><p>It shows noon on the next day: adding to a local time moves the reading of the wall clock. Only 23 hours passed, because one hour of that night was skipped. Turning both into UTC before subtracting gives the 23 hours.</p></details></div>
+<div class="quiz"><p>A Python program must read the text &quot;15/01/2027&quot; as a date. Why does <code>date.fromisoformat</code> fail, and what reads it?</p><details><summary>show answer</summary><p><code>fromisoformat</code> reads only the year-first form, 2027-01-15. For any other form, <code>datetime.strptime(text, &quot;%d/%m/%Y&quot;)</code> reads it by a pattern that says where the day, month and year stand; <code>.date()</code> then gives the date.</p></details></div>
+<div class="quiz"><p>Dates are saved as text in a file and sorted as plain strings. Why does the form 2026-12-31 sort correctly when 31/12/2026 does not?</p><details><summary>show answer</summary><p>Strings are compared character by character from the left. With the year first, then month, then day, the most important part is compared first, so text order equals date order. With the day first, the 15th of any month sorts before the 31st of an earlier one.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Doing date sums by hand, such as adding 30 to a day number or 24 to an hour. The edges of months, years and leap years go wrong. Use <code>date</code>, <code>datetime</code> and <code>timedelta</code>.</li><li>Storing <code>datetime.now()</code>. It is naive: a reading of this PC&#x27;s clock that means another moment on a PC elsewhere. Store <code>datetime.now(timezone.utc)</code>.</li><li>Measuring a gap between two local times across a clock change. The answer is off by an hour. Turn both into UTC first.</li><li>Reading <code>.seconds</code> or <code>.days</code> of a timedelta as its whole length. They are two parts of it. Use <code>.total_seconds()</code>.</li><li>Writing a pattern that does not fit the text exactly. <code>strptime</code> stops with a ValueError that shows the text and the pattern. Compare them sign by sign.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>date</code> is a day, <code>datetime</code> a day with a time, <code>timedelta</code> a length of time; the sums between them follow the calendar.</li><li><code>isoformat</code> and <code>fromisoformat</code> use the year-first form; <code>strftime</code> and <code>strptime</code> write and read any other form by a pattern.</li><li>A moment is a number of seconds since 1970 in UTC; an aware datetime names one moment, a naive one does not.</li><li>A zone is a set of rules that change, read from the system&#x27;s files by <code>ZoneInfo</code>.</li><li>Store and calculate in UTC; convert to a local time only to show it.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: errors as values with names, and how your own code can raise one when it is handed something it cannot use.</p><button class="finish" data-id="dates-and-times" data-after="standard-library"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

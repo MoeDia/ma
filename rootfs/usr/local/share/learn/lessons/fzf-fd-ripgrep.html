@@ -2,50 +2,98 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Find a file, a word, a name</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>Find a file, a word, a name</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash the line is <code>cp a.txt Documents/b-2026.txt</code> with the cursor at the end. What is left after Ctrl+W, and what after Alt+Backspace? Why do they differ? <span class="from">· Move around the line you type</span></p><details><summary>show answer</summary><p>Ctrl+W leaves <code>cp a.txt </code>: it kills back to the nearest space. Alt+Backspace leaves <code>cp a.txt Documents/b-2026.</code>: for it a word is a run of letters and digits, and <code>.</code>, <code>-</code> and <code>/</code> are borders.</p></details></div><div class="quiz"><p>Why does changing the working folder have to be done by the shell itself, and cannot be done by a separate program? <span class="from">· What happens when you press Enter</span></p><details><summary>show answer</summary><p>A separate program runs as its own process with its own working folder. It could change only that, and the change would end with it. The shell&#x27;s folder can only be changed from inside the shell.</p></details></div><div class="quiz"><p>In this PC&#x27;s timer menu you type 3 and press Enter while the row <code>30 min</code> is on the screen. How long does the timer run, and why? <span class="from">· Menus for power, keys and time</span></p><details><summary>show answer</summary><p>Three minutes. In the timer menu typing is never matched against the rows; it is read as a number of minutes and wins over the chosen row.</p></details></div><h2 id="idea">idea</h2>
-<p>Three small tools find things for you. Each does one job.</p>
-<p class="term"><dfn>fd</dfn> finds files and folders by a part of their name, in the folder you are in and below</p>
-<p class="term"><dfn>ripgrep</dfn> the command <code>rg</code>: finds a word inside files and prints the file, the line number and the line</p>
-<p class="term"><dfn>fzf</dfn> a list you narrow by typing; the letters you type only have to appear in order</p>
-<p>Use <code>fd</code> when you remember part of a name: <code>fd invoice</code> finds <code>invoice-march.pdf</code> anywhere below you. It skips hidden files unless you add <code>-H</code>.</p>
-<p>Use <code>rg</code> when you remember a word inside: <code>rg rice</code> finds every line that says rice. Add <code>-l</code> to get only the file names, and <code>-n</code> for line numbers.</p>
-<p>Use <code>fzf</code> when you want to pick from a list by hand. Anything that prints lines can feed it. On this PC, <code>fzf</code> on its own lists your files through <code>fd</code> (the setting is <code>FZF_DEFAULT_COMMAND</code> in <code>~/.bashrc</code>).</p>
-<p>fzf also gives Bash three keys:</p>
-<ul><li><code>Ctrl+T</code> opens a list of files and folders below you. The one you pick is typed into the command line.</li><li><code>Alt+C</code> opens a list of folders. The one you pick becomes your folder.</li><li><code>Ctrl+R</code> searches your command history in the same kind of list.</li></ul>
-<p>Both <code>fd</code> and <code>rg</code> skip what a project&#x27;s <code>.gitignore</code> file lists, such as build folders. That is one reason they are fast.</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>Find a file, a word, a name</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash the line is <code>cp a.txt Documents/b-2026.txt</code> with the cursor at the end. What is left after Ctrl+W, and what after Alt+Backspace? Why do they differ? <span class="from">· <a href="bash-moves.html">Move around the line you type</a></span></p><details><summary>show answer</summary><p>Ctrl+W leaves <code>cp a.txt </code>: it kills back to the nearest space. Alt+Backspace leaves <code>cp a.txt Documents/b-2026.</code>: for it a word is a run of letters and digits, and <code>.</code>, <code>-</code> and <code>/</code> are borders.</p></details></div><div class="quiz"><p>Why does changing the working folder have to be done by the shell itself, and cannot be done by a separate program? <span class="from">· <a href="how-a-command-runs.html">What happens when you press Enter</a></span></p><details><summary>show answer</summary><p>A separate program runs as its own process with its own working folder. It could change only that, and the change would end with it. The shell&#x27;s folder can only be changed from inside the shell.</p></details></div><div class="quiz"><p>In this PC&#x27;s timer menu you type 3 and press Enter while the row <code>30 min</code> is on the screen. How long does the timer run, and why? <span class="from">· <a href="menus.html">Menus for power, keys and time</a></span></p><details><summary>show answer</summary><p>Three minutes. In the timer menu typing is never matched against the rows; it is read as a number of minutes and wins over the chosen row.</p></details></div><h2 id="idea">idea</h2>
+<p>The tree under your home holds thousands of files, and you rarely remember a whole path. You remember a piece: part of a file&#x27;s name, or a word that stands inside it, or nothing exact, though you would know the file if you saw its name in a list. Those are three different questions, and the problem is that no single search answers all of them. This PC has one small tool for each.</p>
+<p class="term"><dfn>fd</dfn> finds files and folders by name. It walks from the working folder down through every folder below it, tests each name against the text you give, and prints the paths that fit.</p>
+<p class="term"><dfn>ripgrep</dfn> the command <code>rg</code>: finds text inside files. It makes the same walk, opens each file, tests every line, and prints the file, the number of the line and the line.</p>
+<p class="term"><dfn>pattern</dfn> the text a search tool looks for. In <code>fd</code> and <code>rg</code> a few signs in it have a meaning of their own: <code>.</code> stands for any one character, <code>^</code> for the start and <code>$</code> for the end.</p>
+<p>Both tools leave things out on purpose. They skip hidden names, the ones that start with a dot. Inside a git project they skip what its <code>.gitignore</code> file lists. <code>rg</code> also skips binary files, since they hold no lines to show. <code>-H</code> makes <code>fd</code> include hidden names; <code>--hidden</code> does it for <code>rg</code>.</p>
+<p>Both judge capital letters by one rule. A pattern typed all in small letters fits any mix of capitals. One capital letter in the pattern makes the search exact.</p>
+<p>The third tool is fzf, which you met behind <code>Ctrl+R</code>. It takes a list of lines, shows it, and narrows it while you type; the letters only have to appear in that order. <code>Enter</code> hands back the chosen line. On this PC fzf gives bash three keys:</p>
+<ul><li><code>Ctrl+T</code> lists the files and folders below you. The one you pick is written into your line at the cursor.</li><li><code>Alt+C</code> lists the folders below you. The one you pick becomes your working folder.</li><li><code>Ctrl+R</code> searches the history.</li></ul>
+<p>Typed alone, <code>fzf</code> lists your files by asking <code>fd</code> for them; <code>fzf -f text</code> prints what would match, without opening the list.</p>
 <h2 id="example">example</h2>
-<p>Make three small files in a practice folder, then ask each tool.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/notes ~/try/books &amp;&amp; cd ~/try
+<p>Make three small files, then ask each tool. <code>printf</code> writes the text, and each <code>\n</code> in it is a newline.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/notes ~/try/books
+cd ~/try
 printf &#x27;buy rice\ncall home\n&#x27; &gt; notes/todo.txt
 printf &#x27;read chapter 3\nbuy tea\n&#x27; &gt; notes/study.txt
 printf &#x27;chess book\n&#x27; &gt; books/chess.txt
-fd txt | sort
-rg --no-heading --sort path -n buy
-printf &#x27;notes/todo.txt\nnotes/study.txt\nbooks/chess.txt\n&#x27; | fzf -f stud</pre></figure>
+fd txt
+rg buy
+fzf -f stud</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>books/chess.txt
 notes/study.txt
 notes/todo.txt
-notes/study.txt:2:buy tea
-notes/todo.txt:1:buy rice
+notes/todo.txt
+1:buy rice
+
+notes/study.txt
+2:buy tea
 notes/study.txt</pre></figure>
-<p><code>fzf -f stud</code> filters without opening a window, so you can see what it would pick.</p>
+<p><code>fd txt</code> printed every path whose name holds <code>txt</code>. <code>rg buy</code> found two lines in two files: under each file&#x27;s name, the number of the line and the line. The two files may come in the other order, because <code>rg</code> reads several files at once on separate cores. <code>fzf -f stud</code> picked the one path that holds the letters s, t, u, d in that order.</p>
+<p>The tools do not overlap. Ask each the other&#x27;s question:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>fd tea
+rg todo</pre></figure>
+<p>Both print nothing. No name holds <code>tea</code>: it is a word inside a file, and <code>fd</code> never opens files. No line holds <code>todo</code>: it is a name, and <code>rg</code> looks only at contents.</p>
+<p>Now the case that surprises. Add one capital letter.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rg Buy
+rg -i Buy</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>notes/todo.txt
+1:buy rice
+
+notes/study.txt
+2:buy tea</pre></figure>
+<p><code>rg Buy</code> printed nothing, and the output above is all from the second command. The files say <code>buy</code>. A pattern with a capital is exact, so <code>Buy</code> fits no line. <code>-i</code> switches the rule off: capitals never matter.</p>
+<h2 id="deeper">deeper</h2>
+<p>fzf is a filter in the middle. It does not search the disk; something else makes the list:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> fd --type f --hidden ...  --lines--&gt;  fzf  --chosen line--&gt;  bash
+                                        ^
+                                        | you type: letters in order
+                                     keyboard</pre></figure>
+<p>When nothing is handed to it, fzf runs the command in the variable <code>FZF_DEFAULT_COMMAND</code>. It is exported in <code>~/.bashrc</code>, so fzf, a child of your shell, inherits it; <code>printenv FZF_DEFAULT_COMMAND</code> shows it. That command asks <code>fd</code> for hidden files too, which is why <code>fzf</code> lists a file that plain <code>fd</code> skips. For <code>Ctrl+T</code> and <code>Alt+C</code>, fzf walks the folders itself, hidden ones included. What <code>Ctrl+T</code> returns is put on your line by readline, as if you had typed it.</p>
+<p><code>fd</code> tests a name, not a path. <code>fd notes</code> prints the folder <code>notes/</code> and none of the files in it, because their own names do not hold <code>notes</code>.</p>
+<p>Both tools start where you stand and go down. From <code>~/try/books</code>, <code>fd txt</code> finds one file. A folder as a last word moves the start: <code>fd txt ~/try</code>, <code>rg buy ~/try</code>.</p>
+<p>The pattern is a small language, called a regular expression, which a later lesson teaches. One sign matters today. <code>.</code> fits any character, so <code>rg 3.5</code> finds <code>3.5</code> and also <code>315</code>. <code>rg -F</code> takes the pattern as plain text.</p>
+<p>The <code>.gitignore</code> rule holds only inside a git project. In an ordinary folder such a file changes nothing. Inside a project it hides build results from every search, and <code>fd -I</code> or <code>rg --no-ignore</code> shows them again.</p>
+<p>Skipping is also what makes both fast: hidden folders, ignored folders and binary files are never read, and the rest is shared among the cores. <code>rg</code> knows a binary file by a byte 0 in it, the sign from the lesson on text.</p>
 <h2 id="exercise">exercise</h2>
-<p>Stay in <code>~/try</code>. Type <code>bat </code> (with a space), then press <code>Ctrl+T</code>. Pick <code>chess.txt</code> by typing a few letters and pressing <code>Enter</code>, then press <code>Enter</code> again. Next, find every file below <code>~/try</code> that holds the word <code>tea</code>, printing only the file names.</p>
-<details class="hint"><summary>show hint</summary><pre>A word inside files is a job for `rg`. One option prints names only.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Ctrl+T puts the chosen path on the line, so the command becomes `bat books/chess.txt`, and bat shows the file.
+<p>Work in <code>~/try</code>.</p>
+<ol><li>Type <code>bat </code> with a space after it, and press <code>Ctrl+T</code>. Type <code>ches</code>, press <code>Enter</code>, look at the line, and press <code>Enter</code> again.</li><li>Predict what each prints, then run them: <code>rg -l tea</code> (<code>-l</code> prints only the names of the files), <code>fd tea</code>, <code>fd notes</code>.</li><li>Press <code>Alt+C</code>, type <code>boo</code>, press <code>Enter</code>. Predict what <code>fd txt</code> prints now, and what <code>fd txt ~/try</code> prints. Come back with <code>cd ~/try</code>.</li><li>Change one thing. Make a file with <code>printf &#x27;page 315\nprice 3.5\n&#x27; &gt; notes/numbers.txt</code>. Predict what <code>rg 3.5</code> prints, then what <code>rg -F 3.5</code> prints. Remove the file again with <code>rm notes/numbers.txt</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For each search ask: does this tool look at names or inside files, and where does it start? In step 4, read the pattern sign by sign: what does the dot stand for?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Ctrl+T writes the chosen path on the line: bat books/chess.txt
+   Enter runs it, and bat shows the file: chess book
 
-For the word:
+2. rg -l tea      notes/study.txt     the only file with that word
+   fd tea         nothing: no name holds tea
+   fd notes       notes/              the folder. The files in it are
+                  not listed: fd tests each name, not the whole path.
 
-rg -l tea
+3. Alt+C moved you: the prompt reads books $
+   fd txt         chess.txt           the search starts where you stand
+   fd txt ~/try   /home/you/try/books/chess.txt
+                  /home/you/try/notes/study.txt
+                  /home/you/try/notes/todo.txt
 
-It prints notes/study.txt.</pre></details>
+4. rg 3.5         notes/numbers.txt
+                  1:page 315
+                  2:price 3.5
+   The dot fits any character, so 315 fits too.
+   rg -F 3.5      notes/numbers.txt
+                  2:price 3.5
+   -F takes the dot as a dot.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You remember a file is called something like &quot;invoice&quot;. Which tool do you use?</p><details><summary>show answer</summary><p>fd, for example <code>fd invoice</code>.</p></details></div>
-<div class="quiz"><p>Which rg option prints only the names of the files that match?</p><details><summary>show answer</summary><p>-l</p></details></div>
-<div class="quiz"><p>Which key opens fzf&#x27;s list of folders and moves you into the one you pick?</p><details><summary>show answer</summary><p>Alt+C</p></details></div>
+<div class="quiz"><p>You know a file&#x27;s name contains &quot;invoice&quot;. Another time you know only that a file contains the word &quot;invoice&quot;. Which tool answers each question on this PC, and why are two tools needed?</p><details><summary>show answer</summary><p><code>fd invoice</code> for the name, <code>rg invoice</code> for the word inside. <code>fd</code> tests the names of files and never opens them; <code>rg</code> reads the lines inside files and does not look at names.</p></details></div>
+<div class="quiz"><p><code>rg report</code> finds lines that say Report, REPORT and report. <code>rg Report</code> finds only the lines that say Report. What rule decides?</p><details><summary>show answer</summary><p>A pattern typed all in small letters fits any mix of capitals. As soon as the pattern holds one capital letter, the search is exact. <code>-i</code> makes capitals never matter.</p></details></div>
+<div class="quiz"><p>In your home folder, <code>fd bashrc</code> prints nothing although the file <code>.bashrc</code> is there. Why, and what finds it?</p><details><summary>show answer</summary><p>The name starts with a dot, so the file is hidden, and <code>fd</code> skips hidden names. <code>fd -H bashrc</code> includes them.</p></details></div>
+<div class="quiz"><p><code>rg 3.5</code> prints a line that says &quot;page 315&quot;. Why does it match, and how do you search for the exact text 3.5?</p><details><summary>show answer</summary><p>In a pattern a dot stands for any one character, so <code>3.5</code> fits 3, any character, 5. <code>rg -F 3.5</code> takes the pattern as plain text.</p></details></div>
+<div class="quiz"><p>In fzf you type <code>ntd</code>, and the line <code>notes/todo.txt</code> stays in the list although &quot;ntd&quot; appears nowhere in it. Why?</p><details><summary>show answer</summary><p>fzf does not look for the letters side by side. A line fits when it holds the typed letters in the same order, with anything between them: n, then t, then d.</p></details></div>
+<div class="quiz"><p>You stand in <code>~/try/books</code> and run <code>rg buy</code>. It prints nothing, although files in <code>~/try/notes</code> hold the word. Why?</p><details><summary>show answer</summary><p><code>rg</code> searches from the working folder downwards, and <code>notes</code> is not below <code>books</code>. Give the starting folder as the last word, <code>rg buy ~/try</code>, or move up first.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Searching for a file name with <code>rg</code>: it looks inside files, not at names. Use <code>fd</code> for names.</li><li>Expecting <code>fd</code> to show hidden files such as <code>.bashrc</code>: it skips them. Add <code>-H</code>.</li><li>Piping into <code>rg</code> and expecting it to search your files: with a pipe it reads what was piped in. Give it a folder, or drop the pipe.</li></ul>
+<ul><li>Searching for a file&#x27;s name with <code>rg</code>. It looks inside files and prints nothing. Names are a job for <code>fd</code>.</li><li>Adding a capital letter out of habit. <code>rg Rice</code> no longer finds <code>rice</code>. Type the pattern in small letters, or add <code>-i</code>.</li><li>Expecting hidden files in the result. <code>fd</code> and <code>rg</code> skip names that start with a dot. Add <code>-H</code> to <code>fd</code>, <code>--hidden</code> to <code>rg</code>.</li><li>Treating the pattern as plain text when it holds a dot or another sign. The sign is read as part of the pattern language. Use <code>rg -F</code> for plain text.</li><li>Handing text to <code>rg</code> through a <code>|</code> and expecting it to search your files. With a pipe it reads only what was passed in. Drop the pipe, or name a folder.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>fd</code> tests names, <code>rg</code> tests lines inside files, and fzf narrows any list you give it.</li><li>Both search from the working folder downwards, and skip hidden names, what a project&#x27;s <code>.gitignore</code> lists, and (for <code>rg</code>) binary files.</li><li>Small letters in a pattern fit any capitals; one capital makes the search exact.</li><li>A pattern is not plain text: <code>.</code> fits any character, and <code>rg -F</code> switches that off.</li><li><code>Ctrl+T</code> writes a picked path into the line, <code>Alt+C</code> moves into a picked folder, <code>Ctrl+R</code> picks from the history.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you meet three more small tools that replace old ones: zoxide, eza and bat.</p><button class="finish" data-id="fzf-fd-ripgrep" data-after="bash-moves"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: <code>cd</code>, <code>ls</code> and <code>cat</code> again, because on this PC three newer tools stand behind those old names.</p><button class="finish" data-id="fzf-fd-ripgrep" data-after="bash-moves"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

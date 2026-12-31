@@ -55,7 +55,9 @@ summary:hover, summary:focus-visible { color: var(--accent); outline: none; }
 details > pre, details > p { margin: 16px 0 0 2ch; }
 .quiz { margin: 28px 0; }
 .quiz > p { margin-bottom: 0; }
-.from { color: var(--faint); }   /* where a recalled question comes from */
+.from, .from a { color: var(--faint); }   /* where a recalled question comes from: a quiet link to it */
+.from a { text-decoration: none; }
+.from a:hover, .from a:focus-visible { color: var(--accent); }
 
 /* buttons read as keys */
 button { all: unset; cursor: pointer; color: var(--muted); }

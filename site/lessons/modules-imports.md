@@ -135,7 +135,7 @@ What `import measure` does, step by step:
  5. Point the name measure, in the importing file, at the module
 ```
 
-Step 1 means a module runs once in a run, however many files import it. All of them get the same module, the way two names can point at one list. Step 4 means the names of a module are simply its global names: the lesson on scope called a name made at the top level of a file global, and "global" really means "of this module". A function in `measure.py` that reads a global name finds it in `measure.py`, never in the file that imported it.
+Step 1 means a module runs once in a run, however many files import it. All of them get the same module, the way two names can point at one list. Step 4 means the names of a module are its global names: the lesson on scope called a name made at the top level of a file global, and "global" really means "of this module". A function in `measure.py` that reads a global name finds it in `measure.py`, never in the file that imported it.
 
 `from measure import words` does the same five steps and then points a name `words` in your file at the function. The name `measure` is not made, so `measure.longest` would be a NameError.
 

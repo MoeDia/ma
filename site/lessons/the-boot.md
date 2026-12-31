@@ -40,7 +40,7 @@ Beside this chain, turnstile starts your own services from `~/.config/service`.
 To see GRUB's menu, hold `Shift`, or press `Esc` or `F4`, during its one second.
 
 ## example
-The chain is still visible on the running PC, because every process remembers its parent. Walk it backwards from Sway. `ps -C NAME` finds a process by name, `-p` by PID; read the PPID column and ask about that number next.
+The chain is still visible on the running PC, because every process remembers its parent. You climbed such a ladder in the lesson on processes; read it now as the record of the boot. Walk it backwards from Sway. `ps -C NAME` finds a process by name, `-p` by PID; read the PPID column and ask about that number next.
 
 ```bash
 ps -o pid,ppid,user,args -C sway
@@ -61,7 +61,7 @@ ps -o pid,ppid,user,args -p 1
 
 The heading is shown once here, and your PIDs will differ: use the numbers your own screen gives. Sway's parent is `login`. Its parent is `runsv`, the watcher runit keeps for one service. Above that is `runsvdir`, which watches the folder of links, and above that runit itself, PID 1. Its parent is 0: no process started it, the kernel did.
 
-Now the surprise. The idea named two more programs in this chain, `agetty` and `bash`, and neither is in the list. They did not end and they are not hidden. `agetty` turned itself into `login`, and bash turned itself into Sway: the last line of `~/.bash_profile` is `exec sway`, and `exec` means "become this program" where a plain command means "start it as a child". The PID stays; the program in it changes. So Sway sits exactly where your login shell was.
+Now the surprise. The idea named two more programs in this chain, `agetty` and `bash`, and neither is in the list. They did not end and they are not hidden. `agetty` turned itself into `login`, and bash turned itself into Sway: the last line of `~/.bash_profile` is `exec sway`. It is the `exec` you met in a service's `run` file: the shell does not start a child, it turns into the program. The PID stays; the program in it changes. So Sway sits exactly where your login shell was.
 
 The options GRUB handed over can be read as well:
 

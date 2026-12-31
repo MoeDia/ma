@@ -26,19 +26,16 @@ Then it works alone, in four steps.
 to start a program with a chosen folder as its `/`. Run with `/mnt` as its root, a program that writes `/etc/hostname` really writes `/mnt/etc/hostname`, on the new disk.
 ```
 
-The fourth step is a script run in a chroot. From inside it sees only the new system, so the ordinary tools work on it: `useradd` makes your user, `grub-install` puts GRUB on the EFI partition, and dracut builds the initramfs.
-
-```term fstab
-the file `/etc/fstab`: the list of filesystems to mount at every start, one per line, with the folder each is mounted at.
-```
+The fourth step is a script run in a chroot. From inside it sees only the new system, so the ordinary tools work on it: `useradd` makes your user, `grub-install` puts GRUB on the EFI partition, and dracut builds the initramfs. Just before it, the installer writes `/etc/fstab` with the UUIDs of the two filesystems it made.
 
 At the end the installer unmounts the disk and asks you to take the stick out. Everything it printed went to `/tmp/installer.log` on the live system.
 
 ## example
-The traces are still on the disk. Look at the partitions it made, with the columns chosen by `-o`:
+The traces are still on the disk. Start with two lists you read in the lesson on disks, and see them now as the installer's work:
 
 ```bash
 lsblk -o NAME,FSTYPE,LABEL,UUID,MOUNTPOINTS
+cat /etc/fstab
 ```
 
 ```output
@@ -46,35 +43,28 @@ NAME        FSTYPE LABEL UUID                                 MOUNTPOINTS
 nvme0n1
 ├─nvme0n1p1 vfat   EFI   45E6-806C                            /boot/efi
 └─nvme0n1p2 ext4   void  f3084878-92d9-40f7-9a3c-b4d4243ad0d1 /
-```
-
-Predict before the next command: by what will the list of mounts name these two partitions?
-
-```bash
-cat /etc/fstab
-```
-
-```output
 UUID=f3084878-92d9-40f7-9a3c-b4d4243ad0d1 / ext4 defaults,noatime 0 1
 UUID=45E6-806C /boot/efi vfat defaults,umask=0077 0 2
 tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0
 ```
 
-Not by `nvme0n1p2`. A UUID is a long random name written into a filesystem at the moment it is made. The kernel hands out names like `nvme0n1` in the order it finds disks, and a second disk could change that order. The UUID is inside the filesystem and goes wherever it goes. The same UUID was in the kernel's options in the last lesson, as `root=UUID=...`. The third line has no disk at all: `/tmp` is kept in memory. Your UUIDs will differ.
+Step 1 made the two partitions and their filesystems, with the labels `EFI` and `void`. Each new filesystem got a fresh UUID at that moment. The installer asked for both and wrote them into the first two lines of `fstab`; nobody typed them. The third line was added for this PC: `/tmp` is kept in memory. The same UUID stood in the kernel's options in the last lesson, as `root=UUID=...`, written by the same step. Your UUIDs will differ.
 
-Now the case that surprises. Ask xbps how many packages were asked for by name, and how many are installed. `|` hands the list from one command to the next, and `wc -l` counts its lines.
+Now read the order of the steps from dates. Predict first: which is older, the package `base-system` or the file `/etc/hostname`, and by how much?
 
 ```bash
-xbps-query -m | wc -l
-xbps-query -l | wc -l
+xbps-query -p install-date base-system
+xbps-query -p install-date firefox
+ls -l /etc/hostname
 ```
 
 ```output
-146
-930
+2026-12-19 08:48 UTC
+2026-12-19 08:54 UTC
+.rw-r--r-- 5 root 19 Dec 12:55 /etc/hostname
 ```
 
-The installer's list names about 145 packages. More than six times as many are on the disk. Each package says what it needs, and xbps fetched those too, and what they need in turn. Nobody chose the other 780 by hand. Your numbers will differ a little.
+The base of the system landed first and Firefox six minutes later: that is step 3 working down its list. The surprise is the last line. 12:55 looks like four hours after the packages. It is one minute after. xbps prints its dates in UTC, and `ls` prints this PC's own time, which is four hours ahead. So step 4 wrote the PC's name as soon as the last package was in place. Your dates will differ.
 
 ## deeper
 During the install there are two trees, and the trick is that one is mounted inside the other:
@@ -144,8 +134,8 @@ a: They are run in a chroot: started with /mnt as their root folder. To them /mn
 ```
 
 ```quiz
-q: On Linux, why does /etc/fstab name the root filesystem by its UUID and not by a device name such as nvme0n1p2?
-a: Device names are given in the order the kernel finds disks and can change when a disk is added. A UUID is written inside the filesystem when it is made, so it stays the same wherever the disk sits.
+q: During an install from a live system, the new disk's filesystem is mounted at /mnt. After the restart the same files are found under /. Were they moved?
+a: No. A mount only attaches a filesystem at a folder. The files live in the filesystem; during the install it was attached at /mnt, and at start-up the kernel attaches it at /. What was /mnt/etc is now /etc.
 ```
 
 ```quiz
@@ -154,8 +144,8 @@ a: Every Void package is signed, and xbps checks the signature against Void's pu
 ```
 
 ```quiz
-q: The installer for this PC asked for about 145 packages by name, yet over 900 are installed. Where did the others come from?
-a: Each package lists the packages it needs, and xbps installs those too, and theirs in turn. Most of what is on the disk came as a dependency of something that was named.
+q: The USB stick that installs this PC holds no packages; every one is downloaded during the install. Name what that gains and what it costs.
+a: The gain: every package is the current one from Void's repository, so the new system needs no update on its first day, and the stick stays small. The cost: the install cannot work without a network connection.
 ```
 
 ```quiz
@@ -173,8 +163,8 @@ a: The log is in /tmp of the live system, which is held in memory. A restart emp
 ## recap
 - An installer builds a system from the outside: it makes partitions and filesystems, mounts the new one at a folder, and fills it.
 - xbps installs into that folder, and a chroot lets the usual tools set up users, services and GRUB there.
-- `/etc/fstab` names filesystems by UUID, a name stored inside each filesystem, so it survives a change of device names.
-- Every package was fetched fresh and checked against Void's key; most of them came as dependencies.
+- The installer wrote `/etc/fstab` and the kernel's options with the UUIDs of the filesystems it had just made.
+- Every package was fetched fresh and checked against Void's key, and the dates xbps keeps still show the order of the steps.
 - Nothing was written until the last question, and the log of the install is gone after the restart.
 
 ## next

@@ -2,37 +2,119 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Copy, move, remove</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>Copy, move, remove</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, <code>ls</code> in your home does not show the folder <code>.config</code>. Why not, and what does that protect the folder from? <span class="from">· Your home, kept in order</span></p><details><summary>show answer</summary><p>Its name starts with a dot, and <code>ls</code> leaves such names out unless you add <code>-a</code>. It protects nothing: the folder can be read, changed and removed like any other. The dot only keeps listings short.</p></details></div><div class="quiz"><p>You take a part of the screen with Super+S and press Enter in satty. Is there a new file in ~/Pictures/Screenshots, and why? <span class="from">· Screenshots, recordings and reading text</span></p><details><summary>show answer</summary><p>No. <code>Enter</code> copies the picture to the clipboard and closes satty. Only <code>Ctrl+S</code> writes the file. A whole-screen shot with <code>Super+Shift+S</code> does both.</p></details></div><h2 id="idea">idea</h2>
-<p>Three commands change files. <code>cp</code> copies, <code>mv</code> moves, <code>rm</code> removes. <code>cp</code> and <code>mv</code> take two paths: first the file you have, then where it goes. <code>rm</code> takes the files to remove.</p>
-<p class="term"><dfn>redirect</dfn> the &gt; sign: what a command prints goes into the file on its right, replacing what the file held</p>
-<p>So <code>echo Kyoto &gt; plan.txt</code> makes a file <code>plan.txt</code> that holds one word. <code>mkdir</code> makes a folder; <code>mkdir -p</code> makes every missing folder on the way and stays quiet if it exists.</p>
-<p><code>cp plan.txt plan-2.txt</code> makes a second file with the same contents. <code>mv</code> moves: <code>mv draft.txt ..</code> puts the file one folder up. Moved inside the same folder, a file only gets a new name: that is how you rename. Folders need <code>cp -r</code> to copy, because <code>cp</code> alone copies only files.</p>
-<p><code>rm</code> removes for good, at once. There is no undo and no trash in the terminal, and this PC keeps no backups. Two habits keep you safe. Read the name twice before <code>Enter</code>. Add <code>-i</code>, and <code>rm</code> asks before each file. The same <code>-i</code> makes <code>cp</code> and <code>mv</code> ask before they replace a file of the same name, which they otherwise do without a word.</p>
-<p>Two commands here look different from other systems. <code>ls</code> is really eza, set up in <code>~/.bashrc</code>: it shows folders first and in colour. <code>cat</code> is really bat: it prints a file with a frame and line numbers. Both are aliases, short names for a longer command; a later lesson shows how to see them.</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>Copy, move, remove</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, <code>ls</code> in your home does not show the folder <code>.config</code>. Why not, and what does that protect the folder from? <span class="from">· <a href="home-folders.html">Your home, kept in order</a></span></p><details><summary>show answer</summary><p>Its name starts with a dot, and <code>ls</code> leaves such names out unless you add <code>-a</code>. It protects nothing: the folder can be read, changed and removed like any other. The dot only keeps listings short.</p></details></div><div class="quiz"><p>You take a part of the screen with Super+S and press Enter in satty. Is there a new file in ~/Pictures/Screenshots, and why? <span class="from">· <a href="screenshots-recordings.html">Screenshots, recordings and reading text</a></span></p><details><summary>show answer</summary><p>No. <code>Enter</code> copies the picture to the clipboard and closes satty. Only <code>Ctrl+S</code> writes the file. A whole-screen shot with <code>Super+Shift+S</code> does both.</p></details></div><h2 id="idea">idea</h2>
+<p>So far the commands only looked: <code>ls</code>, <code>pwd</code> and <code>cd</code> change nothing. Now you change things. The terminal does it without questions and without a way back, so the problem of this lesson is to know exactly what each command will do before you press <code>Enter</code>.</p>
+<p>First something to work on. <code>mkdir</code> makes a folder; <code>mkdir -p</code> also makes the missing folders on the way, and stays quiet if the folder is there already. <code>echo Kyoto &gt; plan.txt</code> makes a file that holds one word.</p>
+<p class="term"><dfn>&gt;</dfn> in a command, sends what the command prints into the file named on its right, replacing what that file held; a later lesson covers it in full</p>
+<p>Three commands change files:</p>
+<table class="keys"><tr><td><kbd>cp plan.txt copy.txt</kbd></td><td>a second file with the same contents</td></tr><tr><td><kbd>mv plan.txt trip.txt</kbd></td><td>the same file, under another name or in another place</td></tr><tr><td><kbd>rm plan.txt</kbd></td><td>the file is removed</td></tr></table>
+<p><code>cp</code> and <code>mv</code> take two paths: what you have, then where it goes. The second path decides what happens. If it names a folder that exists, the file goes into that folder under its own name. If not, the path is taken as the new name. That is why <code>mv</code> both moves and renames: a rename is a move to a new name in the same folder.</p>
+<p>Folders need a word more. <code>cp -r</code> copies a folder with everything in it. <code>rm</code> refuses a folder; <code>rm -r</code> removes it with everything in it, and <code>rmdir</code> removes only an empty one.</p>
+<p><code>rm</code> removes for good, at once. There is no undo and no trash in the terminal, and this PC keeps no backups. <code>cp</code> and <code>mv</code> are as quiet: if the second path names a file that exists, that file is replaced without a word. The option <code>-i</code> makes all three ask first.</p>
+<p>Two names are not what they seem on this PC. <code>ls</code> runs a program called eza, and <code>cat</code>, which prints what a file holds, runs one called bat. A later lesson shows how to see such swaps.</p>
 <h2 id="example">example</h2>
-<p>Make a plan, copy it, rename the copy, and remove it.</p>
-<table class="keys"><tr><td><kbd>mkdir -p ~/Documents/trips</kbd></td><td>Enter   a folder, and Documents too if it was missing</td></tr><tr><td><kbd>cd ~/Documents/trips</kbd></td><td>Enter         the prompt reads trips $</td></tr><tr><td><kbd>echo Kyoto &gt; plan.txt</kbd></td><td>Enter        a file holding the word Kyoto</td></tr><tr><td><kbd>cp plan.txt plan-2.txt</kbd></td><td>Enter       a second file with the same word</td></tr><tr><td><kbd>mv plan-2.txt draft.txt</kbd></td><td>Enter      the copy is renamed</td></tr><tr><td><kbd>rm -i draft.txt</kbd></td><td>Enter              rm asks first; type y and Enter</td></tr><tr><td><kbd>ls</kbd></td><td>Enter                           plan.txt alone again</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>trips $ rm -i draft.txt
+<p>Make a plan, copy it, rename the copy, and remove it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ mkdir -p ~/Documents/trips
+~ $ cd ~/Documents/trips
+trips $ echo Kyoto &gt; plan.txt
+trips $ cat plan.txt
+Kyoto
+trips $ cp plan.txt plan-2.txt
+trips $ mv plan-2.txt draft.txt
+trips $ ls
+draft.txt  plan.txt
+trips $ rm -i draft.txt
 rm: remove regular file &#x27;draft.txt&#x27;? y
 trips $ ls
 plan.txt</pre></figure>
+<p><code>cp</code> made a second file. <code>mv</code> gave it a new name: no folder called <code>draft.txt</code> existed, so the second path was the name. <code>rm -i</code> asked, and <code>y</code> let it go on. None of the others printed anything. Silence means it worked.</p>
+<p>Now the case that surprises. You want <code>plan.txt</code> in a folder <code>japan</code>, and you forget to make the folder:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ mv plan.txt japan
+trips $ ls
+japan
+trips $ cat japan
+Kyoto</pre></figure>
+<p>No folder appeared, and <code>plan.txt</code> is gone. <code>mv</code> found no folder named <code>japan</code>, so it took the word as a new name: your file is now called <code>japan</code>. Put it back, make the folder, and give the very same command again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ mv japan plan.txt
+trips $ mkdir japan
+trips $ mv plan.txt japan
+trips $ ls japan
+plan.txt</pre></figure>
+<p>One command, two results. The rule from the idea explains both: the meaning of the second path depends on what is already there. When you mean a folder, you can say so with a <code>/</code> at the end, as in <code>mv plan.txt japan/</code>. Then <code>mv</code> refuses if no such folder exists.</p>
+<h2 id="deeper">deeper</h2>
+<p>In the lesson on paths, a folder was a table of names. Each name in the table leads to a numbered record on the disk, and the record leads to the data. <code>ls -li</code> shows the number in front of each line; read only that number and the name at the end:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ cd japan
+japan $ ls -li
+34047 .rw-r--r-- 6 you 31 Dec 10:51 plan.txt
+japan $ cp plan.txt copy.txt
+japan $ mv plan.txt first.txt
+japan $ ls -li
+38940 .rw-r--r-- 6 you 31 Dec 10:52 copy.txt
+34047 .rw-r--r-- 6 you 31 Dec 10:51 first.txt
+japan $ mv first.txt plan.txt
+japan $ rm copy.txt
+japan $ cd ..</pre></figure>
+<p>Your numbers will differ. The copy has a new number: it is a second file, with its own data. The moved file kept its number under the new name: it is the same file, and only a line of the table changed.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the table of the folder          on the disk
+
+ plan.txt   --&gt; 34047 ----------&gt; Kyoto
+
+ cp plan.txt copy.txt             the data is written a second time
+ copy.txt   --&gt; 38940 ----------&gt; Kyoto
+
+ mv plan.txt first.txt            one line of the table is rewritten
+ first.txt  --&gt; 34047 ----------&gt; Kyoto
+
+ rm copy.txt                      the line is taken out of the table
+                38940 - - - - - &gt; space marked as free</pre></figure>
+<p>Three things follow from the picture.</p>
+<p>Moving is quick and copying is not. <code>mv</code> inside one disk rewrites a name, so a film moves as fast as a note. <code>cp</code> must write every byte again. Only a move to another disk, such as a USB stick, has to copy first and remove after.</p>
+<p><code>rm</code> has no undo because it keeps nothing. It takes the name out of the table, and the system marks the space as free. Nothing records where that name once led, and the next file written may land on the same space.</p>
+<p>A trash can is not an undo for <code>rm</code>. A file manager&#x27;s trash is a hidden folder, and &quot;delete&quot; there is a quiet <code>mv</code> into it. <code>rm</code> does not move a file anywhere.</p>
+<p><code>cp -r</code> copies data too: every file in the new folder is a second file. Changing one side never changes the other.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/Documents/trips</code>, make a folder <code>japan</code> and move <code>plan.txt</code> into it. Copy it inside <code>japan</code> as <code>osaka.txt</code>. Then write <code>Nara</code> into a new file <code>note.txt</code> in <code>trips</code>, and copy it over <code>japan/plan.txt</code> with the option that asks first. Answer no. Check that <code>japan/plan.txt</code> still says Kyoto.</p>
-<details class="hint"><summary>show hint</summary><pre>mv with a folder as the last path puts the file inside that folder under the same name.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cd ~/Documents/trips
-mkdir japan
-mv plan.txt japan
-cp japan/plan.txt japan/osaka.txt
-echo Nara &gt; note.txt
-cp -i note.txt japan/plan.txt     cp: overwrite &#x27;japan/plan.txt&#x27;? n
-cat japan/plan.txt                Kyoto, shown by bat with a line number</pre></details>
+<p>Work in <code>~/Documents/trips</code>, where <code>japan/plan.txt</code> holds Kyoto.</p>
+<ol><li>Copy <code>japan/plan.txt</code> as <code>osaka.txt</code>, inside <code>japan</code>.</li><li>Write Nara into a new file <code>note.txt</code> in <code>trips</code>. Copy it over <code>japan/plan.txt</code> with the option that asks first, and answer <code>n</code>. Predict what <code>cat japan/plan.txt</code> prints, then check.</li><li>Predict what <code>cp japan japan-2</code> says. Try it, then give the command that works.</li><li>Predict, then try: write Osaka into <code>japan-2/plan.txt</code> with <code>echo</code> and <code>&gt;</code>. What does <code>japan/plan.txt</code> hold now?</li><li>Change one thing: remove <code>japan-2</code>. Predict which of <code>rmdir japan-2</code>, <code>rm japan-2</code> and <code>rm -r japan-2</code> works, and try them in that order. List the result.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>With a folder as the second path, cp and mv put the file inside it under the same name. In step 4, ask whether cp -r made new names for the same files, or new files.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cp japan/plan.txt japan/osaka.txt
+
+2. echo Nara &gt; note.txt
+   cp -i note.txt japan/plan.txt
+   cp: overwrite &#x27;japan/plan.txt&#x27;? n
+   cat japan/plan.txt
+   Kyoto
+   You said no, so nothing was replaced.
+
+3. cp: -r not specified; omitting directory &#x27;japan&#x27;
+   cp alone copies only files. This works:
+   cp -r japan japan-2
+
+4. echo Osaka &gt; japan-2/plan.txt
+   cat japan/plan.txt
+   Kyoto
+   cp -r wrote every file a second time. The two plan.txt files
+   share a name and nothing else.
+
+5. rmdir japan-2
+   rmdir: failed to remove &#x27;japan-2&#x27;: Directory not empty
+   rm japan-2
+   rm: cannot remove &#x27;japan-2&#x27;: Is a directory
+   rm -r japan-2
+   Only the last one works, and it asks nothing.
+   ls
+   japan  note.txt</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command renames a file?</p><details><summary>show answer</summary><p>mv</p></details></div>
-<div class="quiz"><p>Which option makes cp, mv and rm ask before they act?</p><details><summary>show answer</summary><p>-i</p></details></div>
-<div class="quiz"><p>Where does a file go after rm?</p><details><summary>show answer</summary><p>Nowhere: it is gone for good. There is no trash in the terminal.</p></details></div>
+<div class="quiz"><p>In a folder with no folder named <code>japan</code>, you run <code>mv plan.txt japan</code>. What is the result, and what would it be if a folder <code>japan</code> existed?</p><details><summary>show answer</summary><p>With no such folder, the file is renamed: it is now a file called <code>japan</code>. If the folder exists, the file moves into it and keeps its name. The second path is a folder to go into when one exists, and a new name otherwise.</p></details></div>
+<div class="quiz"><p>Why does <code>mv</code> move a very large file to another folder of the same disk at once, while <code>cp</code> takes time?</p><details><summary>show answer</summary><p><code>mv</code> changes only the name&#x27;s entry in the folders&#x27; tables; the data stays where it is. <code>cp</code> makes a second file and must write all the data again.</p></details></div>
+<div class="quiz"><p>Why is there no undo for <code>rm</code>, when a file manager&#x27;s delete can be undone from the trash?</p><details><summary>show answer</summary><p>A file manager&#x27;s delete moves the file into a hidden trash folder, so it can be moved back. <code>rm</code> takes the name out of the folder and the space is marked free; nothing records where the name led, so there is nothing to bring back.</p></details></div>
+<div class="quiz"><p>You copy a folder with <code>cp -r trip trip-2</code> and then change a file inside <code>trip-2</code>. Does the file of the same name in <code>trip</code> change?</p><details><summary>show answer</summary><p>No. <code>cp -r</code> writes every file a second time, so the two folders hold separate files that only share their names.</p></details></div>
+<div class="quiz"><p><code>cp notes.txt plan.txt</code> is run in a folder that already holds a <code>plan.txt</code>. What happens to the old plan.txt, and how could the command have warned you?</p><details><summary>show answer</summary><p>It is replaced by the contents of <code>notes.txt</code>, without a word, and its old contents are gone. With <code>-i</code>, as in <code>cp -i notes.txt plan.txt</code>, <code>cp</code> asks before it replaces a file.</p></details></div>
+<div class="quiz"><p>Which command removes an empty folder, and which removes a folder with everything in it?</p><details><summary>show answer</summary><p><code>rmdir</code> removes an empty folder and refuses a full one. <code>rm -r</code> removes a folder and all it holds, without asking.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>rm</code> on the wrong name: the file is gone at once. Use <code>rm -i</code> when in doubt, and read the line before <code>Enter</code>.</li><li><code>cp</code> or <code>mv</code> onto a name that exists: the old file is replaced without a word. Add <code>-i</code>.</li><li><code>rm</code> on a folder: it refuses. <code>rm -r</code> removes a folder and everything in it, so list it with <code>ls</code> first and read the path twice.</li></ul>
+<ul><li><code>rm</code> on the wrong name. The file is gone at once, and nothing can bring it back. Read the line before <code>Enter</code>, and use <code>rm -i</code> when in doubt.</li><li><code>cp</code> or <code>mv</code> onto a name that exists. The old file is replaced without a word. Add <code>-i</code>.</li><li>Moving a file into a folder that is not there. <code>mv</code> renames the file to that word. Make the folder first, or write the folder with a <code>/</code> at the end.</li><li><code>rm -r</code> on a path you did not check. It removes the folder and everything below it, and asks nothing. Run <code>ls</code> on the same path first.</li><li>Using <code>&gt;</code> on a file you wanted to keep. <code>echo Nara &gt; plan.txt</code> replaces what <code>plan.txt</code> held, as silently as <code>cp</code> does.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>cp</code> makes a second file, <code>mv</code> gives the same file another name or place, and <code>rm</code> takes the name away.</li><li>For <code>cp</code> and <code>mv</code> the second path is a folder to go into if such a folder exists, and a new name if not.</li><li>A folder is a table of names: moving rewrites a line, copying writes the data again, removing takes the line out.</li><li><code>rm</code> keeps nothing, so there is no undo; <code>cp</code>, <code>mv</code> and <code>&gt;</code> replace an existing file without a word.</li><li><code>-i</code> makes <code>cp</code>, <code>mv</code> and <code>rm</code> ask first; <code>-r</code> is needed for folders.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you read the messages a command prints when something goes wrong.</p><button class="finish" data-id="copy-move-remove" data-after="home-folders"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you read the messages a command prints when something goes wrong, such as the ones <code>rmdir</code> and <code>cp</code> gave you here.</p><button class="finish" data-id="copy-move-remove" data-after="home-folders"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

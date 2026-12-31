@@ -246,4 +246,4 @@ a: No. A dictionary only needs the same key to give the same hash during one run
 - Dictionaries and sets are the same machine; a set keeps only the keys.
 
 ## next
-Next: recursion, a function that calls itself, which puts the call stack of the last lesson to work.
+Next: recursion, a function that calls itself, which puts the call stack from the lesson on stacks to work.

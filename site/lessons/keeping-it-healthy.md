@@ -15,17 +15,13 @@ The answer is a routine: the same few checks, in the same order, every few weeks
 the same short list of checks, done in the same order each time, so that a change stands out.
 ```
 
-```term orphan
-a package that was installed only because another package needed it, and that nothing needs any more.
-```
-
 ```term cache
 a folder of copies kept to save work later. xbps keeps the package files it downloaded in `/var/cache/xbps`.
 ```
 
 1. **Update.** Type `update`, read the list, answer, and restart when it is done. The function updates xbps and every package, then removes orphans, kernels older than the running one, and the cache.
 2. **Check the packages.** `sudo xbps-pkgdb -a` compares every installed file with the hash that was recorded when its package was installed, and checks that every dependency is met.
-3. **Look for leftovers.** `xbps-query -O` lists orphans and `vkpurge list` lists old kernels.
+3. **Look for leftovers.** `xbps-query -O` lists orphans, the packages nothing needs any more, and `vkpurge list` lists old kernels.
 4. **Read the services.** `sudo sv status /var/service/*` for the system's, `sv status ~/.config/service/*` for yours. Every line should start with `run:` and show a large number of seconds.
 5. **Read the errors.** `tail /var/log/socklog/errors/current` shows the last lines that any service marked as an error.
 6. **Measure the space.** `df -h /` shows how full the disk is.
@@ -54,7 +50,7 @@ run: /home/you/.config/service/turnstile-ready: (pid 793) 764235s
 
 8 days and 20 hours are about 764 000 seconds. Every service shows almost exactly that: each was started once, at login, and has never stopped. That match is the healthy sign. A service that crashed yesterday and was restarted by runit would show a number near 86 000 while the others show 764 000. One that crashes over and over shows a few seconds, and a different PID each time you look. Your numbers will differ.
 
-Now the disk, with a small surprise in the sums.
+Now the disk. `df -h /` gives the one number that matters:
 
 ```bash
 df -h /
@@ -65,7 +61,25 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/nvme0n1p2  916G   32G  838G   4% /
 ```
 
-Add `Used` and `Avail`: 870G, not 916G. The missing 46G is not lost. An ext4 filesystem keeps about one twentieth of itself back for root. If your files ever fill the disk, the system can still write its logs and you can still log in to clean up. So `Avail` is the number that matters to you, and it reaches zero before the disk is truly full.
+`Avail` is what you can still write. It is less than `Size` minus `Used`, because ext4 keeps a part for root, as the lesson on disks showed.
+
+When `Avail` shrinks, the next question is what grew, and here is the case that surprises. Build a small folder with one visible part and one hidden part, and measure it twice. Predict first: will the two answers agree?
+
+```bash
+mkdir -p ~/try/space/seen ~/try/space/.hidden
+echo Kyoto > ~/try/space/seen/plan.txt
+cp /usr/bin/bash ~/try/space/.hidden/
+cd ~/try/space
+du -sh *
+du -sh .
+```
+
+```output
+4.0K	seen
+1.5M	.
+```
+
+The parts add up to 4.0K and the whole is 1.5M. Nothing is wrong with `du`. The shell expanded `*` before `du` ran, and `*` never matches a name that starts with a dot, so `du` was given only `seen`. The folder `.hidden` was not measured because it was not named. In a real home this hides the largest folders of all: `~/.cache`, and `~/.local`, where Steam keeps its games. Leave the folder with `cd`, then remove the test with `rm -r ~/try/space`.
 
 ## deeper
 Seen together, the routine is one idea used six times:
@@ -85,9 +99,9 @@ The package check uses the hash you met with encryption. When xbps installs a pa
 
 Know what it cannot see. It checks only files that belong to packages. The files made for this PC in `/usr/local`, the settings written into `/etc` at install, and everything in your home belong to no package. No routine on this PC checks or copies those. That is the gap the next lesson fills.
 
-The logs cannot fill the disk. The log service keeps each kind of message in a folder of its own under `/var/log/socklog`, in files of a fixed size, and drops the oldest when a folder has ten. So the logs show the recent past, not all of it. The times in them are in UTC, four hours behind this PC's clock.
+The logs cannot fill the disk. The log service keeps each kind of message in a folder of its own under `/var/log/socklog`, in files of a fixed size, and deletes the oldest when a folder holds more than ten old ones. So the logs show the recent past, not all of it. The times in them are in UTC, four hours behind this PC's clock.
 
-The same star that helped you can mislead you when you look for what fills your home. `du -sh ~/*` prints the size of each folder there. As with every glob, `*` skips names that start with a dot, and the largest folders in a home are often hidden ones: `~/.cache`, and `~/.local`, where Steam keeps its games. Name them yourself.
+Two of the checks have a blind side. `df` counts a whole filesystem, so it shows that space went but not where. `du` shows where, but only in the folders you name, and it cannot enter folders you may not read. Use `df` to notice and `du` to find.
 
 An error line is not always a fault. A device may complain now and then on a healthy PC. The routine teaches you what this PC's normal looks like, so that a new line, or one that repeats many times, stands out.
 
@@ -155,8 +169,8 @@ a: That service stopped and runit started it again 40 seconds ago; the others ha
 ```
 
 ```quiz
-q: On an ext4 disk, `df -h` shows Size 916G, Used 32G and Avail 838G. Why do Used and Avail not add up to Size?
-a: ext4 keeps about a twentieth of the filesystem back for root. Ordinary users cannot fill it, so the system can still write logs and be repaired when the disk is "full". Avail already leaves that part out.
+q: The log folders under /var/log/socklog on this PC never grow beyond a few megabytes each. What does that mean when you look for a message from three months ago?
+a: It may be gone. The log service writes files of a fixed size and deletes the oldest when a folder holds more than ten old ones. The logs cannot fill the disk, but they show only the recent past.
 ```
 
 ```quiz

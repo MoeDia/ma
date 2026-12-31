@@ -152,13 +152,14 @@ def read_lesson(path: Path) -> dict:
 
 def recall(ordered: list, i: int) -> str:
     """Questions from earlier lessons, asked again at growing distances: each lesson's first
-    question comes back one lesson later, its second six later, its third twenty-four later."""
+    question comes back one lesson later, its second six later, its third twenty-four later.
+    Each names its lesson as a link, so a reader who cannot answer can open that lesson again."""
     asked = []
     for k, gap in enumerate(RECALL):
         if i - gap >= 0 and ordered[i - gap]["quizzes"]:
             old = ordered[i - gap]
             quiz = block("quiz", "", old["quizzes"][k % len(old["quizzes"])])
-            asked.append(quiz.replace("</p>", f' <span class="from">· {html.escape(old["title"])}</span></p>', 1))
+            asked.append(quiz.replace("</p>", f' <span class="from">· <a href="{old["id"]}.html">{html.escape(old["title"])}</a></span></p>', 1))
     if not asked:
         return ""
     return '<h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p>' + "".join(asked)

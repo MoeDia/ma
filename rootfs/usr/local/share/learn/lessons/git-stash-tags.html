@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Put work aside, and name a moment</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 24 min</p><h1>Put work aside, and name a moment</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In git you edit a file, do not add or commit it, and run <code>git restore</code> on it. Can the edit be recovered with the reflog? Why? <span class="from">· <a href="git-undo.html">Undo in git: restore, revert, reset</a></span></p><details><summary>show answer</summary><p>No. The reflog lists commits that <code>HEAD</code> has pointed at. An edit that was never added or committed was never stored in git, so once <code>git restore</code> overwrites the file there is no copy anywhere.</p></details></div><div class="quiz"><p><code>git status --short</code> prints <code>MM notes.txt</code>. What does each of the two letters compare? <span class="from">· <a href="git-commit.html">A commit, one idea</a></span></p><details><summary>show answer</summary><p>The left <code>M</code> says the index differs from the last commit: there is something added, ready for the next commit. The right <code>M</code> says the working tree differs from the index: there are newer changes not yet added.</p></details></div><div class="quiz"><p>Which desktop key plays and pauses music, without any window open? <span class="from">· <a href="music-mpd-rmpc.html">Music with mpd and rmpc</a></span></p><details><summary>show answer</summary><p>Super+\</p></details></div><h2 id="idea">idea</h2>
+<p>Two small problems are left over from the lessons on branches and commits, and both are solved by one more kind of name.</p>
+<p>The first: you are in the middle of an edit, the file is half done, and you need a clean folder now. Perhaps you must switch branch and git refuses, as in the lesson on branches: &quot;Please commit your changes or stash them&quot;. Perhaps you want to run the program as it was before your edit. A commit of half-done work is not what you want on the branch, and <code>git restore</code> would destroy the edit.</p>
+<p>The second: a commit&#x27;s name is forty characters that nobody can say or remember, and a branch name moves on with every commit. Neither can stand for &quot;the version I handed in on Friday&quot;.</p>
+<p class="term"><dfn>stash</dfn> a place where git keeps uncommitted changes off every branch. <code>git stash</code> moves your changes there and leaves the folder clean; <code>git stash pop</code> brings them back.</p>
+<p class="term"><dfn>tag</dfn> a name for one commit that never moves, such as <code>v1.0</code>. A tag can be used wherever a commit&#x27;s code can.</p>
+<p><code>git stash</code> takes the changes to tracked files, in the folder and in the index, saves them, and makes both equal to the last commit. <code>git stash list</code> shows what is put aside, newest first. <code>git stash pop</code> puts the newest back and removes it from the list. <code>-m</code> gives a stash a message.</p>
+<p>A stash is for minutes. It has no place in the history, and it is easy to forget. Work that must wait longer belongs in a commit on its own branch, with a message such as &quot;half done: fifth book&quot;. You can amend or reset that commit later, with the commands of the last lesson.</p>
+<p>Tags come in two kinds. <code>git tag NAME</code> makes a light tag: the name and nothing else. <code>git tag -a NAME -m &quot;...&quot;</code> makes an annotated tag, which also records who made it, when, and a message. <code>git tag</code> lists them. Use annotated tags for versions: <code>git describe</code> counts only those.</p>
+<p><code>git describe</code> names the commit you stand on by the nearest tag before it. Programs use it to print their own version.</p>
+<h2 id="example">example</h2>
+<p>The <code>shelf</code> repository has four books in four commits. Start a fifth, write a note in a new file, and put the work aside. Predict what the status shows afterwards:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git/shelf
+echo &quot;Glass Harbour&quot; &gt;&gt; books.txt
+echo &quot;ask for the red one&quot; &gt; wish.txt
+git stash -m &quot;half a fifth book&quot;
+git status --short
+git stash list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Saved working directory and index state On main: half a fifth book
+?? wish.txt
+stash@{0}: On main: half a fifth book</pre></figure>
+<p><code>books.txt</code> is back at four lines and has no mark. The surprise is <code>wish.txt</code>: it is still in the folder. A stash takes changes to files git tracks, and git has never tracked this one. <code>git stash -u</code> takes untracked files too. Now bring the work back:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git stash pop
+git status --short
+rm wish.txt</pre></figure>
+<p>The status shows <code> M books.txt</code> again, and <code>?? wish.txt</code>, which never left. The list is empty.</p>
+<p>Now a tag. Predict which commit it names: the folder holds five books, the last commit four.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git tag -a v1.0 -m &quot;four books on the shelf&quot;
+git describe
+git commit -q -am &quot;add a fifth book&quot;
+git describe
+git log --oneline -n 2</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>v1.0
+v1.0-1-g19b916b
+19b916b (HEAD -&gt; main) add a fifth book
+141e12b (tag: v1.0) add a fourth book</pre></figure>
+<p>A tag names a commit, not the folder, so <code>v1.0</code> is the commit with four books. The uncommitted fifth book played no part. After the next commit, <code>main</code> moved on and the tag stayed. <code>v1.0-1-g19b916b</code> reads: one commit after <code>v1.0</code>, at the commit <code>19b916b</code>. The <code>g</code> only marks what follows as a git code. Your code differs.</p>
+<p>The tag works wherever a commit is expected. <code>git diff v1.0 HEAD</code> shows what changed since that version, and <code>git show v1.0</code> prints the tag&#x27;s message and the commit under it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Branches, tags and the stash are the same thing three times: a small file in <code>.git/refs</code> that holds a commit&#x27;s name. They differ only in who moves them.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> 3965b36 &lt;-- 045d807 &lt;-- 489aa4c &lt;-- 141e12b &lt;-- 19b916b
+                                        ^           ^
+                                      v1.0         main &lt;-- HEAD
+                                    (never moves)  (moves at each commit)
+
+ git describe:   v1.0 - 1 - g19b916b
+                  |     |       |
+        the nearest tag |       this commit&#x27;s short code
+               commits since the tag</pre></figure>
+<p>A branch moves because <code>HEAD</code> names it, and a commit moves whatever <code>HEAD</code> names. <code>HEAD</code> never names a tag, so nothing moves a tag. That is the whole difference between <code>.git/refs/heads/main</code> and <code>.git/refs/tags/v1.0</code>.</p>
+<p>A light tag&#x27;s file holds the commit&#x27;s name. An annotated tag&#x27;s file holds the name of a small record of its own, with the tagger, the date, the message and the commit&#x27;s name inside. That record is why <code>git show v1.0</code> can print &quot;four books on the shelf&quot;.</p>
+<p>You can look at a tagged version in the folder with <code>git switch --detach v1.0</code>. <code>HEAD</code> then holds a commit&#x27;s name directly and names no branch. Look, run, compare, and do not commit there: a commit made in that state moves no branch. <code>git switch main</code> comes back.</p>
+<p>A stash is a commit as well. <code>git stash</code> commits your changes on no branch, writes the commit&#x27;s name into <code>.git/refs/stash</code>, and does a hard reset. The list is the reflog of that one name. Two results follow. A stash is as safe as a commit while <code>.git</code> lives. And <code>git stash pop</code> is a merge of that commit into your folder, so it can conflict like any merge, with the same markers. Git then says &quot;The stash entry is kept&quot;, so nothing is lost: settle the file, and remove the entry with <code>git stash drop</code>.</p>
+<p>Stashes do not belong to a branch. One made on <code>main</code> pops onto any branch you stand on. That is useful when you began an edit on the wrong branch: stash, switch, pop.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>In <code>~/code/git/proj</code>, add a line with <code>echo &#x27;echo &quot;wait&quot;&#x27; &gt;&gt; greet.sh</code>. Predict what <code>./greet.sh</code> prints now, what it prints after <code>git stash</code>, and what after <code>git stash pop</code>. Check all three. Then drop the edit with <code>git restore greet.sh</code>.</li><li>Predict, then try: make a new file with <code>echo x &gt; new.txt</code> and run <code>git stash</code>. What does git answer, and why? Remove the file.</li><li>Tag the commit you stand on with <code>git tag -a v1.0 -m &quot;greets and says bye&quot;</code>. Add a line with <code>echo &#x27;echo &quot;see you&quot;&#x27; &gt;&gt; greet.sh</code> and commit it with the message <code>say see you</code>. Predict what <code>git describe</code> prints, then check.</li><li>Predict, then change one thing: give the new commit a light tag with <code>git tag v1.1</code>. What does <code>git describe</code> print now? And <code>git describe --tags</code>? Delete the light tag with <code>git tag -d v1.1</code>, make <code>v1.1</code> again as an annotated tag, and run <code>git describe</code> once more.</li><li>You must stop for a week in the middle of a change to three files. Stash or branch? Give two reasons.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A stash takes changes to tracked files only. git describe looks for
+the nearest annotated tag and counts the commits since. For step 5,
+ask what you will see in a week that tells you the work exists.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. With the edit:      HELLO THERE, bye, wait
+   After git stash:    HELLO THERE, bye
+   After git stash pop: HELLO THERE, bye, wait
+
+   The stash emptied the folder of the edit, so the script ran as
+   committed, and the pop put the edit back.
+
+2. No local changes to save
+
+   new.txt is untracked, and nothing else is changed, so there is
+   nothing a stash would take. git stash -u would take it.
+
+3. git describe prints v1.0-1-gd09ff53, with your own code: one
+   commit after v1.0.
+
+4. git describe still prints v1.0-1-gd09ff53. It passes over light
+   tags. git describe --tags counts them and prints v1.1.
+
+   git tag -d v1.1
+   git tag -a v1.1 -m &quot;says see you&quot;
+   git describe            v1.1
+
+   Standing exactly on an annotated tag, describe prints the tag
+   alone.
+
+5. A branch, with a commit. The branch shows in git branch and the
+   commit has a message, so in a week you can see that the work
+   exists and what it was. A stash has no place in the log and is
+   easy to forget, and a pop after a week of other commits is more
+   likely to conflict.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In git you have edited a tracked file and also created a brand-new file. You run <code>git stash</code>. Which of the two is still in the folder afterwards, and why?</p><details><summary>show answer</summary><p>The new file. A stash takes changes to files git tracks. The new file was never added, so git does not track it and leaves it where it is. <code>git stash -u</code> includes untracked files.</p></details></div>
+<div class="quiz"><p>A git branch and a git tag are both names for a commit. After you make a new commit on the branch, where does each name point, and why?</p><details><summary>show answer</summary><p>The branch points at the new commit: a commit moves the branch that <code>HEAD</code> names. The tag still points at the old commit, because <code>HEAD</code> never names a tag and nothing else moves one.</p></details></div>
+<div class="quiz"><p><code>git describe</code> prints <code>v2.1-3-g4f8a2c1</code>. What do the three parts say?</p><details><summary>show answer</summary><p>The nearest annotated tag before the commit you stand on is <code>v2.1</code>; you are 3 commits after it; and the commit&#x27;s short code is <code>4f8a2c1</code>. The <code>g</code> only marks the code as git&#x27;s.</p></details></div>
+<div class="quiz"><p>Why is unfinished work that must wait a week better kept as a commit on a branch than in a git stash?</p><details><summary>show answer</summary><p>A branch has a name you see in <code>git branch</code>, and its commit has a message and a place in the log. A stash sits outside the history, belongs to no branch, and is easily forgotten or popped in the wrong place.</p></details></div>
+<div class="quiz"><p><code>git stash pop</code> reports a conflict. What happened to the stashed work, and what do you do?</p><details><summary>show answer</summary><p>A pop merges the stashed changes into the folder, and that merge hit a place both sides changed. The stash entry is kept, so nothing is lost. Settle the marked file as in any merge, then remove the entry with <code>git stash drop</code>.</p></details></div>
+<div class="quiz"><p>You run <code>git tag v1.0</code> while your folder holds uncommitted edits. Does the tag include those edits?</p><details><summary>show answer</summary><p>No. A tag names a commit, here the last one, and the edits are in no commit. To tag the edits, commit them first and tag the new commit.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Using the stash as a store. Five stashes later nobody knows what <code>stash@{3}</code> was. Stash for minutes; for anything longer, commit on a branch.</li><li>Stashing and forgetting. The folder looks clean, so the work seems finished or lost. Run <code>git stash list</code> when something is missing.</li><li>Expecting a new file to be stashed. It stays in the folder, because git does not track it. Add it first, or use <code>git stash -u</code>.</li><li>Tagging before committing. The tag lands on the last commit, without the edits you meant. Commit, check the log, then tag.</li><li>Light tags for versions. <code>git describe</code> does not count them, and they record neither a date nor a reason. Use <code>git tag -a</code> with a message.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>git stash</code> puts uncommitted changes to tracked files aside and cleans the folder; <code>git stash pop</code> brings them back.</li><li>A stash is a commit on no branch: safe, but outside the history, so use it for minutes only.</li><li>A tag is a name for one commit that never moves; an annotated tag also holds who, when and why.</li><li><code>git describe</code> names a commit as tag, commits since, and short code.</li><li>Branch, tag and stash are all small files holding a commit&#x27;s name; only a branch is moved by committing.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a second copy of the repository in another place, and how commits travel between the two.</p><button class="finish" data-id="git-stash-tags" data-after="git-undo"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
