@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Tools that read lines: grep, sort, uniq, cut</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 26 min</p><h1>Tools that read lines: grep, sort, uniq, cut</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, what is the difference between <code>a &gt; f</code> and <code>a &gt;&gt; f</code>? <span class="from">· <a href="bash-pipes-redirects.html">Pass the answer along</a></span></p><details><summary>show answer</summary><p><code>&gt;</code> empties the file f first and writes a&#x27;s output into it; <code>&gt;&gt;</code> keeps what f holds and adds the output at the end.</p></details></div><div class="quiz"><p>Which command shows Python&#x27;s own page for str.split? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p>python3 -m pydoc str.split</p></details></div><div class="quiz"><p>Why build a program in small pieces and run it after each one, when the whole plan is already clear? <span class="from">· <a href="small-project.html">A small tool, one piece at a time</a></span></p><details><summary>show answer</summary><p>A failure is then in the few lines added last, not somewhere in the whole file. Each piece can be tried with a small input whose answer is known before the next piece depends on it.</p></details></div><h2 id="idea">idea</h2>
+<p>A text file of lines holds answers nobody wrote a program for. Which city comes up most often in a list of costs? Which three lines hold the biggest numbers? You could write a Python program for each question. The problem is that the questions are small and never stop coming, and a program for each one is too much work.</p>
+<p>The shell&#x27;s answer is a kit of small programs that each do one thing to lines of text. You join a few of them with the pipe from the last lesson, and the pipeline is the program.</p>
+<p class="term"><dfn>filter</dfn> a program that reads lines from its stdin, place 0, and writes lines to its stdout, place 1. Given a file name it reads that file; given none it reads what the pipe brings.</p>
+<p class="term"><dfn>field</dfn> one piece of a line, cut at a separator such as a comma. In <code>Kyoto,food,900</code> the second field is <code>food</code>.</p>
+<p>The kit:</p>
+<ul><li><code>grep PATTERN</code> keeps the lines that hold the pattern. <code>-v</code> keeps the others, <code>-i</code> ignores upper and lower case, <code>-c</code> prints only how many, <code>-n</code> adds line numbers.</li><li><code>cut -d, -f1</code> keeps field 1 of each line, with <code>,</code> as the separator. <code>-f1,3</code> keeps two fields.</li><li><code>sort</code> puts the lines in order. <code>-n</code> compares them as numbers, <code>-r</code> turns the order round, and <code>-t, -k3</code> sorts by field 3.</li><li><code>uniq</code> drops a line that equals the line before it. <code>-c</code> writes in front of each line how often it came.</li><li><code>tr a-z A-Z</code> swaps single characters; <code>tr -d ,</code> deletes them.</li><li><code>wc</code> counts, and <code>head</code> and <code>tail</code> keep the first or last lines, as you know. <code>tail -n +2</code> starts at line 2.</li></ul>
+<p>A grep pattern is a regex like those you wrote in Python, in an older spelling: <code>^</code>, <code>$</code>, <code>.</code>, <code>*</code> and <code>[0-9]</code> work as they are, <code>+</code>, <code>{4}</code> and <code>|</code> work with <code>-E</code>, and <code>\d</code> is not known.</p>
+<p>At the prompt <code>rg</code> is the daily finder: it walks whole folders and colours what it found. <code>grep</code> is the one scripts use. It belongs to Void&#x27;s base system, it reads its stdin like every filter, and its exit codes are the ones your <code>if</code> lines already read.</p>
+<p>The method matters more than any option: build a pipeline one stage at a time, and look at what comes out before you add the next.</p>
+<h2 id="example">example</h2>
+<p>Eight costs of a trip: city, kind and amount. Make the file in <code>~/code/bash</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+printf &#x27;Kyoto,food,900\nOsaka,food,1200\nKyoto,train,560\n&#x27; &gt; spend.csv
+printf &#x27;Kobe,food,1500\nKyoto,temple,500\nOsaka,train,240\n&#x27; &gt;&gt; spend.csv
+printf &#x27;Kobe,train,410\nKyoto,food,1100\n&#x27; &gt;&gt; spend.csv
+grep train spend.csv</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto,train,560
+Osaka,train,240
+Kobe,train,410</pre></figure>
+<p>Now a question: which city has the most lines? Stage one keeps only the city:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cut -d, -f1 spend.csv</pre></figure>
+<p>It prints eight names in the file&#x27;s order, Kyoto four times. Add two stages, and guess the three lines before you press Enter:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cut -d, -f1 spend.csv | sort | uniq -c</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      2 Kobe
+      4 Kyoto
+      2 Osaka</pre></figure>
+<p><code>sort</code> brought equal names together, and <code>uniq -c</code> folded each run into one line with its count in front. The counts are numbers at the start of each line, so one more <code>sort</code> can rank them:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cut -d, -f1 spend.csv | sort | uniq -c | sort -n -r | head -n 1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      4 Kyoto</pre></figure>
+<p><code>-n</code> compared the counts as numbers, <code>-r</code> put the biggest first, and <code>head</code> kept one line. Five small programs, and none of them knows about cities.</p>
+<p>Now the case that surprises. Leave out the first <code>sort</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cut -d, -f1 spend.csv | uniq -c | head -n 3</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      1 Kyoto
+      1 Osaka
+      1 Kyoto</pre></figure>
+<p>Kyoto is counted once, and then once again. <code>uniq</code> compares each line only with the line before it. In the file&#x27;s order no two neighbours are equal, so nothing was folded. That is why <code>sort</code> stands before <code>uniq</code> in almost every pipeline.</p>
+<h2 id="deeper">deeper</h2>
+<p>The surprise follows from how little <code>uniq</code> remembers. Each filter keeps only what its job needs, and that decides when it can print:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> tool          must remember          can print
+ ----          -------------          ---------
+ grep, cut,    the line it is on      after every line
+ tr
+ uniq          the line before        when the next line differs
+ head -n 3     how many it printed    at once; ends after line 3
+ wc            its counts             when the input ends
+ tail -n 3     the last 3 lines       when the input ends
+ sort          every line             when the input ends</pre></figure>
+<p><code>sort</code> cannot print its first line until it has read the last one, because the last line might belong at the top. You can watch that. Write <code>slow.sh</code>, give it the x bit, and predict when <code>pear</code> shows in each run:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+echo pear
+sleep 3
+echo apple</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>./slow.sh | tr a-z A-Z
+./slow.sh | sort</pre></figure>
+<p>With <code>tr</code>, <code>PEAR</code> shows at once and <code>APPLE</code> three seconds later: both programs run at the same time, as the last lesson said, and <code>tr</code> passes each line on. With <code>sort</code> the screen stays empty for three seconds, and then <code>apple</code> and <code>pear</code> come together.</p>
+<p>This is also why a pipeline can read a file larger than memory: <code>grep</code>, <code>cut</code> and <code>uniq</code> hold one or two lines at a time. <code>sort</code> is the exception. It keeps every line, and for a huge input it parks sorted pieces in temporary files.</p>
+<p>Two limits of the simple story. <code>sort</code> without <code>-n</code> compares text, character by character from the left, so <code>1100</code> comes before <code>240</code> as <code>apple</code> comes before <code>bee</code>. And &quot;alphabetical&quot; depends on the language rule in <code>LANG</code>, from the lesson on the environment. Here that rule sorts <code>apple</code>, <code>Banana</code>, <code>cherry</code>. With <code>LC_ALL=C sort</code>, the bytes themselves are compared, and <code>Banana</code> comes first, because the byte for <code>B</code>, 66, is smaller than the byte for <code>a</code>, 97.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash</code> with <code>spend.csv</code>.</p>
+<ol><li>Predict first: which number does <code>cut -d, -f3 spend.csv | sort | head -n 1</code> print? Run it. Then add the option that gives the smallest amount.</li><li>Build in stages, looking after each one: how many lines does each kind (food, train, temple) have, the most common first?</li><li>Change the question: print the three whole lines with the biggest amounts, the biggest first. <code>sort</code> can do it without <code>cut</code>.</li><li>Predict both numbers, then run: <code>cut -d, -f1 spend.csv | sort | uniq | wc -l</code> and the same line without <code>sort</code>.</li><li>Predict, then run: <code>tr a-z A-Z spend.csv</code>. Read the error and repair the command with one sign from the last lesson.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The kind is field 2. For step 3, sort needs to know the separator
+(-t,) and the field (-k3), and that the field is a number. For
+step 5: tr is the purest filter of all. It takes no file name, so
+the file must arrive on its stdin.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 1100. Without -n, sort compares text, and &quot;1&quot; comes before
+   &quot;2&quot;, &quot;4&quot;, &quot;5&quot; and &quot;9&quot;.
+
+   cut -d, -f3 spend.csv | sort -n | head -n 1
+   240
+
+2. cut -d, -f2 spend.csv
+   cut -d, -f2 spend.csv | sort
+   cut -d, -f2 spend.csv | sort | uniq -c
+   cut -d, -f2 spend.csv | sort | uniq -c | sort -n -r
+
+         4 food
+         3 train
+         1 temple
+
+3. sort -t, -k3 -n -r spend.csv | head -n 3
+
+   Kobe,food,1500
+   Osaka,food,1200
+   Kyoto,food,1100
+
+   sort moves whole lines; -t and -k only say which part of
+   each line to compare.
+
+4. 3, then 8. Sorted, the equal names are neighbours and uniq
+   folds them into Kobe, Kyoto, Osaka. Unsorted, no line equals
+   the one before it, so all eight pass.
+
+5. tr: extra operand ‘spend.csv’
+   Try &#x27;tr --help&#x27; for more information.
+
+   tr reads only its stdin:
+
+   tr a-z A-Z &lt; spend.csv
+
+   prints the file in capitals, KYOTO,FOOD,900 first.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A file holds three lines: a, b, a. What does <code>uniq</code> print for it, and what must stand before <code>uniq</code> in the pipeline to get each letter once?</p><details><summary>show answer</summary><p>All three lines, a, b, a. <code>uniq</code> compares a line only with the line just before it, and here no neighbours are equal. Put <code>sort</code> first: then equal lines are neighbours and <code>uniq</code> prints a and b.</p></details></div>
+<div class="quiz"><p>The lines 9, 10 and 100 go through <code>sort</code>. In which order do they come out, and which option gives the order of their size?</p><details><summary>show answer</summary><p>10, 100, 9. Without options <code>sort</code> compares text from the left, and the character 1 comes before 9. <code>sort -n</code> compares the lines as numbers and gives 9, 10, 100.</p></details></div>
+<div class="quiz"><p>Say what each stage does in <code>cut -d, -f2 log.csv | sort | uniq -c | sort -n -r | head -n 3</code>, and what the whole line answers.</p><details><summary>show answer</summary><p><code>cut</code> keeps field 2 of each line. <code>sort</code> brings equal values together. <code>uniq -c</code> folds each run into one line with its count in front. <code>sort -n -r</code> orders by count, biggest first. <code>head</code> keeps three. The answer: the three most common values of field 2.</p></details></div>
+<div class="quiz"><p>A slow program prints one line every second into <code>| sort</code>. Nothing shows until the program ends. With <code>| grep x</code> each matching line shows as it comes. Why the difference?</p><details><summary>show answer</summary><p><code>grep</code> decides about each line alone, so it can print at once. <code>sort</code> cannot know its first output line before it has read the last input line, since that one might sort to the top. It must hold everything until the input ends.</p></details></div>
+<div class="quiz"><p><code>tr a-z A-Z notes.txt</code> stops with &quot;extra operand&quot;. Why, and how do you put the file through <code>tr</code>?</p><details><summary>show answer</summary><p><code>tr</code> takes no file names; it only reads its stdin. Let the shell join the file to it: <code>tr a-z A-Z &lt; notes.txt</code>.</p></details></div>
+<div class="quiz"><p><code>grep &#x27;\d\d\d\d&#x27; costs.csv</code> finds nothing, though the file holds four-digit numbers. What is wrong and what do you write?</p><details><summary>show answer</summary><p>grep&#x27;s patterns are an older spelling of regex that does not know <code>\d</code>. Write the set of characters: <code>grep &#x27;[0-9][0-9][0-9][0-9]&#x27;</code>, or <code>grep -E &#x27;[0-9]{4}&#x27;</code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li><code>uniq</code> without <code>sort</code> before it. Equal lines that are not neighbours are counted apart, since <code>uniq</code> remembers only one line. Sort first.</li><li>Sorting numbers without <code>-n</code>. The lines are compared as text and 1100 lands before 240. Add <code>-n</code>.</li><li>Typing a five-stage pipeline in one go. When the answer looks wrong you cannot tell which stage did it. Add one stage, read the output, then add the next.</li><li>Using <code>cut -d&#x27; &#x27;</code> on columns lined up with several spaces. Every single space is a separator, so the fields between them are empty. <code>tr -s &#x27; &#x27;</code> squeezes runs of spaces first; the next lesson has a better tool.</li><li>Typing <code>grep word</code> with no file and no pipe, and waiting. It is a filter reading its stdin, which is your keyboard. Press Ctrl+D to end the input, or Ctrl+C to stop.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A filter reads lines from place 0 and writes lines to place 1, so any filter fits after any other in a pipe.</li><li><code>grep</code> keeps lines, <code>cut</code> keeps fields, <code>sort</code> orders, <code>uniq</code> folds equal neighbours, <code>tr</code> swaps characters, <code>wc</code> counts.</li><li><code>uniq</code> sees only the line before, so <code>sort | uniq -c | sort -n -r</code> is the line that counts and ranks.</li><li><code>sort</code> compares text unless told <code>-n</code>, and it must read all its input before it prints.</li><li>Build a pipeline one stage at a time and read the output of each.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: sed and awk, two filters that run a small program of your own on every line, for changes and sums the fixed tools cannot do.</p><button class="finish" data-id="text-tools" data-after="bash-pipes-redirects"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

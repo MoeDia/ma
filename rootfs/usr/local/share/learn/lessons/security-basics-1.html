@@ -2,51 +2,124 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Secrets stay out of the code</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Secrets stay out of the code</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python file starts with <code>#!/usr/bin/env python3</code> and has the execute bit. You type <code>./tool.py</code>. Which programs are started, in order, and by whom? <span class="from">· <a href="deployment-basics.html">A program that runs from anywhere</a></span></p><details><summary>show answer</summary><p>The kernel reads the first line and starts <code>/usr/bin/env</code> with the words <code>python3</code> and <code>./tool.py</code>. <code>env</code> searches PATH for <code>python3</code> and starts it, and that Python reads the file.</p></details></div><div class="quiz"><p>About how many cuts find one line among a thousand? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>About 10.</p></details></div><div class="quiz"><p>In Python, what is the difference between a naive and an aware datetime, and what happens when the two are compared with <code>&lt;</code>? <span class="from">· <a href="dates-and-times.html">Dates and times without tears</a></span></p><details><summary>show answer</summary><p>An aware datetime knows the clock it was read from, so it names one moment. A naive one is a reading with no clock attached and could be any of many moments. Python refuses to compare them and stops with a TypeError.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>secret</dfn> a key, a token or a password: whoever has it can act as you</p>
-<p>Code gets copied, committed, pushed and shared. A secret written into the code travels everywhere the code goes. Once it is pushed, treat it as stolen: a new commit that deletes it does not delete it from the history. Make a new key and retire the old one.</p>
-<p>So the code holds only a name, and the value comes from outside.</p>
-<p class="term"><dfn>environment variable</dfn> a name and a value that a program receives from whoever starts it; env lists them</p>
-<p><code>NAME=value</code> in front of a command gives that one command the variable; bash itself does not keep it. In Python, <code>os.environ.get(&quot;NAME&quot;)</code> reads it, and gives None when it is missing.</p>
-<p>Every running program carries its own list of environment variables. When bash starts a program, it hands over a copy of its list. A program can change its copy, never its parent&#x27;s.</p>
-<p>Never print a secret either. Output ends up in logs, screenshots and bug reports. Print what proves it arrived, such as its length.</p>
-<p>One more place a secret can leak: the line you type. Bash writes every command line to its history file, and on this PC it does so as soon as the line has run. A line that starts with a space is left out, because <code>HISTCONTROL</code> includes <code>ignoreboth</code>.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Secrets stay out of the code</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python file starts with <code>#!/usr/bin/env python3</code> and has the execute bit. You type <code>./tool.py</code>. Which programs are started, in order, and by whom? <span class="from">· <a href="deployment-basics.html">A program that runs from anywhere</a></span></p><details><summary>show answer</summary><p>The kernel reads the first line and starts <code>/usr/bin/env</code> with the words <code>python3</code> and <code>./tool.py</code>. <code>env</code> searches PATH for <code>python3</code> and starts it, and that Python reads the file.</p></details></div><div class="quiz"><p>When halving a program to find a bug, you print a value in the middle and it is right. Where is the bug, and what must you have done before printing? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>After that point: everything up to there is still right. Before printing, you must have worked out what the value should be at that point. Without the expected value a print cannot say &quot;right&quot; or &quot;wrong&quot;.</p></details></div><div class="quiz"><p>In Python, what is the difference between a naive and an aware datetime, and what happens when the two are compared with <code>&lt;</code>? <span class="from">· <a href="dates-and-times.html">Dates and times without tears</a></span></p><details><summary>show answer</summary><p>An aware datetime knows the clock it was read from, so it names one moment. A naive one is a reading with no clock attached and could be any of many moments. Python refuses to compare them and stops with a TypeError.</p></details></div><h2 id="idea">idea</h2>
+<p>Sooner or later a program needs a value that others must not know: the key of a web service, the password of a database.</p>
+<p class="term"><dfn>secret</dfn> a key, a token or a password: a piece of text that proves who you are. Whoever holds it can act as you.</p>
+<p>The first place that comes to mind is a line in the program, <code>KEY = &quot;abc123&quot;</code>. The problem is that code travels. It is committed, pushed, copied to another PC and shown to anyone who helps with it, and a secret in the code goes everywhere the code goes. It also stays. A commit stores whole files, and git keeps every commit, so removing the line later does not remove the key from the history.</p>
+<p>The rule that solves it: the code holds only a name, and the value is handed to the program when it starts. You know the channel already. Every process carries an environment, a list of <code>NAME=value</code> texts copied from its parent at birth. <code>APP_KEY=abc123 python3 key.py</code> puts one more entry into the copy of that one child.</p>
+<p>Python offers its copy of the list after <code>import os</code>.</p>
+<p class="term"><dfn>os.environ</dfn> the environment Python was started with, as a value that works like a dictionary of strings. <code>os.environ[&quot;HOME&quot;]</code> gives a value, and a missing name raises a <code>KeyError</code>. <code>os.environ.get(&quot;NAME&quot;)</code> gives <code>None</code> for a missing name.</p>
+<p>A program that cannot work without its key should stop at once and say so. <code>sys.exit(&quot;no key&quot;)</code> does that: it prints the text on stderr and ends the program with exit code 1.</p>
+<p>Arriving safely is half the job. A secret also leaks after it has arrived, in three common ways:</p>
+<ul><li>Printing it. Output ends up in files, screenshots and bug reports. Print what proves it arrived, such as its length.</li><li>Typing it. bash saves each line you run in <code>~/.bash_history</code>, unless the line starts with a space.</li><li>Passing it as a word after the command. The words of every running command can be read by every user of the PC.</li></ul>
 <h2 id="example">example</h2>
-<p>A program that asks the environment for its key and prints only the length. Run once with the key in front of the command, once without: <code>env -u NAME</code> runs the command with NAME removed.</p>
-<p>Save this as key.py in <code>~/code/security</code>:</p>
+<p>Make a folder, and save this as <code>key.py</code> in it:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import os
+import sys
 
 key = os.environ.get(&quot;APP_KEY&quot;)
 if key is None:
-    print(&quot;no key&quot;)
-else:
-    print(&quot;key of&quot;, len(key), &quot;characters&quot;)</pre></figure>
+    sys.exit(&quot;no key: set APP_KEY&quot;)
+print(&quot;key of&quot;, len(key), &quot;characters&quot;)</pre></figure>
+<p>Run it without a key, then with a made-up one, then ask your shell for the value:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/security &amp;&amp; cd ~/code/security
+python3 key.py
+echo $?
 APP_KEY=abc123 python3 key.py
-env -u APP_KEY python3 key.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>key of 6 characters
-no key</pre></figure>
+echo &quot;[$APP_KEY]&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>no key: set APP_KEY
+1
+key of 6 characters
+[]</pre></figure>
+<p>The first run found no <code>APP_KEY</code>, so <code>.get</code> gave <code>None</code> and <code>sys.exit</code> ended the program with code 1. The second run received the entry in its copy of the environment. Your shell never had it: the brackets are empty. The file <code>key.py</code> holds no secret and can be shown to anyone.</p>
+<p>Now the case that surprises. Make a small repository in which the key was written into the code, noticed, and removed in the next commit:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git init -q leak &amp;&amp; cd leak
+printf &#x27;KEY = &quot;abc123&quot;\nprint(len(KEY))\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &quot;add the app&quot;
+printf &#x27;import os\n\nprint(len(os.environ[&quot;APP_KEY&quot;]))\n&#x27; &gt; app.py
+git add app.py
+git commit -q -m &quot;read the key from the environment&quot;
+grep abc123 app.py
+git log -p | grep abc123</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>-KEY = &quot;abc123&quot;
++KEY = &quot;abc123&quot;</pre></figure>
+<p>The first <code>grep</code> printed nothing: the file as it is now holds no key. The second searched the history. <code>git log -p</code> prints every commit with its diff, and the key is there twice, once where it was added and once where it was taken out. The first commit still stores the old <code>app.py</code> whole. Anyone who has the repository has the key. That is why a secret that was pushed counts as stolen: you make a new key at the service and retire the old one. A new commit cannot do that for you.</p>
+<p>Go back with <code>cd ..</code> when you have read it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where a value stands decides who can read it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> where the key stands            who can read it      for how long
+
+ a line in the code              everyone who gets    for ever: every
+                                 the code             commit keeps it
+
+ a word after the command        every user of        while it runs
+ python3 app.py abc123           this PC
+
+ the environment                 you and root         while it runs
+ APP_KEY=abc123 python3 app.py
+
+ a file with the bits            you and root         until you
+ rw-------                                            remove it</pre></figure>
+<p>The middle two rows are not opinion. They are permission bits you can read. The kernel shows each process as a folder under <code>/proc</code>, and two files in it hold the words of the command and the environment. bash keeps the PID of the last background command in <code>$!</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>APP_KEY=abc123 sleep 60 &amp;
+ls -l /proc/$!/cmdline /proc/$!/environ
+kill $!</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>-r--r--r-- 1 you you 0 Dec 31 11:20 /proc/3725/cmdline
+-r-------- 1 you you 0 Dec 31 11:20 /proc/3725/environ</pre></figure>
+<p>Your PID and time differ. <code>cmdline</code> has <code>r</code> for the owner, the group and all others, which is how <code>ps</code> can show any user the commands of all. <code>environ</code> has <code>r</code> for the owner alone. So the environment is the better of the two channels. A program that takes its key as an argument shows it to every account on the PC, the services&#x27; accounts too.</p>
+<p>The simple story ends here: the environment is not a safe. Root reads everything. Every child of the process gets a copy, so a program you start from a shell that exported the key holds the key too. And both forms above put the value on a line you typed, which bash writes to <code>~/.bash_history</code>. That file is <code>rw-------</code>, so only you can read it, but the key now lies on the disk in plain text. The next lesson moves the key into a file made for it, so that no typed line holds it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write key.py yourself, run it without and with a made-up key, then find where the key leaked anyway.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/security &amp;&amp; cd ~/code/security</code> and press Enter. Type <code>nvim key.py</code>, press i, and type the example&#x27;s program. Neovim indents after each colon; before <code>else:</code> press Backspace until the cursor is under the i of if. Save with Esc and <code>:wq</code>.</p>
-<p>Run <code>python3 key.py</code>. Then run <code>APP_KEY=abc123 python3 key.py</code>. The value never appeared in the output.</p>
-<p>Now find the leak. Type <code>echo $HISTFILE</code> and press Enter: bash names its history file. Type <code>grep APP_KEY $HISTFILE</code> and press Enter. Then type the run line once more, with a space in front of it, and grep again. Use only made-up values like abc123 while you practise.</p>
-<details class="hint"><summary>show hint</summary><pre>The program printed no secret. Ask what bash keeps of every line you type.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>python3 key.py prints: no key
-APP_KEY=abc123 python3 key.py prints: key of 6 characters
+<p>Use only made-up values such as <code>abc123</code>.</p>
+<ol><li>Predict first: what does this line print when <code>APP_KEY</code> is not set? Try it, and say why <code>key.py</code> uses <code>.get</code>.</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import os; print(os.environ[&quot;APP_KEY&quot;])&#x27;</pre></figure>
+<ol start="2"><li>Find the leak. Run <code>APP_KEY=abc123 python3 key.py</code> once more, then <code>grep abc123 ~/.bash_history</code>. Now run the program with another value, <code>xyz789</code>, and a space in front of the line. Predict what <code>grep xyz789 ~/.bash_history</code> shows.</li><li>Read the environment of a running program. Start <code>APP_KEY=abc123 sleep 60 &amp;</code>. The entries in <code>environ</code> end with the byte 0, and <code>tr &#x27;\0&#x27; &#x27;\n&#x27;</code> turns each of those into a new line. Run <code>tr &#x27;\0&#x27; &#x27;\n&#x27; &lt; /proc/$!/environ | grep APP_KEY</code>, then <code>kill $!</code>.</li><li>Change one thing. Type <code>export APP_KEY=abc123</code>, then run <code>python3 key.py</code>, then <code>bash -c &#x27;python3 key.py&#x27;</code>, which starts a child bash that runs the quoted line and ends. Predict both. Which programs started from this terminal hold the key now? Remove it again with <code>unset APP_KEY</code> and check with <code>python3 key.py</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Square brackets on a dictionary raise an error for a missing key.
+For step 2, remember the two rules of the history: which lines are
+never saved? For step 4, an exported variable is in the environment
+of the shell itself, and every child gets a copy of that.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. A traceback that ends with
 
-echo $HISTFILE names the history file, usually ~/.bash_history. grep finds your line there, abc123 included: the typed line leaked the key, not the program.
+   KeyError: &#x27;APP_KEY&#x27;
 
-The line typed with a space in front does not show up in the grep: ignoreboth keeps it out of the history.
+   The square brackets raise for a missing name. That stops the
+   program too, but with a traceback in place of a sentence. .get
+   gives None, and the program can say what is missing.
 
-The next lesson moves the key into a file only you can read, so no typed line holds it.</pre></details>
+2. grep abc123 ~/.bash_history shows
+
+   APP_KEY=abc123 python3 key.py
+
+   The program printed no secret. The line you typed leaked it.
+   (Run the grep a second time and it finds itself as well: it was
+   a typed line with abc123 in it.)
+   grep xyz789 ~/.bash_history shows nothing at first: a line that
+   starts with a space is not saved. The grep line itself is saved,
+   so search with care.
+
+3. APP_KEY=abc123
+   You may read it because the process is yours. Another user gets
+   &quot;Permission denied&quot; for this file, and can still read cmdline.
+
+4. python3 key.py           key of 6 characters
+   bash -c &#x27;python3 key.py&#x27; key of 6 characters
+   export put the entry into the shell&#x27;s own environment. Every
+   program started from this terminal from now on gets a copy, and
+   so does everything those programs start. After unset APP_KEY:
+
+   no key: set APP_KEY</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does os.environ.get(&quot;NAME&quot;) give when NAME is not set?</p><details><summary>show answer</summary><p>None</p></details></div>
-<div class="quiz"><p>Which Python function gives the number of characters in key, safe to print?</p><details><summary>show answer</summary><p>len</p></details></div>
-<div class="quiz"><p>A key was pushed and then deleted in the next commit. Is it still secret?</p><details><summary>show answer</summary><p>No. It is in the history: make a new key and retire the old one.</p></details></div>
+<div class="quiz"><p>A key was written into a program, committed and pushed. The next commit removes the line. Why is the key still not secret, and what has to be done?</p><details><summary>show answer</summary><p>A commit stores whole files and git keeps every commit, so the older commit still holds the key, and everyone with the repository can read it there. The key counts as stolen: make a new one at the service and retire the old one.</p></details></div>
+<div class="quiz"><p>You run <code>APP_KEY=abc123 python3 key.py</code> in bash and then <code>echo $APP_KEY</code>. What does the echo print, and why?</p><details><summary>show answer</summary><p>An empty line. <code>NAME=value command</code> puts the entry only into the environment of that one child. The shell itself never held the variable.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>os.environ[&quot;APP_KEY&quot;]</code> and <code>os.environ.get(&quot;APP_KEY&quot;)</code> when the variable is not set?</p><details><summary>show answer</summary><p>The square brackets raise a <code>KeyError</code>, which ends the program with a traceback unless it is caught. <code>.get</code> gives <code>None</code>, so the program can test for it and stop with a message of its own.</p></details></div>
+<div class="quiz"><p>A program can take its key as a word on the command line or from an environment variable. Which is safer against other users of the same PC, and why?</p><details><summary>show answer</summary><p>The environment. The words of a running command are readable by every user (<code>/proc/PID/cmdline</code>, which <code>ps</code> reads), while <code>/proc/PID/environ</code> is readable only by the process&#x27;s owner and root.</p></details></div>
+<div class="quiz"><p>A program reads its key from the environment and never prints it. You typed <code>APP_KEY=abc123 python3 key.py</code>. Where is the key stored now, although the program ended?</p><details><summary>show answer</summary><p>In <code>~/.bash_history</code>. bash saves each line you run in that plain text file. A line typed with a space in front is not saved, and a key kept in a file never needs to be typed at all.</p></details></div>
+<div class="quiz"><p>Why is <code>print(len(key))</code> a good check that a secret arrived, and <code>print(key)</code> a bad one?</p><details><summary>show answer</summary><p>Output is copied into logs, files, screenshots and bug reports, and stays there. The length shows that a value arrived and is the size you expect, without revealing it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A key written in the code &quot;for now&quot;: it goes with the next commit and the next push. Read it from the environment from the first line.</li><li><code>print(key)</code> while debugging: the secret lands on the screen and in every log. Print <code>len(key)</code> instead.</li><li>A real key typed in front of a command: it lands in <code>~/.bash_history</code>. Keep keys in a file, as the next lesson shows.</li></ul>
+<ul><li>A key written in the code &quot;for now&quot;. It goes with the next commit and stays in the history. Read it from the environment from the first line on.</li><li>Deleting a pushed key in a new commit and calling it fixed. The old commit still holds it. Replace the key itself.</li><li><code>print(key)</code> while looking for a bug. The secret lands on the screen and in whatever keeps the output. Print <code>len(key)</code>.</li><li>Passing the key as an argument, as in <code>python3 app.py abc123</code>. <code>ps</code> shows the line to every user while the program runs. Use the environment.</li><li>Using <code>export</code> in a terminal and then working on there. Every program started from that shell gets the key. Give it to one command, or close the terminal when done.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A secret in the code goes wherever the code goes, and git history keeps it after the line is removed.</li><li>The code holds a name; the value arrives through the environment, which Python reads with <code>os.environ</code>.</li><li>The environment of a process is readable by its owner and root only; the words of its command are readable by everyone.</li><li>A secret also leaks through output and through the typed line in <code>~/.bash_history</code>.</li><li>A leaked key is replaced, not hidden.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a file only you can read, for the keys you keep.</p><button class="finish" data-id="security-basics-1" data-after="deployment-basics"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a file that only you can read, so that the key is never typed, and the permission bits that guard it.</p><button class="finish" data-id="security-basics-1" data-after="deployment-basics"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -68,7 +68,7 @@ show("home", 0)
 print(" ".join(by_level("home")))
 ```
 
-Files and empty folders have no key of their own, so `tree.get(name, [])` gives an empty list for them. Guess in which order each function meets the nine names.
+Files and empty folders have no key of their own, so `tree.get(name, [])` gives an empty list for them. `deque([start])` makes a queue that already holds the start. Guess in which order each function meets the nine names.
 
 ```bash
 python3 folders.py
@@ -134,7 +134,7 @@ python3 towns.py 2>&1 | tail -n 1
 RecursionError: maximum recursion depth exceeded
 ```
 
-It printed `Alder`, `Brook`, `Alder`, `Brook`, about a thousand times. Brook's first neighbour is Alder, and Alder's first neighbour is Brook. The walk has no memory, so the cycle caught it. Replace everything under the `roads` dictionary with a walk that remembers, and a breadth-first walk that counts steps. `x not in s` is the opposite of `x in s`.
+It printed `Alder` and `Brook` in turn, about a thousand lines, each one deeper than the last. Brook's first neighbour is Alder, and Alder's first neighbour is Brook. The walk has no memory, so the cycle caught it. Replace everything under the `roads` dictionary with a walk that remembers, and a breadth-first walk that counts steps. `x not in s` is the opposite of `x in s`.
 
 ```python
 def visit(town, depth, seen):
@@ -287,7 +287,7 @@ a: The roads form cycles: a town's neighbour has that town as a neighbour, so th
 
 ```quiz
 q: What is the difference between a depth-first and a breadth-first walk of a graph, and which earlier structure drives each?
-a: Depth-first follows one way to its end before it turns back for the next; a stack drives it, most simply the call stack of a recursion. Breadth-first visits everything one step away, then two steps, and so on; a queue drives it.
+a: Depth-first follows one way to its end before it turns back for the next; a stack drives it, most often the call stack of a recursion. Breadth-first visits everything one step away, then two steps, and so on; a queue drives it.
 ```
 
 ```quiz

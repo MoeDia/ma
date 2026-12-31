@@ -2,55 +2,130 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A pattern finds text</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>A pattern finds text</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python function <code>size(line)</code> raises <code>ValueError</code> for a broken line, and the loop that calls it catches the error and counts the line as bad. Why not let <code>size</code> return 0 for a broken line? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>A 0 would be added to the total like any size, and the broken line would vanish without a trace. An exception cannot be mistaken for a value: the caller must decide what a broken line means, and here it records the line so the report can show it.</p></details></div><div class="quiz"><p>A Python method is written <code>def left():</code> with empty brackets, and the call <code>a.left()</code> stops with &quot;takes 0 positional arguments but 1 was given&quot;. Where does the one argument come from? <span class="from">· <a href="classes-objects.html">Your own kind of value: classes</a></span></p><details><summary>show answer</summary><p>From the dot. <code>a.left()</code> means <code>Book.left(a)</code>, so the instance <code>a</code> is always passed. The method needs a first parameter, by habit called <code>self</code>, to receive it.</p></details></div><div class="quiz"><p>What is a collision in a hash table, and does it make the table give wrong answers? <span class="from">· <a href="hash-tables.html">How a dictionary finds a key at once</a></span></p><details><summary>show answer</summary><p>A collision is two different keys that are sent to the same place. The answers stay right: the table keeps both keys and compares with == to tell them apart. Many collisions only make it slower.</p></details></div><h2 id="idea">idea</h2>
-<p>A search box finds a fixed word. A pattern finds a shape, such as &quot;any date&quot;.</p>
-<p class="term"><dfn>regex</dfn> a pattern that describes a shape of text; \d is one digit, \w one letter, digit or _</p>
-<p>Letters in a pattern match themselves. <code>\d</code> matches one digit. A count after a piece repeats it: <code>\d{4}</code> is four digits, and <code>\d+</code> is one or more. A <code>$</code> at the end means the match must end where the line ends. A dot means any one character; to match a real dot, write <code>\.</code>.</p>
-<p>Python&#x27;s <code>re</code> module does the work. <code>re.findall(pattern, text)</code> gives back every match as a list of strings. <code>re.sub(pattern, new, text)</code> replaces every match.</p>
-<p>Write each pattern as a raw string, with an <code>r</code> before the quote. Backslashes mean something in ordinary Python strings too, and the raw string stops Python from reading them before <code>re</code> does.</p>
-<p class="term"><dfn>raw string</dfn> a string with an r before the quote, r&quot;\d&quot;: Python leaves each backslash alone</p>
-<p>How it works: Python turns the pattern into a small machine. The machine walks along the text one place at a time and asks: do all the pieces fit here? The first place where they fit is a match. Then it carries on after that match, which is how <code>findall</code> finds them all.</p>
-<p>The same patterns work in the terminal: <code>rg -o &#x27;\d{4}-\d{2}-\d{2}&#x27; file</code> prints only the matching parts of each line.</p>
+<main><article><p class="label">programming · 28 min</p><h1>A pattern finds text</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python function <code>size(line)</code> raises <code>ValueError</code> for a broken line, and the loop that calls it catches the error and counts the line as bad. Why not let <code>size</code> return 0 for a broken line? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>A 0 would be added to the total like any size, and the broken line would vanish without a trace. An exception cannot be mistaken for a value: the caller must decide what a broken line means, and here it records the line so the report can show it.</p></details></div><div class="quiz"><p>A Python method is written <code>def left():</code> with empty brackets, and the call <code>a.left()</code> stops with &quot;takes 0 positional arguments but 1 was given&quot;. Where does the one argument come from? <span class="from">· <a href="classes-objects.html">Your own kind of value: classes</a></span></p><details><summary>show answer</summary><p>From the dot. <code>a.left()</code> means <code>Book.left(a)</code>, so the instance <code>a</code> is always passed. The method needs a first parameter, by habit called <code>self</code>, to receive it.</p></details></div><div class="quiz"><p>What is a collision in a hash table, and does it make the table give wrong answers? <span class="from">· <a href="hash-tables.html">How a dictionary finds a key at once</a></span></p><details><summary>show answer</summary><p>A collision is two different keys that are sent to the same place. The answers stay right: the table keeps both keys and compares with == to tell them apart. Many collisions only make it slower.</p></details></div><h2 id="idea">idea</h2>
+<p>The log scanner found a size by cutting each line at its spaces and taking the second word. That works while every line has the same three words. Real text is rarely so tidy: a date sits in the middle of a sentence, a number has its unit after it, a line holds two of the things you want. <code>&quot;error&quot; in line</code> finds a fixed word. It cannot find &quot;four digits, a dash, two digits, a dash, two digits&quot;. For that you need a way to describe a shape.</p>
+<p class="term"><dfn>regular expression</dfn> a pattern, written as a string, that describes a shape of text: which characters may come, in which order, and how many times. The short name is regex.</p>
+<p>In a pattern, a letter, a digit or a space stands for itself. The other pieces are few:</p>
+<table class="keys"><tr><td><kbd>\d</kbd></td><td>one digit</td></tr><tr><td><kbd>\w</kbd></td><td>one letter, digit or <code>_</code></td></tr><tr><td><kbd>\s</kbd></td><td>one space, tab or newline</td></tr><tr><td><kbd>.</kbd></td><td>any one character; write <code>\.</code> for a real dot</td></tr><tr><td><kbd>[abc]</kbd></td><td>one of the characters listed; <code>[^abc]</code> is one that is not listed</td></tr><tr><td><kbd>+</kbd></td><td>one or more of the piece before it</td></tr><tr><td><kbd>*</kbd></td><td>none or more of the piece before it</td></tr><tr><td><kbd>?</kbd></td><td>none or one of the piece before it</td></tr><tr><td><kbd>{4}</kbd></td><td>exactly four of the piece before it</td></tr><tr><td><kbd>^ $</kbd></td><td>the start of the text, and its end</td></tr><tr><td><kbd>( )</kbd></td><td>a group: a part of the match that you want handed back</td></tr></table>
+<p>Python&#x27;s <code>re</code> module does the matching. <code>re.findall(pattern, text)</code> returns every match as a list of strings. <code>re.sub(pattern, new, text)</code> returns the text with every match replaced. <code>re.search(pattern, text)</code> looks for the first match only.</p>
+<p class="term"><dfn>match object</dfn> what <code>re.search</code> returns when it finds something. It knows where the match is and what it holds: <code>m.group(0)</code> is the whole match and <code>m.group(1)</code> the first group. When nothing matches, <code>re.search</code> returns <code>None</code>.</p>
+<p>Patterns are full of backslashes, and a Python string has its own use for backslashes: in <code>&quot;\n&quot;</code> the two characters make one newline. So a pattern is written as a raw string.</p>
+<p class="term"><dfn>raw string</dfn> a string with an <code>r</code> before the quote, such as <code>r&quot;\d+&quot;</code>. Python leaves every backslash in it alone, and <code>re</code> receives the pattern as you typed it.</p>
 <h2 id="example">example</h2>
-<p>A pattern for a date, then the same idea used to hide the digits. Press Super+Enter: a terminal opens. Make the folder and a file:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
-nvim hide.py</pre></figure>
-<p>Type this, then save with Esc and <code>:wq</code>:</p>
+<p>In <code>~/code/python</code>, write <code>hide.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import re
 
-line = &quot;backup on 2026-11-09&quot;
-print(re.findall(r&quot;\d\d\d\d-\d\d-\d\d&quot;, line))
-print(re.sub(r&quot;\d&quot;, &quot;#&quot;, line))</pre></figure>
-<p>Run <code>python3 hide.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>[&#x27;2026-11-09&#x27;]
-backup on ####-##-##</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First predict: what does <code>re.findall(r&quot;\d+&quot;, &quot;room 12 floor 3&quot;)</code> give? How many items, and which?</p>
-<p>Then, in <code>~/code/python</code>, write <code>dates.py</code>. It sets <code>line = &quot;backup ran on 2026-11-09 and again on 2026-11-10&quot;</code> and prints every date in it with <code>re.findall</code>, using <code>\d{4}</code> and <code>\d{2}</code>. Run <code>python3 dates.py</code>: a list of two dates.</p>
-<p>Then change the pattern to <code>r&quot;\d{4}-\d{2}&quot;</code>. What do you get? Then try <code>r&quot;\d{4}-\d{2}-\d{2}$&quot;</code>. Which dates are left?</p>
-<details class="hint"><summary>show hint</summary><pre>\d+ takes every run of digits. The line has two runs.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The prediction: [&#x27;12&#x27;, &#x27;3&#x27;]. Two items, both text, not numbers.
-
-dates.py:
-
-import re
-
-line = &quot;backup ran on 2026-11-09 and again on 2026-11-10&quot;
+line = &quot;backup on 2026-11-09 took 120 MB&quot;
+print(re.findall(r&quot;\d+&quot;, line))
 print(re.findall(r&quot;\d{4}-\d{2}-\d{2}&quot;, line))
+print(re.sub(r&quot;\d&quot;, &quot;#&quot;, line))
 
-It prints [&#x27;2026-11-09&#x27;, &#x27;2026-11-10&#x27;].
+m = re.search(r&quot;(\d+) MB&quot;, line)
+print(m)
+print(m.group(0), m.group(1))
+print(re.search(r&quot;(\d+) MB&quot;, &quot;failed 7 times&quot;))</pre></figure>
+<p>Guess the first line before you run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 hide.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;2026&#x27;, &#x27;11&#x27;, &#x27;09&#x27;, &#x27;120&#x27;]
+[&#x27;2026-11-09&#x27;]
+backup on ####-##-## took ### MB
+&lt;re.Match object; span=(26, 32), match=&#x27;120 MB&#x27;&gt;
+120 MB 120
+None</pre></figure>
+<p><code>\d+</code> means a run of digits, as long as it goes, and the line holds four runs. Every match is a string: <code>&#x27;120&#x27;</code>, not 120. The second pattern asks for the whole shape of a date and finds one. <code>re.sub</code> replaced each single digit.</p>
+<p><code>re.search</code> found <code>120 MB</code> at places 26 to 32 of the line. The whole match is group 0. The brackets made group 1, the digits alone, which is the part worth having. The dashes of the date did not fit the pattern at all, so the first three runs of digits were passed over. In the last line nothing fits: there are digits, and no <code> MB</code> after them. The answer is <code>None</code>, so its hint is the <code>X | None</code> of the lesson on type hints: test the result before you ask it for a group.</p>
+<p>Now the case that surprises. Write <code>greedy.py</code>, which should find the two quoted words. A string in single quotes may hold double quotes:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import re
 
-The shorter pattern gives [&#x27;2026-11&#x27;, &#x27;2026-11&#x27;]: it matches the start of each date and stops there.
+line = &#x27;say &quot;yes&quot; or &quot;no&quot;&#x27;
+print(re.findall(r&#x27;&quot;.*&quot;&#x27;, line))
+print(re.findall(r&#x27;&quot;[^&quot;]*&quot;&#x27;, line))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;&quot;yes&quot; or &quot;no&quot;&#x27;]
+[&#x27;&quot;yes&quot;&#x27;, &#x27;&quot;no&quot;&#x27;]</pre></figure>
+<p>The first pattern says: a quote, any characters, a quote. It found one match that runs from the first quote of the line to the last. <code>*</code> and <code>+</code> are greedy: they take as many characters as they can, and a dot accepts a quote like any other character. The second pattern says what was meant: a quote, then characters that are not a quote, then a quote. Its middle part cannot run past the closing quote.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>re</code> turns the pattern into a small program and runs it against the text. It tries a starting place, and from there it fits the pieces of the pattern one after the other. If a piece does not fit, it moves the start one character on and tries again. The first place where all the pieces fit is the match. Here is <code>\d+ MB</code> on a short text:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> text:    t o o k   7   o r   1 2 0   M B
+ place:   0 1 2 3 4 5 6 7 8 9 ...
 
-With $, the match must end at the end of the line, so only [&#x27;2026-11-10&#x27;] is left.</pre></details>
+ start 0 to 4   \d does not fit &quot;t&quot;, &quot;o&quot;, &quot;o&quot;, &quot;k&quot;, &quot; &quot;    move on
+ start 5        \d+ takes &quot;7&quot;; then &quot; MB&quot; is needed,
+                but &quot; or&quot; comes                             move on
+ start 6 to 9   \d does not fit                             move on
+ start 10       \d+ takes &quot;120&quot;; &quot; MB&quot; fits                 match</pre></figure>
+<p>Greed works inside this walk. A piece with <code>+</code> or <code>*</code> first takes everything it can. If the rest of the pattern then does not fit, it gives back one character and the rest is tried again, and so on. In <code>&quot;.*&quot;</code>, the <code>.*</code> ran to the end of the line, then gave back characters until a quote fitted. That was the last quote, and so the match was the long one. <code>findall</code> repeats the whole walk, each time from the end of the match before.</p>
+<p>Giving back is also where a pattern can become slow. In <code>(a+)+b</code> a repeat sits inside a repeat, and a row of the letter a can be shared out between the two in a great many ways. With no b in the text, <code>re</code> tries them all before it gives up:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import re; print(re.search(r&quot;(a+)+b&quot;, &quot;a&quot; * 26))&#x27;</pre></figure>
+<p>On this PC that one line takes about two seconds to print <code>None</code>. Each letter more doubles the time, which is a growth far worse than the quadratic kind of the lesson on big-O. <code>a+b</code> finds the same matches and answers at once. Keep a repeat out of a repeat when both can take the same characters.</p>
+<p>The same patterns work in the terminal. <code>rg -o &#x27;\d{4}-\d{2}-\d{2}&#x27; file</code> prints only the matching part of each line. <code>rg</code> matches in another way that never gives back, so its time grows with the length of the text alone.</p>
+<p>A pattern knows shapes, and nothing of meaning. <code>\d{4}-\d{2}-\d{2}</code> matches <code>2026-99-99</code>. Whether a match makes sense is a question for the code after it.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what does <code>re.findall(r&quot;\d+&quot;, &quot;room 12 floor 3&quot;)</code> give? How many items, and of which kind?</li><li>Write <code>dates.py</code>. It sets <code>line = &quot;backup ran on 2026-11-09 and again on 2026-11-10&quot;</code> and prints every date in it with <code>re.findall</code>, using <code>\d{4}</code> and <code>\d{2}</code>.</li><li>Predict, then change one thing: the pattern <code>r&quot;\d{4}-\d{2}&quot;</code>. Then try <code>r&quot;\d{4}-\d{2}-\d{2}$&quot;</code>. What is left each time?</li><li>Predict, then try: put brackets round the year, <code>r&quot;(\d{4})-\d{2}-\d{2}&quot;</code>. What does <code>findall</code> return now?</li><li>Write <code>size_re.py</code> with a new <code>size(line: str) -&gt; int</code> for the log scanner. It uses <code>re.fullmatch(r&quot;ok (\d+) MB&quot;, line.strip())</code>, which matches only when the whole text fits the pattern. It raises <code>ValueError(line)</code> when there is no match, and returns the group as an <code>int</code>. Predict what it does with <code>&quot;ok 120 MB\n&quot;</code>, <code>&quot;failed 7 times&quot;</code>, <code>&quot;ok 120 MB today&quot;</code> and <code>&quot;ok -5 MB&quot;</code>, then try all four in a loop with <code>try</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>\d+ takes each run of digits whole. When a pattern has a group,
+findall hands back the groups, not the whole matches. In step 5,
+fullmatch returns a match object or None, like search: test for
+None first, then use m.group(1).</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. [&#x27;12&#x27;, &#x27;3&#x27;]. Two items, both strings.
+
+2. dates.py:
+
+   import re
+
+   line = &quot;backup ran on 2026-11-09 and again on 2026-11-10&quot;
+   print(re.findall(r&quot;\d{4}-\d{2}-\d{2}&quot;, line))
+
+   [&#x27;2026-11-09&#x27;, &#x27;2026-11-10&#x27;]
+
+3. The shorter pattern gives [&#x27;2026-11&#x27;, &#x27;2026-11&#x27;]: it is content
+   with the first seven characters of each date. With $ the match
+   must end where the text ends, so only [&#x27;2026-11-10&#x27;] is left.
+
+4. [&#x27;2026&#x27;, &#x27;2026&#x27;]. With one group in the pattern, findall returns
+   what the group matched. The rest of the date must still be
+   there for a match, and is not handed back.
+
+5. size_re.py:
+
+   import re
+
+
+   def size(line: str) -&gt; int:
+       m = re.fullmatch(r&quot;ok (\d+) MB&quot;, line.strip())
+       if m is None:
+           raise ValueError(line)
+       return int(m.group(1))
+
+
+   tries = [&quot;ok 120 MB\n&quot;, &quot;failed 7 times&quot;, &quot;ok 120 MB today&quot;,
+            &quot;ok -5 MB&quot;]
+   for line in tries:
+       try:
+           print(size(line))
+       except ValueError:
+           print(&quot;bad&quot;)
+
+   120
+   bad
+   bad
+   bad
+
+   The pattern is the whole rule in one line: the word ok, a space,
+   digits, a space, MB, and nothing else. &quot;today&quot; is something
+   else, so fullmatch refuses the third line. A minus sign is not a
+   digit, so the fourth is refused too, without an extra if.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which piece of a pattern matches one digit?</p><details><summary>show answer</summary><p>\d</p></details></div>
-<div class="quiz"><p>What does \d+ mean: one digit, or one or more?</p><details><summary>show answer</summary><p>One or more digits.</p></details></div>
-<div class="quiz"><p>Which function replaces every match?</p><details><summary>show answer</summary><p>re.sub</p></details></div>
-<div class="quiz"><p>In a pattern, what does a dot match?</p><details><summary>show answer</summary><p>Any one character. Write \. for a real dot.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>re.findall(r&quot;\d+&quot;, &quot;room 12 floor 3&quot;)</code> return, and why are there not three items for the three digits?</p><details><summary>show answer</summary><p><code>[&#x27;12&#x27;, &#x27;3&#x27;]</code>. <code>\d+</code> means one or more digits, and <code>+</code> takes as many as it can, so 12 is one match. The items are strings, not numbers.</p></details></div>
+<div class="quiz"><p>In Python, <code>re.findall(r&#x27;&quot;.*&quot;&#x27;, &#x27;say &quot;yes&quot; or &quot;no&quot;&#x27;)</code> returns one long match, <code>&quot;yes&quot; or &quot;no&quot;</code>, where two short ones were wanted. Why, and what pattern finds the two?</p><details><summary>show answer</summary><p><code>*</code> is greedy, and a dot accepts any character, quotes too. So <code>.*</code> runs to the end of the line and gives back only until the last quote fits. <code>&quot;[^&quot;]*&quot;</code> allows only characters that are not a quote between the two quotes, so each match ends at its own closing quote.</p></details></div>
+<div class="quiz"><p>Why are regular expressions in Python written as raw strings, such as <code>r&quot;\d+&quot;</code>?</p><details><summary>show answer</summary><p>An ordinary string gives backslashes a meaning of its own: <code>&quot;\n&quot;</code> is one newline and <code>&quot;\b&quot;</code> one backspace character. With the <code>r</code> in front, Python leaves every backslash alone, and the <code>re</code> module receives the pattern as it was typed.</p></details></div>
+<div class="quiz"><p>In Python, <code>m = re.search(r&quot;(\d+) MB&quot;, line)</code> and then <code>m.group(1)</code> stops with an <code>AttributeError</code> for some lines. What happened, and what is the repair?</p><details><summary>show answer</summary><p>For a line with no match, <code>re.search</code> returns <code>None</code>, and <code>None</code> has no <code>group</code>. Test first with <code>if m is None:</code> and use <code>m.group(1)</code> only in the other branch.</p></details></div>
+<div class="quiz"><p>The pattern <code>\d{4}-\d{2}-\d{2}</code> is used to find dates in a text. Does it match <code>2026-99-99</code>, and what does that say about patterns?</p><details><summary>show answer</summary><p>Yes. The pattern asks for digits in the right places, and 99 is two digits. A pattern describes the shape of text and knows nothing about meaning. Whether the month exists must be checked by the code that uses the match.</p></details></div>
+<div class="quiz"><p>A regular expression is tried against the text &quot;took 7 or 120 MB&quot; with the pattern <code>\d+ MB</code>. Why is the match <code>120 MB</code> and not something starting at the 7?</p><details><summary>show answer</summary><p>The matcher tries each starting place from the left. At the 7, <code>\d+</code> fits, but the next piece, a space and MB, does not: &quot; or&quot; follows. So that start fails and the matcher moves on. At 120 every piece fits.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>&quot;\d&quot;</code> without the <code>r</code>: Python prints a SyntaxWarning about an invalid escape sequence, and other escapes like <code>\b</code> silently mean something else. Always write patterns as <code>r&quot;...&quot;</code>.</li><li>Forgetting that a dot means any character: <code>r&quot;3.5&quot;</code> also matches <code>345</code>. Write <code>r&quot;3\.5&quot;</code>.</li><li>Reaching for a pattern for everything: for a fixed word, <code>&quot;error&quot; in line</code> is simpler and clearer. Use a pattern when you need a shape.</li></ul>
+<ul><li>Writing a pattern without the <code>r</code>. For <code>&quot;\d&quot;</code> Python prints a <code>SyntaxWarning</code> about an invalid escape sequence, and <code>&quot;\b&quot;</code> silently becomes another character. Always write <code>r&quot;...&quot;</code>.</li><li>Forgetting that a dot means any character. <code>r&quot;3.5&quot;</code> also matches <code>345</code>. Write <code>r&quot;3\.5&quot;</code> for a real dot.</li><li>Using <code>.*</code> between two marks. It runs to the last mark on the line. Say what may stand between them, as in <code>[^&quot;]*</code>.</li><li>Calling <code>.group()</code> on the result of <code>re.search</code> without a test. A line that does not match gives <code>None</code>, and the program stops. Ask <code>if m is None</code> first.</li><li>Reaching for a pattern for everything. For a fixed word, <code>&quot;error&quot; in line</code> is shorter and clearer, and for words apart by spaces, <code>split</code> is. Use a pattern when you need a shape.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A regular expression describes a shape: <code>\d</code>, <code>\w</code>, <code>\s</code> and <code>.</code> for kinds of character, <code>+</code>, <code>*</code>, <code>?</code> and <code>{n}</code> for how many, <code>( )</code> for the part you want.</li><li><code>re.findall</code> gives all matches as strings, <code>re.sub</code> replaces them, and <code>re.search</code> gives a match object or <code>None</code>.</li><li>The matcher tries each starting place from the left and fits the pieces in order; <code>+</code> and <code>*</code> take all they can and give back only when they must.</li><li>Write patterns as raw strings.</li><li>A pattern checks shape, never meaning.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: making a program print what it sees, step by step, so you can tell what it does.</p><button class="finish" data-id="regex-basics" data-after="proj-logscan"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: back to finding bugs. The method said to look at the middle of a program, and a well-placed print is the first tool for looking.</p><button class="finish" data-id="regex-basics" data-after="proj-logscan"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

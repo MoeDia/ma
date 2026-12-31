@@ -2,44 +2,119 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Keys need permissions</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Keys need permissions</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does os.environ.get(&quot;NAME&quot;) give when NAME is not set? <span class="from">· <a href="security-basics-1.html">Secrets stay out of the code</a></span></p><details><summary>show answer</summary><p>None</p></details></div><div class="quiz"><p>Which line do you write where the program should stop? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p><code>breakpoint()</code></p></details></div><div class="quiz"><p>Why is it better for a Python function to raise an exception for a value that makes no sense than to return a special value such as -1 or None? <span class="from">· <a href="errors-exceptions.html">A failure has a name</a></span></p><details><summary>show answer</summary><p>A returned value travels on: a caller that forgets to check it adds it to a total or passes it along, and the program gives a wrong answer or fails later on a line that is correct. An exception cannot be forgotten: it stops the work at the cause and names it.</p></details></div><h2 id="idea">idea</h2>
-<p>Every file belongs to one user, its owner, and to one group. Its permission bits say who may do what.</p>
-<p class="term"><dfn>permission bits</dfn> three digits for owner, group and everyone else; each digit adds read 4, write 2, execute 1</p>
-<p>So 6 is read and write, 4 is read only, 0 is nothing. 644 means: you read and write, the others read. On Void a new file is 644, because <code>/etc/profile</code> sets <code>umask 022</code>: it takes write away from group and others. A new folder gets 755.</p>
-<p><code>stat -c %a FILE</code> prints the digits. <code>stat -c %A FILE</code> prints them as letters: <code>-rw-r--r--</code> is 644. The first character is the kind: - a file, d a folder. Then three letters for each digit: r read, w write, x execute, a dash where a right is missing.</p>
-<p class="term"><dfn>chmod</dfn> changes a file&#x27;s permission bits: chmod 600 FILE, or chmod +x FILE for run</p>
-<p>A file that holds a key should be 600: read and write for you, nothing for anyone else. <code>export NAME=value</code> in it puts the variable in bash&#x27;s own list, so every program bash starts gets a copy. To load such a file, bash runs it inside itself: <code>. FILE</code>, a dot and a space.</p>
-<p>For a key you really use, give it a file of its own outside any project, such as <code>~/.config/dues/secrets.sh</code>, mode 600. To load it in every new terminal, add the line <code>. ~/.config/dues/secrets.sh</code> to <code>~/.bashrc.local</code>: this PC&#x27;s <code>~/.bashrc</code> reads that file when it exists. Practise with made-up values only.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Keys need permissions</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A key was written into a program, committed and pushed. The next commit removes the line. Why is the key still not secret, and what has to be done? <span class="from">· <a href="security-basics-1.html">Secrets stay out of the code</a></span></p><details><summary>show answer</summary><p>A commit stores whole files and git keeps every commit, so the older commit still holds the key, and everyone with the repository can read it there. The key counts as stolen: make a new one at the service and retire the old one.</p></details></div><div class="quiz"><p>Which line do you write where the program should stop? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p><code>breakpoint()</code></p></details></div><div class="quiz"><p>Why is it better for a Python function to raise an exception for a value that makes no sense than to return a special value such as -1 or None? <span class="from">· <a href="errors-exceptions.html">A failure has a name</a></span></p><details><summary>show answer</summary><p>A returned value travels on: a caller that forgets to check it adds it to a total or passes it along, and the program gives a wrong answer or fails later on a line that is correct. An exception cannot be forgotten: it stops the work at the cause and names it.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson left a problem open. The key reaches the program through the environment, but somebody still types it, and bash saves typed lines. The way out is to write the key once, into a file, and let the shell read that file. No line you type holds the key any more.</p>
+<p>Now the key lies on the disk as plain text, and one thing alone decides who can read it: the file&#x27;s permission bits. You know them: nine switches, <code>rwx</code> for the owner, the group and all others, which the kernel checks each time a process opens the file. A new file gets <code>rw-r--r--</code>, or 644, because your umask removes only the two write bits. Every user of the PC may read such a file, and the services have users too.</p>
+<p>On this PC your home is <code>drwx------</code>, so no other user gets as far as your files. Do not let a key lean on that alone. A file keeps its bits when <code>cp</code> copies it to a folder outside your home, and the folder above can be opened one day. A key file is given <code>600</code>, <code>rw-------</code>, so that it is closed by itself.</p>
+<p>The file holds one line, <code>export APP_KEY=abc123</code>. Running it as a script would not help: the script&#x27;s bash is a child, and what a child exports ends with it.</p>
+<p class="term"><dfn>source</dfn> <code>source FILE</code> makes the shell you are typing in read the file and run its lines itself, with no child process. A single dot, <code>. FILE</code>, is the same command.</p>
+<p>You used it for <code>~/.bashrc.local</code>. The file is read, not started, so it needs <code>r</code> and no <code>x</code>.</p>
+<p>The folder matters as well. The <code>w</code> bit of a folder is the right to add, remove and rename the names in it. In a folder that others may write, a <code>600</code> file cannot be read by them, but it can be replaced by a file of theirs with the same name, and your next <code>source</code> would run their lines. So a folder of keys gets <code>700</code>.</p>
 <h2 id="example">example</h2>
-<p>A file with a made-up key: new, everyone may read it; after <code>chmod 600</code>, only you.</p>
+<p>Go to <code>~/code/security</code>, where <code>key.py</code> from the last lesson is. Open <code>nvim secrets.sh</code>, press <code>i</code>, type the one line <code>export APP_KEY=abc123</code>, press Esc, type <code>:wq</code> and press Enter. The key went through the editor, so no command line held it. Then:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/security
-printf &#x27;export APP_KEY=abc123\n&#x27; &gt; secrets.sh
-stat -c %a secrets.sh
+stat -c &#x27;%a %A %n&#x27; secrets.sh
 chmod 600 secrets.sh
-stat -c %a secrets.sh
-stat -c %A secrets.sh</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>644
-600
--rw-------</pre></figure>
+stat -c &#x27;%a %A %n&#x27; secrets.sh</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>644 -rw-r--r-- secrets.sh
+600 -rw------- secrets.sh</pre></figure>
+<p>The file was born readable by all, and <code>chmod 600</code> closed it. Now the case that surprises. Predict which of these three runs finds the key:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 key.py
+bash secrets.sh
+python3 key.py
+source secrets.sh
+python3 key.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>no key: set APP_KEY
+no key: set APP_KEY
+key of 6 characters</pre></figure>
+<p><code>bash secrets.sh</code> ran without an error and changed nothing. A new bash read the file, exported <code>APP_KEY</code> into its own environment and ended. It is the rule you saw when a script&#x27;s <code>cd</code> did not move your prompt: a child cannot change its parent. <code>source</code> made your own shell run the line, so your shell holds the variable now, and <code>python3</code> got a copy.</p>
+<p>Every program you start from this terminal gets that copy too. When the work is done, type <code>unset APP_KEY</code> or close the terminal.</p>
+<h2 id="deeper">deeper</h2>
+<p>The check happens in the kernel, at the moment a process opens the file:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> process of user you (UID 1000)          file secrets.sh
+   open secrets.sh to read    ------&gt;    owner 1000, bits rw- --- ---
+                                         UID is the owner: rw- decides
+                                         r is set: opened
+
+ process of a service (UID 969)
+   open secrets.sh to read    ------&gt;    not the owner, not in the
+                                         group: --- decides
+                                         Permission denied</pre></figure>
+<p>The picture shows the limit of the whole method. The kernel compares users, not programs. Every program you start runs as you, so every one of them may read your key file: a game, a script copied from somewhere, a tool with a bug. The bits protect you from other users. They do not protect you from what you run. Root&#x27;s processes skip the check. And this PC&#x27;s disk is not encrypted, so someone who starts the PC from another disk reads the file whatever its bits say.</p>
+<p>Three more facts follow from where the bits are kept: with the file, in its file system, on this disk.</p>
+<ul><li>There is a moment between making the file and <code>chmod 600</code>. For a real key, close the door first: <code>touch FILE</code>, then <code>chmod 600 FILE</code>, then write into it. Writing into a file does not change its bits. Or work in a terminal where you typed <code>umask 077</code>, so that new files start as <code>600</code>.</li><li>git does not record these bits. It stores only whether a file may be run. A <code>600</code> file that is committed comes out of a clone as <code>644</code>. A key file does not belong in a repository at all.</li><li>A folder&#x27;s <code>w</code> bit decides about names, as said above. Renaming a file onto another one is a change to the folder, so the bits of the file that is replaced are never asked.</li></ul>
+<p>A key in the environment and a key in a file are the same secret in two places. The file is where it rests, and the environment is how it travels to one program.</p>
 <h2 id="exercise">exercise</h2>
-<p>Put a made-up key in a file only you can read, load it into bash, and let key.py from the last lesson find it.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/security</code> and press Enter. Type <code>nvim secrets.sh</code>, press i, type <code>export APP_KEY=abc123</code>, press Esc and type <code>:wq</code>. Check its bits with <code>stat -c %A secrets.sh</code>, set them to 600, and check again.</p>
-<p>Now use it. Run <code>python3 key.py</code>. Then type <code>. ./secrets.sh</code> and press Enter: nothing shows. Run <code>python3 key.py</code> again.</p>
-<p>Last, think: your secrets.sh is 600, but its folder is <code>drwxrwxrwx</code>: everyone may write in it. Can another user read the key? Can they make your next <code>. ./secrets.sh</code> run their own commands?</p>
-<details class="hint"><summary>show hint</summary><pre>A file&#x27;s bits guard what is in it. The folder&#x27;s bits guard which names the folder holds.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>stat -c %A secrets.sh shows -rw-r--r-- at first. chmod 600 secrets.sh, then stat shows -rw-------.
+<p>Work in <code>~/code/security</code>, with made-up values only.</p>
+<ol><li>Predict first: <code>secrets.sh</code> has the bits <code>rw-------</code>, with no <code>x</code>. Does <code>source secrets.sh</code> still work? Does <code>./secrets.sh</code>? Try both and explain the difference.</li><li>Play the other user. Make the key file read-only for yourself with <code>chmod 400 secrets.sh</code>. Try to add a line: <code>echo &#x27;export APP_KEY=changed&#x27; &gt;&gt; secrets.sh</code>. Then write a second file and move it over the first. <code>-f</code> tells <code>mv</code> not to ask:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &#x27;echo &quot;this is not your file&quot;&#x27; &gt; other.sh
+mv -f other.sh secrets.sh
+source secrets.sh</pre></figure>
+<ol start="3"><li>Before you look: what are the bits of <code>secrets.sh</code> now? Check with <code>stat -c &#x27;%a %A %n&#x27; secrets.sh .</code> (the dot is the folder). Which bit allowed the replacing? Then make the key file again as in the example, with <code>600</code>.</li><li>Change one thing: does the <code>600</code> survive git? Make a throwaway repository, commit a copy of the key file, clone it and look:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>git init -q bits
+cp secrets.sh bits/
+cd bits
+git add secrets.sh
+git commit -q -m &quot;a made-up key&quot;
+cd ..
+git clone -q bits bits2
+stat -c &#x27;%a %n&#x27; bits/secrets.sh bits2/secrets.sh</pre></figure>
+<p>Predict the two numbers first. Remove both folders afterwards with <code>rm -rf bits bits2</code>.</p>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask which program opens the file in each case, and
+whether the file is read or started. For steps 2 and 3, a file&#x27;s bits
+guard its content; which bits guard the list of names in a folder?
+mv made no change to the old file: it changed what the name points
+at.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. source secrets.sh works: your shell opens the file to read it,
+   and r is set for you. ./secrets.sh says
 
-python3 key.py prints no key. After . ./secrets.sh it prints key of 6 characters: the key came from a file only you can read, and no command line held it.
+   bash: ./secrets.sh: Permission denied
 
-The folder: others cannot read the key, the file says 600. But writing in the folder lets them delete secrets.sh and put their own file there under the same name; your next . ./secrets.sh would run whatever they wrote. chmod 700 on the folder closes that hole.</pre></details>
+   because that asks the kernel to start the file, which needs x.
+   It would not help anyway: the script would run in a child.
+
+2. The echo with &gt;&gt; is refused:
+
+   bash: secrets.sh: Permission denied
+
+   The file has no w, not even for you. The mv works without a
+   word, and source then prints
+
+   this is not your file
+
+   Your shell ran a line you did not expect, from a file you had
+   made read-only.
+
+3. 644 -rw-r--r-- secrets.sh
+   755 drwxr-xr-x .
+
+   The name secrets.sh now belongs to the file that was other.sh,
+   with that file&#x27;s bits. The read-only file was never changed: the
+   folder was, and the folder has w for you. Here only you have
+   that w, so only you could do it. In a folder with w for others,
+   they could. For a folder of keys: chmod 700.
+
+   nvim secrets.sh       the line export APP_KEY=abc123
+   chmod 600 secrets.sh
+
+4. 600 bits/secrets.sh
+   644 bits2/secrets.sh
+
+   cp kept the bits. git did not: it stores the content and whether
+   the file may be run, and the clone made a new file under your
+   umask. Anyone who clones gets the key, readable by all.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which permission bits make a file readable and writable by you alone?</p><details><summary>show answer</summary><p>600</p></details></div>
-<div class="quiz"><p>Which command prints a file&#x27;s permission bits as digits?</p><details><summary>show answer</summary><p>stat -c %a FILE</p></details></div>
-<div class="quiz"><p>What does stat -c %A show for a file with 644?</p><details><summary>show answer</summary><p>-rw-r--r--</p></details></div>
-<div class="quiz"><p>Why does bash secrets.sh not give your shell the key?</p><details><summary>show answer</summary><p>A child bash runs the exports and they vanish with it. Only . ./secrets.sh runs the file in your own shell.</p></details></div>
+<div class="quiz"><p>A file <code>secrets.sh</code> holds the line <code>export APP_KEY=abc123</code>. You run <code>bash secrets.sh</code> and then a program that reads APP_KEY from the environment. It finds nothing. Why, and which command works?</p><details><summary>show answer</summary><p><code>bash secrets.sh</code> starts a child shell. The export changed that child&#x27;s environment, which ended with it; a child cannot change its parent. <code>source secrets.sh</code> makes your own shell run the line, so programs started afterwards receive the variable.</p></details></div>
+<div class="quiz"><p>On Linux a key file has the bits <code>rw-------</code> and lies in a folder with the bits <code>rwxrwxrwx</code>. What can another user do to it, and what not?</p><details><summary>show answer</summary><p>They cannot read or change its content: the file&#x27;s bits give them nothing. They can remove it or replace it with a file of their own under the same name, because the folder&#x27;s <code>w</code> bit decides about names. The folder needs <code>700</code>.</p></details></div>
+<div class="quiz"><p>A file with the bits <code>rw-------</code> belongs to you. A program you downloaded and started reads it without any error. Why did the permission bits not stop it?</p><details><summary>show answer</summary><p>The kernel compares users, not programs. Every process you start carries your UID, so it is the owner and the owner&#x27;s <code>rw-</code> applies. The bits guard against other users only.</p></details></div>
+<div class="quiz"><p>You commit a file with the mode 600 to a git repository, and someone clones it. Which mode does their copy have, and why?</p><details><summary>show answer</summary><p>644, with the usual umask. git stores a file&#x27;s content and whether it may be run, not the other permission bits. The clone creates a new file, and it gets the bits every new file gets.</p></details></div>
+<div class="quiz"><p>Why can <code>source secrets.sh</code> read a file that has no execute bit, while <code>./secrets.sh</code> is refused?</p><details><summary>show answer</summary><p><code>source</code> makes the running shell open the file and read its lines, which needs only the read bit. <code>./secrets.sh</code> asks the kernel to start the file as a program, and the kernel refuses a file without <code>x</code>.</p></details></div>
+<div class="quiz"><p>You write a real key into a new file and run <code>chmod 600</code> on it a minute later. What was wrong in between, and how do you avoid it?</p><details><summary>show answer</summary><p>The file was born with 644, so for that minute every user could read it. Make the empty file first, give it 600, and then write the key; or set <code>umask 077</code> in that terminal so that new files start closed.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing a real key first and running <code>chmod 600</code> after: for that moment the file was readable. Type <code>umask 077</code> in that terminal first; new files are then 600 from the start.</li><li>Committing secrets.sh into a repository: 600 means nothing once it is pushed. Keep it outside the project, or name it in <code>.gitignore</code>.</li><li>Running <code>bash secrets.sh</code>: a child bash runs the exports and they vanish with it. Use <code>. ./secrets.sh</code>.</li></ul>
+<ul><li>Running <code>bash secrets.sh</code> to load a key. A child shell runs the export and ends. Use <code>source secrets.sh</code>.</li><li>Writing the key first and closing the file afterwards. For that time it was readable by all. Make the file, <code>chmod 600</code> it, then write.</li><li>Guarding the file and forgetting the folder. In a folder that others may write, the file can be swapped for another. Give a folder of keys <code>700</code>.</li><li>Committing the key file. git does not keep <code>600</code>, and the history keeps the key for good. Keep the file outside every repository.</li><li>Reading <code>600</code> as &quot;safe&quot;. It keeps other users out. Every program you start is you, and may read the file.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A key rests in a file with the bits <code>600</code>, in a folder with <code>700</code>; the environment only carries it to the program.</li><li><code>source FILE</code> runs a file&#x27;s lines in your own shell, so its exports stay; a script run as a child cannot give you anything.</li><li>A file&#x27;s bits guard its content, and the folder&#x27;s <code>w</code> bit guards its name: a read-only file can still be replaced.</li><li>The kernel checks the user, not the program, so the bits do not protect a key from what you run yourself.</li><li>Permission bits stay with the file on this disk; git does not carry them.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small tool that puts tests, permissions and a key from the environment together.</p><button class="finish" data-id="security-basics-2" data-after="security-basics-1"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a project that puts the last lessons together, a small tested tool that starts by its name and refuses to run without its key.</p><button class="finish" data-id="security-basics-2" data-after="security-basics-1"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

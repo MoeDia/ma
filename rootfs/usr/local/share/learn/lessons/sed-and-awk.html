@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Change lines with sed, pick columns with awk</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Change lines with sed, pick columns with awk</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file holds three lines: a, b, a. What does <code>uniq</code> print for it, and what must stand before <code>uniq</code> in the pipeline to get each letter once? <span class="from">· <a href="text-tools.html">Tools that read lines: grep, sort, uniq, cut</a></span></p><details><summary>show answer</summary><p>All three lines, a, b, a. <code>uniq</code> compares a line only with the line just before it, and here no neighbours are equal. Put <code>sort</code> first: then equal lines are neighbours and <code>uniq</code> prints a and b.</p></details></div><div class="quiz"><p>How many files does <code>touch $title</code> make when <code>title=&quot;Norwegian Wood&quot;</code>? <span class="from">· <a href="bash-variables-quotes.html">Names for values, quotes that keep them whole</a></span></p><details><summary>show answer</summary><p>Two: Norwegian and Wood. The unquoted value is split at the space.</p></details></div><div class="quiz"><p>In Python, <code>a = Book(&quot;Kokoro&quot;, 248)</code> and <code>b = Book(&quot;Emma&quot;, 474)</code>. After <code>a.read(30)</code>, why is <code>b.done</code> unchanged, although both objects use the same <code>read</code> function? <span class="from">· <a href="classes-objects.html">Your own kind of value: classes</a></span></p><details><summary>show answer</summary><p>The function is shared, because it lives once in the class. The data is not: each instance has its own attributes. <code>read</code> changed <code>self.done</code>, and in that call <code>self</code> was <code>a</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>The filters of the last lesson each do one fixed thing: <code>grep</code> keeps lines, <code>cut</code> keeps fields, <code>sort</code> orders. None of them can change a word inside a line, add up a column, or keep the lines whose third field is over 1000. The problem is the gap between a fixed tool and a whole Python program.</p>
+<p>Two filters fill it. Each takes a small program of your own as its first argument and runs it once for every line it reads.</p>
+<p class="term"><dfn>sed</dfn> the stream editor: a filter that reads a line, runs your editing commands on it, and prints the result. <code>sed &#x27;s/old/new/&#x27;</code> replaces the first <code>old</code> on each line with <code>new</code>.</p>
+<p>sed&#x27;s commands are single letters. <code>s/old/new/</code> substitutes; a <code>g</code> after the last slash replaces every match on the line, not only the first. <code>p</code> prints the line, <code>d</code> deletes it. An address in front limits a command to some lines: <code>3</code> is line 3, <code>2,4</code> lines 2 to 4, <code>$</code> the last line, and <code>/train/</code> every line that holds the pattern. With <code>-n</code>, sed prints nothing by itself, so <code>sed -n &#x27;2,4p&#x27;</code> shows only lines 2 to 4.</p>
+<p><code>sed -i</code> changes the file itself and prints nothing. There is no undo. Run the command without <code>-i</code> first and read the output; <code>-i.bak</code> keeps the old file under the name with <code>.bak</code> added.</p>
+<p class="term"><dfn>awk</dfn> a filter with a small language for lines made of fields. It cuts each line into <code>$1</code>, <code>$2</code> and so on, then runs each of your rules: a pattern, and an action in curly braces that runs when the pattern is true.</p>
+<p>In awk, <code>$0</code> is the whole line, <code>NF</code> the number of fields and <code>$NF</code> the last one, and <code>NR</code> the number of the line. <code>-F,</code> makes the comma the separator. Without <code>-F</code>, fields are cut at runs of spaces, however many, which is what <code>cut</code> could not do. A rule with no pattern runs on every line. A rule with no action prints the line. The pattern <code>END</code> is true once, after the last line.</p>
+<p>Write the program in single quotes, always. <code>$1</code> must reach awk as you typed it, and inside double quotes bash would put its own <code>$1</code> there first.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/bash</code>, with <code>spend.csv</code> from the last lesson. First sed. Guess the first line of each output:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+sed &#x27;s/o/0/&#x27; spend.csv | head -n 2
+sed &#x27;s/o/0/g&#x27; spend.csv | head -n 2
+sed -n &#x27;/Kobe/s/food/meal/p&#x27; spend.csv</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Ky0to,food,900
+Osaka,f0od,1200
+Ky0t0,f00d,900
+Osaka,f00d,1200
+Kobe,meal,1500</pre></figure>
+<p>Without <code>g</code>, only the first <code>o</code> of each line changed. The third command reads: on lines that hold Kobe, substitute, and print the line if a substitution was made. <code>-n</code> kept every other line off the screen.</p>
+<p>Now awk. One rule with a pattern, then a sum:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>awk -F, &#x27;$3 &gt; 1000 { print $1, $3 }&#x27; spend.csv
+awk -F, &#x27;{ sum += $3 } END { print sum }&#x27; spend.csv</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Osaka 1200
+Kobe 1500
+Kyoto 1100
+6410</pre></figure>
+<p>The first program ran its action only where field 3 was over 1000. The comma in <code>print $1, $3</code> puts a space between the two. The second program has two rules: one with no pattern, which added field 3 to <code>sum</code> on all eight lines, and <code>END</code>, which printed the total once. <code>sum</code> was never set to 0: a name awk has not seen counts as 0 in sums.</p>
+<p>Now the case that surprises. Leave out <code>-F,</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>awk &#x27;{ print $2 }&#x27; spend.csv | head -n 3</pre></figure>
+<p>It prints three empty lines. awk cut each line at spaces, and there are none, so the whole line is <code>$1</code> and <code>$2</code> is empty. An empty field is not an error in awk. It printed nothing, eight times, and reported success.</p>
+<h2 id="deeper">deeper</h2>
+<p>Both tools are the same loop, and you write only its body:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> sed &#x27;s/food/meal/&#x27;              awk -F, &#x27;$3 &gt; 1000 { n += 1 }
+                                          END { print n }&#x27;
+ for each line of input:         for each line of input:
+   1 read it into a buffer         1 read it, cut it into $1 $2 ...
+   2 run the commands whose        2 for each rule: if its pattern
+     address fits this line          is true, run its action
+   3 print the buffer            after the last line:
+     (not with -n)                 run the END rule</pre></figure>
+<p>Step 3 on the left explains a classic slip: <code>sed &#x27;2,4p&#x27;</code> without <code>-n</code> shows lines 2 to 4 twice, once from <code>p</code> and once from the print at the end of every round.</p>
+<p>Names in awk live across the rounds, like the running total you kept across the turns of a Python loop. awk also has the dictionary: <code>sum[$1] += $3</code> keeps one total for each different first field.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>awk -F, &#x27;{ sum[$1] += $3 } END { for (c in sum) print sum[c], c }&#x27; \
+  spend.csv | sort -n -r</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3060 Kyoto
+1910 Kobe
+1440 Osaka</pre></figure>
+<p>The <code>\</code> at the end of a line tells bash that the command goes on. awk gives the keys in no fixed order, so <code>sort</code> ranks them.</p>
+<p><code>sed -i</code> does not write into your file. It writes the changed lines to a new file beside it and then renames that over the old name: <code>ls -i</code>, from the lesson on links, shows a different inode number afterwards. That is why it escapes the trap of <code>sed ... f &gt; f</code>, where the shell empties <code>f</code> before sed reads it.</p>
+<p>Where the simple story ends: both tools see lines, not meaning. <code>-F,</code> cuts at every comma, so in a real CSV line such as <code>&quot;Nara, old town&quot;,food,700</code> awk&#x27;s <code>$3</code> is <code>food</code>. Python&#x27;s <code>csv</code> module knows the quoting rule. Reach for Python when the data has structure of that kind (quotes, JSON, nesting), when the program grows past a line or two, or when it needs tests and error handling.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash</code>. Start with a copy to practise on: <code>cp spend.csv copy.csv</code>.</p>
+<ol><li>Predict, then run: how many lines does <code>sed &#x27;/train/d&#x27; copy.csv | wc -l</code> count? Is <code>copy.csv</code> changed afterwards?</li><li>Change <code>train</code> to <code>rail</code> in <code>copy.csv</code> itself. Look at the result on the screen first, then do it with a backup. Check with <code>grep -c rail copy.csv</code>.</li><li>Run <code>wc -l spend.csv trip.txt packing.txt</code>. Predict what <code>cut -d&#x27; &#x27; -f1</code> makes of that output, try it, then print each name followed by its count with awk.</li><li>With awk, print the total of the food lines only.</li><li>Change one thing and predict: in the sum of the example, write <code>$1</code> in place of <code>$3</code>. What is printed, and why is there no error?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 2 the order is: sed without -i, read, then sed -i.bak. In
+step 4 the pattern compares a field with a text: $2 == &quot;food&quot;. In
+step 5, ask what awk makes of the text Kyoto when a number is
+needed.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 5. The three train lines are deleted from what sed prints.
+   copy.csv is unchanged: without -i, sed only reads the file
+   and writes to its stdout.
+
+2. sed &#x27;s/train/rail/&#x27; copy.csv
+   sed -i.bak &#x27;s/train/rail/&#x27; copy.csv
+   grep -c rail copy.csv
+
+   3
+
+   The folder now holds copy.csv and the old lines in
+   copy.csv.bak.
+
+3.   8 spend.csv
+     3 trip.txt
+     2 packing.txt
+    13 total
+
+   wc lines its numbers up with spaces in front. For cut every
+   space is a separator, so field 1 is the empty text before the
+   first space: four empty lines. awk cuts at runs of spaces
+   and ignores the ones in front:
+
+   wc -l spend.csv trip.txt packing.txt | awk &#x27;{ print $2, $1 }&#x27;
+
+   spend.csv 8
+   trip.txt 3
+   packing.txt 2
+   total 13
+
+4. awk -F, &#x27;$2 == &quot;food&quot; { sum += $3 } END { print sum }&#x27; spend.csv
+
+   4700
+
+5. 0. A text that does not start with a number counts as 0 in
+   a sum, so awk added 0 eight times. awk treats a field as a
+   number or as text according to how it is used, and never
+   complains.
+
+Tidy up: rm copy.csv copy.csv.bak</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p><code>sed &#x27;s/a/b/&#x27;</code> is run on the line <code>banana</code>. What comes out, and what do you add to change every a?</p><details><summary>show answer</summary><p><code>bbnana</code>. <code>s</code> replaces only the first match on each line. A <code>g</code> after the last slash, <code>s/a/b/g</code>, replaces all of them and gives <code>bbnbnb</code>.</p></details></div>
+<div class="quiz"><p><code>sed &#x27;2,4p&#x27; file</code> prints lines 2 to 4 twice and all other lines once. Why, and how do you print only lines 2 to 4?</p><details><summary>show answer</summary><p>sed prints every line by itself at the end of each round, and <code>p</code> prints the addressed lines once more. <code>-n</code> switches the automatic print off: <code>sed -n &#x27;2,4p&#x27; file</code>.</p></details></div>
+<div class="quiz"><p>In <code>awk -F, &#x27;{ sum += $3 } END { print sum }&#x27; costs.csv</code>, how often does each of the two rules run for a file of 100 lines, and why is <code>sum</code> not lost between lines?</p><details><summary>show answer</summary><p>The first rule has no pattern, so it runs 100 times, once per line. <code>END</code> runs once, after the last line. awk&#x27;s names belong to the whole run, not to one line, so <code>sum</code> grows from round to round.</p></details></div>
+<div class="quiz"><p>A file has fields separated by commas. <code>awk &#x27;{ print $2 }&#x27; file</code> prints only empty lines and no error. What happened?</p><details><summary>show answer</summary><p>Without <code>-F,</code> awk cuts lines at spaces. A line with no space is one field, so <code>$2</code> is empty, and printing an empty field is allowed. Add <code>-F,</code>.</p></details></div>
+<div class="quiz"><p>Someone writes <code>awk &quot;{ print $1 }&quot; names.txt</code> with double quotes, and whole lines are printed in place of the first field. Why?</p><details><summary>show answer</summary><p>Inside double quotes bash expands <code>$1</code> itself, to its own first argument, which is empty at the prompt. awk receives the program <code>{ print }</code>, which prints the whole line. Single quotes pass <code>$1</code> to awk unchanged.</p></details></div>
+<div class="quiz"><p>Why does <code>sed -i &#x27;s/x/y/&#x27; notes.txt</code> work, when <code>sed &#x27;s/x/y/&#x27; notes.txt &gt; notes.txt</code> leaves an empty file?</p><details><summary>show answer</summary><p>With <code>&gt;</code>, the shell empties notes.txt before sed starts, so sed reads nothing. <code>sed -i</code> reads the old file, writes the result to a new file beside it, and renames the new file over the old name at the end.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Running <code>sed -i</code> on the only copy without looking first. A wrong pattern rewrites the file at once and there is no undo. Run it without <code>-i</code>, read the output, then use <code>-i.bak</code>.</li><li>Forgetting <code>g</code> in <code>s/old/new/</code>. Only the first match on each line changes, and the rest slip through unseen. Add <code>g</code> when every match is meant.</li><li>Forgetting <code>-n</code> with <code>p</code>. Each addressed line appears twice, because sed also prints every line by itself.</li><li>Double quotes round an awk program. bash replaces <code>$1</code> before awk sees it. Use single quotes.</li><li>Forgetting <code>-F,</code> for a comma file. Every line is one field, the other fields are empty, and awk says nothing.</li><li>Splitting real CSV, with quoted commas, by <code>-F,</code>. The fields come out wrong without any error. Use Python&#x27;s <code>csv</code> module for such files.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>sed and awk are filters that run your small program once for every line they read.</li><li><code>sed &#x27;s/old/new/g&#x27;</code> changes text, an address such as <code>2,4</code> or <code>/word/</code> chooses the lines, and <code>-n</code> with <code>p</code> prints only those.</li><li><code>sed -i</code> rewrites the file with no undo: look first, and keep a <code>.bak</code>.</li><li>awk cuts each line into <code>$1</code> to <code>$NF</code> and runs <code>pattern { action }</code> rules; its names live across lines, and <code>END</code> runs after the last.</li><li>When the data has quoting or nesting, or the program grows, write it in Python.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: find and xargs, which walk a tree of folders and run a command on every file that passes a test.</p><button class="finish" data-id="sed-and-awk" data-after="text-tools"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

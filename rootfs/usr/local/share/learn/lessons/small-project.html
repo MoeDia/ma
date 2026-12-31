@@ -2,68 +2,177 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A small tool, one piece at a time</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>A small tool, one piece at a time</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which block runs when an exception of its name rises in the try? <span class="from">· <a href="try-except.html">Try one step, and catch its failure</a></span></p><details><summary>show answer</summary><p>except</p></details></div><div class="quiz"><p>A Python program reads years from a CSV file and computes <code>year // 10 * 10</code>. It stops with a TypeError. Why, and what is the repair? <span class="from">· <a href="proj-shelf.html">Project: the bookshelf by decade</a></span></p><details><summary>show answer</summary><p>Every cell of a CSV file arrives as a string, and <code>//</code> cannot divide text. Convert first: <code>int(year) // 10 * 10</code>.</p></details></div><div class="quiz"><p>A Python function is <code>def clear(basket):</code> with the body <code>basket = []</code>. After <code>mine = [&quot;tea&quot;]</code> and <code>clear(mine)</code>, why does <code>mine</code> still hold [&quot;tea&quot;]? <span class="from">· <a href="function-arguments.html">Arguments give a function something to use</a></span></p><details><summary>show answer</summary><p><code>basket = []</code> moves the parameter name to a new empty list. It changes no object, and the caller&#x27;s name <code>mine</code> still points at the old list. A function cannot move the caller&#x27;s names; it can only change objects it was handed.</p></details></div><h2 id="idea">idea</h2>
-<p>Today you build a tool from what you know: a function, a file, a dictionary, a loop and a <code>try</code>. It counts the words in a text file.</p>
-<p class="term"><dfn>split()</dfn> text.split() cuts the text at spaces and line breaks, and gives a list of the words</p>
-<p>The counting line, <code>counts[word] = counts.get(word, 0) + 1</code>, reads: the word&#x27;s count so far, or 0 when it is new, plus 1.</p>
-<p>Never type a whole program and then run it. Plan it in pieces, each small enough to check:</p>
-<ul><li>Read the file&#x27;s words, or nothing when the file is missing.</li><li>Count the words in a dictionary.</li><li>Print each word with its count.</li></ul>
-<p>Run after every piece. When a run goes wrong, the bug is in the few lines you just typed.</p>
-<p>A dictionary keeps its keys in the order they arrived. So the counts print in the order the words were first seen. The loop walks the words once; each word costs one quick look-up and one store, however long the dictionary grows.</p>
-<p>Python&#x27;s own toolbox already holds a word counter, <code>collections.Counter</code>. Building one yourself first shows you what it does.</p>
+<main><article><p class="label">programming · 35 min</p><h1>A small tool, one piece at a time</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, a <code>try</code> block has three lines and the second one raises a ValueError that an <code>except ValueError:</code> below catches. Which lines run, and where does the program go on afterwards? <span class="from">· <a href="try-except.html">Try one step, and catch its failure</a></span></p><details><summary>show answer</summary><p>The first line runs, the second raises, and the third is skipped. The <code>except</code> block runs, and then the program goes on after the whole <code>try</code> statement. It never returns to the line that failed or to the rest of the block.</p></details></div><div class="quiz"><p>A Python program reads years from a CSV file and computes <code>year // 10 * 10</code>. It stops with a TypeError. Why, and what is the repair? <span class="from">· <a href="proj-shelf.html">Project: the bookshelf by decade</a></span></p><details><summary>show answer</summary><p>Every cell of a CSV file arrives as a string, and <code>//</code> cannot divide text. Convert first: <code>int(year) // 10 * 10</code>.</p></details></div><div class="quiz"><p>A Python function is <code>def clear(basket):</code> with the body <code>basket = []</code>. After <code>mine = [&quot;tea&quot;]</code> and <code>clear(mine)</code>, why does <code>mine</code> still hold [&quot;tea&quot;]? <span class="from">· <a href="function-arguments.html">Arguments give a function something to use</a></span></p><details><summary>show answer</summary><p><code>basket = []</code> moves the parameter name to a new empty list. It changes no object, and the caller&#x27;s name <code>mine</code> still points at the old list. A function cannot move the caller&#x27;s names; it can only change objects it was handed.</p></details></div><h2 id="idea">idea</h2>
+<p>You now know enough Python to write a tool you would use: one that takes a file on the command line, does a job, prints a result, and says something sensible when the file is missing. The tool of this lesson counts the words in a text file and lists the most frequent first. What the lesson teaches is the way to build it.</p>
+<p>Do not type a whole program and then run it. When forty new lines fail, the mistake can be in any of them. When five new lines fail, it is in those five. So cut the job into pieces small enough to check, and run after every piece.</p>
+<p>The pieces come from the shapes of the data, as in the bookshelf project:</p>
+<ul><li><code>read_words(path)</code>: a path goes in, a list of words comes out.</li><li><code>count_words(words)</code>: a list of words goes in, a dictionary of counts comes out.</li><li><code>ranked(counts)</code>: that dictionary goes in, a list of pairs comes out, the largest count first.</li><li><code>main()</code>: reads the command line, calls the three, and prints.</li></ul>
+<p>The first three take values and return values. They print nothing and know nothing about the command line, so each can be tried alone with a small input. Only <code>main</code> touches the outside world: the arguments, the screen, and the one failure worth catching.</p>
+<p>That failure is a missing file, and the place to catch it is a design choice. <code>read_words</code> could catch it and return an empty list. Then a missing file and an empty file would look the same to the rest of the program, which is the &quot;special value&quot; mistake from the lesson on exceptions. So <code>read_words</code> lets the exception climb, and <code>main</code>, which can talk to the person, catches it.</p>
+<p>Two tools are new.</p>
+<p class="term"><dfn>split</dfn> <code>text.split()</code> cuts a string at every run of spaces and newlines and returns the list of the pieces. The pieces never hold a space, and an empty string gives an empty list.</p>
+<p class="term"><dfn>sys.exit</dfn> <code>sys.exit(&quot;why&quot;)</code> ends the program at once: it prints the text on stderr and sets the exit code to 1. With no argument it ends quietly with code 0.</p>
 <h2 id="example">example</h2>
-<p>A line of colours, cut into words, then counted. Run <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code>, then save this as <code>colours.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>line = &quot;red blue red&quot;
+<p>The middle of the tool, tried on a string before any file exists. In <code>~/code/python</code>, write <code>colours.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>line = &quot;red blue red\nGreen  blue, red&quot;
 words = line.split()
 print(words)
+
 counts = {}
 for word in words:
     counts[word] = counts.get(word, 0) + 1
 print(counts)</pre></figure>
-<p>Run <code>python3 colours.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>[&#x27;red&#x27;, &#x27;blue&#x27;, &#x27;red&#x27;]
-{&#x27;red&#x27;: 2, &#x27;blue&#x27;: 1}</pre></figure>
+<p>The string holds a newline, two spaces in a row, a capital and a comma. Guess the list, and how many keys the dictionary gets.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 colours.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;red&#x27;, &#x27;blue&#x27;, &#x27;red&#x27;, &#x27;Green&#x27;, &#x27;blue,&#x27;, &#x27;red&#x27;]
+{&#x27;red&#x27;: 3, &#x27;blue&#x27;: 1, &#x27;Green&#x27;: 1, &#x27;blue,&#x27;: 1}</pre></figure>
+<p><code>split</code> cut at the single spaces, at the newline and at the double space alike, and left no empty piece. The counting line is the running total of the lesson on dictionaries: <code>counts.get(word, 0)</code> is the count so far, or 0 for a new word, and the assignment stores one more.</p>
+<p>The surprise is the dictionary. There are four keys, and <code>blue</code> is counted once. <code>split</code> knows about spaces and nothing else, so the comma stayed on <code>blue,</code>. A dictionary key must match character for character, as the lesson on hash tables showed: <code>blue,</code> hashes to another place than <code>blue</code>, and <code>Green</code> is not <code>green</code>. What a tool counts is decided by how it cuts and cleans its words, before any counting starts.</p>
+<p>Now ending a program on purpose:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import sys; sys.exit(&quot;no such file: none.txt&quot;)&#x27;
+echo $?</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>no such file: none.txt
+1</pre></figure>
+<p>One line for the person, on stderr, and exit code 1 for the shell. No traceback, because the program ended itself.</p>
+<h2 id="deeper">deeper</h2>
+<p>The finished tool has a middle and an edge:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the edge: main()                   the middle: values in, values out
+
+ command line --&gt; parse_args
+                      |
+                      |  path
+                      v
+                 try: read_words(path) -------&gt; list of words
+                 except FileNotFoundError:           |
+                      sys.exit(...)                  v
+                                    count_words(words) --&gt; dictionary
+                                                             |
+                                                             v
+                                    ranked(counts) ------&gt; list of pairs
+                      .----------------------------------------&#x27;
+                      v
+ screen &lt;-------- print each pair</pre></figure>
+<p>Everything that can go wrong because of the world enters at the edge: a wrong command line, which <code>argparse</code> refuses with code 2, and a path that cannot be read, which <code>main</code> turns into one line and code 1. A failure in the middle is something else. If <code>count_words</code> raises, the code is wrong, and the traceback it prints is what you need. That is why the <code>try</code> holds one call and names one kind.</p>
+<p>The exit code is part of what a tool says. The shell reads it, as the lesson on tracebacks showed with <code>echo $?</code>, and other programs decide by it whether to go on. The message goes to stderr for the same reason tracebacks do: the normal output may be sent into a file or a pipe, and a complaint should still reach the screen.</p>
+<p>The functions in the middle can be used without the tool. The guard <code>if __name__ == &quot;__main__&quot;:</code> keeps <code>main</code> from running on import, so <code>python3 -c &#x27;import count; print(count.count_words([&quot;a&quot;, &quot;b&quot;, &quot;a&quot;]))&#x27;</code> prints <code>{&#x27;a&#x27;: 2, &#x27;b&#x27;: 1}</code>. A small input and one look at the answer is a test.</p>
+<p>How does the work grow? Reading and cutting walk the text once. Counting is one look in a hash table for each word, however many keys there are, so it is O(n) for n words. Sorting k different words costs O(k log k). A text of a million words is counted in a fraction of a second.</p>
+<p><code>ranked</code> sorts with <code>key=</code> and <code>reverse=True</code>, and the sort is stable, so words with equal counts stay in the order they were first seen.</p>
+<p>The lesson on the standard library showed <code>Counter</code>. <code>Counter(words).most_common(3)</code> does the work of <code>count_words</code> and <code>ranked</code> in one call. You built the two by hand to know what that call does. In your next tool, use it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Make a file of words first:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
+<p>Make a file of words:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
 printf &#x27;red blue red green blue red\n&#x27; &gt; words.txt</pre></figure>
-<p>Build <code>count.py</code> in three pieces, running <code>python3 count.py</code> after each.</p>
-<p>Piece 1: a function <code>count_words(path)</code> that reads the file&#x27;s words inside a <code>try</code>, and returns <code>{}</code> when the file is not found. For now it returns the list of words. Print <code>count_words(&quot;words.txt&quot;)</code> and <code>count_words(&quot;none.txt&quot;)</code>: six words, then <code>{}</code>.</p>
-<p>Piece 2: instead of returning the words, count them into a dictionary and return that.</p>
-<p>Piece 3: loop over the result&#x27;s <code>.items()</code> and print each word and its count on its own line; keep the <code>none.txt</code> line.</p>
-<p>Then predict: run <code>printf &#x27;Red blue\n&#x27; &gt;&gt; words.txt</code>. What does the tool print now, and why is <code>Red</code> not counted with <code>red</code>? Which line would you change?</p>
-<details class="hint"><summary>show hint</summary><pre>In piece 1 the function returns words, the list; a missing file already gives {}.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>def count_words(path):
-    try:
-        with open(path) as f:
-            words = f.read().split()
-    except FileNotFoundError:
-        return {}
-    counts = {}
-    for word in words:
-        counts[word] = counts.get(word, 0) + 1
-    return counts
+<p>Build <code>count.py</code> in four pieces. After each of the first three, put a trial <code>print</code> at the bottom, run <code>python3 count.py</code>, and take the trial line out.</p>
+<ol><li>Piece 1. Write <code>read_words(path)</code>: it opens the file, and returns its text in small letters, cut into words. Try it with <code>print(read_words(&quot;words.txt&quot;))</code>.</li><li>Piece 2. Write <code>count_words(words)</code>, with the counting loop of the example. It returns the dictionary. Try it on the result of piece 1.</li><li>Piece 3. Write <code>ranked(counts)</code>: it returns the pairs of the dictionary, sorted by count, the largest first. Predict <code>ranked({&quot;a&quot;: 1, &quot;b&quot;: 3, &quot;c&quot;: 1})</code>, then try it.</li><li>Piece 4. Import <code>argparse</code> and <code>sys</code>. Write <code>main()</code>: a positional argument <code>path</code>, and an option <code>--top</code> with <code>type=int</code>. Call <code>read_words</code> inside a <code>try</code>; if the file is not found, end with <code>sys.exit</code> and the message <code>count.py: no such file:</code> and the path. Print each pair as <code>f&quot;{n:&gt;4} {word}&quot;</code>. If <code>--top</code> was given, print only that many: the slice <code>pairs[:args.top]</code> holds the first ones. End the file with the guard. Run <code>python3 count.py words.txt</code>, then add <code>--top 2</code>.</li><li>Predict the output and the exit code of each: <code>python3 count.py none.txt</code>, then <code>python3 count.py</code> with nothing after it.</li><li>Predict, then change the data: run <code>printf &#x27;Red blue.\n&#x27; &gt;&gt; words.txt</code> and run the tool. How many lines print? Which function do you change so that <code>blue.</code> counts as <code>blue</code>? <code>word.strip(&quot;.,;:!?&quot;)</code> gives a word without those characters at its ends.</li><li>Predict: what does <code>python3 count.py .</code> do, and why does your <code>except</code> not catch it?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Piece 1 is f.read().lower().split() inside a with block. Piece 3
+is the sorted call from the lesson on sorting with keys: over
+counts.items(), with a lambda that gives pair[1], and reverse=True.
+In piece 4, args.top is None when the option was not given. For
+step 7, look at the family picture in the lesson on exceptions.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>3. [(&#x27;b&#x27;, 3), (&#x27;a&#x27;, 1), (&#x27;c&#x27;, 1)]. The sort is stable, so a stays
+   before c.
+
+4. count.py:
+
+   import argparse
+   import sys
 
 
-for word, n in count_words(&quot;words.txt&quot;).items():
-    print(word, n)
-print(count_words(&quot;none.txt&quot;))
+   def read_words(path):
+       with open(path) as f:
+           return f.read().lower().split()
 
-It prints:
-red 3
-blue 2
-green 1
-{}
 
-After the extra line it prints red 3, blue 3, green 1, Red 1, then {}. A key must match letter for letter. Change the read line to words = f.read().lower().split() so every letter is small. Put words.txt back with the first printf.</pre></details>
+   def count_words(words):
+       counts = {}
+       for word in words:
+           counts[word] = counts.get(word, 0) + 1
+       return counts
+
+
+   def ranked(counts):
+       pairs = counts.items()
+       return sorted(pairs, key=lambda pair: pair[1], reverse=True)
+
+
+   def main():
+       parser = argparse.ArgumentParser(description=&quot;Count the words.&quot;)
+       parser.add_argument(&quot;path&quot;, help=&quot;a text file&quot;)
+       parser.add_argument(&quot;--top&quot;, type=int, help=&quot;show this many&quot;)
+       args = parser.parse_args()
+
+       try:
+           words = read_words(args.path)
+       except FileNotFoundError:
+           sys.exit(f&quot;count.py: no such file: {args.path}&quot;)
+
+       pairs = ranked(count_words(words))
+       if args.top is not None:
+           pairs = pairs[:args.top]
+       for word, n in pairs:
+           print(f&quot;{n:&gt;4} {word}&quot;)
+
+
+   if __name__ == &quot;__main__&quot;:
+       main()
+
+   python3 count.py words.txt
+
+      3 red
+      2 blue
+      1 green
+
+   With --top 2, only the first two lines.
+
+5. python3 count.py none.txt prints
+   count.py: no such file: none.txt
+   and the exit code is 1: your own message, from sys.exit.
+
+   python3 count.py prints a usage line and
+   count.py: error: the following arguments are required: path
+   and the exit code is 2: argparse refused the line before main
+   called anything.
+
+6. Four lines:
+
+      4 red
+      2 blue
+      1 green
+      1 blue.
+
+   Red joined red, because read_words makes every letter small.
+   The full stop stayed on &quot;blue.&quot;, which is another key. Change
+   read_words, the piece that decides what a word is:
+
+       with open(path) as f:
+           words = f.read().lower().split()
+       return [word.strip(&quot;.,;:!?&quot;) for word in words]
+
+   Now blue has 3. Put the file back with the first printf.
+
+7. It stops with a traceback that ends:
+
+   IsADirectoryError: [Errno 21] Is a directory: &#x27;.&#x27;
+
+   That is a kind of OSError, but not a FileNotFoundError, so the
+   except line does not fit and the exception climbs out. To cover
+   every refusal by the kernel, catch the family and show its
+   message:
+
+       except OSError as e:
+           sys.exit(f&quot;count.py: {e}&quot;)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does &quot;red blue&quot;.split() give?</p><details><summary>show answer</summary><p>[&#x27;red&#x27;, &#x27;blue&#x27;]</p></details></div>
-<div class="quiz"><p>What does counts.get(&quot;pink&quot;, 0) give when pink is not a key?</p><details><summary>show answer</summary><p>0</p></details></div>
-<div class="quiz"><p>What does &quot;a  b\nc&quot;.split() give?</p><details><summary>show answer</summary><p>[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]. Any run of spaces or line breaks cuts.</p></details></div>
-<div class="quiz"><p>When do you run a program you are building?</p><details><summary>show answer</summary><p>After every piece.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>&quot;a  b\nc&quot;.split()</code> give, and what does <code>&quot;blue, red&quot;.split()</code> give?</p><details><summary>show answer</summary><p><code>[&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</code> and <code>[&#x27;blue,&#x27;, &#x27;red&#x27;]</code>. <code>split()</code> cuts at every run of spaces and newlines and leaves no empty pieces. It knows nothing about commas, so the comma stays on the word.</p></details></div>
+<div class="quiz"><p>A Python function <code>read_words(path)</code> could catch FileNotFoundError and return an empty list. Why is it better to let the exception climb to <code>main</code> and catch it there?</p><details><summary>show answer</summary><p>An empty list would make a missing file look the same as an empty file, and the rest of the program could not tell them apart. <code>main</code> is the place that can talk to the person: it can print one clear line and end with exit code 1.</p></details></div>
+<div class="quiz"><p>Why build a program in small pieces and run it after each one, when the whole plan is already clear?</p><details><summary>show answer</summary><p>A failure is then in the few lines added last, not somewhere in the whole file. Each piece can be tried with a small input whose answer is known before the next piece depends on it.</p></details></div>
+<div class="quiz"><p>A word-counting dictionary in Python shows <code>red</code> and <code>Red</code> as two keys with their own counts. Why, and where in a program should it be repaired?</p><details><summary>show answer</summary><p>A dictionary key must match character for character, and a capital is another character. Repair it where the words are made, by turning the text to small letters before it is cut, so that every later step sees one spelling.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>sys.exit(&quot;no such file&quot;)</code> do, and how does the result differ from an exception that nothing catches?</p><details><summary>show answer</summary><p>It ends the program, prints the text on stderr, and sets the exit code to 1. There is no traceback: the program ended on purpose with a message for the person, where an uncaught exception prints the chain of calls for the programmer.</p></details></div>
+<div class="quiz"><p>A command-line tool has three functions that take and return values, and a <code>main</code> that reads arguments and prints. Why should only <code>main</code> contain the <code>try</code> for a missing file?</p><details><summary>show answer</summary><p>A missing file is a failure of the outside world, and <code>main</code> is the edge where the program meets the world and can report to the person. A failure inside the other functions is a mistake in the code, and it should keep its traceback.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing the whole program before the first run: when it fails, the bug could be anywhere. Run after every piece.</li><li>Writing <code>counts[word] = counts[word] + 1</code> for a new word: Python stops with a <code>KeyError</code>. Use <code>counts.get(word, 0) + 1</code>, which gives 0 for a new word.</li><li>Putting the printing inside <code>count_words</code>: the function can no longer be reused, and its caller gets <code>None</code>. Let the function answer with a value, and let the caller print.</li></ul>
+<ul><li>Typing the whole program before the first run. When it fails, the mistake could be anywhere. Run after every piece.</li><li>Writing <code>counts[word] = counts[word] + 1</code> for a word not yet seen. Python stops with a KeyError. <code>counts.get(word, 0) + 1</code> gives 0 for a new word.</li><li>Printing inside <code>count_words</code>. The function can then be used for nothing else, and its caller gets <code>None</code>. Return the value, and print in <code>main</code>.</li><li>Catching the missing file deep inside and returning an empty result. The program then answers &quot;no words&quot; for a file that is not there. Let it climb, and report it at the edge.</li><li>Printing an error with plain <code>print</code> and carrying on. The message goes into the normal output, and the exit code says all went well. Use <code>sys.exit</code> with the message.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Cut a tool into functions that turn one shape of data into the next, and one <code>main</code> at the edge.</li><li>Run after every piece, with a small input whose answer you know.</li><li>Functions in the middle return values and let failures climb; <code>main</code> catches the failures of the outside world and reports them.</li><li>A tool speaks through its output, a message on stderr, and its exit code: 0 for done, 1 for failed, 2 for called wrongly.</li><li>What a counter counts is decided where the words are cut and cleaned.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a method for finding a bug, when a program runs but answers wrong.</p><button class="finish" data-id="small-project" data-after="try-except"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: classes, which join the data of a thing and the functions that work on it under one name, your own kind of value.</p><button class="finish" data-id="small-project" data-after="try-except"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

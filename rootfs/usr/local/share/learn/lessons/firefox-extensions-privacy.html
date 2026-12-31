@@ -2,42 +2,107 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Few extensions, few leaks</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>Few extensions, few leaks</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Firefox&#x27;s address bar, <code>kernel.org</code> opens a site but <code>kernel org</code> gives search results. What rule decides? <span class="from">· <a href="firefox-search-tabs.html">Finding things fast in Firefox</a></span></p><details><summary>show answer</summary><p>Firefox treats a line as an address only if it looks like a site&#x27;s name: no space, and a dot followed by an ending that sites use. A space cannot be in a site&#x27;s name, so the second line is handed to the search engine.</p></details></div><div class="quiz"><p>A PNG picture is renamed from photo.png to photo.txt. Is it still a picture, and what happens when you press Enter on it in Thunar? <span class="from">· <a href="opening-files.html">Opening files with Thunar, gThumb, zathura and LibreOffice</a></span></p><details><summary>show answer</summary><p>It is still a picture: renaming changes a name, not the bytes. Thunar goes by the name&#x27;s ending first, takes it for text and opens the editor, which shows nonsense. Rename it back.</p></details></div><div class="quiz"><p>Why are ordinary programs not allowed to read the disk directly, and what do they do instead? <span class="from">· <a href="what-a-computer-is.html">Inside the box: processor, memory, disk</a></span></p><details><summary>show answer</summary><p>Many programs share one disk, and a mistake in one could destroy the files of another. Each program asks the kernel with a system call, and the kernel, the only program that controls the hardware, does the reading.</p></details></div><h2 id="idea">idea</h2>
-<p>Firefox on this PC is set up by a rules file, not by clicking through its settings. The file is <code>/etc/firefox/policies/policies.json</code>. Firefox reads it at every start, and an update never replaces it.</p>
-<p class="term"><dfn>policy</dfn> a rule for Firefox written by the PC&#x27;s owner in a file; Firefox follows it and lists it at about:policies</p>
-<p class="term"><dfn>extension</dfn> a small program added to a browser that can see and change the pages you open</p>
-<p>The rules install two extensions and keep them installed: <strong>uBlock Origin</strong>, which stops ads and trackers before they load, and <strong>Proton Pass</strong>, which keeps your passwords. Firefox&#x27;s own password store is switched off, so your passwords live in one place only. Both extensions update themselves.</p>
-<p>Other rules: telemetry and studies are off; tracking protection is on, including cryptominers, fingerprinters and email trackers; pages load only over HTTPS; new tabs and the home page are blank; sponsored suggestions are off. Protected video (the kind streaming sites need) is allowed. Firefox&#x27;s own updater is off: Firefox is updated with the rest of Void.</p>
-<p class="term"><dfn>permission</dfn> what an extension may see or do; Firefox shows them on the extension&#x27;s page in about:addons</p>
-<p>The rules do not forbid other extensions, so the choice is yours. Each one asks for permissions. The widest reads &quot;Access your data for all websites&quot;: that extension sees every page, your mail and your bank too. Few extensions means few programs that can see everything.</p>
-<p>When a site breaks, uBlock Origin is the first suspect. Its panel, under the extensions button right of the address bar, has a large power button that turns blocking off for that one site.</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>Few extensions, few leaks</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Firefox&#x27;s address bar, <code>kernel.org</code> opens a site but <code>kernel org</code> gives search results. What rule decides? <span class="from">· <a href="firefox-search-tabs.html">Finding things fast in Firefox</a></span></p><details><summary>show answer</summary><p>Firefox treats a line as an address only if it looks like a site&#x27;s name: no space, and a dot followed by an ending that sites use. A space cannot be in a site&#x27;s name, so the second line is handed to the search engine.</p></details></div><div class="quiz"><p>A PNG picture is renamed from photo.png to photo.txt. Is it still a picture, and what happens when you press Enter on it in Thunar? <span class="from">· <a href="opening-files.html">Opening files with Thunar, gThumb, zathura and LibreOffice</a></span></p><details><summary>show answer</summary><p>It is still a picture: renaming changes a name, not the bytes. Thunar goes by the name&#x27;s ending first, takes it for text and opens the editor, which shows nonsense. Rename it back.</p></details></div><div class="quiz"><p>Why are ordinary programs not allowed to read the disk directly, and what do they do instead? <span class="from">· <a href="what-a-computer-is.html">Inside the box: processor, memory, disk</a></span></p><details><summary>show answer</summary><p>Many programs share one disk, and a mistake in one could destroy the files of another. Each program asks the kernel with a system call, and the kernel, the only program that controls the hardware, does the reading.</p></details></div><h2 id="idea">idea</h2>
+<p>A web page is not one file from one place. Firefox asks the site for the page, and the page then tells Firefox to fetch more: pictures, programs and small frames, often from other sites. Each of those sites learns that you opened this page. A site that sits unseen inside thousands of pages can follow you from one to the next.</p>
+<p class="term"><dfn>request</dfn> one question Firefox sends to a site: &quot;give me this file&quot;. Loading a page is many requests, and each one tells its site where you are.</p>
+<p class="term"><dfn>tracker</dfn> a part of a page, loaded from another site, whose job is to record who opened the page.</p>
+<p>Firefox alone cannot tell a wanted request from an unwanted one. Small added programs can.</p>
+<p class="term"><dfn>extension</dfn> a program added to the browser. It runs inside Firefox and may see and change the pages you open, as far as its permissions go.</p>
+<p class="term"><dfn>permission</dfn> one thing an extension is allowed to do. Firefox lists them for each extension, and the extension can do nothing outside the list.</p>
+<p>This PC installs two. <strong>uBlock Origin</strong> looks at every request before it leaves and drops those that match its lists of ads and trackers. <strong>Proton Pass</strong> keeps your passwords and types them into login pages. Both need the widest permission there is: &quot;Access your data for all websites&quot;. The blocker must see every request to judge it, and the password keeper must read every page to find the login boxes. With that permission an extension can read and change everything you see: your mail, your bank. The power that lets one extension protect you would let another steal. So the rule of this lesson: few extensions, each one from a maker you trust.</p>
+<p>Firefox here is not set up by clicking through its settings. It is set up by a file, <code>/etc/firefox/policies/policies.json</code>, which Firefox reads at every start.</p>
+<p class="term"><dfn>policy</dfn> a rule for Firefox written in a file by whoever runs the PC. Firefox follows it over your own clicks, and lists the rules it found at about:policies.</p>
+<p>The rules install the two extensions and forbid removing them. They switch off Firefox&#x27;s own password store, so passwords live in one place. Telemetry and studies are off. Tracking protection is set to strict. Pages load over HTTPS only. New tabs are blank, sponsored suggestions are off, and Firefox&#x27;s own updater is off, because Firefox is updated with the rest of Void.</p>
+<p>One more thing is particular to this PC. Firefox&#x27;s toolbar shows only the tabs, back, forward and the address. The buttons of the extensions are hidden, so you reach them through the page <code>about:addons</code>.</p>
 <h2 id="example">example</h2>
-<p>Read the rules Firefox is following right now.</p>
-<table class="keys"><tr><td><kbd>Super+D, fire, Enter</kbd></td><td>Firefox opens</td></tr><tr><td><kbd>Ctrl+L</kbd></td><td>the address is selected</td></tr><tr><td><kbd>about:policies, Enter</kbd></td><td>the Enterprise Policies page</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>Active
-Policy Name                 Policy Value
-DisableAppUpdate            true
-DisableTelemetry            true
-ExtensionSettings           ...
-HttpsOnlyMode               enabled
-PasswordManagerEnabled      false
-...</pre></figure>
-<p>The page lists every rule from the file, with its value.</p>
+<p>Read the rules, first as the file they are. <code>rg</code> shows the lines that hold one of three words:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd /etc/firefox/policies
+ls -l policies.json
+rg -n &#x27;Telemetry|HttpsOnly|PasswordManager&#x27; policies.json</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>-rw-r--r-- 1 root root 5181 Dec 19 19:14 policies.json
+27:    &quot;DisableTelemetry&quot;: true,
+34:    &quot;PasswordManagerEnabled&quot;: false,
+70:    &quot;HttpsOnlyMode&quot;: &quot;enabled&quot;,</pre></figure>
+<p>The date is yours. The permission bits say the rest: root may write the file, everyone may read it. You can look, Firefox can look, and no page and no program of yours can change the rules.</p>
+<p>Now the same rules as Firefox understood them:</p>
+<table class="keys"><tr><td><kbd>Ctrl+T</kbd></td><td>a new tab</td></tr><tr><td><kbd>about:policies, Enter</kbd></td><td>the page of active rules</td></tr></table>
+<p>It lists each rule under Policy Name with its value beside it, in the order of the file. A rule that Firefox could not apply would stand under Errors at the left.</p>
+<p>Last, the case that surprises: what uBlock Origin may do is written inside its own file. An extension is a zip archive, and the list of permissions is one small file in it. <code>-O</code> makes <code>bsdtar</code> print that file to the terminal, and <code>jq</code> picks one entry out of it.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/.config/mozilla/firefox/*/extensions
+ls
+bsdtar -xOf uBlock0@raymondhill.net.xpi manifest.json | jq .permissions</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>78272b6fa58f4a1abaac99321d503a20@proton.me.xpi
+uBlock0@raymondhill.net.xpi
+[
+  &quot;alarms&quot;,
+  &quot;dns&quot;,
+  &quot;menus&quot;,
+  &quot;privacy&quot;,
+  &quot;publicSuffix&quot;,
+  &quot;storage&quot;,
+  &quot;tabs&quot;,
+  &quot;unlimitedStorage&quot;,
+  &quot;webNavigation&quot;,
+  &quot;webRequest&quot;,
+  &quot;webRequestBlocking&quot;,
+  &quot;&lt;all_urls&gt;&quot;
+]</pre></figure>
+<p>Two lines carry the weight. <code>&lt;all_urls&gt;</code> is &quot;all websites&quot;. <code>webRequestBlocking</code> is the right to stop a request before it is sent. Nothing on a web page can grant more than this list: Firefox enforces it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where the blocker stands when a page loads:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you press Enter
+      |
+      v
+ Firefox --- request: the page ------------------------&gt; the site
+      |   &lt;-- the page: text, and a list of more to fetch --
+      |
+      |-- request: picture from the same site ---------&gt; the site
+      |-- request: program from an ad site ----X  dropped by uBlock
+      |-- request: tracker in a hidden frame --X  dropped by Firefox
+      v
+ the page is drawn from what arrived</pre></figure>
+<p>Every request passes two filters in a row. Firefox&#x27;s own tracking protection works from a list that Firefox keeps. uBlock Origin works from larger lists that it fetches and renews by itself. A dropped request is never sent, so the other site learns nothing, and the page loads less and often faster.</p>
+<p>This explains why blocking sometimes breaks a page. The page&#x27;s own program may wait for an answer that never comes: a video player that first asks an ad site, a login box that lives in a frame from another site. The cure is to trust that one site. In <code>about:addons</code>, the three dots beside uBlock Origin open Preferences; under Trusted sites you add the site&#x27;s name on a line of its own and press Apply changes. On that site uBlock then lets everything through.</p>
+<p>It also shows the limits. The lists name known ad and tracker sites; a new one passes until a list learns of it. Nothing here hides you from the site you visit: it sees your request, and whatever you type into it. And HTTPS, which the rules demand, protects the road between Firefox and the site, not what the site does with what it gets. A later lesson opens that up.</p>
+<p>The permissions tie back to an idea you know from files. A file has bits that say who may read and write it; the kernel checks them, not the program. An extension has a list that says which pages and requests it may touch; Firefox checks it, not the extension. In both cases the question to ask is the same: who is allowed to see what, and who enforces it?</p>
+<p>One more consequence of the policy file: both extensions update themselves, without asking. You trust not one version of a program but its maker, for as long as it is installed.</p>
 <h2 id="exercise">exercise</h2>
-<p>Find out three things without guessing. First, which extensions are installed, and whether you can remove uBlock Origin. Second, what the shield at the left of the address bar says it blocked on a news site. Third, which permissions Proton Pass asks for.</p>
-<details class="hint"><summary>show hint</summary><pre>about:addons lists the extensions. Click an extension&#x27;s name to see its Permissions tab.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Ctrl+L, about:addons, Enter, then Extensions at the left: uBlock Origin and Proton Pass.
-They have no Remove entry: the rules install them by force.
-On a news site, click the shield left of the address bar: it lists the trackers Firefox stopped.
-In about:addons, click Proton Pass, then its Permissions tab: the list of what it may see and do.</pre></details>
+<ol><li>Predict first: in <code>about:addons</code>, can you remove uBlock Origin or switch it off? Then look: <code>Ctrl+T</code>, <code>about:addons</code>, <code>Enter</code>, then Extensions at the left.</li><li>Open uBlock Origin there with a click on its name, and read the part named Permissions and data. Which line matches <code>&lt;all_urls&gt;</code> from the example?</li><li>Predict, then try: a site does not work and you add its name to uBlock&#x27;s Trusted sites. What changes on that site, and what on all others? Add <code>voidlinux.org</code>, press Apply changes, then delete the line again and apply.</li><li>Without opening Firefox&#x27;s settings: will Firefox offer to save a password you type? Find the rule that decides, with <code>rg</code> in the policy file.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The menu behind the three dots of an extension shows what you may do with it. For step 4, search the file for the word Password.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. No. The three dots show &quot;Can&#x27;t Be Removed&quot; where Remove would be,
+   and there is no switch to turn the extension off. The policy file
+   installs both extensions by force.
+
+2. Required: &quot;Access your data for all websites&quot;, &quot;Read and modify
+   privacy settings&quot;, &quot;Access browser tabs&quot;, &quot;Access browser activity
+   during navigation&quot;. The first line is &lt;all_urls&gt;.
+
+3. On voidlinux.org uBlock stops filtering: every request of that
+   site&#x27;s pages goes out. Everywhere else nothing changes. The list is
+   one site per line, so deleting the line and pressing Apply changes
+   puts the blocking back. Firefox&#x27;s own tracking protection is a
+   second filter and stays on throughout.
+
+4. cd /etc/firefox/policies
+   rg -n Password policies.json
+
+   34:    &quot;PasswordManagerEnabled&quot;: false,
+
+   No: Firefox&#x27;s own password store is off. (The line above it in the
+   file, &quot;OfferToSaveLogins&quot;: false, says the same for the question
+   Firefox would ask.) Proton Pass keeps the passwords.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which file holds the rules Firefox follows on this PC?</p><details><summary>show answer</summary><p>/etc/firefox/policies/policies.json</p></details></div>
-<div class="quiz"><p>Which address shows the rules in Firefox itself?</p><details><summary>show answer</summary><p>about:policies</p></details></div>
-<div class="quiz"><p>Why does Firefox never offer to save a password here?</p><details><summary>show answer</summary><p>The rules turn its password manager off; Proton Pass keeps passwords instead.</p></details></div>
-<div class="quiz"><p>A site breaks. What do you try first?</p><details><summary>show answer</summary><p>Turn uBlock Origin off for that site in its panel, reload with F5, and turn it back on if nothing changed.</p></details></div>
+<div class="quiz"><p>An ad blocker for Firefox asks for the permission &quot;Access your data for all websites&quot;. Why can it not do its job with less, and what does that tell you about installing extensions?</p><details><summary>show answer</summary><p>It must look at every request of every page to decide which to drop, so it needs to see all sites. The same permission lets any extension read and change every page, bank and mail included. So install few extensions, and only from makers you trust.</p></details></div>
+<div class="quiz"><p>A page you open in Firefox loads a picture and a small program from two other sites. What do those two sites learn, and at what moment can a blocking extension prevent it?</p><details><summary>show answer</summary><p>Each learns that your browser asked for its file from that page, so it knows you were there. The extension sees each request before it is sent; a request it drops never leaves the PC, and that site learns nothing.</p></details></div>
+<div class="quiz"><p>On this PC you try to change /etc/firefox/policies/policies.json with your editor and it refuses to save. Why, and when would a change made with sudo take effect?</p><details><summary>show answer</summary><p>The file belongs to root and others may only read it, so that no program running as you can loosen Firefox&#x27;s rules. Firefox reads the file when it starts, so a change counts from the next start.</p></details></div>
+<div class="quiz"><p>With a blocking extension on, a video on one site stays blank while the rest of the page works. What is the likely cause, and what do you try?</p><details><summary>show answer</summary><p>The player waits for an answer from a site whose requests are blocked. Add that one site to the blocker&#x27;s trusted sites, reload, and take it off the list again if nothing changed.</p></details></div>
+<div class="quiz"><p>Firefox on this PC blocks trackers and loads pages over HTTPS only. Name two things that still learn what you do on a site.</p><details><summary>show answer</summary><p>The site itself sees every request and everything you type into it. And any tracker that is on no list yet passes the filters. Blocking shortens the list of watchers; it does not empty it.</p></details></div>
+<div class="quiz"><p>Which file holds the rules Firefox follows on this PC, and which address shows them inside Firefox?</p><details><summary>show answer</summary><p>/etc/firefox/policies/policies.json, read at every start. about:policies lists the rules Firefox found, with any it could not apply under Errors.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Adding many extensions &quot;just to try&quot;: each one with access to all websites sees every page. Keep only what you use.</li><li>Looking for Firefox&#x27;s update button: it is off on purpose; <code>sudo xbps-install -Su</code> updates Firefox with everything else.</li><li>Leaving uBlock Origin off for a site after testing: turn it back on unless the site truly needs it off.</li></ul>
+<ul><li>Adding many extensions to try them. Each one that may access all websites sees every page you open, for as long as it is installed, and updates itself. Keep only what you use.</li><li>Looking for the extensions button or a shield in the toolbar. On this PC the toolbar holds only tabs, back, forward and the address. <code>about:addons</code> reaches every extension.</li><li>Leaving a site in uBlock&#x27;s Trusted sites after a test. Its trackers load again from then on. Delete the line unless the site needs it.</li><li>Looking for Firefox&#x27;s own update button. It is off by a rule, so that one program is not updated behind the system&#x27;s back. Firefox is renewed with the rest of Void, in the lesson on updates.</li><li>Reading &quot;blocked&quot; as &quot;invisible&quot;. The site you visit still sees you, and a password typed into the wrong site is not protected by any blocker.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A page is many requests to many sites, and each request tells its site that you were there.</li><li>An extension may do only what its permissions list, and &quot;all websites&quot; means it sees everything, so few extensions means few programs that see everything.</li><li>uBlock Origin drops listed requests before they leave; Proton Pass keeps the passwords; neither can be removed here.</li><li>Firefox&#x27;s rules are a root-owned file, <code>/etc/firefox/policies/policies.json</code>, read at every start and shown at <code>about:policies</code>.</li><li>When a page breaks, trust that one site in uBlock, reload, and undo it afterwards.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, Reader View and fullscreen for long, calm reading.</p><button class="finish" data-id="firefox-extensions-privacy" data-after="firefox-search-tabs"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: Reader View and fullscreen, which strip a long page down to its text, and how Firefox decides what the text is.</p><button class="finish" data-id="firefox-extensions-privacy" data-after="firefox-search-tabs"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

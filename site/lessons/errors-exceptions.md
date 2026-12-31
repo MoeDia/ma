@@ -128,7 +128,7 @@ Here is the call stack of `pagelog.py` at the moment line 4 runs, and what Pytho
 
 The lesson on stacks said a return pops one frame. An exception pops frame after frame until something catches it. Each popped frame takes its local names with it, which is why `t`, with 220 already in it, is gone. The traceback is the list of the frames that were popped, printed from the bottom one up.
 
-What was done before the `raise` stays done. The lines already printed stay on the screen, and a file already written keeps what was written. A `with` block still closes its file: the lesson on reading files said it closes "however the block ends", and an exception passing through is one of the ways.
+What was done before the `raise` stays done. The lines already printed stay on the screen, and a file already written keeps what was written. A `with` block still closes its file: the lesson on reading files said it closes the file however the block ends, and an exception passing through is one of the ways.
 
 The kinds are not a flat list. They form families:
 
@@ -144,6 +144,7 @@ The kinds are not a flat list. They form families:
        |    +-- KeyError
        +-- OSError             the kernel said no
        |    +-- FileNotFoundError
+       |    +-- IsADirectoryError
        |    +-- PermissionError
        +-- NameError
        +-- TypeError

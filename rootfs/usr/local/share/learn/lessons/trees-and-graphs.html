@@ -43,7 +43,7 @@ def by_level(start):
 
 show(&quot;home&quot;, 0)
 print(&quot; &quot;.join(by_level(&quot;home&quot;)))</pre></figure>
-<p>Files and empty folders have no key of their own, so <code>tree.get(name, [])</code> gives an empty list for them. Guess in which order each function meets the nine names.</p>
+<p>Files and empty folders have no key of their own, so <code>tree.get(name, [])</code> gives an empty list for them. <code>deque([start])</code> makes a queue that already holds the start. Guess in which order each function meets the nine names.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 folders.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>home
   code
@@ -86,7 +86,7 @@ visit(&quot;Alder&quot;, 0)</pre></figure>
 <p><code>visit</code> is <code>show</code> under another name. Guess what it prints, then look at the last line only:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 towns.py 2&gt;&amp;1 | tail -n 1</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>RecursionError: maximum recursion depth exceeded</pre></figure>
-<p>It printed <code>Alder</code>, <code>Brook</code>, <code>Alder</code>, <code>Brook</code>, about a thousand times. Brook&#x27;s first neighbour is Alder, and Alder&#x27;s first neighbour is Brook. The walk has no memory, so the cycle caught it. Replace everything under the <code>roads</code> dictionary with a walk that remembers, and a breadth-first walk that counts steps. <code>x not in s</code> is the opposite of <code>x in s</code>.</p>
+<p>It printed <code>Alder</code> and <code>Brook</code> in turn, about a thousand lines, each one deeper than the last. Brook&#x27;s first neighbour is Alder, and Alder&#x27;s first neighbour is Brook. The walk has no memory, so the cycle caught it. Replace everything under the <code>roads</code> dictionary with a walk that remembers, and a breadth-first walk that counts steps. <code>x not in s</code> is the opposite of <code>x in s</code>.</p>
 <figure class="code"><figcaption>python</figcaption><pre>def visit(town, depth, seen):
     seen.add(town)
     print(&quot;  &quot; * depth + town)
@@ -204,7 +204,7 @@ is not a key of came_from.</pre></details>
    one stored name for each node.</pre></details>
 <h2 id="quiz">quiz</h2>
 <div class="quiz"><p>A map of towns is stored in Python as a dictionary of lists, each town with its neighbours. A recursive walk that calls itself for every neighbour stops with a RecursionError. What is wrong, and what is the cure?</p><details><summary>show answer</summary><p>The roads form cycles: a town&#x27;s neighbour has that town as a neighbour, so the walk goes back and forth for ever and fills the call stack. Keep a set of the towns already seen, and call only for neighbours that are not in it.</p></details></div>
-<div class="quiz"><p>What is the difference between a depth-first and a breadth-first walk of a graph, and which earlier structure drives each?</p><details><summary>show answer</summary><p>Depth-first follows one way to its end before it turns back for the next; a stack drives it, most simply the call stack of a recursion. Breadth-first visits everything one step away, then two steps, and so on; a queue drives it.</p></details></div>
+<div class="quiz"><p>What is the difference between a depth-first and a breadth-first walk of a graph, and which earlier structure drives each?</p><details><summary>show answer</summary><p>Depth-first follows one way to its end before it turns back for the next; a stack drives it, most often the call stack of a recursion. Breadth-first visits everything one step away, then two steps, and so on; a queue drives it.</p></details></div>
 <div class="quiz"><p>Why does a breadth-first walk find the way with the fewest steps from the start to any node, when a depth-first walk does not?</p><details><summary>show answer</summary><p>Its queue hands out nodes in order of distance: all nodes one step away leave before any node two steps away. So the first time a node is found, it is found by a way with the fewest steps. Depth-first reports whatever way it happened to follow first.</p></details></div>
 <div class="quiz"><p>What makes a tree different from a graph in general, and what does a program gain from knowing its data is a tree?</p><details><summary>show answer</summary><p>In a tree every node is reached from the root in exactly one way, so there are no cycles. A walk of a tree needs no memory of the nodes it has seen, because it can never come back to one.</p></details></div>
 <div class="quiz"><p>A breadth-first walk keeps its waiting nodes in a deque and takes them with <code>popleft()</code>. What changes if it takes them with <code>pop()</code>?</p><details><summary>show answer</summary><p>It takes the newest node where it took the oldest, so the deque is used as a stack and the walk becomes depth-first. The order of visiting changes, and the first way found to a node is no longer one with the fewest steps.</p></details></div>

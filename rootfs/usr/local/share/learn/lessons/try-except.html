@@ -2,52 +2,165 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Try one step, and catch its failure</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Try one step, and catch its failure</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A map of towns is stored in Python as a dictionary of lists, each town with its neighbours. A recursive walk that calls itself for every neighbour stops with a RecursionError. What is wrong, and what is the cure? <span class="from">· <a href="trees-and-graphs.html">Things that point at things: trees and graphs</a></span></p><details><summary>show answer</summary><p>The roads form cycles: a town&#x27;s neighbour has that town as a neighbour, so the walk goes back and forth for ever and fills the call stack. Keep a set of the towns already seen, and call only for neighbours that are not in it.</p></details></div><div class="quiz"><p>A Python script reads two numbers as <code>sys.argv[1]</code> and <code>sys.argv[2]</code> and prints their sum with <code>+</code>. Started with <code>5 6</code>, it prints 56. Why? <span class="from">· <a href="cli-arguments.html">A script&#x27;s keys: command-line arguments</a></span></p><details><summary>show answer</summary><p>Every value in <code>sys.argv</code> is a string, and <code>+</code> joins strings. The numbers must be converted first, with <code>int()</code>, or by <code>argparse</code> with <code>type=int</code>.</p></details></div><div class="quiz"><p>A Python function&#x27;s body contains a misspelled variable name. The file runs without any error. How is that possible? <span class="from">· <a href="functions.html">A function names a piece of work</a></span></p><details><summary>show answer</summary><p>The function was never called. A wrong name is found only when its line runs, and a body runs only during a call. Python checks in advance only the shape of the code, such as colons and indents.</p></details></div><h2 id="idea">idea</h2>
-<p>Some failures are normal. A file may not be there yet; a line of text may not be a number. For those, you catch the exception instead of letting the program stop.</p>
-<p class="term"><dfn>try</dfn> runs its block; if an exception rises in it, the rest of the block is skipped</p>
-<p class="term"><dfn>except</dfn> except NAME: the block that runs instead, when an exception of that name rises in the try</p>
-<p>When an exception rises inside a <code>try</code>, Python reads the <code>except</code> lines below it, top to bottom. The first whose name fits runs, and the exception is done. If none fits, the exception rises on to the caller, as before, and may end in a traceback. <code>except ValueError as e:</code> also gives the exception a name, <code>e</code>, so you can print its message.</p>
-<p>Always name the exception you expect. A bare <code>except:</code>, with no name, catches every exception, typos included. Then a <code>NameError</code> from a misspelt name looks like a missing file, and you hunt the wrong bug.</p>
-<p>Use <code>try</code> where failure is part of normal life, not to hide mistakes. Keep the <code>try</code> block small: only the one step that can fail. A wrong value from your own code still deserves its traceback.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Try one step, and catch its failure</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A map of towns is stored in Python as a dictionary of lists, each town with its neighbours. A recursive walk that calls itself for every neighbour stops with a RecursionError. What is wrong, and what is the cure? <span class="from">· <a href="trees-and-graphs.html">Things that point at things: trees and graphs</a></span></p><details><summary>show answer</summary><p>The roads form cycles: a town&#x27;s neighbour has that town as a neighbour, so the walk goes back and forth for ever and fills the call stack. Keep a set of the towns already seen, and call only for neighbours that are not in it.</p></details></div><div class="quiz"><p>A Python script reads two numbers as <code>sys.argv[1]</code> and <code>sys.argv[2]</code> and prints their sum with <code>+</code>. Started with <code>5 6</code>, it prints 56. Why? <span class="from">· <a href="cli-arguments.html">A script&#x27;s keys: command-line arguments</a></span></p><details><summary>show answer</summary><p>Every value in <code>sys.argv</code> is a string, and <code>+</code> joins strings. The numbers must be converted first, with <code>int()</code>, or by <code>argparse</code> with <code>type=int</code>.</p></details></div><div class="quiz"><p>A Python function&#x27;s body contains a misspelled variable name. The file runs without any error. How is that possible? <span class="from">· <a href="functions.html">A function names a piece of work</a></span></p><details><summary>show answer</summary><p>The function was never called. A wrong name is found only when its line runs, and a body runs only during a call. Python checks in advance only the shape of the code, such as colons and indents.</p></details></div><h2 id="idea">idea</h2>
+<p>The lesson on exceptions ended with a promise. An exception climbs the call stack, frame after frame, &quot;until something catches it&quot;, and every program so far let it climb out at the bottom and die with a traceback. For a mistake in the code, that is right: you want the report. But some failures are part of normal life. A file is not there yet. One line of a long log is not a number. Someone types a word where a count was asked for. A program that dies of those is of little use. It should deal with the failure and go on.</p>
+<p class="term"><dfn>try</dfn> the word that starts a guarded block. Python runs the block as usual, and watches for exceptions raised in it or in anything it calls.</p>
+<p class="term"><dfn>except</dfn> <code>except ValueError:</code> follows a try block and names a kind of exception. Its own block runs only when an exception of that kind comes out of the try block. <code>except ValueError as e:</code> also gives the exception the name e.</p>
+<p>What happens has three cases, and each one is exact.</p>
+<p>If the <code>try</code> block runs to its end with no exception, the <code>except</code> blocks are skipped.</p>
+<p>If a line in the <code>try</code> block raises, the rest of the block is skipped. Python reads the <code>except</code> lines from top to bottom and runs the block of the first one that fits. The exception is then finished, and the program goes on with the line after the whole <code>try</code> statement. It never goes back to the line that failed.</p>
+<p>If no <code>except</code> line fits, the <code>try</code> might as well not be there. The exception goes on climbing.</p>
+<p>&quot;Fits&quot; uses the families from the lesson on exceptions: <code>except OSError:</code> catches a <code>FileNotFoundError</code>, because that is a kind of <code>OSError</code>.</p>
+<p>The skill is in catching little. Put only the step that may fail inside the <code>try</code>, and name only the kind of failure you expect and can do something about. Everything else is a mistake in the code, and it should keep its traceback.</p>
 <h2 id="example">example</h2>
-<p>Three page counts from a reading log, one written in words. The bad one becomes 0, and the run goes on. Run <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code>, then save this as <code>pages.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>for text in [&quot;220&quot;, &quot;two hundred&quot;, &quot;96&quot;]:
+<p>A reading log as a file, with one bad line. In <code>~/code/python</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;220\ntwo hundred\n96\n&#x27; &gt; pagelog.txt</pre></figure>
+<p>Write <code>pages.py</code>, and guess its four lines of output:</p>
+<figure class="code"><figcaption>python</figcaption><pre>total = 0
+with open(&quot;pagelog.txt&quot;) as f:
+    for line in f:
+        try:
+            pages = int(line)
+            print(&quot;read&quot;, pages)
+            total += pages
+        except ValueError as e:
+            print(&quot;skipped:&quot;, e)
+print(&quot;total&quot;, total)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 pages.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>read 220
+skipped: invalid literal for int() with base 10: &#x27;two hundred\n&#x27;
+read 96
+total 316</pre></figure>
+<p>On the second line of the file, <code>int</code> raised. The two lines after it in the <code>try</code> block were skipped, so nothing was printed or added. The <code>except</code> block ran with the exception as <code>e</code>, and printing <code>e</code> shows its message. Then the program went on after the <code>try</code> statement, which here means the next turn of the loop. The 96 was read. <code>int</code> accepts the newline at the end of <code>220</code>, and the message shows the one it could not swallow.</p>
+<p>Now the case that surprises. Move the <code>try</code> outside the loop:</p>
+<figure class="code"><figcaption>python</figcaption><pre>total = 0
+with open(&quot;pagelog.txt&quot;) as f:
     try:
-        pages = int(text)
-    except ValueError:
-        pages = 0
-    print(text, &quot;-&gt;&quot;, pages)</pre></figure>
-<p>Run <code>python3 pages.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>220 -&gt; 220
-two hundred -&gt; 0
-96 -&gt; 96</pre></figure>
-<p><code>int(&quot;two hundred&quot;)</code> raises <code>ValueError</code>. Python jumps to the <code>except</code> block, so <code>pages</code> is 0, and the loop goes on.</p>
-<h2 id="exercise">exercise</h2>
-<p>Make a small file to read, then a function that reads its first line and copes when the file is missing:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
-printf &#x27;one\ntwo\nthree\n&#x27; &gt; notes.txt</pre></figure>
-<p>Write <code>safe.py</code> with a function <code>load(path)</code>. Inside a <code>try</code>, it opens the file and returns its first line, stripped. If the file is not found, it returns <code>&quot;missing&quot;</code>. Below the function, print <code>load(&quot;notes.txt&quot;)</code> and <code>load(&quot;nothing.txt&quot;)</code>. Run <code>python3 safe.py</code>: you should see <code>one</code>, then <code>missing</code>.</p>
-<p>Then find the bug without running it: someone changes <code>open(path)</code> to <code>open(pth)</code> and the <code>except FileNotFoundError:</code> to a bare <code>except:</code>. Both lines now print <code>missing</code>. Why?</p>
-<details class="hint"><summary>show hint</summary><pre>Ask which exception open(pth) raises before it ever looks for a file.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>def load(path):
+        for line in f:
+            pages = int(line)
+            print(&quot;read&quot;, pages)
+            total += pages
+    except ValueError as e:
+        print(&quot;skipped:&quot;, e)
+print(&quot;total&quot;, total)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>read 220
+skipped: invalid literal for int() with base 10: &#x27;two hundred\n&#x27;
+total 220</pre></figure>
+<p>The 96 is gone. The whole loop is now inside the <code>try</code> block, and &quot;the rest of the block is skipped&quot; means the rest of the loop. After the <code>except</code> block the program goes on below the <code>try</code> statement, never back into it. Where the <code>try</code> stands decides how much work one failure throws away.</p>
+<p>Last, a failure caught at a distance, and two <code>except</code> lines. Write <code>firstline.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def first_line(path):
+    with open(path) as f:
+        return f.readline().strip()
+
+
+for path in [&quot;pagelog.txt&quot;, &quot;nothing.txt&quot;, &quot;.&quot;]:
     try:
-        with open(path) as f:
-            return f.readline().strip()
+        print(path, &quot;-&gt;&quot;, first_line(path))
     except FileNotFoundError:
-        return &quot;missing&quot;
+        print(path, &quot;-&gt; no such file&quot;)
+    except OSError as e:
+        print(path, &quot;-&gt; cannot read:&quot;, e)
+print(&quot;done&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>pagelog.txt -&gt; 220
+nothing.txt -&gt; no such file
+. -&gt; cannot read: [Errno 21] Is a directory: &#x27;.&#x27;
+done</pre></figure>
+<p><code>first_line</code> has no <code>try</code>. For <code>nothing.txt</code>, <code>open</code> raised inside it, the function was ended, and the exception arrived at line 8, which is inside a <code>try</code>. The first <code>except</code> line fitted. For <code>.</code>, the working folder, the kernel refused with an <code>IsADirectoryError</code>. That is not a <code>FileNotFoundError</code>, so Python read on, and it is a kind of <code>OSError</code>, so the second block ran.</p>
+<h2 id="deeper">deeper</h2>
+<p>The lesson on exceptions drew frames being popped until none was left. A <code>try</code> is the thing that stops the popping:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the call stack when open fails       what Python does
+
+ +------------------------------+
+ | first_line, line 2: open     |     line 2 is in no try: pop
+ +------------------------------+
+ | &lt;module&gt;, line 8: in a try   |     does an except line fit?
+ +------------------------------+     yes: run its block, then
+                                      go on after the try</pre></figure>
+<p>At each frame Python asks one question: is the line this frame is waiting at inside a <code>try</code> block? If so, it tests the exception against each <code>except</code> line in turn, with the same test as <code>isinstance</code>. The first that fits wins, and the later ones are not looked at. So the order matters: put <code>except OSError</code> first in <code>firstline.py</code>, and the <code>FileNotFoundError</code> line can never run. Narrow kinds go first.</p>
+<p>Two more parts may follow the <code>except</code> blocks:</p>
+<figure class="code"><figcaption>python</figcaption><pre>try:
+    n = int(text)
+except ValueError:
+    print(&quot;not a number&quot;)
+else:
+    print(&quot;got&quot;, n)
+finally:
+    print(&quot;done with&quot;, text)</pre></figure>
+<p>The <code>else</code> block runs only when the <code>try</code> block finished without an exception. It is the place for the work that depends on the step, without putting that work under guard. The <code>finally</code> block runs in every case, even while an exception that nothing here caught is passing through. <code>with</code> is a ready-made <code>finally</code> for closing a file.</p>
+<p>An <code>except:</code> with no kind catches everything. The family picture shows what that includes: the <code>NameError</code> from a misspelt name, and <code>KeyboardInterrupt</code>, so that <code>Ctrl+C</code> no longer stops the loop it lands in. <code>except Exception:</code> spares <code>Ctrl+C</code> and still swallows every mistake in the code. A failure that is caught and not reported is the hardest kind of bug: the program is wrong and says nothing.</p>
+<p>Why try at all, when you could ask first with <code>Path(name).exists()</code>? Because the answer can be out of date. Another process may remove the file between your question and your <code>open</code>. Trying and catching is one step, and it cannot be wrong about what happened.</p>
+<p>Inside an <code>except</code> block, <code>raise</code> alone sends the same exception on its way again. Use it when you want to add a line of your own and still let the failure be seen.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, with <code>pagelog.txt</code> from the example.</p>
+<ol><li>Predict the output, then run it as a file <code>abc.py</code>:</li></ol>
+<figure class="code"><figcaption>python</figcaption><pre>try:
+    print(&quot;a&quot;)
+    n = int(&quot;x&quot;)
+    print(&quot;b&quot;)
+except ValueError:
+    print(&quot;c&quot;)
+print(&quot;d&quot;)</pre></figure>
+<ol start="2"><li>Write <code>safe.py</code> with a function <code>load(path)</code>. Inside a <code>try</code> it opens the file and returns its first line, stripped. If the file is not found, it returns <code>&quot;missing&quot;</code>. Under the function, print <code>load(&quot;pagelog.txt&quot;)</code> and <code>load(&quot;nothing.txt&quot;)</code>.</li><li>Find the bug before you run it. Someone changes <code>open(path)</code> to <code>open(pth)</code>, and <code>except FileNotFoundError:</code> to a bare <code>except:</code>. What do the two lines print now, and why? Then put the kind back, keep the typo, and predict again.</li><li>Predict, then change one thing in <code>firstline.py</code>: swap the two <code>except</code> blocks, so that <code>except OSError as e:</code> comes first. What does the line for <code>nothing.txt</code> say now? Put them back.</li><li>Predict what this loop prints: <code>for text in [&quot;7&quot;, None, &quot;x&quot;]:</code> with a <code>try</code> that prints <code>int(text)</code> and an <code>except ValueError:</code> that prints <code>not a number</code>. Is <code>&quot;x&quot;</code> ever reached?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 3, ask which exception open(pth) raises before any file is
+looked for. In step 4, the first line that fits wins. In step 5,
+run python3 -c &#x27;int(None)&#x27; and read the kind on the last line.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. a, c, d, each on its own line. The line that prints b is
+   skipped when int raises. d prints either way, because it comes
+   after the whole try statement.
+
+2. safe.py:
+
+   def load(path):
+       try:
+           with open(path) as f:
+               return f.readline().strip()
+       except FileNotFoundError:
+           return &quot;missing&quot;
 
 
-print(load(&quot;notes.txt&quot;))
-print(load(&quot;nothing.txt&quot;))
+   print(load(&quot;pagelog.txt&quot;))
+   print(load(&quot;nothing.txt&quot;))
 
-The bug: pth is a name that was never given a value, so NameError rises. The bare except catches it as if the file were missing. With except FileNotFoundError, the NameError goes through with its traceback, which points straight at the typo.</pre></details>
+   220
+   missing
+
+3. Both lines print &quot;missing&quot;, even for the file that exists. pth
+   is a name that was never made, so open(pth) raises a NameError.
+   The bare except catches it as if the file were missing, and the
+   typo is hidden. With except FileNotFoundError back, the
+   NameError fits no except line and goes through:
+
+   NameError: name &#x27;pth&#x27; is not defined. Did you mean: &#x27;path&#x27;?
+
+   The traceback points straight at the typo.
+
+4. nothing.txt -&gt; cannot read: [Errno 2] No such file or
+   directory: &#x27;nothing.txt&#x27;   (one line on the screen)
+
+   A FileNotFoundError is a kind of OSError, so the first block
+   fits and the second is never tried.
+
+5. It prints 7, and then stops with a traceback that ends:
+
+   TypeError: int() argument must be a string, a bytes-like object
+   or a real number, not &#x27;NoneType&#x27;   (one line on the screen)
+
+   int(None) raises a TypeError, not a ValueError, so the except
+   line does not fit and the exception climbs out of the loop. &quot;x&quot;
+   is never reached. That is the right outcome: None in a list of
+   texts is a mistake in the code, not bad data.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which block runs when an exception of its name rises in the try?</p><details><summary>show answer</summary><p>except</p></details></div>
-<div class="quiz"><p>Do the lines after the failing one in a try block run?</p><details><summary>show answer</summary><p>No, they are skipped.</p></details></div>
-<div class="quiz"><p>What does this print? try: print(&quot;a&quot;); n = int(&quot;x&quot;); print(&quot;b&quot;) except ValueError: print(&quot;c&quot;), then print(&quot;d&quot;).</p><details><summary>show answer</summary><p>a, c, d. The line that would print b is skipped.</p></details></div>
+<div class="quiz"><p>In Python, a <code>try</code> block has three lines and the second one raises a ValueError that an <code>except ValueError:</code> below catches. Which lines run, and where does the program go on afterwards?</p><details><summary>show answer</summary><p>The first line runs, the second raises, and the third is skipped. The <code>except</code> block runs, and then the program goes on after the whole <code>try</code> statement. It never returns to the line that failed or to the rest of the block.</p></details></div>
+<div class="quiz"><p>A Python loop reads a hundred lines and converts each with <code>int</code>. One <code>try</code> is put around the whole loop, with <code>except ValueError</code>. Line 10 is not a number. How many lines are converted, and what placement would convert 99?</p><details><summary>show answer</summary><p>Nine. The exception leaves the <code>try</code> block, and the block is the whole loop, so the remaining lines are never read. Put the <code>try</code> inside the loop, around the one conversion, and only the bad line is skipped.</p></details></div>
+<div class="quiz"><p>Why is a bare <code>except:</code> in Python dangerous, compared with <code>except FileNotFoundError:</code>?</p><details><summary>show answer</summary><p>It catches every exception, so a mistake in the code, such as the NameError from a misspelt name, is treated like the failure you expected and never shows its traceback. It even catches the KeyboardInterrupt from Ctrl+C. Name the kind you expect and let the rest through.</p></details></div>
+<div class="quiz"><p>A Python <code>try</code> has <code>except OSError:</code> first and <code>except FileNotFoundError:</code> second. A file is missing. Which block runs, and why?</p><details><summary>show answer</summary><p>The <code>OSError</code> block. The <code>except</code> lines are tested from top to bottom and the first that fits wins, and a <code>FileNotFoundError</code> is a kind of <code>OSError</code>. The narrower kind must stand first.</p></details></div>
+<div class="quiz"><p>A Python function three calls deep raises an exception, and only the top level has a <code>try</code> with a fitting <code>except</code>. What happens to the three functions?</p><details><summary>show answer</summary><p>All three are ended at once, each at the line where it was waiting, with no return value; their frames are popped from the call stack. The <code>except</code> block at the top runs, and the program goes on from there.</p></details></div>
+<div class="quiz"><p>In Python, why is it safer to open a file inside a <code>try</code> and catch <code>FileNotFoundError</code> than to ask first whether the file exists?</p><details><summary>show answer</summary><p>The answer to the question can be out of date by the time the file is opened: another process may remove the file in between. Opening and catching is a single step, so it reports what really happened.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A bare <code>except:</code>: it hides every mistake, typos included, and the program quietly does the wrong thing. Name the exception: <code>except FileNotFoundError:</code>.</li><li>Wrapping a whole program in one <code>try</code>: any failure anywhere lands in the same <code>except</code>, and you cannot tell what broke. Put only the one step that can fail inside.</li><li>Expecting the lines after the failing one in the <code>try</code> block to run: they are skipped. Put what must happen either way after the whole <code>try</code>/<code>except</code>.</li></ul>
+<ul><li>A bare <code>except:</code>. It hides every mistake, typos included, and the program quietly does the wrong thing. Name the kind: <code>except FileNotFoundError:</code>.</li><li>One <code>try</code> around a whole program or a whole loop. The first failure throws away all the rest of the block, and you cannot tell which step broke. Guard the one step that can fail.</li><li>Expecting the lines after the failing one in the <code>try</code> block to run. They are skipped. What must happen either way goes after the <code>try</code> statement or in <code>finally</code>.</li><li>An <code>except</code> block that does nothing. The failure is gone and nobody knows it happened. At least print what was skipped and why.</li><li>Putting a wide kind above a narrow one. <code>except OSError</code> before <code>except FileNotFoundError</code> makes the second one dead. Narrow kinds first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A <code>try</code> stops an exception on its way up the stack, if one of its <code>except</code> lines names the exception&#x27;s kind or its family.</li><li>When a line in the <code>try</code> block raises, the rest of the block is skipped, the first fitting <code>except</code> block runs, and the program goes on after the whole statement.</li><li>An exception that fits no <code>except</code> line climbs on as if the <code>try</code> were not there.</li><li>Catch little: one step inside, one named kind, and let mistakes in the code keep their traceback.</li><li><code>else</code> runs after a clean <code>try</code> block, and <code>finally</code> runs whatever happened.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project of your own, built one piece at a time.</p><button class="finish" data-id="try-except" data-after="trees-and-graphs"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a small tool built one piece at a time, where a missing file is caught at the edge of the program and turned into one clear line.</p><button class="finish" data-id="try-except" data-after="trees-and-graphs"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,53 +2,109 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Make the program say what it does</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Make the program say what it does</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which piece of a pattern matches one digit? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p>\d</p></details></div><div class="quiz"><p>How does Python&#x27;s <code>len(x)</code> work for a list, and what must a class of your own have so that <code>len</code> works on its instances? <span class="from">· <a href="classes-methods.html">Objects that behave: special methods and dataclasses</a></span></p><details><summary>show answer</summary><p><code>len(x)</code> calls the method <code>x.__len__()</code> and returns its answer. A list has that method. A class of your own needs a <code>__len__</code> method that returns a whole number; without one, <code>len</code> stops with a <code>TypeError</code>.</p></details></div><div class="quiz"><p>A recursive Python function is called with 3 and calls itself with 2, 1 and 0. Why does the call for 3 still find 3 in its <code>n</code> when the others have finished? <span class="from">· <a href="recursion.html">A function that calls itself</a></span></p><details><summary>show answer</summary><p>Each call has its own frame on the call stack with its own local names. The four calls have four separate <code>n</code>s, so the inner calls cannot change the outer one.</p></details></div><h2 id="idea">idea</h2>
-<p>The method&#x27;s third step asks where expected and real differ. When you cannot see it in the code, make the program tell you, with a print in the right place.</p>
-<p class="term"><dfn>f&quot;{total=}&quot;</dfn> an f-string with <code>=</code> after a name prints the name, an <code>=</code>, then the value, for example <code>total=220</code>.</p>
-<p>Where the print goes is half the work. A print inside a loop speaks once a turn, so it shows the order things happen in. A print after the loop speaks only once, with the end result, and hides the turn where things went wrong. Put the print right where you suspect the values go wrong.</p>
-<p>Name every value you print. A bare <code>220</code> on a line could be anything; <code>total=220</code> can only be one thing. The <code>=</code> form does the naming for you, and it works on a whole calculation too: <code>f&quot;{n * 2 = }&quot;</code> prints <code>n * 2 = 10</code> when <code>n</code> is 5, spaces kept.</p>
-<p>When the bug is fixed, the print has done its job. Take it out, or the real output drowns in your notes.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Make the program say what it does</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does <code>re.findall(r&quot;\d+&quot;, &quot;room 12 floor 3&quot;)</code> return, and why are there not three items for the three digits? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p><code>[&#x27;12&#x27;, &#x27;3&#x27;]</code>. <code>\d+</code> means one or more digits, and <code>+</code> takes as many as it can, so 12 is one match. The items are strings, not numbers.</p></details></div><div class="quiz"><p>How does Python&#x27;s <code>len(x)</code> work for a list, and what must a class of your own have so that <code>len</code> works on its instances? <span class="from">· <a href="classes-methods.html">Objects that behave: special methods and dataclasses</a></span></p><details><summary>show answer</summary><p><code>len(x)</code> calls the method <code>x.__len__()</code> and returns its answer. A list has that method. A class of your own needs a <code>__len__</code> method that returns a whole number; without one, <code>len</code> stops with a <code>TypeError</code>.</p></details></div><div class="quiz"><p>A recursive Python function is called with 3 and calls itself with 2, 1 and 0. Why does the call for 3 still find 3 in its <code>n</code> when the others have finished? <span class="from">· <a href="recursion.html">A function that calls itself</a></span></p><details><summary>show answer</summary><p>Each call has its own frame on the call stack with its own local names. The four calls have four separate <code>n</code>s, so the inner calls cannot change the outer one.</p></details></div><h2 id="idea">idea</h2>
+<p>The method says to halve: look at a value in the middle of the program and see whether it is still right. A program does not show its middle. It shows what its own prints say, which is the end. To look at the middle you add a print of your own for the length of the hunt.</p>
+<p class="term"><dfn>debug print</dfn> a print added only to see a value at one moment of a run, while a bug is being hunted. It is taken out when the bug is found.</p>
+<p>Such a print has three decisions in it: where it stands, what it shows, and how it shows it.</p>
+<p>Where. Put it at the border between what you know to be right and what you saw to be wrong. Inside a loop it speaks once a turn, and its lines are the trace of the lesson on stepping through a loop. After the loop it speaks once, with the end result, and hides the turn where things turned. As the first line of a function it shows what the function received. Before the <code>return</code> it shows what goes back.</p>
+<p>What. Name every value. A bare <code>220</code> on a line could be anything, and <code>total=220</code> can be one thing only. An f-string does the naming for you.</p>
+<p class="term"><dfn>f&quot;{total=}&quot;</dfn> an f-string with <code>=</code> after a name writes the name, an <code>=</code>, and the value: <code>total=220</code>. It works on a whole expression too: <code>f&quot;{n * 2 = }&quot;</code> writes <code>n * 2 = 10</code> when <code>n</code> is 5.</p>
+<p>How. The <code>=</code> form writes the value as <code>repr</code> does: a string with its quotes, a newline as <code>\n</code>. That is the larger half of its worth. A plain <code>print</code> writes what is meant for the people who use a program, and for them the number 10 and the string <code>&quot;10&quot;</code> look alike. A bug often sits exactly in that difference. <code>f&quot;{x=}&quot;</code> writes <code>x=10</code> for the one and <code>x=&#x27;10&#x27;</code> for the other.</p>
+<p>When the bug is found, the debug prints have done their work. Take them out, or the program&#x27;s real output drowns in them.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, the same three books, added another way, with one print inside the loop. Save it as <code>sumup.py</code> and run <code>python3 sumup.py</code>:</p>
+<p>In <code>~/code/python</code>, three books are added up, and the program prints 310 where 626 is expected. Write <code>sumup.py</code> with one debug print inside the loop:</p>
 <figure class="code"><figcaption>python</figcaption><pre>total = 0
 for n in [220, 96, 310]:
     total = n
     print(f&quot;{n=} {total=}&quot;)
 print(total)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 sumup.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>n=220 total=220
 n=96 total=96
 n=310 total=310
 310</pre></figure>
-<p><code>total</code> is always equal to <code>n</code>. The old total is thrown away on each turn, never added to, so the 626 you expected became 310, the last book. The fix is <code>total = total + n</code>.</p>
+<p>Read it as a table, one row for each turn. The first row is right. In the second, <code>total</code> should hold 316 and holds 96: that is the first wrong row, and the place to look. <code>total</code> always equals <code>n</code>. The old total is thrown away on every turn. The line must be <code>total = total + n</code>.</p>
+<p>Now the case that surprises. Make a file of page counts, and a program that should print the largest:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;220\n96\n310\n&#x27; &gt; pages.txt</pre></figure>
+<p>Write <code>most.py</code>. <code>f.readlines()</code> gives the lines of the file as a list:</p>
+<figure class="code"><figcaption>python</figcaption><pre>with open(&quot;pages.txt&quot;) as f:
+    pages = f.readlines()
+most = max(pages)
+print(&quot;most pages:&quot;, most)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>most pages: 96</pre></figure>
+<p>You expected 310. The output shows a 96 that looks like a number, and on your screen an empty line follows it. Add two debug prints, <code>print(f&quot;{pages=}&quot;)</code> after line 2 and <code>print(f&quot;{most=}&quot;)</code> after line 3, and run it again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>pages=[&#x27;220\n&#x27;, &#x27;96\n&#x27;, &#x27;310\n&#x27;]
+most=&#x27;96\n&#x27;
+most pages: 96</pre></figure>
+<p>The quotes say it: these are strings, each with its newline, and no numbers were ever read. <code>max</code> compared strings, and strings are compared character by character, so <code>&#x27;96\n&#x27;</code> wins because <code>&#x27;9&#x27;</code> comes after <code>&#x27;3&#x27;</code> and <code>&#x27;2&#x27;</code>. The plain print had hidden both facts. It wrote the string without its quotes, and it wrote the newline as an empty line. The repair is to make numbers when reading: <code>pages = [int(line) for line in f]</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where the two ways of writing come from: <code>print(x)</code> asks the object for its <code>__str__</code>, and the <code>=</code> form asks for its <code>__repr__</code>, the two special methods of the lesson on objects that behave. For numbers the two agree. For strings they do not. A dataclass shows all its fields in both. A plain class of your own shows only its kind and an address, which is one more reason to give your classes a <code>__repr__</code>.</p>
+<p>A debug print is the safest experiment there is, because it changes nothing in the program. One kind of value is the exception. An iterator can be looked at only by using it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> g = numbers()         g = numbers()
+ for n in g:           print(list(g))      &lt;- the look uses g up
+     total += n        for n in g:
+                           total += n      &lt;- no turns: total stays 0
+ total is 10</pre></figure>
+<p>The print on the right makes a bug of its own. To look at the values of a generator, print each one inside the loop that uses them. The same holds for an open file: a <code>print(f.read())</code> leaves nothing for the code after it.</p>
+<p>A program&#x27;s output may be going into a file or into a pipe, and debug prints would go with it. Send them to the other channel, the one for errors, which the lesson on tracebacks showed:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import sys
+
+print(f&quot;{total=}&quot;, file=sys.stderr)</pre></figure>
+<p>Run with <code>python3 sumup.py &gt; out.txt</code>, such a print still shows on the screen, and the file holds only the real output.</p>
+<p>In a loop of a million turns, a print on every turn is a flood. Give it a condition that describes the wrong state, such as <code>if total &lt; 0:</code> when a total should never be negative. Then the first line it writes is the turn where things went wrong.</p>
+<p>The limit of a debug print is that you must know the question before the run. Every new question costs an edit and another run. The debugger, two lessons on, stops the program and lets you ask as you go.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess what <code>python3 -c &#x27;pages = 96; print(f&quot;{pages=}&quot;)&#x27;</code> prints, then run it.</p>
-<p>Then type the example into <code>sumup.py</code>, run it, and find the first line where <code>total</code> comes out wrong. Fix the line, delete the print inside the loop, and run it again.</p>
-<p>Last, a puzzle. This program should count colours, but it prints <code>{&#x27;red&#x27;: 3, &#x27;blue&#x27;: 2, &#x27;green&#x27;: 2}</code> for two reds, one blue and one green:</p>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what does <code>python3 -c &#x27;pages = &quot;96&quot;; print(pages); print(f&quot;{pages=}&quot;)&#x27;</code> write?</li><li>Type the first example into <code>sumup.py</code> and run it. Name the first wrong row. Repair the line, take the debug print out, and run again.</li><li>This program should count colours. It prints <code>{&#x27;red&#x27;: 3, &#x27;blue&#x27;: 2, &#x27;green&#x27;: 2}</code> for two reds, one blue and one green. Add <code>print(f&quot;{word=} {counts=}&quot;)</code> under the counting line, at the same indent. Predict its first line, then run it. At which word does the first count go wrong, and why?</li></ol>
 <figure class="code"><figcaption>python</figcaption><pre>counts = {}
 for word in [&quot;red&quot;, &quot;blue&quot;, &quot;red&quot;, &quot;green&quot;]:
     counts[word] = counts.get(word, 1) + 1
 print(counts)</pre></figure>
-<p>Add <code>print(f&quot;{word=} {counts=}&quot;)</code> below the counting line, at the same indent. At which word does the first count go wrong, and why?</p>
-<details class="hint"><summary>show hint</summary><pre>In `sumup.py`, does `total=` ever hold two books at once? In the puzzle, read the very first line the print writes.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first line prints pages=96.
+<ol start="4"><li>Make a list of drinks with <code>printf &#x27;tea\nmilk\njuice\n&#x27; &gt; drinks.txt</code>. Write <code>has.py</code>: it opens the file, loops over the lines, and prints <code>milk is on the list</code> when a line <code>== &quot;milk&quot;</code>. Run it: it prints nothing. Add a debug print as the first line of the loop. Predict what <code>print(line)</code> would show there and what <code>print(f&quot;{line=}&quot;)</code> shows. Use the second, and repair the program.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In sumup.py, does total ever hold two books at once? In the colour
+program, read the very first line the debug print writes: a new
+word should start at 1. In has.py, a line read from a file keeps
+its newline, and a plain print cannot show you one.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 96, then pages=&#x27;96&#x27;. The plain print hides the quotes.
 
-sumup.py, fixed:
+2. The second row: total=96 where 316 is right. Fixed:
 
-total = 0
-for n in [220, 96, 310]:
-    total = total + n
-print(total)
+   total = 0
+   for n in [220, 96, 310]:
+       total = total + n
+   print(total)
 
-It prints 626.
+   626
 
-The puzzle goes wrong at once: the first line is word=&#x27;red&#x27; counts={&#x27;red&#x27;: 2}. A new word starts at 1 from get(word, 1), then gets 1 more. The default must be 0: counts.get(word, 0) + 1.</pre></details>
+3. The first line is word=&#x27;red&#x27; counts={&#x27;red&#x27;: 2}. It is wrong at
+   once: one red was seen and the count says 2. A new word gets 1
+   from get(word, 1), and then 1 more. The default must be 0:
+   counts[word] = counts.get(word, 0) + 1
+
+4. print(line) would show tea, milk and juice, each followed by an
+   empty line, and milk would look right. The = form shows
+
+   line=&#x27;tea\n&#x27;
+   line=&#x27;milk\n&#x27;
+   line=&#x27;juice\n&#x27;
+
+   &#x27;milk\n&#x27; is not equal to &#x27;milk&#x27;. Repaired:
+
+   with open(&quot;drinks.txt&quot;) as f:
+       for line in f:
+           if line.strip() == &quot;milk&quot;:
+               print(&quot;milk is on the list&quot;)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>print(f&quot;{x=}&quot;)</code> show when <code>x</code> is 3?</p><details><summary>show answer</summary><p><code>x=3</code></p></details></div>
-<div class="quiz"><p>Where does a print go to speak on every turn of a loop?</p><details><summary>show answer</summary><p>Inside the loop, indented with the loop&#x27;s body.</p></details></div>
-<div class="quiz"><p>What do you do with your prints once the bug is fixed?</p><details><summary>show answer</summary><p>Take them out.</p></details></div>
+<div class="quiz"><p>In Python, <code>x = &quot;10&quot;</code>. What do <code>print(x)</code> and <code>print(f&quot;{x=}&quot;)</code> write, and why does the difference matter when hunting a bug?</p><details><summary>show answer</summary><p><code>10</code> and <code>x=&#x27;10&#x27;</code>. The plain print writes a string without its quotes, so it looks like the number 10. The <code>=</code> form writes the value as <code>repr</code> does, and the quotes show that it is a string, which is often the bug itself.</p></details></div>
+<div class="quiz"><p>A Python loop adds up a list and the final total is wrong. Why is a debug print inside the loop more use than one after it?</p><details><summary>show answer</summary><p>Inside the loop it writes one line for each turn, and the first wrong line names the turn where the value went wrong. A print after the loop shows only the end result, which you knew was wrong already.</p></details></div>
+<div class="quiz"><p>A Python program reads the lines <code>220</code>, <code>96</code> and <code>310</code> from a file with <code>readlines()</code> and prints <code>max</code> of them. It prints 96. Why?</p><details><summary>show answer</summary><p>The lines are strings, <code>&#x27;220\n&#x27;</code>, <code>&#x27;96\n&#x27;</code> and <code>&#x27;310\n&#x27;</code>, and strings are compared character by character. <code>&#x27;9&#x27;</code> comes after <code>&#x27;2&#x27;</code> and <code>&#x27;3&#x27;</code>, so <code>&#x27;96\n&#x27;</code> is the largest. Converting each line with <code>int</code> first gives 310.</p></details></div>
+<div class="quiz"><p>To see what a Python generator <code>g</code> produces, someone adds the line <code>print(list(g))</code> above the loop that uses <code>g</code>. The program now behaves differently. Why?</p><details><summary>show answer</summary><p>A generator can be walked once. <code>list(g)</code> asked for every value and used it up, so the loop after it gets no turns. To look at the values, print each one inside the loop that uses them.</p></details></div>
+<div class="quiz"><p>A Python program&#x27;s output is sent into a file with <code>&gt;</code>. How do you add debug prints that still show on the screen and stay out of the file?</p><details><summary>show answer</summary><p>Write them to the error channel: <code>print(f&quot;{total=}&quot;, file=sys.stderr)</code>, with <code>import sys</code> at the top. <code>&gt;</code> moves only the normal output into the file. The error channel still points at the terminal.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A print after the loop. It shows only the end, not the turn where things went wrong. Put it inside.</li><li>A print with no name, just the value. You cannot tell your notes from the real output. Use <code>f&quot;{name=}&quot;</code>.</li><li>Leaving the prints in once the bug is fixed. The program&#x27;s real output gets lost among them.</li></ul>
+<ul><li>A debug print after the loop. It shows the end, not the turn where things went wrong. Put it inside the loop.</li><li>Printing a value with no name. Ten lines of bare numbers cannot be told apart, or from the real output. Use <code>f&quot;{name=}&quot;</code>.</li><li>Trusting a plain <code>print</code> to show what a value is. It hides the quotes of a string and writes a newline as an empty line. Use the <code>=</code> form, or <code>repr</code>.</li><li>Looking at an iterator by wrapping it in <code>list()</code>. The look uses it up, and the code below finds nothing. Print inside the loop.</li><li>Leaving the debug prints in when the bug is fixed. The program&#x27;s real output is lost among them. Take them out before you go on.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A debug print shows a value in the middle of a run; place it where right turns into wrong.</li><li>Inside a loop it writes a trace, and the first wrong row is the place to look.</li><li><code>f&quot;{name=}&quot;</code> names the value and writes it as <code>repr</code> does, with quotes and hidden characters shown.</li><li>A print changes nothing in the program, except when looking uses the value up, as with a generator.</li><li>Take every debug print out when the hunt is over.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, cutting a long program in halves, to find the bad line in few steps.</p><button class="finish" data-id="debugging-prints" data-after="regex-basics"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: cutting the problem in halves, which decides where the next debug print goes, and finds one bad line or one bad commit among a thousand in ten looks.</p><button class="finish" data-id="debugging-prints" data-after="regex-basics"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

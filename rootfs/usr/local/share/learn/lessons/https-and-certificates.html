@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The padlock: HTTPS and certificates</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>The padlock: HTTPS and certificates</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A download page shows a file and, beside it, the file&#x27;s SHA-256 hash. You download the file, and your <code>sha256sum</code> prints the same hash. What have you proven, and what have you not? <span class="from">· <a href="encryption-basics.html">Hashes, keys and secrets</a></span></p><details><summary>show answer</summary><p>You have proven that your copy is byte for byte the file the page describes: nothing broke on the way. You have not proven who made it: somebody able to replace the file could replace the hash on the same page too. That needs a signature.</p></details></div><div class="quiz"><p>A line in this PC&#x27;s system log begins with <code>2026-12-31T04:14:35</code> and also holds <code>Dec 31 08:14:35</code>. Why are there two times, and why do they differ? <span class="from">· <a href="logs.html">Where the system writes what happened: logs</a></span></p><details><summary>show answer</summary><p>The first is stamped by <code>svlogd</code> in UTC when it writes the line. The second was put there by the sender in the PC&#x27;s local time, which is four hours ahead of UTC here. Both name the same moment.</p></details></div><div class="quiz"><p>A file holds a PNG picture but its name has no ending at all. Can the desktop still open it in the picture viewer? How? <span class="from">· <a href="opening-files.html">Opening files with Thunar, gThumb, zathura and LibreOffice</a></span></p><details><summary>show answer</summary><p>Yes. When the name says nothing, the first bytes of the file are read. Every PNG starts with the same eight bytes, so the type is found as image/png.</p></details></div><h2 id="idea">idea</h2>
+<p>You type <code>voidlinux.org</code>. DNS gives an address with no proof, and the packets cross routers that belong to strangers. Two things can go wrong. A watcher on the way could read the page, and everything you type into it. And a liar could answer in the site&#x27;s place, by a wrong address or from a machine in between. Encryption with a shared key would stop the watcher. But you have never met this server: with whom do you share the key, and how do you know it is the right one?</p>
+<p class="term"><dfn>TLS</dfn> the method that sets up an encrypted and checked connection between two programs. HTTPS is the web&#x27;s language, HTTP, spoken inside TLS, on port 443.</p>
+<p class="term"><dfn>certificate</dfn> a small file that a server shows to every visitor. It says &quot;this public key belongs to this name&quot;, from one date until another, and it carries a signature.</p>
+<p class="term"><dfn>certificate authority</dfn> an organisation whose work is to check that whoever asks for a certificate really controls the name, and then to sign the certificate. The public keys of the authorities come with the system.</p>
+<p>Here the tools of the last lesson work together. The first exchange is called the handshake, and it goes in four steps:</p>
+<ol><li>Your program says which name it wants.</li><li>The server answers with its certificate.</li><li>Your program checks three things. Was the certificate signed by an authority whose key it holds? Is the name in it the name you asked for? Is today between its two dates?</li><li>The server proves that it holds the private key that matches the certificate, by signing part of this very handshake. A certificate is public and can be copied by anybody; the private key cannot.</li></ol>
+<p>Then both sides make a fresh shared key for this one connection, and everything after that is locked with it.</p>
+<p>If a check fails, the program stops and warns. Firefox shows a warning page in place of the site. On this PC Firefox is also set to HTTPS only: it asks before it loads any page without TLS.</p>
+<p>The padlock means two things and no more: nobody on the way can read or change what passes, and the other end holds the certificate for the name in the address bar. It does not say that the site is honest. A site made to cheat can have a perfect certificate for its own name, so read the name.</p>
+<h2 id="example">example</h2>
+<p>Do the handshake by hand. <code>openssl s_client</code> connects to an address and port, does the handshake and reports. <code>&lt;/dev/null</code> gives it an empty input, so it ends when the handshake is done.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>openssl s_client -connect voidlinux.org:443 -brief &lt;/dev/null</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Connecting to 2606:50c0:8000::153
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: CN=voidlinux.org
+Hash used: SHA256
+Signature type: rsa_pss_rsae_sha256
+Verification: OK
+Negotiated TLS1.3 group: X25519MLKEM768
+DONE</pre></figure>
+<p>The first line is the address that DNS gave; yours may be of the four-number kind. <code>Peer certificate</code> shows the name the certificate is for. <code>Verification: OK</code> is the three checks of step 3, all passed. The other lines name the tools you know: <code>AES</code> is the symmetric method for the data, <code>SHA256</code> the hash, <code>rsa</code> the kind of key pair that signed, and the last line the method by which the two sides made their shared key.</p>
+<p>Now the case that surprises. Tell openssl to expect another name from the same server. A <code>\</code> at the end of a line means that the command goes on in the next line. <code>2&gt;&amp;1 |</code> passes everything it prints to <code>grep</code>, which keeps the line you want. Predict what that line says.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>openssl s_client -connect voidlinux.org:443 -brief \
+  -verify_hostname example.org &lt;/dev/null 2&gt;&amp;1 | grep Verif</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Verification error: hostname mismatch</pre></figure>
+<p>Same server, same certificate, same valid signature, and the check fails: the certificate vouches for <code>voidlinux.org</code> and for no other name. This is what catches a wrong DNS answer. A liar&#x27;s machine can answer at any address, but it cannot show a certificate for the name you typed together with its private key. openssl is a tool for testing: it reports the error and goes on. Firefox and curl stop at this point.</p>
+<h2 id="deeper">deeper</h2>
+<p>The handshake has an order, and <code>curl -v</code> prints it. <code>-s</code> and <code>-o /dev/null</code> keep the page itself off the screen.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -sv -o /dev/null https://voidlinux.org 2&gt;&amp;1 | grep handshake</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):</pre></figure>
+<p><code>OUT</code> is what curl sent and <code>IN</code> what came back. The two hellos agree on the methods and make the shared key, so everything from the third line on is already encrypted. <code>Certificate</code> is step 2, and <code>CERT verify</code> is step 4: the server&#x27;s signature over the handshake. The last line is a ticket that lets a later connection start faster.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> /etc/ssl/certs       the public keys of about 110 authorities,
+        |             brought by a package and renewed by updates
+        | one of them signed
+        v
+ in-between certificates           sent by the server
+        | the last of them signed
+        v
+ the certificate: voidlinux.org, a public key, two dates
+        | the server signs the handshake with the matching private key
+        v
+ a shared key for this one connection: all the rest is encrypted</pre></figure>
+<p>Trust starts on your own disk, as it did for packages. curl, git and xbps use the list in <code>/etc/ssl/certs</code>; Firefox carries its own. Take the list away, with the options <code>-no-CAfile -no-CApath -no-CAstore</code>, and the same site fails with <code>unable to get local issuer certificate</code>. Nothing is wrong with the site. The PC has nobody left to vouch for it.</p>
+<p>What a watcher still sees: the addresses and the port, how much data moves and when, and the name of the site. The name is visible twice: in the DNS question, and in the first hello, which must name the site before any key exists so that the server can pick the right certificate. Hidden are the page you ask for inside the site, what it holds, and what you type.</p>
+<p>The shared key is made new for each connection and then thrown away. A watcher who records everything today and gets hold of the server&#x27;s private key next year still cannot read the recording.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/try/keys</code>. In every command that goes over two lines, type the <code>\</code> and press Enter, then type the rest.</p>
+<ol><li>Save what the server sends, and read its certificate. Predict first: is it valid for years, or for months? <code>openssl s_client -connect voidlinux.org:443 &lt;/dev/null &gt; site.txt 2&gt;/dev/null</code>, then <code>openssl x509 -in site.txt -noout -subject -dates</code>.</li><li>The time check. <code>-attime N</code> makes openssl check as if the clock stood at second N since 1970. Predict the line for <code>-attime 0</code>, then run the first command of the answer.</li><li>Change one thing and predict again: <code>-attime 1900000000</code>, a moment in the year 2030.</li><li>The name check, with curl. Get the four-number address of the site with <code>getent ahostsv4 voidlinux.org</code> and ask for the page by number: <code>curl https://ADDRESS/</code>. It is the right machine. Does curl accept it?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A certificate holds two dates and a name. Second 0 is in 1970, before the first date; 2030 is after the second. And in step 4, what did you ask for: a name, or a number?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. subject=CN=voidlinux.org
+   notBefore=Dec 29 22:48:56 2026 GMT
+   notAfter=Mar 29 22:48:55 2027 GMT
+
+   About ninety days; your dates will be later ones. Short lives
+   limit the harm of a stolen private key, and the site renews its
+   certificate by a program, without anybody&#x27;s hands.
+
+2. openssl s_client -connect voidlinux.org:443 -brief -attime 0 \
+     &lt;/dev/null 2&gt;&amp;1 | grep Verif
+   Verification error: certificate is not yet valid
+
+   This is what every secure site looks like to a PC whose clock is
+   far behind.
+
+3. openssl s_client -connect voidlinux.org:443 -brief \
+     -attime 1900000000 &lt;/dev/null 2&gt;&amp;1 | grep Verif
+   Verification error: certificate has expired
+
+4. curl https://185.199.109.153/
+   curl: (60) SSL: no alternative certificate subject name matches
+   target IPv4 address &#x27;185.199.109.153&#x27;
+
+   (One line on the screen, with some lines of advice after it;
+   your number may differ.) No.
+   The certificate vouches for the name, and you asked for a number.
+   curl stops before it sends anything.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A browser connects to a site over HTTPS. Which three things does it check in the site&#x27;s certificate before it shows the page?</p><details><summary>show answer</summary><p>That the certificate was signed by a certificate authority whose key the browser holds, that the name in it is the name in the address bar, and that today lies between its two dates. The server must also prove that it holds the matching private key.</p></details></div>
+<div class="quiz"><p>A wrong DNS answer sends your browser to a liar&#x27;s machine in place of your bank. The liar has copied the bank&#x27;s real certificate. Why does the padlock still not appear?</p><details><summary>show answer</summary><p>A certificate is public, and copying it gives no power. In the handshake the server must sign with the private key that matches the certificate, and the liar does not have it. The check fails and the browser warns.</p></details></div>
+<div class="quiz"><p>A PC&#x27;s clock is years wrong, and every HTTPS site gives a certificate warning. The sites are fine. What is happening?</p><details><summary>show answer</summary><p>Every certificate is valid only between two dates. To a clock years behind, none is valid yet; to a clock years ahead, all have expired. Set the clock right and the warnings go.</p></details></div>
+<div class="quiz"><p>You read a page over HTTPS in a place where somebody else runs the network. What can that person see, and what not?</p><details><summary>show answer</summary><p>They see that your PC talks to that site: the addresses, the site&#x27;s name (from the DNS question and the first hello), and how much data moves. They cannot see which page inside the site, what it says, or what you type.</p></details></div>
+<div class="quiz"><p>A site shows a padlock. Does that mean the site can be trusted with your money?</p><details><summary>show answer</summary><p>No. The padlock says the connection is private and the other end holds the certificate for the name shown. A cheat can get a valid certificate for a name of his own, perhaps one that looks like a known name. Read the name.</p></details></div>
+<div class="quiz"><p>Where does the chain of trust for an HTTPS connection begin on a PC running Void, and what follows from that for updates?</p><details><summary>show answer</summary><p>With the list of authorities&#x27; public keys on the disk, in <code>/etc/ssl/certs</code> (Firefox carries its own list). The list changes as authorities come and go, so the package that holds it must be kept up to date like any other.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Clicking through a certificate warning to get on with it. The warning means one of the checks failed: the other end may not be the site. On a site where you log in or pay, stop. Check the PC&#x27;s clock with <code>date</code>, then try another network.</li><li>Reading the padlock as &quot;this site is safe&quot;. It says who is at the other end of the name, not whether they are honest.</li><li>Thinking HTTPS hides which sites you visit. The site&#x27;s name is visible to the network; only the pages and their contents are hidden.</li><li>Typing a password into a page after Firefox asked whether to load it without HTTPS. Without TLS, everything you type crosses the network as plain packets.</li><li>Fetching a page by its number and reading the error as a broken site. Certificates are for names. Use the name.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>HTTPS is HTTP inside TLS: the connection is encrypted, and the server proves its name.</li><li>A certificate ties a public key to a name between two dates, and an authority&#x27;s signature vouches for it.</li><li>The checks are: signed by an authority on this PC&#x27;s list, the right name, valid today, and proof of the private key.</li><li>The network still sees the site&#x27;s name, the addresses and the amount of data.</li><li>A certificate warning means a check failed; a padlock means only that they passed.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: back to the desktop, where Steam runs as one more plain Void package.</p><button class="finish" data-id="https-and-certificates" data-after="encryption-basics"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

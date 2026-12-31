@@ -113,7 +113,7 @@ The whole program is a row of shapes, with one function for each arrow:
 
 When a program of this kind goes wrong, print the shape between two arrows. The bug is in the function that received a good shape and returned a bad one.
 
-Why does `setdefault(d, []).append(title)` change the dictionary, when nothing is assigned? The lesson on two names for one list has the answer. `setdefault` returns the list object that the dictionary points at, not a copy. `append` changes that object, and the dictionary sees it, because there is only one list.
+Why does `setdefault(d, []).append(title)` change the dictionary, when nothing is assigned? The lesson on two names for one list has the answer. `setdefault` returns the list object that the dictionary points at, not a copy. `append` changes that object, and the dictionary sees it, because there is only one list. The `defaultdict(list)` of the lesson on the standard library makes the same move on every read of a missing key. `setdefault` makes it only on the line where you ask, so a later look at a decade that is not there adds nothing.
 
 The keys are numbers on purpose. `sorted(shelves)` then puts 860 before 1900. Had the keys been the texts `"860s"` and `"1900s"`, the order would be by characters, and `"1"` comes before `"8"`. Keep a value in the type that sorts and counts correctly, and add the `s` only where the line is printed.
 

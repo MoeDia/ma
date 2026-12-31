@@ -4,7 +4,7 @@ title: The network, one cable and dhcpcd
 part: system
 order: 460
 minutes: 22
-needs: [services-runit]
+needs: [services-runit, logs]
 ---
 ## idea
 This PC reaches the internet through one ethernet cable. There is no Wi-Fi setup and no network menu: when the cable is in, it works. But a PC that has just been plugged in knows nothing. It does not know what its own address is, where the way out to the internet lies, or who can turn a name like `voidlinux.org` into a number. Somebody could type those three things in by hand on every device in the house. Instead, one box hands them out to whoever asks.

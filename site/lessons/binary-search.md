@@ -148,7 +148,7 @@ Write `while low < high` and the loop stops while one place is still in the wind
 
 The third mistake is not in the code. On a list that is not sorted, the search throws away halves that may hold the value. It gives a wrong answer and no error, because nothing in it checks the order.
 
-Why log n? Count how often a size can be halved. 2 doubled 10 times is 1024, 20 times is about a million, and 30 times is about a billion. So thirty looks search a billion sorted values.
+Why log n? Count how often a size can be halved. 2 doubled 10 times is 1024, 20 times is about a million, and 30 times is about a thousand million. So thirty looks search a thousand million sorted values.
 
 Sorting is not free: the next lesson shows it costs O(n log n). For one search in an unsorted list, a walk is cheaper than sorting first. Sort when many searches will follow. And keeping a list sorted has its own cost: `bisect.insort(items, x)` finds the place by halving, but putting the value in moves every later value, an O(n) step like the `pop(0)` of the lesson on queues.
 
@@ -266,7 +266,7 @@ a: A set for the first: it finds an exact value in one look. A sorted list for t
 ## mistakes
 - Searching a list that is not sorted. No error appears, and values that are there are reported missing. Sort first, or check that the data arrives sorted.
 - Writing `while low < high` in a search that may not find its value. The last place is skipped. Use `<=`, so that a window of one place is still looked at.
-- Writing `high = mid` or `low = mid` after looking at `mid`. The window may stop shrinking and the loop never ends. The place just looked at leaves the window: `mid - 1`, `mid + 1`.
+- Writing `high = mid` or `low = mid` after looking at `mid`. The window may stop shrinking and the loop never ends. The place that was looked at leaves the window: `mid - 1`, `mid + 1`.
 - Taking the result of `bisect_left` as "found". It is only a place. The value is there if the place is inside the list and `items[place] == x`.
 - Sorting a list in order to search it once. The sort costs more than a walk. Sort when many searches follow.
 

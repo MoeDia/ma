@@ -78,7 +78,7 @@ end</pre></figure>
                                    no frame is left: print the
                                    traceback, end with exit code 1</pre></figure>
 <p>The lesson on stacks said a return pops one frame. An exception pops frame after frame until something catches it. Each popped frame takes its local names with it, which is why <code>t</code>, with 220 already in it, is gone. The traceback is the list of the frames that were popped, printed from the bottom one up.</p>
-<p>What was done before the <code>raise</code> stays done. The lines already printed stay on the screen, and a file already written keeps what was written. A <code>with</code> block still closes its file: the lesson on reading files said it closes &quot;however the block ends&quot;, and an exception passing through is one of the ways.</p>
+<p>What was done before the <code>raise</code> stays done. The lines already printed stay on the screen, and a file already written keeps what was written. A <code>with</code> block still closes its file: the lesson on reading files said it closes the file however the block ends, and an exception passing through is one of the ways.</p>
 <p>The kinds are not a flat list. They form families:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> BaseException
   +-- KeyboardInterrupt        Ctrl+C was pressed
@@ -91,6 +91,7 @@ end</pre></figure>
        |    +-- KeyError
        +-- OSError             the kernel said no
        |    +-- FileNotFoundError
+       |    +-- IsADirectoryError
        |    +-- PermissionError
        +-- NameError
        +-- TypeError
