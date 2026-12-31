@@ -1,6 +1,6 @@
 ---
 id: proj-minutes
-title: "Project: minutes by author"
+title: Project: minutes by author
 part: programming
 order: 950
 minutes: 35

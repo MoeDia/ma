@@ -1,6 +1,6 @@
 ---
 id: sql-psycopg
-title: "psycopg 3: PostgreSQL from Python, safely"
+title: psycopg 3: PostgreSQL from Python, safely
 part: programming
 order: 930
 minutes: 28

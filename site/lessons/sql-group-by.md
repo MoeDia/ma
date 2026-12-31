@@ -1,6 +1,6 @@
 ---
 id: sql-group-by
-title: "GROUP BY: one row for each group"
+title: GROUP BY: one row for each group
 part: programming
 order: 890
 minutes: 28

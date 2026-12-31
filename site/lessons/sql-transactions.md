@@ -1,6 +1,6 @@
 ---
 id: sql-transactions
-title: "BEGIN, COMMIT, ROLLBACK: all or nothing"
+title: BEGIN, COMMIT, ROLLBACK: all or nothing
 part: programming
 order: 910
 minutes: 30

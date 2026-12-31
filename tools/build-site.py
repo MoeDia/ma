@@ -207,6 +207,8 @@ def lint(names: list) -> int:
             long = [l for b in re.findall(r"^```(?:picture|output|text|bash|python|c|rust|lua|sql|html|css|js)\b.*?\n(.*?)^```", lesson["body"], re.M | re.S) for l in b.splitlines() if len(l) > 76]
             if long:
                 said.append(f"{len(long)} lines in blocks wider than 76 characters")
+        if lesson["title"][:1] in "\"'":
+            said.append("the title is in quotes, which would show on the page")
         if said:
             short += 1
             print(f"{path.stem}: " + "; ".join(said))

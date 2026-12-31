@@ -1,6 +1,6 @@
 ---
 id: sql-bookshelf
-title: "The bookshelf: your books, your schema"
+title: The bookshelf: your books, your schema
 part: programming
 order: 940
 minutes: 30

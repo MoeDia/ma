@@ -7,7 +7,7 @@ minutes: 28
 needs: [proj-minutes]
 ---
 ## idea
-A pipe joins two programs, but only when one shell starts both, on one PC, and the data flows one way. Firefox and a web server are started at different times, on different machines, and each has things to say to the other. The problem: how do two programs that never met find each other and talk in both directions?
+A pipe joins two programs, but only when one shell starts both, on one PC, and the data flows one way. psql and the database server were started at different times, and each had things to say to the other: they met at a socket, named by the file `/tmp/.s.PGSQL.5432`. A file name only reaches programs on the same PC. Firefox and a web server are on different machines. The problem: how do two programs that never met find each other, on one PC or across the network, and talk in both directions?
 
 ```term socket
 one end of a two-way connection between two programs. To its program it is a numbered place, like 0, 1 and 2, that can be both read from and written to.
@@ -139,7 +139,7 @@ Places 0, 1 and 2 are the terminal, as in the lesson on pipes, where a pipe show
  4  one talk   127.0.0.1:8001 <=====>  3  127.0.0.1:35324
 ```
 
-A connection is the four numbers of the lesson on ports. The door has only two, and no conversation: it holds a queue. The kernel itself completes each new connection and puts it in the queue; `accept` takes the oldest out. So a second client can connect while the server is busy with the first. Its bytes wait in a buffer in the kernel, as bytes wait in a pipe, until the server reads them.
+A connection is the four numbers of the lesson on ports. (The database's socket is the same kind of thing with another kind of address: a file name, in place of an address and a port.) The door has only two, and no conversation: it holds a queue. The kernel itself completes each new connection and puts it in the queue; `accept` takes the oldest out. So a second client can connect while the server is busy with the first. Its bytes wait in a buffer in the kernel, as bytes wait in a pipe, until the server reads them.
 
 `accept` and `recv` put the process to sleep until there is something to return. This server sleeps in `recv` for one caller at a time, which is why the second caller waits. A thread for each caller is one cure.
 

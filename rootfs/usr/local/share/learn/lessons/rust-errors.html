@@ -2,64 +2,174 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Result and Option, errors as values</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Result and Option, errors as values</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Rust allows any number of <code>&amp;</code> references to a value at once, or one <code>&amp;mut</code> reference, but never both together. Which bug from C does this rule make impossible, and how? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>The stale pointer. A writer may grow a block, and growing may move it and free the old one, as <code>realloc</code> does. A reader that still held the old address would read freed memory. With no reader alive while a writer exists, no such address can be left over.</p></details></div><div class="quiz"><p>The <code>patch</code> program reports <code>Hunk #1 FAILED</code> and writes a file ending in <code>.rej</code>. What does that mean about the target file, and why did patch not make the change anyway? <span class="from">· <a href="c-diff-patch.html">A change kept as a file: diff and patch</a></span></p><details><summary>show answer</summary><p>The lines the hunk expects, its context or the lines it removes, are no longer in the file: that place was changed in another way. Patch cannot know which change should win, so it leaves the place alone and saves the hunk in the <code>.rej</code> file for a person to apply by hand.</p></details></div><div class="quiz"><p>Python raises IndexError for <code>a[5]</code> on a list of five items, and C does not for an array of five. What does Python have that C lacks, and what does C gain by lacking it? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>A Python list stores its length and compares every index with it before the access. A C array is only the values in a row. C saves that comparison on every access, which makes it faster, and leaves the checking to the programmer.</p></details></div><h2 id="idea">idea</h2>
-<p>Rust has no exceptions. A step that can fail gives back a value that says how it went.</p>
-<p class="term"><dfn>Result</dfn> Ok(value) when a step worked, Err(why) when it failed: what a step that can fail gives back</p>
-<p class="term"><dfn>Option</dfn> Some(value), or None when there is nothing to give; Rust has no null</p>
-<p><code>text.parse::&lt;i32&gt;()</code> reads text as an <code>i32</code>. It gives a <code>Result</code>. You cannot use the number until you look inside, and <code>match</code> is how. It tries each case in turn and runs the first that fits.</p>
-<p class="term"><dfn>match arm</dfn> one case of a match: a pattern such as Ok(n), then =&gt;, then what to do when it fits</p>
-<p><code>rustc</code> checks that the arms cover every case. Python let you forget the <code>except</code>. Here, forgetting the <code>Err</code> arm does not build.</p>
-<p><code>[&quot;42&quot;, &quot;ten&quot;]</code> is a fixed list of two texts. The <code>for</code> line runs once for each, as in Python.</p>
-<p>A function names what it gives back after <code>-&gt;</code>. Its last line, without a <code>;</code>, is the value it gives. <code>fn half(text: &amp;str) -&gt; Option&lt;i32&gt;</code> gives back <code>Some</code> number or <code>None</code>.</p>
-<p><code>if</code> gives a value as well: <code>if n &gt; 0 { 1 } else { 2 }</code> is 1 or 2. And <code>%</code> is what is left over, as in Python: <code>7 % 2</code> is 1.</p>
-<p><code>.unwrap()</code> takes the value out without a match. On an <code>Err</code> it panics.</p>
-<p class="term"><dfn>panic</dfn> Rust stopping the program on purpose, with a message and exit code 101</p>
+<main><article><p class="label">programming · 28 min</p><h1>Result and Option, errors as values</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Rust allows any number of <code>&amp;</code> references to a value at once, or one <code>&amp;mut</code> reference, but never both together. Which bug from C does this rule make impossible, and how? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>The stale pointer. A writer may grow a block, and growing may move it and free the old one, as <code>realloc</code> does. A reader that still held the old address would read freed memory. With no reader alive while a writer exists, no such address can be left over.</p></details></div><div class="quiz"><p>The <code>patch</code> program reports <code>Hunk #1 FAILED</code> and writes a file ending in <code>.rej</code>. What does that mean about the target file, and why did patch not make the change anyway? <span class="from">· <a href="c-diff-patch.html">A change kept as a file: diff and patch</a></span></p><details><summary>show answer</summary><p>The lines the hunk expects, its context or the lines it removes, are no longer in the file: that place was changed in another way. Patch cannot know which change should win, so it leaves the place alone and saves the hunk in the <code>.rej</code> file for a person to apply by hand.</p></details></div><div class="quiz"><p>Python raises IndexError for <code>a[5]</code> on a list of five items, and C does not for an array of five. What does Python have that C lacks, and what does C gain by lacking it? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>A Python list stores its length and compares every index with it before the access. A C array is only the values in a row. C saves that comparison on every access, which makes it faster, and leaves the checking to the programmer.</p></details></div><h2 id="idea">idea</h2>
+<p>Some steps can fail through no fault of the program: a text is not a number, a file is not there. Each language you know has a way to say so, and each way has a gap. C reports failure in the answer itself: <code>fopen</code> gives <code>nullptr</code>, <code>sscanf</code> gives a count, and the reason sits in <code>errno</code>. Nothing makes the caller look, and a forgotten test lets the program run on with leftovers. Python raises an exception, which cannot be overlooked for long. But nothing in a function&#x27;s first line says that it may raise, and a missing <code>except</code> is found on the day the failure happens.</p>
+<p>Rust puts the failure into the return type, where the compiler can see it.</p>
+<p class="term"><dfn>Result</dfn> the enum <code>Ok(value)</code> or <code>Err(error)</code>. Its type names both sides: a <code>Result&lt;i32, String&gt;</code> holds an <code>i32</code> when the step worked and a <code>String</code> when it failed. As with <code>Option</code>, the value is reached only through a <code>match</code>.</p>
+<p><code>text.parse::&lt;i32&gt;()</code> reads a text as a number. The part in <code>::&lt;&gt;</code> says which type to make. It returns a <code>Result&lt;i32, ParseIntError&gt;</code>: the number, or a value that says what was wrong with the text.</p>
+<p>Most failures are not handled where they happen. They are passed up to a caller who knows what to do, as an exception climbs in Python. Rust has a sign for exactly that.</p>
+<p class="term"><dfn>?</dfn> written after an expression that gives a <code>Result</code>. On <code>Ok(value)</code> it gives the value and the function goes on. On <code>Err(error)</code> the function returns that <code>Err</code> at once. It is allowed only in a function that returns a <code>Result</code> itself.</p>
+<p>So a failure travels upwards by ordinary returns, and every place where it can leave a function is marked with a <code>?</code> in the text.</p>
+<p class="term"><dfn>panic</dfn> the program stopping itself with a message and exit code 101. It is meant for a program that is wrong, not for input that is wrong. <code>.unwrap()</code> on a <code>Result</code> gives the value on <code>Ok</code> and panics on <code>Err</code>.</p>
+<p>That gives three tools. Use <code>Option</code> when &quot;nothing there&quot; needs no explanation. Use <code>Result</code> when the caller needs to know why. Let the program panic only when going on would mean a bug.</p>
+<p>When a function can fail in several ways, make the error an enum of your own with one case for each. The caller&#x27;s <code>match</code> must then name every one.</p>
 <h2 id="example">example</h2>
-<p>Two pieces of text, read as numbers:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
-    for text in [&quot;42&quot;, &quot;ten&quot;] {
-        match text.parse::&lt;i32&gt;() {
-            Ok(n) =&gt; println!(&quot;{text} is the number {n}&quot;),
-            Err(e) =&gt; println!(&quot;{text}: {e}&quot;),
-        }
-    }
-}</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>42 is the number 42
-ten: invalid digit found in string</pre></figure>
-<p>Leave out the <code>Err</code> line and <code>rustc</code> stops with <code>error[E0004]: non-exhaustive patterns: Err(_) not covered</code>.</p>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code> and press Enter. Type <code>nvim err.rs</code>, press Enter, then <code>i</code>.</p>
-<p>Write <code>fn half(text: &amp;str) -&gt; Option&lt;i32&gt;</code>. Inside, match <code>text.parse::&lt;i32&gt;()</code>. The <code>Ok(n)</code> arm gives <code>Some(n / 2)</code>, the <code>Err(_)</code> arm gives <code>None</code>. In <code>main</code>, for each of <code>&quot;10&quot;</code> and <code>&quot;ten&quot;</code>, match <code>half(t)</code>. Print <code>half is 5</code> for <code>Some(h)</code>, using <code>h</code>, and <code>none</code> for <code>None</code>. Press Esc, type <code>:wq</code> and press Enter. Run:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>rustc err.rs &amp;&amp; ./err</pre></figure>
-<p>You should see <code>half is 5</code>, then <code>none</code>.</p>
-<p>Then predict: what does <code>half(&quot;7&quot;)</code> give? Add <code>&quot;7&quot;</code> to the list and run it. Last, change <code>half</code> so an odd number gives <code>None</code> too.</p>
-<details class="hint"><summary>show hint</summary><pre>/ between whole numbers drops the rest. An even n leaves n % 2 == 0.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>fn half(text: &amp;str) -&gt; Option&lt;i32&gt; {
-    match text.parse::&lt;i32&gt;() {
-        Ok(n) =&gt; Some(n / 2),
-        Err(_) =&gt; None,
-    }
+<p>In <code>~/code/rust</code>, make <code>add.rs</code>. <code>use</code> brings a name from the library within reach, as <code>from ... import</code> does in Python. <code>(a, b)</code> is a pair, a tuple as in Python, and the <code>for</code> line takes each pair of the array apart. Predict the three lines:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>use std::num::ParseIntError;
+
+fn add(a: &amp;str, b: &amp;str) -&gt; Result&lt;i32, ParseIntError&gt; {
+    let x = a.parse::&lt;i32&gt;()?;
+    let y = b.parse::&lt;i32&gt;()?;
+    Ok(x + y)
 }
 
 fn main() {
-    for t in [&quot;10&quot;, &quot;ten&quot;] {
-        match half(t) {
-            Some(h) =&gt; println!(&quot;half is {}&quot;, h),
-            None =&gt; println!(&quot;none&quot;),
+    for (a, b) in [(&quot;20&quot;, &quot;22&quot;), (&quot;20&quot;, &quot;ten&quot;), (&quot;&quot;, &quot;5&quot;)] {
+        match add(a, b) {
+            Ok(n) =&gt; println!(&quot;{a} + {b} = {n}&quot;),
+            Err(e) =&gt; println!(&quot;{a} + {b}: {e}&quot;),
         }
     }
-}
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc add.rs &amp;&amp; ./add</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>20 + 22 = 42
+20 + ten: invalid digit found in string
+ + 5: cannot parse integer from empty string</pre></figure>
+<p>In the first round both <code>?</code> found an <code>Ok</code> and handed over the number. In the second, the <code>?</code> after <code>b.parse</code> found an <code>Err</code> and <code>add</code> returned it on the spot; the last line of <code>add</code> never ran. In the third, the first <code>?</code> already left. <code>main</code> is the place that knows what to do with a failure, here to print it, and its <code>match</code> has to name both cases. The error value knows how to print itself, and says what was wrong.</p>
+<p>Each <code>?</code> is short for a <code>match</code> that you could write out:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>    let x = match a.parse::&lt;i32&gt;() {
+        Ok(n) =&gt; n,
+        Err(e) =&gt; return Err(e),
+    };</pre></figure>
+<p>Now the case that surprises: do what C allows and ignore the answer. Add the line <code>add(&quot;1&quot;, &quot;x&quot;);</code> at the start of <code>main</code> and build:</p>
+<figure class="code"><figcaption>output</figcaption><pre>warning: unused `Result` that must be used
+  --&gt; add.rs:10:5
+   |
+10 |     add(&quot;1&quot;, &quot;x&quot;);
+   |     ^^^^^^^^^^^^^
+   |
+   = note: this `Result` may be an `Err` variant, which should be
+           handled</pre></figure>
+<p>A warning does not stop the build, and the program runs as before. But the dropped failure was seen, and the build is no longer silent. In C, a <code>fclose</code> whose answer is thrown away reports nothing, and the lesson on files showed what can hide there. Take the line out.</p>
+<p>Last, the short cut. Add these two lines at the end of <code>main</code>, build and run, then type <code>echo $?</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>    let n = &quot;ten&quot;.parse::&lt;i32&gt;().unwrap();
+    println!(&quot;{n}&quot;);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>thread &#x27;main&#x27; (11385) panicked at add.rs:16:34:
+called `Result::unwrap()` on an `Err` value: ParseIntError { kind:
+InvalidDigit }
+note: run with `RUST_BACKTRACE=1` environment variable to display a
+backtrace
+101</pre></figure>
+<p>The three good lines print first. Then <code>unwrap</code> met an <code>Err</code>, and the program stopped itself at line 16, column 34, with the error inside the message. That is a defined stop at a known line, the opposite of following a null pointer in C. It is still the wrong tool for input a person typed. Take the two lines out.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is one failure on its way out in each language:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> C        n = sscanf(text, &quot;%d&quot;, &amp;x);
+          the answer says how it went. Nothing makes the caller
+          look: x holds leftovers if the test is forgotten.
 
-half(&quot;7&quot;) gives Some(3): / between whole numbers drops the rest.
-For odd numbers to give None, let the Ok arm choose:
-    Ok(n) =&gt; if n % 2 == 0 { Some(n / 2) } else { None },</pre></details>
+ Python   x = int(text)
+          the failure jumps out of the function and up through the
+          callers until an except catches it. No first line of a
+          function says it can happen.
+
+ Rust     let x = text.parse::&lt;i32&gt;()?;
+          the failure is one case of the return type. It leaves by
+          an ordinary return, at a place marked with ?, and the
+          function&#x27;s first line says Result.</pre></figure>
+<p>A <code>Result</code> is an enum like any other: a small number for the case, and room for the larger of the two contents. A <code>Result&lt;i32, ParseIntError&gt;</code> takes 8 bytes. Returning an <code>Err</code> is an ordinary return, and the <code>?</code> costs one comparison. There is no second mechanism underneath, as there is behind Python&#x27;s exceptions.</p>
+<p>Because failure is a value, the tools for values work on it. <code>if let Ok(n) = answer { ... }</code> is a <code>match</code> with one arm, for when only one case matters. <code>answer.unwrap_or(0)</code> gives the value, or 0 on failure. <code>answer.expect(&quot;the page count must be a number&quot;)</code> is <code>unwrap</code> with a message of your own in the panic. <code>?</code> works on an <code>Option</code> too, in a function that returns an <code>Option</code>: <code>None</code> leaves at once.</p>
+<p>A panic is not an exception to be caught. It is how a Rust program ends when it has found itself to be wrong: an index past the end, a sum that overflowed in a plain build, an <code>unwrap</code> on nothing. On the way out the values in each frame are still freed in order. The exit code 101 is the fact your bash scripts can test, as in the lesson on exit codes.</p>
+<p><code>main</code> may return a <code>Result</code> too. If it returns an <code>Err</code>, the program prints it and ends with exit code 1.</p>
+<p>Where the simple story ends: <code>?</code> needs the error it passes on to fit the error type of the function around it. In <code>add</code> both are a <code>ParseIntError</code>. A function whose steps fail with different types needs one error type of its own that the others are turned into. An enum does that job, and the exercise builds one by hand.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>err.rs</code>. An enum <code>HalfError</code> has the cases <code>NotNumber</code> and <code>Odd(i32)</code>. A function <code>half(text: &amp;str) -&gt; Result&lt;i32, HalfError&gt;</code> parses the text. A text that is no number gives <code>Err(HalfError::NotNumber)</code>, an odd number <code>n</code> gives <code>Err(HalfError::Odd(n))</code>, and an even one gives <code>Ok</code> with half of it. <code>n % 2</code> is what is left over, as in Python. In <code>main</code>, for each of <code>&quot;10&quot;</code>, <code>&quot;ten&quot;</code> and <code>&quot;7&quot;</code>, print <code>half of 10 is 5</code>, <code>ten: no number</code> or <code>7 is odd</code>. Predict first: how many arms does the <code>match</code> in <code>main</code> need?</li><li>Predict, then try: delete the <code>Odd</code> arm in <code>main</code>. What does rustc say is not covered?</li><li>Add <code>quarter(text: &amp;str) -&gt; Result&lt;i32, HalfError&gt;</code>, which halves twice. Get the first half with <code>half(text)?</code>. Predict what <code>quarter(&quot;12&quot;)</code>, <code>quarter(&quot;10&quot;)</code> and <code>quarter(&quot;ten&quot;)</code> give, then print them as in step 1.</li><li>Change one thing and predict again: in <code>quarter</code>, take the <code>?</code> away. What does rustc say about the line that uses <code>h</code>?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Inside half, a match on the parse can return early:
+Err(_) =&gt; return Err(HalfError::NotNumber),
+The _ means &quot;whatever is inside&quot;. In main, an arm can go two
+levels deep: Err(HalfError::Odd(n)) =&gt; ...
+For step 4, ask what type half(text) has without the ?.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 3. err.rs:
+
+   enum HalfError {
+       NotNumber,
+       Odd(i32),
+   }
+
+   fn half(text: &amp;str) -&gt; Result&lt;i32, HalfError&gt; {
+       let n = match text.parse::&lt;i32&gt;() {
+           Ok(n) =&gt; n,
+           Err(_) =&gt; return Err(HalfError::NotNumber),
+       };
+       if n % 2 != 0 {
+           return Err(HalfError::Odd(n));
+       }
+       Ok(n / 2)
+   }
+
+   fn quarter(text: &amp;str) -&gt; Result&lt;i32, HalfError&gt; {
+       let h = half(text)?;
+       if h % 2 != 0 {
+           return Err(HalfError::Odd(h));
+       }
+       Ok(h / 2)
+   }
+
+   fn main() {
+       for text in [&quot;10&quot;, &quot;ten&quot;, &quot;7&quot;] {
+           match half(text) {
+               Ok(h) =&gt; println!(&quot;half of {text} is {h}&quot;),
+               Err(HalfError::NotNumber) =&gt; println!(&quot;{text}: no number&quot;),
+               Err(HalfError::Odd(n)) =&gt; println!(&quot;{n} is odd&quot;),
+           }
+       }
+       for text in [&quot;12&quot;, &quot;10&quot;, &quot;ten&quot;] {
+           match quarter(text) {
+               Ok(q) =&gt; println!(&quot;a quarter of {text} is {q}&quot;),
+               Err(HalfError::NotNumber) =&gt; println!(&quot;{text}: no number&quot;),
+               Err(HalfError::Odd(n)) =&gt; println!(&quot;{n} is odd&quot;),
+           }
+       }
+   }
+
+   half of 10 is 5
+   ten: no number
+   7 is odd
+   a quarter of 12 is 3
+   5 is odd
+   ten: no number
+
+   Three arms: Ok, and one for each case of the error. The
+   failure of the parse was turned into a case of HalfError by
+   hand, so half has one error type.
+
+2. error[E0004]: non-exhaustive patterns:
+   `Err(HalfError::Odd(_))` not covered
+
+   rustc looks two levels deep: the Result, and the enum inside
+   its Err.
+
+3. quarter(&quot;10&quot;) fails in its own test, with 5. quarter(&quot;ten&quot;)
+   fails inside half, and the ? passes that Err on unchanged.
+
+4. error[E0369]: cannot calculate the remainder of
+   `Result&lt;i32, HalfError&gt;` divided by `{integer}`
+
+   Without the ?, h is the whole Result, not the number in it.
+   The failure cannot be skipped by accident: the types do not
+   fit until it is dealt with.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What are the two cases of a Result?</p><details><summary>show answer</summary><p>Ok(value) and Err(why)</p></details></div>
-<div class="quiz"><p>A match on an Option has only a Some arm. Does it build?</p><details><summary>show answer</summary><p>No: None is not covered.</p></details></div>
-<div class="quiz"><p>What does &quot;ten&quot;.parse::&lt;i32&gt;().unwrap() do?</p><details><summary>show answer</summary><p>It panics: the program stops with exit code 101.</p></details></div>
+<div class="quiz"><p>In Rust, what does the <code>?</code> in <code>let x = text.parse::&lt;i32&gt;()?;</code> do in each of the two cases, and what must be true of the function it is written in?</p><details><summary>show answer</summary><p>On <code>Ok(number)</code> it gives the number to <code>x</code> and the function goes on. On <code>Err(error)</code> the function returns that <code>Err</code> at once. The function must itself return a <code>Result</code>, so that it has a way to hand the failure to its caller.</p></details></div>
+<div class="quiz"><p>A C program ignores the value that <code>fclose</code> returns, and a Python function calls <code>int(text)</code> without a <code>try</code>. What happens in each when the step fails, and what does Rust do differently with a function that returns a <code>Result</code>?</p><details><summary>show answer</summary><p>In C nothing happens: the failure is lost and the program runs on. In Python an exception climbs until something catches it or the program ends, and nothing in the code showed it could. In Rust the value cannot be used without handling the <code>Err</code> case, and a <code>Result</code> that is thrown away draws a warning during the build.</p></details></div>
+<div class="quiz"><p>A Rust function can return <code>Option&lt;i32&gt;</code>, return <code>Result&lt;i32, String&gt;</code>, or panic. When is each of the three the right choice?</p><details><summary>show answer</summary><p><code>Option</code> when there may be nothing to give and no reason needs telling. <code>Result</code> when the step can fail and the caller should learn why. A panic when the program itself is wrong and going on would be a bug. Bad input from a person is a <code>Result</code>, never a panic.</p></details></div>
+<div class="quiz"><p>A Rust program calls <code>&quot;ten&quot;.parse::&lt;i32&gt;().unwrap()</code>. What happens when it runs, and how does that differ from following a null pointer in C?</p><details><summary>show answer</summary><p><code>unwrap</code> finds an <code>Err</code> and panics: the program prints the file, line and error and ends with exit code 101. That is a defined stop at a known place. Following a null pointer in C is undefined behaviour, and the compiler may build anything.</p></details></div>
+<div class="quiz"><p>A Rust function&#x27;s errors are an enum of your own with the cases <code>NotNumber</code> and <code>Odd(i32)</code>. Later a third case is added. What happens to the callers, and why is that better than a new error code in C?</p><details><summary>show answer</summary><p>Every <code>match</code> on the function&#x27;s result that does not cover the new case stops the build. The compiler lists each caller that needs a decision. A new error code in C is one more number that old callers never test for, and nothing tells you.</p></details></div>
+<div class="quiz"><p>Rust&#x27;s <code>?</code> passes a failure up to the caller, as an exception climbs in Python. How do the two differ in what the reader of the code can see?</p><details><summary>show answer</summary><p>Every place where a failure can leave a Rust function is marked with a <code>?</code>, and the function&#x27;s first line says it returns a <code>Result</code>. In Python any call may raise, and neither the call nor the function&#x27;s first line shows it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>.unwrap()</code> where a failure is expected: the program panics on bad input. Use a <code>match</code> and handle the <code>Err</code>.</li><li><code>n / 2</code> where the function promised an <code>Option</code>: rustc says the types do not match. Write <code>Some(n / 2)</code>.</li><li>A match that covers only <code>Ok</code>: it does not build. Add the <code>Err</code> arm, as rustc&#x27;s <code>help:</code> line shows.</li></ul>
+<ul><li>Using <code>.unwrap()</code> on input that can be wrong. The program panics on the first bad line. Match, or pass the failure up with <code>?</code>.</li><li>Writing <code>?</code> in a function that returns a plain value. rustc says the <code>?</code> operator can only be used in a function that returns <code>Result</code> or <code>Option</code>. Change the return type, or handle the failure there with a <code>match</code>.</li><li>Returning <code>n / 2</code> where the function promised a <code>Result</code>. rustc reports mismatched types. Wrap the good value: <code>Ok(n / 2)</code>.</li><li>Silencing the warning about an unused <code>Result</code> with <code>let _ =</code>. The failure is still lost, now without a trace. Handle it.</li><li>Making every failure a <code>String</code>. The caller can only print it. An enum lets the caller decide by case, and the compiler checks that each is handled.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A step that can fail returns a <code>Result</code>: <code>Ok(value)</code> or <code>Err(error)</code>. The value cannot be reached without dealing with the failure.</li><li><code>?</code> passes an <code>Err</code> up to the caller at once and gives the value otherwise. It marks every place a failure can leave.</li><li><code>Option</code> for &quot;nothing there&quot;, <code>Result</code> for &quot;failed, and here is why&quot;, panic for &quot;the program is wrong&quot;.</li><li>An error enum of your own names every way a function can fail, and callers must handle each.</li><li>A panic is a defined stop with exit code 101, not undefined behaviour.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a project that counts pages left, in Rust.</p><button class="finish" data-id="rust-errors" data-after="rust-borrowing"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, <code>Vec</code>, <code>HashMap</code> and iterators: Rust&#x27;s list and dictionary, and loops written as a chain of small steps.</p><button class="finish" data-id="rust-errors" data-after="rust-borrowing"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
