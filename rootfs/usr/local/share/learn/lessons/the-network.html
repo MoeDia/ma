@@ -2,37 +2,98 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The network, one cable and dhcpcd</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>The network, one cable and dhcpcd</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC a service has no window. It started and stopped again at once, and you want to know why. Where did its words go, and how do you see only its lines? <span class="from">· <a href="logs.html">Where the system writes what happened: logs</a></span></p><details><summary>show answer</summary><p>Its output is passed to the system log with the facility <code>daemon</code>, so it is in <code>/var/log/socklog/daemon/current</code>. <code>grep NAME</code> on that file keeps only its lines, and <code>tail</code> shows the newest.</p></details></div><div class="quiz"><p>Which key filters the process list by a word? <span class="from">· <a href="btop.html">btop, what the PC is doing</a></span></p><details><summary>show answer</summary><p>f</p></details></div><div class="quiz"><p>A command ends with <code>&gt; /dev/null</code>. Where does its output go, and why would anyone write that? <span class="from">· <a href="the-file-tree.html">One tree, and folders that are not on the disk</a></span></p><details><summary>show answer</summary><p>Nowhere: /dev/null is a device file whose driver throws away everything written to it. It makes a command silent when only its effect matters, not its text.</p></details></div><h2 id="idea">idea</h2>
-<p>This PC reaches the internet through one ethernet cable. There is no Wi-Fi setup and no network menu. When the cable is in, it works.</p>
-<p>The service that makes it work is <code>dhcpcd</code>. When the cable connects, dhcpcd asks the router for an address. The router answers with three things: an address for this PC, the way out to the internet, and the servers that turn names like <code>voidlinux.org</code> into numbers.</p>
-<p class="term"><dfn>IP address</dfn> the number that names this PC on the network, like 192.168.1.23</p>
-<p class="term"><dfn>router</dfn> the box at home that hands out addresses and passes traffic to the internet</p>
-<p class="term"><dfn>DNS</dfn> the service that turns a name like voidlinux.org into an IP address</p>
-<p>Three commands show each piece:</p>
-<ul><li><code>ip -br addr</code> lists the network devices and their addresses, one line each.</li><li><code>ip route</code> shows the way out: the line starting <code>default via</code> names the router.</li><li><code>cat /etc/resolv.conf</code> shows the DNS servers, on lines starting <code>nameserver</code>.</li></ul>
-<p>Then <code>ping -c 3 voidlinux.org</code> tests all of it at once: the name must be looked up and the packets must travel out and back.</p>
-<p>The clock depends on the network too. The <code>chronyd</code> service asks time servers for the exact time and keeps the clock right. <code>chronyc tracking</code> shows how close it is.</p>
-<p>If the network breaks, go in order: the cable, then <code>sudo sv status dhcpcd</code>, then <code>sudo sv restart dhcpcd</code>, then the three commands above. The step that fails tells you where the problem is.</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>The network, one cable and dhcpcd</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC <code>date -d @0</code> prints 4:00 in the morning of 1 January 1970, not midnight. Why? <span class="from">· <a href="time-and-clock.html">What time it is, and how the PC knows</a></span></p><details><summary>show answer</summary><p>Second zero is midnight in UTC. <code>date</code> shows every moment through the PC&#x27;s time zone, and this PC&#x27;s zone is four hours ahead of UTC.</p></details></div><div class="quiz"><p>Which variable chooses the lines pfetch prints? <span class="from">· <a href="pfetch.html">pfetch, the system at a glance</a></span></p><details><summary>show answer</summary><p>PF_INFO</p></details></div><div class="quiz"><p><code>./hello</code> answers &quot;Permission denied&quot;, but <code>sh hello</code> runs the same file. Why does one work and not the other? <span class="from">· <a href="users-and-permissions.html">Who may read, write and run</a></span></p><details><summary>show answer</summary><p><code>./hello</code> asks the kernel to start the file as a program, which needs its x bit. With <code>sh hello</code> the program started is sh, which only reads the file, so the r bit is enough.</p></details></div><h2 id="idea">idea</h2>
+<p>This PC reaches the internet through one ethernet cable. There is no Wi-Fi setup and no network menu: when the cable is in, it works. But a PC that has just been plugged in knows nothing. It does not know what its own address is, where the way out to the internet lies, or who can turn a name like <code>voidlinux.org</code> into a number. Somebody could type those three things in by hand on every device in the house. Instead, one box hands them out to whoever asks.</p>
+<p class="term"><dfn>IP address</dfn> the number that names one device on a network, written as four numbers with dots, like 192.168.1.20.</p>
+<p class="term"><dfn>router</dfn> the box at home that joins your devices to each other and to the internet. It hands out addresses and passes traffic on.</p>
+<p class="term"><dfn>DHCP</dfn> the short conversation in which a device asks the network for an address and is given one, together with the router&#x27;s address and the name servers.</p>
+<p class="term"><dfn>lease</dfn> an address given for a limited time. The device must ask again before the time is up, or the router may give the address to another.</p>
+<p>On this PC the service <code>dhcpcd</code> holds that conversation. The kernel tells it the moment the cable carries a signal. dhcpcd then asks, the router answers, and dhcpcd writes down the three answers where the rest of the system looks for them:</p>
+<ul><li>the address, on the network device: <code>ip -br addr</code> shows it;</li><li>the way out, as two lines in the kernel&#x27;s table of routes: <code>ip route</code> shows them;</li><li>the name servers, in a file: <code>cat /etc/resolv.conf</code>.</li></ul>
+<p class="term"><dfn>DNS</dfn> the service that turns a name like voidlinux.org into an IP address. The servers that do it are the name servers.</p>
+<p>Then one command tests all of it at once: <code>ping -c 3 voidlinux.org</code>. The name must be looked up, and small packets must travel out and back three times.</p>
+<p>Each of the three depends on the one before it. With no signal there is no conversation. With no address there is no route. With no route the name servers cannot be reached. So when the network breaks, check in that order: the step that fails first is where the problem is.</p>
 <h2 id="example">example</h2>
-<figure class="code"><figcaption>bash</figcaption><pre>ip -br addr</pre></figure>
+<p>dhcpcd is a service, so the conversation is in the log. Predict the order of these four before you look: leased, carrier acquired, adding default route, offered.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep dhcpcd /var/log/socklog/daemon/current | tail -n 20 | cut -c 40-</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Dec 31 07:25:47 dhcpcd[745]: enp8s0: carrier acquired
+Dec 31 07:25:47 dhcpcd[745]: enp8s0: soliciting a DHCP lease
+...
+Dec 31 07:25:51 dhcpcd[745]: enp8s0: offered 192.168.1.20 from 192.168.1.1
+Dec 31 07:25:51 dhcpcd[745]: enp8s0: probing address 192.168.1.20/24
+Dec 31 07:25:55 dhcpcd[745]: enp8s0: leased 192.168.1.20 for 86400 seconds
+Dec 31 07:25:55 dhcpcd[745]: enp8s0: adding route to 192.168.1.0/24
+Dec 31 07:25:55 dhcpcd[745]: enp8s0: adding default route via 192.168.1.1</pre></figure>
+<p><code>enp8s0</code> is the kernel&#x27;s name for the network device. &quot;Carrier acquired&quot; is the signal on the cable. dhcpcd asks (&quot;soliciting&quot;), the router at 192.168.1.1 offers an address, dhcpcd spends four seconds checking that no other device answers to it (&quot;probing&quot;), and takes it for 86400 seconds, one day. Then it adds the routes. The lines left out at <code>...</code> are about a second, longer kind of address, IPv6. Your device name, addresses and times will differ, and a router may add its own name to the &quot;offered&quot; line.</p>
+<p>Now the three results:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ip -br addr
+ip route
+cat /etc/resolv.conf</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>lo               UNKNOWN        127.0.0.1/8 ::1/128
-enp5s0           UP             192.168.1.23/24 fe80::2d8:61ff:fe12:3456/64</pre></figure>
-<p><code>lo</code> is the PC talking to itself. The second line is the cable: <code>UP</code> means it is connected, and <code>192.168.1.23/24</code> is the address the router gave. Your device name and numbers will differ.</p>
+enp8s0           UP             192.168.1.20/24 fe80::2d8:61ff:fe12:3456/64
+default via 192.168.1.1 dev enp8s0 proto dhcp src 192.168.1.20 metric 1002
+192.168.1.0/24 dev enp8s0 proto dhcp scope link src 192.168.1.20 metric 1002
+# Generated by dhcpcd from enp8s0.dhcp
+# /etc/resolv.conf.head can replace this line
+nameserver 192.168.1.1
+# /etc/resolv.conf.tail can replace this line</pre></figure>
+<p><code>lo</code> is the PC talking to itself; it is always there. The second line is the cable: <code>UP</code> means it carries a signal, and <code>192.168.1.20/24</code> is the leased address. The two route lines are the whole of the kernel&#x27;s decision for every packet: an address that starts with <code>192.168.1</code> is a neighbour and goes straight out of <code>enp8s0</code>; everything else (<code>default</code>) goes to the router at 192.168.1.1. <code>proto dhcp</code> says who wrote the lines. The file names the name server, and its first line says who wrote that too. Here the router does that job as well.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> this PC, no address yet                        router
+   |                                               |
+   |--- to everyone: who hands out addresses? ----&gt;|   soliciting
+   |&lt;-- you may have 192.168.1.20 -----------------|   offered
+   |--- to everyone: does anyone use it? (silence) |   probing
+   |--- I take 192.168.1.20 ----------------------&gt;|
+   |&lt;-- yours for 86400 seconds -------------------|   leased
+   |
+   +--&gt; address on enp8s0, two routes, /etc/resolv.conf</pre></figure>
+<p>How does a device with no address ask a question? It sends to everyone on the cable at once, a broadcast. What names the asker is the hardware address that every network card carries from the factory; <code>ip -br link</code> prints it. The router answers to that.</p>
+<p>The address is borrowed, not owned. Well before the day is over, dhcpcd asks the router to extend the lease, and normally nothing changes. After a sleep, or when the cable is pulled and put back, the whole conversation runs again. The router remembers the card, so the PC usually gets the same address, but nothing promises that.</p>
+<p>The signal itself is below dhcpcd. The kernel&#x27;s driver for the network card notices it and writes its own lines, <code>Link is Down</code> and <code>Link is Up - 1Gbps/Full</code>, which <code>grep &quot;Link is&quot; /var/log/socklog/kernel/current</code> finds. Only then does dhcpcd hear of it. The same layering you saw with services holds here: dhcpcd is one supervised program, and <code>sudo sv restart dhcpcd</code> starts it afresh, so that it asks the router again.</p>
+<p>Two limits. <code>/etc/resolv.conf</code> is written new at every lease, so a change made there by hand is gone the next day. Lines you want to keep go in <code>/etc/resolv.conf.head</code>, as the file itself says. And a working lease proves only that the router answers. Whether the router can reach the internet is a separate question, and <code>ping</code> is what asks it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Walk the whole path once: the address, the way out, the DNS servers, a ping to voidlinux.org, and the state of the dhcpcd service. Write down the router&#x27;s address from <code>ip route</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The router is the address after &quot;default via&quot;.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>ip -br addr                  # the cable&#x27;s line says UP, with an address
-ip route                     # default via 192.168.1.1 dev enp5s0 ... : the router is 192.168.1.1
-cat /etc/resolv.conf         # nameserver lines: the DNS servers
-ping -c 3 voidlinux.org      # three replies, then a summary with 0% packet loss
-sudo sv status dhcpcd        # run: dhcpcd: (pid ...) ...s</pre></details>
+<ol><li>Walk the path once and write down three things: this PC&#x27;s address, the router&#x27;s address, and the name server. Use the three commands from the example.</li><li>Predict what <code>ping -c 3</code> to the router&#x27;s address shows, and how its times compare with <code>ping -c 3 voidlinux.org</code>. Run both.</li><li>Now change one thing: pull the cable out. Predict what <code>ip -br addr</code> and <code>ip route</code> show, then look. Put the cable back, wait ten seconds, and read the last lines dhcpcd wrote.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The router is the address after &quot;default via&quot;. For step 3, remember who added the routes, and what it was told when the signal went.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ip -br addr            the address before /24 on the cable&#x27;s line
+   ip route               the router: the address after &quot;default via&quot;
+   cat /etc/resolv.conf   the name server: the nameserver line
+
+2. ping -c 3 192.168.1.1
+   64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.179 ms
+   ...
+   3 packets transmitted, 3 received, 0% packet loss, time 2040ms
+
+   ping -c 3 voidlinux.org
+   64 bytes from 185.199.109.153: icmp_seq=1 ttl=59 time=6.82 ms
+   ...
+   3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+
+   The router is one cable away and answers in a fraction of a
+   millisecond. The far server takes several: the packets pass
+   through many machines on the way. Your line may show a name or a
+   longer address in place of the four numbers.
+
+3. With the cable out, the line for enp8s0 says DOWN, and ip route
+   prints nothing: when the signal went, dhcpcd removed both routes.
+   Its log says &quot;carrier lost&quot;, then &quot;deleting route&quot;.
+
+   With the cable back:
+   grep dhcpcd /var/log/socklog/daemon/current | tail -n 20
+   The conversation is there again: carrier acquired, soliciting,
+   offered, probing, leased, adding route.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which service asks the router for this PC&#x27;s address?</p><details><summary>show answer</summary><p>dhcpcd</p></details></div>
-<div class="quiz"><p>In the output of ip route, what does the line starting &quot;default via&quot; tell you?</p><details><summary>show answer</summary><p>The router&#x27;s address: the way out to the internet.</p></details></div>
-<div class="quiz"><p>ping -c 3 1.1.1.1 works but ping -c 3 voidlinux.org fails. Which piece is broken?</p><details><summary>show answer</summary><p>DNS: numbers travel, but names are not turned into numbers. Look at /etc/resolv.conf.</p></details></div>
+<div class="quiz"><p>A PC is plugged into a home network for the first time. Which three things must it learn before it can load a web page by name, and who tells it?</p><details><summary>show answer</summary><p>Its own address, the way out (the router&#x27;s address), and the name servers that turn names into addresses. The router tells it all three in the DHCP conversation, which the service dhcpcd holds on this PC.</p></details></div>
+<div class="quiz"><p>dhcpcd logs &quot;leased 192.168.1.20 for 86400 seconds&quot;. What is a lease, and what does dhcpcd do before that time is up?</p><details><summary>show answer</summary><p>The address is borrowed for a limited time, here one day. Well before the end dhcpcd asks the router to extend it. A device that stays away longer may find its address given to another.</p></details></div>
+<div class="quiz"><p>On a home PC, <code>ping -c 3</code> to the router&#x27;s address works, but <code>ping -c 3 voidlinux.org</code> says it cannot find the name. Which part is broken, and which parts are proven fine?</p><details><summary>show answer</summary><p>Names are broken: the name server does not answer, or the router has no way out. The cable, this PC&#x27;s address and the route to the router are proven fine, because the first ping needed all three.</p></details></div>
+<div class="quiz"><p>How can a device that has no address yet ask the network for one?</p><details><summary>show answer</summary><p>It sends its question to every device on the cable at once, a broadcast. The network card&#x27;s built-in hardware address says who is asking, and the router answers to that.</p></details></div>
+<div class="quiz"><p>A PC&#x27;s cable is in and <code>ip -br addr</code> shows the device as UP, but with no four-number address, and <code>ip route</code> prints nothing. What does that tell you, and where do you look next?</p><details><summary>show answer</summary><p>The signal is there, but the DHCP conversation did not finish, so there is no address and no route. Look at dhcpcd: <code>sudo sv status dhcpcd</code>, its lines in the daemon log, then <code>sudo sv restart dhcpcd</code>. If it asks and nobody offers, the router is the problem.</p></details></div>
+<div class="quiz"><p>You add a line to <code>/etc/resolv.conf</code> by hand, and the next day it is gone. Why?</p><details><summary>show answer</summary><p>dhcpcd writes that file new each time it gets or renews a lease, from what the router said. Lines to keep belong in <code>/etc/resolv.conf.head</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Restarting the PC first when the network drops: it hides the cause. Check the cable, then <code>sudo sv restart dhcpcd</code>, then the three commands.</li><li>Running <code>ping voidlinux.org</code> without <code>-c 3</code>: it never stops by itself. Press <code>Ctrl+C</code> to stop it.</li><li>Reading <code>lo</code> as the network: it is only the PC itself. Look at the other line.</li></ul>
+<ul><li>Restarting the PC first when the network drops. It may work again, and you never learn which part failed. Check in order: the cable&#x27;s line in <code>ip -br addr</code>, the address, <code>ip route</code>, then a ping to the router, then a ping by name.</li><li>Running <code>ping voidlinux.org</code> without <code>-c 3</code>. It never stops by itself. <code>Ctrl+C</code> ends it.</li><li>Reading the <code>lo</code> line as the network. It is only the PC talking to itself, and it is there with the cable out. Look at the other line.</li><li>Thinking &quot;I have an address, so the internet works&quot;. The address proves the router answered. <code>ping -c 3 voidlinux.org</code> tests the way out and the names.</li><li>Running <code>sv status dhcpcd</code> without <code>sudo</code>. It is a system service; its supervisor answers only to root.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A PC on a new network must be told its address, the way out and the name servers; the router tells it through DHCP, and dhcpcd is the service that asks.</li><li>The three answers land in three places: <code>ip -br addr</code>, <code>ip route</code> and <code>/etc/resolv.conf</code>.</li><li>The address is a lease: borrowed for a time, renewed by dhcpcd, asked for again after a sleep or a pulled cable.</li><li>Signal, address, route, names: each needs the one before. Check them in that order.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, see how Steam runs here, as a plain Void package.</p><button class="finish" data-id="the-network" data-after="logs"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: what an address really is, how many programs share one, and how a packet finds its way to the other side of the world.</p><button class="finish" data-id="the-network" data-after="time-and-clock"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

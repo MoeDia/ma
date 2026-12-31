@@ -2,41 +2,94 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Doors, and who may knock</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 14 min</p><h1>Doors, and who may knock</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Every evening a script copies your documents folder over yesterday&#x27;s copy on a USB drive. On Monday you spoil a file by accident and notice on Thursday. Can the drive give the good version back? Why? <span class="from">· <a href="backups.html">A copy somewhere else: backups</a></span></p><details><summary>show answer</summary><p>No. Each evening&#x27;s copy replaced the one before, so since Monday evening the drive holds the spoiled file too. Only a backup that keeps older, dated copies can return a version from before the mistake.</p></details></div><div class="quiz"><p>On this PC <code>lspci -k</code> says the disk&#x27;s driver in use is <code>nvme</code>, but <code>lsmod</code> shows no line for <code>nvme</code>. How can both be true? <span class="from">· <a href="kernel-and-drivers.html">The kernel and its drivers</a></span></p><details><summary>show answer</summary><p><code>lsmod</code> lists only modules that were loaded from files. The <code>nvme</code> driver is built into the kernel&#x27;s core, because the kernel needs it before it can read any file from the disk. <code>modinfo -F filename nvme</code> prints <code>(builtin)</code>.</p></details></div><div class="quiz"><p>You pressed Super+Shift+Q on Firefox and lost ten tabs. What brings them back? <span class="from">· <a href="firefox-keys.html">Firefox without the mouse</a></span></p><details><summary>show answer</summary><p>Open Firefox again and press Ctrl+Shift+N: the closed window comes back with its tabs.</p></details></div><h2 id="idea">idea</h2>
-<p>A program that waits for connections listens at a numbered door, a port. The address it listens on decides who can knock.</p>
-<p class="term"><dfn>port</dfn> a numbered door on one machine, from 1 to 65535; a program listens at it</p>
-<ul><li><code>127.0.0.1</code> (or <code>[::1]</code>) means this PC alone. Nobody else can reach it.</li><li><code>0.0.0.0</code> (or <code>[::]</code>) means every address, so other machines on the network too.</li></ul>
-<p>On this PC almost nothing listens. mpd waits on <code>127.0.0.1:6600</code>, so only programs on this PC, like rmpc and the bar, can control the music. chronyd keeps a small control door on <code>127.0.0.1</code> too. Transmission opens a door to other machines while it runs: its peer port, 51413 unless you change it in its Preferences, so other people&#x27;s torrent programs can reach it. Close Transmission and the door closes.</p>
-<p class="term"><dfn>firewall</dfn> rules in the kernel that decide which connections may reach a door</p>
-<p>Whether a firewall is installed, check rather than assume: <code>xbps-query -l | grep -E &#x27;nftables|iptables&#x27;</code>. The router at home also stands between this PC and the internet.</p>
-<p>Two more doors are inside the PC.</p>
-<ul><li><strong>sudo.</strong> Members of the <code>wheel</code> group may run any command as root, after typing their password. Three commands need no password: <code>zzz</code>, <code>reboot</code> and <code>poweroff</code>, so the power menu works. <code>sudo -l</code> shows exactly this.</li><li><strong>The CPU.</strong> The kernel starts with <code>mitigations=off</code>. That makes the CPU faster, but removes protections against a family of attacks in which one program reads another&#x27;s memory through the CPU itself. The trade was made on purpose. Keep Firefox updated, since web pages run code.</li></ul>
-<p>Firefox has rules of its own, set for everyone in <code>/etc/firefox/policies/policies.json</code>: no telemetry, HTTPS-only, tracking protection on. <code>about:policies</code> in Firefox lists them.</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>Doors, and who may knock</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Every evening a script copies your documents folder over yesterday&#x27;s copy on a USB drive. On Monday you spoil a file by accident and notice on Thursday. Can the drive give the good version back? Why? <span class="from">· <a href="backups.html">A copy somewhere else: backups</a></span></p><details><summary>show answer</summary><p>No. Each evening&#x27;s copy replaced the one before, so since Monday evening the drive holds the spoiled file too. Only a backup that keeps older, dated copies can return a version from before the mistake.</p></details></div><div class="quiz"><p>On this PC <code>lspci -k</code> says the disk&#x27;s driver in use is <code>nvme</code>, but <code>lsmod</code> shows no line for <code>nvme</code>. How can both be true? <span class="from">· <a href="kernel-and-drivers.html">The kernel and its drivers</a></span></p><details><summary>show answer</summary><p><code>lsmod</code> lists only modules that were loaded from files. The <code>nvme</code> driver is built into the kernel&#x27;s core, because the kernel needs it before it can read any file from the disk. <code>modinfo -F filename nvme</code> prints <code>(builtin)</code>.</p></details></div><div class="quiz"><p>Which keys open your downloads? <span class="from">· <a href="firefox-search-tabs.html">Finding things fast in Firefox</a></span></p><details><summary>show answer</summary><p>Ctrl+Shift+Y</p></details></div><h2 id="idea">idea</h2>
+<p>Backups guard against accidents. This lesson is about other people. This PC is joined to a network that reaches every other machine in the world, and you already know the pieces: a program waits for connections at a port, and <code>127.0.0.1</code> is this PC talking to itself. The problem is to know every way in, and who can use each one.</p>
+<p class="term"><dfn>attack surface</dfn> everything through which someone other than you could make this PC do something: ports where programs listen, programs that read what strangers send, and accounts that can be logged in to. The smaller it is, the less there is to watch.</p>
+<p>Start with the network. A connection from outside succeeds only if three things are all true:</p>
+<ol><li>a process is listening on that port;</li><li>it listens at an address the outside can reach;</li><li>nothing on the way drops the connection first.</li></ol>
+<p>The address a program listens at decides the second point.</p>
+<ul><li><code>127.0.0.1</code> (or <code>[::1]</code>) means this PC alone. No other machine can reach it.</li><li><code>0.0.0.0</code> (or <code>[::]</code>, or <code>*</code>) means every address this PC has, so other machines can knock.</li></ul>
+<p><code>ss -tulpn</code> lists every listening port with its address. On this PC the list is short. mpd waits at <code>127.0.0.1:6600</code>, so only programs on this PC, such as rmpc, can control the music. chronyd keeps a small control door at <code>127.0.0.1</code> too. Some programs open a door to the network only while they run: Transmission for other people&#x27;s torrent programs, LocalSend for your phone.</p>
+<p class="term"><dfn>firewall</dfn> rules in the kernel that pass or drop network packets by address and port, before any program sees them.</p>
+<p>This PC runs no firewall, and that is a decision, not an oversight. A port where nothing listens is not a door: the kernel answers &quot;refused&quot; and that is the end of it. A firewall adds safety when many programs listen. Here the short list is the protection, and the home router stands in front of it.</p>
+<p>Two more ways in are not on the network. One is <code>sudo</code>, the door to root, which you know. The other is you: every program you start, and every page Firefox opens, runs with your rights and can read your files.</p>
 <h2 id="example">example</h2>
-<p>List every listening door, with the program where you own it.</p>
+<p>List the doors. <code>-t</code> and <code>-u</code> choose the two kinds of traffic, <code>-l</code> only listening ports, <code>-p</code> the program, <code>-n</code> numbers in place of names.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>ss -tulpn</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
-udp   UNCONN 0      0          127.0.0.1:323       0.0.0.0:*
-udp   UNCONN 0      0              [::1]:323          [::]:*
-tcp   LISTEN 0      5          127.0.0.1:6600      0.0.0.0:*    users:((&quot;mpd&quot;,pid=1043,fd=8))</pre></figure>
-<p>Your list will look something like this. Lines for system services show no program name unless you add <code>sudo</code> in front.</p>
+<figure class="code"><figcaption>output</figcaption><pre>Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+udp   UNCONN 0      0            0.0.0.0:68         0.0.0.0:*
+udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*
+udp   UNCONN 0      0              [::1]:323           [::]:*
+udp   UNCONN 0      0                  *:546              *:*
+tcp   LISTEN 0      5          127.0.0.1:6600       0.0.0.0:*</pre></figure>
+<p>Read the <code>Local Address:Port</code> column. Port 6600 is mpd and port 323 is chronyd, both at this PC&#x27;s own address. No program names are shown: <code>ss</code> can name a program only where it is allowed to look inside the process, and with <code>sudo</code> in front it names them all. While this course is open, one more line shows <code>127.0.0.1:8417</code> with <code>python3</code>: the small server that hands these pages to Firefox, and to nobody else. Your list may differ a little.</p>
+<p>Now the surprise. Two lines, ports 68 and 546, listen on every address, on a PC that offers nothing to the network. They belong to dhcpcd. The router&#x27;s answer about this PC&#x27;s address arrives at those ports, and it must be heard before the PC has any address to listen at. So they cannot be tied to one. A door on <code>0.0.0.0</code> is not always a mistake; the question to ask is which program holds it and what it does with what arrives.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow a knock from far away to a program:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a machine on            the router              this PC&#x27;s kernel
+ the internet -------&gt;   passes in only   ---&gt;   is a process
+                         answers to what         listening on this
+ a device at home ----------------------------&gt;  port, at this
+                                                 address?
+                              no               |  yes
+                    &quot;connection refused&quot; &lt;-----+-----&gt; the program
+                                                       reads it</pre></figure>
+<p>The router is the first wall: with the usual home setup it lets in only answers to connections that began inside. A device in your home is already past it. So &quot;open to the network&quot; means, first of all, open to every phone, television and guest laptop at home.</p>
+<p>Whether a firewall is active can be checked, not assumed. Its rules are kept by kernel modules, and you know how to look for those: <code>lsmod</code> on this PC shows none whose name starts with <code>nf_tables</code> or <code>ip_tables</code>.</p>
+<p>The doors that open while a program runs: Transmission listens on its peer port, 51413 unless you change it in its Preferences, and LocalSend on 53317. Close the program and the line is gone from <code>ss</code>.</p>
+<p>Three decisions on this PC trade safety for something else, on purpose.</p>
+<ul><li>The kernel starts with <code>mitigations=off</code>. Modern processors guess ahead to be fast, and a family of attacks reads another program&#x27;s memory out of the traces those guesses leave. The mitigations block that and cost speed. Without them, the code to worry about is code you did not choose, and the largest source of that is web pages. Keep Firefox updated; it carries guards of its own.</li><li>The disk is not encrypted. The lock screen guards the running desktop. Someone who carries the disk away can read it from another system, with no password at all.</li><li>Three commands need no password with <code>sudo</code>: <code>zzz</code>, <code>reboot</code> and <code>poweroff</code>, for the power menu. <code>sudo -l</code> lists exactly what you may run.</li></ul>
+<p>Firefox is the widest door, because its whole job is to run what strangers send. Its rules are set for everyone in <code>/etc/firefox/policies/policies.json</code>: pages load over HTTPS only, tracking protection is on, and nothing is reported back. <code>about:policies</code> lists them.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open LocalSend from the launcher, then run <code>ss -tulpn</code> again. Find its new lines and say who can reach them. Close LocalSend and check that they are gone. Then run <code>sudo -l</code> and read which commands need no password.</p>
-<details class="hint"><summary>show hint</summary><pre>LocalSend waits on port 53317.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>With LocalSend open, new lines appear on port 53317,
-listening on 0.0.0.0 and [::]: other machines can reach them.
-After closing LocalSend, those lines are gone.
+<p>You will open a door yourself, look at it, and close it. Python comes with a tiny web server that hands out the files of the folder it is started in.</p>
+<ol><li>In a terminal, type <code>mkdir -p ~/try/doors &amp;&amp; cd ~/try/doors</code>, then <code>echo hello &gt; page.txt</code>, then <code>python3 -m http.server --bind 127.0.0.1 8000</code>. It keeps running.</li><li>In a second terminal, predict the <code>Local Address:Port</code> of the new line, then run <code>ss -tlnp</code>. Fetch the file with <code>curl http://127.0.0.1:8000/page.txt</code>.</li><li>Predict: could a phone in your home fetch that file?</li><li>Change one thing. Stop the server with <code>Ctrl+C</code> and start it again without <code>--bind 127.0.0.1</code>. Predict the new address in <code>ss -tlnp</code>, and answer step 3 again.</li><li>Stop the server with <code>Ctrl+C</code>. Predict what <code>curl</code> says now, and what <code>ss -tlnp</code> shows. Then remove the folder: <code>cd</code> and <code>rm -r ~/try/doors</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The address in front of the port says who can knock. With no --bind the server listens at every address. With no server at all, who is there to answer?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The server prints
 
-sudo -l
-    (ALL : ALL) ALL
-    (root) NOPASSWD: /usr/bin/zzz, /usr/bin/reboot, /usr/bin/poweroff</pre></details>
+   Serving HTTP on 127.0.0.1 port 8000 (http://127.0.0.1:8000/) ...
+
+2. ss -tlnp
+
+   LISTEN 0  5  127.0.0.1:8000  0.0.0.0:*  users:((&quot;python3&quot;,pid=14969,fd=3))
+
+   curl http://127.0.0.1:8000/page.txt
+
+   hello
+
+   The program is named, because the process is yours. Your pid
+   will differ.
+
+3. No. 127.0.0.1 exists only inside this PC. A phone that asks for
+   port 8000 at this PC&#x27;s home address finds nothing listening there.
+
+4. python3 -m http.server 8000
+   ss -tlnp
+
+   LISTEN 0  5  0.0.0.0:8000  0.0.0.0:*  users:((&quot;python3&quot;,pid=14982,fd=3))
+
+   Now every device at home can fetch page.txt, and every other file
+   in the folder the server was started in. One missing option
+   changed who may knock. The router still keeps the internet out.
+
+5. curl http://127.0.0.1:8000/page.txt
+
+   curl: (7) Failed to connect to 127.0.0.1 port 8000 after 0 ms:
+   Could not connect to server
+
+   ss -tlnp has no line for port 8000. The door was the running
+   program. With no listener, the kernel refuses the connection.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>mpd listens on 127.0.0.1:6600. Can a phone at home reach it?</p><details><summary>show answer</summary><p>No: 127.0.0.1 is this PC alone.</p></details></div>
-<div class="quiz"><p>Which commands may you run with sudo without a password?</p><details><summary>show answer</summary><p>zzz, reboot and poweroff, for the power menu. Everything else asks for your password.</p></details></div>
-<div class="quiz"><p>What does mitigations=off trade away?</p><details><summary>show answer</summary><p>Protections against attacks where one program reads another&#x27;s memory through the CPU, in exchange for speed.</p></details></div>
+<div class="quiz"><p>On a Linux PC, <code>ss</code> shows a music service listening at 127.0.0.1:6600. Can a phone on the same home network connect to it? Why?</p><details><summary>show answer</summary><p>No. 127.0.0.1 is the address a machine uses to talk to itself; it exists only inside that PC. A phone would have to connect to the PC&#x27;s home address, and nothing listens there on port 6600.</p></details></div>
+<div class="quiz"><p>A small server you started shows in <code>ss</code> as 0.0.0.0:8000 where yesterday it showed 127.0.0.1:8000. What changed, and for whom?</p><details><summary>show answer</summary><p>It now listens at every address the PC has, not only its own inner one. Every device on the same network can connect and read what the server offers; yesterday only programs on the PC itself could.</p></details></div>
+<div class="quiz"><p>This PC runs no firewall. Why is a port on which no program listens still not a way in?</p><details><summary>show answer</summary><p>A connection needs a process to receive it. When nothing listens on a port, the kernel answers &quot;connection refused&quot; and no program ever sees the data. A firewall matters for ports where something does listen.</p></details></div>
+<div class="quiz"><p>The kernel option <code>mitigations=off</code> makes this PC faster. What exactly is given up, and which habit limits the risk?</p><details><summary>show answer</summary><p>The guards against attacks in which one program reads another&#x27;s memory through the traces of the processor&#x27;s guessing ahead. The risk comes from code you did not choose, mostly web pages, so keeping the browser updated is the habit that matters.</p></details></div>
+<div class="quiz"><p>This PC is switched off and its disk is taken out and connected to another computer. Do the lock screen and the account password protect the files on it?</p><details><summary>show answer</summary><p>No. The lock screen guards the running desktop, and the password is checked by this system when someone logs in. The disk is not encrypted, so another system simply reads the files.</p></details></div>
+<div class="quiz"><p>On this PC <code>ss -tulpn</code> shows UDP port 68 open at 0.0.0.0, although the PC offers no service to the network. Which program holds it, and why can it not listen at one address only?</p><details><summary>show answer</summary><p>dhcpcd. The router&#x27;s answer that gives the PC its address arrives at that port, and it must be heard before the PC has an address of its own to listen at.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading <code>0.0.0.0</code> as &quot;nothing&quot;: it means every address. That door is open to the network.</li><li>Assuming a firewall is there because another PC had one: check with <code>xbps-query -l</code>.</li><li>Leaving LocalSend open all day without need: its door stays open while it runs. Close it when the files have arrived.</li></ul>
+<ul><li>Reading <code>0.0.0.0</code> as &quot;nothing&quot;. It means every address: that door is open to the network.</li><li>Assuming a firewall is running because another PC had one. Check with <code>ss</code> and <code>lsmod</code>. A port is closed only when nothing listens on it or a rule drops its packets.</li><li>Starting a test server without <code>--bind 127.0.0.1</code> in a folder with private files. Everything in that folder can be fetched by every device at home until you stop it.</li><li>Leaving LocalSend or Transmission open all day without need. Its door stays open while it runs. Close it when the files have arrived.</li><li>Trusting the lock screen to protect a PC that can be carried away. It protects the desktop from a passer-by, not the disk from a thief.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A way in from the network needs a listening process, at a reachable address, with nothing dropping the connection on the way.</li><li><code>127.0.0.1</code> is this PC alone; <code>0.0.0.0</code>, <code>[::]</code> and <code>*</code> are every address. <code>ss -tulpn</code> shows which is which.</li><li>Almost nothing listens on this PC, which is why it runs no firewall; doors open only while Transmission or LocalSend run.</li><li>Every program you start acts with your rights, so what you run and what Firefox opens is part of the surface.</li><li>Speed was chosen over the processor mitigations, and the disk is not encrypted: both are known trades.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, put the whole system part together in one review.</p><button class="finish" data-id="doors-and-security" data-after="backups"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the password that guards the doors inside, how it is kept on the disk, and how passwords are broken.</p><button class="finish" data-id="doors-and-security" data-after="backups"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

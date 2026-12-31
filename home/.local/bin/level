@@ -3,7 +3,7 @@
 #   level volume +5|-5|mute
 #   level brightness +5|-5
 # Volume goes through PipeWire (wpctl), brightness to the monitor over DDC/CI (ddcutil).
-# Pictures come from render-levels, in ~/.cache/levels.
+# Pictures come from render-levels, in ~/.cache/levels; a missing one is drawn again here.
 set -eu
 what=${1:-} act=${2:-}
 case $what:$act in
@@ -21,9 +21,10 @@ nearest5() { echo $(( ($1 + 2) / 5 * 5 )); }
 # Nothing here may keep a lock: eww and the timer outlive this script.
 popup() {
     picture=$pics/osd-$1-$(nearest5 "$2").png
-    [ -f "$picture" ] || return 0   # pictures not drawn yet
     exec 8>"$run/popup.lock"
     flock 8
+    # the pictures live in the cache: if it was emptied, draw them again (half a second)
+    [ -f "$picture" ] || "${0%/*}/render-levels" >/dev/null 2>&1 8>&- || { exec 8>&-; return 0; }
     pkill -F "$run/closing" 2>/dev/null || true
     {
         eww update "picture=$picture"

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Halving: binary search</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 25 min</p><h1>Halving: binary search</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python function has one <code>for</code> loop over a list <code>a</code>, and inside it the test <code>if x in b</code>, where <code>b</code> is another list of the same size. Why is the function quadratic, and what one change makes it linear? <span class="from">· <a href="big-o.html">How work grows with the input</a></span></p><details><summary>show answer</summary><p><code>x in b</code> on a list is a hidden loop: it walks <code>b</code> until it finds the value. So each of the n turns costs up to n steps. Make <code>b</code> a set, where <code>in</code> is one look whatever the size.</p></details></div><div class="quiz"><p>In Python, <code>g = defaultdict(list)</code>. A program runs <code>if g[&quot;tea&quot;]:</code> only to check whether anything is stored under &quot;tea&quot;. What side effect does that have, and what should it ask instead? <span class="from">· <a href="standard-library.html">What Python already brings</a></span></p><details><summary>show answer</summary><p>Reading a missing key of a defaultdict makes the key, here with an empty list, so the dictionary grows by one key at each such check. Ask <code>&quot;tea&quot; in g</code>, which only looks.</p></details></div><div class="quiz"><p>In Python&#x27;s <code>sorted(titles, key=len)</code>, why is it <code>len</code> and not <code>len()</code>? <span class="from">· <a href="sorting-and-keys.html">Sorting by what matters</a></span></p><details><summary>show answer</summary><p><code>key=</code> wants the function itself, so that <code>sorted</code> can call it once on every value. <code>len()</code> with brackets would be a call made right there, before the sort starts, and with nothing to measure it is an error.</p></details></div><h2 id="idea">idea</h2>
+<p>Someone thinks of a number from 1 to 1000, and answers each guess with &quot;higher&quot; or &quot;lower&quot;. Guessing 1, 2, 3 in turn can take a thousand guesses. Guessing 500 first cannot fail to help: whatever the answer, half the numbers are gone. Then 250 or 750, and so on. Ten guesses are always enough, because 1000 can be halved only ten times before one number is left.</p>
+<p>The trick needs one thing: order. &quot;Lower&quot; removes every number above the guess only because the numbers are in order. A search in a list has the same choice. The last lesson&#x27;s search walked from the front, O(n), because it knew nothing about where a value might be. In a sorted list, one look at the middle says which half the value must be in.</p>
+<p class="term"><dfn>binary search</dfn> a search in a sorted list that looks at the middle value and then goes on in the half that can still hold the wanted value. Each step halves what is left, so n values need about log n steps.</p>
+<p>The code keeps two numbers, <code>low</code> and <code>high</code>: the first and the last place where the value could still be. Call the places between them the window. One promise holds from start to end: if the value is in the list at all, it is inside the window. Each step looks at the middle place, <code>mid = (low + high) // 2</code>, and has three outcomes. The value is there: done. The middle value is too small: the wanted one can only be to the right, so <code>low = mid + 1</code>. Too large: <code>high = mid - 1</code>. Both moves keep the promise and make the window smaller. When <code>low</code> passes <code>high</code>, the window is empty, and the promise says the value is not in the list.</p>
+<p>A set also finds a value fast, in one look. A sorted list answers questions a set cannot: which value is nearest, how many lie between two limits, where a new value belongs. Python ships binary search in a module.</p>
+<p class="term"><dfn>bisect</dfn> a standard library module for sorted lists. <code>bisect.bisect_left(items, x)</code> gives the place where x is, or where it would have to go to keep the order. It finds that place by halving.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>find.py</code>. The <code>print</code> inside the loop shows the window at every step:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def find(items, want):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        print(f&quot;  low {low:&gt;2}  high {high:&gt;2}  mid {mid:&gt;2}: {items[mid]}&quot;)
+        if items[mid] == want:
+            return mid
+        if items[mid] &lt; want:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return None
+
+
+nums = [3, 8, 12, 17, 21, 26, 30, 35, 41, 47, 52, 58, 63, 70, 76]
+print(find(nums, 12))
+print(find(nums, 40))</pre></figure>
+<p>There are fifteen values. Before you run it, work out on paper which places the search for 12 looks at.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 find.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  low  0  high 14  mid  7: 35
+  low  0  high  6  mid  3: 17
+  low  0  high  2  mid  1: 8
+  low  2  high  2  mid  2: 12
+2
+  low  0  high 14  mid  7: 35
+  low  8  high 14  mid 11: 58
+  low  8  high 10  mid  9: 47
+  low  8  high  8  mid  8: 41
+None</pre></figure>
+<p>The search for 12 looked at 35, 17, 8 and then 12, and returned its place, 2. The window went from fifteen places to seven, to three, to one. The search for 40 also took four looks. Its last window was the single place 8, which holds 41. That is too large, so <code>high</code> became 7, below <code>low</code>, and the loop ended. Four looks proved that 40 is nowhere among fifteen values. A walk needs fifteen.</p>
+<p>Now count at a larger size. Write <code>halfsteps.py</code>, which looks for a value larger than all the others, the worst case for both methods:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def walk_steps(items, want):
+    steps = 0
+    for x in items:
+        steps += 1
+        if x == want:
+            break
+    return steps
+
+
+def half_steps(items, want):
+    low = 0
+    high = len(items) - 1
+    steps = 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        steps += 1
+        if items[mid] == want:
+            break
+        if items[mid] &lt; want:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return steps
+
+
+for size in (1000, 1000000):
+    items = list(range(size))
+    print(size, walk_steps(items, size), half_steps(items, size))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1000 1000 10
+1000000 1000000 20</pre></figure>
+<p>A thousand times the input cost the walk a thousand times the steps, and cost the halving ten more.</p>
+<p>Last, the module. <code>bisect_left</code> returns a place even for a value that is missing:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import bisect
+
+nums = [3, 8, 12, 17, 21, 26, 30, 35, 41, 47, 52, 58, 63, 70, 76]
+print(bisect.bisect_left(nums, 41))
+print(bisect.bisect_left(nums, 40))
+print(bisect.bisect_left(nums, 99))
+print(bisect.bisect_left(nums, 51) - bisect.bisect_left(nums, 20))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>8
+8
+15
+6</pre></figure>
+<p>41 is at place 8. 40 is not in the list, and place 8 is where it would go. 99 would go at the end, place 15, which is one past the last value. The last line counts the values from 20 to 50 without looking at them: ten values are below 51, four are below 20, and the difference is 6.</p>
+<h2 id="deeper">deeper</h2>
+<p>The search for 12, drawn. L, M and H are <code>low</code>, <code>mid</code> and <code>high</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> place   0  1  2  3  4  5  6  7  8  9 10 11 12 13 14
+ value   3  8 12 17 21 26 30 35 41 47 52 58 63 70 76
+
+ step 1  L                    M                    H    35 &gt; 12
+ step 2  L        M        H                            17 &gt; 12
+ step 3  L  M  H                                         8 &lt; 12
+ step 4        *                                        12 found</pre></figure>
+<p>In step 4 all three stand on place 2. That window of one place is where most mistakes with this code are made, and the promise explains each of them.</p>
+<p>Write <code>while low &lt; high</code> and the loop stops while one place is still in the window. That place is never looked at, so a value that is in the list is reported missing. Write <code>high = mid</code> in place of <code>high = mid - 1</code> and the window stops shrinking: with <code>low</code> and <code>high</code> both at 8, <code>mid</code> is 8, and <code>high</code> stays 8 for ever. The middle place has been looked at, so it must leave the window. Each line of the loop is there for one of two reasons: to keep the value inside the window, or to make the window smaller.</p>
+<p>The third mistake is not in the code. On a list that is not sorted, the search throws away halves that may hold the value. It gives a wrong answer and no error, because nothing in it checks the order.</p>
+<p>Why log n? Count how often a size can be halved. 2 doubled 10 times is 1024, 20 times is about a million, and 30 times is about a billion. So thirty looks search a billion sorted values.</p>
+<p>Sorting is not free: the next lesson shows it costs O(n log n). For one search in an unsorted list, a walk is cheaper than sorting first. Sort when many searches will follow. And keeping a list sorted has its own cost: <code>bisect.insort(items, x)</code> finds the place by halving, but putting the value in moves every later value, an O(n) step like the <code>pop(0)</code> of the lesson on queues.</p>
+<p>Halving is wider than lists. It works wherever one test can tell you which half holds the answer: the guessing game, a word in a printed dictionary, and a later lesson&#x27;s hunt for the change that broke a program.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, with <code>find.py</code> from the example.</p>
+<ol><li>Predict the lines of the trace for <code>find(nums, 63)</code>, then for <code>find(nums, 5)</code>. Add the two calls and run it.</li><li>Without running anything: how many looks, at most, does a sorted list of 100 values need? And a list of a thousand million?</li><li>Predict, then change one thing: write <code>while low &lt; high:</code> in the loop. Which of the searches for 12, 40 and 63 now gives a wrong answer, and at which window does each stop? Put <code>&lt;=</code> back.</li><li>With <code>bisect</code>, and the same <code>nums</code>: predict <code>bisect.bisect_left(nums, 0)</code>, and then the number of values from 30 to 60. Check both with <code>python3</code>.</li><li>Write <code>guess.py</code>, the game from the start of this lesson, with the program as the guesser. It keeps <code>low = 1</code> and <code>high = 100</code>. While <code>low</code> is less than <code>high</code>, it asks <code>Is it more than MID? (y/n)</code> with <code>input</code>. On <code>y</code>, <code>low</code> becomes <code>mid + 1</code>; otherwise <code>high</code> becomes <code>mid</code>. After the loop it prints the number and how many questions it asked. Think of 73 and play. Then explain why <code>high = mid</code> and <code>low &lt; high</code> are right here, when they were mistakes in <code>find.py</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, count the doublings: 2, 4, 8, ... until you pass the
+size. For step 3, follow the trace until low and high are equal,
+and ask whether that place was looked at. For step 5, ask what
+the answer &quot;no&quot; says about mid itself: is mid ruled out?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. find(nums, 63):
+
+     low  0  high 14  mid  7: 35
+     low  8  high 14  mid 11: 58
+     low 12  high 14  mid 13: 70
+     low 12  high 12  mid 12: 63
+   12
+
+   find(nums, 5):
+
+     low  0  high 14  mid  7: 35
+     low  0  high  6  mid  3: 17
+     low  0  high  2  mid  1: 8
+     low  0  high  0  mid  0: 3
+   None
+
+2. Seven for 100, because 2 doubled 7 times is 128, the first
+   power of 2 above 100. Thirty for a thousand million.
+
+3. 12 and 63 are now reported as None, though both are in the
+   list. Each search stops when low and high are equal, at place 2
+   and at place 12, without looking at that last place. 40 still
+   gives None, which is right, but only by luck.
+
+4. bisect.bisect_left(nums, 0) is 0: it would go in front of
+   everything. From 30 to 60:
+
+   python3 -c &#x27;import bisect
+   nums = [3, 8, 12, 17, 21, 26, 30, 35, 41, 47, 52, 58, 63, 70, 76]
+   print(bisect.bisect_left(nums, 61) - bisect.bisect_left(nums, 30))&#x27;
+
+   6
+
+   Twelve values are below 61 and six are below 30.
+
+5. guess.py:
+
+   low = 1
+   high = 100
+   questions = 0
+   while low &lt; high:
+       mid = (low + high) // 2
+       questions += 1
+       answer = input(f&quot;Is it more than {mid}? (y/n) &quot;)
+       if answer == &quot;y&quot;:
+           low = mid + 1
+       else:
+           high = mid
+   print(&quot;It is&quot;, low, &quot;after&quot;, questions, &quot;questions&quot;)
+
+   For 73 the questions are about 50, 75, 63, 69, 72, 74 and 73,
+   and the last line is: It is 73 after 7 questions
+
+   Here the number is certainly in the window, and &quot;no&quot; means &quot;it
+   is mid or less&quot;, so mid must stay in. The loop can stop when one
+   number is left, because that number is the answer and needs no
+   further look. In find.py a look at mid settled mid for good, and
+   the value might be missing, so the last place had to be looked
+   at. The lines differ because the promise differs.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A sorted list holds a million values. About how many looks does a binary search need to find a value or prove it is missing, and why so few?</p><details><summary>show answer</summary><p>About 20. Every look at the middle throws away half of what is left, and a million can be halved only about 20 times before nothing is left. The steps grow as O(log n).</p></details></div>
+<div class="quiz"><p>What happens when a binary search is run on a list that is not sorted?</p><details><summary>show answer</summary><p>It can report a value as missing that is in the list, with no error. The search throws away a half on the strength of one comparison, and that is only right when everything on one side of the middle is smaller and everything on the other is larger.</p></details></div>
+<div class="quiz"><p>A binary search keeps <code>low</code> and <code>high</code> and loops <code>while low &lt;= high</code>. What goes wrong if the test is written <code>low &lt; high</code>?</p><details><summary>show answer</summary><p>The loop stops when one place is still inside the window, and that place is never looked at. A value that sits there is reported missing.</p></details></div>
+<div class="quiz"><p>In a binary search loop, the middle value is larger than the wanted one and the code says <code>high = mid</code> where it should say <code>high = mid - 1</code>. What can happen, and why?</p><details><summary>show answer</summary><p>The loop can run for ever. When <code>low</code> and <code>high</code> are equal, <code>mid</code> is the same place, and <code>high = mid</code> changes nothing, so the window never shrinks. The middle place has been looked at and must be taken out of the window.</p></details></div>
+<div class="quiz"><p>In Python, <code>bisect.bisect_left(nums, x)</code> on a sorted list returns 4 for an <code>x</code> that is not in the list. What does the 4 tell you?</p><details><summary>show answer</summary><p>Four values are smaller than <code>x</code>, and place 4 is where <code>x</code> would have to go to keep the list sorted. The function gives a place whether or not the value is there.</p></details></div>
+<div class="quiz"><p>A program must answer &quot;is this word in the list?&quot; many times, and another must answer &quot;which words lie between these two?&quot;. For which is a set the better tool, and for which a sorted list with binary search?</p><details><summary>show answer</summary><p>A set for the first: it finds an exact value in one look. A sorted list for the second: a set keeps no order, and halving finds where each limit falls among the sorted values in about log n steps.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Searching a list that is not sorted. No error appears, and values that are there are reported missing. Sort first, or check that the data arrives sorted.</li><li>Writing <code>while low &lt; high</code> in a search that may not find its value. The last place is skipped. Use <code>&lt;=</code>, so that a window of one place is still looked at.</li><li>Writing <code>high = mid</code> or <code>low = mid</code> after looking at <code>mid</code>. The window may stop shrinking and the loop never ends. The place just looked at leaves the window: <code>mid - 1</code>, <code>mid + 1</code>.</li><li>Taking the result of <code>bisect_left</code> as &quot;found&quot;. It is only a place. The value is there if the place is inside the list and <code>items[place] == x</code>.</li><li>Sorting a list in order to search it once. The sort costs more than a walk. Sort when many searches follow.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>In sorted data, one look at the middle rules out half of what is left, so a search takes about log n steps: 20 for a million.</li><li>Keep a window from <code>low</code> to <code>high</code> that must hold the value if it is there; every step keeps that promise and shrinks the window.</li><li>The off-by-one mistakes all break the promise or stop the shrinking.</li><li><code>bisect.bisect_left</code> gives the place where a value is or belongs, which also answers &quot;how many are smaller&quot; and &quot;how many lie between&quot;.</li><li>Halving needs order, and getting order costs a sort.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: how sorting works, with two methods written by hand, one quadratic and one that reaches O(n log n) by halving.</p><button class="finish" data-id="binary-search" data-after="big-o"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,39 +2,108 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Ask the command itself</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Ask the command itself</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A command prints &quot;mv: cannot stat &#x27;japn&#x27;: No such file or directory&quot;. What are the three parts of this line, and which one do you fix? <span class="from">· <a href="reading-errors.html">Read the error, not the panic</a></span></p><details><summary>show answer</summary><p>Who spoke (<code>mv</code>), what it tried and on which name (it could not look up <code>japn</code>), and the reason (no such file or directory). You fix the name: check its spelling and the folder you are in.</p></details></div><div class="quiz"><p>You delete the picture file that is set as your wallpaper. The screen still shows it. Why, and what happens at the next login? <span class="from">· <a href="theme-and-wallpapers.html">The look, and the picture behind</a></span></p><details><summary>show answer</summary><p>swaybg, the program that draws the wallpaper, read the file once and keeps the picture in memory. At the next login the remembered line points at a file that is gone, so the background starts black until you choose another picture.</p></details></div><h2 id="idea">idea</h2>
-<p>You never need to guess what a command can do. Three places answer, from the quickest to the most complete.</p>
-<p class="term"><dfn>--help</dfn> an option most programs accept: they print their options and how to call them, then stop</p>
-<p class="term"><dfn>man page</dfn> the full manual of a command: every option, the files it reads, its exit codes</p>
-<p class="term"><dfn>tldr</dfn> a short page of common examples for a command, written for people in a hurry</p>
-<p><code>--help</code> is the nearest. Its first lines show the usage: the command, then its options in <code>[ ]</code>, then what it works on. A long help scrolls past; send it through <code>less</code> to read it a page at a time: <code>wc --help | less</code>.</p>
-<p><code>man wc</code> opens the manual. On this PC manuals are shown through bat, so headings and options are in colour, and you read them in the pager <code>less</code>. Inside it, <code>Space</code> goes down a page, <code>b</code> goes back, <code>/</code> and a word searches, <code>n</code> jumps to the next match, and <code>q</code> leaves.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>Ask the command itself</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A command prints &quot;mv: cannot stat &#x27;japn&#x27;: No such file or directory&quot;. What are the three parts of this line, and which one do you fix? <span class="from">· <a href="reading-errors.html">Read the error, not the panic</a></span></p><details><summary>show answer</summary><p>Who spoke (<code>mv</code>), what it tried and on which name (it could not look up <code>japn</code>), and the reason (no such file or directory). You fix the name: check its spelling and the folder you are in.</p></details></div><div class="quiz"><p>You delete the picture file that is set as your wallpaper. The screen still shows it. Why, and what happens at the next login? <span class="from">· <a href="theme-and-wallpapers.html">The look, and the picture behind</a></span></p><details><summary>show answer</summary><p>swaybg, the program that draws the wallpaper, read the file once and keeps the picture in memory. At the next login the remembered line points at a file that is gone, so the background starts black until you choose another picture.</p></details></div><h2 id="idea">idea</h2>
+<p>This PC has well over a thousand commands, and most take dozens of options. Nobody keeps that in their head, and guessing is a bad habit with commands like <code>rm</code>. The problem is to find out what a command can do, exactly, without leaving the terminal.</p>
+<p>The answer is that every command carries its own description. There are three places to ask, from the quickest to the most complete.</p>
+<p class="term"><dfn>--help</dfn> an option most programs accept: they print how to call them and what their options mean, and end without doing anything else</p>
+<p class="term"><dfn>man page</dfn> the manual of a command: every option, what it reads and writes, what its exit codes mean</p>
+<p class="term"><dfn>tldr</dfn> a short page of common, ready examples for a command</p>
+<p>Help and manuals start with a line that shows the shape of a correct command:</p>
+<figure class="code"><figcaption>text</figcaption><pre>Usage: wc [OPTION]... [FILE]...</pre></figure>
+<p>Three signs are all you need to read such a line. Square brackets mean the part may be left out. Three dots mean it may be given more than once. A word in capitals stands for something you put in its place. So <code>wc</code>, <code>wc -l note.txt</code> and <code>wc -l -w a.txt b.txt</code> all fit.</p>
+<p>Most options have two spellings: a short one with one dash and one letter, <code>-l</code>, and a long one with two dashes and a word, <code>--lines</code>. Short ones may be joined: <code>-lw</code> is <code>-l -w</code>.</p>
+<p><code>man wc</code> opens the manual in a pager.</p>
 <p class="term"><dfn>pager</dfn> a program that shows long text one screen at a time; here it is less</p>
-<p>Void&#x27;s own commands have good manuals: <code>man xbps-install</code>, <code>man sv</code>. The same pages are online at man.voidlinux.org.</p>
-<p><code>tldr wc</code> shows a few common uses with real examples. It is quick, but it shows only the common cases, so check a rare option in <code>man</code> before you trust it. The first time, tldr may need the internet once to fetch its pages; <code>tldr --help</code> lists what it can do.</p>
-<p>When none of them helps, the program&#x27;s name plus <code>--version</code> at least tells you which version you have, so you read the right documentation.</p>
+<table class="keys"><tr><td><kbd>Space</kbd></td><td>one screen down</td></tr><tr><td><kbd>b</kbd></td><td>one screen back</td></tr><tr><td><kbd>/word</kbd></td><td>search for word; then n jumps to the next match</td></tr><tr><td><kbd>g, G</kbd></td><td>to the top, to the end</td></tr><tr><td><kbd>q</kbd></td><td>leave</td></tr></table>
+<p>Three more ways to ask:</p>
+<table class="keys"><tr><td><kbd>man -k word</kbd></td><td>search the one-line descriptions of all manuals</td></tr><tr><td><kbd>help cd</kbd></td><td>for the commands bash does itself, such as cd and pwd</td></tr><tr><td><kbd>tldr wc</kbd></td><td>a short page of examples for wc</td></tr></table>
 <h2 id="example">example</h2>
-<p>Count the lines of a file, learning the option from the help.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>echo Kyoto &gt; plan.txt
-wc --help | head -n 1
-wc -l plan.txt</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Usage: wc [OPTION]... [FILE]...
-1 plan.txt</pre></figure>
+<p>Work in <code>~/Documents/trips</code>, where <code>note.txt</code> holds the word Nara. Ask <code>wc</code> what it does. Its help begins like this:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ wc --help
+Usage: wc [OPTION]... [FILE]...
+  or:  wc [OPTION]... --files0-from=F
+Print newline, word, and byte counts for each FILE, and a total line if
+more than one FILE is specified.  A word is a non-zero-length sequence of
+printable characters delimited by white space.</pre></figure>
+<p>Further down it lists the options, these three among them:</p>
+<figure class="code"><figcaption>output</figcaption><pre>  -c, --bytes            print the byte counts
+  -l, --lines            print the newline counts
+  -w, --words            print the word counts</pre></figure>
+<p>Now use what it said:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ wc note.txt
+1 1 5 note.txt
+trips $ wc -l note.txt
+1 note.txt
+trips $ wc -lw note.txt
+1 1 note.txt
+trips $ wc --lines note.txt
+1 note.txt</pre></figure>
+<p>With no option, <code>wc</code> printed three counts, in the order its help names: lines, words, bytes. Nara is one line, one word, and five bytes: four letters and the mark that ends the line. <code>-l</code> kept only the lines, <code>-lw</code> is <code>-l</code> and <code>-w</code> joined, and <code>--lines</code> is the long spelling of <code>-l</code>.</p>
+<p>When you do not know the name of a command, search the manuals for the job:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ man -k rename
+git-mv(1) - Move or rename a file, a directory, or a symlink
+mv(1) - move (rename) files
+rename(1) - rename files</pre></figure>
+<p>Now the case that surprises. Ask about <code>ls</code> in two ways:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ ls --help
+A modern replacement for ls
+
+Usage: eza [OPTIONS] [FILE]...</pre></figure>
+<p><code>man ls</code>, though, opens a page that begins <code>ls - list directory contents</code> and lists other options. The two answers describe two different programs.</p>
+<h2 id="deeper">deeper</h2>
+<p>The surprise has one cause: who answers.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type       bash first swaps the name    who answers
+
+ ls --help  --&gt; eza ... --help           --&gt; eza itself prints its help
+                                             and ends
+
+ man ls     --&gt; (no swap: here ls is     --&gt; man finds the page named ls:
+                 only a word given            the manual of the plain ls,
+                 to man)                      a program you are not running</pre></figure>
+<p><code>--help</code> is not a service of the shell. It is an option like <code>-l</code>: the program receives it, prints its own description, and ends. So the answer always comes from the program that really runs, and that is why every help looks a little different. On this PC the name <code>ls</code> runs eza, as an earlier lesson said, so the manual that fits is <code>man eza</code>, and for <code>cat</code> it is <code>man bat</code>.</p>
+<p>It also explains the commands with no manual. <code>cd</code> is not a program; bash does it itself. There is no file to ask and no page to open: <code>man cd</code> answers <code>No entry for cd in the manual</code>. bash describes its own commands with <code>help cd</code>.</p>
+<p>A manual page is a file that came with the program&#x27;s package. <code>man</code> finds the file, lays it out, and hands it to the pager. The pages are sorted into numbered sections, and the number shows in brackets: <code>mv(1)</code> is a command, <code>foot.ini(5)</code> describes a settings file. <code>man foot.ini</code> opens the page for the terminal&#x27;s settings.</p>
+<p>Every page has the same parts, so you can jump: NAME is one line, SYNOPSIS is the usage, DESCRIPTION or OPTIONS lists the options, and many pages have EXIT STATUS. That last part answers the question the last lesson left open. In <code>man grep</code> it says that 1 means no line was selected.</p>
+<p>The usage line also holds rules you met as surprises. <code>cp --help</code> shows two shapes, <code>cp [OPTION]... SOURCE DEST</code> and <code>cp [OPTION]... SOURCE... DIRECTORY</code>: a new name, or a folder to go into. SOURCE and DEST have no brackets, so both are needed, which is the error <code>cp</code> gave when one was missing.</p>
+<p>One limit. The <code>tldr</code> on this PC keeps its pages in a collection that it downloads the first time it runs, so the first use needs the network. <code>tldr -s wc</code> prints the page and ends; without <code>-s</code> it stays open, and <code>?</code> shows its keys. tldr shows common cases only. Check a rare option in the manual before you trust it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open the manual of <code>wc</code> and find which option counts words. Leave the manual. Then open the manual of <code>sv</code>, Void&#x27;s service tool, and search it for the word <code>status</code>. What does <code>sv status</code> report? Leave again.</p>
-<details class="hint"><summary>show hint</summary><pre>In the manual, / starts a search and n jumps to the next match.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>man wc           then /words and Enter: -w, --words prints the word counts
-q                leaves the manual
-man sv           then /status and Enter: sv status reports the current status of
-                 the service (and of its log service, if it has one)
-q</pre></details>
+<ol><li>Open the manual of <code>wc</code>. Search it for the option that counts words. Leave the manual.</li><li>Predict: <code>wc -c note.txt</code> prints which number for the file that holds Nara? Check in the help what <code>-c</code> counts, then run it.</li><li>The last lesson used <code>xbps-query -Rs cowsay</code>. Open <code>man xbps-query</code> and find out what <code>-R</code> and <code>-s</code> each mean.</li><li>You want to see only the first lines of a long file and do not know the command. Find it with <code>man -k</code> and the words <code>&quot;first part&quot;</code>.</li><li>Change one thing: run <code>help pwd</code>, then <code>man cd</code>. Predict which of the two answers, and why.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Inside a manual, / starts a search, Enter runs it, n goes to the next match and q leaves. In step 3, -Rs is two short options joined; search for each alone, for example /-s, and press n until you reach its own entry.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. man wc
+   /words  Enter     the match is at  -w, --words  print the word counts
+   q
+
+2. 5. The help says  -c, --bytes  print the byte counts : four
+   letters and the mark that ends the line.
+   wc -c note.txt
+   5 note.txt
+
+3. man xbps-query
+   -R is &quot;Enable repository mode&quot;: look in Void&#x27;s package list, not
+   only at what is installed. -s, --search PATTERN searches packages
+   by name and short description. Joined: search the package list.
+
+4. man -k &quot;first part&quot;
+   head(1) - output the first part of files
+   The command is head; man head tells the rest.
+
+5. help pwd answers, with a short description from bash itself.
+   man cd answers
+   man: No entry for cd in the manual.
+   cd and pwd are done by bash itself, so bash describes them.
+   No separate program named cd came with a manual page.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which option asks most programs to list their options?</p><details><summary>show answer</summary><p>--help</p></details></div>
-<div class="quiz"><p>Which key leaves a man page?</p><details><summary>show answer</summary><p>q</p></details></div>
-<div class="quiz"><p>tldr shows an example with an option you have never seen. Where do you check what it does?</p><details><summary>show answer</summary><p>In the man page: man and the command&#x27;s name.</p></details></div>
+<div class="quiz"><p>A help text begins &quot;Usage: wc [OPTION]... [FILE]...&quot;. What do the square brackets, the three dots and the capital letters tell you?</p><details><summary>show answer</summary><p>Square brackets mean the part may be left out, three dots mean it may be repeated, and a word in capitals stands for something you put in its place. So <code>wc</code> may be run with no option and no file, or with several of each.</p></details></div>
+<div class="quiz"><p>On this PC <code>ls --help</code> describes a program called eza, while <code>man ls</code> describes a different ls. Why do the two disagree?</p><details><summary>show answer</summary><p>The name <code>ls</code> is swapped for eza by bash before the command runs, and <code>--help</code> is answered by the program that really runs. <code>man ls</code> only looks up a manual page named ls; <code>man</code> knows nothing of the shell&#x27;s swap. The page that fits is <code>man eza</code>.</p></details></div>
+<div class="quiz"><p><code>man cd</code> says there is no entry for cd. Why does a command you use every day have no manual, and where is it described?</p><details><summary>show answer</summary><p><code>cd</code> is not a separate program: bash does it itself, so no program file and no manual page came with it. bash describes its own commands with <code>help cd</code>.</p></details></div>
+<div class="quiz"><p>You need a command that does a certain job, for example renaming files, but you do not know its name. How do you find it from the terminal?</p><details><summary>show answer</summary><p><code>man -k rename</code> searches the one-line descriptions of all manual pages and lists the pages that match, such as <code>mv(1) - move (rename) files</code>. Then <code>man mv</code> tells the rest.</p></details></div>
+<div class="quiz"><p>A command ends with exit code 1 and you want to know what 1 means for that program. Where do you look?</p><details><summary>show answer</summary><p>In its manual page, under EXIT STATUS: open <code>man</code> with the command&#x27;s name and search with <code>/EXIT</code>. Each program chooses its own codes, so only its own manual can say.</p></details></div>
+<div class="quiz"><p>Which key leaves a manual page, and which starts a search inside it?</p><details><summary>show answer</summary><p><code>q</code> leaves. <code>/</code> followed by a word and <code>Enter</code> searches, and <code>n</code> jumps to the next match.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Guessing an option because another command uses it: <code>-l</code> counts lines in <code>wc</code> but means something else elsewhere. Look it up.</li><li>Staying stuck in a manual: the terminal waits for <code>q</code>. Press <code>q</code> to leave.</li><li>Typing <code>help wc</code>: <code>help</code> is bash&#x27;s own help, only for commands built into bash. Use <code>wc --help</code> or <code>man wc</code>.</li></ul>
+<ul><li>Guessing an option because another command uses it. <code>-l</code> counts lines in <code>wc</code> and means something else elsewhere. Look it up.</li><li>Sitting stuck in a manual. The pager waits for a key; <code>q</code> leaves.</li><li>Typing <code>help wc</code>. <code>help</code> knows only the commands bash does itself. For a program, use <code>wc --help</code> or <code>man wc</code>.</li><li>Reading <code>man ls</code> or <code>man cat</code> on this PC and wondering why an option fails. Those names run eza and bat here. Ask the program itself with <code>--help</code>, or read <code>man eza</code> and <code>man bat</code>.</li><li>Trusting an example without knowing its options. Check each one in the manual first, above all for commands that remove or replace.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every command describes itself: <code>--help</code> is quick, <code>man</code> is complete, <code>tldr</code> gives examples.</li><li>A usage line shows the shape of a correct command: brackets may be left out, dots may repeat, capitals are yours to fill in.</li><li><code>--help</code> is answered by the program that really runs; <code>man</code> looks up a page by name; <code>help</code> covers what bash does itself.</li><li>In the pager, <code>/</code> searches, <code>n</code> goes on, <code>q</code> leaves; <code>man -k</code> finds a command by the job it does.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you see what really happens between pressing <code>Enter</code> and the answer.</p><button class="finish" data-id="help-man-tldr" data-after="reading-errors"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you look inside the box: the processor, the memory and the disk that every command so far has been using.</p><button class="finish" data-id="help-man-tldr" data-after="reading-errors"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

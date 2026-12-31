@@ -122,7 +122,7 @@ How do folders get into the notes? `echo $PROMPT_COMMAND` prints `_prompt; histo
 
 The score is the count of your visits, weighted by how fresh the last one is: multiplied by 4 within the last hour, by 2 within a day, halved within a week, and divided by 4 after that. `zoxide query -ls` prints every folder with its score. With several words, as in `cd try no`, each must appear in the path in that order, and the last one in the folder's own name.
 
-bat and eza both ask one question before they print: is my output a terminal? A colour is bytes too: the byte 27 and a short code, which a terminal obeys and does not draw. In a file or a pipe those bytes would be rubbish. So when the output goes anywhere else, both write plain text, and `bat notes/todo.txt | head -n 1` gives `buy rice` with no frame.
+bat and eza both ask one question before they print: is my output a terminal? A colour is bytes too: the byte 27 and a short code, which a terminal obeys and does not draw. In a file or a pipe those bytes would be rubbish. So when the output goes anywhere else, both write plain text. `head -n 1` keeps the first line of what it is handed, and `bat notes/todo.txt | head -n 1` gives `buy rice` with no frame.
 
 Two limits. Aliases exist only in the shell you type in: a script that says `ls` or `cat` gets the old programs. And zoxide's answer is a guess: a short word can fit a folder you did not mean.
 

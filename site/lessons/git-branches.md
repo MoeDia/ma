@@ -202,7 +202,7 @@ a: An uncommitted edit belongs to no branch. It lives in the working tree, and a
 
 ```quiz
 q: `git merge idea` prints "Fast-forward". What did git do, and under which condition is that possible?
-a: It moved your branch's name forward to idea's newest commit and made no new commit. That is possible when your branch has no commits of its own since `idea` began, so idea's line simply continues yours.
+a: It moved your branch's name forward to idea's newest commit and made no new commit. That is possible when your branch has no commits of its own since `idea` began, so idea's line continues yours.
 ```
 
 ```quiz

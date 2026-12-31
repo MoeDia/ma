@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>What time it is, and how the PC knows</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>What time it is, and how the PC knows</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC a service has no window. It started and stopped again at once, and you want to know why. Where did its words go, and how do you see only its lines? <span class="from">· <a href="logs.html">Where the system writes what happened: logs</a></span></p><details><summary>show answer</summary><p>Its output is passed to the system log with the facility <code>daemon</code>, so it is in <code>/var/log/socklog/daemon/current</code>. <code>grep NAME</code> on that file keeps only its lines, and <code>tail</code> shows the newest.</p></details></div><div class="quiz"><p>Which key filters the process list by a word? <span class="from">· <a href="btop.html">btop, what the PC is doing</a></span></p><details><summary>show answer</summary><p>f</p></details></div><div class="quiz"><p>A command ends with <code>&gt; /dev/null</code>. Where does its output go, and why would anyone write that? <span class="from">· <a href="the-file-tree.html">One tree, and folders that are not on the disk</a></span></p><details><summary>show answer</summary><p>Nowhere: /dev/null is a device file whose driver throws away everything written to it. It makes a command silent when only its effect matters, not its text.</p></details></div><h2 id="idea">idea</h2>
+<p>Every log line carried two times for one moment. That is the problem in small: &quot;what time is it&quot; has no single answer. Ten in the morning here is six somewhere else, and in many places the clocks are moved an hour twice a year. If a computer stored &quot;08:14&quot; in its files and logs, two PCs could not agree on which of two things happened first. So a computer stores one number that is the same everywhere, and turns it into local time only when it shows it to a person.</p>
+<p class="term"><dfn>UTC</dfn> the world&#x27;s reference time, with no zones and no summer time. Every local time is UTC plus or minus a fixed amount.</p>
+<p class="term"><dfn>epoch</dfn> the moment the count starts: the first second of 1 January 1970 in UTC. The kernel&#x27;s clock is one number, the seconds since then, and file times and time stamps are stored as that number.</p>
+<p class="term"><dfn>time zone</dfn> the rule that turns UTC into the local time of one place. On this PC <code>/etc/localtime</code> is a link to the file that holds the rule: <code>Asia/Dubai</code>, which is UTC plus four hours.</p>
+<p>So the two times in a log line are one number shown twice: once as UTC, once through this PC&#x27;s zone.</p>
+<p>Where does the number come from? There are two clocks.</p>
+<p class="term"><dfn>hardware clock</dfn> a small clock on the board with a battery of its own. It keeps running while the PC is off.</p>
+<p>The other is the system clock: the kernel&#x27;s count, held in memory and gone when the power goes. At every start the kernel reads the hardware clock once and counts on by itself from there. Neither clock is exact. This PC&#x27;s would lose about half a second a day.</p>
+<p>So a service keeps it right. <code>chronyd</code> asks time servers on the internet, measures how far this PC&#x27;s clock is off, and corrects it. And the kernel copies the corrected time back to the hardware clock every eleven minutes, so that the next start begins close to right.</p>
+<p>A clock that is right matters more than it seems. The certificates that make HTTPS safe are valid only between two dates, as a later lesson shows. A PC that believes it is the wrong year refuses every secure site, and <code>update</code> fails with it, because xbps fetches over HTTPS.</p>
+<h2 id="example">example</h2>
+<p>Ask for the time in three forms, then ask what second zero looks like. <code>date -d @N</code> shows the moment N seconds after the epoch. Predict the last line before you run it.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>date
+date -u
+date +%s
+date -d @0</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Thu Dec 31 10:55:12 AM +04 2026
+Thu Dec 31 06:55:12 AM UTC 2026
+1798700112
+Thu Jan  1 04:00:00 AM +04 1970</pre></figure>
+<p>The first two lines are the same moment, shown in this PC&#x27;s zone (<code>+04</code>) and in UTC (<code>-u</code>). The third is the number itself: what the kernel really holds. The last is the surprise: second zero is not midnight. It was midnight in UTC, and <code>date</code> shows it through this PC&#x27;s zone, where it was already four in the morning.</p>
+<p>A zone is only a way of showing. Writing <code>TZ=...</code> in front of a command sets that environment variable for the one command, and <code>date</code> obeys it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>TZ=Asia/Tokyo date -d @1798700112
+TZ=UTC date -d @1798700112
+readlink /etc/localtime</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Thu Dec 31 03:55:12 PM JST 2026
+Thu Dec 31 06:55:12 AM UTC 2026
+/usr/share/zoneinfo/Asia/Dubai</pre></figure>
+<p>One number, three clock faces. Nothing about the PC changed: no clock was set. With no <code>TZ</code>, programs read the rule from the file that <code>/etc/localtime</code> points to. The zone names are the folders and files under <code>/usr/share/zoneinfo</code>.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> time servers on the internet
+        |   chronyd asks, measures the gap, corrects gently
+        v
+ system clock: 1798700112, counted by the kernel in memory
+        |                      ^
+        | copied every         | read once,
+        v 11 minutes           | when the PC starts
+ hardware clock on the board, on its battery, kept in UTC
+
+ system clock --&gt; zone rule (/etc/localtime) --&gt; &quot;10:55 AM +04&quot;</pre></figure>
+<p>You can read both ends. <code>cat /sys/class/rtc/rtc0/time</code> prints the hardware clock: it is in UTC, four hours behind the rail. <code>chronyc tracking</code> prints how chronyd is doing. Three of its lines matter:</p>
+<figure class="code"><figcaption>output</figcaption><pre>System time     : 0.000822719 seconds slow of NTP time
+Frequency       : 6.291 ppm slow
+Leap status     : Normal</pre></figure>
+<p><code>System time</code> is the gap right now: under a thousandth of a second. <code>Frequency</code> is how wrong the clock runs when left alone: 6.291 parts in a million slow, which over the 86400 seconds of a day is the half second from above. <code>Leap status: Normal</code> means chronyd has servers it trusts; <code>Not synchronised</code> means it has none, as when the cable is out. Your numbers will differ.</p>
+<p>chronyd corrects gently on purpose. It makes the clock run a little faster or slower until the gap is closed, so the count never jumps back and no second happens twice. A program that measures how long something took must be able to trust that. Only in its first corrections after a start or a sleep, and only when the clock is more than a second off, does chronyd set it in one step (the <code>makestep 1.0 3</code> line in <code>/etc/chrony.conf</code>). This PC&#x27;s log held such a line after a night asleep: <code>System clock wrong by -1.858378 seconds</code>.</p>
+<p>The limit of &quot;local time is UTC plus a fixed amount&quot; is summer time. A zone&#x27;s file also holds the dates on which its clocks move, so the amount changes during the year. In such a zone one second on can be an hour later by the wall clock, and one hour of every year happens twice. The count of seconds never does that, which is why stored times use it. This PC&#x27;s zone has no summer time.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in a new folder: <code>mkdir -p ~/try/time &amp;&amp; cd ~/try/time</code>.</p>
+<ol><li>Make a file with <code>echo tea &gt; note.txt</code>. <code>stat -c &#x27;%Y  %y&#x27; note.txt</code> prints the time it was last changed, as the stored number and as text. Predict: with <code>TZ=UTC</code> in front, which of the two changes? Try it.</li><li>A log line starts with <code>2026-12-31T04:14:35</code>, in UTC. What did this PC&#x27;s clock show at that moment? Work it out, then check with <code>date -d &#x27;2026-12-31T04:14:35Z&#x27;</code>; the <code>Z</code> means UTC.</li><li>Summer time. Run <code>TZ=Europe/Paris date -d @1774745999</code>. Predict what the same command prints for one second later, <code>@1774746000</code>, then run it.</li><li>Change one letter: <code>TZ=Asia/Tokio date</code>. Predict: an error, or a time? Which time?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The file stores a count of seconds; text is made from it at the moment of showing. For step 4, think about what a program can do when the rule it was told to use does not exist.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. stat -c &#x27;%Y  %y&#x27; note.txt
+   1798700144  2026-12-31 10:55:44.570907846 +0400
+   TZ=UTC stat -c &#x27;%Y  %y&#x27; note.txt
+   1798700144  2026-12-31 06:55:44.570907846 +0000
+
+   The number is the same: it is what the disk holds. Only the text
+   changed, because the zone is applied when the time is shown.
+
+2. 04:14:35 UTC plus four hours is 08:14:35 here.
+   date -d &#x27;2026-12-31T04:14:35Z&#x27;
+   Thu Dec 31 08:14:35 AM +04 2026
+
+3. TZ=Europe/Paris date -d @1774745999
+   Sun Mar 29 01:59:59 AM CET 2026
+   TZ=Europe/Paris date -d @1774746000
+   Sun Mar 29 03:00:00 AM CEST 2026
+
+   One second later by the count, one hour and one second later by
+   the wall clock: that zone&#x27;s rule moves its clocks on that night.
+
+4. TZ=Asia/Tokio date
+   Thu Dec 31 06:55:12 AM Asia 2026
+
+   No error. There is no rule file named Asia/Tokio, so the time is
+   shown as UTC, under a made-up label. A wrong zone name is silent.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On this PC <code>date -d @0</code> prints 4:00 in the morning of 1 January 1970, not midnight. Why?</p><details><summary>show answer</summary><p>Second zero is midnight in UTC. <code>date</code> shows every moment through the PC&#x27;s time zone, and this PC&#x27;s zone is four hours ahead of UTC.</p></details></div>
+<div class="quiz"><p>A file is saved on a PC in one time zone and the disk is carried to a PC in another. Does the file&#x27;s stored time change? What does a listing show?</p><details><summary>show answer</summary><p>The stored time does not change: it is a count of seconds since 1970 in UTC. Each PC turns that number into text with its own zone rule, so the listing shows a different hour for the same moment.</p></details></div>
+<div class="quiz"><p>A PC has a hardware clock on the board and a system clock in the kernel. Why does it need both?</p><details><summary>show answer</summary><p>The system clock is a count in memory, lost when the power goes. The hardware clock runs on a battery while the PC is off, and the kernel reads it once at the start to know where to begin counting.</p></details></div>
+<div class="quiz"><p>When the clock is a little wrong, chronyd makes it run slightly fast or slow for a while. Why not set the right time at once?</p><details><summary>show answer</summary><p>A sudden set could move the clock backwards or skip ahead, so a second could happen twice or a measured duration come out wrong. Changing the speed closes the gap while the count keeps going forward.</p></details></div>
+<div class="quiz"><p>A PC&#x27;s clock is set ten years in the past. Why does <code>update</code> fail and every secure website show a warning?</p><details><summary>show answer</summary><p>The certificates that prove a site&#x27;s identity are valid only between two dates. To a clock ten years behind, none is valid yet, so every HTTPS connection is refused, and xbps fetches packages over HTTPS.</p></details></div>
+<div class="quiz"><p>You run a command with <code>TZ=Europe/Pariss</code> in front and get a time with no error. Is it the local time of that city?</p><details><summary>show answer</summary><p>No. A zone name with no rule file is not an error: the time is shown as UTC. Check the name against the files under <code>/usr/share/zoneinfo</code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Comparing log stamps with the clock on the rail and finding nothing. The first stamp of each log line is in UTC, four hours behind. Subtract four hours, or search for the UTC time.</li><li>Working out &quot;how long did it take&quot; from two wall-clock times. Zones and summer time make that wrong. Subtract two counts of seconds, such as two <code>date +%s</code>.</li><li>Mistyping a zone name in <code>TZ</code>. There is no error, and the answer is UTC with an odd label. Copy the name from <code>/usr/share/zoneinfo</code>.</li><li>Setting the clock by hand because it looks a second off. chronyd is already closing the gap; <code>chronyc tracking</code> shows it.</li><li>Blaming the network when secure sites fail after the PC was without power for a long time. Look at <code>date</code> first: a hardware clock whose battery is empty starts at a wrong year, and stays wrong until chronyd reaches its servers.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The kernel&#x27;s clock is one number: the seconds since the start of 1970 in UTC. Files and logs store that number.</li><li>A time zone is a rule for showing the number as local time; <code>/etc/localtime</code> names this PC&#x27;s rule, and <code>TZ</code> overrides it for one command.</li><li>The hardware clock carries the time while the PC is off; the system clock counts while it runs; chronyd keeps it right from the network.</li><li>A wrong clock breaks more than the display: certificates, and so HTTPS and updates, depend on the date.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the cable that chronyd and xbps reach the world through, and how this PC gets an address on the network.</p><button class="finish" data-id="time-and-clock" data-after="logs"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

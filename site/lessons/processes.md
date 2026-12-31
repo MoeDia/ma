@@ -103,7 +103,7 @@ The record the kernel keeps for a process, in a picture:
  +-----------------------------------------------------+
 ```
 
-You can read these records. The kernel shows every process as a folder named after its PID under `/proc`. The folder is not on the disk: the kernel makes up its contents when you look. `head -n 7 /proc/$$/status` prints the name, state, PID and PPID of your shell, and `ps` gets all it prints from these folders.
+You can read these records. The kernel shows every process as a folder named after its PID under `/proc`. The folder is not on the disk: the kernel makes up its contents when you look. `head -n 7` prints the first seven lines of a file, and `head -n 7 /proc/$$/status` shows the name, state, PID and PPID of your shell. `ps` gets all it prints from these folders.
 
 The record explains two things from the last lesson. A new process begins as a copy of its parent, so it starts with the parent's working folder and open files. And the working folder is one entry in one record, which is why only bash can change the folder of bash.
 

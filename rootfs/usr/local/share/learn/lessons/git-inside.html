@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Inside .git: how a commit is stored</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Inside .git: how a commit is stored</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p><code>git status</code> says &quot;Your branch is up to date with &#x27;origin/main&#x27;&quot;. Does that prove the remote has no commits you lack? Explain. <span class="from">· <a href="git-remote.html">Sharing a repository, with a key</a></span></p><details><summary>show answer</summary><p>No. <code>git status</code> does not contact the remote. It compares your branch with <code>origin/main</code>, your repository&#x27;s note of where the remote&#x27;s branch was at the last fetch or push. Run <code>git fetch</code> first; then the answer is current.</p></details></div><div class="quiz"><p>You change one word in a ten-word line of a file. How does a git diff show that, and why? <span class="from">· <a href="git-log-diff.html">Reading what changed</a></span></p><details><summary>show answer</summary><p>As two lines: the whole old line with a minus and the whole new line with a plus. Git compares line by line and knows only equal lines and different lines, not changes inside a line.</p></details></div><div class="quiz"><p>Services on this PC write log lines for years. Why can the logs under <code>/var/log/socklog</code> never fill the disk? <span class="from">· <a href="logs.html">Where the system writes what happened: logs</a></span></p><details><summary>show answer</summary><p><code>svlogd</code> starts a new <code>current</code> file when the old one reaches about a million bytes, and keeps only ten old files for each folder, removing the oldest. The price is that very old lines are gone.</p></details></div><h2 id="idea">idea</h2>
+<p>Nine lessons have described git by what its commands do: <code>git add</code> copies into the index, a commit can never change, a branch costs nothing, a reset loses no commit. Each was a rule to remember. This lesson opens <code>.git</code> and shows that they are not separate rules. They follow from one design: a store of objects, each named by the hash of its content, and a few small files of names that point into the store.</p>
+<p class="term"><dfn>object</dfn> one item in git&#x27;s store, in <code>.git/objects</code>. Its name is the hash of its content, so the content can never change under the same name.</p>
+<p class="term"><dfn>blob</dfn> an object that holds the content of one file: the bytes only, with no file name and no date.</p>
+<p class="term"><dfn>tree</dfn> an object that holds the list of one folder: for each entry its permission bits, its name, and the name of the blob (or of another tree, for a folder inside) with its content.</p>
+<p class="term"><dfn>ref</dfn> a small file under <code>.git/refs</code> that holds the name of one object. Branches and tags are refs.</p>
+<p>The third kind of object you know already: the commit. It is a few lines of text: the name of one tree, which is the top folder as it was; the name of the parent commit, or two for a merge; the author, the time and the message.</p>
+<p>So a commit does not contain files. It names a tree, the tree names blobs, and the blobs hold the content. To get from a branch to a file&#x27;s content, git reads four small things in a row: the ref, the commit, the tree, the blob.</p>
+<p><code>git cat-file -t NAME</code> tells the kind of an object and <code>git cat-file -p NAME</code> prints its content. As everywhere in git, the first few characters of a name are enough. <code>git count-objects</code> says how many objects are in the store as single files.</p>
+<p>Two facts follow at once from naming by hash. The same content always has the same name, in every repository on every PC, so it is stored once however many files or commits use it. And since a tree holds the names of its blobs and a commit the names of its tree and its parent, one changed byte anywhere changes every name above it.</p>
+<h2 id="example">example</h2>
+<p>A new repository and one file. Watch the store fill. Predict when the first object appears: at <code>git add</code>, or at <code>git commit</code>?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git
+git init -q inside
+cd inside
+echo &quot;passport&quot; &gt; list.txt
+git add list.txt
+git count-objects
+ls .git/objects
+git cat-file -t d148
+git cat-file -p d148</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1 objects, 4 kilobytes
+d1  info  pack
+blob
+passport</pre></figure>
+<p>At <code>git add</code>. That is the copy &quot;into the index&quot; from the lesson on commits: a blob in the store, with its name noted in the index. The folder <code>d1</code> holds a file whose name is the other 38 characters. This code does not differ on your PC: the name is a hash of the content, and your file holds the same nine bytes. Now commit, and print the commit and its tree:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git commit -q -m &quot;start the list&quot;
+git count-objects
+git cat-file -p HEAD
+git cat-file -p 8544</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3 objects, 12 kilobytes
+tree 8544facd32fc6d1ccd2d017b63c962b6c5674a24
+author you &lt;you@example.com&gt; 1798700077 +0000
+committer you &lt;you@example.com&gt; 1798700077 +0000
+
+start the list
+100644 blob d14858f34c343a2edd11df1cffff82db33308b99	list.txt</pre></figure>
+<p>The commit made two objects: a tree and the commit itself. The tree&#x27;s name is the same on your PC too, since it holds the same bits, name and blob. The commit&#x27;s name differs, because it holds your time, counted in seconds. Now the case that surprises. Copy the file, commit the copy, and predict the number of objects:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cp list.txt spare.txt
+git add spare.txt
+git commit -q -m &quot;add a spare list&quot;
+git count-objects
+git cat-file -p df94</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5 objects, 20 kilobytes
+100644 blob d14858f34c343a2edd11df1cffff82db33308b99	list.txt
+100644 blob d14858f34c343a2edd11df1cffff82db33308b99	spare.txt</pre></figure>
+<p>Five, not six. A second file was committed, and no second blob was made: the content is the same, so the name is the same, and the object was there already. The new tree lists two file names for one blob.</p>
+<p>Last, the names. A branch is a file that holds a commit&#x27;s name, so a branch can be made by copying a file. Do this only in a practice repository:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat .git/HEAD
+cp .git/refs/heads/main .git/refs/heads/handmade
+git branch
+git branch -d handmade</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ref: refs/heads/main
+  handmade
+* main
+Deleted branch handmade (was 525d4f7).</pre></figure>
+<p>Git accepted the copied file as a branch like any other.</p>
+<h2 id="deeper">deeper</h2>
+<p>The whole repository after the second commit:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> .git/HEAD                ref: refs/heads/main       names:
+ .git/refs/heads/main     525d4f7                    small files
+ ---------------------------------------------------------------------
+ commit 525d4f7           commit 5b7cc0d             objects:
+   tree   df9409e           tree   8544fac           named by the
+   parent 5b7cc0d  -----&gt;   (no parent)              hash of what
+   add a spare list         start the list           they hold
+       |                        |
+       v                        v
+ tree df9409e             tree 8544fac
+   list.txt   d14858f       list.txt  d14858f
+   spare.txt  d14858f           |
+       |                        |
+       +--------&gt; blob d14858f &lt;+     &quot;passport&quot;, stored once</pre></figure>
+<p>Read the earlier lessons again from this picture.</p>
+<ul><li><code>git add</code> writes a blob and notes its name in the index, the file <code>.git/index</code>. An edit made afterwards is not in that blob, so it is not in the commit.</li><li><code>git commit</code> writes a tree from the index and a commit that names it, then writes the commit&#x27;s name into the branch file. An unchanged file costs nothing: the new tree names the old blob.</li><li>A diff is not stored. Git reads two trees and compares their blobs.</li><li>A branch is 41 bytes, so making one is instant. <code>git switch</code> rewrites <code>HEAD</code> and fills the folder from another tree.</li><li>A merge commit is a commit with two <code>parent</code> lines.</li><li>Amend and reset write new names into the branch file. Old objects stay in the store, which is why the reflog can lead back to them.</li><li>An annotated tag is a fourth, small kind of object that names a commit. A light tag is only a ref.</li><li>Push and fetch copy the objects the other side lacks, then update a ref.</li></ul>
+<p>History cannot change silently for the same reason. Alter one byte of an old file and its blob has a new name. The tree must name the new blob, so the tree&#x27;s name changes, then the commit&#x27;s, then every later commit&#x27;s, since each names its parent. If the newest name is the one you know, everything behind it is what it was.</p>
+<p>The name really is a hash. Git hashes a short header, the kind and the length, followed by the content. <code>printf &#x27;blob 9\0passport\n&#x27; | sha1sum</code> builds those bytes and sends them through <code>sha1sum</code>, a sibling of <code>sha256sum</code> that gives 40 characters: it prints <code>d14858f3...</code>, the name of your blob.</p>
+<p>The simple story has a limit. One file for each object is how objects start. Now and then git packs many of them into one file under <code>.git/objects/pack</code> and stores similar versions as differences to save space. <code>git count-objects</code> then counts fewer, and <code>git cat-file</code> answers as before: the names and the links do not change.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Predict the first four characters, then check: in <code>~/code/git/try</code>, run <code>echo &quot;passport&quot; &gt; p.txt</code> and <code>git hash-object p.txt</code>, which prints the name the file&#x27;s blob would have. Remove <code>p.txt</code>.</li><li>In <code>~/code/git/inside</code>, run <code>echo &quot;charger&quot; &gt;&gt; list.txt</code> and <code>git add list.txt</code>. Predict what <code>git count-objects</code> says. Commit with the message <code>add a charger</code>, and predict again. Then print the commit with <code>git cat-file -p HEAD</code> and print its tree. Which entry kept its blob?</li><li>Predict, then change one thing: run <code>git commit --amend -q -m &quot;add the charger&quot;</code>. How many objects are there now? Compare the <code>tree</code> line of <code>git cat-file -p HEAD</code> with the one before.</li><li>In <code>~/code/git/menu</code>, print the newest commit with <code>git cat-file -p HEAD</code>. What is different from the commits in <code>inside</code>? In <code>~/code/git/proj</code>, run <code>git cat-file -t v1.0</code> and <code>git cat-file -p v1.0</code>.</li><li>See damage being found, on a copy. Run <code>cd ~/code/git &amp;&amp; cp -r inside broken &amp;&amp; cd broken</code>. Object files are read-only, so run <code>chmod u+w .git/objects/d1/*</code>, then add a byte with <code>echo x &gt;&gt; .git/objects/d1/*</code>, and ask git to check its store with <code>git fsck</code>. Then <code>cd ..</code> and <code>rm -rf broken</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Same content, same name: you have seen the name of this content.
+For steps 2 and 3, count what each command must write: a blob for
+new content, a tree for a new list, a commit for a new commit.
+Nothing is ever removed by these commands.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. d148. The name depends on the content alone: not on the file&#x27;s
+   name, the repository or the PC.
+
+2. After git add: 6 objects. The new content needed one new blob.
+   After the commit: 8 objects, one tree and one commit more.
+
+   git cat-file -p HEAD      (codes cut to seven characters here)
+   tree 910150c
+   parent 525d4f7
+   author ... committer ... add a charger
+
+   git cat-file -p 9101
+   100644 blob 597b326    list.txt
+   100644 blob d14858f    spare.txt
+
+   spare.txt kept its blob. list.txt has a new one, and the old
+   blob d14858f is still used by spare.txt and by older commits.
+
+3. 9 objects: one new commit. Its tree line is the same, 910150c,
+   because the files did not change; only the message did. The
+   commit that was replaced is still in the store, which is why
+   the reflog can find it.
+
+4. The menu&#x27;s newest commit has two parent lines: it is the merge.
+   In proj, v1.0 is an object of the kind tag:
+
+   object 61dbbc2...
+   type commit
+   tag v1.0
+   tagger you &lt;you@example.com&gt; 1798690475 +0000
+
+   greets and says bye
+
+   The annotated tag is a small object that names a commit.
+
+5. git fsck reports:
+
+   error: garbage at end of loose object &#x27;d14858f3...&#x27;
+   error: ... object corrupt or missing ...
+   missing blob d14858f34c343a2edd11df1cffff82db33308b99
+
+   The file no longer gives the content that its name promises,
+   and git says so. A store named by hashes cannot be altered
+   without a check finding it.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In git, the same text is saved in two files with different names and both are committed. How many blob objects does git store for them, and why?</p><details><summary>show answer</summary><p>One. A blob holds only content, and its name is the hash of that content. The same content gives the same name, so the object exists once; the tree lists two file names that both point at it.</p></details></div>
+<div class="quiz"><p>Where does git keep a file&#x27;s name and its execute bit, if a blob holds only the file&#x27;s bytes?</p><details><summary>show answer</summary><p>In the tree object of the folder the file is in. Each entry of a tree has the permission bits, the name, and the name of the blob that holds the content.</p></details></div>
+<div class="quiz"><p>Someone changes one character in a file of a git commit made a year ago, without anyone noticing at first. Why does the name of today&#x27;s newest commit give it away?</p><details><summary>show answer</summary><p>The changed file has a new blob name, so its tree gets a new name, so that commit gets a new name. Every later commit holds its parent&#x27;s name, so all their names change too, up to the newest. The name people know no longer fits.</p></details></div>
+<div class="quiz"><p>A git project has 5000 files and you commit a change to one of them. Roughly what does git have to store for the new commit, and why not 5000 files?</p><details><summary>show answer</summary><p>One new blob for the changed file, new trees for the folders on the path to it, and one commit. All other entries in the trees name the blobs that already exist, since unchanged content has an unchanged name.</p></details></div>
+<div class="quiz"><p>In git&#x27;s storage, what is the difference between a branch and a commit?</p><details><summary>show answer</summary><p>A commit is an object in the store, fixed for ever because its name is the hash of its content. A branch is a ref: a small file holding one commit&#x27;s name, which git rewrites every time the branch moves.</p></details></div>
+<div class="quiz"><p>After <code>git add</code> but before <code>git commit</code>, is the file&#x27;s content already in <code>.git</code>? What is still missing for a commit?</p><details><summary>show answer</summary><p>Yes. <code>git add</code> writes a blob with the content into the object store and notes its name in the index. Still missing are a tree that lists the index and a commit object that names the tree; <code>git commit</code> writes both and moves the branch.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Editing files in <code>.git</code> by hand in a real project. One wrong byte in a ref and a branch points at nothing. Read them freely with <code>cat</code> and <code>git cat-file</code>; let git commands do the writing.</li><li>Thinking a commit stores the difference from the one before. It names a full tree. Differences are worked out when you ask for a diff.</li><li>Thinking a big history copies every file at every commit. An unchanged file is the same blob in every commit that has it.</li><li>Expecting a blob to know its file name. Rename a file without changing its content, and only the tree changes; the blob is the same one.</li><li>Taking <code>git count-objects</code> saying 0 for an empty store. After git has packed the objects, they are in a pack file, and every command still finds them.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Git&#x27;s store holds objects named by the hash of their content: a blob is a file&#x27;s bytes, a tree is a folder&#x27;s list, a commit names one tree and its parents.</li><li>Branches and tags are refs: small files holding a commit&#x27;s name, and <code>HEAD</code> names the branch you are on.</li><li>Same content, same name: unchanged files are stored once, and the same commit has the same name in every repository.</li><li>Because names are hashes of content that includes other names, no part of the history can change without the newest name changing.</li><li>Every git command so far either adds objects to the store or rewrites a ref.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the editor itself, and how to get into Neovim, do your work, and always get out again.</p><button class="finish" data-id="git-inside" data-after="git-remote"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

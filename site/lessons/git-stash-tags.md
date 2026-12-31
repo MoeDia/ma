@@ -85,7 +85,7 @@ Branches, tags and the stash are the same thing three times: a small file in `.g
  3965b36 <-- 045d807 <-- 489aa4c <-- 141e12b <-- 19b916b
                                         ^           ^
                                       v1.0         main <-- HEAD
-                                    (never moves)  (moves at each commit)
+                                    (stays)        (moves at a commit)
 
  git describe:   v1.0 - 1 - g19b916b
                   |     |       |
