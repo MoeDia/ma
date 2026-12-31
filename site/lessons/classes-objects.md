@@ -109,18 +109,18 @@ You wrote `a.left()` with nothing in the brackets, and Python says one argument 
 Where does Python find `read` when you write `a.read`? `vars(a)` showed three attributes, and `read` was not among them. A dot follows a search with two steps: first the object's own attributes, then its class.
 
 ```picture
- names     objects                            the class Book
+ names     objects                         the class Book
 
- a ----> +---------------------------+
-         | kind: Book  --------------|--.     __init__(self, title, pages)
-         | title 'Kokoro'            |   \    read(self, n)
-         | pages 248     done 30     |    >-> left(self)
-         +---------------------------+   /
- b ----> +---------------------------+  /
-         | kind: Book  --------------|-'
-         | title 'Emma'              |
-         | pages 474     done 0      |
-         +---------------------------+
+ a ----> +------------------------+
+         | kind: Book  -----------|--.    __init__(self, title, pages)
+         | title 'Kokoro'         |   \   read(self, n)
+         | pages 248    done 30   |    >-> left(self)
+         +------------------------+   /
+ b ----> +------------------------+  /
+         | kind: Book  -----------|-'
+         | title 'Emma'           |
+         | pages 474    done 0    |
+         +------------------------+
 ```
 
 Each object holds its own data and one arrow to its class. The functions exist once, in the class, however many books there are. `a.title` is found in the first step. `a.read` is found in the second, and Python hands `a` in as `self`.

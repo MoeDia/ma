@@ -63,7 +63,7 @@ Now a dictionary. Add these lines:
 years = {"Kokoro": 1914, "Emma": 1815, "Walden": 1854}
 print(sorted(years))
 print(sorted(years.items(), key=lambda pair: pair[1]))
-print(max(years, key=years.get))
+print(max(years, key=lambda title: years[title]))
 print(sorted(["10", "9", "2"]))
 ```
 
@@ -76,7 +76,7 @@ Kokoro
 ['10', '2', '9']
 ```
 
-`sorted(years)` loops over the dictionary, so it gets the keys. With `.items()` each value is a tuple, and the lambda answers with its year, so the pairs come oldest first. `years.get` is a function as well: given a title it answers with the year, so `max` gives the title with the largest year. The last line is the classic trap. Those are strings, and strings compare character by character: `"1"` comes before `"2"`, so `"10"` comes before `"2"`. `key=int` sorts them as numbers.
+`sorted(years)` loops over the dictionary, so it gets the keys. With `.items()` each value is a tuple, and the lambda answers with its year, so the pairs come oldest first. The second lambda is given a title and answers with its year, so `max` gives the title with the largest year: the key decides, and the title is what comes back. The last line is the classic trap. Those are strings, and strings compare character by character: `"1"` comes before `"2"`, so `"10"` comes before `"2"`. `key=int` sorts them as numbers.
 
 ## deeper
 `sorted` with a key does three things. It calls the key function once on every value and writes the answer beside it. It puts the rows in order of the answers. It hands back the values, without the answers:
@@ -135,7 +135,7 @@ by votes with reverse=True.
    counts = {"tea": 3, "milk": 2, "juice": 3, "water": 2}
    print(sorted(counts))
    print(sorted(counts.items(), key=lambda pair: pair[1]))
-   print(max(counts, key=counts.get))
+   print(max(counts, key=lambda name: counts[name]))
 
    ['juice', 'milk', 'tea', 'water']
    [('milk', 2), ('water', 2), ('tea', 3), ('juice', 3)]
@@ -186,8 +186,8 @@ a: milk, then tea, then juice. Tea and juice have equal keys, and Python's sort 
 ```
 
 ```quiz
-q: In Python, what does `max(counts, key=counts.get)` give for the dictionary `counts = {"tea": 3, "milk": 5}`, and how does it work?
-a: "milk". `max` loops over the dictionary's keys and calls `counts.get` on each one, which answers with that key's value. It gives back the key whose answer is largest, not the answer itself.
+q: In Python, what does `max(counts, key=lambda name: counts[name])` give for the dictionary `counts = {"tea": 3, "milk": 5}`, and how does it work?
+a: "milk". `max` loops over the dictionary's keys and calls the lambda on each one, which answers with that key's value. It gives back the key whose answer is largest, not the answer itself.
 ```
 
 ```quiz

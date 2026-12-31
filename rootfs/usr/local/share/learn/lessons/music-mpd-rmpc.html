@@ -2,40 +2,102 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Music with mpd and rmpc</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 14 min</p><h1>Music with mpd and rmpc</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which keys open bluetui? <span class="from">· <a href="bluetooth.html">Bluetooth with bluetui</a></span></p><details><summary>show answer</summary><p>Super+Shift+B</p></details></div><div class="quiz"><p>A page you open in Firefox loads a picture and a small program from two other sites. What do those two sites learn, and at what moment can a blocking extension prevent it? <span class="from">· <a href="firefox-extensions-privacy.html">Few extensions, few leaks</a></span></p><details><summary>show answer</summary><p>Each learns that your browser asked for its file from that page, so it knows you were there. The extension sees each request before it is sent; a request it drops never leaves the PC, and that site learns nothing.</p></details></div><div class="quiz"><p>You add an <code>export</code> line to <code>~/.bashrc</code>. A terminal that was already open does not have the new variable, but a newly opened one does. Why? <span class="from">· <a href="environment-variables.html">What every program is told: the environment</a></span></p><details><summary>show answer</summary><p>A shell reads <code>~/.bashrc</code> once, when it starts. The open terminal&#x27;s shell had already read the old file. The new terminal started a new shell, which read the new one.</p></details></div><h2 id="idea">idea</h2>
-<p>Music on this PC is two programs. mpd plays; rmpc is the screen you control it from. Close rmpc and the music keeps playing, because mpd does the playing.</p>
-<p class="term"><dfn>mpd</dfn> the music player daemon: a program with no window that plays your music in the background</p>
-<p class="term"><dfn>queue</dfn> the list of songs mpd will play, in order; you add songs or albums to it</p>
-<p>mpd runs as your own user service, started at login from <code>~/.config/service/mpd</code>. Its settings are in <code>~/.config/mpd/mpd.conf</code>. It reads your music from <code>~/Music</code> and notices new files there by itself, so copying an album into <code>~/Music</code> is all it takes. It listens only on this PC (127.0.0.1, port 6600), and remembers where it stopped when you log out.</p>
-<p>rmpc opens from the launcher as <strong>Music</strong>, or in a terminal: type <code>rmpc</code>. Its keys are set in <code>~/.config/rmpc/config.ron</code>. The tabs are numbered: <code>1</code> Queue, <code>2</code> Folders, <code>3</code> Artists, <code>4</code> Album artists, <code>5</code> Albums, <code>6</code> Playlists, <code>7</code> Search. <code>Tab</code> goes to the next tab. <code>j</code> and <code>k</code> move, <code>l</code> and <code>h</code> go into a folder and back out. <code>a</code> adds the chosen item to the queue, <code>Enter</code> in the queue plays it. <code>p</code> pauses and plays, <code>&gt;</code> next song, <code>&lt;</code> previous, <code>f</code> and <code>b</code> seek, <code>.</code> and <code>,</code> change the volume. <code>z</code> repeat, <code>x</code> random. In the queue, <code>d</code> removes a song and <code>D</code> empties it. <code>?</code> shows every key; <code>q</code> quits rmpc.</p>
-<p>You do not need rmpc open to control music. <code>Super+\</code> plays and pauses, <code>Super+]</code> goes to the next song, <code>Super+[</code> to the previous one. These keys go to whatever is playing: mpd, a video in mpv, or a page in Firefox. When nothing plays, <code>Super+\</code> goes on with what you paused last.</p>
-<p><code>mpc</code> is the same control in one line, for the terminal.</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>Music with mpd and rmpc</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>With Bluetooth, what is the difference between pairing a device and connecting it, in terms of what each side stores? <span class="from">· <a href="bluetooth.html">Bluetooth with bluetui</a></span></p><details><summary>show answer</summary><p>Pairing happens once: the two devices agree on a secret key and each stores it. Connecting happens every time you use the device: both prove they hold that stored key, and nothing new is agreed. That is why connecting asks no question.</p></details></div><div class="quiz"><p>A page you open in Firefox loads a picture and a small program from two other sites. What do those two sites learn, and at what moment can a blocking extension prevent it? <span class="from">· <a href="firefox-extensions-privacy.html">Few extensions, few leaks</a></span></p><details><summary>show answer</summary><p>Each learns that your browser asked for its file from that page, so it knows you were there. The extension sees each request before it is sent; a request it drops never leaves the PC, and that site learns nothing.</p></details></div><div class="quiz"><p>You add an <code>export</code> line to <code>~/.bashrc</code>. A terminal that was already open does not have the new variable, but a newly opened one does. Why? <span class="from">· <a href="environment-variables.html">What every program is told: the environment</a></span></p><details><summary>show answer</summary><p>A shell reads <code>~/.bashrc</code> once, when it starts. The open terminal&#x27;s shell had already read the old file. The new terminal started a new shell, which read the new one.</p></details></div><h2 id="idea">idea</h2>
+<p>A music player that is one window has a weak point: close the window and the music stops, and with it goes the list you had lined up. On this PC the player is cut in two, and the cut is where the lesson is.</p>
+<p class="term"><dfn>mpd</dfn> the music server: a program with no window that runs from login to shutdown. It knows your collection, holds the queue and plays it.</p>
+<p class="term"><dfn>client</dfn> a program that sends orders to a server and shows its answers. rmpc is a client of mpd; so is the command mpc, and so are the music keys.</p>
+<p class="term"><dfn>queue</dfn> the list of songs waiting to be played, in order. It is kept inside mpd, not in any client.</p>
+<p>mpd plays whatever is under <code>~/Music</code>. It reads each file once and notes the tags inside it.</p>
+<p class="term"><dfn>tag</dfn> a labelled fact stored inside a music file: title, artist, album, track number. Players sort by tags, not by file names.</p>
+<p>Those notes are mpd&#x27;s database, and that is why a search over thousands of songs answers at once: no file is opened to search. mpd watches <code>~/Music</code>, so new files are added to the database as they arrive.</p>
+<p>rmpc is the screen. Start it from the launcher, as Music, or type <code>rmpc</code> in a terminal.</p>
+<table class="keys"><tr><td><kbd>1 to 7</kbd></td><td>tabs: Queue, Folders, Artists, Album artists, Albums,</td></tr><tr><td><kbd>Playlists, Search</kbd></td><td></td></tr><tr><td><kbd>j, k</kbd></td><td>down and up; l goes into a folder or artist, h back out</td></tr><tr><td><kbd>a</kbd></td><td>add what is under the cursor to the queue</td></tr><tr><td><kbd>Enter</kbd></td><td>in the Queue: play this song</td></tr><tr><td><kbd>p</kbd></td><td>pause and play</td></tr><tr><td><kbd>&gt;, &lt;</kbd></td><td>next and previous song</td></tr><tr><td><kbd>f, b</kbd></td><td>a few seconds forward and back</td></tr><tr><td><kbd>., ,</kbd></td><td>mpd&#x27;s volume up and down</td></tr><tr><td><kbd>d, D</kbd></td><td>in the Queue: remove this song, remove all</td></tr><tr><td><kbd>z, x</kbd></td><td>repeat and random, on and off</td></tr><tr><td><kbd>u</kbd></td><td>scan ~/Music for changes by hand</td></tr><tr><td><kbd>?</kbd></td><td>every key</td></tr><tr><td><kbd>q</kbd></td><td>quit rmpc; the music goes on</td></tr></table>
+<p>Three keys work from anywhere, with no window open: <code>Super+\</code> pauses and plays, <code>Super+]</code> is next, <code>Super+[</code> is previous.</p>
 <h2 id="example">example</h2>
-<p>Fill the queue and play from the terminal.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mpc update
-mpc add /
-mpc play
-mpc status</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Artist - Song title
-[playing] #1/120   0:03/3:55 (1%)
-volume: 40%   repeat: off   random: off   single: off   consume: off</pre></figure>
-<p><code>mpc add /</code> adds everything in <code>~/Music</code>. The names and numbers will be yours.</p>
+<p>You need no music for this. Ask the server how it is, with the small client <code>mpc</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mpc status
+mpc outputs</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>volume:100%   repeat: off   random: off   single: off   consume: off
+Output 1 (PipeWire) is enabled</pre></figure>
+<p>With an empty queue the status is one line of settings. While a song plays, two lines stand above it: the artist and title, then the place in the queue and in the song. The second command shows where mpd sends its sound: into PipeWire, as one more stream.</p>
+<p>Now ask whether the player is running. No music window is open.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -e -o pid,ppid,comm | rg &#x27;mpd|rmpc&#x27;
+sv status ~/.config/service/mpd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  791   790 mpd
+run: /home/you/.config/service/mpd: (pid 791) 775093s</pre></figure>
+<p>Your numbers differ. mpd is there, and has been for as many seconds as you have been logged in; here that is nearly nine days. There is no <code>rmpc</code> line, because rmpc exists only while you look at it.</p>
+<p>And the case that surprises. What do a client and mpd say to each other? Plain text, and you can say it yourself. <code>curl</code> can open a bare connection; <code>printf</code> sends two lines into it.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;status\nclose\n&#x27; | curl -s telnet://127.0.0.1:6600</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>OK MPD 0.24.0
+volume: 100
+repeat: 0
+random: 0
+single: 0
+consume: 0
+partition: default
+playlist: 2
+playlistlength: 0
+mixrampdb: 0
+state: stop
+lastloadedplaylist: 
+OK</pre></figure>
+<p>mpd greets with <code>OK MPD</code> and the version of its language, answers <code>status</code> with one fact a line, and ends with <code>OK</code>. <code>mpc status</code> asked the same question and laid the answer out. Everything rmpc shows comes from answers like this one.</p>
+<h2 id="deeper">deeper</h2>
+<p>One server, many remote controls:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> rmpc (a window) -------+
+ mpc (a command) -------+--&gt; 127.0.0.1:6600 --&gt; mpd --&gt; PipeWire
+ Super+\  Super+]  [ ---+     text orders        |       --&gt; sink
+                                                 |
+                       reads ~/Music, keeps:     |
+                       database   ~/.local/share/mpd/database
+                       state      ~/.local/state/mpd/state</pre></figure>
+<p><code>127.0.0.1</code> is the address that on every computer means &quot;this computer itself&quot;, and 6600 is the numbered door, the port, at which mpd listens. Later lessons take addresses and ports apart. What matters here is that mpd is set to listen on this address only, so no other computer can reach it.</p>
+<p>The split explains what you see. Close rmpc and the music goes on, because the thing that plays was never in the window. Open rmpc in two terminals and both show the same queue; a song added in one appears in the other, because each asks the same server. The music keys work with no window, because they run <code>mpc</code>.</p>
+<p>It explains the two files as well. The database is mpd&#x27;s notes on your collection: for each file its path, its length and its tags. Delete it and nothing is lost but time, since a scan writes it again. The state file holds the queue, the place in the current song and the settings. mpd writes it when it stops and reads it when it starts, and on this PC it comes back paused: after a restart of the PC the queue is as you left it, and silent until you press play.</p>
+<p>A song has three volumes on its way out. mpd&#x27;s own, changed by <code>.</code> and <code>,</code> in rmpc, comes first. Then mpd&#x27;s stream in PipeWire, then the sink: the two volumes of the sound lesson. Leave mpd&#x27;s at 100 % and use the volume keys.</p>
+<p>Tags are the limit of the tidy picture. A file with no tags has no artist and no album, and shows only under Folders, by its file name. Two spellings of one artist are two artists. The database is as good as the tags in the files.</p>
+<p>Last, the service. mpd is supervised like PipeWire: <code>sv restart ~/.config/service/mpd</code> starts it afresh if it ever stops answering, without <code>sudo</code>, and the queue survives through the state file.</p>
 <h2 id="exercise">exercise</h2>
-<p>Copy one album folder into <code>~/Music</code>. Open rmpc, find the album in the Albums tab, put only that album in the queue, and play it. Then close rmpc and skip a song without opening it again.</p>
-<details class="hint"><summary>show hint</summary><pre>Empty the queue first, so only the album is in it.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cp -r /path/to/album ~/Music/   (mpd notices it; mpc update rescans if it does not show)
-rmpc, then 1 for the Queue tab and D to empty it.
-5 for the Albums tab, move to the album with j/k, press a to add it.
-1 for the Queue, Enter on the first song: it plays.
-q closes rmpc; the music goes on. Super+] skips to the next song.</pre></details>
+<p>Make two songs to play with. <code>ffmpeg</code> can write a tone and put tags in the file. Type this line, then once more with <code>660</code>, <code>b.flac</code> and the title <code>A fifth above</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/Music/tones
+cd ~/Music/tones
+ffmpeg -loglevel error -f lavfi -i &quot;sine=frequency=440:duration=20&quot; \
+  -metadata title=&quot;Concert pitch&quot; -metadata artist=&quot;Test Tones&quot; \
+  -metadata album=&quot;Tuning&quot; a.flac</pre></figure>
+<ol><li>Predict first: in rmpc, under which name will these files show on the Artists tab, and under which on the Folders tab?</li><li>Put both in the queue and play the first, using rmpc.</li><li>Quit rmpc while the tone sounds. Predict what you hear. Then stop the sound without opening any window.</li><li>Change one thing: start rmpc in two terminals side by side, and delete a song from the queue in one. Predict what the other shows.</li><li>Clean up: empty the queue and remove the folder.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The Artists tab is built from tags, the Folders tab from the disk. For step 3, three keys act on the music from anywhere. If the new files do not show, u in rmpc scans the folder.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Artists shows &quot;Test Tones&quot;, the tag, with the album &quot;Tuning&quot; and
+   the titles &quot;Concert pitch&quot; and &quot;A fifth above&quot; inside. Folders
+   shows the folder tones with a.flac and b.flac. The file names
+   appear nowhere on the Artists tab.
+
+2. rmpc, then 3 for Artists, j or k to Test Tones, a to add
+   everything by that artist. 1 for the Queue, Enter on the first
+   song. A steady tone plays for 20 seconds, then a higher one.
+
+3. The tone goes on: rmpc was only the remote control, and mpd is
+   still playing. Super+\ pauses it. From a terminal, mpc pause does
+   the same, and mpc status shows the song as paused.
+
+4. The song vanishes from the other rmpc too, within a moment. The
+   queue lives in mpd; both windows only show it.
+
+5. In rmpc: 1, then D and Enter to confirm, then q. In the terminal:
+   rm -r ~/Music/tones
+   mpd notices that the files are gone and drops them from the
+   database.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which program plays the music, and which one only shows it?</p><details><summary>show answer</summary><p>mpd plays; rmpc is the screen to control it.</p></details></div>
-<div class="quiz"><p>Where does mpd look for your music?</p><details><summary>show answer</summary><p>~/Music</p></details></div>
-<div class="quiz"><p>Which desktop key plays and pauses music, without any window open?</p><details><summary>show answer</summary><p>Super+\</p></details></div>
-<div class="quiz"><p>In rmpc, which key adds the chosen album to the queue?</p><details><summary>show answer</summary><p>a</p></details></div>
+<div class="quiz"><p>On this PC you close rmpc in the middle of a song and the music keeps playing. Why does closing the music program not stop the music?</p><details><summary>show answer</summary><p>rmpc does not play anything. It is a client: it sends orders to mpd and shows the answers. mpd, a separate program with no window, holds the queue and plays it, and it keeps running whether or not any client is open.</p></details></div>
+<div class="quiz"><p>Two rmpc windows are open on the same PC. You add a song to the queue in one. What does the other show, and what does that tell you about where the queue is kept?</p><details><summary>show answer</summary><p>The other shows the new song too. The queue is kept inside the server, mpd, not inside either window. Every client asks the same server, so all of them see the same queue.</p></details></div>
+<div class="quiz"><p>A music file named <code>track07.flac</code> shows in a player&#x27;s artist list under &quot;Nina Simone&quot; and not under its file name. Where does the player get that name from, and where does a file with no such data end up in rmpc?</p><details><summary>show answer</summary><p>From the tags stored inside the file: title, artist, album. mpd reads them into its database and sorts by them. A file without tags has no artist or album, so it can only be found on the Folders tab, by its file name.</p></details></div>
+<div class="quiz"><p>mpd keeps a database file and a state file. What does each hold, and what do you lose if the database is deleted?</p><details><summary>show answer</summary><p>The database holds mpd&#x27;s notes on every file under ~/Music: path, length and tags. The state file holds the queue, the place in the song and settings such as repeat. Deleting the database loses only time, because a new scan of the folder rebuilds it.</p></details></div>
+<div class="quiz"><p>On a PC with mpd and PipeWire, a song is quiet although the volume keys show 100 %. Name the three volumes on the song&#x27;s way out, in order.</p><details><summary>show answer</summary><p>First mpd&#x27;s own volume, changed in rmpc with <code>.</code> and <code>,</code>. Then the volume of mpd&#x27;s stream in PipeWire, set per program in the mixer. Then the sink&#x27;s volume, which the volume keys change. All three multiply.</p></details></div>
+<div class="quiz"><p>Which keys on this PC pause the music, skip to the next song and go back one, with no music window open?</p><details><summary>show answer</summary><p>Super+\ pauses and plays, Super+] is the next song, Super+[ the previous one.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Quitting rmpc to stop the music: it keeps playing. Press <code>p</code> before quitting, or <code>Super+\</code> any time.</li><li>Putting music outside <code>~/Music</code>: mpd never sees it. Move or copy it into <code>~/Music</code>.</li><li>Music silent after a crash: check the service with <code>sv status ~/.config/service/mpd</code>, and restart it with <code>SVDIR=~/.config/service sv restart mpd</code>.</li></ul>
+<ul><li>Quitting rmpc to stop the music. The server plays on. Pause with <code>p</code> before you quit, or with <code>Super+\</code> after.</li><li>Looking for a new album under Artists when its files have no tags. It is there under Folders only. Tags are read from inside the files, never guessed from names.</li><li>Turning the music down with <code>,</code> in rmpc and later finding all music quiet. That was mpd&#x27;s own volume, and the volume keys cannot raise it. Set it back to 100 % with <code>.</code>.</li><li>Pressing <code>D</code> in the Queue to &quot;delete a bad album&quot;. It empties the queue, which is only a list; no file is touched. Files are removed in <code>~/Music</code>, with <code>rm</code> or Thunar.</li><li>Expecting music at once after a restart of the PC. mpd comes back with the old queue, paused. Press <code>Super+\</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The player is two programs: mpd, a server with no window that holds the queue and plays; and clients such as rmpc, mpc and the music keys, which only send orders.</li><li>Clients and mpd talk in plain text through port 6600 on this PC itself; any number of clients see the same queue.</li><li>mpd reads the tags of every file under <code>~/Music</code> into a database, and sorts and searches by tags, not file names.</li><li>The queue and the place in the song survive a restart in mpd&#x27;s state file; mpd comes back paused.</li><li>In rmpc: number keys for tabs, <code>a</code> adds, <code>Enter</code> plays, <code>p</code> pauses, <code>q</code> quits and leaves the music on.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, btop: what the PC is doing right now.</p><button class="finish" data-id="music-mpd-rmpc" data-after="bluetooth"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: btop, one screen that shows what the processor, the memory, the disks and every process are doing right now.</p><button class="finish" data-id="music-mpd-rmpc" data-after="bluetooth"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

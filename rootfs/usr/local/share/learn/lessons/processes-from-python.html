@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Running other programs from Python</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 26 min</p><h1>Running other programs from Python</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A help text begins <code>usage: tool [-h] [--fast | --slow] FILE</code>. Which of these are correct calls: <code>tool</code>, <code>tool --fast notes.txt</code>, <code>tool --fast --slow notes.txt</code>? Why? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p>Only <code>tool --fast notes.txt</code>. FILE has no brackets, so it is required, which rules out the first. The bar between <code>--fast</code> and <code>--slow</code> means one of them and never both, which rules out the third.</p></details></div><div class="quiz"><p>A pytest test function contains the single line <code>total([25, 40, 15]) == 81</code>, and the function <code>total</code> returns 80. Does the test pass or fail, and why? <span class="from">· <a href="tests-pytest.html">pytest runs your tests for you</a></span></p><details><summary>show answer</summary><p>It passes. A test fails only when something is raised. Without <code>assert</code>, the comparison is worked out to <code>False</code> and thrown away, so nothing is raised.</p></details></div><div class="quiz"><p>Comparing every item of a list with every later item takes n * (n - 1) / 2 steps. Why is that called O(n * n) and not &quot;half of n * n&quot;? <span class="from">· <a href="big-o.html">How work grows with the input</a></span></p><details><summary>show answer</summary><p>Big-O keeps only the shape of the growth. With or without the half, twice the input costs four times the steps, and that is what decides how the program behaves as the input grows. Fixed factors and smaller terms are dropped.</p></details></div><h2 id="idea">idea</h2>
+<p>This PC holds hundreds of finished programs: <code>wc</code> counts, <code>sort</code> sorts, <code>git</code> knows a project&#x27;s history, <code>xbps-query</code> knows every package. A Python program that needs one of those jobs should not write it again. The problem is how a Python program gets another program to do the work and hands the result back.</p>
+<p>You know how bash does it. For each command it asks the kernel for a child process, gives it the words of the line, waits until it ends, and reads its exit code. Your Python program can be the parent in the same way.</p>
+<p class="term"><dfn>subprocess.run</dfn> a function from the module <code>subprocess</code>. It starts a program as a child process, waits until the child ends, and gives back a value that describes how it went.</p>
+<p class="term"><dfn>CompletedProcess</dfn> the value <code>subprocess.run</code> gives back. <code>.returncode</code> is the child&#x27;s exit code. <code>.stdout</code> and <code>.stderr</code> hold what the child wrote, if you asked for it to be collected.</p>
+<p>The words go in as a list: <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;cities.txt&quot;])</code>. The first item is the program, searched for along <code>PATH</code>, and each further item is one word for it. No shell stands in between. That is the point of the list: nothing is cut at spaces, and no star, <code>~</code> or <code>$</code> is replaced. Each item arrives as you wrote it.</p>
+<p>A child writes to two places. Its answers go to standard output, stdout, and its complaints to standard error, stderr, the channel you met when reading error messages. A child gets both from its parent, so by default its lines appear in your terminal as if Python had printed them. With <code>capture_output=True</code> Python collects them instead, and <code>text=True</code> turns the bytes into strings.</p>
+<p>Four more parameters cover most needs:</p>
+<ul><li><code>check=True</code> raises <code>CalledProcessError</code> when the exit code is not 0, so a failed child cannot go unnoticed.</li><li><code>input=&quot;...&quot;</code> gives the child a text to read, in place of the keyboard.</li><li><code>timeout=5</code> ends a child that takes longer than five seconds and raises <code>TimeoutExpired</code>.</li><li><code>cwd=&quot;/some/folder&quot;</code> starts the child with that working folder.</li></ul>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, make a small file and save this as <code>run.py</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
+printf &#x27;Kyoto\nOsaka\nKobe\n&#x27; &gt; cities.txt</pre></figure>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+
+done = subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;cities.txt&quot;])
+print(&quot;code:&quot;, done.returncode)
+
+done = subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;nothing.txt&quot;])
+print(&quot;code:&quot;, done.returncode)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 run.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3 cities.txt
+code: 0
+wc: nothing.txt: No such file or directory
+code: 1</pre></figure>
+<p>Python printed only the two <code>code:</code> lines. The other two were written by <code>wc</code> itself, straight to the terminal it got from its parent. Python waited each time and received one thing, the exit code. A child that failed did not stop your program: 1 is only a number until you look at it.</p>
+<p>Now collect the output. Save this as <code>capture.py</code> and predict the three lines before you run it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+
+done = subprocess.run(
+    [&quot;wc&quot;, &quot;-l&quot;, &quot;cities.txt&quot;, &quot;nothing.txt&quot;],
+    capture_output=True,
+    text=True,
+)
+print(&quot;code:  &quot;, done.returncode)
+print(&quot;stdout:&quot;, repr(done.stdout))
+print(&quot;stderr:&quot;, repr(done.stderr))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>code:   1
+stdout: &#x27; 3 cities.txt\n 3 total\n&#x27;
+stderr: &#x27;wc: nothing.txt: No such file or directory\n&#x27;</pre></figure>
+<p>Nothing reached the screen by itself this time. The answer and the complaint came back as two separate strings, newlines included, and the program decides what to do with each.</p>
+<p>Now the case that surprises. Save this as <code>star.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+from pathlib import Path
+
+Path(&quot;summer plan.txt&quot;).write_text(&quot;Nara\n&quot;)
+subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;summer plan.txt&quot;])
+subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;*.txt&quot;])
+
+names = sorted(str(p) for p in Path(&quot;.&quot;).glob(&quot;*.txt&quot;))
+subprocess.run([&quot;wc&quot;, &quot;-l&quot;] + names)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1 summer plan.txt
+wc: &#x27;*.txt&#x27;: No such file or directory
+ 3 cities.txt
+ 1 summer plan.txt
+ 4 total</pre></figure>
+<p>The name with a space needed no quotes: one item of the list is one word. The star was not replaced, and the error shows it arriving as five plain characters. At the prompt it is bash that writes the names in place of a glob, before the program starts. Here there is no bash, so the program does it: <code>Path(&quot;.&quot;).glob(&quot;*.txt&quot;)</code> asks the folder, and the names are added to the list.</p>
+<h2 id="deeper">deeper</h2>
+<p>What <code>capture.py</code> set up, drawn as the parent sees it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> python3 capture.py                         wc -l cities.txt nothing.txt
+
+ subprocess.run(...)   --- new process ---&gt;   reads from: same as Python
+   collects stdout     &lt;====== pipe =======   stdout: answers
+   collects stderr     &lt;====== pipe =======   stderr: complaints
+   waits               &lt;--- exit code 1 ---   ends
+        |
+        v
+ CompletedProcess(returncode=1, stdout=&#x27;...&#x27;, stderr=&#x27;...&#x27;)</pre></figure>
+<p>A pipe is a channel the kernel keeps between two processes. Without <code>capture_output</code> there are no pipes: the child&#x27;s two outputs are the parent&#x27;s own, which is why its lines show in your terminal. With it, Python reads both pipes until the child closes them, and keeps everything in memory. A child that prints a gigabyte gives you a gigabyte string.</p>
+<p>The child also gets what every child gets: a copy of the environment, here of <code>os.environ</code>, and a working folder. That is the rule from the lesson on the environment, with Python as the parent.</p>
+<p>A string can be run too, with <code>shell=True</code>. Python then starts <code>/bin/sh</code> and hands it the string, and that shell cuts and expands it as a prompt would. It is convenient, and it is where the danger lies. Suppose the file&#x27;s name comes from outside the program:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+
+name = &quot;cities.txt; echo this ran too&quot;
+subprocess.run(&quot;wc -l &quot; + name, shell=True)
+subprocess.run([&quot;wc&quot;, &quot;-l&quot;, name])</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3 cities.txt
+this ran too
+wc: &#x27;cities.txt; echo this ran too&#x27;: No such file or directory</pre></figure>
+<p>To a shell, <code>;</code> ends one command and starts the next, so the first call ran two commands, and the second was chosen by whoever supplied the name. With the list, the same text stayed one word, and <code>wc</code> looked for a file of that odd name. Data put into a shell string can become commands. Data in a list stays data.</p>
+<p>Three limits of the simple story. A program that is not found never becomes a child, so there is no exit code: Python raises <code>FileNotFoundError</code>. A child ended by a signal has a negative return code, the signal&#x27;s number: <code>-15</code> for TERM. And when your program&#x27;s output goes into a file, Python saves its own prints in a buffer while the child writes at once, so the child&#x27;s lines can come first; <code>print(..., flush=True)</code> empties the buffer before the child starts.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, with <code>cities.txt</code> from the example.</p>
+<ol><li>Predict first: <code>grep -c LETTER FILE</code> prints how many lines hold the letter. For the letters <code>K</code> and <code>Z</code>, what are <code>.stdout</code> and <code>.returncode</code> of <code>subprocess.run([&quot;grep&quot;, &quot;-c&quot;, letter, &quot;cities.txt&quot;], capture_output=True, text=True)</code>? Write <code>count.py</code> with a loop over the two letters that prints both for each.</li><li>Add <code>check=True</code> to the call and run it again. Predict where the program stops, and say whether <code>check=True</code> is right for <code>grep</code>.</li><li>Let a child sort for you. Write <code>backwards.py</code>: run <code>sort -r</code> with <code>input=&quot;Kyoto\nOsaka\nKobe\n&quot;</code>, collect the output, and print it as a list of lines.</li><li>Write <code>patient.py</code>: run <code>sleep 5</code> with <code>timeout=1</code> inside a <code>try</code>, catch <code>subprocess.TimeoutExpired</code>, and print how long the program waited. <code>time.perf_counter()</code> gives the seconds on a running clock; take it before and after. Predict the number.</li><li>Change one thing: in a new file, run <code>[&quot;ls&quot;, &quot;~&quot;]</code>. Predict the result, explain it, and repair the call so that it lists your home.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>grep&#x27;s exit code says whether it found a line, as its man page
+told you: it is not only for errors. .stdout is a string and ends
+with a newline; .splitlines() gives the lines. For step 5: who
+turns ~ into a path at the prompt, and is that program here?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. count.py:
+
+   import subprocess
+
+   for letter in (&quot;K&quot;, &quot;Z&quot;):
+       done = subprocess.run(
+           [&quot;grep&quot;, &quot;-c&quot;, letter, &quot;cities.txt&quot;],
+           capture_output=True,
+           text=True,
+       )
+       print(letter, repr(done.stdout), done.returncode)
+
+   K &#x27;2\n&#x27; 0
+   Z &#x27;0\n&#x27; 1
+
+   For Z, grep printed the answer 0 and gave exit code 1: &quot;no line
+   was selected&quot;. Nothing went wrong.
+
+2. K &#x27;2\n&#x27; 0 is printed, then the program stops with a traceback
+   that ends
+
+   subprocess.CalledProcessError: Command &#x27;[&#x27;grep&#x27;, &#x27;-c&#x27;, &#x27;Z&#x27;,
+   &#x27;cities.txt&#x27;]&#x27; returned non-zero exit status 1.
+
+   For grep, check=True is wrong when &quot;not found&quot; is an answer you
+   expect. It is right for a child whose code is 0 unless it failed,
+   such as wc or sort.
+
+3. backwards.py:
+
+   import subprocess
+
+   done = subprocess.run(
+       [&quot;sort&quot;, &quot;-r&quot;],
+       input=&quot;Kyoto\nOsaka\nKobe\n&quot;,
+       capture_output=True,
+       text=True,
+   )
+   print(done.stdout.splitlines())
+
+   [&#x27;Osaka&#x27;, &#x27;Kyoto&#x27;, &#x27;Kobe&#x27;]
+
+4. patient.py:
+
+   import subprocess
+   import time
+
+   start = time.perf_counter()
+   try:
+       subprocess.run([&quot;sleep&quot;, &quot;5&quot;], timeout=1)
+   except subprocess.TimeoutExpired:
+       waited = time.perf_counter() - start
+       print(&quot;gave up after&quot;, round(waited, 1), &quot;s&quot;)
+
+   gave up after 1.0 s
+
+   After one second Python ended the child with the signal KILL and
+   raised the exception. No sleep is left running.
+
+5. ls: cannot access &#x27;~&#x27;: No such file or directory
+
+   At the prompt bash replaces ~ with the path of your home before
+   ls starts. No shell is involved here, so ls received the single
+   character ~ and looked for a file of that name. The repair:
+
+   from pathlib import Path
+   subprocess.run([&quot;ls&quot;, Path.home()])</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Python program runs <code>subprocess.run([&quot;ls&quot;, &quot;*.txt&quot;])</code> in a folder full of text files, and <code>ls</code> answers that <code>*.txt</code> does not exist. Why?</p><details><summary>show answer</summary><p>At a prompt it is the shell that replaces a glob with the matching names before the program starts. <code>subprocess.run</code> with a list starts the program directly, with no shell, so <code>ls</code> received the literal word <code>*.txt</code>. The program must build the names itself, for example with <code>Path.glob</code>.</p></details></div>
+<div class="quiz"><p>In Python, <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;nothing.txt&quot;])</code> is called for a file that does not exist. Does the Python program stop with an error? What does it get?</p><details><summary>show answer</summary><p>It does not stop. The child prints its complaint and ends with exit code 1, and Python receives a <code>CompletedProcess</code> whose <code>.returncode</code> is 1. Only with <code>check=True</code> does a code other than 0 raise an exception.</p></details></div>
+<div class="quiz"><p>A file name supplied by a user is <code>notes.txt; rm -r docs</code>. Why is <code>subprocess.run(&quot;wc -l &quot; + name, shell=True)</code> dangerous, and why is <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, name])</code> not?</p><details><summary>show answer</summary><p>With <code>shell=True</code> a shell reads the whole string, and to a shell <code>;</code> starts a new command, so the user&#x27;s text is run as a command. In a list, each item is handed to the program as one word; <code>wc</code> only looks for a file with that odd name.</p></details></div>
+<div class="quiz"><p>Without <code>capture_output=True</code>, the output of a program started by <code>subprocess.run</code> appears on the screen although Python never printed it. How does it get there?</p><details><summary>show answer</summary><p>A child process receives its output places from its parent. Python&#x27;s own output is the terminal, so the child writes straight to the terminal. Python only waits and receives the exit code.</p></details></div>
+<div class="quiz"><p><code>subprocess.run([&quot;sleep&quot;, &quot;60&quot;], timeout=2)</code> is called in Python. What happens after two seconds, to the child and in the Python program?</p><details><summary>show answer</summary><p>Python ends the child with a signal and raises <code>subprocess.TimeoutExpired</code>. Unless the program catches that exception, it stops with a traceback. The sleep does not go on running.</p></details></div>
+<div class="quiz"><p>What is the difference between a <code>FileNotFoundError</code> from <code>subprocess.run([&quot;wcc&quot;, &quot;-l&quot;, &quot;a.txt&quot;])</code> and a return code of 1 from <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, &quot;nothing.txt&quot;])</code>?</p><details><summary>show answer</summary><p>In the first, the program <code>wcc</code> was not found along PATH, so no child ever ran and Python itself raised the exception. In the second, the child ran, failed at its job and reported that with its exit code.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Passing one string, as in <code>subprocess.run(&quot;wc -l cities.txt&quot;)</code>. Python looks for a program whose whole name is that string and raises <code>FileNotFoundError</code>. Give a list, one word an item.</li><li>Reaching for <code>shell=True</code> to make the string work. A shell then interprets every character of it, and a name with <code>;</code> or a space changes the command. Keep the list, and do the globbing in Python.</li><li>Ignoring the return code. The child failed, the program goes on with an empty result, and the fault shows up far away. Test <code>.returncode</code>, or use <code>check=True</code>.</li><li>Forgetting <code>text=True</code>. <code>.stdout</code> is then bytes, shown as <code>b&#x27;3\n&#x27;</code>, and comparing it with a string is always false.</li><li>Writing <code>~</code>, <code>*</code> or <code>$HOME</code> in an item of the list. Nobody replaces them. Use <code>Path.home()</code>, <code>Path.glob</code> and <code>os.environ</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>subprocess.run([...])</code> makes your Python program the parent: it starts a child, waits, and gets its exit code.</li><li>The words are a list and no shell reads them, so nothing is split or expanded, and data cannot turn into commands.</li><li>A child writes where its parent writes, unless <code>capture_output=True</code> collects stdout and stderr into the result.</li><li>A failed child is only a return code; <code>check=True</code> turns it into an exception, and a missing program is a <code>FileNotFoundError</code>.</li><li><code>input=</code> feeds the child, <code>timeout=</code> ends one that hangs, <code>cwd=</code> and the environment come from the parent.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: starting work and not waiting for it, so that a program does two things at once, with threads and with processes.</p><button class="finish" data-id="processes-from-python" data-after="reading-docs"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

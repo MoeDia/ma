@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A script that stops at the first failure</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 26 min</p><h1>A script that stops at the first failure</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A bash script holds <code>n=10</code>, then calls a function whose body is <code>n=$#</code>, with three arguments. What does <code>echo &quot;$n&quot;</code> print after the call, and what one word prevents it? <span class="from">· <a href="bash-functions-args.html">A function in a script, with arguments</a></span></p><details><summary>show answer</summary><p>3. A name set in a bash function is the script&#x27;s own name, so the function overwrote it. <code>local n=$#</code> makes the name belong to the function, and the script&#x27;s <code>n</code> stays 10.</p></details></div><div class="quiz"><p>In bash you run <code>sort list.txt &gt; list.txt</code> to sort a file in place. What does the file hold afterwards, and why? <span class="from">· <a href="bash-pipes-redirects.html">Pass the answer along</a></span></p><details><summary>show answer</summary><p>Nothing. bash opens the file for writing, which empties it, before <code>sort</code> starts; <code>sort</code> then reads an empty file. Write to a new file and <code>mv</code> it over the old one.</p></details></div><div class="quiz"><p>Why are regular expressions in Python written as raw strings, such as <code>r&quot;\d+&quot;</code>? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p>An ordinary string gives backslashes a meaning of its own: <code>&quot;\n&quot;</code> is one newline and <code>&quot;\b&quot;</code> one backspace character. With the <code>r</code> in front, Python leaves every backslash alone, and the <code>re</code> module receives the pattern as it was typed.</p></details></div><h2 id="idea">idea</h2>
+<p>At the prompt, bash goes on after a failed command, because you are there to read the error and decide. A script keeps that habit, as your first script showed: a line fails, bash prints the error, and the next line runs. Nobody decides anything. If the failed line was a <code>cd</code>, the lines after it now work in the wrong folder. The problem is that a script by default has no idea of &quot;something went wrong, stop&quot;.</p>
+<p>Three settings give it one. <code>set</code> switches a setting on for the bash that reads the line, so they stand right below the shebang.</p>
+<p class="term"><dfn>set -e</dfn> ends the script as soon as a command answers with a code that is not 0. A command whose code is being tested, by <code>if</code>, <code>while</code>, <code>&amp;&amp;</code> or <code>||</code>, does not count.</p>
+<p class="term"><dfn>set -u</dfn> makes it an error to use a name that was never set. Without it, a mistyped name is silently empty text.</p>
+<p class="term"><dfn>pipefail</dfn> <code>set -o pipefail</code>: a pipe fails when any of its programs fails. Without it, the exit code of a pipe is that of its last program alone.</p>
+<p>The three are written as one line: <code>set -euo pipefail</code>.</p>
+<p>Stopping early raises a second problem. A script that stops in the middle leaves its half-done work behind, such as a temporary file.</p>
+<p class="term"><dfn>trap</dfn> <code>trap &#x27;COMMANDS&#x27; EXIT</code> tells bash to run the commands when the script ends, whatever the reason: its last line, an <code>exit</code>, a stop by <code>set -e</code>, or Ctrl+C.</p>
+<p>Temporary files come from <code>mktemp</code>. It makes a new empty file in <code>/tmp</code> with a random name, readable by you alone, and prints the name. <code>tmp=$(mktemp)</code> puts that name into <code>tmp</code>: bash runs the command in the brackets and writes what it printed in its place. A later lesson looks at that sign closely.</p>
+<p>Last, the script&#x27;s own complaints. They belong on stderr, place 2, where errors of other programs go. <code>echo &quot;message&quot; &gt;&amp;2</code> does it: for this one <code>echo</code>, place 1 is pointed at wherever place 2 points.</p>
+<h2 id="example">example</h2>
+<p>A script with three faults. In <code>~/code/bash</code>, write <code>blind.sh</code> and give it the x bit:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+cd ~/code/bash/nowhere
+echo &quot;tidying $PWD&quot;
+echo &quot;would remove: $taget/notes&quot;
+cat nothing.txt | wc -l
+echo &quot;done&quot;</pre></figure>
+<p><code>$PWD</code> is the name in which bash keeps the current folder. Run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>./blind.sh; echo &quot;code $?&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>./blind.sh: line 2: cd: /home/you/code/bash/nowhere: No such file or
+directory
+tidying /home/you/code/bash
+would remove: /notes
+cat: nothing.txt: No such file or directory
+0
+done
+code 0</pre></figure>
+<p>The first error is one line on your screen. Read what happened. The <code>cd</code> failed and the script went on in the folder it started in. The name <code>target</code> was mistyped, so <code>$taget</code> was empty and the path became <code>/notes</code>, at the top of the tree. <code>cat</code> failed, <code>wc</code> counted nothing, and the pipe counted as a success. The script said <code>done</code> and answered 0. With <code>rm</code> in place of <code>echo</code>, it would have removed the wrong things.</p>
+<p>Now add <code>set -euo pipefail</code> as the second line and run it again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>./blind.sh: line 3: cd: /home/you/code/bash/nowhere: No such file or
+directory
+code 1</pre></figure>
+<p>One error, and nothing after it ran.</p>
+<p>Now the case that surprises. Write <code>quiet.sh</code>, and guess its output:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+set -euo pipefail
+echo &quot;checking&quot;
+grep -q umbrella packing.txt
+echo &quot;umbrella is packed&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>checking</pre></figure>
+<p>The script ended after one line, with code 1 and no message. <code>grep</code> answered 1, which only means &quot;not found&quot;. <code>set -e</code> cannot tell a &quot;no&quot; from a breakdown: it sees a plain command with a code that is not 0, and stops. bash prints nothing for that. A command whose &quot;no&quot; is a normal answer belongs in an <code>if</code>, where its code is tested and <code>set -e</code> leaves it alone.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>set -e</code> looks at the exit code of each command, and at where the command stands:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> where the failing command stands       does set -e stop the script?
+
+ alone on a line                        yes
+ last in a pipe                         yes
+ earlier in a pipe                      only with pipefail
+ the test of an if or a while           no: its code is being read
+ left of &amp;&amp; or ||                       no: its code is being read
+ in a function called from one of
+ those tested places                    no, for the whole function</pre></figure>
+<p>The last row is where the simple story ends. Inside a function that an <code>if</code> calls, <code>set -e</code> is off, and a failed line in its middle is passed over as in the old days. Strict mode is a net under the script. It does not replace testing the things that may fail: <code>[ -f &quot;$1&quot; ]</code> before the file is read, <code>[ $# -eq 1 ]</code> before <code>$1</code> is used.</p>
+<p><code>set -u</code> is the same kind of help as Python&#x27;s NameError. A typing mistake stops the script at the line where it is, in place of travelling on as empty text. For a name that may rightly be missing, <code>&quot;${1:-}&quot;</code> means &quot;the first argument, or empty text if there is none&quot;.</p>
+<p>A <code>trap</code> is not run by any line. bash keeps the text and runs it at the moment the process is about to end. That includes an end by a signal such as INT from Ctrl+C or TERM from <code>kill</code>, which bash catches for this purpose. It cannot include KILL, which no program is told about. The script&#x27;s exit code stays what it was before the trap ran. The single quotes matter: <code>$tmp</code> in the text is expanded when the trap runs.</p>
+<p>Why <code>mktemp</code> and not a fixed name such as <code>/tmp/work.txt</code>? Everyone may write in <code>/tmp</code>. Two copies of your script would overwrite each other&#x27;s file, and another user could put a file there first under that name. A random name, made new with the bits <code>rw-------</code>, closes both.</p>
+<p><code>&gt;&amp;2</code> keeps a promise from the lesson on pipes: answers on place 1, complaints on place 2. Run <code>./script | wc -l</code>, and a message sent to stderr still shows on the screen and is not counted as data.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash</code>, with <code>blind.sh</code> in its strict form.</p>
+<ol><li>Make the first fault go away with <code>mkdir nowhere</code>. Predict what <code>./blind.sh; echo &quot;code $?&quot;</code> prints now, then run it.</li><li>Repair the second fault: add the line <code>target=old</code> above the first <code>echo</code>, and correct the spelling. Predict the output and the code, then run.</li><li>Change one thing and predict: take <code>pipefail</code> away, so that the line reads <code>set -eu</code>. What is the last line of output, and the code? Put it back, then <code>rmdir nowhere</code>.</li><li>Write <code>sortfile.sh</code>. It sorts the file named by its one argument, in place. It starts with the strict line, and a function <code>die</code> that prints <code>sortfile:</code> and its first argument to stderr and then exits with code 1. It calls <code>die</code> when the number of arguments is not 1, and when the argument is not a file. Then it makes a temporary file, sets a trap that removes it, sorts into it, and copies the result back with <code>cat &quot;$tmp&quot; &gt; &quot;$1&quot;</code>.</li><li>Try it three ways: with no argument, with <code>nothing.txt</code>, and with <code>trip.txt</code>. Then predict: what does <code>./sortfile.sh nothing.txt | wc -l</code> show?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A test and a call fit on one line: [ $# -eq 1 ] || die &quot;give one
+file name&quot;. The left side of || is a tested place, so set -e does
+not stop there. The trap line comes right after mktemp, before
+anything can fail.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. tidying /home/you/code/bash/nowhere
+   ./blind.sh: line 5: taget: unbound variable
+   code 1
+
+   The cd worked, so the script got one line further. set -u
+   stopped it at the mistyped name.
+
+2. tidying /home/you/code/bash/nowhere
+   would remove: old/notes
+   cat: nothing.txt: No such file or directory
+   0
+   code 1
+
+   The whole pipe ran: wc printed 0. Then pipefail made the pipe
+   fail because cat had failed, and set -e stopped the script
+   before &quot;done&quot;.
+
+3. The last line is &quot;done&quot; and the code is 0. The pipe&#x27;s code is
+   now that of wc alone, which worked, so set -e saw no failure.
+
+4. #!/usr/bin/env bash
+   set -euo pipefail
+
+   die() {
+     echo &quot;sortfile: $1&quot; &gt;&amp;2
+     exit 1
+   }
+
+   [ $# -eq 1 ] || die &quot;give one file name&quot;
+   [ -f &quot;$1&quot; ] || die &quot;no such file: $1&quot;
+
+   tmp=$(mktemp)
+   trap &#x27;rm -f &quot;$tmp&quot;&#x27; EXIT
+
+   sort &quot;$1&quot; &gt; &quot;$tmp&quot;
+   cat &quot;$tmp&quot; &gt; &quot;$1&quot;
+   echo &quot;sorted $1&quot;
+
+5. ./sortfile.sh              sortfile: give one file name
+   ./sortfile.sh nothing.txt  sortfile: no such file: nothing.txt
+   ./sortfile.sh trip.txt     sorted trip.txt
+
+   trip.txt now holds Kobe, Kyoto, Osaka.
+
+   ./sortfile.sh nothing.txt | wc -l shows the message and then
+   0. The message went to stderr, past the pipe, to the screen.
+   wc got no lines on its stdin.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A bash script starts with <code>set -e</code>. Its third line is <code>grep -q word notes.txt</code>, and the word is not in the file. What happens, and how should the line be written?</p><details><summary>show answer</summary><p>The script ends there with code 1 and prints nothing: grep&#x27;s &quot;not found&quot; is a code that is not 0, and <code>set -e</code> stops at any such code from a plain command. Put the grep in an <code>if</code>, where its code is tested and does not stop the script.</p></details></div>
+<div class="quiz"><p>Without <code>set -o pipefail</code>, what is the exit code of <code>cat missing.txt | wc -l</code>, and why can that hide a fault in a script?</p><details><summary>show answer</summary><p>0. A pipe&#x27;s exit code is that of its last program, and <code>wc</code> worked: it counted no lines. The failure of <code>cat</code> is lost, so <code>set -e</code> and <code>&amp;&amp;</code> see a success. With pipefail the pipe fails when any program in it fails.</p></details></div>
+<div class="quiz"><p>A bash script holds <code>dir=backup</code> and later <code>rm -r &quot;$dri/old&quot;</code>, with the name mistyped. What does <code>rm</code> receive without <code>set -u</code>, and what happens with it?</p><details><summary>show answer</summary><p>Without it, <code>$dri</code> is empty text, so rm receives <code>/old</code>, a path at the top of the tree. With <code>set -u</code>, bash stops the script at that line with &quot;dri: unbound variable&quot; before rm starts.</p></details></div>
+<div class="quiz"><p>A bash script makes a temporary file and removes it in its last line. Why is <code>trap &#x27;rm -f &quot;$tmp&quot;&#x27; EXIT</code> better?</p><details><summary>show answer</summary><p>The last line is reached only if nothing stops the script before it. The trap runs when the script ends for any reason: the last line, an <code>exit</code>, a stop by <code>set -e</code>, or Ctrl+C. The file is removed in every case.</p></details></div>
+<div class="quiz"><p>Why does a script print its error messages with <code>echo &quot;...&quot; &gt;&amp;2</code> and not with a plain <code>echo</code>?</p><details><summary>show answer</summary><p>A plain echo writes to stdout, where the script&#x27;s real output goes. In a pipe or a redirect the message would be mixed into the data and vanish from the screen. <code>&gt;&amp;2</code> sends it to stderr, which stays on the terminal.</p></details></div>
+<div class="quiz"><p>Under <code>set -e</code>, a function is called as <code>if build; then ...</code>. A command in the middle of <code>build</code> fails. Does the script stop?</p><details><summary>show answer</summary><p>No. The function runs in a tested place, and <code>set -e</code> is off for everything inside it. The function goes on after the failed command, and <code>if</code> reads only the code of its last command.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Trusting <code>set -e</code> to catch everything. It skips tested places and whole functions called from them. Test what may fail yourself, and treat strict mode as a net.</li><li>Leaving a plain <code>grep</code> or <code>[ ... ]</code> on a line of its own under <code>set -e</code>. A &quot;no&quot; ends the script without a word. Put it in an <code>if</code>, or after it write <code>|| true</code> when the answer does not matter.</li><li>Using <code>$1</code> under <code>set -u</code> without checking <code>$#</code> first. A call with no argument dies with &quot;unbound variable&quot;, which tells the user nothing. Test <code>[ $# -eq 1 ]</code> and print your own message.</li><li>Setting the trap after the work. A failure before the <code>trap</code> line leaves the temporary file behind. Set it right after <code>mktemp</code>.</li><li>Double quotes round the trap&#x27;s text. <code>&quot;$tmp&quot;</code> is then expanded when the trap is set, not when it runs. Use single quotes.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>By default a script goes on after a failed line; <code>set -euo pipefail</code> below the shebang makes it stop.</li><li><code>-e</code> stops at a failed plain command, <code>-u</code> at a name never set, and <code>pipefail</code> lets a failure inside a pipe count.</li><li>A code that is not 0 in a tested place (<code>if</code>, <code>while</code>, <code>&amp;&amp;</code>, <code>||</code>) never stops the script.</li><li><code>trap &#x27;...&#x27; EXIT</code> runs its commands however the script ends; use it to remove what <code>mktemp</code> made.</li><li>The script&#x27;s own errors go to stderr with <code>&gt;&amp;2</code>.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a small script that finds things with <code>rg</code> and <code>fd</code>, built with these habits.</p><button class="finish" data-id="bash-strict-mode" data-after="bash-functions-args"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

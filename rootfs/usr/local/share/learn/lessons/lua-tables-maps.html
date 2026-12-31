@@ -2,58 +2,136 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua tables as maps</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua tables as maps</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the first index of a Lua list? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>Which name holds how many arguments came? <span class="from">· <a href="bash-functions-args.html">A function in a script, with arguments</a></span></p><details><summary>show answer</summary><p><code>$#</code></p></details></div><div class="quiz"><p>What does <code>git bisect</code> need from you to find the commit that broke a program? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>One commit where the program worked, marked with <code>git bisect good</code>, and one where it is broken, marked with <code>git bisect bad</code>. Git then puts the middle commit&#x27;s files in the folder, and you test and answer good or bad each time, until one commit is left.</p></details></div><h2 id="idea">idea</h2>
-<p>A table can also hold a map: a key points to a value. <code>player.name</code> is the same as <code>player[&quot;name&quot;]</code>. The dot is the short way, when the key is a plain word.</p>
-<p class="term"><dfn>key</dfn> the name a value is stored under in a table, such as name in player.name</p>
-<p>Assigning to a new key adds it. Assigning <code>nil</code> removes it. Reading a key that is not there gives <code>nil</code>, not an error.</p>
-<p><code>pairs</code> walks every key and value. The order is not promised, and it may change from run to run, so never rely on it. Lua stores each key in a hash: a number worked out from the key tells Lua where to look. That makes a lookup fast, and it is why the order is not kept.</p>
-<p class="term"><dfn>pairs</dfn> a loop helper that walks every key and value of a table, in no promised order</p>
-<p>The hash sign <code>#</code> counts list slots only. A table of names has no list slots, so <code>#</code> gives 0. To count keys, loop with <code>pairs</code> and add one each turn.</p>
-<p>A value can be a table. Then dots chain: <code>game.hero.name</code>. Chain through a missing key and Lua stops with an error, because <code>nil</code> has no keys.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Lua tables as maps</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, what does <code>books[0]</code> give for the list <code>{ &quot;Kokoro&quot;, &quot;Emma&quot; }</code>, and why is it not an error as in Python? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>nil. A Lua list is a table with the keys 1, 2 and so on, and a table answers <code>nil</code> for any key it does not hold. 0 is only a key nobody set.</p></details></div><div class="quiz"><p>Without <code>set -o pipefail</code>, what is the exit code of <code>cat missing.txt | wc -l</code>, and why can that hide a fault in a script? <span class="from">· <a href="bash-strict-mode.html">A script that stops at the first failure</a></span></p><details><summary>show answer</summary><p>0. A pipe&#x27;s exit code is that of its last program, and <code>wc</code> worked: it counted no lines. The failure of <code>cat</code> is lost, so <code>set -e</code> and <code>&amp;&amp;</code> see a success. With pipefail the pipe fails when any program in it fails.</p></details></div><div class="quiz"><p>A plain Python file of asserts stops at the first false one. What does pytest do differently when the second of five test functions fails, and why can it? <span class="from">· <a href="tests-pytest.html">pytest runs your tests for you</a></span></p><details><summary>show answer</summary><p>It records the failure and runs the other three. pytest calls each test function separately and catches whatever it raises, so one failure cannot stop the rest. The report then lists every failure.</p></details></div><h2 id="idea">idea</h2>
+<p>A list was a table whose keys are 1, 2, 3. Nothing says a key must be a number. Give the same table strings for keys and it does the work of a Python dictionary. There is no second type to learn, only a second way to write the keys.</p>
+<p class="term"><dfn>map</dfn> a table used to find a value by a name or another key that is not a place number. Lua has no separate type for it.</p>
+<p><code>{ title = &quot;Kokoro&quot;, pages = 248 }</code> is short for <code>{ [&quot;title&quot;] = &quot;Kokoro&quot;, [&quot;pages&quot;] = 248 }</code>. The short form works when the key is a plain word.</p>
+<p class="term"><dfn>field</dfn> a key that is a plain word, and its value. <code>book.title</code> is short for <code>book[&quot;title&quot;]</code>: the dot always means the string written after it.</p>
+<p>The rules are the ones you met with lists, and here they replace a good deal of Python:</p>
+<ul><li>Reading a key that is not there gives <code>nil</code>. Python stops with a KeyError and offers <code>.get</code>; Lua needs neither.</li><li>Assigning to a new key adds the pair. Assigning <code>nil</code> removes it.</li><li>So &quot;the key is missing&quot; and &quot;the key holds nil&quot; are one state. There is no <code>in</code>: you ask <code>book.year ~= nil</code>.</li></ul>
+<p class="term"><dfn>pairs</dfn> <code>for key, value in pairs(t) do</code> walks every pair of a table, the numbered ones too. The order is not promised and can differ from one run to the next.</p>
+<p>A Python dictionary remembers the order in which its keys were added. A Lua table does not. When order matters, put the keys in a list and sort the list.</p>
+<p><code>#</code> knows only the list. On a table of names it gives 0, however many fields there are. To count fields, walk them with <code>pairs</code> and add one each turn.</p>
+<p>A value may be a table, and then dots chain: <code>trip.hotel.city</code>. Reading a missing field is safe, but going on through it is not. <code>trip.flight</code> is <code>nil</code>, and <code>trip.flight.city</code> stops with an error, because <code>nil</code> has no fields.</p>
 <h2 id="example">example</h2>
-<p>The same kind of table, now with names for keys. Run <code>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua</code>, then save this as <code>player.lua</code>:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local player = { name = &quot;Ada&quot;, lives = 3 }
-player.lives = player.lives - 1
-player.level = 7
-print(player.name, player.lives)
-player.level = nil
-for key, value in pairs({ a = 1 }) do
+<p>In <code>~/code/lua</code>, write <code>book.lua</code>. Guess the last line before you run it:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local book = { title = &quot;Kokoro&quot;, pages = 248 }
+print(book.title, book[&quot;title&quot;], book.year)
+book.year = 1914
+book.pages = nil
+local n = 0
+for key, value in pairs(book) do
+  n = n + 1
   print(key, value)
 end
-print(player.level)
-local game = { hero = { name = &quot;Ada&quot; } }
-print(game.hero.name)</pre></figure>
-<p>Run <code>lua player.lua</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>Ada	2
-a	1
-nil
-Ada</pre></figure>
+print(n, #book)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 book.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro	Kokoro	nil
+title	Kokoro
+year	1914
+2	0</pre></figure>
+<p>The dot and the brackets found the same value. <code>year</code> was missing, so it read as <code>nil</code>; the assignment then added it. <code>pages = nil</code> removed that pair, so the loop met two fields. Run the file a few times: <code>title</code> and <code>year</code> change places now and then. <code>#book</code> is 0, because no key is a place number.</p>
+<p>Now the cases that surprise. Write <code>keys.lua</code> and predict the first two lines:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local book = { title = &quot;Kokoro&quot;, year = 1914 }
+local field = &quot;year&quot;
+print(book[field], book.field)
+local t = { &quot;Kokoro&quot;, &quot;Emma&quot;, owner = &quot;you&quot; }
+t[&quot;1&quot;] = &quot;a string key&quot;
+print(#t, t[1], t[&quot;1&quot;], t.owner)
+local trip = { hotel = { city = &quot;Kyoto&quot; } }
+print(trip.hotel.city, trip.flight)
+print(trip.flight.city)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1914	nil
+2	Kokoro	a string key	you
+Kyoto	nil
+lua5.4: keys.lua:9: attempt to index a nil value (field &#x27;flight&#x27;)</pre></figure>
+<p><code>book[field]</code> used the value of the variable, the string &quot;year&quot;. <code>book.field</code> asked for a key spelt f-i-e-l-d, and there is none. The table <code>t</code> is a list and a map at once: two places and two named keys. The number 1 and the string <code>&quot;1&quot;</code> are different keys, so both are kept. The last line is the error to remember. It names the field that was <code>nil</code>, which tells you where in the chain to look.</p>
+<h2 id="deeper">deeper</h2>
+<p>Inside, a table has two parts. Keys that continue the row 1, 2, 3 live in an array part, a row of slots as in the last lesson. Every other key lives in a hash part.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> local t = { &quot;Kokoro&quot;, &quot;Emma&quot;, owner = &quot;you&quot; }     t[&quot;1&quot;] = ...
+
+ t ----&gt; array part            hash part
+         +---+----------+      +---------+----------------+
+         | 1 | &quot;Kokoro&quot; |      | &quot;owner&quot; | &quot;you&quot;          |
+         | 2 | &quot;Emma&quot;   |      | &quot;1&quot;     | &quot;a string key&quot; |
+         +---+----------+      +---------+----------------+
+         # and ipairs look       pairs walks the array part,
+         only here               then this part, slot by slot</pre></figure>
+<p>The hash part is the hash table from the Python lessons, the same machine as a dictionary. A whole number is worked out from the key, and it says which slot to look in, so a lookup takes the same time in a table of ten fields or ten thousand. <code>pairs</code> walks the slots as they lie, and Lua mixes a number chosen at the start of each run into the hash of every string. That is why the order can change between runs, and why no program may depend on it.</p>
+<p>A Python key must be a value that cannot change, so a list cannot be a key. Lua allows a table as a key, and it is safe, because Lua does not hash the table&#x27;s content. It hashes which table it is. The content may change freely, and two tables with equal content are two different keys, as they are unequal under <code>==</code>.</p>
+<p>Now look back. <code>string.format</code> is the field <code>format</code> of a table named <code>string</code>. <code>_G</code>, where globals live, is a table whose fields are the global names, so <code>_G.string.format</code> is that same function. In Lua nearly every dot is a table lookup, and a library is a table of functions.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;print(type(string), string[&quot;format&quot;](&quot;%d&quot;, 7))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>table	7</pre></figure>
+<p>Two limits. A key cannot be <code>nil</code>: <code>t[nil] = 1</code> stops with &quot;table index is nil&quot;. Reading <code>t[nil]</code> is allowed and gives <code>nil</code>. And do not add new keys to a table while <code>pairs</code> walks it: the table may be rebuilt to make room, and the walk loses its place. Changing or removing the fields that are there is safe.</p>
+<p>A map from a value to <code>true</code> is Lua&#x27;s set. <code>seen[word] = true</code> records a word, and <code>if seen[word] then</code> asks whether it was recorded, because a missing key is <code>nil</code> and <code>nil</code> counts as false.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/lua</code>, write <code>stock.lua</code>. Make <code>local stock = { apples = 3, pears = 5 }</code>. Add <code>plums = 2</code>. Remove <code>pears</code> by setting it to <code>nil</code>. Print <code>stock.apples</code>, <code>stock.plums</code> and <code>stock.pears</code>, one per line. Run <code>lua stock.lua</code>.</p>
-<p>Then count the keys that are left: make a counter, loop with <code>pairs</code>, and print the counter.</p>
-<details class="hint"><summary>show hint</summary><pre>Removing a key is an assignment: stock.pears = nil.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>local stock = { apples = 3, pears = 5 }
-stock.plums = 2
-stock.pears = nil
-print(stock.apples)
-print(stock.plums)
-print(stock.pears)
+<ol><li>Predict, then check with <code>lua5.4 -e</code>: <code>local t = { a = 1 }  t.b = t.a + 1  t.a = nil  print(t.a, t.b, #t)</code>.</li><li>Write <code>stock.lua</code>. Make a local <code>stock</code> with <code>apples = 3</code> and <code>pears = 5</code>. Add <code>plums = 2</code>. Remove <code>pears</code>. Print <code>stock.apples</code>, <code>stock.plums</code> and <code>stock.pears</code> on one line. Then count the fields that are left and print the count.</li><li>Print every fruit with its number in alphabetical order: collect the keys into a list, sort it with <code>table.sort</code>, and walk the list. Will this output ever change between runs?</li><li>Predict, then add: <code>local key = &quot;apples&quot;</code> and <code>print(stock.key, stock[key], stock[&quot;key&quot;])</code>.</li><li>Predict the two numbers: <code>local t = { &quot;a&quot;, &quot;b&quot;, x = 1 }</code>, then <code>t[3] = &quot;c&quot;</code>, then <code>t[5] = &quot;e&quot;</code>. What is <code>#t</code>, and how many pairs does <code>pairs</code> walk?</li><li>Write <code>seen.lua</code>. From the list tea, milk, tea, tea, count how many different drinks there are, using a second table as a set.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A removed key reads as nil, and # sees only places 1, 2, 3 with no
+gap. For step 3: names[#names + 1] = name inside a pairs loop, then
+table.sort(names), then ipairs. For step 6: seen[vote] is nil the
+first time a drink comes up.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. nil	2	0
+   b was made from a before a was removed. No key is a place.
 
-local n = 0
-for key in pairs(stock) do
-  n = n + 1
-end
-print(n)
+2. local stock = { apples = 3, pears = 5 }
+   stock.plums = 2
+   stock.pears = nil
+   print(stock.apples, stock.plums, stock.pears)
 
-It prints 3, 2, nil, then 2.</pre></details>
+   local n = 0
+   for name in pairs(stock) do
+     n = n + 1
+   end
+   print(n)
+
+   3	2	nil
+   2
+
+3. local names = {}
+   for name in pairs(stock) do
+     names[#names + 1] = name
+   end
+   table.sort(names)
+   for _, name in ipairs(names) do
+     print(name, stock[name])
+   end
+
+   apples	3
+   plums	2
+
+   It never changes: the list is sorted, and ipairs walks a list
+   in order. The name _ is a habit for a value you do not use.
+
+4. nil	3	nil
+   stock.key and stock[&quot;key&quot;] both ask for a key spelt k-e-y.
+   stock[key] uses the variable&#x27;s value, &quot;apples&quot;.
+
+5. 3 and 5. Place 3 continues the list, so # is 3. Key 5 does
+   not, since place 4 is nil, but it is a pair like any other:
+   pairs walks 1, 2, 3, 5 and x.
+
+6. local votes = { &quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;tea&quot; }
+   local seen = {}
+   local kinds = 0
+   for _, vote in ipairs(votes) do
+     if not seen[vote] then
+       seen[vote] = true
+       kinds = kinds + 1
+     end
+   end
+   print(kinds)            2</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does assigning nil to a key do?</p><details><summary>show answer</summary><p>It removes the key.</p></details></div>
-<div class="quiz"><p>What does reading a missing key give?</p><details><summary>show answer</summary><p>nil</p></details></div>
-<div class="quiz"><p>Is player.name the same as player[&quot;name&quot;]?</p><details><summary>show answer</summary><p>Yes.</p></details></div>
-<div class="quiz"><p>What does player.pet.name do when player has no pet?</p><details><summary>show answer</summary><p>It stops with an error: attempt to index a nil value (field &#x27;pet&#x27;).</p></details></div>
+<div class="quiz"><p>In Lua, <code>local field = &quot;year&quot;</code> and a table <code>book</code> has the key &quot;year&quot;. What is the difference between <code>book[field]</code> and <code>book.field</code>?</p><details><summary>show answer</summary><p><code>book[field]</code> uses the value of the variable, so it reads the key &quot;year&quot;. <code>book.field</code> is short for <code>book[&quot;field&quot;]</code>: the dot always means the word written after it, and that key does not exist, so it gives nil.</p></details></div>
+<div class="quiz"><p>A Lua table holds <code>{ apples = 3, plums = 2 }</code>. Why does <code>#</code> give 0 for it, and how do you count its fields?</p><details><summary>show answer</summary><p><code>#</code> looks only for the places 1, 2, 3 of a list, and this table has none. Walk the table with <code>pairs</code> and add one to a counter each turn.</p></details></div>
+<div class="quiz"><p>In Lua, <code>trip.flight</code> prints nil, but <code>trip.flight.city</code> stops the program. Why is one safe and the other not?</p><details><summary>show answer</summary><p>Reading a missing key of a table gives <code>nil</code>. The second line then asks <code>nil</code> for a field, and <code>nil</code> is not a table: &quot;attempt to index a nil value (field &#x27;flight&#x27;)&quot;. Test the middle first: <code>if trip.flight then</code>.</p></details></div>
+<div class="quiz"><p>A Lua program prints a table&#x27;s fields with <code>pairs</code>, and the lines come in a different order on the next run. Is that a bug in the program?</p><details><summary>show answer</summary><p>Only if the program needs an order. <code>pairs</code> walks the slots of a hash table, and the hash of a string differs from run to run. For a fixed order, collect the keys into a list, sort it, and walk the list.</p></details></div>
+<div class="quiz"><p>In Lua, how do you remove a key from a table, and how do you ask whether a key is present?</p><details><summary>show answer</summary><p>Assign <code>nil</code> to it: <code>t.key = nil</code>. A missing key reads as <code>nil</code>, so presence is <code>t.key ~= nil</code>. Lua has no separate state for a key that is present and holds nil.</p></details></div>
+<div class="quiz"><p>A Python list cannot be a dictionary key, yet a Lua table can be a key in another table. What makes that safe?</p><details><summary>show answer</summary><p>Lua hashes which table it is, not what it holds. Changing the content cannot move the key, and two tables with equal content are simply two different keys.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>#</code> on a map: it counts list slots only, so a map of names gives 0. Count with a <code>pairs</code> loop.</li><li>Chaining through a missing key: <code>player.pet.name</code> stops with an error. Check the middle first: <code>if player.pet then ... end</code>.</li><li>Trusting the order of <code>pairs</code>: it can differ from run to run. When order matters, put the keys in a list and sort it with <code>table.sort</code>.</li></ul>
+<ul><li>Writing <code>t.key</code> when <code>key</code> is a variable. The dot means the literal word. Use <code>t[key]</code>.</li><li>Using <code>#</code> to count a map. It sees only the list part and says 0. Count with a <code>pairs</code> loop.</li><li>Chaining through a field that may be missing. <code>a.b.c</code> stops when <code>a.b</code> is <code>nil</code>. Test the middle, or write <code>a.b and a.b.c</code>.</li><li>Relying on the order of <code>pairs</code>. It can change between runs. Sort a list of the keys.</li><li>Testing presence with <code>if t.key then</code> when the value may be <code>false</code>. Both <code>false</code> and a missing key take the else branch. Compare with <code>nil</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A map is the same table as a list, with other keys; <code>t.name</code> is short for <code>t[&quot;name&quot;]</code>.</li><li>A missing key reads as <code>nil</code>, assigning adds, and assigning <code>nil</code> removes.</li><li><code>pairs</code> walks every pair in no promised order; <code>#</code> and <code>ipairs</code> see only the list part.</li><li>Number keys in a row live in an array part and all other keys in a hash table, both inside the one table.</li><li>Libraries such as <code>string</code>, and the globals themselves, are tables: a dot is a table lookup.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: functions, which are values too, and closures.</p><button class="finish" data-id="lua-tables-maps" data-after="lua-tables-lists"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: functions, which are values that can sit in a table, and closures, functions that remember.</p><button class="finish" data-id="lua-tables-maps" data-after="lua-tables-lists"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,57 +2,130 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua tables as lists</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua tables as lists</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which sign joins two strings? <span class="from">· <a href="lua-strings.html">Lua strings and string.format</a></span></p><details><summary>show answer</summary><p>Two dots: ..</p></details></div><div class="quiz"><p>Which exit code does grep -q give when the word is not found? <span class="from">· <a href="proj-packcheck.html">Project: the packing report</a></span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>A Python program reads the lines <code>220</code>, <code>96</code> and <code>310</code> from a file with <code>readlines()</code> and prints <code>max</code> of them. It prints 96. Why? <span class="from">· <a href="debugging-prints.html">Make the program say what it does</a></span></p><details><summary>show answer</summary><p>The lines are strings, <code>&#x27;220\n&#x27;</code>, <code>&#x27;96\n&#x27;</code> and <code>&#x27;310\n&#x27;</code>, and strings are compared character by character. <code>&#x27;9&#x27;</code> comes after <code>&#x27;2&#x27;</code> and <code>&#x27;3&#x27;</code>, so <code>&#x27;96\n&#x27;</code> is the largest. Converting each line with <code>int</code> first gives 310.</p></details></div><h2 id="idea">idea</h2>
-<p>A table is Lua&#x27;s one container. Curly braces make it. Used as a list, it counts from 1, not from 0: <code>books[1]</code> is the first item, and <code>books[0]</code> is <code>nil</code>.</p>
-<p class="term"><dfn>Lua table</dfn> Lua&#x27;s one container, made with curly braces; it holds a list, a map, or both</p>
-<p>A hash before a table gives how many items it holds: <code>#books</code>. <code>table.insert(books, item)</code> adds an item at the end. <code>table.remove(books)</code> takes the last one out and returns it; <code>table.remove(books, 1)</code> takes the first, and the rest move down by one.</p>
-<p><code>ipairs</code> walks the list in order and stops at the first <code>nil</code>. Each turn it gives two things: the position and the item.</p>
-<p class="term"><dfn>ipairs</dfn> a loop helper that walks a table&#x27;s items 1, 2, 3 in order and stops at the first nil</p>
-<p>A name holds only a link to the table. So <code>local b = a</code> does not copy anything: both names point to one table, and a change through one shows in the other.</p>
-<p>Keep a list free of holes. A <code>nil</code> in the middle makes the hash unsure where the list ends, and <code>ipairs</code> stops at the hole.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Lua tables as lists</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, what do <code>&quot;10&quot; + 5</code> and <code>10 .. 5</code> give, and what rule explains both? <span class="from">· <a href="lua-strings.html">Lua strings and string.format</a></span></p><details><summary>show answer</summary><p>15 and &quot;105&quot;. The sign decides: <code>+</code> always means arithmetic, so a string that reads as a number is converted; <code>..</code> always means joining, so numbers are turned into text.</p></details></div><div class="quiz"><p>A script file with the line <code>cd /tmp</code> does not move your prompt, but a shell function with the same line does. Why? <span class="from">· <a href="bash-functions-args.html">A function in a script, with arguments</a></span></p><details><summary>show answer</summary><p>A script is run by a new bash process with its own current folder, which ends with it. A function runs inside the bash that calls it, so its <code>cd</code> moves that very shell.</p></details></div><div class="quiz"><p>A Python test file checks <code>total([1, 2, 3]) == 6</code> and <code>total([]) == 0</code>, and both pass. Is the function correct? Give a reason. <span class="from">· <a href="tests-first.html">A test before the code</a></span></p><details><summary>show answer</summary><p>Not for certain. A test proves only the cases in it. A function that returns <code>len(numbers) * 2</code> passes both. A case such as <code>total([10]) == 10</code>, where the wrong idea and the right one must differ, would catch it.</p></details></div><h2 id="idea">idea</h2>
+<p>Python gives you a list, a dictionary, a tuple and a set. Lua gives you one container and builds everything from it. Seeing how a list is made from it explains every habit of Lua&#x27;s lists that Python&#x27;s do not have.</p>
+<p class="term"><dfn>table</dfn> Lua&#x27;s one container: a set of pairs, each a key and its value. A key can be a number, a string or almost any other value, but never <code>nil</code>. Curly braces make a new, separate table each time they run.</p>
+<p>A list is not a type of its own. It is a table whose keys happen to be the whole numbers 1, 2, 3 and so on with no gap. <code>{ &quot;Kokoro&quot;, &quot;Emma&quot; }</code> is short for <code>{ [1] = &quot;Kokoro&quot;, [2] = &quot;Emma&quot; }</code>. Three things follow from that.</p>
+<p>Places count from 1. That is a habit the whole language keeps: braces number from 1, and so do <code>#</code>, <code>ipairs</code>, <code>table.insert</code> and the places in a string. <code>books[0]</code> is only a key nobody set.</p>
+<p>There is no &quot;out of range&quot;. A table answers <code>nil</code> for any key it does not hold, so <code>books[0]</code> and <code>books[99]</code> are <code>nil</code> where Python stops with an IndexError.</p>
+<p>A list cannot hold <code>nil</code>. Storing <code>nil</code> under a key removes the key, so <code>nil</code> in the middle of a list is a gap, called a hole.</p>
+<p class="term"><dfn>#</dfn> <code>#t</code> is the length of the list in the table t: the place n that holds a value while place n + 1 holds <code>nil</code>. With no holes there is exactly one such place.</p>
+<p class="term"><dfn>ipairs</dfn> <code>for i, v in ipairs(t) do</code> walks the keys 1, 2, 3 and so on. Each turn it gives the place and the value, and it stops at the first place that holds <code>nil</code>.</p>
+<p>The tools are few. <code>t[#t + 1] = v</code> and <code>table.insert(t, v)</code> both add at the end. <code>table.remove(t)</code> takes the last value out and returns it. <code>table.remove(t, 1)</code> takes the first, and every later value moves down one place. <code>table.concat(t, &quot;, &quot;)</code> joins a list of strings, and <code>table.sort(t)</code> puts a list in order, in place.</p>
+<p>A name points at a table as a Python name points at a list: <code>local b = a</code> makes a second name for one table. But <code>==</code> between two tables asks only whether they are the same table, which is what Python writes as <code>is</code>.</p>
 <h2 id="example">example</h2>
-<p>A list of three books, and what you can do with it. Run <code>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua</code>, then save this as <code>books.lua</code>:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local books = { &quot;Middlemarch&quot;, &quot;Emma&quot;, &quot;Ulysses&quot; }
-print(books[1])
-print(#books)
-table.insert(books, &quot;Hamlet&quot;)
+<p>In <code>~/code/lua</code>, write <code>books.lua</code>. Guess the first two lines of output:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local books = { &quot;Kokoro&quot;, &quot;Emma&quot;, &quot;Walden&quot; }
+print(books[1], books[0], books[4])
+print(#books, books[#books])
+table.insert(books, &quot;Ulysses&quot;)
+books[#books + 1] = &quot;Sanshiro&quot;
 for i, title in ipairs(books) do
   print(i, title)
-end</pre></figure>
-<p>Run <code>lua books.lua</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>Middlemarch
-3
-1	Middlemarch
+end
+print(table.remove(books), #books)
+print(table.remove(books, 1), books[1])
+print(table.concat(books, &quot;, &quot;))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 books.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro	nil	nil
+3	Walden
+1	Kokoro
 2	Emma
-3	Ulysses
-4	Hamlet</pre></figure>
+3	Walden
+4	Ulysses
+5	Sanshiro
+Sanshiro	4
+Kokoro	Emma
+Emma, Walden, Ulysses</pre></figure>
+<p>Place 0 and place 4 gave <code>nil</code>, with no error. The last item is <code>books[#books]</code>; Lua has no <code>books[-1]</code>. Both ways of adding put the value at place <code>#books + 1</code>. <code>table.remove(books)</code> handed back the last title, and the length fell to 4. <code>table.remove(books, 1)</code> handed back the first, and Emma moved down to place 1.</p>
+<p>Now the case that surprises. Write <code>holes.lua</code> and predict the first line:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local a = { &quot;x&quot;, &quot;y&quot;, &quot;z&quot; }
+local b = a
+b[2] = nil
+print(#a, a[1], a[2], a[3])
+for i, v in ipairs(a) do print(i, v) end
+print(a == b, { &quot;x&quot; } == { &quot;x&quot; })</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3	x	nil	z
+1	x
+true	false</pre></figure>
+<p><code>b</code> is a second name for the same table, so the change shows through <code>a</code>. Storing <code>nil</code> at place 2 did not close the gap. It left a hole: two values remain, <code>#a</code> still says 3, and <code>ipairs</code> stops after one. The last line shows <code>==</code> on tables. <code>a</code> and <code>b</code> are one table. The two tables written with braces hold the same content and are still two tables, so they are not equal.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>#</code> does not count the values. Lua keeps the values of places 1, 2, 3 in a row of slots, as an array does, and <code>#</code> searches that row for a border: a slot that holds a value, followed by <code>nil</code>. It looks at the last slot first. If that one is <code>nil</code>, it halves the row again and again, the way binary search does, until it finds a border.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a ---.     +---+-------+
+       &gt;--&gt; | 1 | &quot;x&quot;   |   ipairs: 1 holds a value, 2 is nil: stop
+ b ---&#x27;     | 2 | nil   |
+            | 3 | &quot;z&quot;   |   #: the last slot holds a value and
+            +---+-------+      nothing follows it: answer 3</pre></figure>
+<p>That search is fast: it takes a few steps even for a million items, where counting would take a million. The price is the rule about holes. A list with a hole has more than one border, here after 1 and after 3, and Lua promises only that <code>#</code> is one of them. Which one depends on how the table was built. So the rule is: keep lists free of holes, and the questions &quot;how long?&quot; and &quot;where does <code>ipairs</code> stop?&quot; always have the same answer.</p>
+<p>To take a value out of the middle, use <code>table.remove(t, i)</code>. It moves each later value down one place, which costs a step for each of them: removing the first of a million is a million moves, the linear cost from the lesson on big-O. Removing the last costs one step, so a table makes a good stack and a slow queue.</p>
+<p>A key that does not continue the row is not part of the list. After <code>t[5] = &quot;e&quot;</code> on a list of three, <code>#t</code> is still 3 and <code>ipairs</code> never reaches 5. The pair is in the table all the same, kept in its second part, which the next lesson opens.</p>
+<p>Because <code>==</code> compares identity, there is no built-in way to ask whether two lists hold the same values, and none to copy one. Both are a short loop: <code>for i, v in ipairs(a) do copy[i] = v end</code>.</p>
+<p>When you need the places but not <code>ipairs</code>, count: <code>for i = 1, #t do</code> runs <code>i</code> from 1 to the length, and <code>for i = #t, 1, -1 do</code> runs backwards.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/lua</code>, write <code>list.lua</code>. Make <code>local shelf = { &quot;Middlemarch&quot;, &quot;Emma&quot; }</code>. Add <code>&quot;Ulysses&quot;</code> with <code>table.insert</code>. Walk it with <code>ipairs</code> and print each position, a space and the title with <code>string.format(&quot;%d %s&quot;, i, title)</code>. Run <code>lua list.lua</code>.</p>
-<p>Before you run it, predict what this prints, then try it in a second file:</p>
+<ol><li>Predict, then check with <code>lua5.4 -e</code>: <code>local t = { &quot;tea&quot;, &quot;milk&quot; }  print(t[0], t[1], t[3], #t)</code>.</li><li>Write <code>list.lua</code>. Make a local <code>shelf</code> holding Kokoro and Emma. Add Walden with <code>table.insert</code>. Walk it with <code>ipairs</code> and print each place and title with <code>string.format(&quot;%d %s&quot;, i, title)</code>. Then print the last title without writing its place as a number.</li><li>Predict, then change one thing: put <code>table.remove(shelf, 1)</code> before the loop. What does the loop print now?</li><li>Predict the three values:</li></ol>
 <figure class="code"><figcaption>lua</figcaption><pre>local a = { &quot;x&quot;, &quot;y&quot; }
 local b = a
 table.insert(b, &quot;z&quot;)
-print(#a, a[0])</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>Name both things ipairs gives in the for line: for i, title in ipairs(shelf) do</pre></details>
-<details class="answer"><summary>show answer</summary><pre>local shelf = { &quot;Middlemarch&quot;, &quot;Emma&quot; }
-table.insert(shelf, &quot;Ulysses&quot;)
-for i, title in ipairs(shelf) do
-  print(string.format(&quot;%d %s&quot;, i, title))
-end
+local c = { &quot;x&quot;, &quot;y&quot;, &quot;z&quot; }
+print(#a, a == b, a == c)</pre></figure>
+<ol start="5"><li>Make a real copy of <code>a</code> named <code>copy</code> with a loop, insert <code>&quot;w&quot;</code> into the copy, and print <code>#a</code> and <code>#copy</code>.</li><li>Predict what this prints, and say how to remove the first item so that the list stays whole:</li></ol>
+<figure class="code"><figcaption>lua</figcaption><pre>local t = { &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }
+t[1] = nil
+print(#t)
+for i, v in ipairs(t) do
+  print(i, v)
+end</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>A missing key is nil, never an error. ipairs stops at the first nil,
+starting from place 1. For the copy, start from an empty table {} and
+store each value under the same place.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. nil	tea	nil	2
+   Places 0 and 3 are keys nobody set.
 
-It prints:
-1 Middlemarch
-2 Emma
-3 Ulysses
+2. local shelf = { &quot;Kokoro&quot;, &quot;Emma&quot; }
+   table.insert(shelf, &quot;Walden&quot;)
+   for i, title in ipairs(shelf) do
+     print(string.format(&quot;%d %s&quot;, i, title))
+   end
+   print(shelf[#shelf])
 
-The second file prints &quot;3  nil&quot; (with a tab between). b and a are one table, so inserting through b changes a, and a list has nothing at position 0.</pre></details>
+   1 Kokoro
+   2 Emma
+   3 Walden
+   Walden
+
+3. 1 Emma
+   2 Walden
+   and the last line is still Walden. Kokoro is gone and the others
+   moved down: the places are always 1 to the length.
+
+4. 3	true	false
+   b is a second name for a&#x27;s table, so the insert shows in a and
+   the two are the same table. c holds equal content in another
+   table, and == on tables asks only &quot;the same table?&quot;.
+
+5. local copy = {}
+   for i, v in ipairs(a) do
+     copy[i] = v
+   end
+   table.insert(copy, &quot;w&quot;)
+   print(#a, #copy)        3	4
+
+6. It prints 3 and nothing else. Place 1 is a hole now, so ipairs
+   stops before its first turn, while # finds the border after
+   place 3. table.remove(t, 1) removes the first item and moves b
+   and c down to places 1 and 2.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What is the first index of a Lua list?</p><details><summary>show answer</summary><p>1</p></details></div>
-<div class="quiz"><p>Which call adds an item at the end?</p><details><summary>show answer</summary><p>table.insert(list, item)</p></details></div>
-<div class="quiz"><p>What does ipairs give on each turn?</p><details><summary>show answer</summary><p>The position and the item.</p></details></div>
+<div class="quiz"><p>In Lua, what does <code>books[0]</code> give for the list <code>{ &quot;Kokoro&quot;, &quot;Emma&quot; }</code>, and why is it not an error as in Python?</p><details><summary>show answer</summary><p>nil. A Lua list is a table with the keys 1, 2 and so on, and a table answers <code>nil</code> for any key it does not hold. 0 is only a key nobody set.</p></details></div>
+<div class="quiz"><p>A Lua list <code>t</code> holds &quot;a&quot;, &quot;b&quot;, &quot;c&quot;. After <code>t[2] = nil</code>, why should you no longer trust <code>#t</code>?</p><details><summary>show answer</summary><p>The list now has a hole. <code>#t</code> finds a place that holds a value and is followed by <code>nil</code>, and there are two such places, 1 and 3; Lua promises only one of them. <code>ipairs</code> stops at 1.</p></details></div>
+<div class="quiz"><p>In Lua, <code>local a = { 1, 2 }</code> and <code>local c = { 1, 2 }</code>. What does <code>a == c</code> give, and what would Python say for two such lists?</p><details><summary>show answer</summary><p>false. <code>==</code> on tables asks whether both sides are the very same table, like Python&#x27;s <code>is</code>. Python&#x27;s <code>==</code> compares the contents and says True.</p></details></div>
+<div class="quiz"><p>In Lua, why is <code>table.remove(t)</code> fast and <code>table.remove(t, 1)</code> slow on a long list?</p><details><summary>show answer</summary><p>Removing the last value touches one place. Removing the first makes every later value move down one place to keep the keys 1, 2, 3 without a gap, so the work grows with the length.</p></details></div>
+<div class="quiz"><p>In Lua, a list <code>t</code> has three items and you run <code>t[5] = &quot;e&quot;</code>. What are <code>#t</code> and the last value <code>ipairs</code> reaches?</p><details><summary>show answer</summary><p>3, and the third value. Key 5 is stored in the table, but place 4 holds <code>nil</code>, so the list ends at 3 for both <code>#</code> and <code>ipairs</code>.</p></details></div>
+<div class="quiz"><p>Why can a Lua list not hold <code>nil</code> as one of its items, when a Python list can hold <code>None</code>?</p><details><summary>show answer</summary><p>In a table, storing <code>nil</code> under a key removes the key: &quot;holds nil&quot; and &quot;is not there&quot; are one state. A <code>nil</code> in the middle is therefore a hole, and <code>ipairs</code> stops at it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Counting from 0: <code>books[0]</code> is <code>nil</code>, and the first book is skipped. The first item is <code>books[1]</code>.</li><li>Copying with <code>b = a</code>: both names are one table, so changing one changes the other. Build a new table and insert the items if you need a real copy.</li><li>Leaving a <code>nil</code> in a list: <code>#</code> and <code>ipairs</code> may stop early. Remove items with <code>table.remove</code>, which closes the gap.</li></ul>
+<ul><li>Counting from 0. <code>t[0]</code> is <code>nil</code>, and a loop from 0 misses the last item. The first item is <code>t[1]</code>, the last is <code>t[#t]</code>.</li><li>Removing an item with <code>t[i] = nil</code>. That leaves a hole, and <code>#</code> and <code>ipairs</code> no longer agree. Use <code>table.remove(t, i)</code>.</li><li>Copying with <code>b = a</code>. Both names are one table. Build a new table with a loop.</li><li>Comparing two lists with <code>==</code> to see whether their contents match. It is true only for the same table. Compare the lengths, then each place in a loop.</li><li>Expecting an error for a wrong place. <code>t[i]</code> with a bad <code>i</code> gives <code>nil</code>, and the error comes later, far from the cause. Check <code>i</code> against <code>#t</code> when it comes from outside.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A table is a set of key and value pairs, and Lua&#x27;s only container; a list is a table with the keys 1 to n.</li><li>A missing key reads as <code>nil</code>, and storing <code>nil</code> removes a key, so a list cannot hold <code>nil</code> and has no &quot;out of range&quot; error.</li><li><code>#t</code> finds a border by searching, and <code>ipairs</code> stops at the first <code>nil</code>; they agree only when the list has no holes.</li><li>Add with <code>table.insert(t, v)</code>, remove with <code>table.remove</code>, which keeps the places whole.</li><li>Names point at tables, and <code>==</code> asks whether two names point at the same one.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: tables as maps, where the keys are names instead of numbers.</p><button class="finish" data-id="lua-tables-lists" data-after="lua-strings"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the same table with names for keys, a map, and what <code>pairs</code> and <code>#</code> make of it.</p><button class="finish" data-id="lua-tables-lists" data-after="lua-strings"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

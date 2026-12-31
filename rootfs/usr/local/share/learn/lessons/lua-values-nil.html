@@ -2,57 +2,137 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua values, local, and nil</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua values, local, and nil</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which bit does a read-only file lack? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>The write bit.</p></details></div><div class="quiz"><p>The lines 9, 10 and 100 go through <code>sort</code>. In which order do they come out, and which option gives the order of their size? <span class="from">· <a href="text-tools.html">Tools that read lines: grep, sort, uniq, cut</a></span></p><details><summary>show answer</summary><p>10, 100, 9. Without options <code>sort</code> compares text from the left, and the character 1 comes before 9. <code>sort -n</code> compares the lines as numbers and gives 9, 10, 100.</p></details></div><div class="quiz"><p>In Python, a dataclass field is hinted <code>mb: int | None</code>, and a loop says <code>total += entry.mb</code>. What does a type checker report, and what makes it accept the line? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>It reports that <code>+=</code> is not supported for <code>int</code> and <code>None</code>, because <code>mb</code> may be <code>None</code> on some entry. Testing first, with <code>if entry.mb is None:</code> and the adding in the <code>else</code> block, satisfies it: there the checker knows <code>mb</code> is an <code>int</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>Lua is a small language. Neovim runs it for its settings and plugins, and this PC has Lua 5.4: the command is <code>lua</code>.</p>
-<p><code>local</code> makes a name that lives in this file only. Always write <code>local</code>. A name without it is global, and every file can reach it.</p>
-<p class="term"><dfn>local</dfn> makes a name that is private to its block or file; without it, the name is global</p>
-<p>A value has a type, and <code>type()</code> tells it. The type names are string, number, boolean, nil, table and function.</p>
-<p class="term"><dfn>nil</dfn> the value that means &quot;nothing here&quot;; a name that was never given a value holds nil</p>
-<p>Only two values count as false: <code>nil</code> and <code>false</code>. Everything else counts as true, even <code>0</code> and the empty string <code>&quot;&quot;</code>. Python and bash differ here, so this catches people coming from either.</p>
-<p>A name is not tied to one type. After <code>local x = 3</code> you may write <code>x = &quot;three&quot;</code>. Lua does not stop you; you stop yourself. The value carries its type, and the name is only a label stuck on it, so the label can move to a value of another type.</p>
-<p>Reading a name nobody gave a value is not an error in Lua. You simply get <code>nil</code>.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Lua values, local, and nil</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which bit does a read-only file lack? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>The write bit.</p></details></div><div class="quiz"><p>Why does <code>find . -delete -name &#x27;*.tmp&#x27;</code> remove everything under the folder, when <code>find . -name &#x27;*.tmp&#x27; -delete</code> removes only the .tmp files? <span class="from">· <a href="find-and-xargs.html">Act on every file found</a></span></p><details><summary>show answer</summary><p>find works through its expression from left to right for every name, and stops at the first test that says no. With <code>-delete</code> first, the action runs for every name before <code>-name</code> is asked. With <code>-name</code> first, only names that pass reach <code>-delete</code>.</p></details></div><div class="quiz"><p>A Python file has <code>breakpoint()</code> as the last line inside a <code>for</code> loop over a list of three items. You type <code>c</code> at every stop. How many times does the program stop, and why? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p>Three times. The breakpoint is an ordinary line of the loop&#x27;s block, so it is reached once on every turn. <code>c</code> runs on only as far as the next time a breakpoint is reached.</p></details></div><h2 id="idea">idea</h2>
+<p>Neovim&#x27;s settings and plugins are files in a second language, Lua. A second language is learnt fastest by asking where it differs from the first, and what rule lies behind each difference.</p>
+<p>Much is as in Python. A value has a type, and <code>type(x)</code> names it. A name points at a value, so after <code>x = 3</code> you may write <code>x = &quot;three&quot;</code>. <code>and</code>, <code>or</code> and <code>not</code> are spelt the same. The look differs a little: <code>--</code> starts a comment, <code>~=</code> means &quot;not equal&quot;, and a block ends with the word <code>end</code>. Indentation means nothing to Lua; it is there for you.</p>
+<p>Three rules differ, and each one explains a bug you will meet.</p>
+<p>The first is about where a name lives. In Python, an assignment inside a function makes a local name. In Lua, an assignment makes or changes a global name, unless the name was declared with <code>local</code>.</p>
+<p class="term"><dfn>local</dfn> <code>local x = 1</code> makes a name that exists from that line to the <code>end</code> of the block it is in: a function, an <code>if</code>, a loop, or the whole file. A name assigned without <code>local</code> is global: every function and every file of the program can read and change it.</p>
+<p>The second is about a name nobody set. Python stops with a NameError. Lua hands you a value.</p>
+<p class="term"><dfn>nil</dfn> Lua&#x27;s value for &quot;nothing here&quot;, and the only value of its type. A name that was never given a value holds nil. So does a <code>local</code> declared without a value.</p>
+<p>The third is about truth. In an <code>if</code>, only <code>nil</code> and <code>false</code> count as false. Every other value counts as true, and that includes <code>0</code> and the empty string <code>&quot;&quot;</code>, which Python treats as false. Lua asks one question, &quot;is there a value here?&quot;, and zero is a value.</p>
+<p><code>a or b</code> gives <code>a</code> unless <code>a</code> is <code>nil</code> or <code>false</code>; then it gives <code>b</code>. That makes <code>or</code> the usual way to write a default: <code>owner or &quot;nobody&quot;</code>.</p>
+<p>Run a file with <code>lua5.4 first.lua</code>. Type the number: the plain name <code>lua</code> starts an older Lua, 5.1, which is on this PC because a part of Neovim needs it.</p>
 <h2 id="example">example</h2>
-<p>A name, three values, and a name with nothing. Make a folder for Lua and open a file:</p>
+<p>Make a folder for Lua, and in it write <code>first.lua</code>. Guess each line of output before you run it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua
 nvim first.lua</pre></figure>
-<p>Press <code>i</code>, type these lines, press Esc, type <code>:wq</code> and press Enter.</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local name = &quot;Ada&quot;
-local lives = 3
-local boss
-print(type(name))
-print(type(lives))
-print(boss)
-print(type(boss))
+<figure class="code"><figcaption>lua</figcaption><pre>local title = &quot;Kokoro&quot;
+local pages = 248
+local owner
+print(type(title), type(pages), type(owner), type(print))
+print(owner)
 if 0 then print(&quot;0 counts as true&quot;) end
-if nil then print(&quot;yes&quot;) else print(&quot;nil counts as false&quot;) end</pre></figure>
-<p>Run it with <code>lua first.lua</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>string
-number
-nil
+if &quot;&quot; then print(&quot;the empty string counts as true&quot;) end
+if owner then print(&quot;yes&quot;) else print(&quot;nil counts as false&quot;) end
+print(owner or &quot;nobody&quot;, pages or 100)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 first.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>string	number	nil	function
 nil
 0 counts as true
-nil counts as false</pre></figure>
+the empty string counts as true
+nil counts as false
+nobody	248</pre></figure>
+<p><code>print</code> puts a tab between its values. <code>owner</code> was declared and given nothing, so it holds <code>nil</code>, and the type of <code>nil</code> is called nil too. <code>print</code> itself is a value, of the type function. The last line shows <code>or</code> at work: <code>owner</code> is <code>nil</code>, so the second value is taken; <code>pages</code> holds a value, so it is kept.</p>
+<p>Now the case that surprises. Write <code>typo.lua</code>, with two spelling mistakes left in on purpose:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local pages = 248
+pagse = pages + 10
+print(pages, pagse, pagees)
+if pages &gt; 100 then
+  local long = true
+  print(long)
+end
+print(long)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>248	258	nil
+true
+nil</pre></figure>
+<p>No line failed. <code>pagse = ...</code> has no <code>local</code> and names nothing that exists, so Lua made a new global. Reading <code>pagees</code>, which nobody set, gave <code>nil</code>. The <code>long</code> made inside the <code>if</code> ended at that block&#x27;s <code>end</code>. The last line asks for a different <code>long</code>, a global nobody set: <code>nil</code> again. Python has no blocks of this kind: there, a name made inside an <code>if</code> lives on after it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Both surprises come from one mechanism. Lua keeps every global name as a key in one table. A table is Lua&#x27;s dictionary, and two lessons on you will use it for everything. This one is the global table, and it can be reached under the name <code>_G</code>.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the global table, _G              locals of typo.lua
+ +----------+-------------+        +-------+-------+
+ | &quot;print&quot;  | a function  |        | pages |  248  |
+ | &quot;type&quot;   | a function  |        +-------+-------+
+ | &quot;pagse&quot;  | 258         |        inside the if block only:
+ +----------+-------------+        +-------+-------+
+   &quot;pagees&quot;  no such key: nil      | long  | true  |
+   &quot;long&quot;    no such key: nil      +-------+-------+</pre></figure>
+<p>A name is looked for among the locals of the block, then of the blocks around it, and last in the global table. Assigning to a global stores a key there. Reading a global looks the key up, and a table answers <code>nil</code> for a key it does not hold. That is the whole reason a misspelt name is silent: to Lua it is a question about a key, and &quot;not there&quot; is a fair answer.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;x = 5  print(_G.x, _G.y, _G.print == print)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5	nil	true</pre></figure>
+<p>Even <code>print</code> is only a key in that table. A local is not in any table. When Lua reads the file, it gives each local a numbered slot and turns every use of the name into that number. So a local is faster than a global, nothing outside its block can reach it, and two files can each have a local <code>count</code> without meeting.</p>
+<p>The lesson on scope said that every Python name belongs to one table. Lua has the same idea with a different default: Python makes a name local to its function unless you say otherwise, and Lua makes it global unless you say <code>local</code>.</p>
+<p>As Python does, Lua reads the whole file and checks its form before it runs one line. A missing <code>end</code> stops the file before anything prints. A misspelt name cannot be caught at that stage, because any name may be a global that some other file sets later.</p>
+<p>The silence ends when <code>nil</code> is used: <code>nil + 1</code> stops with &quot;attempt to perform arithmetic on a nil value&quot;, and calling a misspelt function stops with &quot;attempt to call a nil value (global &#x27;pritn&#x27;)&quot;. Read such a message as &quot;this name was never set&quot;.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/lua</code>, write <code>vals.lua</code>. Make <code>local name = &quot;Ada&quot;</code> and <code>local lives = 3</code>. Print <code>name</code>. Print <code>type(lives)</code>. Make <code>local boss</code> with no value and print <code>type(boss)</code>. Run <code>lua vals.lua</code>: you should see three lines.</p>
-<p>Then predict before you try: add <code>if boss then print(&quot;a boss waits&quot;) else print(&quot;no boss&quot;) end</code>. What prints? Change <code>local boss</code> to <code>local boss = false</code>. Does the output change?</p>
-<details class="hint"><summary>show hint</summary><pre>nil and false are the only two false values.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>local name = &quot;Ada&quot;
-local lives = 3
-print(name)
-print(type(lives))
-local boss
-print(type(boss))
+<ol><li>Predict the output of this file, then write it as <code>truth.lua</code> and run it:</li></ol>
+<figure class="code"><figcaption>lua</figcaption><pre>local stock = 0
+local note = &quot;&quot;
+local owner
+if stock then print(&quot;a&quot;) end
+if note then print(&quot;b&quot;) end
+if owner then print(&quot;c&quot;) end
+print(stock or 10, owner or &quot;nobody&quot;)</pre></figure>
+<ol start="2"><li>Write <code>vals.lua</code>: a local <code>title</code> holding &quot;Emma&quot;, a local <code>pages</code> holding 474, and a local <code>owner</code> with no value. Print <code>title</code>, then <code>type(pages)</code>, then <code>type(owner)</code>. Add <code>if owner then print(&quot;lent out&quot;) else print(&quot;on the shelf&quot;) end</code>. Predict the four lines and run it.</li><li>Predict, then change one thing: give <code>owner</code> the value <code>false</code>. Which lines change? Then give it the value <code>0</code>.</li><li>Predict what this prints, and say where each printed value was stored:</li></ol>
+<figure class="code"><figcaption>lua</figcaption><pre>local n = 1
+if n then
+  local n = 2
+  m = n
+end
+print(n, m)</pre></figure>
+<ol start="5"><li>A setting may be <code>true</code>, <code>false</code> or not set, and not set should mean <code>true</code>. Why is <code>local quiet = setting or true</code> wrong? Write a correct test.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Only nil and false are false. A local ends at the end of its block,
+and a second local with the same name hides the first only inside
+that block. For step 5, try the line with setting = false in your
+head: which value does or hand back?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. a
+   b
+   0	nobody
 
-It prints Ada, number, nil.
+   0 and &quot;&quot; are values, so both ifs run. owner is nil, so &quot;c&quot; is
+   not printed. stock or 10 keeps the 0; in Python, 0 or 10 is 10.
 
-The if line prints &quot;no boss&quot; both times. A boss that was never given a value holds nil, a boss made as false holds false, and both take the else branch.</pre></details>
+2. local title = &quot;Emma&quot;
+   local pages = 474
+   local owner
+   print(title)
+   print(type(pages))
+   print(type(owner))
+   if owner then print(&quot;lent out&quot;) else print(&quot;on the shelf&quot;) end
+
+   Emma
+   number
+   nil
+   on the shelf
+
+3. With false, the third line becomes boolean and the fourth stays
+   on the shelf: false is the other false value. With 0, the third
+   line is number and the fourth becomes lent out, because 0 counts
+   as true.
+
+4. 1	2
+   The inner n is a second local that lives only inside the if; it
+   held 2. m has no local, so it is a key in the global table and
+   outlives the block. The outer n was never touched.
+
+5. When setting is false, or skips it and hands back true: a
+   setting that says no is read as yes. or cannot tell false from
+   nil. Ask for nil alone:
+
+   local quiet = setting
+   if quiet == nil then quiet = true end</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which two values count as false in Lua?</p><details><summary>show answer</summary><p>nil and false</p></details></div>
-<div class="quiz"><p>What does local do?</p><details><summary>show answer</summary><p>It keeps the name private to its file or block.</p></details></div>
-<div class="quiz"><p>What does type(nil) give?</p><details><summary>show answer</summary><p>nil (as a string: &quot;nil&quot;)</p></details></div>
+<div class="quiz"><p>In Lua, which values count as false in an <code>if</code>, and what does <code>if 0 then print(&quot;yes&quot;) end</code> do?</p><details><summary>show answer</summary><p>Only <code>nil</code> and <code>false</code> are false. <code>0</code> is a value like any other, so the line prints yes. The same holds for the empty string.</p></details></div>
+<div class="quiz"><p>A Lua file has <code>local pages = 248</code> and later the line <code>pagse = pages + 10</code>, with a spelling mistake. Why does Lua not stop with an error?</p><details><summary>show answer</summary><p>An assignment to a name that was not declared with <code>local</code> makes a global. To Lua the misspelt name is a new key in the global table, holding 258. Nothing was wrong by its rules.</p></details></div>
+<div class="quiz"><p>In Lua, <code>local long = true</code> is written inside an <code>if</code> block. What does <code>print(long)</code> show after the block&#x27;s <code>end</code>, and why?</p><details><summary>show answer</summary><p>nil. A local exists only up to the <code>end</code> of its block. After it, the name <code>long</code> is looked up as a global, and a global nobody set gives <code>nil</code>.</p></details></div>
+<div class="quiz"><p>In Lua, what does <code>print(count or 10)</code> show when <code>count</code> is 0, and why is that different from Python?</p><details><summary>show answer</summary><p>0. <code>or</code> gives its first value unless that value is <code>nil</code> or <code>false</code>, and in Lua 0 counts as true. In Python 0 counts as false, so the same line gives 10.</p></details></div>
+<div class="quiz"><p>Why is reading a misspelt global name in Lua not an error, when the same mistake in Python is a NameError?</p><details><summary>show answer</summary><p>Lua&#x27;s globals are keys in one table, and a table answers <code>nil</code> for a key it does not hold. The error comes only later, when the <code>nil</code> is used in arithmetic, indexed or called.</p></details></div>
+<div class="quiz"><p>A Lua run stops with &quot;attempt to call a nil value (global &#x27;pritn&#x27;)&quot;. What does the message tell you?</p><details><summary>show answer</summary><p>The name <code>pritn</code> was never set, so reading it gave <code>nil</code>, and <code>nil</code> cannot be called. It is almost always a spelling mistake, here for <code>print</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>local</code>: the name becomes global, and another file can overwrite it. Write <code>local</code> every time you make a name.</li><li>Thinking <code>0</code> is false, as in bash: in Lua the <code>if</code> runs. Test for the value you mean, such as <code>if lives == 0 then</code>.</li><li>Reading a name nobody gave a value, often a typo: you get <code>nil</code>, not an error, and the bug shows up later. When a value is unexpectedly <code>nil</code>, check the spelling of the name first.</li></ul>
+<ul><li>Leaving out <code>local</code>. The name becomes a global that any function or file can overwrite, and a misspelt assignment makes a second variable without a word. Write <code>local</code> every time you make a name.</li><li>Treating <code>0</code> or <code>&quot;&quot;</code> as false, as in Python. The <code>if</code> runs. Compare with the value you mean: <code>if stock == 0 then</code>.</li><li>Writing <code>!=</code>. Lua&#x27;s sign for &quot;not equal&quot; is <code>~=</code>; <code>!=</code> stops the file with a syntax error before any line runs.</li><li>Using <code>x or default</code> for a value that may rightly be <code>false</code>. <code>or</code> replaces <code>false</code> as well as <code>nil</code>. Test <code>x == nil</code>.</li><li>Typing <code>lua file.lua</code>. On this PC that starts Lua 5.1, where parts of these lessons fail. Type <code>lua5.4</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A name is global unless it is declared with <code>local</code>; a local lives to the <code>end</code> of its block.</li><li>Globals are keys in one table, so a name nobody set reads as <code>nil</code> and a misspelt assignment makes a new global.</li><li>Only <code>nil</code> and <code>false</code> are false; <code>0</code> and <code>&quot;&quot;</code> are true.</li><li><code>a or b</code> gives <code>a</code> unless it is <code>nil</code> or <code>false</code>, which is how defaults are written.</li><li>A message with &quot;a nil value&quot; in it means a name or a key was never set.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: strings, the text values, and how to join and format them.</p><button class="finish" data-id="lua-values-nil" data-after="least-privilege"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: strings, where <code>#</code> counts bytes, two dots join, and <code>+</code> turns text into numbers.</p><button class="finish" data-id="lua-values-nil" data-after="least-privilege"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

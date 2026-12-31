@@ -55,18 +55,18 @@ MOON</pre></figure>
 <p>You wrote <code>a.left()</code> with nothing in the brackets, and Python says one argument was given. The rule explains it: <code>a.left()</code> is <code>Book.left(a)</code>. The one argument is <code>a</code>, and the function no longer has a parameter to receive it. Put <code>self</code> back.</p>
 <h2 id="deeper">deeper</h2>
 <p>Where does Python find <code>read</code> when you write <code>a.read</code>? <code>vars(a)</code> showed three attributes, and <code>read</code> was not among them. A dot follows a search with two steps: first the object&#x27;s own attributes, then its class.</p>
-<figure class="code"><figcaption>picture</figcaption><pre> names     objects                            the class Book
+<figure class="code"><figcaption>picture</figcaption><pre> names     objects                         the class Book
 
- a ----&gt; +---------------------------+
-         | kind: Book  --------------|--.     __init__(self, title, pages)
-         | title &#x27;Kokoro&#x27;            |   \    read(self, n)
-         | pages 248     done 30     |    &gt;-&gt; left(self)
-         +---------------------------+   /
- b ----&gt; +---------------------------+  /
-         | kind: Book  --------------|-&#x27;
-         | title &#x27;Emma&#x27;              |
-         | pages 474     done 0      |
-         +---------------------------+</pre></figure>
+ a ----&gt; +------------------------+
+         | kind: Book  -----------|--.    __init__(self, title, pages)
+         | title &#x27;Kokoro&#x27;         |   \   read(self, n)
+         | pages 248    done 30   |    &gt;-&gt; left(self)
+         +------------------------+   /
+ b ----&gt; +------------------------+  /
+         | kind: Book  -----------|-&#x27;
+         | title &#x27;Emma&#x27;           |
+         | pages 474    done 0    |
+         +------------------------+</pre></figure>
 <p>Each object holds its own data and one arrow to its class. The functions exist once, in the class, however many books there are. <code>a.title</code> is found in the first step. <code>a.read</code> is found in the second, and Python hands <code>a</code> in as <code>self</code>.</p>
 <p>Three things follow from that search.</p>
 <p>A name assigned in the class body, outside every method, lives in the class, so there is one of it for all instances. <code>books = []</code> written there is one list that every instance reaches, and an <code>append</code> through one shows through all. It is the two names for one list from the lesson on mutable values. Data that each object should own is assigned through <code>self</code> in <code>__init__</code>.</p>

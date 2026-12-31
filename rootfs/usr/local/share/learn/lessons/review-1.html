@@ -21,12 +21,12 @@ for title, n in books.items():
         long_ones.append(title)
 print(&quot;pages&quot;, pages)
 print(&quot;long&quot;, sorted(long_ones))
-print(&quot;shortest&quot;, min(books, key=books.get))</pre></figure>
+print(&quot;shortest&quot;, min(books, key=lambda title: books[title]))</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 shelf-review.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>pages 897
 long [&#x27;Emma&#x27;, &#x27;Kokoro&#x27;]
 shortest Snow Country</pre></figure>
-<p>The data is one dictionary: titles as keys, page counts as values. Two variables are made before the loop: <code>pages</code>, a running total that starts at 0, and <code>long_ones</code>, a list that starts empty. The loop takes one pair a turn. Every turn adds to the total. Only the turns where the <code>if</code> says yes change the list. After the loop, <code>sorted</code> makes a new list in A to Z order for printing, which is why Emma is in front though Kokoro went in first. <code>min</code> asks <code>books.get</code> for the page count of each title and gives the title with the smallest answer.</p>
+<p>The data is one dictionary: titles as keys, page counts as values. Two variables are made before the loop: <code>pages</code>, a running total that starts at 0, and <code>long_ones</code>, a list that starts empty. The loop takes one pair a turn. Every turn adds to the total. Only the turns where the <code>if</code> says yes change the list. After the loop, <code>sorted</code> makes a new list in A to Z order for printing, which is why Emma is in front though Kokoro went in first. <code>min</code> asks the lambda for the page count of each title and gives the title with the smallest answer.</p>
 <p>Now the case that surprises. Guess the output of this line:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;a = [3, 1, 2]; b = a; b.sort(); print(a)&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[1, 2, 3]</pre></figure>
@@ -57,7 +57,7 @@ for item in order:
         missing.append(item)
 print(stock)
 print(missing)
-print(sorted(stock, key=stock.get))</pre></figure>
+print(sorted(stock, key=lambda item: stock[item]))</pre></figure>
 <p>Step 4 uses these three lines, which follow a dictionary <code>desks</code>:</p>
 <figure class="code"><figcaption>text</figcaption><pre>names = list(desks)
 ordered = names.sort()
@@ -92,8 +92,8 @@ gives back, and what [0] of that would mean.</pre></details>
        else:
            print(f&quot;{name} {windows} quiet&quot;)
    print(&quot;total&quot;, total)
-   print(&quot;busiest&quot;, max(desks, key=desks.get))
-   print(sorted(desks, key=desks.get))
+   print(&quot;busiest&quot;, max(desks, key=lambda name: desks[name]))
+   print(sorted(desks, key=lambda name: desks[name]))
 
    code 3 busy
    web 1 quiet

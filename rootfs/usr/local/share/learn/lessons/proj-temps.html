@@ -52,7 +52,7 @@ print(f&quot;[{7:&gt;4}] [{to_f(7):&gt;6.1f}]&quot;)</pre></figure>
 <p>Three ideas from the earlier lessons carry it.</p>
 <p>Scope keeps the names apart. The loop has a global name <code>c</code>, and <code>to_f</code> and <code>feel</code> each have a parameter <code>c</code>. During <code>to_f(c)</code> the local <code>c</code> and the global <code>c</code> point at the same number, and they are still two names in two tables. You could rename the parameter to <code>celsius</code> in <code>to_f</code> alone and nothing else would change.</p>
 <p><code>return</code> ends the call, which shapes <code>feel</code>. Its first <code>if</code> returns for the cold case, so the lines below it run only when the temperature is 10 or more. The second returns for the hot case. The last line needs no <code>if</code> and no <code>else</code>: it is reached only when both tests were false. The order of the tests is part of the logic.</p>
-<p>Because the functions return and do not print, their answers can be used in more than one way. <code>feel(c)</code> fills a column of the table, and the same call sits in the <code>if</code> part of a comprehension that lists the hot days. <code>week.get</code> serves as the <code>key=</code> that finds the warmest day. A function that printed its answer could do none of that.</p>
+<p>Because the functions return and do not print, their answers can be used in more than one way. <code>feel(c)</code> fills a column of the table, and the same call sits in the <code>if</code> part of a comprehension that lists the hot days. A lambda that answers <code>week[day]</code> serves as the <code>key=</code> that finds the warmest day. A function that printed its answer could do none of that.</p>
 <p>Edges are where functions go wrong, so try them on purpose. <code>feel(10)</code> is <code>&quot;mild&quot;</code>, because 10 is not less than 10. <code>feel(24)</code> is <code>&quot;mild&quot;</code> and <code>feel(25)</code> is <code>&quot;hot&quot;</code>. <code>average([])</code> divides by <code>len</code> of nothing and stops with a ZeroDivisionError: a function is correct only for the arguments it was written for, and it is worth knowing where that ends.</p>
 <h2 id="exercise">exercise</h2>
 <p>Work in <code>~/code/python</code>, in <code>temps.py</code>. Run <code>python3 temps.py</code> after every piece. Piece 3 needs this dictionary of a week; inside brackets, a line may go on to the next line:</p>
@@ -61,8 +61,8 @@ print(f&quot;[{7:&gt;4}] [{to_f(7):&gt;6.1f}]&quot;)</pre></figure>
 <ol><li>Piece 1. Write <code>to_f</code> as in the example and try it with 100 and 0.</li><li>Piece 2. Under it, write <code>feel(c)</code>: under 10 is cold, over 24 is hot, anything else is mild. Predict <code>feel(9)</code>, <code>feel(10)</code>, <code>feel(24)</code> and <code>feel(25)</code>, then print all four on one line.</li><li>Piece 3. Add <code>average</code> as in the example. Remove the trial prints. Make the dictionary <code>week</code> as above. Then loop over its pairs and print one row for each day: the day, the Celsius in 4 characters, the Fahrenheit in 6 with one digit after the point, two spaces, and the feel.</li><li>Piece 4, the summary. Print the average of the week with one digit, the warmest day, and the list of hot days.</li><li>Predict, then change one thing: in <code>to_f</code>, write <code>print</code> in place of <code>return</code>. What is printed before Python stops, and what does the last line of the traceback say? Put <code>return</code> back.</li><li>Predict: Monday was a frosty -3. Change the value and say what the first row looks like. Does the column still line up?</li></ol>
 <details class="hint"><summary>show hint</summary><pre>The row is one f-string:
 f&quot;{day} {c:&gt;4} {to_f(c):&gt;6.1f}  {feel(c)}&quot;
-The warmest day is max with key=week.get, as in the lesson on
-sorting. The hot days are a comprehension over week.items() with
+The warmest day is max with key=lambda day: week[day], as in the
+lesson on sorting. The hot days are a comprehension over week.items() with
 feel(c) == &quot;hot&quot; as its if part.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>2. cold mild mild hot. 10 is not under 10, and 24 is not over 24,
    so both fall through to the last return.
@@ -92,7 +92,7 @@ feel(c) == &quot;hot&quot; as its if part.</pre></details>
        print(f&quot;{day} {c:&gt;4} {to_f(c):&gt;6.1f}  {feel(c)}&quot;)
 
    print(f&quot;average {average(week.values()):.1f}&quot;)
-   print(&quot;warmest&quot;, max(week, key=week.get))
+   print(&quot;warmest&quot;, max(week, key=lambda day: week[day]))
    hot = [day for day, c in week.items() if feel(c) == &quot;hot&quot;]
    print(&quot;hot days&quot;, hot)
 

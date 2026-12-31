@@ -2,51 +2,110 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua strings and string.format</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua strings and string.format</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which two values count as false in Lua? <span class="from">· <a href="lua-values-nil.html">Lua values, local, and nil</a></span></p><details><summary>show answer</summary><p>nil and false</p></details></div><div class="quiz"><p><code>sed &#x27;2,4p&#x27; file</code> prints lines 2 to 4 twice and all other lines once. Why, and how do you print only lines 2 to 4? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p>sed prints every line by itself at the end of each round, and <code>p</code> prints the addressed lines once more. <code>-n</code> switches the automatic print off: <code>sed -n &#x27;2,4p&#x27; file</code>.</p></details></div><div class="quiz"><p>Why are regular expressions in Python written as raw strings, such as <code>r&quot;\d+&quot;</code>? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p>An ordinary string gives backslashes a meaning of its own: <code>&quot;\n&quot;</code> is one newline and <code>&quot;\b&quot;</code> one backspace character. With the <code>r</code> in front, Python leaves every backslash alone, and the <code>re</code> module receives the pattern as it was typed.</p></details></div><h2 id="idea">idea</h2>
-<p>Two dots join strings: <code>&quot;hello, &quot; .. name</code>. A hash before a string gives its length in bytes: <code>#&quot;Ada&quot;</code> is 3. A string never changes; joining makes a new one.</p>
-<p>The hash counts bytes, not letters. A letter with an accent, such as é, takes two bytes, so <code>#&quot;café&quot;</code> is 5.</p>
-<p><code>string.format</code> fills placeholders in a template. A placeholder is a percent sign and a letter. <code>%s</code> is for text, <code>%d</code> for a whole number, and <code>%.1f</code> for a decimal with one digit after the point. The values come after the template, in the same order as the placeholders.</p>
-<p class="term"><dfn>placeholder</dfn> a spot in a template, such as %s, where string.format puts the next value</p>
-<p>Lua 5.4 keeps two kinds of number. A whole number is an integer. The slash always gives a float, so <code>10 / 2</code> is <code>5.0</code>. Two slashes divide and round down, so <code>10 // 3</code> is <code>3</code>.</p>
-<p class="term"><dfn>integer</dfn> a whole number, written without quotes or a point, such as 7</p>
-<p class="term"><dfn>float</dfn> a number with a decimal point, such as 3.5</p>
-<p>Neovim runs an older Lua (LuaJIT, close to Lua 5.1). It has one number type and no <code>//</code>. There, <code>10 / 2</code> prints <code>5</code>. The <code>lua</code> command in the terminal is 5.4.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Lua strings and string.format</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, which values count as false in an <code>if</code>, and what does <code>if 0 then print(&quot;yes&quot;) end</code> do? <span class="from">· <a href="lua-values-nil.html">Lua values, local, and nil</a></span></p><details><summary>show answer</summary><p>Only <code>nil</code> and <code>false</code> are false. <code>0</code> is a value like any other, so the line prints yes. The same holds for the empty string.</p></details></div><div class="quiz"><p>In bash, how does the loop <code>while read -r line; do ...; done &lt; list.txt</code> know when to stop? <span class="from">· <a href="proj-packcheck.html">Project: the packing report</a></span></p><details><summary>show answer</summary><p><code>read</code> takes one line from the loop&#x27;s stdin each time and answers with code 0. At the end of the file it gets nothing and answers 1. <code>while</code> runs its body only as long as its command answers 0.</p></details></div><div class="quiz"><p>Put these in the order in which they can catch a mistake in a Python program, earliest first: a traceback, your expected value, the type checker. <span class="from">· <a href="debugging-review.html">All the bug habits, together</a></span></p><details><summary>show answer</summary><p>The type checker, then a traceback, then your expected value. The checker reads the code before it runs. A traceback comes during the run, when a line fails. A wrong answer that raises no error is caught only at the end, by comparing with what you expected.</p></details></div><h2 id="idea">idea</h2>
+<p>In Python, <code>&quot;10&quot; + 5</code> is an error and <code>len(&quot;café&quot;)</code> is 4. In Lua the first is 15 and the second count is 5. Both differences follow from two rules, and with them you can predict every line of this lesson.</p>
+<p>Rule one: the sign decides, not the values. Python looks at the types on both sides of <code>+</code> and then joins, adds or refuses. Lua has one sign for each job. <code>+</code> always means arithmetic, and a string that reads as a number is turned into one first. Joining has its own sign.</p>
+<p class="term"><dfn>..</dfn> two dots join two strings into a new one: <code>&quot;ko&quot; .. &quot;ro&quot;</code> is <code>&quot;koro&quot;</code>. A number on either side is turned into text first, so <code>10 .. 5</code> is <code>&quot;105&quot;</code>.</p>
+<p>A comparison never converts: <code>&quot;10&quot; == 10</code> is <code>false</code>, because a string and a number are different values. To convert on purpose, <code>tostring(248)</code> gives <code>&quot;248&quot;</code> and <code>tonumber(&quot;248&quot;)</code> gives 248. <code>tonumber(&quot;lots&quot;)</code> gives <code>nil</code>. There is no error: <code>nil</code> is how Lua says &quot;no answer&quot;.</p>
+<p>Rule two: a string is a row of bytes. <code>#s</code> is its length in bytes, and every place number counts bytes, from 1. As in Python a string never changes; every operation makes a new one.</p>
+<p class="term"><dfn>string method</dfn> a function from Lua&#x27;s table <code>string</code>, called on a value with a colon: <code>title:upper()</code> is the same call as <code>string.upper(title)</code>. The colon hands over the value in front of it as the first argument.</p>
+<p><code>title:sub(1, 3)</code> cuts out bytes 1 to 3. Both ends are included, and a negative number counts from the end, so <code>title:sub(-2)</code> is the last two bytes.</p>
+<p class="term"><dfn>placeholder</dfn> a place in a template, written as % and a letter, where <code>string.format</code> puts the next value: <code>%s</code> any value as text, <code>%d</code> a whole number, <code>%.2f</code> a number with two decimals. A number after the % sets a width: <code>%5d</code>.</p>
+<p>Lua 5.4 has two kinds of number under the one type <code>number</code>.</p>
+<p class="term"><dfn>float</dfn> a number with a point, kept in 64 bits as in Python: <code>3.5</code>, <code>5.0</code>. A number without a point is an integer. <code>/</code> always gives a float, <code>//</code> divides and rounds down, and <code>math.type(x)</code> says which kind <code>x</code> is.</p>
 <h2 id="example">example</h2>
-<p>Join text, measure it, and fill a template. Run <code>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua</code>, then save this as <code>strings.lua</code>:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local name = &quot;Ada&quot;
-local greeting = &quot;hello, &quot; .. name
-print(greeting)
-print(#greeting)
-print(string.format(&quot;%s has %d lives&quot;, name, 3))
-print(string.format(&quot;%.1f&quot;, 2 / 3))
-print(10 / 2, 10 // 3)</pre></figure>
-<p>Run <code>lua strings.lua</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>hello, Ada
-10
-Ada has 3 lives
-0.7
-5.0	3</pre></figure>
-<p>When <code>print</code> gets two values, it puts a tab between them.</p>
+<p>In <code>~/code/lua</code>, write <code>strings.lua</code>. Guess the second and third lines of output first:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local title = &quot;Kokoro&quot;
+local line = title .. &quot; has &quot; .. 248 .. &quot; pages&quot;
+print(line)
+print(#title, #&quot;café&quot;)
+print(title:upper(), title:sub(1, 3), title:sub(-2))
+print(string.format(&quot;%s has %d pages&quot;, title, 248))
+print(string.format(&quot;%-8s|%5d|%6.2f|&quot;, title, 248, 2 / 3))
+print(10 / 2, 10 // 3, 10 % 3)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 strings.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro has 248 pages
+6	5
+KOKORO	Kok	ro
+Kokoro has 248 pages
+Kokoro  |  248|  0.67|
+5.0	3	1</pre></figure>
+<p><code>..</code> turned 248 into text and joined four pieces. <code>café</code> has four letters and five bytes, because <code>é</code> takes two bytes in UTF-8. <code>sub(1, 3)</code> is the first three bytes: there is no place 0. In the fifth line <code>%-8s</code> puts the title at the left of 8 places, <code>%5d</code> puts the number at the right of 5 places, and <code>%6.2f</code> rounds to two decimals in 6 places. <code>10 / 2</code> is <code>5.0</code>, a float, though the answer is whole. <code>//</code> on two integers gives an integer.</p>
+<p>Now the case that surprises. Write <code>plus.lua</code> and predict each line:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>print(&quot;10&quot; + 5)
+print(10 .. 5)
+print(&quot;10&quot; == 10)
+print(tonumber(&quot;248&quot;) + 1, tonumber(&quot;lots&quot;))
+print(&quot;ten&quot; + 5)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>15
+105
+false
+249	nil
+lua5.4: plus.lua:5: attempt to add a &#x27;string&#x27; with a &#x27;number&#x27;</pre></figure>
+<p><code>+</code> means arithmetic, so <code>&quot;10&quot;</code> became the number 10. <code>..</code> means joining, so both numbers became text. <code>==</code> converts nothing. <code>&quot;ten&quot;</code> does not read as a number, so the last line stops the program. A few more lines follow on the screen and say where it stopped.</p>
+<h2 id="deeper">deeper</h2>
+<p>The string <code>&quot;café&quot;</code>, as Lua holds it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> place    1     2     3     4     5
+ byte     99    97    102   195   169
+          c     a     f     \_____/
+                               é      #&quot;café&quot; is 5</pre></figure>
+<p>Every string function works on these bytes. <code>(&quot;café&quot;):sub(4, 4)</code> is one byte, the first half of <code>é</code>, which is no character at all. <code>(&quot;café&quot;):upper()</code> gives <code>CAFé</code>: it changes only the bytes of the letters a to z. For whole characters, Lua 5.4 has a small table of functions named <code>utf8</code>: <code>utf8.len(&quot;café&quot;)</code> is 4. This is the lesson on text as bytes again. Python hides the bytes behind characters, and Lua shows them.</p>
+<p>Integers and floats meet in three places where the simple story stops.</p>
+<p>An integer has 64 bits and no more. Python&#x27;s integers have no upper limit, but in Lua the largest is <code>math.maxinteger</code>, and one more wraps round to the smallest:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;print(math.maxinteger, math.maxinteger + 1)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>9223372036854775807	-9223372036854775808</pre></figure>
+<p>A float has the same rounding errors as in Python, since it is the same 64 bits. But <code>print</code> shows only 14 digits, so the error is hidden:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;print(0.1 + 0.2, 0.1 + 0.2 == 0.3)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>0.3	false</pre></figure>
+<p><code>string.format(&quot;%.17g&quot;, 0.1 + 0.2)</code> shows the stored value, <code>0.30000000000000004</code>.</p>
+<p><code>%d</code> takes a float only if it holds a whole value: <code>2.0</code> prints as 2, and <code>2.5</code> stops with &quot;number has no integer representation&quot;.</p>
+<p>Neovim runs another Lua, of the older 5.1 kind. There every number is a float, so <code>10 / 2</code> prints <code>5</code>, there is no <code>//</code> (write <code>math.floor(a / b)</code>), and no <code>utf8</code> table or <code>math.type</code>. <code>#</code>, <code>..</code> and <code>string.format</code> are the same in both.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/lua</code>, write <code>card.lua</code>. Make <code>local book = &quot;Ulysses&quot;</code> and <code>local pages = 730</code>. Print one line with <code>string.format</code> that reads <code>Ulysses has 730 pages</code>, using <code>%s</code> and <code>%d</code>. Then print the length of <code>book</code>. Run <code>lua card.lua</code>.</p>
-<p>Then try <code>print(string.format(&quot;%d&quot;, 2.5))</code> and read the error. Change it to <code>2.0</code>. Why does one work and the other not?</p>
-<details class="hint"><summary>show hint</summary><pre>The template comes first, then the values after commas, in the same order as the placeholders.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>local book = &quot;Ulysses&quot;
-local pages = 730
-print(string.format(&quot;%s has %d pages&quot;, book, pages))
-print(#book)
+<ol><li>Predict each value, then check with <code>lua5.4 -e &#x27;print(...)&#x27;</code>: <code>#&quot;Zürich&quot;</code>, <code>(&quot;Kokoro&quot;):sub(2, 4)</code>, <code>(&quot;Kokoro&quot;):sub(5, 99)</code>.</li><li>Write <code>card.lua</code>. Make a local <code>title</code> holding &quot;Ulysses&quot; and a local <code>pages</code> holding 730. With <code>string.format</code>, print <code>Ulysses has 730 pages</code>. Print the length of <code>title</code>. Then print the title padded to 10 places, followed by the number in 6 places.</li><li>The book is to be read in 30 days. Add one line that prints <code>pages / 30</code>, <code>pages // 30</code>, and the first of those again with one decimal. Predict all three.</li><li>Predict, then run: <code>print(&quot;7&quot; + 1, &quot;7&quot; .. 1, 7 .. &quot;&quot; == &quot;7&quot;, &quot;7&quot; == 7)</code>.</li><li>Run <code>lua5.4 -e &#x27;print(string.format(&quot;%d&quot;, 2.5))&#x27;</code> and read the error. Change <code>2.5</code> to <code>2.0</code> and predict the result.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Count bytes, not letters, and count from 1. For each sign ask what
+it means: + is arithmetic, .. is joining, == converts nothing. The
+widths in step 2 are %-10s and %6d.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 7: ü takes two bytes. oko: bytes 2 to 4, both ends included.
+   ro: an end past the last byte stops at the last byte.
 
-It prints &quot;Ulysses has 730 pages&quot; and then 7.
+2. local title = &quot;Ulysses&quot;
+   local pages = 730
+   print(string.format(&quot;%s has %d pages&quot;, title, pages))
+   print(#title)
+   print(string.format(&quot;%-10s%6d&quot;, title, pages))
 
-2.0 is a float that holds a whole value, so %d accepts it and prints 2. 2.5 has a fraction, so Lua stops with &quot;number has no integer representation&quot;.</pre></details>
+   Ulysses has 730 pages
+   7
+   Ulysses      730
+
+3. print(pages / 30, pages // 30,
+     string.format(&quot;%.1f&quot;, pages / 30))
+
+   24.333333333333	24	24.3
+
+   / gives a float, shown with 14 digits. // rounds down and, with
+   two integers, gives an integer. %.1f rounds to one decimal.
+
+4. 8	71	true	false
+   + made the string a number. .. made the number a string, and
+   7 .. &quot;&quot; is the string &quot;7&quot;. == does not convert, so the string
+   &quot;7&quot; and the number 7 differ.
+
+5. bad argument #2 to &#x27;format&#x27; (number has no integer
+   representation): 2.5 is not a whole value. With 2.0 it prints 2,
+   since that float holds a whole value.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which sign joins two strings?</p><details><summary>show answer</summary><p>Two dots: ..</p></details></div>
-<div class="quiz"><p>What does #&quot;Lua&quot; give?</p><details><summary>show answer</summary><p>3</p></details></div>
-<div class="quiz"><p>What does 7 // 2 give in Lua 5.4?</p><details><summary>show answer</summary><p>3</p></details></div>
-<div class="quiz"><p>What does 10 / 2 print in Lua 5.4?</p><details><summary>show answer</summary><p>5.0</p></details></div>
+<div class="quiz"><p>In Lua, what do <code>&quot;10&quot; + 5</code> and <code>10 .. 5</code> give, and what rule explains both?</p><details><summary>show answer</summary><p>15 and &quot;105&quot;. The sign decides: <code>+</code> always means arithmetic, so a string that reads as a number is converted; <code>..</code> always means joining, so numbers are turned into text.</p></details></div>
+<div class="quiz"><p>In Lua, <code>#&quot;café&quot;</code> is 5, though the word has four letters. Why?</p><details><summary>show answer</summary><p><code>#</code> counts bytes, and a Lua string is a row of bytes. In UTF-8 the letter é takes two bytes. <code>utf8.len(&quot;café&quot;)</code> counts characters and gives 4.</p></details></div>
+<div class="quiz"><p>In Lua 5.4, what do <code>10 / 2</code> and <code>10 // 2</code> print, and why do they differ?</p><details><summary>show answer</summary><p><code>5.0</code> and <code>5</code>. <code>/</code> always gives a float, even when the answer is whole. <code>//</code> divides and rounds down, and with two integers it gives an integer.</p></details></div>
+<div class="quiz"><p>In Lua, what does <code>(&quot;Kokoro&quot;):sub(2, 4)</code> give, and how would Python&#x27;s <code>&quot;Kokoro&quot;[2:4]</code> differ?</p><details><summary>show answer</summary><p>&quot;oko&quot;: bytes 2 to 4, counted from 1, with both ends included. Python counts from 0 and leaves the end out, so its slice is &quot;ko&quot;.</p></details></div>
+<div class="quiz"><p>A Lua program reads a line the user typed and calls <code>tonumber</code> on it. The user typed &quot;lots&quot;. What happens, and what must the program do next?</p><details><summary>show answer</summary><p><code>tonumber</code> returns <code>nil</code> and raises no error. The program must test the result before using it, or the next sum stops with an error about arithmetic on a nil value.</p></details></div>
+<div class="quiz"><p>In Lua 5.4, <code>print(0.1 + 0.2)</code> shows 0.3, yet <code>0.1 + 0.2 == 0.3</code> is false. How can both be true?</p><details><summary>show answer</summary><p>The sum is a float with a small rounding error, about 0.30000000000000004. <code>print</code> shows only 14 digits, which hides the error; <code>==</code> compares all the stored bits.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using a plus to join text: Lua tries to add, and <code>&quot;a&quot; + &quot;b&quot;</code> fails with an error about arithmetic on a string. Join with two dots.</li><li>Putting a placeholder and its value in different orders: the first placeholder takes the first value, so the text comes out wrong or <code>%d</code> fails. Keep the values in the order of the placeholders.</li><li>Expecting <code>10 / 2</code> to print <code>5</code>: in Lua 5.4 the slash always gives a float, <code>5.0</code>. Use <code>//</code> when you want a whole number.</li></ul>
+<ul><li>Joining with <code>+</code>. Lua tries arithmetic: <code>&quot;a&quot; + &quot;b&quot;</code> stops with an error, and <code>&quot;1&quot; + &quot;2&quot;</code> quietly gives 3. Join with <code>..</code>.</li><li>Comparing a typed number with a number. Text that was read or cut out is a string, and <code>&quot;10&quot; == 10</code> is false. Convert first with <code>tonumber</code>.</li><li>Counting from 0 or leaving the end out, as in Python. <code>s:sub(1, 3)</code> is the first three bytes.</li><li>Calling a method on a string written out, as in <code>&quot;moon&quot;:upper()</code>. That is a syntax error. Put it in brackets: <code>(&quot;moon&quot;):upper()</code>.</li><li>Expecting a method to change the string. <code>s:upper()</code> alone makes a new string and drops it. Keep it: <code>s = s:upper()</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The sign decides: <code>+</code> is arithmetic and converts strings to numbers, <code>..</code> joins and converts numbers to text, <code>==</code> converts nothing.</li><li>A string is a row of bytes that never changes; <code>#</code> and every place number count bytes, from 1.</li><li><code>s:name(...)</code> calls <code>string.name(s, ...)</code>.</li><li><code>string.format</code> fills <code>%s</code>, <code>%d</code> and <code>%.2f</code> in order; a width lines columns up.</li><li>Lua 5.4 has integers of 64 bits and floats; <code>/</code> gives a float and <code>//</code> rounds down. Neovim&#x27;s Lua has floats only.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: tables as lists, Lua&#x27;s one structure for many things.</p><button class="finish" data-id="lua-strings" data-after="lua-values-nil"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the table, Lua&#x27;s one container, used first as a list that counts from 1.</p><button class="finish" data-id="lua-strings" data-after="lua-values-nil"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

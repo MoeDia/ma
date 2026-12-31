@@ -2,47 +2,124 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Reading documentation without fear</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Reading documentation without fear</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which line makes dues.py start without typing python3? <span class="from">· <a href="proj-dues.html">Project: a tool that guards its key</a></span></p><details><summary>show answer</summary><p>The shebang: #!/usr/bin/env python3</p></details></div><div class="quiz"><p>Which line takes the function total out of total.py? <span class="from">· <a href="tests-first.html">A test before the code</a></span></p><details><summary>show answer</summary><p>from total import total</p></details></div><div class="quiz"><p>A Python dictionary has the keys 860, 1900 and 1910 as numbers. In which order does <code>sorted</code> give them, and what changes if the keys are the strings &quot;860&quot;, &quot;1900&quot; and &quot;1910&quot;? <span class="from">· <a href="proj-shelf.html">Project: the bookshelf by decade</a></span></p><details><summary>show answer</summary><p>As numbers: 860, 1900, 1910. As strings they are compared character by character, so &quot;1900&quot; and &quot;1910&quot; come first and &quot;860&quot; last, because &quot;1&quot; comes before &quot;8&quot;.</p></details></div><h2 id="idea">idea</h2>
-<p>Documentation is made to be searched, not read from the top. Read the first lines, then jump to the one word you need.</p>
-<p class="term"><dfn>synopsis</dfn> the usage lines at the top of a help or man page: every way the command can be written</p>
-<p>Its grammar is small. Square brackets hold what you may leave out. A bar <code>|</code> between options means one of them, never two. A word in capitals, such as INDENT, is a value you supply. In the example below, everything is optional, and <code>--indent</code>, <code>--tab</code>, <code>--no-indent</code> and <code>--compact</code> exclude each other.</p>
-<p>Below the synopsis comes the list of options, one or two lines each. Do not read it: search it. Think of a word the line must contain, such as sort or space, and let grep find it: <code>--help | grep WORD</code>. When the text sits on the line under the option, <code>grep -B 1</code> shows one line before each match too.</p>
-<p><code>man NAME</code> opens the full manual page in a pager. Inside it, <code>/word</code> and Enter jumps to a word, n to the next match, q leaves.</p>
-<p>Python documents itself the same way. <code>python3 -m pydoc NAME</code> shows the page for NAME, such as str.split. Near the top it shows the signature.</p>
-<p class="term"><dfn>signature</dfn> a function&#x27;s name and parameters, each default after =: split(self, /, sep=None, maxsplit=-1)</p>
-<p>A <code>/</code> means the parameters before it are given by position only, never by name.</p>
-<p>Trust the help of the version on this PC over a forum answer: options change between versions.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Reading documentation without fear</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file&#x27;s SHA-256 hash is stored beside it to detect changes. Why does that not stop someone who can write both files, and what does a keyed tag change? <span class="from">· <a href="proj-dues.html">Project: a tool that guards its key</a></span></p><details><summary>show answer</summary><p>Anyone can work out a plain hash, so the person who changes the file writes the new hash too, and the pair agrees again. A keyed tag is worked out from the text and a secret key together, so without the key the right tag for the changed text cannot be made.</p></details></div><div class="quiz"><p>Why run a new test before the code it checks exists, when you know it will fail? <span class="from">· <a href="tests-first.html">A test before the code</a></span></p><details><summary>show answer</summary><p>The failing run proves that the test is able to fail. A test that passes whatever the code does checks nothing, and a passing run alone cannot show the difference. Writing it first also makes you decide what the code should do before you write it.</p></details></div><div class="quiz"><p>A Python dictionary has the keys 860, 1900 and 1910 as numbers. In which order does <code>sorted</code> give them, and what changes if the keys are the strings &quot;860&quot;, &quot;1900&quot; and &quot;1910&quot;? <span class="from">· <a href="proj-shelf.html">Project: the bookshelf by decade</a></span></p><details><summary>show answer</summary><p>As numbers: 860, 1900, 1910. As strings they are compared character by character, so &quot;1900&quot; and &quot;1910&quot; come first and &quot;860&quot; last, because &quot;1&quot; comes before &quot;8&quot;.</p></details></div><h2 id="idea">idea</h2>
+<p>So far a lesson told you which option or which function to use. That ends with the course: no lesson lists everything a tool can do, and the tool on your PC may be newer than any text about it. The problem is to get the exact answer yourself, quickly, from the documentation.</p>
+<p>Documentation feels hard when it is read like a story, from the top. It is not a story. It is a reference, built to be searched, and its first lines follow a small grammar. Three facts make it easy.</p>
+<p>First, the text comes with the thing it describes. <code>--help</code> is printed by the program itself. A man page is a file from the same package. And the help of a Python function is written inside the function.</p>
+<p class="term"><dfn>docstring</dfn> a string that stands as the first thing in a Python function or module. <code>help()</code> and <code>python3 -m pydoc</code> show it.</p>
+<p>So what you read on this PC fits the version on this PC. A page on the web may describe another one.</p>
+<p>Second, the first lines say every correct way to call the thing.</p>
+<p class="term"><dfn>synopsis</dfn> the usage lines at the top of a help text or a man page. You know three of its signs: <code>[ ]</code> for what may be left out, <code>...</code> for &quot;more than one&quot;, capitals for a value you supply. Two more: a bar, <code>a | b</code>, means one of them and never both, and <code>{a,b}</code> means choose one of these words.</p>
+<p class="term"><dfn>signature</dfn> the first line of a Python function&#x27;s help: its name and its parameters, as in <code>sorted(iterable, /, *, key=None, reverse=False)</code>. A parameter with <code>=</code> has a default and may be left out. Parameters before a <code>/</code> can be given only by position. Parameters after a lone <code>*</code> can be given only by name. <code>*args</code> takes any number of values.</p>
+<p>Third, you search, you do not read. In the pager, <code>/word</code> jumps to a word. On a help text, <code>grep</code> picks the lines: <code>sort --help | grep human</code>.</p>
+<p>One habit completes the method: a sentence in the documentation is a claim, and a ten-second try shows whether you read it right.</p>
 <h2 id="example">example</h2>
-<p>The first lines of a tool&#x27;s help: the whole grammar of the command, before a single option is explained.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -m json.tool --help | head -n 4</pre></figure>
+<p>A tool you have not used: Python&#x27;s <code>json.tool</code> prints a JSON file tidily. Make a folder and a small file, and read only the first lines of the help:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/docs &amp;&amp; cd ~/code/docs
+printf &#x27;{&quot;b&quot;: 1, &quot;a&quot;: 2}\n&#x27; &gt; a.json
+python3 -m json.tool --help | head -n 4</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>usage: python3 -m json.tool [-h] [--sort-keys] [--no-ensure-ascii]
                             [--json-lines] [--indent INDENT | --tab |
                             --no-indent | --compact]
                             [infile] [outfile]</pre></figure>
-<p>Your first line may say python3 with its version number, such as python3.14; the options are the same.</p>
+<p>Everything is in square brackets, so the tool runs with no words at all. <code>INDENT</code> is a value you supply. Four options stand in one bracket with bars between them. Predict from that what this command does, then run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m json.tool --indent 2 --compact a.json</pre></figure>
+<p>It prints the usage again, and its last line ends with <code>error: argument --compact: not allowed with argument --indent</code>. The bar said it before you typed. Now the job: print the file with its keys in order and no spaces. Do not read the option list. Search it for a word the right line must hold:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m json.tool --help | grep -i key
+python3 -m json.tool --help | grep space
+python3 -m json.tool --sort-keys --compact a.json</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>usage: python3 -m json.tool [-h] [--sort-keys] [--no-ensure-ascii]
+  --sort-keys        sort the output of dictionaries alphabetically by key
+                     spaces for indentation
+  --no-indent        separate items with spaces rather than newlines
+  --compact          suppress all whitespace separation (most compact)
+{&quot;a&quot;:2,&quot;b&quot;:1}</pre></figure>
+<p>Now a signature, and the case that surprises. Look at the help of a function you have used many times:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m pydoc sorted | head -n 3</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Help on built-in function sorted in module builtins:
+
+sorted(iterable, /, *, key=None, reverse=False)</pre></figure>
+<p>Predict which of these three calls work, then try each with <code>python3 -c</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(sorted([3, 1, 2], reverse=True))
+print(sorted([3, 1, 2], True))
+print(sorted(iterable=[3, 1, 2]))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[3, 2, 1]
+TypeError: sorted expected 1 argument, got 2
+TypeError: sorted expected 1 argument, got 0</pre></figure>
+<p>Only the first works. <code>key</code> and <code>reverse</code> stand after the <code>*</code>, so they are accepted by name only, and the bare <code>True</code> was refused. <code>iterable</code> stands before the <code>/</code>, so it is accepted by position only, and naming it was refused. Both errors were in the signature for anyone who reads its two small signs.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each kind of question has its place in a page, so you rarely need more than a few lines:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the question                      where the answer is
+
+ how do I call it?                 the first lines: synopsis, signature
+ what does option X do?            search the list: /X, or grep X
+ what comes back? when does it     DESCRIPTION and EXIT STATUS in man,
+ fail?                             the sentences under a signature
+ which command does this job?      man -k WORD
+ one ready example                 tldr NAME, or EXAMPLES in man</pre></figure>
+<p>Why can the first lines be trusted more than the rest? Look at where they come from. <code>argparse</code> builds the usage text from the same <code>add_argument</code> calls that parse the line, as you saw with your own programs. <code>pydoc</code> reads a signature from the <code>def</code> line of the function. Neither can describe a call the code does not accept, because the code is their source. The sentences below are written by a person, and can lag behind the code.</p>
+<p><code>hmac.new</code>, from the last project, shows the difference. Its help begins <code>new(key, msg=None, digestmod=&#x27;&#x27;)</code>. By the signature, the last two may be left out. The text below says of <code>digestmod</code>: &quot;Required as of 3.8, despite its position after the optional msg argument&quot;. The try settles it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import hmac; hmac.new(b&quot;k&quot;, b&quot;m&quot;)&#x27;</pre></figure>
+<p>It ends with <code>TypeError: Missing required argument &#x27;digestmod&#x27;.</code> The default exists in the <code>def</code> line, and the function refuses it in its body. So the simple story has a limit: a signature says what the call may look like, not everything the function then checks. Read the sentences as well, and try.</p>
+<p>A man page is an ordinary file. <code>man -w grep</code> prints its path, <code>/usr/share/man/man1/grep.1</code>, and <code>xbps-query -o</code> on that path names the package it came with: the one that brought <code>grep</code>. When the package is updated, the page is updated with it.</p>
+<p><code>pydoc</code> shows only what is written in the code. The full reference of the language and its library, with longer explanations, is on the web at <a href="https://docs.python.org/3/">docs.python.org</a>. Choose your version there, and prefer what <code>pydoc</code> on this PC says when the two differ.</p>
 <h2 id="exercise">exercise</h2>
-<p>You want a JSON file printed with its keys in order and no spaces at all. Find the options in the help alone.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/docs &amp;&amp; cd ~/code/docs</code> and press Enter. Type <code>printf &#x27;{&quot;b&quot;: 1, &quot;a&quot;: 2}\n&#x27; &gt; a.json</code> and press Enter.</p>
-<p>First predict from the example: can <code>--indent 2</code> and <code>--compact</code> go in one command? Try <code>python3 -m json.tool --indent 2 --compact a.json</code> and read the last line.</p>
-<p>Now search: <code>python3 -m json.tool --help | grep sort</code>, then <code>python3 -m json.tool --help | grep space</code>. Run the command with the two options you found. Then open <code>python3 -m pydoc str.split</code>, find what maxsplit is when you leave it out, and press q.</p>
-<p>Last: which option of sort orders sizes like 2K and 1G correctly? Use only <code>sort --help</code> and grep.</p>
-<details class="hint"><summary>show hint</summary><pre>Such sizes are called human-readable. In GNU sort&#x27;s help, the option and its text sit on two lines.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>--indent 2 and --compact together: python3 refuses with argument --compact: not allowed with argument --indent. The bar in the synopsis said so.
+<p>Work in <code>~/code/docs</code>. Answer from the documentation, then test each answer.</p>
+<ol><li>Predict from the signature <code>print(*args, sep=&#x27; &#x27;, end=&#x27;\n&#x27;, file=None, flush=False)</code>: what do <code>print(&quot;a&quot;, &quot;b&quot;, &quot;-&quot;)</code> and <code>print(&quot;a&quot;, &quot;b&quot;, sep=&quot;-&quot;, end=&quot;!\n&quot;)</code> print? Can <code>sep</code> be given by position? Try both with <code>python3 -c</code>.</li><li>A file holds sizes as <code>du</code> prints them. Make it with <code>printf &#x27;2K\n1G\n10K\n&#x27; &gt; sizes.txt</code>. Predict what plain <code>sort sizes.txt</code> prints. Then find, with <code>sort --help</code> and <code>grep</code> alone, the option that orders such sizes correctly, and test it.</li><li>Open <code>python3 -m pydoc str.split</code>, read the signature and the lines about <code>maxsplit</code>, and leave with <code>q</code>. Predict what <code>&quot;a b c&quot;.split(maxsplit=1)</code> gives, and whether <code>&quot;a b c&quot;.split(None, 1)</code> is allowed. Try both.</li><li>Find the exit code <code>grep</code> gives when no line matches, in <code>man grep</code>, by searching for a heading. Test it with <code>grep zebra sizes.txt</code>, then <code>echo $?</code>.</li><li>Change one thing: make documentation yourself. Save this as <code>area.py</code>:</li></ol>
+<figure class="code"><figcaption>python</figcaption><pre>def area(width, height=1):
+    &quot;&quot;&quot;Return the area of a rectangle, in the unit of its sides.&quot;&quot;&quot;
+    return width * height</pre></figure>
+<p>Run <code>python3 -m pydoc area.area</code>. Then change <code>height=1</code> to <code>height=2</code> in the <code>def</code> line only, and run it again. Which part of the help changed by itself, and which part would you have to keep true by hand?</p>
+<details class="hint"><summary>show hint</summary><pre>In step 1, everything after *args can be given only by name: a
+third plain value is one more thing to print. In step 2, such sizes
+are called human-readable. In step 3, look for a / in the signature:
+what stands before it, and what after? In step 4, type /EXIT in the
+pager.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. print(&quot;a&quot;, &quot;b&quot;, &quot;-&quot;)                  a b -
+   print(&quot;a&quot;, &quot;b&quot;, sep=&quot;-&quot;, end=&quot;!\n&quot;)   a-b!
+   No. *args takes every positional value, so &quot;-&quot; was printed as a
+   third value. sep, end, file and flush can be given only by name.
 
-grep sort shows the usage line and --sort-keys. grep space shows three lines; the last is --compact, suppress all whitespace separation.
+2. sort sizes.txt prints 10K, 1G, 2K: plain sort compares text, and
+   the character 1 comes before 2.
 
-python3 -m json.tool --sort-keys --compact a.json prints {&quot;a&quot;:2,&quot;b&quot;:1}
+   sort --help | grep human shows two lines. The first one:
+     -h, --human-numeric-sort    compare human readable numbers
+                                 (e.g., 2K 1G)
 
-The pydoc page shows split(self, /, sep=None, maxsplit=-1): maxsplit is -1, no limit.
+   sort -h sizes.txt prints 2K, 10K, 1G.
 
-sort --help | grep -B 1 human shows -h, --human-numeric-sort and, under it, compare human readable numbers (e.g., 2K 1G). du -h . | sort -h lists sizes in order.</pre></details>
+3. split(self, /, sep=None, maxsplit=-1)
+   -1, the default, means no limit.
+   &quot;a b c&quot;.split(maxsplit=1) gives [&#x27;a&#x27;, &#x27;b c&#x27;]: one split only.
+   &quot;a b c&quot;.split(None, 1) gives the same. Only self stands before
+   the /, so sep and maxsplit may be given by position or by name.
+
+4. Under EXIT STATUS: the exit status is 0 if a line is selected,
+   1 if no lines were selected, and 2 if an error occurred.
+   grep zebra sizes.txt prints nothing, and echo $? prints 1.
+
+5. Help on function area in area:
+
+   area.area = area(width, height=1)
+       Return the area of a rectangle, in the unit of its sides.
+
+   After the change the first line says height=2. pydoc read it
+   from the def line, so it cannot be wrong. The sentence is your
+   docstring: it stays as you wrote it, true or not, until you
+   change it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In a synopsis, what does the bar | between two options mean?</p><details><summary>show answer</summary><p>One of them, never both.</p></details></div>
-<div class="quiz"><p>Which command shows Python&#x27;s own page for str.split?</p><details><summary>show answer</summary><p>python3 -m pydoc str.split</p></details></div>
-<div class="quiz"><p>Which grep option shows one line before each match?</p><details><summary>show answer</summary><p>-B 1</p></details></div>
+<div class="quiz"><p>A help text begins <code>usage: tool [-h] [--fast | --slow] FILE</code>. Which of these are correct calls: <code>tool</code>, <code>tool --fast notes.txt</code>, <code>tool --fast --slow notes.txt</code>? Why?</p><details><summary>show answer</summary><p>Only <code>tool --fast notes.txt</code>. FILE has no brackets, so it is required, which rules out the first. The bar between <code>--fast</code> and <code>--slow</code> means one of them and never both, which rules out the third.</p></details></div>
+<div class="quiz"><p>A Python function has the signature <code>sorted(iterable, /, *, key=None, reverse=False)</code>. Why does <code>sorted(names, True)</code> fail?</p><details><summary>show answer</summary><p><code>key</code> and <code>reverse</code> stand after the lone <code>*</code>, so they can be given only by name. A second positional value has no parameter to go to. Write <code>sorted(names, reverse=True)</code>.</p></details></div>
+<div class="quiz"><p>Why is the <code>--help</code> text of a program on your PC a better source for its options than a page found on the web?</p><details><summary>show answer</summary><p>The help is printed by the very program you will run, so it describes that version. A web page may describe an older or newer version in which options differ.</p></details></div>
+<div class="quiz"><p>The usage line that argparse prints and the signature that pydoc shows are rarely wrong, while the sentences under them sometimes are. What explains the difference?</p><details><summary>show answer</summary><p>The usage line is built from the same <code>add_argument</code> calls that parse the command, and the signature is read from the function&#x27;s <code>def</code> line: the code is their source. The sentences are written by a person and are not checked against the code.</p></details></div>
+<div class="quiz"><p>You need the one option of a command with eighty options that deals with, say, case. How do you find it without reading the list?</p><details><summary>show answer</summary><p>Search for a word the line must contain: <code>command --help | grep -i case</code>, or <code>/case</code> inside <code>man command</code>, then <code>n</code> for the next match. Then test the option on a small example.</p></details></div>
+<div class="quiz"><p>A Python signature shows <code>msg=None, digestmod=&#x27;&#x27;</code>, and the text below says digestmod is required. What should you conclude, and how do you make sure?</p><details><summary>show answer</summary><p>A default in the signature only means the call may be written without the value; the function can still refuse it in its body. The text is right here. A one-line try settles it: the call without the value raises a TypeError.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading the whole page from the top: you tire before the answer. Search for the word instead.</li><li>Two options from one <code>[ a | b ]</code> group: the tool refuses them. Pick one.</li><li>Trusting a forum answer over the <code>--help</code> of the version you have: options change between versions. Check the help on this PC.</li></ul>
+<ul><li>Reading a page from the top to the end. The answer is on a few lines, and attention runs out before them. Read the first lines, then search for a word.</li><li>Skipping the synopsis and guessing the order of the words. The synopsis lists every correct form. Read its brackets and bars first.</li><li>Giving two options from one <code>[ a | b ]</code> group. The tool refuses the pair. Choose one.</li><li>Passing a value by position to a parameter that stands after <code>*</code>. Python answers with a TypeError about the number of arguments. Name the parameter.</li><li>Trusting a sentence without a try. Documentation can be older than the code. Test on a small case before you build on it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Documentation is a reference: read the first lines, then search for a word; do not read from the top.</li><li>A synopsis lists every correct call: <code>[ ]</code> may be left out, <code>a | b</code> is one of them, capitals are your values.</li><li>A signature does the same for a function: <code>=</code> marks a default, <code>/</code> ends the position-only part, <code>*</code> starts the name-only part.</li><li>Help, man pages and docstrings come with the code on this PC, so they fit its version.</li><li>A claim read in the documentation is tested in ten seconds before it is trusted.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: bash variables, names for values, and the quotes that keep them whole.</p><button class="finish" data-id="reading-docs" data-after="proj-dues"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: Python starts other programs, and the function for it, <code>subprocess.run</code>, has a long signature that you can now read.</p><button class="finish" data-id="reading-docs" data-after="proj-dues"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Act on every file found</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 27 min</p><h1>Act on every file found</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p><code>sed &#x27;s/a/b/&#x27;</code> is run on the line <code>banana</code>. What comes out, and what do you add to change every a? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p><code>bbnana</code>. <code>s</code> replaces only the first match on each line. A <code>g</code> after the last slash, <code>s/a/b/g</code>, replaces all of them and gives <code>bbnbnb</code>.</p></details></div><div class="quiz"><p>Which variable holds the last command&#x27;s exit code? <span class="from">· <a href="bash-exit-codes.html">Every command answers with a number</a></span></p><details><summary>show answer</summary><p><code>$?</code></p></details></div><div class="quiz"><p>A Python function has the hint <code>-&gt; Book | None</code>. The line <code>find(shelf, &quot;Emma&quot;).pages</code> works when run, and the type checker still reports it. Why, and how do you satisfy it? <span class="from">· <a href="type-hints.html">Saying what a value is: type hints</a></span></p><details><summary>show answer</summary><p>The checker knows kinds, not values. The function may return <code>None</code>, and <code>None</code> has no <code>pages</code>, whatever happens on this run. Keep the result in a name and test it with <code>if book is None:</code> first; in the other branch the checker knows it is a <code>Book</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>A glob such as <code>*.jpg</code> gathers names in one folder. Real jobs reach further: every picture below this folder, however deep; every file not touched for a month; every empty file. And finding them is half the job, because then a command must run on each. The problem is to choose files by more than their name, through a whole tree, and hand them to another program safely.</p>
+<p class="term"><dfn>find</dfn> a program that walks a tree of folders. For every name it meets, it works through your tests from left to right; if all are true, it carries out your action. With no action, it prints the path.</p>
+<p>The shape is <code>find WHERE TESTS ACTION</code>. The tests you need most:</p>
+<ul><li><code>-name &#x27;*.jpg&#x27;</code> fits the last part of the path against a glob. Quote it: the star is for find, not for bash.</li><li><code>-type f</code> is true for a file, <code>-type d</code> for a folder.</li><li><code>-size +1M</code> is true for more than one mebibyte; <code>-empty</code> for no bytes at all.</li><li><code>-mtime -7</code> is true when the content changed less than 7 days ago; <code>+7</code> means more than 7 days.</li></ul>
+<p>Tests in a row are joined by &quot;and&quot;, and the first one that says no ends the work on that name, like <code>&amp;&amp;</code> between commands.</p>
+<p>The action <code>-exec COMMAND {} +</code> runs a command with the found paths written where <code>{}</code> stands. <code>-delete</code> removes what passed the tests.</p>
+<p>The other way to act is a pipe. But a pipe brings text to a program&#x27;s stdin, and <code>rm</code>, <code>cp</code> and <code>wc -c</code> want file names as arguments. One small program stands between the two.</p>
+<p class="term"><dfn>xargs</dfn> a program that reads words from its stdin and runs a command with those words added as arguments: <code>find ... | xargs wc -c</code>.</p>
+<p>At the prompt, <code>fd</code> is the daily finder: shorter to type, and it skips hidden files and whatever <code>.gitignore</code> names. <code>find</code> is the one for scripts. It belongs to Void&#x27;s base system, it sees every file, and its tests cover size, age and kind.</p>
+<p>Before any command that changes files, do a dry run: let the same line print what it would do.</p>
+<h2 id="example">example</h2>
+<p>Make a small tree. <code>truncate -s 2M</code> sets a file&#x27;s size to two mebibytes.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash/album/{day1,day2}
+cd ~/code/bash/album
+touch day1/temple.jpg day2/castle.jpg &quot;day2/night market.jpg&quot;
+echo &quot;bring coins&quot; &gt; day1/notes.txt
+truncate -s 2M day2/castle.jpg
+find . | sort</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.
+./day1
+./day1/notes.txt
+./day1/temple.jpg
+./day2
+./day2/castle.jpg
+./day2/night market.jpg</pre></figure>
+<p>With no test, every name passes, folders too. find prints in the order the folders keep their names, which is not the alphabet, so <code>sort</code> is added here. Now tests. Guess each answer first:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>find . -name &#x27;*.jpg&#x27; -size +1M
+find . -type f -empty | sort</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>./day2/castle.jpg
+./day1/temple.jpg
+./day2/night market.jpg</pre></figure>
+<p>Now act. <code>echo</code> in front of a command makes the dry run:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>find . -name &#x27;*.jpg&#x27; -exec echo wc -c {} +
+find . -name &#x27;*.jpg&#x27; -exec wc -c {} +</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>wc -c ./day2/night market.jpg ./day2/castle.jpg ./day1/temple.jpg
+      0 ./day2/night market.jpg
+2097152 ./day2/castle.jpg
+      0 ./day1/temple.jpg
+2097152 total</pre></figure>
+<p>The order of your three names may differ. One <code>wc</code> ran, with all three paths as its arguments.</p>
+<p>Now the case that surprises: the same job through a pipe.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>find . -name &#x27;*.jpg&#x27; | xargs wc -c</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>wc: ./day2/night: No such file or directory
+wc: market.jpg: No such file or directory
+2097152 ./day2/castle.jpg
+      0 ./day1/temple.jpg
+2097152 total</pre></figure>
+<p>xargs cuts its input into words at every space and line end. It had no way to know that <code>night market.jpg</code> is one name. With <code>rm</code> in place of <code>wc</code>, it would have tried to remove a file called <code>market.jpg</code>. The repair is to separate the names by something no name can hold:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>find . -name &#x27;*.jpg&#x27; -print0 | xargs -0 wc -c</pre></figure>
+<p>Now all three files are counted. <code>-print0</code> ends each path with a zero byte in place of a line end, and <code>-0</code> tells xargs to cut only there.</p>
+<h2 id="deeper">deeper</h2>
+<p>For every name in the tree, find runs your expression like a line of <code>&amp;&amp;</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> find . -name &#x27;*.jpg&#x27; -size +1M -print
+
+ .                       -name: no.   Next name.
+ ├─ day1                 -name: no.   Next name.
+ │   ├─ notes.txt        -name: no.   Next name.
+ │   └─ temple.jpg       -name: yes.  -size: no.  Next name.
+ └─ day2                 -name: no.   Next name.
+     ├─ castle.jpg       -name: yes.  -size: yes.  -print runs.
+     └─ night market.jpg -name: yes.  -size: no.  Next name.</pre></figure>
+<p>An action is one more link in that chain, and it runs when the chain reaches it. That makes the order matter. <code>find . -print -name &#x27;*.jpg&#x27;</code> prints every name, since <code>-print</code> comes before the test. In the same way <code>find . -delete -name &#x27;*.tmp&#x27;</code> removes the whole tree: <code>-delete</code> is reached for every name before <code>-name</code> is asked. Tests first, the action last.</p>
+<p><code>-exec</code> and xargs solve the same problem by different roads:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> find ... -exec wc -c {} +       find ... -print0 | xargs -0 wc -c
+
+ find keeps the paths as         find writes bytes into a pipe;
+ separate words and starts       xargs cuts them into words
+ wc itself                       again and starts wc</pre></figure>
+<p>With <code>-exec</code> the names never become one stream of text, so no space can split them. Through a pipe they do, and only the zero byte brings the borders back: a path may hold any byte except zero.</p>
+<p>The ending of <code>-exec</code> chooses how many processes start. <code>{} +</code> collects the paths and starts the command once. <code>{} \;</code> starts it once for every path, which is slower, and needed when the command takes only one file. The backslash keeps bash from reading the <code>;</code> as the end of your line.</p>
+<p>Both <code>+</code> and xargs respect the limit you met with globs: a new process can take about two million bytes of arguments. When more names are found, the command is run several times, each with as many as fit. A glob cannot do that, which is why <code>rm *</code> can fail in a huge folder where <code>find . -type f -delete</code> works.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash/album</code>.</p>
+<ol><li>Predict, then run: how many lines do <code>find . -type f | wc -l</code> and <code>find . -type d | wc -l</code> print?</li><li>Run <code>touch -d &#x27;10 days ago&#x27; day1/notes.txt</code>, which sets the file&#x27;s time into the past. Predict what <code>find . -type f -mtime +7</code> prints, then what <code>-mtime -7</code> prints.</li><li>The job: remove the empty <code>.jpg</code> files. First print them with find. Then write the removing line with <code>echo rm</code> as a dry run. Then run it for real, and list what is left.</li><li>Change one thing and predict: run <code>find . -name &#x27;*.jpg&#x27; | xargs -n 1 echo got</code> (<code>-n 1</code> gives each run one word). How many lines would there have been before step 3, and how many are there now?</li><li>Do step 1&#x27;s first count with <code>fd</code>. It needs <code>--type f</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Count the folders with the dot itself. For step 3, the tests are
+-name &#x27;*.jpg&#x27; -empty, and the dry run is -exec echo rm {} +.
+In step 4, count words, not files.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 4 and 3. Four files; the folders are ., ./day1 and ./day2.
+
+2. find . -type f -mtime +7
+   ./day1/notes.txt
+
+   With -7, the three jpg files: they were made minutes ago.
+
+3. find . -name &#x27;*.jpg&#x27; -empty
+   ./day2/night market.jpg
+   ./day1/temple.jpg
+
+   find . -name &#x27;*.jpg&#x27; -empty -exec echo rm {} +
+   rm ./day2/night market.jpg ./day1/temple.jpg
+
+   find . -name &#x27;*.jpg&#x27; -empty -exec rm {} +
+   find . -type f | sort
+   ./day1/notes.txt
+   ./day2/castle.jpg
+
+   The dry run shows the words with spaces between, so you
+   cannot see there that &quot;night market.jpg&quot; is one argument.
+   It is: -exec hands each path over whole. -delete in place
+   of -exec rm {} + does the same.
+
+4. Before step 3, four lines: got ./day2/night, got market.jpg
+   and one each for the other two. xargs cut the name with the
+   space into two words. Now one line: got ./day2/castle.jpg
+
+5. fd --type f | wc -l
+   2</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p><code>find . -name &#x27;*.log&#x27; | xargs rm</code> is run in a tree that holds a file named <code>old data.log</code>. What does <code>rm</code> receive for that file, and how do you repair the line?</p><details><summary>show answer</summary><p>Two arguments, <code>./old</code> and <code>data.log</code>: xargs cuts its input at spaces and line ends. <code>rm</code> fails on both, or removes another file that has one of those names. Use <code>find . -name &#x27;*.log&#x27; -print0 | xargs -0 rm</code>, or <code>-exec rm {} +</code>.</p></details></div>
+<div class="quiz"><p>Why does <code>find . -delete -name &#x27;*.tmp&#x27;</code> remove everything under the folder, when <code>find . -name &#x27;*.tmp&#x27; -delete</code> removes only the .tmp files?</p><details><summary>show answer</summary><p>find works through its expression from left to right for every name, and stops at the first test that says no. With <code>-delete</code> first, the action runs for every name before <code>-name</code> is asked. With <code>-name</code> first, only names that pass reach <code>-delete</code>.</p></details></div>
+<div class="quiz"><p>Why is the pattern quoted in <code>find . -name &#x27;*.txt&#x27;</code>? What can happen without the quotes?</p><details><summary>show answer</summary><p>The star is meant for find. Unquoted, bash expands <code>*.txt</code> first when a file in the working folder fits. find then gets that one name as its pattern and finds only files with that name, or it gets several names and stops with an error.</p></details></div>
+<div class="quiz"><p>In <code>find</code>, what is the difference between ending <code>-exec</code> with <code>{} +</code> and with <code>{} \;</code>?</p><details><summary>show answer</summary><p><code>{} +</code> collects the found paths and starts the command once with all of them as arguments. <code>{} \;</code> starts the command once for each path. The first is faster; the second is for commands that take a single file.</p></details></div>
+<div class="quiz"><p>Why can a pipe not hand file names straight to <code>rm</code>, as in <code>find . -name &#x27;*.bak&#x27; | rm</code>?</p><details><summary>show answer</summary><p>A pipe joins find&#x27;s output to rm&#x27;s stdin, and <code>rm</code> never reads its stdin. It takes names only as arguments. <code>xargs</code> reads the names from the pipe and starts <code>rm</code> with them as arguments.</p></details></div>
+<div class="quiz"><p>You want every file under ~/notes that changed in the last two days. Write the find command, and say what <code>-mtime +2</code> would give in its place.</p><details><summary>show answer</summary><p><code>find ~/notes -type f -mtime -2</code>. The minus means less than two days ago. <code>-mtime +2</code> gives the files whose content last changed more than two days ago.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Piping find into <code>xargs</code> with no <code>-print0</code> and <code>-0</code>. A name with a space becomes two words, and the command acts on files you did not mean. Use <code>-print0 | xargs -0</code>, or <code>-exec</code>.</li><li>Putting <code>-delete</code> before the tests. It runs for every name and empties the tree. Write the tests first, run the line without <code>-delete</code> to read the list, then add <code>-delete</code> at the end.</li><li>Leaving the quotes off <code>-name *.jpg</code>. It works until a file in the working folder fits the glob; then bash rewrites your pattern. Quote it every time.</li><li>Running a changing command with no dry run. Put <code>echo</code> in front of the command inside <code>-exec</code> first and read what would run.</li><li>Expecting find&#x27;s output in alphabetical order. It follows the folders&#x27; own order. Add <code>| sort</code> when the order matters.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>find walks a tree and, for every name, runs its tests from left to right; the action comes last.</li><li><code>-name</code> (quoted), <code>-type</code>, <code>-size</code>, <code>-mtime</code> and <code>-empty</code> choose; <code>-exec COMMAND {} +</code> acts on what passed.</li><li>xargs turns text on stdin into arguments. It cuts at spaces unless find writes <code>-print0</code> and xargs reads with <code>-0</code>.</li><li>Print before you change: the list first, then <code>echo</code> in front of the command, then the real run.</li><li><code>fd</code> is for the prompt; find is for scripts and for tests by size, age and kind.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a small project, the packing report, built from a loop, an <code>if</code> and the filters of these lessons.</p><button class="finish" data-id="find-and-xargs" data-after="sed-and-awk"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

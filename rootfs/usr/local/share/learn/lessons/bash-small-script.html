@@ -2,49 +2,119 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A small script that finds things</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>A small script that finds things</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which name holds a function&#x27;s first argument? <span class="from">· <a href="bash-functions-args.html">A function in a script, with arguments</a></span></p><details><summary>show answer</summary><p><code>$1</code></p></details></div><div class="quiz"><p>How many times does <code>for x in a b c</code> run its body? <span class="from">· <a href="bash-loops.html">Do it for each one</a></span></p><details><summary>show answer</summary><p>Three times, once for each item.</p></details></div><div class="quiz"><p>A Python function has the hint <code>-&gt; Book | None</code>. The line <code>find(shelf, &quot;Emma&quot;).pages</code> works when run, and the type checker still reports it. Why, and how do you satisfy it? <span class="from">· <a href="type-hints.html">Saying what a value is: type hints</a></span></p><details><summary>show answer</summary><p>The checker knows kinds, not values. The function may return <code>None</code>, and <code>None</code> has no <code>pages</code>, whatever happens on this run. Keep the result in a name and test it with <code>if book is None:</code> first; in the other branch the checker knows it is a <code>Book</code>.</p></details></div><h2 id="idea">idea</h2>
-<p><code>rg</code> (ripgrep) searches inside files, and <code>fd</code> finds files by name. <code>fzf</code> lets you pick one line out of many, with the keyboard. They are small tools that do one job each. A script joins them with the pipes you know.</p>
-<p class="term"><dfn>command substitution</dfn> <code>$(command)</code>: bash runs the command and writes what it printed in its place.</p>
-<p><code>n=$(rg -l red . | wc -l)</code> runs the whole pipe, and <code>n</code> gets its answer. A script can then use <code>n</code> like any name, in an <code>echo</code> or in an <code>if</code>.</p>
-<p>Bash keeps the command&#x27;s exit code too. So <code>$(rg -c word file || echo 0)</code> prints the count when <code>rg</code> finds the word, and 0 when it does not: with no match, <code>rg</code> prints nothing and ends with code 1, and <code>||</code> runs its right side only after a failure.</p>
-<p>One script, three tools, no new language. The options of each tool are in <code>rg --help</code>, <code>fd --help</code> and <code>man fzf</code>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A small script that finds things</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A bash script starts with <code>set -e</code>. Its third line is <code>grep -q word notes.txt</code>, and the word is not in the file. What happens, and how should the line be written? <span class="from">· <a href="bash-strict-mode.html">A script that stops at the first failure</a></span></p><details><summary>show answer</summary><p>The script ends there with code 1 and prints nothing: grep&#x27;s &quot;not found&quot; is a code that is not 0, and <code>set -e</code> stops at any such code from a plain command. Put the grep in an <code>if</code>, where its code is tested and does not stop the script.</p></details></div><div class="quiz"><p>The lines 9, 10 and 100 go through <code>sort</code>. In which order do they come out, and which option gives the order of their size? <span class="from">· <a href="text-tools.html">Tools that read lines: grep, sort, uniq, cut</a></span></p><details><summary>show answer</summary><p>10, 100, 9. Without options <code>sort</code> compares text from the left, and the character 1 comes before 9. <code>sort -n</code> compares the lines as numbers and gives 9, 10, 100.</p></details></div><div class="quiz"><p>A Python program reads the lines <code>220</code>, <code>96</code> and <code>310</code> from a file with <code>readlines()</code> and prints <code>max</code> of them. It prints 96. Why? <span class="from">· <a href="debugging-prints.html">Make the program say what it does</a></span></p><details><summary>show answer</summary><p>The lines are strings, <code>&#x27;220\n&#x27;</code>, <code>&#x27;96\n&#x27;</code> and <code>&#x27;310\n&#x27;</code>, and strings are compared character by character. <code>&#x27;9&#x27;</code> comes after <code>&#x27;2&#x27;</code> and <code>&#x27;3&#x27;</code>, so <code>&#x27;96\n&#x27;</code> is the largest. Converting each line with <code>int</code> first gives 310.</p></details></div><h2 id="idea">idea</h2>
+<p>At the prompt you find things by eye: <code>rg</code> shows the lines, <code>fd</code> shows the names, <code>fzf</code> lets you pick one, and you read the screen and decide what to type next. A script has no eyes. The problem is how a script takes a finder&#x27;s answer and goes on with it: counts it, keeps it in a name, or chooses a path by it.</p>
+<p>There are three joints, and you know two.</p>
+<ul><li>The pipe hands a tool&#x27;s lines to the next program: <code>rg -l red . | wc -l</code>.</li><li>The exit code is a yes or a no: <code>if rg -q red .</code>.</li><li>The third puts a tool&#x27;s output into the line itself.</li></ul>
+<p class="term"><dfn>command substitution</dfn> <code>$(command)</code>: bash runs the command, takes what it printed on stdout, and writes that text in the place where the sign stands. <code>n=$(wc -l &lt; file)</code> puts the count into <code>n</code>.</p>
+<p>You used it once, in <code>tmp=$(mktemp)</code>. With it a name can hold the answer of a whole pipe, and a string can hold an answer in its middle: <code>&quot;$f has $(wc -l &lt; &quot;$f&quot;) lines&quot;</code>.</p>
+<p>What each finder gives a script:</p>
+<ul><li><code>rg PATTERN PATH</code> prints the lines that fit. <code>-l</code> prints only the names of the files, <code>-c</code> the number of fitting lines, and <code>-q</code> nothing. It answers 0 when something was found and 1 when nothing was.</li><li><code>fd PATTERN PATH</code> prints one path on each line; <code>-e sh</code> chooses by ending. It answers 0 even when it finds nothing.</li><li><code>fzf</code> reads lines on its stdin, lets the person at the keyboard choose, and prints the chosen line. It answers 0 after Enter and 130 after Esc. A script with <code>fzf</code> in it stops and waits for you.</li></ul>
+<p>In a script, give <code>rg</code> and <code>fd</code> the folder to search, even when it is <code>.</code>, and start with the strict line of the last lesson.</p>
 <h2 id="example">example</h2>
-<p>Make a small folder of its own, so other files do not get counted:</p>
+<p>Make a small folder of its own, so that other files are not counted:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash/find &amp;&amp; cd ~/code/bash/find
 printf &#x27;red\nblue\n&#x27; &gt; a.txt
 printf &#x27;red\n&#x27; &gt; b.txt
 n=$(rg -l red . | wc -l)
-echo &quot;red is in $n files&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>red is in 2 files</pre></figure>
-<p><code>fd</code> finds the scripts you wrote in earlier lessons:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>fd -e sh . ~/code/bash</pre></figure>
-<p>It lists every file ending in <code>.sh</code> under <code>~/code/bash</code>.</p>
+echo &quot;red is in $n files&quot;
+fd -e txt . | sort | while read -r f
+do
+  echo &quot;$f has $(wc -l &lt; &quot;$f&quot;) lines&quot;
+done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>red is in 2 files
+a.txt has 2 lines
+b.txt has 1 lines</pre></figure>
+<p>bash ran the pipe inside <code>$( )</code> first and wrote its answer, <code>2</code>, into the assignment. In the loop, <code>fd</code> printed two paths, the loop read them line by line as it read <code>need.txt</code> in the packing report, and each turn ran <code>wc</code> for one file.</p>
+<p>Now the case that surprises. Run the same search twice, once alone and once through a pipe:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rg red .
+rg red . | sort</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>./a.txt
+1:red
+
+./b.txt
+1:red
+./a.txt:red
+./b.txt:red</pre></figure>
+<p>One command, two shapes. (The two files may come in either order.) Alone, <code>rg</code> grouped the lines under each file&#x27;s name, in colour, with line numbers. In the pipe it wrote one plain line for each match, the file&#x27;s name in front. <code>rg</code> looked at its place 1 before it wrote. The plain shape is what a pipe and <code>$( )</code> receive, and it is the one to plan for: every line stands alone, so <code>cut -d: -f1</code> or <code>sort</code> can work on it.</p>
+<h2 id="deeper">deeper</h2>
+<p>The lesson on pipes said that a program does not know what its place 1 leads to. That is true of its work, and here is where the simple story ends: a program can ask the kernel one question about a place, namely whether it is a terminal. Many do. <code>rg</code>, <code>fd</code> and <code>eza</code> use colour and a layout for people when the answer is yes, and plain lines when it is no. Your scripts can ask too: the test <code>[ -t 1 ]</code> is true when place 1 is a terminal.</p>
+<p><code>rg</code> asks the same about place 0. With no path given, it searches the current folder, unless its stdin is a pipe or a file. Then it behaves as a filter and searches what arrives there. Inside a <code>while read ... done &lt; list.txt</code> loop, a bare <code>rg word</code> would read the rest of the list, the trap you saw with <code>grep</code> in the packing report. A path, even <code>.</code>, settles the question.</p>
+<p>Which joint fits which need:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the script needs                 joint        example
+
+ the lines, for another tool      a pipe       rg -l red . | wc -l
+ the text, in a name or a line    $( )         n=$(rg -c red a.txt)
+ a yes or a no                    exit code    if rg -q red .; then
+ a choice made by a person        fzf, $( )    f=$(fd . | fzf)</pre></figure>
+<p>In the last row, <code>fzf</code> draws its list on the terminal directly and writes only the chosen line to place 1. That is why you can see the list although place 1 leads into <code>$( )</code>.</p>
+<p>The exit codes need care under <code>set -e</code>. An assignment takes the code of the command inside its <code>$( )</code>. So <code>n=$(rg -c green a.txt)</code> in a strict script ends the script when nothing is found: <code>rg</code> answers 1, the assignment fails, and <code>set -e</code> stops. And <code>rg -c</code> has a habit of its own. When no line fits, it prints nothing at all, not <code>0</code>. <code>n=$(rg -c green a.txt || echo 0)</code> handles both: <code>||</code> runs <code>echo 0</code> only after the failure, so <code>n</code> holds a number in every case.</p>
+<p>Each tool decides what its codes mean. <code>fd</code> answers 0 with an empty list; <code>rg</code> answers 1. The section EXIT STATUS of a tool&#x27;s <code>man</code> page says which, and <code>rg --help</code> and <code>fd --help</code> list the options.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: in the example, if you search for blue instead of red, what is the count?</p>
-<p>Then, in <code>~/code/bash</code>, write <code>seek.sh</code>. It takes one word as its argument, counts the lines of <code>packing.txt</code> that hold it with <code>rg -c</code>, and prints the word, a colon and the count. <code>./seek.sh passport</code> should print <code>passport: 1</code>.</p>
-<p>Last, run <code>./seek.sh umbrella</code>. The count is empty: <code>rg</code> prints nothing when a word is missing. Change the script so it prints <code>umbrella: 0</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The script&#x27;s own first argument is `$1`. Keep it in a name: `word=$1`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>blue is in one file, so the count is 1.
+<p>Work in <code>~/code/bash</code>. <code>packing.txt</code> holds passport and charger.</p>
+<ol><li>Predict: in the example, search for <code>blue</code> in place of <code>red</code>. What does the <code>echo</code> line print?</li><li>Write <code>seek.sh</code>. It starts with the strict line and the <code>die</code> function of the last lesson, with <code>seek:</code> in the message. It calls <code>die</code> unless there is exactly one argument. Then it keeps the argument in <code>word</code>, counts the lines of <code>packing.txt</code> that hold it with <code>rg -c</code> into <code>n</code>, and prints the word, a colon, a space and the count. <code>./seek.sh passport</code> prints <code>passport: 1</code>.</li><li>Predict, then run: <code>./seek.sh umbrella; echo &quot;code $?&quot;</code>.</li><li>Repair the script so that it prints <code>umbrella: 0</code>.</li><li>Write <code>pick.sh</code>: strict line, then <code>file=$(fd -e sh . ~/code/bash | sort | fzf) || exit 0</code>, then an <code>echo</code> that prints the file&#x27;s path and its number of lines. Run it and choose a script with Enter.</li><li>Change one thing and predict: run <code>pick.sh</code> again and press Esc. Then take <code>|| exit 0</code> away, press Esc again, and print the code.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The script&#x27;s own first argument is $1: word=$1. For step 3, think
+of what rg -c prints and answers when no line fits, and what
+set -e does with a failed assignment. In step 6, fzf answers 130
+after Esc.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. &quot;blue is in 1 files&quot;. Only a.txt holds blue.
 
-seek.sh:
+2. #!/usr/bin/env bash
+   set -euo pipefail
 
-#!/usr/bin/env bash
-word=$1
-n=$(rg -c &quot;$word&quot; packing.txt || echo 0)
-echo &quot;$word: $n&quot;
+   die() {
+     echo &quot;seek: $1&quot; &gt;&amp;2
+     exit 1
+   }
 
-chmod +x seek.sh
-./seek.sh passport     prints passport: 1
-./seek.sh umbrella     prints umbrella: 0
+   [ $# -eq 1 ] || die &quot;give one word&quot;
+   word=$1
+   n=$(rg -c &quot;$word&quot; packing.txt)
+   echo &quot;$word: $n&quot;
 
-Without &quot;|| echo 0&quot;, umbrella prints &quot;umbrella: &quot; with nothing after it. rg ends with code 1 when nothing matches, so || runs echo 0 only then.</pre></details>
+   chmod +x seek.sh
+   ./seek.sh passport
+
+   passport: 1
+
+3. Only &quot;code 1&quot;. No line fits, so rg printed nothing and
+   answered 1. The assignment took that code, and set -e ended
+   the script before the echo.
+
+4. n=$(rg -c &quot;$word&quot; packing.txt || echo 0)
+
+   ./seek.sh umbrella
+
+   umbrella: 0
+
+5. #!/usr/bin/env bash
+   set -euo pipefail
+
+   file=$(fd -e sh . ~/code/bash | sort | fzf) || exit 0
+   echo &quot;$file has $(wc -l &lt; &quot;$file&quot;) lines&quot;
+
+   After Enter on funcs.sh, for example:
+
+   /home/you/code/bash/funcs.sh has 13 lines
+
+   Your number depends on what you wrote.
+
+6. With || exit 0: Esc closes the list, nothing is printed, and
+   the code is 0. fzf answered 130, the assignment failed, and
+   || ran exit 0: leaving without a choice is not an error.
+   Without it, set -e stops the script at the failed
+   assignment, and echo &quot;code $?&quot; shows 130.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which tool finds files by their name?</p><details><summary>show answer</summary><p><code>fd</code></p></details></div>
-<div class="quiz"><p>Which tool searches inside files?</p><details><summary>show answer</summary><p><code>rg</code> (ripgrep)</p></details></div>
-<div class="quiz"><p>Which signs keep what a command printed, so a name can hold it?</p><details><summary>show answer</summary><p><code>$( )</code>, as in <code>n=$(wc -l &lt; file)</code>.</p></details></div>
+<div class="quiz"><p>In bash, what does <code>n=$(rg -l red . | wc -l)</code> do, step by step?</p><details><summary>show answer</summary><p>bash first runs the pipe inside <code>$( )</code>: <code>rg -l</code> prints the names of the files that hold red, and <code>wc -l</code> counts those lines. bash takes the text that the pipe printed, the count, and writes it where the sign stood, so the assignment puts the number into <code>n</code>.</p></details></div>
+<div class="quiz"><p><code>rg word .</code> typed at the prompt prints file names as headings with line numbers under them. The same command inside <code>$( )</code> or before a pipe gives plain lines of the form <code>file:text</code>. Why?</p><details><summary>show answer</summary><p>rg asks whether its stdout is a terminal. If it is, it uses colours and a grouped layout for a person to read. If it is a pipe or a file, it writes one plain line for each match, which other programs can cut and sort.</p></details></div>
+<div class="quiz"><p>A strict bash script (<code>set -e</code>) holds <code>n=$(rg -c word notes.txt)</code>, and the word is not in the file. What happens, and how do you get the number 0 in that case?</p><details><summary>show answer</summary><p>The script stops at that line. With no match <code>rg -c</code> prints nothing and answers 1; the assignment takes that code and <code>set -e</code> ends the script. <code>n=$(rg -c word notes.txt || echo 0)</code> prints 0 when rg fails, and the assignment succeeds.</p></details></div>
+<div class="quiz"><p>Why should a script write <code>rg word .</code> with the dot, and not a bare <code>rg word</code>?</p><details><summary>show answer</summary><p>With no path, rg decides by its stdin: at a terminal it searches the current folder, but when stdin is a pipe or a file it searches that input. In a loop fed by <code>&lt; file</code>, or in a pipe, a bare rg would read the wrong thing. A path settles it.</p></details></div>
+<div class="quiz"><p>A script holds <code>file=$(fd . | fzf)</code>. The output of fzf goes into the name <code>file</code>, so how can the person still see the list and choose?</p><details><summary>show answer</summary><p>fzf draws its list on the terminal directly and reads the keys from there. Only the line that was chosen is written to its stdout, and that is the text <code>$( )</code> puts into <code>file</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Spaces around the <code>=</code> in <code>n = $(...)</code>. Bash then runs a command called <code>n</code>. Write <code>n=$(...)</code>.</li><li>Forgetting the quotes in <code>&quot;$word&quot;</code>. A word with a space breaks the search.</li><li>Expecting <code>rg</code> to print 0. With no match it prints nothing and ends with code 1. Add <code>|| echo 0</code> when you need a number.</li></ul>
+<ul><li>Spaces round the <code>=</code> in <code>n = $(...)</code>. bash then runs a command called <code>n</code>. Write <code>n=$(...)</code>.</li><li>Expecting <code>rg -c</code> to print 0. With no match it prints nothing and answers 1. Add <code>|| echo 0</code> inside the <code>$( )</code> when you need a number.</li><li>Planning a script from what <code>rg</code> or <code>fd</code> shows at the prompt. In a pipe their output is plain. Pipe the command into <code>head</code> to see the shape a script will get.</li><li>Leaving the quotes off <code>&quot;$word&quot;</code> or <code>&quot;$file&quot;</code>. A value with a space is split, and the search or the file name breaks.</li><li>Treating Esc in <code>fzf</code> as a failure. A person who chooses nothing has made a choice. Catch it with <code>|| exit 0</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A script joins finders by a pipe (lines to the next tool), by <code>$( )</code> (text into a name or a line) and by the exit code (yes or no).</li><li><code>rg</code> answers 0 for found and 1 for nothing; <code>rg -c</code> prints nothing for no match; <code>fd</code> answers 0 either way.</li><li>Programs can ask whether their stdout is a terminal, and many print a plainer shape into a pipe.</li><li>Give <code>rg</code> and <code>fd</code> a path in scripts, quote every name, and decide what a &quot;no&quot; from each tool should mean.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: least privilege, giving a job only the access it needs.</p><button class="finish" data-id="bash-small-script" data-after="bash-functions-args"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: <code>$( )</code> opened up, with its relatives: arithmetic, text fed to a command from the script itself, and commands that run in a shell of their own.</p><button class="finish" data-id="bash-small-script" data-after="bash-strict-mode"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

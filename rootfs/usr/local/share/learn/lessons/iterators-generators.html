@@ -8,7 +8,7 @@
 <p class="term"><dfn>iterable</dfn> a value that <code>iter()</code> accepts: a list, a string, a dictionary, a range, an open file. Anything a <code>for</code> loop can walk.</p>
 <p class="term"><dfn>iterator</dfn> what <code>iter()</code> gives back: an object that remembers a position. <code>next(it)</code> returns the next value and moves on. It goes one way, and once.</p>
 <p class="term"><dfn>StopIteration</dfn> the exception that <code>next</code> raises when no value is left. A <code>for</code> loop catches it and ends quietly.</p>
-<p>Writing an iterator of your own as a class takes a dozen lines. A function can do it in three.</p>
+<p>An iterator of your own can be written as a class with two special methods. A function can do it with one new word.</p>
 <p class="term"><dfn>generator</dfn> a function with <code>yield</code> in its body. Calling it runs none of the body. It returns an iterator, and each <code>next</code> runs the body as far as the next <code>yield</code>.</p>
 <p class="term"><dfn>yield</dfn> hands one value to whoever called <code>next</code>, and stops the function at that line, with all its local names kept, until the next <code>next</code>.</p>
 <p>That makes a new way of working possible.</p>

@@ -2,81 +2,153 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua functions and closures</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua functions and closures</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does assigning nil to a key do? <span class="from">· <a href="lua-tables-maps.html">Lua tables as maps</a></span></p><details><summary>show answer</summary><p>It removes the key.</p></details></div><div class="quiz"><p>Which tool searches inside files? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p><code>rg</code> (ripgrep)</p></details></div><div class="quiz"><p>Which pdb command prints the value of <code>total</code>? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p><code>p total</code></p></details></div><h2 id="idea">idea</h2>
-<p><code>function</code> makes a function. In Lua a function is a value like any other: it can sit in a local name, in a table, or be passed to another function. <code>return</code> hands values back, and it may hand back several at once.</p>
-<p class="term"><dfn>Lua function</dfn> a named piece of work; it takes values in and may hand values back.</p>
-<p>A function written inside another function can use the outer one&#x27;s local names. When the outer function ends, the inner one keeps those names alive. That pair is a closure.</p>
-<p class="term"><dfn>Lua closure</dfn> a function together with the outer local names it uses; they stay alive as long as it does.</p>
-<p>Each call of the outer function makes a fresh set of local names. So two closures made by two calls count apart: they do not share anything.</p>
-<p>Write <code>local function name</code>, not a bare <code>function name</code>. A bare one is global: any file can see it and change it by accident.</p>
-<p>The full rules are in the <a href="https://www.lua.org/manual/5.4/manual.html#3.4.11">Lua 5.4 manual, function definitions</a>.</p>
+<main><article><p class="label">programming · 26 min</p><h1>Lua functions and closures</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, <code>local field = &quot;year&quot;</code> and a table <code>book</code> has the key &quot;year&quot;. What is the difference between <code>book[field]</code> and <code>book.field</code>? <span class="from">· <a href="lua-tables-maps.html">Lua tables as maps</a></span></p><details><summary>show answer</summary><p><code>book[field]</code> uses the value of the variable, so it reads the key &quot;year&quot;. <code>book.field</code> is short for <code>book[&quot;field&quot;]</code>: the dot always means the word written after it, and that key does not exist, so it gives nil.</p></details></div><div class="quiz"><p><code>rg word .</code> typed at the prompt prints file names as headings with line numbers under them. The same command inside <code>$( )</code> or before a pipe gives plain lines of the form <code>file:text</code>. Why? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p>rg asks whether its stdout is a terminal. If it is, it uses colours and a grouped layout for a person to read. If it is a pipe or a file, it writes one plain line for each match, which other programs can cut and sort.</p></details></div><div class="quiz"><p>On this PC you put a runnable file named <code>tidy</code> into <code>~/.local/bin</code>. Why can you now type <code>tidy</code> in any folder? <span class="from">· <a href="deployment-basics.html">A program that runs from anywhere</a></span></p><details><summary>show answer</summary><p>A name without a slash is searched for in the folders of PATH, and <code>~/.local/bin</code> is the first of them here. The folder you stand in plays no part in the search.</p></details></div><h2 id="idea">idea</h2>
+<p>In Python, <code>def</code> is an assignment: it makes a function object and points a name at it. Lua is the same. <code>local function area(w, h) ... end</code> makes a function value and a local name for it. The value can be stored in a table field, handed to another function, or returned, like a number.</p>
+<p>Three things work differently from Python.</p>
+<p>The number of arguments is never checked. A parameter that got no argument holds <code>nil</code>, and arguments beyond the parameters are dropped. Python stops with a TypeError in both cases. A default is written with the <code>or</code> from the first Lua lesson: <code>greeting = greeting or &quot;hello&quot;</code>.</p>
+<p>A function can return several values, and they are several values, not one tuple: <code>return w * h, 2 * (w + h)</code>. The caller takes them with <code>local a, around = area(3, 4)</code>. Where fewer are wanted, the rest are dropped, and where more are wanted, the missing ones are <code>nil</code>. One rule governs calls inside a list of values: only the last call in the list gives all its results. A call in any other position, or one wrapped in brackets, gives its first result only.</p>
+<p>The third is an idea the Python lessons did not need. A function written inside another function may use the outer function&#x27;s locals, and it can go on using them after the outer function has returned.</p>
+<p class="term"><dfn>upvalue</dfn> a local variable of an outer function that an inner function uses. The inner function holds the variable itself, not a copy of the value it had at some moment.</p>
+<p class="term"><dfn>closure</dfn> a function value together with its upvalues. The variables stay alive as long as the function does, even when the call that made them has ended.</p>
+<p>This gives a function a memory of its own, with no global and no table. Each call of the outer function makes fresh locals, so each closure it returns has its own. Neovim&#x27;s config is full of this: a function is handed over now, to be called on a key press later, and it still sees the locals of the file that made it.</p>
+<p>Write <code>local function</code>, as you write <code>local</code> for every name. A bare <code>function name()</code> makes a global.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and make a practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua
-nvim funcs.lua</pre></figure>
-<p>Press <code>i</code> and type this. One function returns two values; the other remembers a count:</p>
+<p>In <code>~/code/lua</code>, write <code>funcs.lua</code>. Predict the second and third lines of output:</p>
 <figure class="code"><figcaption>lua</figcaption><pre>local function area(w, h)
-  return w * h, w + h
+  return w * h, 2 * (w + h)
 end
-local a, sum = area(3, 4)
-print(a, sum)
+local a, around = area(3, 4)
+print(a, around)
+print(area(3, 4), &quot;end&quot;)
+print((area(3, 4)))
 
-local function counter()
+local function greet(name, greeting)
+  greeting = greeting or &quot;hello&quot;
+  return greeting .. &quot;, &quot; .. name
+end
+print(greet(&quot;you&quot;), greet(&quot;you&quot;, &quot;good night&quot;, &quot;extra&quot;))
+print(greet())</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 funcs.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>12	14
+12	end
+12
+hello, you	good night, you
+lua5.4: funcs.lua:11: attempt to concatenate a nil value (local &#x27;name&#x27;)</pre></figure>
+<p>The first <code>print</code> shows both results. In the second, the call is not last in the list, so it gave one value. In the third, the extra brackets cut it to one. <code>greet(&quot;you&quot;)</code> left <code>greeting</code> as <code>nil</code>, and <code>or</code> put the default in. The argument <code>&quot;extra&quot;</code> was dropped without a word. <code>greet()</code> was allowed too: the call began, <code>name</code> held <code>nil</code>, and the error came from inside the function, at the join.</p>
+<p>Now a function that remembers. Write <code>counter.lua</code> and predict its first line:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local function counter()
   local n = 0
   return function()
     n = n + 1
     return n
   end
 end
-local next_id = counter()
-print(next_id(), next_id(), next_id())</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua funcs.lua</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>12	7
-1	2	3</pre></figure>
-<p>A function can also live in a table and be called from there:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;local t = { hi = function() return &quot;hi&quot; end } print(t.hi())&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>hi</pre></figure>
+local a = counter()
+local b = counter()
+print(a(), a(), a(), b())
+print(debug.getupvalue(a, 1))
+print(debug.getupvalue(b, 1))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1	2	3	1
+n	3
+n	1</pre></figure>
+<p><code>counter</code> ran twice and ended twice, yet each <code>n</code> is still there. <code>a</code> counts with its own <code>n</code>, and <code>b</code> with another. <code>debug.getupvalue(f, 1)</code> shows the name and the present value of a function&#x27;s first upvalue. It is a tool for looking, not for programs.</p>
+<h2 id="deeper">deeper</h2>
+<p>The lesson on scope said that every call has its own table of local names, thrown away when the call ends. Lua keeps a call&#x27;s locals in slots that are freed at the end of the call, with one exception. If a function made during the call still uses a local, Lua moves that variable into a small box of its own, and the function keeps an arrow to the box.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a ----&gt; closure                       b ----&gt; closure
+         code:  n = n + 1                      code:  the same code
+                return n
+         upvalue n ----&gt; [ 3 ]                 upvalue n ----&gt; [ 1 ]
+
+ counter() ran twice. Each run made its own n. The code exists
+ once; each closure pairs it with the box from its own run.</pre></figure>
+<p>The arrow points at the variable, and two consequences follow from that.</p>
+<p>Two functions made in the same call share the box. If one changes the variable, the other sees the change. That is how a pair of functions can keep private state between them: nothing else in the program has an arrow to it.</p>
+<p>A closure sees the variable&#x27;s value at the time it is called, not at the time it was made:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local price = 3
+local function cost(n)
+  return n * price
+end
+price = 4
+print(cost(2))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>8</pre></figure>
+<p>A <code>for</code> loop makes a fresh loop variable each turn. Functions made in three turns of <code>for i = 1, 3 do</code> hold three different boxes, and return 1, 2 and 3.</p>
+<p><code>local function f</code> is short for two steps: <code>local f</code>, then <code>f = function ... end</code>. The name exists before the body is read, so the body can call <code>f</code>, which recursion needs. With <code>local f = function ... end</code> the body is read before <code>f</code> exists. A call to <code>f</code> inside it then means a global <code>f</code>, and stops with &quot;attempt to call a nil value (global &#x27;f&#x27;)&quot;.</p>
+<p>A function that reaches no <code>return</code> gives back no value at all. Where a value is needed, as in <code>local x = f()</code>, the missing value becomes <code>nil</code>.</p>
+<p>Functions also explain the last piece of the table. <code>function ops.double(n) ... end</code> is an assignment to the field <code>double</code>, and <code>ops.double(21)</code> reads the field and calls what it finds. <code>string.format</code> is this and nothing more.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, predict: you make two counters, <code>local a = counter()</code> and <code>local b = counter()</code>, then run <code>print(a(), a(), b())</code>. What does it print? Add those lines to <code>funcs.lua</code> and check.</p>
-<p>Then write <code>greet.lua</code> with two functions: <code>greet(name)</code>, which returns <code>&quot;hello, &quot;</code> joined to the name, and <code>double(n)</code>, which returns <code>n * 2</code>. Print <code>greet(&quot;Ada&quot;)</code> and <code>double(21)</code>.</p>
-<p>Last, write <code>adder(k)</code>, which returns a function that adds <code>k</code> to its argument. Make <code>local plus5 = adder(5)</code> and print <code>plus5(10)</code>. Which name does the inner function keep alive?</p>
-<details class="hint"><summary>show hint</summary><pre>adder returns a function: `return function(x) return x + k end`. The `k` comes from adder&#x27;s own argument.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The two counters print 1, 2 and 1, with tabs between them: b has its own n, which starts at 0.
+<ol><li>Predict, using <code>area</code> from the example: <code>print(area(2, 5), area(2, 5))</code>. Then <code>local x, y, z = area(2, 5)</code> and <code>print(x, y, z)</code>.</li><li>Write <code>greet.lua</code> with two local functions. <code>double(n)</code> returns <code>n * 2</code>. <code>shout(text, times)</code> returns the text in capitals, repeated <code>times</code> times with a space between, and once when <code>times</code> is not given; <code>text:rep(3, &quot; &quot;)</code> repeats with a space. Print <code>double(21)</code>, <code>shout(&quot;tea&quot;)</code> and <code>shout(&quot;tea&quot;, 3)</code>.</li><li>Predict what <code>print(double())</code> does. Which line does the error name, the call or the body?</li><li>Write <code>adder.lua</code>. <code>adder(k)</code> returns a function that adds <code>k</code> to its argument. Make <code>plus5</code> and <code>plus1</code> and print <code>plus5(10)</code> and <code>plus1(10)</code>. Which variable does each keep alive? Check with <code>debug.getupvalue</code>.</li><li>Write <code>tally.lua</code>. <code>tally()</code> makes a local <code>total</code> of 0 and returns two functions: <code>add(n)</code> adds to the total and <code>show()</code> returns it. Call <code>tally()</code> twice, to get <code>add, show</code> and <code>add2, show2</code>. Call <code>add(5)</code> and <code>add(7)</code>. Predict <code>print(show(), show2())</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Only the last call in a list gives all its results. A missing
+argument is nil inside the function. In step 5, both functions are
+written inside tally and use the same local; the function ends with
+return add, show.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 10	10	14
+   The first call is not last in the list, so it gives one value;
+   the last call gives both. Then 10	14	nil: two values came
+   back for three names, and the third name got nil.
 
-greet.lua:
+2. local function double(n)
+     return n * 2
+   end
+   local function shout(text, times)
+     times = times or 1
+     return text:upper():rep(times, &quot; &quot;)
+   end
+   print(double(21), shout(&quot;tea&quot;), shout(&quot;tea&quot;, 3))
 
-local function greet(name)
-  return &quot;hello, &quot; .. name
-end
-local function double(n)
-  return n * 2
-end
-print(greet(&quot;Ada&quot;))
-print(double(21))
+   42	TEA	TEA TEA TEA
 
-lua greet.lua prints:
-hello, Ada
-42
+3. It stops with: greet.lua:2: attempt to perform arithmetic on a
+   nil value (local &#x27;n&#x27;). The call itself is allowed; n is nil
+   inside, and the error names the line of the body.
 
-The adder:
+4. local function adder(k)
+     return function(x)
+       return x + k
+     end
+   end
+   local plus5 = adder(5)
+   local plus1 = adder(1)
+   print(plus5(10), plus1(10))
+   print(debug.getupvalue(plus5, 1))
 
-local function adder(k)
-  return function(x)
-    return x + k
-  end
-end
-local plus5 = adder(5)
-print(plus5(10))
+   15	11
+   k	5
 
-It prints 15. The inner function keeps k: adder has finished, yet plus5 still sees k as 5, because the closure holds it.</pre></details>
+   Each keeps the k of the call that made it: adder ran twice, so
+   there are two variables named k.
+
+5. local function tally()
+     local total = 0
+     local function add(n)
+       total = total + n
+     end
+     local function show()
+       return total
+     end
+     return add, show
+   end
+   local add, show = tally()
+   local add2, show2 = tally()
+   add(5)
+   add(7)
+   print(show(), show2())
+
+   12	0
+
+   add and show came from one call and share one total. The second
+   call made another total, which nobody added to.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Can a Lua function return two values?</p><details><summary>show answer</summary><p>Yes: <code>return a, b</code>, and the caller writes <code>local x, y = f()</code>.</p></details></div>
-<div class="quiz"><p>What is a closure?</p><details><summary>show answer</summary><p>A function together with the outer local names it uses. They stay alive as long as the function does.</p></details></div>
-<div class="quiz"><p>What does a function without <code>return</code> give back?</p><details><summary>show answer</summary><p><code>nil</code></p></details></div>
+<div class="quiz"><p>A Lua function is defined with two parameters and called with one argument. What happens, and how does that differ from Python?</p><details><summary>show answer</summary><p>The call runs, and the second parameter holds <code>nil</code>. Lua never checks the number of arguments; extra ones are dropped. Python refuses the call with a TypeError.</p></details></div>
+<div class="quiz"><p>A Lua function <code>f</code> returns two values. Why does <code>print(f(), &quot;x&quot;)</code> show only the first of them?</p><details><summary>show answer</summary><p>Only the last call in a list of values gives all its results. Here the call is followed by another value, so it is cut to one. <code>print(&quot;x&quot;, f())</code> would show both.</p></details></div>
+<div class="quiz"><p>In Lua, <code>counter()</code> returns a function that adds 1 to a local <code>n</code> of <code>counter</code> and returns it. You make <code>a = counter()</code> and <code>b = counter()</code>. What does <code>print(a(), a(), b())</code> show, and why?</p><details><summary>show answer</summary><p>1, 2 and 1. Each call of <code>counter</code> makes a new variable <code>n</code>, and each returned function keeps the one from its own call. <code>a</code> and <code>b</code> share code and nothing else.</p></details></div>
+<div class="quiz"><p>A Lua function uses an outer local <code>price</code>, which is 3 when the function is made. Then <code>price = 4</code> runs. Which price does the function use when it is called, and why?</p><details><summary>show answer</summary><p>4. A closure holds the variable itself, not a copy of its value. It reads the variable at the moment of the call.</p></details></div>
+<div class="quiz"><p>In Lua, why can a function written as <code>local f = function(n) ... f(n - 1) ... end</code> not call itself, when <code>local function f(n)</code> can?</p><details><summary>show answer</summary><p>In the first form the function body is read before the local <code>f</code> exists, so <code>f</code> inside it means a global, which is <code>nil</code>. <code>local function f</code> declares the name first and then assigns the function to it.</p></details></div>
+<div class="quiz"><p>What is a closure, and what would be lost if Lua threw away a function&#x27;s locals at the end of every call?</p><details><summary>show answer</summary><p>A closure is a function value together with the outer local variables it uses. Those variables outlive the call that made them. Without that, a returned function could not remember anything, such as a counter&#x27;s count.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>return</code>. The function hands back nothing, and the caller sees <code>nil</code>. Check the last line of the function.</li><li>Leaving out <code>local</code> before <code>function</code>. The name becomes global and can clash with another file. Write <code>local function</code>.</li><li>Expecting two counters to share a count. Each call of <code>counter()</code> makes its own <code>n</code>; share a count by making one counter and passing it around.</li></ul>
+<ul><li>Forgetting <code>return</code>. The function gives back nothing, and the caller&#x27;s name holds <code>nil</code>. Check the last line of the body.</li><li>Expecting an error for a missing argument at the call. The error comes later, inside the function, when the <code>nil</code> is used. Read the message&#x27;s &quot;(local &#x27;name&#x27;)&quot; to see which parameter was empty.</li><li>Putting a call with several results in the middle of a list and expecting all of them. Only the last call expands. Take the results into names first.</li><li>Leaving out <code>local</code> before <code>function</code>. The function becomes a global that any file can replace. Write <code>local function</code>.</li><li>Expecting two counters to share a count. Each call of the maker has its own variables. Make one counter and hand it to everyone who needs it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A function is a value: a name, a table field or an argument can hold it.</li><li>Arguments are not counted: missing ones are <code>nil</code>, extra ones are dropped, and <code>x = x or default</code> fills a gap.</li><li>A function returns any number of values; only the last call in a list gives all of them.</li><li>A closure is a function with the outer locals it uses; it holds the variables themselves, and each call of the maker makes new ones.</li><li><code>local function</code> makes the name before the body, so the function can call itself.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, modules: a file that hands back a table of functions.</p><button class="finish" data-id="lua-functions-closures" data-after="lua-tables-maps"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: modules, where a whole file is one function that returns a table, and <code>require</code> runs it once.</p><button class="finish" data-id="lua-functions-closures" data-after="lua-tables-maps"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

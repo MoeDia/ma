@@ -2,56 +2,105 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the packing report</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Project: the packing report</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p><code>sed &#x27;s/a/b/&#x27;</code> is run on the line <code>banana</code>. What comes out, and what do you add to change every a? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p><code>bbnana</code>. <code>s</code> replaces only the first match on each line. A <code>g</code> after the last slash, <code>s/a/b/g</code>, replaces all of them and gives <code>bbnbnb</code>.</p></details></div><div class="quiz"><p>Which variable holds the last command&#x27;s exit code? <span class="from">· <a href="bash-exit-codes.html">Every command answers with a number</a></span></p><details><summary>show answer</summary><p><code>$?</code></p></details></div><div class="quiz"><p>A Python class is written with <code>@dataclass</code> and the lines <code>title: str</code> and <code>pages: int</code>. Which methods did you not have to write, and what does <code>print</code> show for an instance? <span class="from">· <a href="classes-methods.html">Objects that behave: special methods and dataclasses</a></span></p><details><summary>show answer</summary><p><code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> are written from the list of attributes. <code>print</code> shows the class name with each attribute and its value, such as <code>Book(title=&#x27;Kokoro&#x27;, pages=248)</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new today. You build one small script from the bash you have learnt: a shebang, a loop, an if, a test by exit code, and a pipe.</p>
-<p>The script reads your packing list and prints one line for each thing you need: packed or missing. Then, at the prompt, a pipe picks out the missing ones.</p>
-<p>Four ideas work together. The loop gives one name at a time. The <code>if</code> reads grep&#x27;s exit code: 0 when the word is found, 1 when it is not. <code>grep -q</code> prints nothing; it only answers with that code. The script prints plain lines, so any other command can read them through a pipe. A script that prints simple lines can join in with other programs, which is the way of the shell.</p>
-<p>Never type the whole script and then run it. Build it in three pieces and run after each one:</p>
-<ul><li>The loop: one line for each item.</li><li>The <code>if</code> inside it: packed when <code>grep -q</code> finds the item in <code>packing.txt</code>, missing when not.</li><li>The pipe: at the prompt, <code>./report.sh | grep missing</code> shows only the missing lines.</li></ul>
+<main><article><p class="label">programming · 26 min</p><h1>Project: the packing report</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p><code>find . -name &#x27;*.log&#x27; | xargs rm</code> is run in a tree that holds a file named <code>old data.log</code>. What does <code>rm</code> receive for that file, and how do you repair the line? <span class="from">· <a href="find-and-xargs.html">Act on every file found</a></span></p><details><summary>show answer</summary><p>Two arguments, <code>./old</code> and <code>data.log</code>: xargs cuts its input at spaces and line ends. <code>rm</code> fails on both, or removes another file that has one of those names. Use <code>find . -name &#x27;*.log&#x27; -print0 | xargs -0 rm</code>, or <code>-exec rm {} +</code>.</p></details></div><div class="quiz"><p>Which test asks whether the first number is bigger than the second? <span class="from">· <a href="bash-if-test.html">If the test says yes</a></span></p><details><summary>show answer</summary><p><code>-gt</code>, as in <code>[ &quot;$a&quot; -gt &quot;$b&quot; ]</code>.</p></details></div><div class="quiz"><p>While hunting a bug you make two changes to a program and it then prints the right answer. Why is that worse than making one change, running, then the other? <span class="from">· <a href="debugging-method.html">A bug is found by method</a></span></p><details><summary>show answer</summary><p>With two changes there are four possible programs and you tested one. You cannot tell which change fixed the bug, or whether one of them is a new bug that happens to be hidden on this input. One change per run gives one clear answer.</p></details></div><h2 id="idea">idea</h2>
+<p>Two lists: <code>need.txt</code> holds what the trip needs, one thing on each line, and <code>packing.txt</code> holds what is in the bag. Which needed things are missing? With three lines you can see it. With sixty you will overlook one. The problem is to compare two files line by line and to give an answer that both a person and another program can read.</p>
+<p>You have every part: a loop, an <code>if</code>, the exit code of <code>grep -q</code>, and a pipe. The project is joining them, and one new piece makes the loop read a file.</p>
+<p class="term"><dfn>read</dfn> a bash builtin that takes one line from stdin and puts it in a name: <code>read -r item</code>. It answers with code 0 when it got a line and 1 when the input has ended. <code>-r</code> keeps backslashes as they are.</p>
+<p><code>while COMMAND</code> runs its body again for as long as the command answers 0. So <code>while read -r item</code> takes line after line and stops by itself at the end of the input. The loop as a whole is one command with places of its own: a <code>&lt; need.txt</code> after <code>done</code> joins the file to the stdin of the loop, and every <code>read</code> takes the next line from it.</p>
+<p>A script whose output other programs will read keeps three habits:</p>
+<ul><li>One line for each thing, always in the same shape. Here: the item, a colon, a space, then <code>packed</code> or <code>missing</code>.</li><li>Nothing else on stdout: no headings, no decoration. A filter cannot tell them from data.</li><li>An exit code that sums up: 0 when everything is packed, 1 when something is missing.</li></ul>
+<p>Do not type the whole script and then run it. Build it in pieces, and run after each piece, as you built pipelines one stage at a time. When something is wrong, it is in the few lines you added last.</p>
 <h2 id="example">example</h2>
-<p>A loop asks one question about each word, and an <code>if</code> answers it. Press Super+Enter: a terminal opens. Type:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash &amp;&amp; cd ~/code/bash
-echo &quot;passport&quot; &gt; list.txt
-for item in passport umbrella
+<p>In <code>~/code/bash</code>, make both lists and try the loop at the prompt:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+printf &#x27;passport\ncharger\n&#x27; &gt; packing.txt
+printf &#x27;passport\ncharger\numbrella\n&#x27; &gt; need.txt
+while read -r item
 do
-  if grep -q &quot;$item&quot; list.txt; then echo &quot;$item: yes&quot;; else echo &quot;$item: no&quot;; fi
-done</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>passport: yes
-umbrella: no</pre></figure>
+  echo &quot;need: $item&quot;
+done &lt; need.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>need: passport
+need: charger
+need: umbrella</pre></figure>
+<p>After you type <code>do</code>, the prompt shows <code>&gt;</code> until <code>done</code> closes the loop. The loop ran three times. The fourth <code>read</code> found the end of the file and answered 1, and <code>while</code> stopped.</p>
+<p>Now the test for one item, and the case that surprises. Is <code>port</code> in the bag? Guess what this prints:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -q port packing.txt &amp;&amp; echo &quot;port: packed&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>port: packed</pre></figure>
+<p>Nobody packed a port. <code>grep</code> looks for its pattern anywhere in a line, and <code>passport</code> holds the letters <code>port</code>. A report built on that test calls things packed that are not. Two options make the test exact:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -qxF port packing.txt || echo &quot;port: missing&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>port: missing</pre></figure>
+<p><code>-x</code> is true only when the whole line fits, and <code>-F</code> takes the pattern as fixed text, so a dot in an item&#x27;s name is a dot and not &quot;any character&quot;.</p>
+<h2 id="deeper">deeper</h2>
+<p>The data moves through the finished script like this:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> need.txt --&gt; 0  while read -r item               one grep process
+                   grep -qxF &quot;$item&quot; packing.txt  for each line
+                   echo &quot;$item: packed&quot;  or  &quot;$item: missing&quot;
+                              |
+                              1 --&gt; terminal, a file, or a pipe:
+                                    ./report.sh | grep -c missing
+                 exit code: 0 all packed, 1 something missing</pre></figure>
+<p>Three things in the picture carry rules you know.</p>
+<p>Place 0 belongs to the loop, and everything started inside the loop gets the same place 0, as every child gets its parent&#x27;s places. If a command in the body reads its stdin, it eats the lines the next <code>read</code> was to get. Leave the file name off the <code>grep</code> and it does exactly that: a filter with no file reads stdin, here the rest of <code>need.txt</code>.</p>
+<p>The <code>if</code> asks only &quot;0 or not&quot;. <code>grep</code> has three answers: 0 found, 1 not found, 2 could not look. When <code>packing.txt</code> does not exist, every <code>grep</code> answers 2 and complains on stderr, and the script prints <code>missing</code> for every item. On the screen you see both. In <code>./report.sh | grep -c missing</code> you get a wrong count and the complaints pass by the pipe. A careful script tests <code>[ -f packing.txt ]</code> first.</p>
+<p>The loop starts a new <code>grep</code> process for every line of <code>need.txt</code>. For sixty lines nobody notices. But the question &quot;which lines of one file are not in the other&quot; can also be put to one <code>grep</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -vxFf packing.txt need.txt</pre></figure>
+<p><code>-f packing.txt</code> reads the patterns from a file, one per line; <code>-x</code> and <code>-F</code> are as before; <code>-v</code> keeps the lines that fit none. It prints <code>umbrella</code>. One process did what the loop does with many. Keep the loop when each item needs its own message or several steps, as here. Use the filter when the bare list is enough.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/bash</code>, make the packing list first:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;passport\ncharger\n&#x27; &gt; packing.txt</pre></figure>
-<p>Then write <code>report.sh</code> with <code>nvim report.sh</code>, in three pieces, running it after each.</p>
-<p>Piece 1: the shebang <code>#!/usr/bin/env bash</code>, then a loop over <code>passport charger umbrella</code> that echoes each name. Save, run <code>chmod +x report.sh</code>, then <code>./report.sh</code>: three names print.</p>
-<p>Piece 2: replace the echo with an <code>if</code>: <code>item: packed</code> when <code>grep -q</code> finds it in <code>packing.txt</code>, <code>item: missing</code> when not.</p>
-<p>Piece 3: run <code>./report.sh | grep missing</code>. Then save the report with <code>./report.sh &gt; report.txt</code> and count its lines with <code>wc -l &lt; report.txt</code>.</p>
-<p>Predict before you try: add <code>sandwich</code> to the loop. What does <code>./report.sh | grep missing</code> show now?</p>
-<details class="hint"><summary>show hint</summary><pre>The loop body sits between do and done. The if inside it needs its own fi, before done.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>#!/usr/bin/env bash
-for item in passport charger umbrella
+<p>Work in <code>~/code/bash</code>. Write <code>report.sh</code> with <code>nvim report.sh</code> in three pieces, and run it after each.</p>
+<ol><li>Piece 1: the shebang <code>#!/usr/bin/env bash</code>, then the loop of the example, reading <code>need.txt</code> and echoing each item. Save, <code>chmod +x report.sh</code>, run <code>./report.sh</code>: three lines.</li><li>Piece 2: replace the <code>echo</code> with an <code>if</code>: <code>item: packed</code> when <code>grep -qxF</code> finds the item in <code>packing.txt</code>, <code>item: missing</code> when not. Run it.</li><li>Piece 3: the exit code. Set <code>code=0</code> before the loop, set <code>code=1</code> where an item is missing, and end with <code>exit &quot;$code&quot;</code>. Run <code>./report.sh; echo &quot;code $?&quot;</code>.</li><li>Use it. Predict each answer first: <code>./report.sh | grep -c missing</code>, then <code>./report.sh | grep missing | cut -d: -f1</code>, then <code>./report.sh &gt; report.txt</code> and <code>wc -l &lt; report.txt</code>.</li><li>Predict: after <code>echo sandwich &gt;&gt; need.txt</code>, what does step 4&#x27;s first command print? Which lines of the script must change?</li><li>Change one thing and predict: take the word <code>packing.txt</code> off the <code>grep</code> line and run the script. Then put it back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The if sits between do and done and needs its own fi before done.
+The &lt; need.txt stays after done. For step 6: with no file name,
+where does grep read from, and what is left for the next read?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>report.sh after piece 3:
+
+#!/usr/bin/env bash
+code=0
+while read -r item
 do
-  if grep -q &quot;$item&quot; packing.txt; then
+  if grep -qxF &quot;$item&quot; packing.txt; then
     echo &quot;$item: packed&quot;
   else
     echo &quot;$item: missing&quot;
+    code=1
   fi
-done
+done &lt; need.txt
+exit &quot;$code&quot;
 
-./report.sh prints:
+./report.sh; echo &quot;code $?&quot;
+
 passport: packed
 charger: packed
 umbrella: missing
+code 1
 
-./report.sh | grep missing shows only &quot;umbrella: missing&quot;, and wc -l &lt; report.txt prints 3.
+4. 1, then umbrella, then 3. grep -c counted the lines that
+   hold &quot;missing&quot;. cut took the part before the colon: the
+   fixed shape of the lines is what makes that possible. The
+   third command printed nothing: the three lines went into
+   report.txt.
 
-With sandwich added, the pipe shows two lines: umbrella: missing and sandwich: missing.</pre></details>
+5. 2. No line of the script changes. The list is data in a
+   file, and the loop runs once for each line it finds there.
+
+6. One line only:
+
+   passport: missing
+
+   read took &quot;passport&quot;. grep had no file, so it read the
+   loop&#x27;s stdin, the other three lines of need.txt, and found
+   no passport there: missing. The next read found the input
+   used up, and the loop ended.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word closes an if?</p><details><summary>show answer</summary><p>fi</p></details></div>
-<div class="quiz"><p>Which exit code does grep -q give when the word is not found?</p><details><summary>show answer</summary><p>1</p></details></div>
-<div class="quiz"><p>Which sign gives a script&#x27;s lines to grep?</p><details><summary>show answer</summary><p>The pipe, |</p></details></div>
+<div class="quiz"><p>A bash script checks <code>if grep -q &quot;$item&quot; packing.txt</code> and the item is <code>port</code>. The file holds only the line <code>passport</code>. Which branch runs, and which two grep options make the test exact?</p><details><summary>show answer</summary><p>The &quot;found&quot; branch: grep looks for the pattern anywhere in a line, and <code>passport</code> holds <code>port</code>. <code>-x</code> demands that the whole line fits and <code>-F</code> takes the pattern as plain text: <code>grep -qxF &quot;$item&quot; packing.txt</code>.</p></details></div>
+<div class="quiz"><p>In bash, how does the loop <code>while read -r line; do ...; done &lt; list.txt</code> know when to stop?</p><details><summary>show answer</summary><p><code>read</code> takes one line from the loop&#x27;s stdin each time and answers with code 0. At the end of the file it gets nothing and answers 1. <code>while</code> runs its body only as long as its command answers 0.</p></details></div>
+<div class="quiz"><p>Inside a <code>while read ... done &lt; list.txt</code> loop, a command in the body reads its stdin. The loop ends after one turn. Why?</p><details><summary>show answer</summary><p>The body&#x27;s commands get the loop&#x27;s stdin, which is the file. The command read all the lines that were left, so the next <code>read</code> found the end of the input and answered 1.</p></details></div>
+<div class="quiz"><p>A script prints lines like <code>umbrella: missing</code>. Why does it matter that every line has the same shape and that nothing else is printed to stdout?</p><details><summary>show answer</summary><p>Other programs read the output through a pipe, and a filter treats every line alike. With one fixed shape, <code>grep missing</code> and <code>cut -d: -f1</code> work on all lines. A heading or a decorated line would be counted and cut as if it were data.</p></details></div>
+<div class="quiz"><p>A bash script runs <code>if grep -q word notes.txt</code>, and notes.txt does not exist. Which branch runs, and why is that misleading?</p><details><summary>show answer</summary><p>The <code>else</code> branch. grep answers 2, &quot;could not look&quot;, and <code>if</code> only asks whether the code is 0. The script then acts as if the word were absent, when in truth nothing was searched. Test <code>[ -f notes.txt ]</code> first.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>fi</code> before <code>done</code>: bash waits for more and prints a syntax error about an unexpected <code>done</code>. Close every <code>if</code> with <code>fi</code> inside the loop.</li><li>Writing <code>[grep -q ...]</code> or <code>[ grep -q ... ]</code>: the brackets are their own command, and the test goes wrong. <code>grep</code> is a command, so the <code>if</code> takes it with no brackets.</li><li>Leaving the quotes off <code>$item</code>: a name with a space splits into two words. Write <code>&quot;$item&quot;</code>.</li></ul>
+<ul><li>Testing with <code>grep -q &quot;$item&quot;</code> alone. A short item is found inside a longer line and is reported as packed. Use <code>grep -qxF</code> for whole lines of plain text.</li><li>Putting <code>&lt; need.txt</code> after <code>while read -r item</code> in place of after <code>done</code>. Then only that one <code>read</code> is joined to the file, and it opens the file anew on every turn: the loop reads the first line for ever. The redirect belongs to the whole loop.</li><li>Forgetting <code>fi</code> before <code>done</code>. bash reports a syntax error near <code>done</code>. Close every <code>if</code> inside the loop.</li><li>Writing <code>[ grep -q ... ]</code>. The brackets are a command of their own, and <code>grep</code> becomes one of its words. <code>if</code> takes <code>grep</code> directly: it reads any command&#x27;s exit code.</li><li>Printing a heading such as <code>Report:</code> from the script. Every filter after it must then skip that line. Keep stdout to data.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>while read -r name; do ...; done &lt; file</code> runs the body once for each line of a file, and stops when <code>read</code> answers 1.</li><li><code>grep -q</code> answers by exit code alone; <code>-x</code> and <code>-F</code> make it compare whole lines as plain text.</li><li>A script that prints one plain line for each thing, in a fixed shape, can be read by <code>grep</code>, <code>cut</code>, <code>sort</code> and <code>wc</code>.</li><li>Give the script an exit code that sums up, so that an <code>if</code> or <code>&amp;&amp;</code> can use it.</li><li>Build in pieces and run after each one.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: functions and arguments, which make a script do one job with any input.</p><button class="finish" data-id="proj-packcheck" data-after="sed-and-awk"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: functions and arguments, which let one script do the same job for any file you name.</p><button class="finish" data-id="proj-packcheck" data-after="find-and-xargs"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

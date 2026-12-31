@@ -2,63 +2,135 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A test before the code</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>A test before the code</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>len(&quot;hi you&quot;)</code> give? <span class="from">· <a href="debugging-review.html">All the bug habits, together</a></span></p><details><summary>show answer</summary><p>6: five letters and the space.</p></details></div><div class="quiz"><p>A Python generator reads a log file and has a <code>try</code> around the one call that may fail, inside its <code>for</code> loop. What would change if the <code>try</code> were around the whole <code>for</code> loop? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>The first broken line would raise out of the loop, the <code>except</code> would run once, and the lines after it would never be read. With the <code>try</code> inside the loop, only that one line&#x27;s step is skipped and the loop goes on to the next line.</p></details></div><div class="quiz"><p>For the Python path <code>Path(&quot;trip&quot;) / &quot;day1&quot; / &quot;plan.md&quot;</code>, what do <code>.name</code>, <code>.stem</code>, <code>.suffix</code> and <code>.parent</code> give? <span class="from">· <a href="paths-in-code.html">Paths, now inside a program</a></span></p><details><summary>show answer</summary><p><code>plan.md</code>, <code>plan</code>, <code>.md</code> and <code>trip/day1</code>. The name is the last part, the stem is the name without its ending, the suffix is the ending from the last dot, and the parent is everything before the last part.</p></details></div><h2 id="idea">idea</h2>
-<p>An assert line is a claim about your code. When the claim is true, Python goes on. When it is false, Python stops.</p>
-<p class="term"><dfn>assert</dfn> assert CONDITION does nothing when it is true; when false, it stops the program with AssertionError</p>
-<p>Claims like these, kept in a file, make a test file.</p>
-<p class="term"><dfn>test file</dfn> a program that runs your code on answers you know, and stops loudly when one comes out wrong</p>
-<p>Write the test before the function.</p>
-<p class="term"><dfn>test first</dfn> writing the test before the code, so you watch it fail before you make it pass</p>
-<p>Run it then, and it fails: the function does not exist yet. That failure is proof. A test that can never fail checks nothing. Then write the code and run the test again: ok.</p>
-<p>The test lives in test.py, the function in total.py, side by side in one folder. The first line of test.py joins them.</p>
-<p class="term"><dfn>import</dfn> from MOD import NAME loads MOD.py from the running file&#x27;s folder, or a package, and gives you NAME</p>
-<p>So <code>from total import total</code> takes the function total out of total.py. Without total.py, Python stops at that line: <code>ModuleNotFoundError: No module named &#x27;total&#x27;</code>.</p>
-<p>The test stays after that. Change total next month, run test.py, and you know at once if you broke it.</p>
-<p>One warning: <code>python3 -O</code> skips every assert. So asserts check your own code, in tests; they never guard what a user types.</p>
+<main><article><p class="label">programming · 25 min</p><h1>A test before the code</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program computes an average as <code>total / len(line)</code>, where <code>line</code> is the text &quot;60 72 63&quot; and the three numbers were split into a list <code>speeds</code>. It prints 24.375 and no error. Why did neither Python nor a type checker complain? <span class="from">· <a href="debugging-review.html">All the bug habits, together</a></span></p><details><summary>show answer</summary><p><code>len</code> works on a string as well as on a list, and both give a whole number, so every kind fits. <code>len(line)</code> is 8, the number of characters. The mistake is in the meaning, and only the expected value, 65.0, shows it.</p></details></div><div class="quiz"><p>A Python generator reads a log file and has a <code>try</code> around the one call that may fail, inside its <code>for</code> loop. What would change if the <code>try</code> were around the whole <code>for</code> loop? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>The first broken line would raise out of the loop, the <code>except</code> would run once, and the lines after it would never be read. With the <code>try</code> inside the loop, only that one line&#x27;s step is skipped and the loop goes on to the next line.</p></details></div><div class="quiz"><p>For the Python path <code>Path(&quot;trip&quot;) / &quot;day1&quot; / &quot;plan.md&quot;</code>, what do <code>.name</code>, <code>.stem</code>, <code>.suffix</code> and <code>.parent</code> give? <span class="from">· <a href="paths-in-code.html">Paths, now inside a program</a></span></p><details><summary>show answer</summary><p><code>plan.md</code>, <code>plan</code>, <code>.md</code> and <code>trip/day1</code>. The name is the last part, the stem is the name without its ending, the suffix is the ending from the last dot, and the parent is everything before the last part.</p></details></div><h2 id="idea">idea</h2>
+<p>Every bug hunt of the last lessons began with an expected value: this input should give that answer. You worked it out by hand, used it once, and it was gone. Next month you change the function, and nobody compares again.</p>
+<p>Written into a file as code, the same expected value can be compared by the machine, after every change, in a second. One line of Python makes such a claim.</p>
+<p class="term"><dfn>assert</dfn> <code>assert CONDITION</code> does nothing when the condition is true. When it is false, it stops the program with an <code>AssertionError</code>, and the traceback shows the line.</p>
+<p class="term"><dfn>test</dfn> a piece of code that runs your code on an input whose answer is known, and fails loudly when the answer comes out different.</p>
+<p>A file of such lines beside your code is a test file. It imports the function, as the lesson on modules showed, makes its claims, and prints <code>ok</code> at the end. Reaching that line means every claim held.</p>
+<p>The habit this lesson is named for is about order.</p>
+<p class="term"><dfn>test first</dfn> writing the test before the code it checks, running it to see it fail, and then writing code until it passes.</p>
+<p>Why watch it fail? A test that cannot fail checks nothing, and from a passing run alone you cannot tell such a test from a good one. The failing run is the proof that the test is able to notice. There is a second gain. To write the test you must decide what the function should do, for an ordinary input and for the awkward ones: nothing at all, a single item, a value on a border. You decide that while the function is still a name, before any code tempts you to call whatever it does &quot;right&quot;.</p>
+<p>Then the test stays. Change the function next month, run the test file, and you know in a second whether you broke it.</p>
 <h2 id="example">example</h2>
-<p>The minutes you read this week, added up, and two lines that say what the sum must be.</p>
-<figure class="code"><figcaption>python</figcaption><pre>def total(numbers):
-    result = 0
-    for n in numbers:
-        result = result + n
-    return result
+<p>First the claim itself. In <code>~/code/python</code>, write <code>claims.py</code>, and guess how far it gets:</p>
+<figure class="code"><figcaption>python</figcaption><pre>assert 2 + 2 == 4
+print(&quot;the first claim holds&quot;)
+assert 0.1 + 0.2 == 0.3
+print(&quot;the second claim holds&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 claims.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>the first claim holds
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/claims.py&quot;, line 3, in &lt;module&gt;
+    assert 0.1 + 0.2 == 0.3
+           ^^^^^^^^^^^^^^^^
+AssertionError</pre></figure>
+<p>A true claim passes without a sound. The false one stopped the program at its line. It is the float surprise from the lesson on floats, and the claim to make about floats is <code>assert math.isclose(0.1 + 0.2, 0.3)</code>. Note what the report leaves out: it names the line, and not the value that came out.</p>
+<p>Now test first. You want a function <code>longest(words)</code> that returns the longest word of a list. Before writing it, write what it must do. This is <code>pick_check.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from pick import longest
 
-
-assert total([25, 40, 15]) == 80
-assert total([]) == 0
+assert longest([&quot;tea&quot;, &quot;juice&quot;, &quot;milk&quot;]) == &quot;juice&quot;
+assert longest([&quot;tea&quot;]) == &quot;tea&quot;
+assert longest([]) is None
 print(&quot;ok&quot;)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>ok</pre></figure>
+<p>The third line is a decision: for an empty list the function answers <code>None</code>. Run <code>python3 pick_check.py</code>. The last line it prints is:</p>
+<figure class="code"><figcaption>output</figcaption><pre>ModuleNotFoundError: No module named &#x27;pick&#x27;</pre></figure>
+<p>It fails, as it should: there is no code yet. Now write <code>pick.py</code> in the shortest way that comes to mind:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def longest(words):
+    return max(words, key=len)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Traceback (most recent call last):
+  File &quot;/home/you/code/python/pick_check.py&quot;, line 5, in &lt;module&gt;
+    assert longest([]) is None
+           ~~~~~~~^^^^
+  File &quot;/home/you/code/python/pick.py&quot;, line 2, in longest
+    return max(words, key=len)
+ValueError: max() iterable argument is empty</pre></figure>
+<p>Two claims passed, and the third found something. <code>max</code> cannot take an empty list. Without the test, the first empty list of some later day would have found it, in the middle of other work. Add two lines to the function:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def longest(words):
+    if not words:
+        return None
+    return max(words, key=len)</pre></figure>
+<p>Now <code>python3 pick_check.py</code> prints <code>ok</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>assert</code> is a short way to write an <code>if</code> with a <code>raise</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> assert total([]) == 0              assert total([]) == 0, &quot;empty&quot;
+
+ is short for                       is short for
+
+ if not (total([]) == 0):           if not (total([]) == 0):
+     raise AssertionError               raise AssertionError(&quot;empty&quot;)</pre></figure>
+<p>So a failed claim is an ordinary exception, with an ordinary traceback. What comes after a comma is the message. Putting the value there makes the report say more: with <code>assert total(days) == 80, total(days)</code>, a wrong function that returns 75 gives <code>AssertionError: 75</code>.</p>
+<p>The loop of test first has three steps, and it turns for every new case:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> write one claim --&gt; run: it fails --&gt; write code --&gt; run: ok
+       ^             (the proof that                   |
+       |              it can fail)                     |
+       +------------- the next case &lt;------------------+</pre></figure>
+<p>Asserts are for checking your own code and for nothing else. Python can be started as <code>python3 -O file.py</code>, and then every <code>assert</code> line is skipped. A check on what a user typed must be an <code>if</code> with a <code>raise</code>, which stays.</p>
+<p>What does a passing test file prove? That the code is right for the cases in it. It says nothing about the others. A function that returned <code>len(numbers) * 2</code> would pass <code>total([1, 2, 3]) == 6</code> and <code>total([]) == 0</code>. So choose cases the way you chose inputs when hunting bugs. Take the edges: nothing, one item, a border. And take inputs in which every item leaves its own mark on the answer.</p>
+<p>A test file is also where a bug hunt should end. The case that showed the bug, such as <code>[1, 10, 100]</code> should average 37.0, goes into the test file as one more claim before you repair the function. It fails, you repair, it passes, and that bug can never come back unnoticed.</p>
+<p>One thing about the import. <code>from total import total</code> runs <code>total.py</code> from top to bottom, as every import does. Lines at its top level that print or ask for input would run inside every test. Keep such lines under <code>if __name__ == &quot;__main__&quot;:</code>, or out of the file.</p>
+<p>A plain test file has two limits. It stops at the first false claim, so the claims after it are never tried. And its report does not show the two values that differed. The next lesson&#x27;s tool removes both.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write test.py first, watch it fail, then write total.py and watch the test pass.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/test &amp;&amp; cd ~/code/test</code> and press Enter. Type <code>nvim test.py</code>, press i, and type:</p>
+<p>Test first, for a function that adds up a list. The files live in a folder of their own.</p>
+<ol><li>Make the folder and go there: <code>mkdir -p ~/code/test &amp;&amp; cd ~/code/test</code>. Write <code>test.py</code>:</li></ol>
 <figure class="code"><figcaption>python</figcaption><pre>from total import total
 
 assert total([1, 2, 3]) == 6
 assert total([]) == 0
 print(&quot;ok&quot;)</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run <code>python3 test.py</code>. Read the last line of what it prints.</p>
-<p>Now <code>nvim total.py</code>, press i, and type the first five lines of the example. Neovim indents after a colon, so type no spaces of your own; before <code>return</code>, press Backspace until the cursor sits under the f of for. Save with Esc and <code>:wq</code>. Run <code>python3 test.py</code> again.</p>
-<p>Last, think: a friend writes <code>def total(numbers): return len(numbers) * 2</code>. Does your test.py still print ok? Write one more assert that catches it.</p>
-<details class="hint"><summary>show hint</summary><pre>Work out len([1, 2, 3]) * 2 and len([]) * 2 by hand.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first run ends with ModuleNotFoundError: No module named &#x27;total&#x27;. Good: the test fails before the code exists.
+<ol start="2"><li>Predict the last line of output, then run <code>python3 test.py</code>.</li><li>Write <code>total.py</code>: a function <code>total(numbers)</code> that starts a result at 0, adds every number in a loop, and returns the result. Do not use <code>sum</code>. Run the test again.</li><li>Predict: someone replaces your function with <code>def total(numbers): return len(numbers) * 2</code>. Does <code>test.py</code> still print <code>ok</code>? Try it. Then add one claim to <code>test.py</code>, above the print, that catches this wrong function, and watch it fail. Put your own function back and watch it pass.</li><li>Predict, then try: with the wrong function in place once more, what does <code>python3 -O test.py</code> print? Put your function back afterwards.</li><li>Change one thing: in <code>test.py</code>, remove the word <code>assert</code> from the line with <code>[1, 2, 3]</code>, and make that claim false by writing 7. What does the test print now, and why? Put the line back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 4, work out len([1, 2, 3]) * 2 and len([]) * 2 by hand,
+then look for a list where the wrong function and the right one
+must differ. For step 6, ask what Python does with a line that is
+only a comparison.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. ModuleNotFoundError: No module named &#x27;total&#x27;. The test fails
+   before the code exists, which is what a new test should do.
 
-total.py:
-def total(numbers):
-    result = 0
-    for n in numbers:
-        result = result + n
-    return result
+3. total.py:
 
-The second run prints ok.
+   def total(numbers):
+       result = 0
+       for n in numbers:
+           result = result + n
+       return result
 
-The friend&#x27;s total gives 6 for [1, 2, 3] and 0 for [], so your test passes a wrong function. assert total([10]) == 10 catches it: the friend&#x27;s version gives 2.</pre></details>
+   python3 test.py prints ok.
+
+4. It still prints ok: len([1, 2, 3]) * 2 is 6 and len([]) * 2 is
+   0. The test passes a wrong function. One more claim:
+
+   assert total([10]) == 10
+
+   The wrong function gives 2 for it, and the run ends in
+   AssertionError at that line. With your own function back, ok.
+
+5. ok. With -O every assert is skipped, so nothing is checked and
+   the print is reached.
+
+6. ok. The line total([1, 2, 3]) == 7 is worked out to False, and
+   the result is thrown away. Without assert a comparison claims
+   nothing.
+
+test.py at the end:
+
+   from total import total
+
+   assert total([1, 2, 3]) == 6
+   assert total([]) == 0
+   assert total([10]) == 10
+   print(&quot;ok&quot;)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does Python raise when an assert&#x27;s condition is false?</p><details><summary>show answer</summary><p>AssertionError</p></details></div>
-<div class="quiz"><p>Which line takes the function total out of total.py?</p><details><summary>show answer</summary><p>from total import total</p></details></div>
-<div class="quiz"><p>What should a new test do before you write the code?</p><details><summary>show answer</summary><p>Fail.</p></details></div>
+<div class="quiz"><p>In Python, what does the line <code>assert total([]) == 0</code> do when the function returns 0, and what does it do when the function returns 5?</p><details><summary>show answer</summary><p>With 0 the condition is true and nothing happens: the program goes on. With 5 the condition is false, and the program stops with an <code>AssertionError</code> whose traceback shows that line.</p></details></div>
+<div class="quiz"><p>Why run a new test before the code it checks exists, when you know it will fail?</p><details><summary>show answer</summary><p>The failing run proves that the test is able to fail. A test that passes whatever the code does checks nothing, and a passing run alone cannot show the difference. Writing it first also makes you decide what the code should do before you write it.</p></details></div>
+<div class="quiz"><p>A Python test file checks <code>total([1, 2, 3]) == 6</code> and <code>total([]) == 0</code>, and both pass. Is the function correct? Give a reason.</p><details><summary>show answer</summary><p>Not for certain. A test proves only the cases in it. A function that returns <code>len(numbers) * 2</code> passes both. A case such as <code>total([10]) == 10</code>, where the wrong idea and the right one must differ, would catch it.</p></details></div>
+<div class="quiz"><p>A Python program checks a user&#x27;s input with <code>assert age &gt;= 0</code>. Why is that a mistake, and what should it use?</p><details><summary>show answer</summary><p>Started with <code>python3 -O</code>, Python skips every <code>assert</code>, and the check is gone. Asserts are for testing your own code. A check on outside data should be an <code>if</code> that raises an error such as <code>ValueError</code>.</p></details></div>
+<div class="quiz"><p>You have found and understood a bug with the input <code>[1, 10, 100]</code>. What do you do with that input before repairing the function, and why?</p><details><summary>show answer</summary><p>Write it into the test file as a claim with the answer you expect, and run it to see it fail. After the repair it passes, and from then on every run of the tests would notice if the same bug came back.</p></details></div>
+<div class="quiz"><p>A line in a Python test file reads <code>total([1, 2, 3]) == 7</code>, with no <code>assert</code> in front, and the function returns 6. What happens when the file runs?</p><details><summary>show answer</summary><p>Nothing. Python works out the comparison, gets <code>False</code>, and throws the result away. Only <code>assert</code> turns a false comparison into an error.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing the code first and the test after: you never see the test fail, so you never know it can. Run the test once before the code exists.</li><li>Writing <code>total([]) == 0</code> without assert: Python works it out and throws the answer away. Start the line with assert.</li><li>Checking what a user typed with assert: <code>python3 -O</code> removes the check. Use an if and an error message for that.</li></ul>
+<ul><li>Writing the code first and the test after. You never see the test fail, so you never learn whether it can. Run the test once before the code exists.</li><li>A comparison without <code>assert</code>. The line is worked out and dropped, and the test passes whatever the code does. Start every claim with <code>assert</code>.</li><li>Testing only the ordinary case. Bugs sit at the edges. Add the empty list, a single item and a border value.</li><li>Writing <code>assert(x == 1, &quot;message&quot;)</code> with brackets round both parts. That is a pair, and a pair that is not empty counts as true. Python warns that the assertion is always true. Leave the brackets out.</li><li>Checking what a user typed with <code>assert</code>. <code>python3 -O</code> removes it. Use an <code>if</code> and raise an error.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An <code>assert</code> is a claim in code: silent when true, an <code>AssertionError</code> when false.</li><li>A test file runs your code on inputs whose answers you know, and it stays, so every later change is checked.</li><li>Test first: write the claim, see it fail, write the code, see it pass.</li><li>A passing test proves the cases in it, so choose edges and inputs that tell wrong ideas from right ones.</li><li>Every bug you fix becomes one more claim.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: pytest, a tool that finds every test and runs it for you.</p><button class="finish" data-id="tests-first" data-after="debugging-review"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: pytest, a tool that finds every test in a folder, runs them all even when one fails, and shows both sides of a claim that did not hold.</p><button class="finish" data-id="tests-first" data-after="debugging-review"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

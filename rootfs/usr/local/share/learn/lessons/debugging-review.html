@@ -2,52 +2,112 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>All the bug habits, together</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>All the bug habits, together</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which one-letter pdb command runs the program on to the next stop? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p><code>c</code></p></details></div><div class="quiz"><p>Why does the debugging method ask you to write down the expected answer before running the program? <span class="from">· <a href="debugging-method.html">A bug is found by method</a></span></p><details><summary>show answer</summary><p>A bug is a gap between expected and real. Without an expected value fixed in advance there is nothing to measure against, and a wrong answer that came without an error looks fine. It also stops you from adjusting what you &quot;expected&quot; to fit what you see.</p></details></div><div class="quiz"><p>Why is <code>line.split(&quot;,&quot;)</code> the wrong way to take a CSV line apart in Python? <span class="from">· <a href="json-and-csv.html">JSON and CSV</a></span></p><details><summary>show answer</summary><p>A cell may itself hold a comma, and CSV then wraps the cell in double quotes. <code>split</code> knows nothing of that rule and cuts inside the cell. <code>csv.reader</code> applies the rules and gives the cells as they were meant.</p></details></div><h2 id="idea">idea</h2>
-<p>This lesson puts the debugging habits together, in order. Each one is a step you already know.</p>
-<ul><li>Say what you expected, and work it out by hand first.</li><li>Run it and read what comes back. An error? Read the last line of the traceback first: it names the error.</li><li>Cut in the middle with a print, or stop there with <code>breakpoint()</code>. Right in the middle means the bug is below; wrong means it is above.</li><li>Look closely at what is left, often a single line.</li><li>Fix one thing, then run again.</li></ul>
-<p>Bugs come in two kinds. Some stop the program with an error that names its line, such as a <code>TypeError</code>. Others give no error at all and simply answer wrong; only your expected value catches them. That is why saying what you expect comes first: without it, a wrong answer with no error looks fine.</p>
+<main><article><p class="label">programming · 28 min</p><h1>All the bug habits, together</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program stops with a traceback that names a line inside a function. What can you learn by running it with <code>python3 -m pdb</code> that the traceback does not show? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p>The values. Pdb stops the program at the failing line with everything as it was, so <code>p</code> shows what each name held at that moment, and <code>u</code> moves to the calling function to show what it was working on. The traceback shows only where the calls were.</p></details></div><div class="quiz"><p>Why does the debugging method ask you to write down the expected answer before running the program? <span class="from">· <a href="debugging-method.html">A bug is found by method</a></span></p><details><summary>show answer</summary><p>A bug is a gap between expected and real. Without an expected value fixed in advance there is nothing to measure against, and a wrong answer that came without an error looks fine. It also stops you from adjusting what you &quot;expected&quot; to fit what you see.</p></details></div><div class="quiz"><p>Why is <code>line.split(&quot;,&quot;)</code> the wrong way to take a CSV line apart in Python? <span class="from">· <a href="json-and-csv.html">JSON and CSV</a></span></p><details><summary>show answer</summary><p>A cell may itself hold a comma, and CSV then wraps the cell in double quotes. <code>split</code> knows nothing of that rule and cuts inside the cell. <code>csv.reader</code> applies the rules and gives the cells as they were meant.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lessons gave you a method and four tools: the type checker, the debug print, halving and the debugger. This lesson puts them in order. The order comes from one question: who notices the bug, and when?</p>
+<p>Some mistakes are noticed for you, before the program runs. Python refuses a file with a <code>SyntaxError</code>. The type checker reports kinds that do not fit, on every line. These cost seconds, so look there first: run <code>pyright file.py</code>, or read the marks in Neovim, before any hunt.</p>
+<p>Some are noticed during the run. The program stops with a traceback, which names the kind of error and the line. Read its last line first, then the block above it, and climb when that line was only handed a bad value.</p>
+<p>The rest are noticed by nobody but you. The program ends, the kinds were right, and the answer is wrong. Only an expected value, worked out by hand, shows that anything happened. For these there is the method:</p>
+<ul><li>Prepare: write down what you expect.</li><li>Repeat: one command that shows the bug every time, on the smallest input that still shows it.</li><li>Halve: look at the middle, with a debug print or a breakpoint, to find where right turns into wrong.</li><li>Change one thing, predict, run again, and undo what did not help.</li></ul>
+<p>Two more kinds stay hidden longer still. A program that was right last month and is wrong today needs an old result to compare with, and <code>git bisect</code> to find the commit. A program that is right on your input and wrong on another needs that other input.</p>
+<p>One rule holds on every level, and this lesson&#x27;s example is about it. Judge a change at the point it touches, not by the final answer. A program can hold two bugs, and two bugs can hide each other.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, your typing speeds from three lessons, in words a minute. You expect the average: 60 + 72 + 63 is 195, and 195 / 3 is 65.0. Save this as <code>speed.py</code> and run it:</p>
+<p>In <code>~/code/python</code>, your typing speeds from three sessions, in words a minute. The average should be 195 / 3 = 65.0. Write <code>speed.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>line = &quot;60 72 63&quot;
 speeds = line.split()
 total = 0
 for s in speeds:
     total = total + int(s)
 print(total / len(line))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 speed.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>24.375</pre></figure>
-<p>No error, but wrong. Cut in the middle: <code>print(f&quot;{total=}&quot;)</code> after the loop shows <code>total=195</code>. Right, so the bug is below, in the last line. <code>print(f&quot;{len(line)=}&quot;)</code> shows <code>len(line)=8</code>. <code>len(line)</code> counts the characters of the text, digits and spaces. The number of speeds is <code>len(speeds)</code>, 3. One word was wrong, and the program never said so. With <code>len(speeds)</code>, it prints 65.0.</p>
+<p>No error, and <code>pyright speed.py</code> reports nothing: every kind fits. So it is a job for the method. The bug repeats. Halve: a <code>print(f&quot;{total=}&quot;)</code> after the loop shows <code>total=195</code>. Right, so the bug is below, and one line is left. <code>print(f&quot;{len(line)=}&quot;)</code> shows <code>len(line)=8</code>: the length of the text, digits and spaces. The number of speeds is <code>len(speeds)</code>. One word was wrong, and both words have the same kind, which is why no checker could see it.</p>
+<p>Now the case that surprises. Someone hands you a function with the remark that it was &quot;a bit high, so I adjusted it&quot;. Write <code>patched.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def average(speeds):
+    total = speeds[0]
+    for s in speeds:
+        total = total + s
+    return total / (len(speeds) + 1)
+
+
+print(average([60, 72, 63]))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>63.75</pre></figure>
+<p>Expected 65.0. The gap, 1.25, says little, so make a smaller case that speaks. <code>average([10])</code> should give 10.0, and it does. That is a wrong program with a right answer, so try another: <code>average([1, 10, 100])</code> should give 37.0 and gives 28.0. Halve with <code>print(f&quot;{total=}&quot;)</code> before the <code>return</code>: <code>total=112</code>, where 111 is expected. One too many, and 1 is the first item: it is counted twice, once as the start and once by the loop. Change that one thing, <code>total = 0</code>, and run:</p>
+<figure class="code"><figcaption>output</figcaption><pre>total=111
+27.75</pre></figure>
+<p>The final answer has moved away from 37.0. This is the moment when people undo a correct change. Look at the point the change touched: the total is 111, which is right. So the first half of the function is now right, and the rest of the gap is below it. One line is left, and its <code>+ 1</code> has no reason to be there. Without it the function gives 37.0, and 65.0 for the real speeds.</p>
+<p>There were two bugs. The second was the &quot;adjustment&quot;: a change that made the first bug&#x27;s answer look better without removing its cause. Together they gave 10.0 for one item and nearly 65 for three. Each look at the middle was a clear answer all the same.</p>
+<h2 id="deeper">deeper</h2>
+<p>All the levels in one table, from the cheapest find to the dearest:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> when it shows     who tells you              what to do
+ ---------------   ------------------------   -------------------------
+ before the run    Python: SyntaxError        read the line it names
+ before the run    pyright: kinds differ      read the two kinds
+ during the run    a traceback                last line, then climb
+ at the end        only your expected value   repeat, halve, one change
+ weeks later       only an old result         git bisect
+ on other input    only that input            keep the case</pre></figure>
+<p>Going down the table, the machine helps less and you bring more. It can check syntax and kinds, because both are written in the code. It cannot check what you meant, because that is nowhere in the code. An expected value is your meaning written down, and the lower rows work only if you have one.</p>
+<p>That explains why the levels are worth taking from the top. A mistake caught by the checker costs a glance. The same mistake found from a wrong total costs a hunt. <code>practice.py</code> in the exercise fails with a <code>TypeError</code> at run time, and pyright reports the same line before the run.</p>
+<p>It also explains the two-bug case. With one bug, the final answer moves toward the expected value when you repair it. With two, a correct repair can move it away. The final answer measures the whole program. A value in the middle measures only what is above it, and that is the measurement halving uses: after the first repair, everything above the print was right, whatever the last line still did.</p>
+<p>Choosing the tool follows from what you need to see. For the history of a value over many turns, use a debug print in the loop. For one moment in full, with the waiting calls, use the debugger. For &quot;which commit&quot;, <code>git bisect</code>. For &quot;which line of a long input&quot;, halve the input.</p>
+<p>The last row of the table has no tool yet. The case that showed a bug, <code>[1, 10, 100]</code> should give 37.0, is worth more than the hunt it served. Kept in a file and run again after every change, it would notice the bug&#x27;s return at once. That is a test, and the next lesson starts there.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess what <code>len(&quot;60 72 63&quot;)</code> and <code>len(&quot;60 72 63&quot;.split())</code> give, then check:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(len(&quot;60 72 63&quot;), len(&quot;60 72 63&quot;.split()))&#x27;</pre></figure>
-<p>Then your practice minutes this week, added up. Save this as <code>practice.py</code>, say what you expect, and run it:</p>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what do <code>len(&quot;60 72 63&quot;)</code> and <code>len(&quot;60 72 63&quot;.split())</code> give? Check with <code>python3 -c</code>.</li><li>Your practice minutes of three days, added up. Write <code>practice.py</code> from the block below. Before you run anything, say what you expect it to print. Then take the levels from the top: predict what <code>pyright practice.py</code> reports, run it, and only then run the program. Repair the one thing.</li></ol>
 <figure class="code"><figcaption>python</figcaption><pre>line = &quot;30 45 20&quot;
 total = 0
 for m in line.split():
     total = total + m
 print(f&quot;{total} minutes&quot;)</pre></figure>
-<p>Read the last line of what comes back, then the line above it. Fix the one thing and run it again.</p>
-<p>Last, find a bug in your head. Someone starts with <code>total = &quot;&quot;</code> instead of <code>total = 0</code>, and does not change the loop. Will Python stop with an error? What does the program print?</p>
-<details class="hint"><summary>show hint</summary><pre>The error is a `TypeError`. It names two kinds, `int` and `str`: `total` is a number, `m` is text. `int()` turns text into a number.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first check prints 8 3.
+<ol start="3"><li>Find a bug in your head. Someone &quot;repairs&quot; the original by starting with <code>total = &quot;&quot;</code> and changes nothing else. Does pyright report it? Does Python stop? What is printed?</li><li>Type <code>patched.py</code> from the example and repeat the hunt yourself with <code>[1, 10, 100]</code>, one change at a time, writing down the total and the result after each change.</li><li>For each case, name the first move: (a) a program prints the right report on your PC on some runs and a wrong one on others; (b) a script worked in spring, and after many commits it prints a wrong sum; (c) a program reads a file of 5000 lines and its total is 40 too large.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In practice.py, total is a number and m is a piece of text. For
+step 3, ask what + does with two strings, and whether any kind
+fails to fit. For step 5, go back to the method: which of its moves
+is not possible yet in case (a), and what can be halved in (b) and
+in (c)?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 8 and 3: eight characters, three words.
 
-practice.py, fixed (line 4):
+2. Expected: 95 minutes. pyright reports line 4:
+   Operator &quot;+&quot; not supported for types &quot;Literal[0]&quot; and
+   &quot;LiteralString&quot;
+   Python stops at the same line on the first turn:
+   TypeError: unsupported operand type(s) for +: &#x27;int&#x27; and &#x27;str&#x27;
+   The repair is int(m):
 
-line = &quot;30 45 20&quot;
-total = 0
-for m in line.split():
-    total = total + int(m)
-print(f&quot;{total} minutes&quot;)
+       total = total + int(m)
 
-It prints &quot;95 minutes&quot;. int(m) turns each piece of text into a number before it is added.
+   It prints 95 minutes. The checker had the answer before the
+   run.
 
-The last one: no error, since text plus text is allowed. It glues the pieces together and prints &quot;304520 minutes&quot;.</pre></details>
+3. pyright reports nothing: a string plus a string is allowed.
+   Python does not stop. It glues the pieces together and prints
+   304520 minutes. The kinds fit and the answer is wrong, so only
+   the expected 95 catches it.
+
+4. As it stands: total=112, result 28.0.
+   With total = 0: total=111, result 27.75. The total is right;
+   the result is further off.
+   Without the + 1: total=111, result 37.0.
+
+5. (a) Make it repeat: find what differs between a good run and a
+   bad one, such as the order of a set or the time. Nothing else
+   can be done before that.
+   (b) git bisect, with the spring commit as good and today&#x27;s as
+   bad.
+   (c) Halve the input: run the first 2500 lines, for which you
+   can work out or already know the total, and see which half
+   holds the 40 too many.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>len(&quot;hi you&quot;)</code> give?</p><details><summary>show answer</summary><p>6: five letters and the space.</p></details></div>
-<div class="quiz"><p>What does <code>int(&quot;45&quot;) + 1</code> give?</p><details><summary>show answer</summary><p>46</p></details></div>
-<div class="quiz"><p>Which kind of error does <code>30 + &quot;45&quot;</code> raise?</p><details><summary>show answer</summary><p><code>TypeError</code></p></details></div>
+<div class="quiz"><p>A Python program computes an average as <code>total / len(line)</code>, where <code>line</code> is the text &quot;60 72 63&quot; and the three numbers were split into a list <code>speeds</code>. It prints 24.375 and no error. Why did neither Python nor a type checker complain?</p><details><summary>show answer</summary><p><code>len</code> works on a string as well as on a list, and both give a whole number, so every kind fits. <code>len(line)</code> is 8, the number of characters. The mistake is in the meaning, and only the expected value, 65.0, shows it.</p></details></div>
+<div class="quiz"><p>You repair one line of a program and the final answer moves further from the expected value. Does that mean the change was wrong? How do you decide?</p><details><summary>show answer</summary><p>No. A program can hold two bugs that partly hide each other, and removing one shows more of the other. Look at the value at the point the change touched: if it is now what you expected there, the change is right, and the rest of the gap is further down.</p></details></div>
+<div class="quiz"><p>Put these in the order in which they can catch a mistake in a Python program, earliest first: a traceback, your expected value, the type checker.</p><details><summary>show answer</summary><p>The type checker, then a traceback, then your expected value. The checker reads the code before it runs. A traceback comes during the run, when a line fails. A wrong answer that raises no error is caught only at the end, by comparing with what you expected.</p></details></div>
+<div class="quiz"><p>A function that should average a list returns the right value for a list of one item and wrong values for longer lists. What does that tell you about testing with a single small case?</p><details><summary>show answer</summary><p>One case can be right by accident, even in a function with two bugs. A smallest case is good for finding a bug that it shows, and a second, different input is needed before you trust that a function is right.</p></details></div>
+<div class="quiz"><p>A Python script gave correct sums in spring and gives wrong ones now, after forty commits. Which tool fits, and what does it need from you?</p><details><summary>show answer</summary><p><code>git bisect</code>. It needs one commit that was good, one that is bad, and a way to tell good from bad at each commit it offers: a command to run and the result you expect. About six tests find the commit among forty.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Running before saying what you expect. A wrong answer with no error then looks fine. Work the answer out by hand first.</li><li>Fixing three things at once. When it works, you do not know which fix did it. Fix one, run, then the next.</li><li>Reading a traceback from the top. The last line names the error; the line above it shows where.</li></ul>
+<ul><li>Starting a hunt before asking the checker. A mistake that <code>pyright</code> reports in a second can take an hour to find from a wrong total. Take the cheap levels first.</li><li>Undoing a correct change because the final answer got worse. With two bugs that happens. Check the value at the point of the change.</li><li>Adjusting a result until it looks right, as with the <code>+ 1</code>. The cause stays, and the adjustment is a second bug. Find where the value first goes wrong.</li><li>Trusting one passing case. <code>average([10])</code> was right with two bugs in the function. Try an input in which each item leaves its own mark.</li><li>Reading a traceback from the top. The last line names the error and the block above it the place. Read upwards from there.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Ask who can notice the bug: Python before the run, the checker before the run, a traceback during it, or only your expected value.</li><li>Take the cheap levels first, then the method: repeat, halve, change one thing.</li><li>Judge every change at the point it touches; two bugs can hide each other in the final answer.</li><li>A debug print shows history, a debugger one moment, <code>git bisect</code> the commit, a halved input the line.</li><li>A case that once showed a bug is worth keeping.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: writing a test before the code it checks.</p><button class="finish" data-id="debugging-review" data-after="debugging-tools"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: tests. The expected value moves out of your head and into a file, written before the code it checks, so that the machine can compare every time.</p><button class="finish" data-id="debugging-review" data-after="debugging-tools"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

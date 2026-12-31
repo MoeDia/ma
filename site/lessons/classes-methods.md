@@ -152,7 +152,7 @@ The built-in kinds have no back door: `(3).__add__(4)` is 7, and `"moon".__len__
 `class Child(Parent):` makes a class that starts with everything the parent has. The search behind a dot goes from the object to its class, and then on to the parent.
 ```
 
-You have used inheritance without writing any. `FileNotFoundError` is a child of `OSError`, and every error name is a descendant of `Exception`. `class TooLong(ValueError): pass` makes an error of your own, and `except ValueError` catches it, because the question "is this a ValueError?" climbs the same chain. Past that, be slow to inherit. `class Shelf(list)` would get `len` for nothing, and with it `sort`, `reverse`, `clear` and every other method of a list, to be called by anyone. The `Shelf` of the example holds a list as an attribute and offers only what it defines. Inherit when the new thing truly is a kind of the old one. Otherwise put objects together.
+You have used inheritance without writing any. `FileNotFoundError` is a child of `OSError`, and the error names you have caught so far are all descendants of `Exception`. `class TooLong(ValueError): pass` makes an error of your own, and `except ValueError` catches it, because the question "is this a ValueError?" climbs the same chain. Past that, be slow to inherit. `class Shelf(list)` would get `len` for nothing, and with it `sort`, `reverse`, `clear` and every other method of a list, to be called by anyone. The `Shelf` of the example holds a list as an attribute and offers only what it defines. Inherit when the new thing truly is a kind of the old one. Otherwise put objects together.
 
 ## exercise
 A log of hikes. Work in `~/code/python`.

@@ -2,68 +2,202 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: a tool that guards its key</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: a tool that guards its key</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file <code>secrets.sh</code> holds the line <code>export APP_KEY=abc123</code>. You run <code>bash secrets.sh</code> and then a program that reads APP_KEY from the environment. It finds nothing. Why, and which command works? <span class="from">· <a href="security-basics-2.html">Keys need permissions</a></span></p><details><summary>show answer</summary><p><code>bash secrets.sh</code> starts a child shell. The export changed that child&#x27;s environment, which ended with it; a child cannot change its parent. <code>source secrets.sh</code> makes your own shell run the line, so programs started afterwards receive the variable.</p></details></div><div class="quiz"><p>What does <code>int(&quot;45&quot;) + 1</code> give? <span class="from">· <a href="debugging-review.html">All the bug habits, together</a></span></p><details><summary>show answer</summary><p>46</p></details></div><div class="quiz"><p>With Python&#x27;s argparse, what is the difference between a positional argument and an option such as <code>--times 2</code>? <span class="from">· <a href="cli-arguments.html">A script&#x27;s keys: command-line arguments</a></span></p><details><summary>show answer</summary><p>A positional argument is known by its place in the line and is required. An option is known by its name with dashes, so it may stand anywhere and may be left out, and then it holds its default.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new today. You build one small tool from what you know. It adds up what members of a club paid. It is tested first and starts by its own name. It refuses to work without a key, and the key is never written in the code.</p>
-<p>Build it in four pieces and run something after each one.</p>
-<ul><li>The test: write test_total.py first, and watch it fail.</li><li>The function: total.py, until pytest says 1 passed.</li><li>The tool: dues.py with a shebang, and permissions only you hold.</li><li>The key: it comes from the environment, and a missing key stops the tool.</li></ul>
-<p class="term"><dfn>shebang</dfn> the first line of a script, such as #!/usr/bin/env python3: it names the program that runs the file</p>
-<p>Four small habits make a tool you can trust. The test came first, so you saw it fail, then pass: it can tell right from wrong. The shebang and the execute bit let the system start the file as <code>./dues.py</code>. The permission 700 keeps everyone else out of it. The key lives in the environment, so the code can be shared while the secret stays with you. No single habit is hard; the work is doing all four every time.</p>
+<main><article><p class="label">programming · 40 min</p><h1>Project: a tool that guards its key</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file <code>secrets.sh</code> holds the line <code>export APP_KEY=abc123</code>. You run <code>bash secrets.sh</code> and then a program that reads APP_KEY from the environment. It finds nothing. Why, and which command works? <span class="from">· <a href="security-basics-2.html">Keys need permissions</a></span></p><details><summary>show answer</summary><p><code>bash secrets.sh</code> starts a child shell. The export changed that child&#x27;s environment, which ended with it; a child cannot change its parent. <code>source secrets.sh</code> makes your own shell run the line, so programs started afterwards receive the variable.</p></details></div><div class="quiz"><p>You repair one line of a program and the final answer moves further from the expected value. Does that mean the change was wrong? How do you decide? <span class="from">· <a href="debugging-review.html">All the bug habits, together</a></span></p><details><summary>show answer</summary><p>No. A program can hold two bugs that partly hide each other, and removing one shows more of the other. Look at the value at the point the change touched: if it is now what you expected there, the change is right, and the rest of the gap is further down.</p></details></div><div class="quiz"><p>With Python&#x27;s argparse, what is the difference between a positional argument and an option such as <code>--times 2</code>? <span class="from">· <a href="cli-arguments.html">A script&#x27;s keys: command-line arguments</a></span></p><details><summary>show answer</summary><p>A positional argument is known by its place in the line and is required. An option is known by its name with dashes, so it may stand anywhere and may be left out, and then it holds its default.</p></details></div><h2 id="idea">idea</h2>
+<p>This project joins the last four lessons in one small tool: tests written first and run by pytest, a program that starts by its name from any folder, a key that comes through the environment, and a key file that only you can read.</p>
+<p>A club keeps what each member paid in a text file, <code>paid.txt</code>, one line each, such as <code>Ren 40</code>. Anyone who can write that file can change a number. A hash of the file would show the change, but you know the weakness from the lesson on encryption: whoever changes the file can work out the new hash too. The tool closes that gap with the one new piece of this project.</p>
+<p class="term"><dfn>keyed tag</dfn> a hash worked out from a text and a secret key together. The same text and key always give the same tag. Without the key, nobody can work out the right tag for a changed text.</p>
+<p>Python has it in the module <code>hmac</code>: <code>hmac.new(key, text, &quot;sha256&quot;).hexdigest()</code> gives the tag as 64 hexadecimal digits. It wants bytes, and <code>&quot;abc&quot;.encode()</code> gives a string&#x27;s bytes.</p>
+<p>The tool, <code>dues</code>, has two commands. <code>dues seal</code> works out the tag of the ledger and writes it to <code>paid.tag</code>. <code>dues check</code> works the tag out again and compares. A changed ledger no longer fits its tag, and only a holder of the key can make a new one.</p>
+<p>So the key is a real secret here, and the rule of the project is that it appears in one place only: a file with the bits <code>600</code>, outside the project. It is not in the code, not in the repository, and not in a line you type.</p>
+<p>The program has three parts, each with one job.</p>
+<ul><li><code>ledger.py</code> holds two functions, <code>total(text)</code> and <code>tag(text, key)</code>. They know nothing about files, folders or the environment, so a test can call them with plain strings.</li><li><code>test_ledger.py</code> holds the tests. It is written first.</li><li><code>dues.py</code> is the tool. It knows the paths, reads the key, and decides what to print and which exit code to give.</li></ul>
+<p>Build it in pieces, and run something after each piece.</p>
 <h2 id="example">example</h2>
-<p>A sum checked by an assert, and a key read from outside. No key is set here.</p>
-<figure class="code"><figcaption>python</figcaption><pre>import os
+<p>The first piece, tried alone at its edges. Make the folder and start <code>ledger.py</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/dues &amp;&amp; cd ~/code/dues
+nvim ledger.py</pre></figure>
+<figure class="code"><figcaption>python</figcaption><pre>import hmac
 
-parts = [25, 40, 15]
-key = os.environ.get(&quot;DUES_KEY&quot;)
-assert sum(parts) == 80
-print(&quot;key set&quot; if key else &quot;no key&quot;)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>no key</pre></figure>
+
+def tag(text: str, key: str) -&gt; str:
+    return hmac.new(key.encode(), text.encode(), &quot;sha256&quot;).hexdigest()
+
+
+paid = &quot;Aiko 25\nRen 40\nMio 15\n&quot;
+print(tag(paid, &quot;abc123&quot;)[:16])
+print(tag(paid, &quot;abc123&quot;)[:16])
+print(tag(paid.replace(&quot;25&quot;, &quot;20&quot;), &quot;abc123&quot;)[:16])
+print(tag(paid, &quot;abc124&quot;)[:16])</pre></figure>
+<p>Four tags are printed, each cut to its first 16 digits. Predict which of them are equal. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 ledger.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>9523a1a6c14eef3f
+9523a1a6c14eef3f
+d0d58f442926f0da
+172948588a24aba9</pre></figure>
+<p>The first two are equal: nothing random is in a tag, so the same text and key give the same digits on any PC, and yours match these. The third has one payment changed, and no digit is left in place. The fourth is the surprise for anyone who hoped to guess: the text is untouched and the key differs in its last character, and the tag is as different as the third. A tag gives no hint of how close a wrong key was. A guesser learns nothing from a near miss.</p>
+<p>Remove the five trial lines under the function before you go on.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow the key and the ledger through the finished tool:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ~/.config/dues/key.sh   bits rw-------, folder rwx------
+   export DUES_KEY=...
+        |
+        | source: your shell runs the line
+        v
+ bash, your prompt       DUES_KEY in its environment
+        |
+        | copy, at the birth of the child
+        v
+ dues check              os.environ.get(&quot;DUES_KEY&quot;)
+        |
+        |   paid.txt --&gt; text --+
+        |                       +--&gt; tag(text, key) --&gt; 9523a1a6...
+        +--&gt; key ---------------+             |
+                                              v
+                                 equal to paid.tag?   yes: unchanged
+                                                      no:  CHANGED</pre></figure>
+<p>Each lesson has its place in it. The key rests in a file that the kernel opens only for you, and it travels down one branch of the process tree as a copy. The tool reads a name, <code>DUES_KEY</code>, and the code holds no value. The folder <code>~/code/dues</code> can be committed, pushed and shown to anyone: the ledger, the tag and the program reveal nothing that helps to forge a tag.</p>
+<p>Why does <code>tag</code> take the key as a parameter when it could read <code>os.environ</code> itself? Because of the tests. A function that reads the environment can only be tested with the real key set. A function that is handed its key can be tested with <code>&quot;abc123&quot;</code>, on any PC. Only <code>dues.py</code>, the outermost part, touches the world.</p>
+<p><code>hmac.compare_digest(a, b)</code> is used in place of <code>==</code>. Both answer whether two strings are equal. <code>==</code> stops at the first character that differs, so how long it takes says a little about where that is. <code>compare_digest</code> takes the same time wherever they differ.</p>
+<p>The limits are the ones you know. Every program you start runs as you and can read the key file. And a tag proves that the ledger is one that a key holder sealed, not that it is the newest: someone who kept last month&#x27;s <code>paid.txt</code> and <code>paid.tag</code> can put both back, and the check passes.</p>
 <h2 id="exercise">exercise</h2>
-<p>Build the dues tool in its four pieces, in <code>~/code/dues</code>.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/dues &amp;&amp; cd ~/code/dues</code> and press Enter.</p>
-<p>Piece 1: in nvim, write test_total.py with <code>from total import total</code> and one test function, <code>test_adds</code>, that asserts <code>total([25, 40, 15]) == 80</code>. Run <code>uvx pytest -q</code>. First predict: pass or fail?</p>
-<p>Piece 2: write total.py with a function total(parts) that returns <code>sum(parts)</code>. Run <code>uvx pytest -q</code> again.</p>
-<p>Piece 3: write dues.py. Its first line is <code>#!/usr/bin/env python3</code>. It imports os, sys and total, reads DUES_KEY, stops with <code>sys.exit(&quot;no key&quot;)</code> when it is missing, and otherwise prints <code>paid</code> and the total of the numbers given on the command line. Then <code>chmod 700 dues.py</code> and <code>stat -c %a dues.py</code>.</p>
-<p>Piece 4: run <code>DUES_KEY=abc ./dues.py 25 40 15</code>, then <code>./dues.py 25</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The numbers on the command line are in sys.argv[1:], as text. int() turns each one into a number.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Piece 1: pytest fails with an error while collecting: No module named &#x27;total&#x27;. The function does not exist yet.
+<p>Work in <code>~/code/dues</code>. Use the made-up key <code>abc123</code> throughout.</p>
+<ol><li>Piece 1, the tests. Write <code>test_ledger.py</code>. It imports <code>tag</code> and <code>total</code> from <code>ledger</code> and holds <code>PAID = &quot;Aiko 25\nRen 40\nMio 15\n&quot;</code>. Write five test functions: the total of <code>PAID</code> is 80; the total of <code>&quot;&quot;</code> is 0; the tag of <code>PAID</code> with one key is equal to itself; the tag changes when 25 becomes 20; the tag changes when the key does. Predict what <code>uvx pytest -q</code> says now, then run it.</li><li>Piece 2, the function. Add <code>total(text: str) -&gt; int</code> to <code>ledger.py</code>. <code>text.splitlines()</code> gives the lines of a text without their newlines; the amount is the last word of each line. Run <code>uvx pytest -q</code> until it says <code>5 passed</code>.</li><li>Piece 3, the tool. Write <code>dues.py</code>. Its first line is the shebang for Python. It builds the paths of <code>paid.txt</code> and <code>paid.tag</code> from <code>Path.home()</code>. It takes one positional argument, <code>command</code>, with <code>choices=[&quot;seal&quot;, &quot;check&quot;]</code>, which makes <code>argparse</code> refuse any other word. It reads <code>DUES_KEY</code> and ends with <code>sys.exit(&quot;no key: set DUES_KEY&quot;)</code> when it is missing. Then it reads the ledger and works out the total and the tag. For <code>seal</code> it writes the tag and a newline to <code>paid.tag</code> and prints <code>sealed: paid 80</code>. For <code>check</code> it prints <code>unchanged: paid 80</code> when the tags are equal, and ends with <code>sys.exit(&quot;CHANGED since it was sealed&quot;)</code> when they are not, or with a message of its own when <code>paid.tag</code> does not exist. Give it <code>chmod 700</code>.</li><li>Make the ledger with <code>printf &#x27;Aiko 25\nRen 40\nMio 15\n&#x27; &gt; paid.txt</code>. Predict the output and the exit code of <code>./dues.py seal</code>, with no key set. Run it, then <code>echo $?</code>.</li><li>Piece 4, the key. Make the key file with the door closed first:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/.config/dues
+chmod 700 ~/.config/dues
+touch ~/.config/dues/key.sh
+chmod 600 ~/.config/dues/key.sh
+nvim ~/.config/dues/key.sh</pre></figure>
+<p>In the editor, write the one line <code>export DUES_KEY=abc123</code> and save. Then <code>source ~/.config/dues/key.sh</code>, and run <code>./dues.py seal</code> and <code>./dues.py check</code>.</p>
+<ol start="6"><li>Tamper. Open <code>paid.txt</code> in nvim and change <code>Ren 40</code> to <code>Ren 4</code>. Predict what <code>./dues.py check</code> prints and what <code>echo $?</code> shows. Then predict this: a person without your key seals the changed ledger with a guess, <code>DUES_KEY=guess ./dues.py seal</code>. What does your own <code>./dues.py check</code> say now? Put <code>Ren 40</code> back and seal again.</li><li>Piece 5, deploy. Predict, then try: <code>cp dues.py ~/.local/bin/dues</code>, then <code>cd /</code> and <code>dues check</code>. Remove the copy, make a link with <code>ln -s ~/code/dues/dues.py ~/.local/bin/dues</code>, and try again. Why does the link work?</li><li>Change one thing. Add an empty line and then <code>Noa 30</code> to <code>paid.txt</code>, and run <code>dues seal</code>. Read the last line of the traceback. Write a sixth test that fails for the same reason, then repair <code>total</code>, and run the tests and the tool.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Piece 1: with no ledger.py function named total, the import in the
+test file fails before any test runs. Piece 3: argparse first, then
+the key, then the work; hmac.compare_digest(a, b) compares, and
+.strip() removes the newline you wrote after the tag. Step 7: where
+does Python look for the module ledger? In the folder of the program
+file. Which folder is that for a copy, and which for a link? Step 8:
+what does &quot;&quot;.split() give, and what is its last item?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. test_ledger.py:
 
-test_total.py:
-from total import total
+   from ledger import tag, total
+
+   PAID = &quot;Aiko 25\nRen 40\nMio 15\n&quot;
 
 
-def test_adds():
-    assert total([25, 40, 15]) == 80
+   def test_total_adds_the_last_word_of_each_line():
+       assert total(PAID) == 80
 
-Piece 2, total.py:
-def total(parts):
-    return sum(parts)
 
-uvx pytest -q now says 1 passed.
+   def test_total_of_nothing_is_zero():
+       assert total(&quot;&quot;) == 0
 
-Piece 3, dues.py:
-#!/usr/bin/env python3
-import os
-import sys
 
-from total import total
+   def test_tag_is_the_same_for_the_same_text_and_key():
+       assert tag(PAID, &quot;abc123&quot;) == tag(PAID, &quot;abc123&quot;)
 
-key = os.environ.get(&quot;DUES_KEY&quot;)
-if key is None:
-    sys.exit(&quot;no key&quot;)
-print(&quot;paid&quot;, total([int(a) for a in sys.argv[1:]]))
 
-stat -c %a dues.py prints 700.
+   def test_tag_changes_with_the_text():
+       changed = PAID.replace(&quot;25&quot;, &quot;20&quot;)
+       assert tag(PAID, &quot;abc123&quot;) != tag(changed, &quot;abc123&quot;)
 
-Piece 4: DUES_KEY=abc ./dues.py 25 40 15 prints paid 80. ./dues.py 25 prints no key and stops.
 
-If a friend wrote a real key into dues.py and pushed it: first make a new key, because the old one counts as stolen; then change the code to read the new one from the environment.</pre></details>
+   def test_tag_changes_with_the_key():
+       assert tag(PAID, &quot;abc123&quot;) != tag(PAID, &quot;abc124&quot;)
+
+   uvx pytest -q stops while collecting, with
+   ImportError: cannot import name &#x27;total&#x27; from &#x27;ledger&#x27;
+   No test ran. That is the failure you wanted to see first.
+
+2. In ledger.py, above tag:
+
+   def total(text: str) -&gt; int:
+       return sum(int(line.split()[-1]) for line in text.splitlines())
+
+3. dues.py:
+
+   #!/usr/bin/env python3
+   import argparse
+   import hmac
+   import os
+   import sys
+   from pathlib import Path
+
+   from ledger import tag, total
+
+   folder = Path.home() / &quot;code&quot; / &quot;dues&quot;
+   paid = folder / &quot;paid.txt&quot;
+   tag_file = folder / &quot;paid.tag&quot;
+
+   parser = argparse.ArgumentParser(description=&quot;Seal and check.&quot;)
+   parser.add_argument(&quot;command&quot;, choices=[&quot;seal&quot;, &quot;check&quot;])
+   args = parser.parse_args()
+
+   key = os.environ.get(&quot;DUES_KEY&quot;)
+   if key is None:
+       sys.exit(&quot;no key: set DUES_KEY&quot;)
+
+   text = paid.read_text()
+   amount = total(text)
+   now = tag(text, key)
+
+   if args.command == &quot;seal&quot;:
+       tag_file.write_text(now + &quot;\n&quot;)
+       print(&quot;sealed: paid&quot;, amount)
+   elif not tag_file.exists():
+       sys.exit(&quot;never sealed: run dues seal first&quot;)
+   elif hmac.compare_digest(now, tag_file.read_text().strip()):
+       print(&quot;unchanged: paid&quot;, amount)
+   else:
+       sys.exit(&quot;CHANGED since it was sealed&quot;)
+
+4. no key: set DUES_KEY
+   1
+   sys.exit with a text prints it on stderr and gives exit code 1.
+
+5. sealed: paid 80
+   unchanged: paid 80
+
+6. CHANGED since it was sealed
+   1
+   After the stranger&#x27;s seal, paid.tag holds a tag made with the key
+   &quot;guess&quot;. Your check works the tag out with your key, gets other
+   digits, and still says CHANGED. Without the key, nobody can make
+   the pair of files agree.
+
+7. The copy fails:
+   ModuleNotFoundError: No module named &#x27;ledger&#x27;
+   Python looks for modules in the folder of the program file first.
+   For the copy that is ~/.local/bin, where no ledger.py lies. For a
+   link, Python follows the link to the real file, so the folder is
+   ~/code/dues, and dues check prints unchanged: paid 80 from /.
+
+8. IndexError: list index out of range
+   &quot;&quot;.split() is an empty list, and it has no last item. The test:
+
+   def test_total_skips_an_empty_line():
+       assert total(&quot;Aiko 25\n\nRen 40\n&quot;) == 65
+
+   It fails with the same IndexError. The repair:
+
+   def total(text: str) -&gt; int:
+       lines = [line for line in text.splitlines() if line.strip()]
+       return sum(int(line.split()[-1]) for line in lines)
+
+   uvx pytest -q says 6 passed, and dues seal prints
+   sealed: paid 110
+   Because the total is worked out before the tag is written, a
+   ledger that cannot be read was never sealed.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which line makes dues.py start without typing python3?</p><details><summary>show answer</summary><p>The shebang: #!/usr/bin/env python3</p></details></div>
-<div class="quiz"><p>What does permission 700 let others do with dues.py?</p><details><summary>show answer</summary><p>Nothing.</p></details></div>
-<div class="quiz"><p>Where does the key live?</p><details><summary>show answer</summary><p>In the environment, never in the code.</p></details></div>
+<div class="quiz"><p>A file&#x27;s SHA-256 hash is stored beside it to detect changes. Why does that not stop someone who can write both files, and what does a keyed tag change?</p><details><summary>show answer</summary><p>Anyone can work out a plain hash, so the person who changes the file writes the new hash too, and the pair agrees again. A keyed tag is worked out from the text and a secret key together, so without the key the right tag for the changed text cannot be made.</p></details></div>
+<div class="quiz"><p>A Python tool imports a module that lies next to it. Copied alone into <code>~/.local/bin</code> it fails with ModuleNotFoundError, but a symbolic link there to the original file works. Why?</p><details><summary>show answer</summary><p>Python searches the folder of the program file first. For the copy that folder is <code>~/.local/bin</code>, where the module is not. For a link, Python follows it to the real file, whose folder holds the module.</p></details></div>
+<div class="quiz"><p>A function needs a secret key. Why is it better to hand the key to the function as a parameter than to let the function read the environment variable itself?</p><details><summary>show answer</summary><p>A function with a parameter can be tested with a made-up key on any PC, with nothing set up. One that reads the environment works only where the real key is set, and its tests would need the secret. Only the outermost part of the program should touch the environment.</p></details></div>
+<div class="quiz"><p>A tool ends with <code>sys.exit(&quot;no key&quot;)</code> when its key is missing. What does the caller see, on which output, and with which exit code?</p><details><summary>show answer</summary><p>The text <code>no key</code> on stderr, and exit code 1. A string given to <code>sys.exit</code> is printed as an error message, and the program counts as failed, so <code>&amp;&amp;</code> after it does not run the next command.</p></details></div>
+<div class="quiz"><p>A ledger and its keyed tag are both replaced by last month&#x27;s ledger and last month&#x27;s tag. Does a check with the right key notice?</p><details><summary>show answer</summary><p>No. The old pair was sealed with the same key, so the tag fits the text. A tag proves that a key holder sealed this text, not that it is the newest version.</p></details></div>
+<div class="quiz"><p>A project folder holds a program, its tests, a data file and that file&#x27;s keyed tag. The key is in <code>~/.config</code>, mode 600. Which of these may be pushed to a shared repository, and why?</p><details><summary>show answer</summary><p>Everything in the project folder. None of it reveals the key, and the tag cannot be forged without it. The key file stays outside the repository: git would keep it in the history for good and would not even keep its mode.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing total.py before the test: you never see the test fail, so you cannot tell it works. Run the test once before the code exists.</li><li>Typing a real key in front of a command: bash keeps it in its history. Use a throw-away value while learning, and a 600 file for real keys.</li><li>Putting a line, even an empty one, before the shebang: the system no longer finds the program to run it. The shebang is always line 1.</li></ul>
+<ul><li>Writing <code>ledger.py</code> in full before any test. You never see the tests fail, so you do not know that they can. Run them once while the function is still missing.</li><li>Typing the real key in front of the command to try the tool. The line goes into <code>~/.bash_history</code>. Load the key file with <code>source</code>.</li><li>Letting <code>tag</code> read <code>os.environ</code> itself. The tests then need the real key. Hand the key in as a parameter.</li><li>Copying <code>dues.py</code> alone into <code>~/.local/bin</code>. The module beside it stays behind. Link the file, or install the project with <code>uv tool install</code>.</li><li>Comparing the tag before stripping it. The file ends with a newline, so the strings never match. Use <code>.strip()</code> on what you read.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A keyed tag is a hash of text and key together: a changed text cannot be given a fitting tag without the key.</li><li>The key rests in one <code>600</code> file outside the project and reaches the tool through the environment; the code holds only its name.</li><li>Functions that are handed their values can be tested; only the outer program touches files and the environment.</li><li>A tool that fails says why on stderr and gives an exit code that is not 0.</li><li>A copy of a program leaves its modules behind; a link or an installed project does not.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: reading documentation, and finding the answer in it yourself.</p><button class="finish" data-id="proj-dues" data-after="security-basics-2"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: reading documentation, so that a module such as <code>hmac</code> can be learnt from its own pages.</p><button class="finish" data-id="proj-dues" data-after="security-basics-2"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

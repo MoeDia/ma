@@ -31,14 +31,14 @@ print(titles)</pre></figure>
 <figure class="code"><figcaption>python</figcaption><pre>years = {&quot;Kokoro&quot;: 1914, &quot;Emma&quot;: 1815, &quot;Walden&quot;: 1854}
 print(sorted(years))
 print(sorted(years.items(), key=lambda pair: pair[1]))
-print(max(years, key=years.get))
+print(max(years, key=lambda title: years[title]))
 print(sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;]))</pre></figure>
 <p>The new lines print:</p>
 <figure class="code"><figcaption>output</figcaption><pre>[&#x27;Emma&#x27;, &#x27;Kokoro&#x27;, &#x27;Walden&#x27;]
 [(&#x27;Emma&#x27;, 1815), (&#x27;Walden&#x27;, 1854), (&#x27;Kokoro&#x27;, 1914)]
 Kokoro
 [&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;]</pre></figure>
-<p><code>sorted(years)</code> loops over the dictionary, so it gets the keys. With <code>.items()</code> each value is a tuple, and the lambda answers with its year, so the pairs come oldest first. <code>years.get</code> is a function as well: given a title it answers with the year, so <code>max</code> gives the title with the largest year. The last line is the classic trap. Those are strings, and strings compare character by character: <code>&quot;1&quot;</code> comes before <code>&quot;2&quot;</code>, so <code>&quot;10&quot;</code> comes before <code>&quot;2&quot;</code>. <code>key=int</code> sorts them as numbers.</p>
+<p><code>sorted(years)</code> loops over the dictionary, so it gets the keys. With <code>.items()</code> each value is a tuple, and the lambda answers with its year, so the pairs come oldest first. The second lambda is given a title and answers with its year, so <code>max</code> gives the title with the largest year: the key decides, and the title is what comes back. The last line is the classic trap. Those are strings, and strings compare character by character: <code>&quot;1&quot;</code> comes before <code>&quot;2&quot;</code>, so <code>&quot;10&quot;</code> comes before <code>&quot;2&quot;</code>. <code>key=int</code> sorts them as numbers.</p>
 <h2 id="deeper">deeper</h2>
 <p><code>sorted</code> with a key does three things. It calls the key function once on every value and writes the answer beside it. It puts the rows in order of the answers. It hands back the values, without the answers:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> sorted(titles, key=len)
@@ -73,7 +73,7 @@ by votes with reverse=True.</pre></details>
    counts = {&quot;tea&quot;: 3, &quot;milk&quot;: 2, &quot;juice&quot;: 3, &quot;water&quot;: 2}
    print(sorted(counts))
    print(sorted(counts.items(), key=lambda pair: pair[1]))
-   print(max(counts, key=counts.get))
+   print(max(counts, key=lambda name: counts[name]))
 
    [&#x27;juice&#x27;, &#x27;milk&#x27;, &#x27;tea&#x27;, &#x27;water&#x27;]
    [(&#x27;milk&#x27;, 2), (&#x27;water&#x27;, 2), (&#x27;tea&#x27;, 3), (&#x27;juice&#x27;, 3)]
@@ -105,7 +105,7 @@ by votes with reverse=True.</pre></details>
 <div class="quiz"><p>In Python, why does <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;])</code> give [&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;], and what makes it sort by size?</p><details><summary>show answer</summary><p>The values are strings, and strings are compared character by character: &quot;1&quot; comes before &quot;2&quot; and &quot;9&quot;. <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;], key=int)</code> compares the numbers 10, 9 and 2 instead and gives [&#x27;2&#x27;, &#x27;9&#x27;, &#x27;10&#x27;].</p></details></div>
 <div class="quiz"><p>In Python&#x27;s <code>sorted(titles, key=len)</code>, why is it <code>len</code> and not <code>len()</code>?</p><details><summary>show answer</summary><p><code>key=</code> wants the function itself, so that <code>sorted</code> can call it once on every value. <code>len()</code> with brackets would be a call made right there, before the sort starts, and with nothing to measure it is an error.</p></details></div>
 <div class="quiz"><p>A Python list of pairs holds (&quot;tea&quot;, 3), (&quot;milk&quot;, 2), (&quot;juice&quot;, 3) in that order. It is sorted with <code>key=lambda pair: pair[1]</code>. In what order do the three come out, and what rule decides between tea and juice?</p><details><summary>show answer</summary><p>milk, then tea, then juice. Tea and juice have equal keys, and Python&#x27;s sort is stable: values with equal keys keep the order they had before the sort.</p></details></div>
-<div class="quiz"><p>In Python, what does <code>max(counts, key=counts.get)</code> give for the dictionary <code>counts = {&quot;tea&quot;: 3, &quot;milk&quot;: 5}</code>, and how does it work?</p><details><summary>show answer</summary><p>&quot;milk&quot;. <code>max</code> loops over the dictionary&#x27;s keys and calls <code>counts.get</code> on each one, which answers with that key&#x27;s value. It gives back the key whose answer is largest, not the answer itself.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>max(counts, key=lambda name: counts[name])</code> give for the dictionary <code>counts = {&quot;tea&quot;: 3, &quot;milk&quot;: 5}</code>, and how does it work?</p><details><summary>show answer</summary><p>&quot;milk&quot;. <code>max</code> loops over the dictionary&#x27;s keys and calls the lambda on each one, which answers with that key&#x27;s value. It gives back the key whose answer is largest, not the answer itself.</p></details></div>
 <div class="quiz"><p>To rank Python pairs by score with the highest first, and by name from A to Z among equal scores, in which order do you do two sorts, and why?</p><details><summary>show answer</summary><p>Sort by name first, then by score with <code>reverse=True</code>. The last sort decides the main order. Because sorting is stable, pairs with equal scores keep the name order the first sort gave them.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
 <ul><li>Writing <code>titles = titles.sort()</code>. <code>.sort()</code> gives back <code>None</code>, so the name loses its list. Write <code>titles.sort()</code> alone, or <code>titles = sorted(titles)</code>.</li><li>Sorting numbers that are still strings, such as answers from <code>input</code>. <code>&quot;10&quot;</code> lands before <code>&quot;9&quot;</code>. Turn them into numbers first, or sort with <code>key=int</code>.</li><li>Writing <code>key=len()</code> with brackets. That calls the function at once, with nothing in it, and stops with a TypeError. Hand over the name alone.</li><li>Sorting a dictionary and expecting a dictionary. <code>sorted(counts)</code> gives a list of the keys. Sort <code>counts.items()</code> to keep the values with them.</li><li>Sorting by the important thing first when sorting twice. The last sort wins. Sort by the least important key first.</li></ul>

@@ -2,24 +2,24 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The debugger is a door into the program</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>The debugger is a door into the program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program has 1000 lines and its last line prints a wrong value. Using halving, at most how many looks at a value does it take to find the line where it first goes wrong, and why? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>Ten. Each look at the middle of what is left throws away half of it, and 1000 can be halved only ten times before one line is left, because 2 doubled ten times is 1024.</p></details></div><div class="quiz"><p>A type checker reports a mistake inside a Python function that the program never calls, and Python itself never complained about it. How can both be right? <span class="from">· <a href="type-hints.html">Saying what a value is: type hints</a></span></p><details><summary>show answer</summary><p>Python finds a mistake only when the line runs, and that line never ran. A type checker does not run anything: it reads every line and compares the kinds of the values, so it sees lines that no run has reached.</p></details></div><div class="quiz"><p>A Python loop calls <code>f.write(word)</code> for the words &quot;tea&quot;, &quot;milk&quot; and &quot;juice&quot;. What does the file hold, and what was forgotten? <span class="from">· <a href="files-writing.html">Writing something down</a></span></p><details><summary>show answer</summary><p><code>teamilkjuice</code>, on one line. <code>write</code> puts exactly the given characters and adds nothing. Each write needs its own &quot;\n&quot; at the end to make separate lines.</p></details></div><h2 id="idea">idea</h2>
-<p>A print shows only what you thought to ask for. A debugger lets you stop the program and ask anything.</p>
-<p class="term"><dfn>debugger</dfn> a program that runs another, stops it where you say, and shows its variables.</p>
-<p>Python&#x27;s own debugger is called pdb, and it comes with Python. Write <code>breakpoint()</code> on its own line where you want to stop.</p>
-<p class="term"><dfn>breakpoint</dfn> a place where the debugger stops the program so you can look around.</p>
-<p>The program stops there and shows <code>(Pdb)</code>, the debugger&#x27;s prompt. Four commands do most of the work:</p>
-<table class="keys"><tr><td><kbd>p total</kbd></td><td>print a value; any Python expression works, such as p m, total</td></tr><tr><td><kbd>n</kbd></td><td>run the next line</td></tr><tr><td><kbd>c</kbd></td><td>continue to the next stop, or to the end</td></tr><tr><td><kbd>q</kbd></td><td>quit the program</td></tr></table>
-<p>pdb can also run a whole program from its first line: <code>python3 -m pdb week.py</code>. Then <code>l</code> lists the lines around you, and <code>b 4</code> sets a breakpoint at line 4 without changing the file. C programs have their own debugger, gdb, which works the same way and comes later in the C lessons.</p>
-<p>When you are done, take every <code>breakpoint()</code> out of the file. Left in, it stops the program for anyone who runs it.</p>
+<main><article><p class="label">programming · 28 min</p><h1>The debugger is a door into the program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program has 1000 lines and its last line prints a wrong value. Using halving, at most how many looks at a value does it take to find the line where it first goes wrong, and why? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>Ten. Each look at the middle of what is left throws away half of it, and 1000 can be halved only ten times before one line is left, because 2 doubled ten times is 1024.</p></details></div><div class="quiz"><p>A type checker reports a mistake inside a Python function that the program never calls, and Python itself never complained about it. How can both be right? <span class="from">· <a href="type-hints.html">Saying what a value is: type hints</a></span></p><details><summary>show answer</summary><p>Python finds a mistake only when the line runs, and that line never ran. A type checker does not run anything: it reads every line and compares the kinds of the values, so it sees lines that no run has reached.</p></details></div><div class="quiz"><p>A Python loop calls <code>f.write(word)</code> for the words &quot;tea&quot;, &quot;milk&quot; and &quot;juice&quot;. What does the file hold, and what was forgotten? <span class="from">· <a href="files-writing.html">Writing something down</a></span></p><details><summary>show answer</summary><p><code>teamilkjuice</code>, on one line. <code>write</code> puts exactly the given characters and adds nothing. Each write needs its own &quot;\n&quot; at the end to make separate lines.</p></details></div><h2 id="idea">idea</h2>
+<p>A debug print answers one question, and you must think of the question before the run. Each new question costs an edit and another run. Halving tells you where to look, and when you get there you often want to ask five things in a row: what is in this list, how long is it, what did the caller pass, what would this expression give?</p>
+<p>A debugger turns the order round. First you stop the program at a place, alive, with every value still in it. Then you ask.</p>
+<p class="term"><dfn>debugger</dfn> a program that runs another program, stops it where you say, shows its values, and runs it on one line at a time.</p>
+<p class="term"><dfn>breakpoint</dfn> a place where the debugger stops the program. In Python, the line <code>breakpoint()</code> makes one.</p>
+<p class="term"><dfn>pdb</dfn> Python&#x27;s own debugger, which comes with Python. Its prompt is <code>(Pdb)</code>.</p>
+<p>At a stop, pdb shows the file, the line number and the function, and under them, after <code>-&gt;</code>, the line where the program stands. That line has not finished: the lines above it have run, and the lines below have not. Then pdb waits for a command:</p>
+<table class="keys"><tr><td><kbd>p total</kbd></td><td>print a value; any expression works, such as <code>p m, total</code></td></tr><tr><td><kbd>n</kbd></td><td>next: run this line and stop at the following one</td></tr><tr><td><kbd>s</kbd></td><td>step: like <code>n</code>, but go into a function that the line calls</td></tr><tr><td><kbd>c</kbd></td><td>continue: run on to the next breakpoint, or to the end</td></tr><tr><td><kbd>l</kbd></td><td>list the lines around the place where you are</td></tr><tr><td><kbd>u</kbd></td><td>up: look at the call that is waiting for this one</td></tr><tr><td><kbd>d</kbd></td><td>down: go back from there</td></tr><tr><td><kbd>b 7</kbd></td><td>put a breakpoint at line 7, without changing the file</td></tr><tr><td><kbd>q</kbd></td><td>quit; after a <code>breakpoint()</code>, pdb first asks whether to end the program, and you answer <code>y</code></td></tr></table>
+<p>There are two ways in. A <code>breakpoint()</code> written into the file stops the program at that line. Or <code>python3 -m pdb file.py</code> starts the whole program inside pdb, stopped before its first line. Started that way, a program that fails does not end. Pdb stops it at the failing line, with everything as it was.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, the minutes you read this week, added up. You expect 80. Save this as <code>week.py</code>:</p>
+<p>In <code>~/code/python</code>, the minutes you read on three days are added up. You expect 80, and the program prints 15. Write <code>week.py</code> with a breakpoint at the end of the loop:</p>
 <figure class="code"><figcaption>python</figcaption><pre>minutes = [25, 40, 15]
 for m in minutes:
     total = 0
     total = total + m
     breakpoint()
 print(total)</pre></figure>
-<p>Run <code>python3 week.py</code>. At each <code>(Pdb)</code> prompt, type <code>p m, total</code>, then <code>c</code>:</p>
+<p>Run <code>python3 week.py</code>. At each <code>(Pdb)</code> prompt, type what stands after it here:</p>
 <figure class="code"><figcaption>output</figcaption><pre>&gt; /home/you/code/python/week.py(5)&lt;module&gt;()
 -&gt; breakpoint()
 (Pdb) p m, total
@@ -28,33 +28,99 @@ print(total)</pre></figure>
 &gt; /home/you/code/python/week.py(5)&lt;module&gt;()
 -&gt; breakpoint()
 (Pdb) p m, total
-(40, 40)</pre></figure>
-<p>The pairs read (25, 25), then (40, 40). <code>total</code> never grows: line 3 sets it back to 0 every round. It belongs above the loop. Type <code>q</code> to quit.</p>
+(40, 40)
+(Pdb) q
+Quitting pdb will kill the process. Quit anyway? [y/n] y</pre></figure>
+<p>The program stopped at line 5 on the first turn. <code>p m, total</code> printed both values as a pair: 25 and 25. <code>c</code> ran on, round the loop, to the same breakpoint on the second turn: 40 and 40. A running total would be 65 by now. <code>total</code> never grows, because line 3 sets it back to 0 on every turn. That line belongs above the loop.</p>
+<p>Now a program that fails, and the second way in. Write <code>crash.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def average(numbers):
+    return sum(numbers) / len(numbers)
+
+
+def report(days):
+    for name, minutes in days.items():
+        print(name, average(minutes))
+
+
+report({&quot;Mon&quot;: [25, 40], &quot;Tue&quot;: [], &quot;Wed&quot;: [15]})</pre></figure>
+<p>Run it with <code>python3 -m pdb crash.py</code>. Pdb stops before line 1. Type <code>c</code>. The program prints <code>Mon 32.5</code>, then a long traceback that ends in <code>ZeroDivisionError: division by zero</code>, and then:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Uncaught exception. Entering post mortem debugging
+Running &#x27;cont&#x27; or &#x27;step&#x27; will restart the program
+&gt; /home/you/code/python/crash.py(2)average()
+-&gt; return sum(numbers) / len(numbers)
+(Pdb) p numbers
+[]
+(Pdb) u
+&gt; /home/you/code/python/crash.py(7)report()
+-&gt; print(name, average(minutes))
+(Pdb) p name, minutes
+(&#x27;Tue&#x27;, [])
+(Pdb) q</pre></figure>
+<p>The traceback had said where: line 2, inside <code>average</code>. It could not say with which values. The stopped program can: <code>numbers</code> is an empty list, so <code>len</code> is 0. And <code>u</code> moved up to the call that was waiting, in <code>report</code>, where <code>name</code> says which day it was. Nothing was edited, and nothing was run twice.</p>
+<h2 id="deeper">deeper</h2>
+<p>The lesson on tracebacks drew the calls that were waiting as a pile. A traceback is a list of that pile, printed as the program dies. Pdb shows the same pile while it still exists, and <code>u</code> and <code>d</code> walk it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the calls when crash.py stopped          in pdb
+
+ +--------------------------------+
+ | average    numbers = []        |      you start here
+ +--------------------------------+
+ | report     name = &#x27;Tue&#x27;        |      u  goes up to here
+ |            minutes = []        |      d  comes back down
+ +--------------------------------+
+ | &lt;module&gt;   line 10             |      u  once more
+ +--------------------------------+</pre></figure>
+<p>Each call has its own table of local names, as the lesson on scope said, and <code>p</code> reads the table of the call you are looking at. That is why <code>p name</code> fails with a <code>NameError</code> inside <code>average</code> and works one call up. <code>u</code> and <code>d</code> only move your view. The program stays where it stopped.</p>
+<p><code>n</code> and <code>s</code> differ only on a line that calls a function. <code>n</code> runs the whole call and stops at the next line of the function you are in. <code>s</code> goes into the call and stops at its first line, after a line that says <code>--Call--</code>. When you have seen enough in there, <code>r</code> runs on until the function returns.</p>
+<p>A name can collide with a command. If your program has a variable <code>n</code> or <code>c</code>, typing it runs the command. <code>p n</code> prints the variable. A line that starts with <code>!</code> is run as Python inside the stopped program, so <code>!total = 0</code> changes a value. That makes an experiment possible with no edit at all: stop, change one value, type <code>c</code>, and see whether the rest of the run comes out right.</p>
+<p><code>breakpoint()</code> is an ordinary function. It hands the keyboard to pdb, and <code>c</code> hands it back. Run a program with <code>PYTHONBREAKPOINT=0</code> in front, as in <code>PYTHONBREAKPOINT=0 python3 week.py</code>, and every <code>breakpoint()</code> does nothing for that one run.</p>
+<p>Each tool has its strength. A debug print in a loop gives the history, row after row, on one screen. The debugger gives one moment in full, with every value open to questions. Halving says which moment is worth stopping at. C programs have a debugger of the same shape, <code>gdb</code>, which the C lessons use.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess what you will see if you run <code>python3 -c &#x27;x = 5; breakpoint(); print(x)&#x27;</code>, then type <code>p x * 2</code> and <code>c</code> at the <code>(Pdb)</code> prompt. Try it.</p>
-<p>Then type the example into <code>week.py</code> and step through it with <code>p m, total</code> and <code>c</code>, as above. Quit with <code>q</code>. Fix the program: move <code>total = 0</code> above the loop and remove <code>breakpoint()</code>. Run it again.</p>
-<p>Last, think it through. Put <code>breakpoint()</code> back at the end of the loop in your fixed <code>week.py</code>, and type <code>c</code> at every stop. How many times does the program stop, and what is <code>total</code> at the last stop?</p>
-<details class="hint"><summary>show hint</summary><pre>`p` works on any Python calculation, not only a name. For the last one, count the rounds of the loop.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first try shows 10 after p x * 2, then the program&#x27;s own 5 after c.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: you run <code>python3 -c &#x27;x = 5; breakpoint(); print(x)&#x27;</code> and type <code>p x * 2</code>, then <code>c</code>. What appears after each?</li><li>Type the first example into <code>week.py</code> and walk it with <code>p m, total</code> and <code>c</code>, as above. Quit. Repair the program: move <code>total = 0</code> above the loop and take <code>breakpoint()</code> out. Run it.</li><li>Predict, then try: put <code>breakpoint()</code> back at the end of the loop of the repaired <code>week.py</code>, and type <code>p total</code>, then <code>c</code>, at every stop. How many stops are there, and what is <code>total</code> at each?</li><li>Write <code>crash.py</code> from the example and start it with <code>python3 -m pdb crash.py</code>. Do not let it crash this time: type <code>b 7</code>, then <code>c</code>. Where does it stop? Type <code>s</code>, then <code>n</code>, then <code>p numbers</code>. Predict each answer before you press Enter.</li><li>Type <code>c</code> again. The program stops at line 7 for the next day. Predict <code>p name, minutes</code>. Then change one thing without touching the file: type <code>!minutes = [30]</code>, and <code>c</code> twice. What does the program print for Tuesday and Wednesday? Leave with <code>q</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>p works on any expression, not only on a name. A breakpoint inside
+a loop stops once on every turn. In step 4, b 7 stops before line 7
+has run, so nothing has been printed yet; s goes into the call of
+average, and n runs its def line.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. After p x * 2: 10. After c: the program&#x27;s own 5.
 
-week.py, fixed:
+2. week.py, repaired:
 
-minutes = [25, 40, 15]
-total = 0
-for m in minutes:
-    total = total + m
-print(total)
+   minutes = [25, 40, 15]
+   total = 0
+   for m in minutes:
+       total = total + m
+   print(total)
 
-It prints 80. total = 0 now runs once, before the loop, and every round adds to it.
+   80
 
-The last one: 3 stops, one a round, and total is 80 at the last stop.</pre></details>
+3. Three stops, one for each turn, with total 25, then 65, then
+   80. After the third c the program prints 80 and ends.
+
+4. b 7 answers: Breakpoint 1 at /home/you/code/python/crash.py:7
+   c stops at line 7, in report, on the first turn. Nothing has
+   been printed. s shows --Call-- and line 1, the def of average.
+   n moves to line 2, the return line. p numbers shows [25, 40],
+   Monday&#x27;s minutes, handed in as the argument.
+
+5. c prints Mon 32.5 and stops at line 7 again.
+   p name, minutes shows (&#x27;Tue&#x27;, []).
+   After !minutes = [30] and c, the program prints Tue 30.0 and
+   stops for Wednesday. After the second c it prints Wed 15.0, and
+   pdb says the program finished and will be restarted. No crash:
+   the empty list was the only cause. The file is unchanged, so
+   the real repair is still to do.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which one-letter pdb command runs the program on to the next stop?</p><details><summary>show answer</summary><p><code>c</code></p></details></div>
-<div class="quiz"><p>Which line do you write where the program should stop?</p><details><summary>show answer</summary><p><code>breakpoint()</code></p></details></div>
-<div class="quiz"><p>Which pdb command prints the value of <code>total</code>?</p><details><summary>show answer</summary><p><code>p total</code></p></details></div>
+<div class="quiz"><p>A Python program stops with a traceback that names a line inside a function. What can you learn by running it with <code>python3 -m pdb</code> that the traceback does not show?</p><details><summary>show answer</summary><p>The values. Pdb stops the program at the failing line with everything as it was, so <code>p</code> shows what each name held at that moment, and <code>u</code> moves to the calling function to show what it was working on. The traceback shows only where the calls were.</p></details></div>
+<div class="quiz"><p>In Python&#x27;s debugger pdb, what is the difference between the commands <code>n</code> and <code>s</code> on a line that calls a function?</p><details><summary>show answer</summary><p><code>n</code> runs the whole call and stops at the next line of the function you are in. <code>s</code> goes into the called function and stops at its first line, so you can follow what happens inside.</p></details></div>
+<div class="quiz"><p>A Python file has <code>breakpoint()</code> as the last line inside a <code>for</code> loop over a list of three items. You type <code>c</code> at every stop. How many times does the program stop, and why?</p><details><summary>show answer</summary><p>Three times. The breakpoint is an ordinary line of the loop&#x27;s block, so it is reached once on every turn. <code>c</code> runs on only as far as the next time a breakpoint is reached.</p></details></div>
+<div class="quiz"><p>In pdb, stopped inside a function, <code>p name</code> answers with a NameError, and after the command <code>u</code> the same <code>p name</code> prints a value. Why?</p><details><summary>show answer</summary><p>Each call has its own table of local names, and <code>p</code> reads the table of the call you are looking at. <code>name</code> is a local of the calling function. <code>u</code> moves the view up to that call, where the name exists.</p></details></div>
+<div class="quiz"><p>When is a debug print in a loop the better tool, and when is a debugger?</p><details><summary>show answer</summary><p>A print in a loop shows the history: one row for each turn, all on one screen, so you can see where a value first goes wrong. A debugger shows one moment in full: you stop there and ask about any value without knowing the questions in advance.</p></details></div>
+<div class="quiz"><p>A Python program has a variable called <code>n</code>. Stopped in pdb, you type <code>n</code> to see it and the program moves on a line. What happened, and how do you see the variable?</p><details><summary>show answer</summary><p><code>n</code> is pdb&#x27;s command for running the next line, and commands win over names. <code>p n</code> prints the variable.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving <code>breakpoint()</code> in the file. The program then stops on every run, for everyone. Remove it once the bug is found.</li><li>Asking <code>p</code> for a name before its line has run. pdb answers with a <code>NameError</code>. Step on with <code>n</code> first.</li><li>Typing <code>n</code> again and again through a long loop. Use <code>c</code> to jump to the next stop instead.</li></ul>
+<ul><li>Leaving <code>breakpoint()</code> in the file. The program then stops on every run, for everyone who runs it. Take it out when the bug is found.</li><li>Asking <code>p</code> for a name whose line has not run yet. Pdb answers <code>*** NameError</code>. The line after <code>-&gt;</code> has not run: type <code>n</code> first.</li><li>Typing <code>n</code> again and again through a long loop. Put the breakpoint where it matters and use <code>c</code> to jump from stop to stop.</li><li>Stopping somewhere and then wondering what to ask. A debugger does not replace the method. Know the expected value first, then stop where right turns into wrong.</li><li>Taking a value changed with <code>!</code> for a repair. It lasts for that one run. Write the change into the file.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A debugger stops a running program with all its values, and you ask after it has stopped.</li><li><code>breakpoint()</code> in the file stops there; <code>python3 -m pdb file.py</code> runs the whole program inside pdb and stops at a crash.</li><li><code>p</code> prints, <code>n</code> runs a line, <code>s</code> goes into a call, <code>c</code> runs on, <code>u</code> and <code>d</code> move between the waiting calls, <code>q</code> quits.</li><li>The stopped program is the pile of calls of a traceback, still alive: each call has its own names.</li><li>A print shows history, a debugger shows one moment, and halving says which moment.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, all the debugging habits together, on two new bugs.</p><button class="finish" data-id="debugging-tools" data-after="debugging-bisect"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: all the debugging tools on new bugs, with a way to choose between them.</p><button class="finish" data-id="debugging-tools" data-after="debugging-bisect"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

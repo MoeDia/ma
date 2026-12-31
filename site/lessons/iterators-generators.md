@@ -23,7 +23,7 @@ what `iter()` gives back: an object that remembers a position. `next(it)` return
 the exception that `next` raises when no value is left. A `for` loop catches it and ends quietly.
 ```
 
-Writing an iterator of your own as a class takes a dozen lines. A function can do it in three.
+An iterator of your own can be written as a class with two special methods. A function can do it with one new word.
 
 ```term generator
 a function with `yield` in its body. Calling it runs none of the body. It returns an iterator, and each `next` runs the body as far as the next `yield`.

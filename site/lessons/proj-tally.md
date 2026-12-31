@@ -75,7 +75,7 @@ Here is the whole program as a chain. Each box is a shape, and each arrow is a f
 
 Two decisions in it deserve a reason.
 
-Finding the winner by hand uses `if n > top`. With `>`, a later choice with the same count does not replace the first, so the first to arrive wins a tie. With `>=` the last one wins. Neither is fair: the result would depend on the order of the ballot papers. `max(counts, key=counts.get)` has the same flaw, since it keeps the first of equal answers. The honest answer to a tie is to say that it is a tie. So the program finds the top number first, then collects every name that has it, with a comprehension. One name is a winner; more is a tie.
+Finding the winner by hand uses `if n > top`. With `>`, a later choice with the same count does not replace the first, so the first to arrive wins a tie. With `>=` the last one wins. Neither is fair: the result would depend on the order of the ballot papers. `max(counts, key=lambda name: counts[name])` has the same flaw, since it keeps the first of equal answers. The honest answer to a tie is to say that it is a tie. So the program finds the top number first, then collects every name that has it, with a comprehension. One name is a winner; more is a tie.
 
 The share of each choice is `n * 100 // total`. Multiply first and divide after. `n // total * 100` would give 0 for every choice that did not get all the votes, because `3 // 6` is already 0, the whole part of the division from the lesson on numbers. The shares then need not add up to 100: 50, 33 and 16 make 99, because `//` drops each remainder.
 

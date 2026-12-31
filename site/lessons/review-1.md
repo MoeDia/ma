@@ -41,7 +41,7 @@ for title, n in books.items():
         long_ones.append(title)
 print("pages", pages)
 print("long", sorted(long_ones))
-print("shortest", min(books, key=books.get))
+print("shortest", min(books, key=lambda title: books[title]))
 ```
 
 ```bash
@@ -54,7 +54,7 @@ long ['Emma', 'Kokoro']
 shortest Snow Country
 ```
 
-The data is one dictionary: titles as keys, page counts as values. Two variables are made before the loop: `pages`, a running total that starts at 0, and `long_ones`, a list that starts empty. The loop takes one pair a turn. Every turn adds to the total. Only the turns where the `if` says yes change the list. After the loop, `sorted` makes a new list in A to Z order for printing, which is why Emma is in front though Kokoro went in first. `min` asks `books.get` for the page count of each title and gives the title with the smallest answer.
+The data is one dictionary: titles as keys, page counts as values. Two variables are made before the loop: `pages`, a running total that starts at 0, and `long_ones`, a list that starts empty. The loop takes one pair a turn. Every turn adds to the total. Only the turns where the `if` says yes change the list. After the loop, `sorted` makes a new list in A to Z order for printing, which is why Emma is in front though Kokoro went in first. `min` asks the lambda for the page count of each title and gives the title with the smallest answer.
 
 Now the case that surprises. Guess the output of this line:
 
@@ -106,7 +106,7 @@ for item in order:
         missing.append(item)
 print(stock)
 print(missing)
-print(sorted(stock, key=stock.get))
+print(sorted(stock, key=lambda item: stock[item]))
 ```
 
 Step 4 uses these three lines, which follow a dictionary `desks`:
@@ -155,8 +155,8 @@ gives back, and what [0] of that would mean.
        else:
            print(f"{name} {windows} quiet")
    print("total", total)
-   print("busiest", max(desks, key=desks.get))
-   print(sorted(desks, key=desks.get))
+   print("busiest", max(desks, key=lambda name: desks[name]))
+   print(sorted(desks, key=lambda name: desks[name]))
 
    code 3 busy
    web 1 quiet

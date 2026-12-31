@@ -92,7 +92,7 @@ Scope keeps the names apart. The loop has a global name `c`, and `to_f` and `fee
 
 `return` ends the call, which shapes `feel`. Its first `if` returns for the cold case, so the lines below it run only when the temperature is 10 or more. The second returns for the hot case. The last line needs no `if` and no `else`: it is reached only when both tests were false. The order of the tests is part of the logic.
 
-Because the functions return and do not print, their answers can be used in more than one way. `feel(c)` fills a column of the table, and the same call sits in the `if` part of a comprehension that lists the hot days. `week.get` serves as the `key=` that finds the warmest day. A function that printed its answer could do none of that.
+Because the functions return and do not print, their answers can be used in more than one way. `feel(c)` fills a column of the table, and the same call sits in the `if` part of a comprehension that lists the hot days. A lambda that answers `week[day]` serves as the `key=` that finds the warmest day. A function that printed its answer could do none of that.
 
 Edges are where functions go wrong, so try them on purpose. `feel(10)` is `"mild"`, because 10 is not less than 10. `feel(24)` is `"mild"` and `feel(25)` is `"hot"`. `average([])` divides by `len` of nothing and stops with a ZeroDivisionError: a function is correct only for the arguments it was written for, and it is worth knowing where that ends.
 
@@ -114,8 +114,8 @@ week = {"Mon": 18, "Tue": 21, "Wed": 9, "Thu": 25,
 ```hint
 The row is one f-string:
 f"{day} {c:>4} {to_f(c):>6.1f}  {feel(c)}"
-The warmest day is max with key=week.get, as in the lesson on
-sorting. The hot days are a comprehension over week.items() with
+The warmest day is max with key=lambda day: week[day], as in the
+lesson on sorting. The hot days are a comprehension over week.items() with
 feel(c) == "hot" as its if part.
 ```
 
@@ -148,7 +148,7 @@ feel(c) == "hot" as its if part.
        print(f"{day} {c:>4} {to_f(c):>6.1f}  {feel(c)}")
 
    print(f"average {average(week.values()):.1f}")
-   print("warmest", max(week, key=week.get))
+   print("warmest", max(week, key=lambda day: week[day]))
    hot = [day for day, c in week.items() if feel(c) == "hot"]
    print("hot days", hot)
 

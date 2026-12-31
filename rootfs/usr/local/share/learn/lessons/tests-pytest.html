@@ -2,25 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>pytest runs your tests for you</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>pytest runs your tests for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does Python raise when an assert&#x27;s condition is false? <span class="from">· <a href="tests-first.html">A test before the code</a></span></p><details><summary>show answer</summary><p>AssertionError</p></details></div><div class="quiz"><p>In Python, <code>re.findall(r&#x27;&quot;.*&quot;&#x27;, &#x27;say &quot;yes&quot; or &quot;no&quot;&#x27;)</code> returns one long match, <code>&quot;yes&quot; or &quot;no&quot;</code>, where two short ones were wanted. Why, and what pattern finds the two? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p><code>*</code> is greedy, and a dot accepts any character, quotes too. So <code>.*</code> runs to the end of the line and gives back only until the last quote fits. <code>&quot;[^&quot;]*&quot;</code> allows only characters that are not a quote between the two quotes, so each match ends at its own closing quote.</p></details></div><div class="quiz"><p>Three files of one Python program each say <code>import settings</code>. How many times does <code>settings.py</code> run, and what do the three files share? <span class="from">· <a href="modules-imports.html">Your code in more than one file</a></span></p><details><summary>show answer</summary><p>Once. Python notes each module as loaded the first time, and later imports get the module that is already there. All three names point at the same module, so a change made through one is seen through the others.</p></details></div><h2 id="idea">idea</h2>
-<p>A test file of plain asserts stops at its first false one. The rest never run.</p>
-<p class="term"><dfn>pytest</dfn> a Python tool that finds the test functions in a folder, runs each one, and reports every result</p>
-<p>pytest reads the files whose names start with <code>test_</code>, like test_total.py, or end in <code>_test.py</code>. In them it calls every function whose name starts with test.</p>
-<p class="term"><dfn>test function</dfn> a function whose name starts with test; pytest calls it, and it passes unless something raises</p>
-<p>Inside, you write plain asserts. When one is false, pytest shows both sides, such as <code>assert 0 == 1</code>: what the code gave and what you wanted. Then it goes on with the next test.</p>
-<p>The report: a dot for each pass, an F for each fail. A FAILED line names each failed test. The last line counts them.</p>
-<p>pytest is not part of Python, and on this PC Python packages come through uv. <code>uvx pytest -q</code> runs it; <code>-q</code> keeps the report short.</p>
-<p class="term"><dfn>uvx</dfn> runs a Python tool without installing it: the first run downloads it, later runs reuse that copy</p>
-<p>The first run needs the internet once. <code>uvx pytest --collect-only -q</code> lists the tests pytest found, without running them.</p>
+<main><article><p class="label">programming · 28 min</p><h1>pytest runs your tests for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does the line <code>assert total([]) == 0</code> do when the function returns 0, and what does it do when the function returns 5? <span class="from">· <a href="tests-first.html">A test before the code</a></span></p><details><summary>show answer</summary><p>With 0 the condition is true and nothing happens: the program goes on. With 5 the condition is false, and the program stops with an <code>AssertionError</code> whose traceback shows that line.</p></details></div><div class="quiz"><p>In Python, <code>re.findall(r&#x27;&quot;.*&quot;&#x27;, &#x27;say &quot;yes&quot; or &quot;no&quot;&#x27;)</code> returns one long match, <code>&quot;yes&quot; or &quot;no&quot;</code>, where two short ones were wanted. Why, and what pattern finds the two? <span class="from">· <a href="regex-basics.html">A pattern finds text</a></span></p><details><summary>show answer</summary><p><code>*</code> is greedy, and a dot accepts any character, quotes too. So <code>.*</code> runs to the end of the line and gives back only until the last quote fits. <code>&quot;[^&quot;]*&quot;</code> allows only characters that are not a quote between the two quotes, so each match ends at its own closing quote.</p></details></div><div class="quiz"><p>Three files of one Python program each say <code>import settings</code>. How many times does <code>settings.py</code> run, and what do the three files share? <span class="from">· <a href="modules-imports.html">Your code in more than one file</a></span></p><details><summary>show answer</summary><p>Once. Python notes each module as loaded the first time, and later imports get the module that is already there. All three names point at the same module, so a change made through one is seen through the others.</p></details></div><h2 id="idea">idea</h2>
+<p>The test file of the last lesson was a plain program of asserts, and it had three limits. It stopped at the first false claim, so the claims after it were never tried. Its report named a line and not the two values that differed. And with several test files you would have to remember to run each one.</p>
+<p class="term"><dfn>pytest</dfn> a Python tool that finds the tests in a folder, runs every one of them, and reports each result, with the values of both sides when a claim fails.</p>
+<p>It works in three steps, and each step has a rule you can use.</p>
+<p>It collects. Starting in the folder you are in, pytest reads every file whose name starts with <code>test_</code> or ends in <code>_test.py</code>. In those files it notes every function whose name starts with <code>test</code>.</p>
+<p class="term"><dfn>test function</dfn> a function whose name starts with <code>test</code>, in a file that pytest reads. Its claims are plain asserts.</p>
+<p>It runs. Each test function is called by itself, inside a <code>try</code> of pytest&#x27;s own. If the function returns, the test has passed. If anything is raised, an <code>AssertionError</code> or any other exception, the test has failed, pytest notes it, and goes on to the next function. That is all that passing means: nothing was raised.</p>
+<p>It reports: a dot for every pass and an <code>F</code> for every failure. For each failure it shows the function with a <code>&gt;</code> at the failing line, and under it lines marked <code>E</code> with the values. The last line counts.</p>
+<p>pytest is not part of Python. On this PC, Python tools come through <code>uv</code>.</p>
+<p class="term"><dfn>uvx</dfn> runs a Python tool without installing it. The first run downloads the tool, which needs the internet once. Later runs reuse the copy that uv keeps.</p>
+<p>So the command is <code>uvx pytest -q</code>, typed in the folder of the tests. <code>-q</code> keeps the report short.</p>
 <h2 id="example">example</h2>
-<p>Two tests for total, in a file named test_total.py; the second is wrong on purpose. pytest runs both. The <code>sed</code> only cuts the time off the last line.</p>
-<p>Save this as total.py in <code>~/code/test</code>:</p>
+<p>Work in <code>~/code/test</code>, where <code>total.py</code> from the last lesson holds:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def total(numbers):
     result = 0
     for n in numbers:
         result = result + n
     return result</pre></figure>
-<p>Save this as test_total.py next to it:</p>
+<p>Next to it, write <code>test_total.py</code>. The second test is wrong on purpose:</p>
 <figure class="code"><figcaption>python</figcaption><pre>from total import total
 
 
@@ -31,38 +31,100 @@ def test_adds():
 def test_empty():
     assert total([]) == 1</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/test
-uvx pytest -q --tb=no | tail -n 2 | sed &#x27;s/ in .*//&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>FAILED test_total.py::test_empty - assert 0 == 1
-1 failed, 1 passed</pre></figure>
+uvx pytest -q</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.F                                                                 [100%]
+=================================== FAILURES ===========================
+__________________________________ test_empty __________________________
+
+    def test_empty():
+&gt;       assert total([]) == 1
+E       assert 0 == 1
+E        +  where 0 = total([])
+
+test_total.py:9: AssertionError
+=========================== short test summary info ====================
+FAILED test_total.py::test_empty - assert 0 == 1
+1 failed, 1 passed in 0.01s</pre></figure>
+<p>The rules of lines are shortened here to fit, and the time differs from run to run. Read it from the top. <code>.F</code> says the first test passed and the second failed. The block shows the failing line, and the <code>E</code> lines say what a plain assert never did: the left side was 0, and that 0 came from <code>total([])</code>. Then one <code>FAILED</code> line for each failure, and the count. Both tests ran: the failure of one did not stop the other.</p>
+<p>Change the 1 to 0 in <code>test_empty</code>, and run again: <code>2 passed</code>.</p>
+<p>Now the case that surprises. Add a third test, in which the expected value is wrong and one word is missing:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def test_forgot():
+    total([25, 40, 15]) == 81</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>...                                                                [100%]
+3 passed in 0.00s</pre></figure>
+<p>It passes, though 80 is not 81. The rule says why: a test passes when nothing is raised. The line worked out a comparison, got <code>False</code>, and dropped it. Without <code>assert</code>, nothing claims anything. The type checker sees this one: in Neovim the line carries the note <code>Expression value is unused</code>. Put <code>assert</code> in front, watch the test fail with <code>assert 80 == 81</code>, and then correct the number.</p>
+<h2 id="deeper">deeper</h2>
+<p>One run, drawn:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> uvx pytest -q
+   |
+   |  collect    test_total.py matches test_*.py
+   |             test.py does not: no underscore after &quot;test&quot;
+   |             in test_total.py: test_adds, test_empty
+   |
+   |  run        try:  test_adds()     nothing raised      .
+   |             try:  test_empty()    AssertionError      F
+   |
+   v  report     the failing line, the E lines, the count</pre></figure>
+<p>How can pytest show <code>0 == 1</code> when Python&#x27;s own <code>AssertionError</code> carries no values? Before it runs a test file, pytest rewrites the <code>assert</code> lines in memory, so that the value of each part is kept when a claim fails. Your file on the disk is not touched. This is why a test needs nothing more than a plain <code>assert</code>.</p>
+<p>Each test is a separate call, so it has its own local names, as the lesson on scope said. What tests do share is the top level of the file. A list made there and changed by one test is changed for the next one too, and then a test can pass or fail depending on which ran before it. Make the data inside each test function.</p>
+<p>A claim can be that an error is raised. pytest has a block for it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import pytest
+
+
+def test_refuses_text():
+    with pytest.raises(TypeError):
+        total([&quot;25&quot;, &quot;40&quot;])</pre></figure>
+<p>The test passes when the block raises a <code>TypeError</code>, and fails when it raises nothing or something else. Neovim marks the line <code>import pytest</code> as an import that cannot be resolved. The checker looks at the Python of this PC, where pytest is not installed. <code>uvx</code> supplies pytest for the run only, and the test works.</p>
+<p>pytest ends with an exit code, which other programs read: 0 when every test passed, 1 when one failed, 5 when it found no test at all. So <code>uvx pytest -q &amp;&amp; git commit -am &quot;...&quot;</code> commits only when the tests pass, and <code>git bisect run uvx pytest -q</code> lets a test find the commit that broke it.</p>
+<p>Three options are worth knowing. <code>-k empty</code> runs only the tests with <code>empty</code> in their name. <code>-x</code> stops at the first failure. <code>--collect-only -q</code> lists the tests pytest found, and runs none.</p>
+<p>pytest leaves a folder <code>.pytest_cache</code> behind, and Python leaves <code>__pycache__</code>. Both are safe to remove, and neither belongs in a commit.</p>
 <h2 id="exercise">exercise</h2>
-<p>Fix test_total.py so both tests pass, break one on purpose, then fix it again.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/test</code> and press Enter. Open <code>nvim test_total.py</code>. Make the first test check <code>total([1, 2, 3]) == 6</code> and the second <code>total([]) == 0</code>. Save with <code>:wq</code>. Run <code>uvx pytest -q</code>.</p>
-<p>Now break it: open the file, press G, then $: the cursor is on the last 0. Type r1: it becomes 1. Save, run <code>uvx pytest -q</code>, and read the report. Then change it back with r0 and run once more.</p>
-<p>Predict too: test.py from the last lesson sits in the same folder. Does pytest run it?</p>
-<details class="hint"><summary>show hint</summary><pre>Read pytest&#x27;s naming rule again, letter by letter, for test.py.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>test_total.py:
-from total import total
+<p>Work in <code>~/code/test</code>, with <code>total.py</code> and the <code>test_total.py</code> of the example, its three tests passing.</p>
+<ol><li>Predict first: <code>test.py</code> from the last lesson is in the same folder. Does pytest run it? Check with <code>uvx pytest --collect-only -q</code>.</li><li>Break the code on purpose. In <code>total.py</code>, change <code>result = 0</code> to <code>result = 1</code>. Predict which tests fail and what each <code>E</code> line says. Run <code>uvx pytest -q</code>. Then put the 0 back and run again.</li><li>Predict, then try: <code>uvx pytest -q -k empty</code>. How many tests run, and what does the last line say about the others?</li><li>Add the test <code>test_refuses_text</code> from the lesson, with <code>import pytest</code> as the first line of the file. Run it. Then change one thing: <code>TypeError</code> becomes <code>ValueError</code>. Predict whether the test passes, and what the report shows.</li><li>Without running: a file <code>checks.py</code> holds a function <code>test_one</code> with a false assert. A file <code>test_more.py</code> holds a function <code>check_two</code> with a false assert. What does <code>uvx pytest -q</code> report for these two files, and why?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, read pytest&#x27;s rule for file names letter by letter.
+For step 2, a result that starts at 1 is 1 too large for every
+list. For step 5, apply both naming rules in turn: which files are
+read, and which functions in them are called?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. No. The list shows test_total.py::test_adds, ::test_empty and
+   ::test_forgot. The name test.py does not start with test_ and
+   does not end in _test.py, so pytest never reads it.
 
+2. test_adds and test_empty fail, and with the corrected
+   test_forgot all three do: FFF.
+   E       assert 81 == 80
+   E       assert 1 == 0
+   E       assert 81 == 80
+   Every result is 1 too large. With result = 0 again: 3 passed.
 
-def test_adds():
-    assert total([1, 2, 3]) == 6
+3. One test runs: test_empty. The last line reads
+   1 passed, 2 deselected
 
+4. With TypeError the test passes: adding 0 and &quot;25&quot; raises that
+   error, as the block claims. With ValueError the test fails. The
+   report shows the line total([&quot;25&quot;, &quot;40&quot;]), then the lines of
+   total itself with
+   E           TypeError: unsupported operand type(s) for +: &#x27;int&#x27;
+   and &#x27;str&#x27;
+   The block waited for a ValueError. A TypeError is another
+   error, so it passed through and failed the test.
 
-def test_empty():
-    assert total([]) == 0
-
-uvx pytest -q shows two dots and 2 passed.
-
-With 1 instead of 0: .F, then assert 0 == 1 under test_empty, then 1 failed, 1 passed. After r0: 2 passed again.
-
-test.py is not run: its name has no underscore after test, so pytest skips it.</pre></details>
+5. Nothing fails. checks.py is never read, because of its name, so
+   test_one is not found. test_more.py is read, but check_two does
+   not start with test, so it is not called. Two false claims, and
+   no report: a wrong name hides a test completely. Look at the
+   count in the last line after adding tests.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which start of a file&#x27;s name makes pytest read it, as in test_total.py?</p><details><summary>show answer</summary><p>test_</p></details></div>
-<div class="quiz"><p>Which letter does pytest print for a test that failed?</p><details><summary>show answer</summary><p>F</p></details></div>
-<div class="quiz"><p>A function is called week_adds. Does pytest run it?</p><details><summary>show answer</summary><p>No. Its name does not start with test, so pytest never calls it.</p></details></div>
+<div class="quiz"><p>Which files does pytest read in a folder, and which functions in them does it run?</p><details><summary>show answer</summary><p>Files whose names start with <code>test_</code> or end in <code>_test.py</code>, and in those files every function whose name starts with <code>test</code>. A file called <code>test.py</code> or <code>checks.py</code> is skipped, and so is a function called <code>check_total</code>.</p></details></div>
+<div class="quiz"><p>A pytest test function contains the single line <code>total([25, 40, 15]) == 81</code>, and the function <code>total</code> returns 80. Does the test pass or fail, and why?</p><details><summary>show answer</summary><p>It passes. A test fails only when something is raised. Without <code>assert</code>, the comparison is worked out to <code>False</code> and thrown away, so nothing is raised.</p></details></div>
+<div class="quiz"><p>A plain Python file of asserts stops at the first false one. What does pytest do differently when the second of five test functions fails, and why can it?</p><details><summary>show answer</summary><p>It records the failure and runs the other three. pytest calls each test function separately and catches whatever it raises, so one failure cannot stop the rest. The report then lists every failure.</p></details></div>
+<div class="quiz"><p>In a pytest report, a failing test shows the lines <code>E  assert 0 == 1</code> and <code>E  +  where 0 = total([])</code>. What do they tell you?</p><details><summary>show answer</summary><p>The claim compared 0 with 1. The 0 was the value that the call <code>total([])</code> returned, and 1 is what the test expected. So either the function is wrong for an empty list, or the expected value in the test is.</p></details></div>
+<div class="quiz"><p>Two pytest tests in one file use the same list, which is made at the top level of the file, and the first test appends to it. What can go wrong, and what is the repair?</p><details><summary>show answer</summary><p>The second test sees the list as the first one left it, so its result depends on which test ran before it, or on whether the first ran at all. Make the list inside each test function, so that every test starts from its own data.</p></details></div>
+<div class="quiz"><p>The command <code>uvx pytest -q &amp;&amp; git commit -am &quot;done&quot;</code> is run and one test fails. Is a commit made, and how is that decided?</p><details><summary>show answer</summary><p>No. pytest ends with exit code 1 when a test fails and 0 when all pass. <code>&amp;&amp;</code> runs the command after it only when the one before ended with 0.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Naming the file tests.py or check.py: pytest skips it and says no tests ran. Name it test_something.py.</li><li>Running pytest in another folder: it finds that folder&#x27;s tests, not yours. <code>cd</code> into the project first.</li><li>A comparison without assert in a test function: the test passes whatever the code returns. Start the line with assert.</li></ul>
+<ul><li>Naming the file <code>tests.py</code> or <code>check.py</code>. pytest skips it and reports <code>no tests ran</code>. Name it <code>test_something.py</code>.</li><li>A comparison without <code>assert</code> in a test function. The test passes whatever the code returns. Start the line with <code>assert</code>.</li><li>Running pytest in another folder. It collects that folder&#x27;s tests, not yours. <code>cd</code> into the project first.</li><li>Sharing a list or dictionary between tests at the top of the file. One test&#x27;s changes leak into the next. Build the data inside each test.</li><li>Reading only whether the run was green. A test that was never collected cannot fail. After adding a test, check that the count in the last line went up.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>pytest collects files named <code>test_*.py</code> and functions named <code>test...</code>, calls each one separately, and reports them all.</li><li>A test passes when nothing is raised, so a claim must be an <code>assert</code>.</li><li>A failure shows the line and the values of both sides.</li><li><code>uvx pytest -q</code> runs it; the exit code says pass or fail to other programs.</li><li>Tests share nothing but the top level of their file, so make the data inside each test.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a program that runs by its own name, from any folder.</p><button class="finish" data-id="tests-pytest" data-after="tests-first"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a program that runs by its own name, from any folder, so that it can be used without <code>python3</code> in front.</p><button class="finish" data-id="tests-pytest" data-after="tests-first"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

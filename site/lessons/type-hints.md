@@ -164,7 +164,7 @@ Without hints the checker still works out a great deal: after `n = "5"`, it repo
 
 The checker compares claims with claims, and never with the data. `int(input())` has the kind `int`, and still stops with a `ValueError` when a word is typed. `first(items: list[int])` that returns `items[0]` passes every check, and stops with an `IndexError` on an empty list.
 
-It can also be too careful. `max(week, key=week.get)`, from the lesson on sorting, is correct, and pyright marks it, as you may have seen in Neovim. `get` returns `None` for a missing key, and the checker cannot know that `max` only asks for keys that are there. `key=lambda day: week[day]` says the same thing and passes. A hint can be narrower than the code too: `total((2.5, 4.0))` runs, since a `for` loop walks any iterable, and the checker refuses it, since a tuple is not the `list[float]` you promised.
+It can also be too careful. `max(week, key=week.get)` is correct: `get` is a function that answers with a day's value, so it can serve as the key. pyright marks it all the same. `get` returns `None` for a missing key, and the checker cannot know that `max` only asks for keys that are there. That is why the course writes `key=lambda day: week[day]`, which says the same thing and passes. A hint can be narrower than the code too: `total((2.5, 4.0))` runs, since a `for` loop walks any iterable, and the checker refuses it, since a tuple is not the `list[float]` you promised.
 
 A dataclass, from two lessons ago, lists its attributes as `name: kind`. Those are type hints, and the checker holds every `Book(...)` call to them.
 

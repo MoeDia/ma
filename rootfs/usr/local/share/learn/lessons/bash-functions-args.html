@@ -2,54 +2,134 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A function in a script, with arguments</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>A function in a script, with arguments</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word closes an if? <span class="from">· <a href="proj-packcheck.html">Project: the packing report</a></span></p><details><summary>show answer</summary><p>fi</p></details></div><div class="quiz"><p>Which test asks whether the first number is bigger than the second? <span class="from">· <a href="bash-if-test.html">If the test says yes</a></span></p><details><summary>show answer</summary><p><code>-gt</code>, as in <code>[ &quot;$a&quot; -gt &quot;$b&quot; ]</code>.</p></details></div><div class="quiz"><p>In Python you can loop twice over a list and get every value both times, but a second loop over a generator gets nothing. What is the difference? <span class="from">· <a href="iterators-generators.html">One at a time: iterators and generators</a></span></p><details><summary>show answer</summary><p>A list is iterable but is not an iterator: each loop calls <code>iter()</code> on it and gets a new iterator that starts at the front. A generator is its own iterator with one position, and after the first loop that position is at the end.</p></details></div><h2 id="idea">idea</h2>
-<p>A shell function is a name for a few commands. Write the name, round brackets, then the commands between curly braces. Call it by its name, like any command, and put the arguments after it.</p>
-<p class="term"><dfn>shell function</dfn> a name for some commands inside a script; run it by writing its name.</p>
-<p class="term"><dfn>argument</dfn> a word written after a command or function name, handed to it as input.</p>
-<p>Inside the function, the first argument is <code>$1</code>, the second <code>$2</code>, and so on. <code>$#</code> holds how many arguments came. Each call gives them new values, and they vanish when the function ends. An argument you leave out is not an error: its <code>$</code> name is just empty.</p>
-<p>When bash reads the function it only remembers it. Nothing runs yet. A call sets <code>$1</code>, <code>$2</code> and <code>$#</code> for the function, runs its commands, and then puts the script&#x27;s own values back.</p>
-<p>A script itself gets arguments the same way: <code>./seek.sh passport</code> puts passport in the script&#x27;s <code>$1</code>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A function in a script, with arguments</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A bash script checks <code>if grep -q &quot;$item&quot; packing.txt</code> and the item is <code>port</code>. The file holds only the line <code>passport</code>. Which branch runs, and which two grep options make the test exact? <span class="from">· <a href="proj-packcheck.html">Project: the packing report</a></span></p><details><summary>show answer</summary><p>The &quot;found&quot; branch: grep looks for the pattern anywhere in a line, and <code>passport</code> holds <code>port</code>. <code>-x</code> demands that the whole line fits and <code>-F</code> takes the pattern as plain text: <code>grep -qxF &quot;$item&quot; packing.txt</code>.</p></details></div><div class="quiz"><p>How many times does <code>for x in a b c</code> run its body? <span class="from">· <a href="bash-loops.html">Do it for each one</a></span></p><details><summary>show answer</summary><p>Three times, once for each item.</p></details></div><div class="quiz"><p>In Python, a dataclass field is hinted <code>mb: int | None</code>, and a loop says <code>total += entry.mb</code>. What does a type checker report, and what makes it accept the line? <span class="from">· <a href="proj-logscan.html">Project: the log scanner</a></span></p><details><summary>show answer</summary><p>It reports that <code>+=</code> is not supported for <code>int</code> and <code>None</code>, because <code>mb</code> may be <code>None</code> on some entry. Testing first, with <code>if entry.mb is None:</code> and the adding in the <code>else</code> block, satisfies it: there the checker knows <code>mb</code> is an <code>int</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>The packing report holds its test and its message in the middle of a loop. To check a second list you would copy those lines and change one word, and then a correction must be made in two places. The problem is the same one Python&#x27;s <code>def</code> solved: give a few lines a name, and let the part that differs come in from outside.</p>
+<p class="term"><dfn>shell function</dfn> a name for a group of commands, kept in bash&#x27;s memory: <code>name() { commands; }</code>. Writing the name runs the commands, like any command. You met one at the prompt: <code>update</code> is a function.</p>
+<p class="term"><dfn>argument</dfn> a word written after the name of a command, script or function, handed to it as input. In <code>line passport yes</code> the arguments are <code>passport</code> and <code>yes</code>.</p>
+<p>A function has no list of parameter names. Its arguments arrive in numbered places:</p>
+<p class="term"><dfn>positional parameter</dfn> one of the names <code>$1</code>, <code>$2</code>, <code>$3</code> and so on, which hold the arguments in order. <code>$#</code> holds how many there are, and <code>&quot;$@&quot;</code> stands for all of them, each kept as one word.</p>
+<p>A script gets its arguments the same way: after <code>./funcs.sh red blue</code>, the script&#x27;s <code>$1</code> is <code>red</code>. During a function call the numbered names belong to the function. When it ends, the script&#x27;s own come back.</p>
+<p>An argument you leave out is not an error. Its place is empty, and <code>$#</code> is one smaller.</p>
+<p>A function answers as every command does: what it prints goes to its stdout, so it can stand in a pipe, and it ends with an exit code, so it can stand after <code>if</code>. The code is that of its last command, or <code>return N</code> ends it with the code N.</p>
+<p>Here the likeness to Python stops. A bash function does not hand back a value. It prints, and it answers with a code.</p>
+<p>Two more rules. bash stores a function when it reads the definition, and runs nothing then, so the definition must come before the first call. And a name set inside a function is the script&#x27;s own name unless it is declared with <code>local</code>.</p>
 <h2 id="example">example</h2>
-<p>In a terminal, type:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>say() {
+<p>Type a function at the prompt and call it. After the first line bash shows <code>&gt;</code> until the closing brace:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+say() {
   echo &quot;$1 is $2&quot;
 }
 say passport packed
-say umbrella missing</pre></figure>
+say umbrella missing
+say &quot;sun cream&quot; packed | tr a-z A-Z</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>passport is packed
-umbrella is missing</pre></figure>
-<p><code>$#</code> counts the arguments:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>f() { echo &quot;$# arguments, the first is $1&quot;; }
-f a b c</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>3 arguments, the first is a</pre></figure>
+umbrella is missing
+SUN CREAM IS PACKED</pre></figure>
+<p>Each call set <code>$1</code> and <code>$2</code> anew. The quotes made <code>sun cream</code> one argument, and the pipe took the function&#x27;s output like any program&#x27;s.</p>
+<p>A function that asks a question answers with its exit code:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>has() { grep -qxF &quot;$1&quot; packing.txt; }
+has passport; echo &quot;code $?&quot;
+if has umbrella; then echo yes; else echo no; fi</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>code 0
+no</pre></figure>
+<p><code>has</code> ends with the code of <code>grep</code>, its last command, and <code>if</code> reads it.</p>
+<p>Now the case that surprises. Guess the last line before you run this:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>count() {
+  n=$#
+  echo &quot;$n words&quot;
+}
+n=10
+count a b c
+echo &quot;$n&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3 words
+3</pre></figure>
+<p>Your <code>n</code> was 10, and the function changed it. In Python a name assigned inside a function is the function&#x27;s own. In bash there is one set of names for the whole shell unless you say otherwise. Write <code>local n=$#</code> in the function, and the last line prints 10.</p>
+<h2 id="deeper">deeper</h2>
+<p>A script and a function look alike from outside: a name, then arguments. Inside they differ in one thing that explains all the rest. A script is run by a new bash process. A function runs inside the bash that calls it.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                    a script: ./go.sh        a function: go
+ runs in            a new bash process       the bash that calls it
+ its cd             ends with the process    stays
+ names it sets      end with the process     stay, unless local
+ arguments          $1 $2 ... $#             $1 $2 ... $#
+ ends with          exit N                   return N</pre></figure>
+<p>In the lesson on your first script, <code>go.sh</code> held <code>cd /tmp</code> and your prompt did not move. Put the same line in a function, <code>go() { cd /tmp; }</code>, call <code>go</code>, and the prompt is in <code>/tmp</code>: no second process exists whose folder could be forgotten. This is why something that must change your shell is written as a function, and why functions you type at the prompt live only until that terminal closes. To keep one, put it in <code>~/.bashrc.local</code>.</p>
+<p>The last row holds a trap. <code>exit</code> ends the process. In a function inside a script, <code>exit 1</code> therefore ends the whole script, at once. <code>return 1</code> ends only the function.</p>
+<p>During a call, bash sets the numbered names aside and puts them back afterwards:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ./funcs.sh red blue             $1=red       $2=blue  $#=2
+   line passport yes
+     inside line                 $1=passport  $2=yes   $#=2
+   back in the script            $1=red       $2=blue  $#=2</pre></figure>
+<p>So a function cannot see the script&#x27;s arguments unless they are passed on: <code>line &quot;$1&quot; packed</code> hands the script&#x27;s first argument to the function.</p>
+<p><code>&quot;$@&quot;</code> exists because of word splitting. Unquoted, <code>$@</code> gives all arguments and then cuts each one at its spaces, so <code>sun cream</code> becomes two words. In double quotes, <code>&quot;$@&quot;</code> gives exactly the words that came in. <code>for item in &quot;$@&quot;</code> is the loop over all arguments.</p>
+<p><code>type NAME</code> shows what a name is, as you saw with <code>update</code>: for a function it prints the stored body.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: with the example&#x27;s <code>say</code>, what does <code>say charger</code> print, when the second argument is missing?</p>
-<p>Then, in <code>~/code/bash</code>, write <code>funcs.sh</code>. It defines a function <code>line</code> that prints its first argument, a colon and a space, then its second argument. Call it twice, so the script prints <code>passport: yes</code> and <code>charger: no</code>. Run it.</p>
-<p>Last, add a third call, <code>line umbrella</code>, with no second argument. Guess the line it prints, then run the script.</p>
-<details class="hint"><summary>show hint</summary><pre>In one line: `line() { echo &quot;$1: $2&quot;; }`. The space before `}` and the `;` matter.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>say charger prints &quot;charger is &quot; with nothing after it: $2 is empty.
+<p>Work in <code>~/code/bash</code>. <code>packing.txt</code> holds passport and charger.</p>
+<ol><li>Predict: with the example&#x27;s <code>say</code>, what does <code>say charger</code> print?</li><li>Write <code>funcs.sh</code>: the shebang, then a function <code>line</code> that prints its first argument, a colon and a space, then its second argument. Call it twice so that the script prints <code>passport: yes</code> and <code>charger: no</code>. Make it runnable and run it.</li><li>Add a third call, <code>line umbrella</code>. Predict the line, then run.</li><li>Make it useful. Remove the three calls. Add the function <code>has</code> from the example. Then loop over all the script&#x27;s arguments with <code>for item in &quot;$@&quot;</code>, and print <code>line &quot;$item&quot; packed</code> or <code>line &quot;$item&quot; missing</code> by what <code>has</code> answers. Run <code>./funcs.sh passport umbrella</code>.</li><li>Predict the number of lines, then run: <code>./funcs.sh passport &quot;sun cream&quot;</code>.</li><li>Change one thing and predict again: take the quotes off <code>&quot;$@&quot;</code> in the script, and run the line of step 5. Put them back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>On one line: line() { echo &quot;$1: $2&quot;; } needs the spaces inside the
+braces and the ; before the closing brace. In step 4 the if reads
+has &quot;$item&quot; directly, with no brackets. For step 6, count the
+words after the unquoted value is split.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. &quot;charger is &quot; with nothing after it. $2 is empty.
 
-funcs.sh:
+2. #!/usr/bin/env bash
+   line() { echo &quot;$1: $2&quot;; }
+   line passport yes
+   line charger no
 
-#!/usr/bin/env bash
-line() { echo &quot;$1: $2&quot;; }
-line passport yes
-line charger no
+   chmod +x funcs.sh
+   ./funcs.sh
 
-chmod +x funcs.sh
-./funcs.sh
+   passport: yes
+   charger: no
 
-passport: yes
-charger: no
+3. &quot;umbrella: &quot; with nothing after the colon and the space.
 
-line umbrella prints &quot;umbrella: &quot; and nothing after the colon, because $2 is empty.</pre></details>
+4. #!/usr/bin/env bash
+   line() { echo &quot;$1: $2&quot;; }
+   has() { grep -qxF &quot;$1&quot; packing.txt; }
+
+   for item in &quot;$@&quot;
+   do
+     if has &quot;$item&quot;; then
+       line &quot;$item&quot; packed
+     else
+       line &quot;$item&quot; missing
+     fi
+   done
+
+   ./funcs.sh passport umbrella
+
+   passport: packed
+   umbrella: missing
+
+5. Two lines:
+
+   passport: packed
+   sun cream: missing
+
+   The quotes at the prompt made one argument, and &quot;$@&quot; kept
+   it whole.
+
+6. Three lines:
+
+   passport: packed
+   sun: missing
+   cream: missing
+
+   Unquoted, the value sun cream was split at its space into
+   two words, and the loop ran three times.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which name holds a function&#x27;s first argument?</p><details><summary>show answer</summary><p><code>$1</code></p></details></div>
-<div class="quiz"><p>Which name holds how many arguments came?</p><details><summary>show answer</summary><p><code>$#</code></p></details></div>
-<div class="quiz"><p>An argument is left out. Is it an error?</p><details><summary>show answer</summary><p>No. Its name, such as <code>$2</code>, is just empty.</p></details></div>
+<div class="quiz"><p>A bash script holds <code>n=10</code>, then calls a function whose body is <code>n=$#</code>, with three arguments. What does <code>echo &quot;$n&quot;</code> print after the call, and what one word prevents it?</p><details><summary>show answer</summary><p>3. A name set in a bash function is the script&#x27;s own name, so the function overwrote it. <code>local n=$#</code> makes the name belong to the function, and the script&#x27;s <code>n</code> stays 10.</p></details></div>
+<div class="quiz"><p>A script file with the line <code>cd /tmp</code> does not move your prompt, but a shell function with the same line does. Why?</p><details><summary>show answer</summary><p>A script is run by a new bash process with its own current folder, which ends with it. A function runs inside the bash that calls it, so its <code>cd</code> moves that very shell.</p></details></div>
+<div class="quiz"><p>In a bash function, what is the difference between <code>return 1</code> and <code>exit 1</code>?</p><details><summary>show answer</summary><p><code>return 1</code> ends the function with code 1 and the script goes on after the call. <code>exit 1</code> ends the whole process, so inside a function it stops the script at once.</p></details></div>
+<div class="quiz"><p>A script is run as <code>./check.sh passport &quot;sun cream&quot;</code>. How many times does <code>for item in &quot;$@&quot;</code> run its body, and how many times <code>for item in $@</code>?</p><details><summary>show answer</summary><p>Twice with <code>&quot;$@&quot;</code>: it gives each argument as one word. Three times with <code>$@</code>: the unquoted value is split at spaces, so <code>sun cream</code> becomes two words.</p></details></div>
+<div class="quiz"><p>How does a bash function give a result to the code that called it, since it cannot hand back a value as a Python function does?</p><details><summary>show answer</summary><p>In two ways. It prints to stdout, which a pipe or a redirect can take. And it ends with an exit code, the code of its last command or of <code>return N</code>, which <code>if</code>, <code>&amp;&amp;</code> and <code>||</code> read.</p></details></div>
+<div class="quiz"><p>A bash script calls <code>greet</code> on line 2 and defines <code>greet() { ... }</code> on line 5. What happens, and why?</p><details><summary>show answer</summary><p>Line 2 fails with &quot;command not found&quot;. bash reads a script one command at a time, and a function exists only after its definition has been read. Define functions above the first call.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Calling the function above its definition. Bash has not read it yet and says &quot;command not found&quot;. Define functions at the top.</li><li>Writing <code>line(&quot;passport&quot;, &quot;yes&quot;)</code> with brackets and commas. Bash arguments are plain words after the name: <code>line passport yes</code>.</li><li>Forgetting the quotes in <code>&quot;$1&quot;</code>. A value with a space becomes two words.</li></ul>
+<ul><li>Calling a function above its definition. bash has not stored it yet and says &quot;command not found&quot;. Put definitions at the top of the script.</li><li>Writing <code>line(&quot;passport&quot;, &quot;yes&quot;)</code>. bash arguments are plain words after the name, cut at spaces: <code>line passport yes</code>.</li><li>Setting names in a function without <code>local</code>. They overwrite the script&#x27;s names of the same spelling, and the fault shows far from its cause. Declare every name a function sets with <code>local</code>.</li><li>Using <code>exit</code> to leave a function. It ends the whole script. Use <code>return</code>.</li><li>Leaving the quotes off <code>&quot;$1&quot;</code> or <code>&quot;$@&quot;</code>. An argument with a space is split into several words. Quote them every time.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A function is a named group of commands; its arguments arrive as <code>$1</code>, <code>$2</code>, with <code>$#</code> for the count and <code>&quot;$@&quot;</code> for all.</li><li>A function runs inside the shell that calls it: its <code>cd</code> and its names stay, unless the names are <code>local</code>.</li><li>It answers like a command: output on stdout, and an exit code from its last command or from <code>return</code>.</li><li>Define before the first call, and quote <code>&quot;$1&quot;</code> and <code>&quot;$@&quot;</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a small script that joins finding tools such as <code>rg</code> and <code>fd</code> with what you know.</p><button class="finish" data-id="bash-functions-args" data-after="proj-packcheck"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: three settings that make a script stop at the first failure, and a way to clean up when it stops.</p><button class="finish" data-id="bash-functions-args" data-after="proj-packcheck"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
