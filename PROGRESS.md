@@ -52,6 +52,21 @@ step is the reminder to discuss updating (checklist § 13).
 - Seen in the VM only: with uBlock and Proton Pass the site shows about 30 s later than in a
   profile without them (uBlock holds pages until its lists load; emulated CPU). Check on the PC.
 
+## Course: deeper lessons and new ones (owner, 31 Dec 2026; walkthrough paused in Part 3 for it)
+- Asked: "take the learning experience (information wise and understanding) to the next: improve
+  the lessons' info even further and make more lessons"; also harden the system and its design.
+- The standard: `docs/lesson-format.md` (deeper, recap, 4-6 standalone questions; the site adds
+  recall by itself). Model lesson: `site/lessons/bash-pipes-redirects.md`.
+- The plan: 233 lessons become 318 (85 new), in 31 batches of neighbours. The plan, the brief for
+  helpers and the batch list are in the scratchpad `course/` with a copy in `/var/tmp/course/`
+  (`python3 batch.py` lists the batches, `python3 batch.py N` one of them).
+- `python3 tools/build-site.py --lint` lists lessons not yet in the new form.
+- Batches done and reviewed: (none yet)
+- After all batches: every `next` line names the real next lesson; "233" becomes the new count
+  (how-to-use-this-course, decisions.md, checklist); decisions.md Learning site rows; make the
+  build require the new sections; commit per batch.
+- Still open in the walkthrough: calculator and clipboard ("we will get back"), then parts 4-8.
+
 ## Stress plan (each item: trigger on the test PC, screenshot or command output as proof)
 1. Bar: workspaces 1-9 all open (left chunk grows evenly, order 1..9), back to 3; long media
    title (right chunk never reaches the clock); Arabic layout (width change, no jump of other
