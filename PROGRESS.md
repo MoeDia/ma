@@ -70,6 +70,10 @@ step is the reminder to discuss updating (checklist § 13).
   Not started: 21 and 22 (after 20), 26, 28, 29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
 - Batches done, reviewed and committed: 1-19, 23, 24.
+- The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
+  bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
+  by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
+  a fixed place. Changes the Bar row of decisions.md (their decision). Measure on the real screen.
 - The owner (31 Dec): keep going until all 31 are done, then report the overall improvement as a
   percentage and the level of skill the whole course leads to.
 - The editor's settings are being matched to the course (the batch 17 helper tests in its scratch
