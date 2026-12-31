@@ -252,8 +252,10 @@ module run during require.
    under Loaded. The plugin manager put the folder on the
    runtime path and called setup with your opts, as it does for
    the others. The lock file does not change: a folder
-   given with dir is not fetched from anywhere. If Neovim starts
-   with an error after the edit, open the file with
+   given with dir is not fetched from anywhere. Saving changed
+   no other line of init.lua: the file is already in the layout
+   the Lua server is set to. If Neovim starts with an error
+   after the edit, open the file with
    nvim --clean ~/.config/nvim/init.lua and compare your line
    with the one above.
 ```

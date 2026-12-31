@@ -2,20 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Type that grows, rules that nest</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Type that grows, rules that nest</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file sets the colour --accent? <span class="from">· <a href="proj-shelfpage.html">Project: a shelf page by hand</a></span></p><details><summary>show answer</summary><p>style.css</p></details></div><div class="quiz"><p>A web page shows two pictures with <code>&lt;img&gt;</code>. How many requests does the browser make for the page, and where are the pictures&#x27; bytes? <span class="from">· <a href="html-links-images.html">Links and pictures</a></span></p><details><summary>show answer</summary><p>Three: one for the HTML and one for each picture. The HTML holds only the pictures&#x27; addresses in <code>src</code>. The browser builds the tree, completes each address from the page&#x27;s own, and fetches each file with a separate request.</p></details></div><div class="quiz"><p>In PostgreSQL, <code>SELECT title FROM books ORDER BY year DESC LIMIT 1;</code> should show the newest book, but shows one whose year is NULL. Why, and how do you repair it? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>PostgreSQL sorts NULL as if it were larger than every value, so with DESC it comes first. Write <code>ORDER BY year DESC NULLS LAST</code>, or drop those rows with <code>WHERE year IS NOT NULL</code>.</p></details></div><h2 id="idea">idea</h2>
-<p><code>clamp(min, preferred, max)</code> gives a value that moves between two walls. The browser uses the preferred value, unless it falls below min or above max.</p>
-<p class="term"><dfn>clamp()</dfn> a value held between a minimum and a maximum: <code>clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem)</code>.</p>
-<p><code>1.25rem + 1.5vw</code> grows with the window: vw is a hundredth of its width. On a phone the title stops at 1.75rem, on a wide screen at 2.25rem, and in between it grows smoothly. No media query, no jumps.</p>
-<p class="term"><dfn>vw</dfn> a hundredth of the window&#x27;s width; 1.5vw is 28.8px on a 1920px screen.</p>
-<p class="term"><dfn>rem</dfn> the root&#x27;s font size, 16px unless the reader changes it; type in rem grows with their setting.</p>
-<p>The rem part matters. When someone sets a bigger font size in the browser, rem grows with it and vw does not. A size in vw alone would ignore that setting.</p>
-<p>Nesting puts a rule inside another. <code>header { a { color: red; } }</code> styles the links inside header only, and reads like the HTML it styles.</p>
-<p class="term"><dfn>nesting</dfn> a rule written inside another rule; it applies to elements inside the outer rule&#x27;s elements.</p>
-<p><code>&amp;</code> stands for the outer rule&#x27;s selector. <code>&amp;:hover</code> inside <code>a</code> means <code>a:hover</code>: a link under the pointer.</p>
-<p>When two rules set the same property, the cascade chooses. Your rule beats the browser&#x27;s own. Of two rules of yours, the more specific selector wins; of two equal ones, the later.</p>
-<p class="term"><dfn>cascade</dfn> how CSS picks one value when several rules set it: whose rule, how specific, which comes last.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Type that grows, rules that nest</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A CSS grid has <code>grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))</code> and <code>gap: 20px</code>, and it is 700 pixels wide. How many columns does it have, and how wide is each? <span class="from">· <a href="proj-shelfpage.html">Project: a shelf page by hand</a></span></p><details><summary>show answer</summary><p>Three columns of 220 pixels. n columns need n times 200 and n - 1 gaps: three need 640, four would need 860. (700 + 20) / (200 + 20) is 3.27, rounded down to 3. The width left after two gaps is 660, shared equally: 220 each.</p></details></div><div class="quiz"><p>A web page shows two pictures with <code>&lt;img&gt;</code>. How many requests does the browser make for the page, and where are the pictures&#x27; bytes? <span class="from">· <a href="html-links-images.html">Links and pictures</a></span></p><details><summary>show answer</summary><p>Three: one for the HTML and one for each picture. The HTML holds only the pictures&#x27; addresses in <code>src</code>. The browser builds the tree, completes each address from the page&#x27;s own, and fetches each file with a separate request.</p></details></div><div class="quiz"><p>In PostgreSQL, <code>SELECT title FROM books ORDER BY year DESC LIMIT 1;</code> should show the newest book, but shows one whose year is NULL. Why, and how do you repair it? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>PostgreSQL sorts NULL as if it were larger than every value, so with DESC it comes first. Write <code>ORDER BY year DESC NULLS LAST</code>, or drop those rows with <code>WHERE year IS NOT NULL</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>Two loose ends from the stylesheet so far. The first: a title that is right in a wide window is too big in a narrow one. A media query could switch between two sizes, but then the title jumps at one width and fits badly just before and after it. The wish is a size that follows the window smoothly and still has a least and a greatest value.</p>
+<p class="term"><dfn>rem</dfn> the font size of the root element, 16 pixels unless the reader has set another in the browser. Sizes in rem follow that setting.</p>
+<p class="term"><dfn>vw</dfn> a hundredth of the window&#x27;s width. In a window 800 pixels wide, <code>1.5vw</code> is 12 pixels.</p>
+<p class="term"><dfn>clamp()</dfn> <code>clamp(least, wanted, greatest)</code> gives the wanted value, held between the two others. <code>clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem)</code> grows with the window and never leaves the range from 28 to 36 pixels.</p>
+<p>The wanted value may be a sum of two units. The <code>vw</code> part makes it grow, and the <code>rem</code> part keeps the reader&#x27;s own font setting in it.</p>
+<p>The second loose end: the file has a <code>header</code> rule, a <code>nav</code> rule for the nav in the header, and soon a rule for the links in that nav. They belong together, and nothing in the file shows it.</p>
+<p class="term"><dfn>nesting</dfn> writing a rule inside another rule. <code>header { nav { gap: 1rem; } }</code> means the same as <code>header nav { gap: 1rem; }</code>: the inner rule applies to matching elements inside the outer rule&#x27;s elements.</p>
+<p>Inside a nested rule, <code>&amp;</code> stands for the outer selector itself. <code>&amp;:hover</code> inside an <code>a</code> rule means <code>a:hover</code>: a link while the pointer is on it.</p>
+<p>Nesting makes selectors longer, and length is what the second step of the cascade measures. It is time to count it exactly.</p>
+<p class="term"><dfn>specificity</dfn> three numbers for a selector: how many ids it names, how many classes, and how many element names. A part with one colon, like <code>:hover</code>, counts as a class. The selector with the larger first number wins; if equal, the second decides, then the third. Only when all three are equal does the later rule win.</p>
+<p><code>a</code> is 0, 0, 1. <code>header nav a</code> is 0, 0, 3. <code>.shelf</code> is 0, 1, 0, and it beats both, because the middle number is compared first.</p>
 <h2 id="example">example</h2>
-<p>A title that grows with the window, its rule holding the link rule inside:</p>
+<p>A title that grows, and link rules nested where they belong. Save it as <code>type.html</code> in <code>~/code/web</code> and open it with <code>firefox type.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -24,22 +24,47 @@
   &lt;style&gt;
     header {
       h1 { font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem); }
-      a { color: #478061; &amp;:hover { text-decoration: none; } }
+      nav {
+        a { color: #478061; &amp;:hover { text-decoration: none; } }
+      }
     }
   &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;header&gt;&lt;h1&gt;My shelf&lt;/h1&gt;&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;&lt;/header&gt;
+  &lt;header&gt;
+    &lt;h1&gt;My shelf&lt;/h1&gt;
+    &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; &lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;&lt;/nav&gt;
+  &lt;/header&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>The heading grows as you widen the window, then stops. The Log link is red, and its underline goes away under the pointer.</pre></figure>
-<p>Where does it stop? <code>1.25rem + 1.5vw</code> reaches 2.25rem when 1.5vw is 16px: a window about 1067px wide. Below about 533px it holds at 1.75rem.</p>
+<p>The two links are green, and the underline of a link goes away while the pointer is on it. Now the title. With a rem of 16, the wanted size is 20 pixels plus 1.5 hundredths of the width. Press <code>Ctrl+Shift+M</code>, and predict the size for the widths 400, 800 and 1200 before you type each. To read it, right-click the title, choose Inspect, and open the Computed tab beside the rules: it lists the final value of every property.</p>
+<figure class="code"><figcaption>output</figcaption><pre>width  400   wanted 26   font-size 28px   held at the least
+width  800   wanted 32   font-size 32px
+width 1200   wanted 38   font-size 36px   held at the greatest</pre></figure>
+<p>The size moves only between two widths. It leaves 28 when 1.5vw passes 8 pixels, at a width of 533, and it reaches 36 when 1.5vw is 16, at 1067. Leave with <code>Ctrl+Shift+M</code>.</p>
+<p>Now the case that surprises. Add a rule at the very end of the style element, after the closing brace of <code>header</code>, to make the links black. Predict, then reload:</p>
+<figure class="code"><figcaption>css</figcaption><pre>a { color: black; }</pre></figure>
+<p>Nothing changes. The rule is yours and it is the last, and it loses: the nested rule is <code>header nav a</code>, 0, 0, 3, against 0, 0, 1. Order is only asked when the numbers are equal. Change the new rule&#x27;s selector to <code>nav a</code>: 0, 0, 2, and it still loses. Now change it to <code>a:first-child</code>, which picks a link that is the first child of its parent:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Home   black
+Log    green</pre></figure>
+<p><code>a:first-child</code> is 0, 1, 1. Its middle number is 1 against 0, and the third number is never looked at. One class, or one part with a colon, beats any number of element names. Take the rule out again.</p>
+<h2 id="deeper">deeper</h2>
+<p>What the browser does with <code>clamp(a, b, c)</code> is take the larger of a and b, and then the smaller of that and c. The values are worked out anew whenever the window changes, without any rule being matched again. A media query cannot do this: it only switches between sets of rules at one width.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> font-size
+  36px |                      ..............   2.25rem
+       |                  ...
+       |              ...       1.25rem + 1.5vw
+  28px |..............                         1.75rem
+       +-------------+---------+------------- width
+                    533       1067</pre></figure>
+<p>The rem part matters for one reader in particular: the one who has set a larger font in the browser because small type is hard to read. Every rem grows with that setting, and a vw does not. A size in vw alone would ignore the setting, and the rem bounds of the clamp would still hold.</p>
+<p>Nesting changes nothing in the tree and nothing in the matching. The browser reads the nested form as the long selectors: <code>header nav a</code> and <code>header nav a:hover</code>. Leave the <code>&amp;</code> out, and the inner rule is joined with a space: <code>a { :hover { } }</code> means <code>a :hover</code>, something inside a link under the pointer, and a link holds nothing but its text.</p>
+<p>The count explains the order of the three kinds. An id, picked with <code>#name</code>, should name one element of a page; a class names a group; an element name picks all of a kind. The narrower the pick, the more it weighs. A selector made of a hundred element names still loses to one class.</p>
+<p>Where the simple story stops: when the outer selector is a list, such as <code>h1, .big { em { } }</code>, the nested rule counts as the most specific of the list for every element it matches, the <code>h1</code> ones too. And nesting more than two or three levels deep builds selectors so heavy that the only way to overrule them is something heavier still. Nest to show what belongs together, not as deep as the HTML goes.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web/style.css</code>:</p>
-<ul><li>Replace the <code>h1, h2</code> rule with an <code>h1</code> rule: <code>font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem)</code>, color from <code>--accent</code>, <code>margin: 0</code>, <code>line-height: 1.2</code>. Keep an <code>h2</code> rule with the seal colour.</li><li>Your file has a <code>header</code> rule (maybe two) and a <code>nav</code> rule. Make them one header rule holding everything they set, with the nav rule nested inside it, indented two spaces. Delete the old ones.</li><li>Inside the nested nav rule, nest an <code>a</code> rule: color from <code>--accent</code>, <code>text-underline-offset: 0.25em</code>, and inside it <code>&amp;:hover</code> with <code>text-decoration: none</code>.</li></ul>
-<p>Open Responsive Design Mode with <code>Ctrl+Shift+M</code> and try the widths 400, 800 and 1200: watch the title.</p>
-<p>Guess first: after nesting, does anything on the page move? And why did the nav&#x27;s links keep the browser&#x27;s blue until you wrote the <code>a</code> rule?</p>
-<details class="hint"><summary>show hint</summary><pre>`color` passes down from body, but the browser has its own rule for links.</pre></details>
+<p>Work in <code>~/code/web/style.css</code>.</p>
+<ol><li>Your file has two <code>header</code> rules and a <code>nav</code> rule. Make them one <code>header</code> rule that holds everything the two set, with the <code>nav</code> rule nested inside it, indented two spaces. Delete the old ones. Predict before you reload: does anything on the page move?</li><li>Inside the nested <code>nav</code> rule, nest an <code>a</code> rule: <code>text-underline-offset: 0.25em</code>, and inside it <code>&amp;:hover</code> with <code>text-decoration: none</code>.</li><li>Replace the <code>h1, h2</code> rule with an <code>h1</code> rule: <code>font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem)</code>, the color from <code>--accent</code>, <code>margin: 0</code>, <code>line-height: 1.2</code>. Keep an <code>h2</code> rule with the color.</li><li>In Responsive Design Mode, check the title&#x27;s size at 400, 800 and 1200.</li><li>Change one thing and predict. Make the middle value <code>1.25rem + 3vw</code>. What are the sizes at 400 and 800 now, and at which width does the title stop growing? Put <code>1.5vw</code> back.</li><li>Count three selectors: <code>header nav a</code>, <code>nav a:hover</code>, and <code>.shelf a</code>. If all three set the colour of one link, in any order, which wins?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, the nested nav rule is &quot;header nav&quot;: does it pick other elements than &quot;nav&quot; did? For step 5, the wanted size is 20 pixels plus 3 hundredths of the width; find the width at which that is 36. For step 6, write each selector as three numbers and compare from the left.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>style.css, the parts that changed:
 
 h1 {
@@ -66,7 +91,6 @@ header {
     margin-left: auto;
 
     a {
-      color: var(--accent);
       text-underline-offset: 0.25em;
 
       &amp;:hover {
@@ -76,16 +100,36 @@ header {
   }
 }
 
-Nothing moves after nesting: the same rules pick the same elements. Only the file is shorter, and every header rule sits in one place.
+1. Nothing moves. The only nav of the page is inside the
+   header, so &quot;header nav&quot; picks the same element as &quot;nav&quot; did,
+   with the same declarations. The file changed, the tree and
+   the result did not.
 
-The links stayed blue because a colour passed down from body loses to any rule that names the element itself, and the browser has its own rule for links. Only your own a rule beats it.</pre></details>
+4. 28px, 32px and 36px, as in the example.
+
+5. At 400 the wanted size is 20 + 12 = 32px. At 800 it is
+   20 + 24 = 44, held at 36px. The title stops growing where
+   3vw is 16 pixels: at a width of 533.
+
+6. header nav a   is 0, 0, 3
+   nav a:hover    is 0, 1, 2
+   .shelf a       is 0, 1, 1
+   nav a:hover wins while the pointer is on the link: its middle
+   number ties with .shelf a, and its third is larger. When the
+   pointer is elsewhere it does not match at all, and .shelf a
+   wins over header nav a by the middle number.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does vw count a hundredth of?</p><details><summary>show answer</summary><p>The window&#x27;s width.</p></details></div>
-<div class="quiz"><p>Fill the gap: <code>&amp;___</code> inside <code>a { }</code> means a link under the pointer.</p><details><summary>show answer</summary><p><code>:hover</code></p></details></div>
-<div class="quiz"><p>Which function holds a value between a minimum and a maximum?</p><details><summary>show answer</summary><p><code>clamp()</code></p></details></div>
+<div class="quiz"><p>A CSS title has <code>font-size: clamp(1.5rem, 1rem + 2vw, 3rem)</code> and the root font size is 16 pixels. What is the size in a window 1000 pixels wide, and from which width on does it stay at its greatest value?</p><details><summary>show answer</summary><p>36 pixels: 16 plus 2 hundredths of 1000, which is 20, lies between the least, 24, and the greatest, 48. It reaches 48 when 2vw is 32 pixels, at a width of 1600, and stays there in every wider window.</p></details></div>
+<div class="quiz"><p>A stylesheet ends with <code>a { color: black; }</code>, yet the links in the nav stay green because of an earlier rule <code>header nav a { color: green; }</code>. Why does the later rule lose?</p><details><summary>show answer</summary><p>Specificity is compared before order. <code>header nav a</code> names three elements, 0, 0, 3, and <code>a</code> names one, 0, 0, 1. The more specific selector wins wherever it stands; the later rule wins only when the numbers are equal.</p></details></div>
+<div class="quiz"><p>In CSS, which selector is more specific: <code>main article h2 a</code> or <code>.card</code>? Explain how they are compared.</p><details><summary>show answer</summary><p><code>.card</code>. A selector counts as three numbers: ids, classes, element names. <code>.card</code> is 0, 1, 0 and <code>main article h2 a</code> is 0, 0, 4. The numbers are compared from the left, so one class beats any count of element names.</p></details></div>
+<div class="quiz"><p>In nested CSS, what is the difference between <code>a { &amp;:hover { color: red; } }</code> and <code>a { :hover { color: red; } }</code>?</p><details><summary>show answer</summary><p><code>&amp;</code> stands for the outer selector, so the first means <code>a:hover</code>: the link itself while the pointer is on it. Without <code>&amp;</code> the inner selector is joined with a space, <code>a :hover</code>: an element inside a link under the pointer. A link that holds only text has no such element, so nothing turns red.</p></details></div>
+<div class="quiz"><p>Why should a font size that grows with the window be written as <code>1.25rem + 1.5vw</code> and not as <code>3vw</code> alone?</p><details><summary>show answer</summary><p>A <code>vw</code> depends only on the window&#x27;s width. A reader who has set a larger font size in the browser changes the rem, not the window. The rem part carries that setting into the size; a size in <code>vw</code> alone would ignore it.</p></details></div>
+<div class="quiz"><p>A stylesheet&#x27;s <code>nav { gap: 1rem; }</code> rule is moved inside the <code>header</code> rule as a nested rule. The page has one nav, inside the header. What changes on the page, and what changes for the cascade?</p><details><summary>show answer</summary><p>Nothing changes on the page: <code>header nav</code> picks the same element with the same declarations. For the cascade the rule became heavier, 0, 0, 2 where it was 0, 0, 1, so a later plain <code>nav</code> rule that sets the same property would now lose to it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>clamp with min above max: the size never moves from min. Put the smaller value first.</li><li>A size in vw only: the reader&#x27;s own font setting no longer reaches the title. Add a rem part.</li><li>Nesting nav under header, then keeping the old top-level nav rule: two rules for one thing again. Delete the old one.</li><li><code>a { color: red; }</code> at the end of the file changes no nav link: <code>header nav a</code> names three elements, so it is more specific and wins.</li></ul>
+<ul><li>A clamp whose least is above its greatest. The size stays at the least for every width. Put the smaller value first.</li><li>A size in <code>vw</code> only. The reader&#x27;s own font setting no longer reaches it. Add a rem part.</li><li>Nesting <code>nav</code> under <code>header</code> and keeping the old <code>nav</code> rule too. There are two rules for one thing again, and they will drift apart. Delete the old one.</li><li>Putting a rule last and expecting it to win. A more specific selector earlier in the file still wins. Count the three numbers, or read the struck-through lines in the Inspector.</li><li>Leaving out the <code>&amp;</code> before <code>:hover</code> in a nested rule. The rule then means an element inside the link, and nothing happens.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>clamp(least, wanted, greatest)</code> holds a value in a range; a wanted value of rem plus vw grows smoothly with the window.</li><li>Sizes in rem follow the reader&#x27;s font setting; a vw follows only the window.</li><li>A nested rule is the long selector written inside its parent, and <code>&amp;</code> is the parent&#x27;s selector itself.</li><li>Specificity is three numbers, ids, classes and element names, compared from the left; order decides only a tie.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, container queries and <code>:has()</code>: parts that fit where they are.</p><button class="finish" data-id="css-fluid-type" data-after="proj-shelfpage"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: container queries and <code>:has()</code>, rules that ask about the box a part sits in, and about what an element holds.</p><button class="finish" data-id="css-fluid-type" data-after="proj-shelfpage"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

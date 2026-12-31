@@ -1,0 +1,6 @@
+# Layout by file type, read by the editor. Lua is indented by two spaces, as the course prints it.
+root = true
+
+[*.lua]
+indent_style = space
+indent_size = 2

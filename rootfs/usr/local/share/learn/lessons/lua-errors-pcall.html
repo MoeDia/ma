@@ -48,14 +48,17 @@ stack traceback:
 print(pcall(tonumber, &quot;lots&quot;))
 local ok, e = pcall(error, { code = 404, text = &quot;no such page&quot; })
 print(ok, type(e), e.code)
-print(pcall(function() local t = nil; return t.x end))
+print(pcall(function()
+  local t = nil
+  return t.x
+end))
 local f = assert(io.open(&quot;nothing.txt&quot;))
 print(&quot;never reached&quot;)</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>nil	nothing.txt: No such file or directory	2
 true	nil
 false	table	404
-false	values.lua:5: attempt to index a nil value (local &#x27;t&#x27;)
-lua: values.lua:6: nothing.txt: No such file or directory</pre></figure>
+false	values.lua:7: attempt to index a nil value (local &#x27;t&#x27;)
+lua: values.lua:9: nothing.txt: No such file or directory</pre></figure>
 <p>A missing file raised nothing: <code>io.open</code> returned <code>nil</code>, a message, and the system&#x27;s number for the failure. <code>pcall(tonumber, &quot;lots&quot;)</code> says <code>true</code>, because no error happened. The <code>nil</code> after it is tonumber&#x27;s answer. An error value can be a table, and it arrives unchanged, so it can carry a code. The errors Lua raises itself are caught like your own. And <code>assert</code> turned the <code>nil</code> and message of the first line into an error, which ended the program, with a traceback after the line shown.</p>
 <h2 id="deeper">deeper</h2>
 <p>The stack at the moment of an error, in a program where <code>main</code> calls <code>pcall(load_file)</code>, which calls <code>parse</code>:</p>

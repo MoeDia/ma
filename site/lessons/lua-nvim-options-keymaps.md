@@ -73,7 +73,7 @@ The first line shows Neovim's own defaults, since `--clean` left your config out
 
 `vim.fn.maparg` looks one entry up and returns it as a table. Its `lhs`, the keys, reads `<Space>c`: the word `<leader>` was replaced by the leader when the entry was made. Its `callback` is your function. `vim.cmd.normal(" c")` presses Space and c as if typed in normal mode, twice. Neovim found the entry and called the function each time, and the function still had its `presses`, though the line that made it had long finished.
 
-While you type this file, Neovim puts a warning on every line with `vim`: `Undefined global vim`. The Lua server reads the file as plain Lua, and for plain Lua the warning is true. Try it:
+The Lua server that reads along while you type knows nothing of Neovim: it reads every file as plain Lua. One line of your config, the one that begins `vim.lsp.config("lua_ls"`, tells it to accept the name `vim`. Without that line every `vim` here would carry the warning `Undefined global vim`, and for plain Lua the warning would be true. Try it:
 
 ```bash
 lua opts.lua
@@ -86,7 +86,7 @@ stack traceback:
 	[C]: in ?
 ```
 
-The table `vim` exists only inside Neovim. Saving also re-indents the file with four spaces, as the lesson on language servers said. The listings here keep two.
+The table `vim` exists only inside Neovim. Saving leaves the file as you typed it, because the listings here are in the layout the Lua server is set to: two spaces.
 
 Now the case that surprises. An option is not always one value. Add these lines to the file, and predict the last two prints:
 
@@ -128,7 +128,7 @@ Where an option's value lives decides which table sets it:
    <Space>q    "<Cmd>quit<CR>"             desc = "quit"
 ```
 
-Some options are one value for the whole editor. Others exist once for each buffer, or once for each window, with a global value that new buffers and windows start from. `vim.o` sets the global value and the one of the place you are in, as `:set` does. `vim.bo` and `vim.wo` set only the local one. This is how a Python file can indent by four and another file by two in the same Neovim. For an option that is a list, `vim.opt` takes and gives a Lua table: `vim.opt.rtp:prepend(path)` in the config is such a call.
+Some options are one value for the whole editor. Others exist once for each buffer, or once for each window, with a global value that new buffers and windows start from. `vim.o` sets the global value and the one of the place you are in, as `:set` does. `vim.bo` and `vim.wo` set only the local one. This is how a Python file can indent by four and another file by two in the same Neovim. Your Lua files do: the config sets 4 for the editor, and Neovim sets 2 for each Lua buffer, as `~/.editorconfig` asks. For an option that is a list, `vim.opt` takes and gives a Lua table: `vim.opt.rtp:prepend(lazypath)` in the config is such a call.
 
 An entry in the keymap table is a small record: mode, keys, action, extras. `vim.keymap.set` writes one, replacing any entry with the same mode and keys, and `vim.keymap.del(mode, keys)` removes one. With `buffer = 0` among the extras, the entry exists for the current buffer only. Neovim makes the `K` of the language server that way at the moment a server attaches, which is why `K` shows no box in a plain text file.
 

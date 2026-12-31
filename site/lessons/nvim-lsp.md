@@ -131,9 +131,9 @@ The config's part is small. The plugin nvim-lspconfig is a folder of tables, one
 
 That top folder matters. A server looks upwards from your file for a marker such as `.git`. If it finds one, the folder is the project, and questions such as "where is this used?" cover every file below it. If not, the server knows only the files you have open.
 
-On this PC the five differ in what they can do. The Bash server gives help and completion but marks no problems, because the checker it would call is not installed. The Rust server needs a project made by cargo. The Lua server reads a file as plain Lua, so in Neovim's own Lua files it warns that `vim` is an undefined global.
+On this PC the five differ in what they can do. The Bash server gives help and completion but marks no problems, because the checker it would call is not installed. The Rust server needs a project made by cargo. The Lua server reads every file as the Lua of the `lua` command. One line of the config tells it to accept the name `vim`, so that Lua files written for Neovim carry no warning on it. It accepts the name without knowing what the table holds.
 
-Saving is one more question. The config's format plugin asks the server to tidy the buffer before each `:w`. The servers for C, Rust and Lua do it, so those files are re-indented when you save; those for Python and Bash do not. `:ConformInfo` shows what applies to the buffer you are in.
+Saving is one more question. The config's format plugin asks the server to put the buffer into a set layout before each `:w`. The servers for C, Rust and Lua do it; those for Python and Bash do not. For C and Lua the layout is the one this course prints: `~/.clang-format` asks for four spaces in C, and `~/.editorconfig` for two in Lua. So a file typed as printed stays as typed, and a line typed another way is put right as you save. `:ConformInfo` shows what applies to the buffer you are in.
 
 ## exercise
 1. Open `look.py`. At the end, type the four lines of the example's last block. Predict, then check: how many diagnostics does the status line count? Jump between them with `]d` and `[d`.
@@ -219,7 +219,7 @@ a: A server looks upwards from the file for a marker of a project's top folder, 
 - Pressing `K` or `grn` in a text file and getting nothing useful. Those keys ask a server, and none reads plain text. They work in files of the five languages.
 - Renaming across files and saving with `:w`. That writes one buffer. The other files are changed buffers that were never written, and the program fails on the old name. Type `:wa`.
 - Typing a new name after `grn` without clearing the old one. The prompt starts with the old name in it, and the result is both joined. Press `Ctrl+U` first.
-- Being surprised that a C, Rust or Lua file looks different after `:w`. The server tidied it on the way. That is the config at work, and `u` shows what changed.
+- Being surprised that a line you laid out your own way in a C, Rust or Lua file looks different after `:w`. The server put it into the set layout on the way. That is the config at work, and `u` shows what changed.
 
 ## recap
 - A language server is a separate process that reads code as its language does; Neovim starts it and exchanges JSON messages with it through pipes.

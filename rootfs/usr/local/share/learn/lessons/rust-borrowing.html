@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Lending without giving: references</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Lending without giving: references</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust enum is <code>enum State { Unread, Reading(u32), Finished }</code>. A new case <code>Lent</code> is added, and the program has three <code>match</code> blocks on a <code>State</code>. What happens at the next build, and why is that useful? <span class="from">· <a href="rust-structs-enums.html">Shapes for your data: structs, enums and match</a></span></p><details><summary>show answer</summary><p>The build fails with one error for each <code>match</code> that does not cover <code>Lent</code>. A <code>match</code> must handle every case, so the compiler lists every place that needs a decision about the new case. Nothing is forgotten silently.</p></details></div><div class="quiz"><p>What does the C preprocessor do with a macro defined as <code>#define GREEN &quot;\033[32m&quot;</code>, and when? <span class="from">· <a href="c-config-header.html">Settings in a header: config.h</a></span></p><details><summary>show answer</summary><p>Before the compiler runs, it replaces every later appearance of the name GREEN in the file by the text &quot;\033[32m&quot;. The compiler never sees the name, only the string.</p></details></div><div class="quiz"><p>In C, what does <code>7 / 2</code> give, and what does <code>7 / 2.0</code> give? Why do they differ? <span class="from">· <a href="c-types.html">Types: how many bytes, and what they mean</a></span></p><details><summary>show answer</summary><p>3 and 3.5. When both sides are <code>int</code>, the division is done in whole numbers and the remainder is dropped. When one side is a <code>double</code>, the division is done as a <code>double</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>Ownership alone is clumsy: a function that only wants to read a <code>String</code> would have to take it and hand it back. C&#x27;s answer was the pointer. Then the trouble began, because nothing tied an address to the life of the box behind it. The address of a local outlived its frame. A pointer into a block went stale when <code>realloc</code> moved the block. A function freed what it was only lent. Rust keeps the pointer and adds the missing tie.</p>
+<p class="term"><dfn>reference</dfn> a pointer that the compiler checks. <code>&amp;book</code> makes one, and its type is written <code>&amp;String</code>. Making one is called borrowing: the owner stays the owner. <code>*r</code> follows a reference as in C, and a method call or <code>println!</code> follows it for you.</p>
+<p class="term"><dfn>&amp;mut</dfn> a reference that may also write: <code>&amp;mut text</code>, of type <code>&amp;mut String</code>. The variable behind it must be <code>mut</code>.</p>
+<p>rustc holds every borrow to two rules:</p>
+<ul><li>A reference never outlives the value it points at.</li><li>At any moment a value has either any number of <code>&amp;</code> references, or exactly one <code>&amp;mut</code> reference and no other. Many readers, or one writer.</li></ul>
+<p>The first rule removes the dangling pointer. The second removes the stale one: a writer may move or free what it writes to, so no reader may be looking while it does.</p>
+<p>A borrow lasts from the line that makes the reference to the last line that uses it. It does not last to the closing brace.</p>
+<p class="term"><dfn>slice</dfn> a reference to a run of boxes inside something else, kept as two numbers: an address and a length. <code>&amp;scores[0..2]</code> borrows the first two boxes of an array of <code>i32</code>, and its type is <code>&amp;[i32]</code>. <code>0..2</code> means index 0 up to, and not including, 2.</p>
+<p class="term"><dfn>&amp;str</dfn> a slice of text: the address of its first byte and its length in bytes. <code>&amp;text[0..5]</code> borrows five bytes of a <code>String</code>. A text in quotes is a <code>&amp;str</code> too: it points into the read-only part of the program, as it did in C.</p>
+<p>A slice is C&#x27;s &quot;pointer and count&quot;, joined into one value that cannot lose its count. A function that reads text takes <code>&amp;str</code>. It then accepts a text in quotes, a part of a <code>String</code>, and a whole <code>String</code> lent with <code>&amp;</code>, because rustc turns a <code>&amp;String</code> into a <code>&amp;str</code> by itself.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/rust</code>, make <code>borrow.rs</code>. <code>sum</code> is the function of <code>walk.c</code>, without the separate count:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn sum(scores: &amp;[i32]) -&gt; i32 {
+    let mut total = 0;
+    for score in scores {
+        total += score;
+    }
+    total
+}
+
+fn add_tea(text: &amp;mut String) {
+    text.push_str(&quot; tea&quot;);
+}
+
+fn main() {
+    let scores = [3, 1, 4, 1, 5];
+    println!(&quot;sum {} of {} scores&quot;, sum(&amp;scores), scores.len());
+    println!(&quot;first two: {}&quot;, sum(&amp;scores[0..2]));
+
+    let mut text = String::from(&quot;green&quot;);
+    add_tea(&amp;mut text);
+    let word = &amp;text[0..5];
+    let rest = &amp;text[6..];
+    println!(&quot;{text} = {word} + {rest}&quot;);
+    println!(&quot;word: {:p}, {} bytes&quot;, word.as_ptr(), word.len());
+    println!(&quot;rest: {:p}, {} bytes&quot;, rest.as_ptr(), rest.len());
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc borrow.rs &amp;&amp; ./borrow</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>sum 14 of 5 scores
+first two: 4
+green tea = green + tea
+word: 0x55589db13d60, 5 bytes
+rest: 0x55589db13d66, 3 bytes</pre></figure>
+<p><code>sum</code> was lent all five boxes and then two of them, and <code>main</code> still owned the array afterwards. <code>add_tea</code> was lent the <code>String</code> for writing: the call says <code>&amp;mut</code>, so a reader of <code>main</code> sees that <code>text</code> may change there. <code>push_str</code> adds text at the end. <code>word</code> and <code>rest</code> are two readers at once, which is allowed, and neither copied a letter: <code>rest</code> starts 6 bytes after <code>word</code>, inside the same heap block. <code>&amp;text[6..]</code> runs to the end. Your addresses differ.</p>
+<p>Now the stale pointer of C. Make <code>grow.rs</code>. The second <code>String</code> is there so that something lies behind the block of the first. Predict the two addresses:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    let mut text = String::from(&quot;green&quot;);
+    let other = String::from(&quot;black&quot;);
+    let word = &amp;text[0..5];
+    println!(&quot;{word} at {:p}, {other} behind it&quot;, word.as_ptr());
+    text.push_str(&quot; tea, two cups, three minutes&quot;);
+    println!(&quot;{text} at {:p}&quot;, text.as_ptr());
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>green at 0x55ee0d86ad60, black behind it
+green tea, two cups, three minutes at 0x55ee0d86ada0</pre></figure>
+<p>The block moved. The longer text did not fit where it was, so <code>push_str</code> did what <code>realloc</code> did in <code>grow.c</code>: a new block, the bytes copied, the old block freed. <code>word</code> still holds the old address, <code>...d60</code>. That is harmless here, because <code>word</code> is never used after line 5.</p>
+<p>Now use it. Add <code>println!(&quot;{word}&quot;);</code> as the last line, and build:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0502]: cannot borrow `text` as mutable because it is also
+borrowed as immutable
+ --&gt; grow.rs:6:5
+  |
+4 |     let word = &amp;text[0..5];
+  |                 ---- immutable borrow occurs here
+5 |     println!(&quot;{word} at {:p}, {other} behind it&quot;, word.as_ptr());
+6 |     text.push_str(&quot; tea, two cups, three minutes&quot;);
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow
+  |                                              occurs here
+7 |     println!(&quot;{text} at {:p}&quot;, text.as_ptr());
+8 |     println!(&quot;{word}&quot;);
+  |                ---- immutable borrow later used here</pre></figure>
+<p>Read &quot;immutable borrow&quot; as a reader and &quot;mutable borrow&quot; as a writer. The message names three places: where the reader was made, where the writer comes in, and where the reader is used afterwards. Line 8 would have read freed memory. In C this builds, and a plain run prints <code>green</code> or rubbish, depending on what the heap did with the old block.</p>
+<p>The surprise is that the first version built at all, with the same lines 4 and 6. The reason is the length of a borrow: in the first version the reader&#x27;s last use was line 5, so by line 6 no reader existed, and the writer was alone.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here are the three variables of <code>borrow.rs</code> after <code>add_tea</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> stack: main&#x27;s frame          heap
+ +--------------------+
+ | text   address  o--------&gt; +---+---+---+---+---+---+---+---+---+
+ |        length   9  |       | g | r | e | e | n |   | t | e | a |
+ |        room     10 |       +---+---+---+---+---+---+---+---+---+
+ +--------------------+         ^                       ^
+ | word   address  o------------+                       |
+ |        length   5  |                                 |
+ +--------------------+                                 |
+ | rest   address  o------------------------------------+
+ |        length   3  |
+ +--------------------+</pre></figure>
+<p><code>text</code> owns the block and has three numbers. <code>word</code> and <code>rest</code> own nothing and have two: they will never free or grow anything, so they need no room. When the program runs, a reference is a plain address, 8 bytes, and a slice is 16. No counting and no test happens when one is made, copied or followed. The only tests left at run time are the bounds: <code>&amp;text[0..20]</code> panics with <code>end byte index 20 is out of bounds</code>, where C would have read past the block.</p>
+<p>Each rule is the cure for bugs you have met:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the rule                         what it makes impossible
+
+ a reference never outlives       the address of a local kept after
+ its value                        the return (gone.c); a block read
+                                  after its owner freed it (after.c)
+
+ many readers, or one writer      a pointer into a block that was
+                                  moved by growing it; a list changed
+                                  while a loop walks over it</pre></figure>
+<p>The last case exists in Python too. Remove an item from a list inside a <code>for</code> loop over that list, and the loop skips the item after it, without any error.</p>
+<p class="term"><dfn>lifetime</dfn> the stretch of a program in which a reference may be used. It must lie inside the life of the value the reference points at.</p>
+<p>Inside a function rustc works lifetimes out alone. At a function&#x27;s edge it sees only the first line. With <code>fn first_word(text: &amp;str) -&gt; &amp;str</code> one reference goes in, so the result must borrow from it. With two going in, rustc cannot tell which one the result borrows from, and asks you to say it: <code>fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str</code>. <code>&#x27;a</code> is a name for a lifetime. The line reads: the result may be used only while both <code>a</code> and <code>b</code> are alive. It changes nothing in the machine code. It is a note for the checker, as <code>const</code> in a C parameter was a note for the compiler.</p>
+<p>Where the simple story ends: the checker is careful, not clever. <code>&amp;mut scores[0]</code> and <code>&amp;mut scores[1]</code> at the same time are refused, though they are different boxes, because rustc does not look into the indexes. Such code is restructured, or uses a library function made for the purpose.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>word.rs</code>. A function <code>first_word(text: &amp;str) -&gt; &amp;str</code> returns the part of the text before the first space, or the whole text if there is none. <code>text.find(&#x27; &#x27;)</code> gives the index of the first space as an <code>Option&lt;usize&gt;</code>. In <code>main</code>, let <code>title</code> be <code>String::from(&quot;Spring Snow&quot;)</code>, keep <code>first_word(&amp;title)</code> in <code>word</code>, and print it. Then print <code>first_word(&quot;Kokoro&quot;)</code>.</li><li>Predict first: make <code>title</code> a <code>mut</code> variable and add <code>title.push_str(&quot;, part one&quot;);</code> between the line that makes <code>word</code> and the line that prints it. Does it build? Then move the <code>push_str</code> line below the print. And now?</li><li>Change one thing and predict again. Replace the body of <code>main</code> with the lines below and build. Which C program is this?</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let kept;
+    {
+        let inner = String::from(&quot;Snow Country&quot;);
+        kept = first_word(&amp;inner);
+    }
+    println!(&quot;{kept}&quot;);</pre></figure>
+<ol start="4"><li>Add this function and call it with two titles. Read what rustc says, and apply the help it gives.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>fn longer(a: &amp;str, b: &amp;str) -&gt; &amp;str {
+    if a.len() &gt;= b.len() {
+        a
+    } else {
+        b
+    }
+}</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>In first_word, match on the Option: Some(i) gives the slice
+&amp;text[0..i], None gives text itself. For step 2, find the reader,
+the writer, and the reader&#x27;s last use. For step 3, ask where inner
+is freed and where kept is used.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. word.rs:
+
+   fn first_word(text: &amp;str) -&gt; &amp;str {
+       match text.find(&#x27; &#x27;) {
+           Some(i) =&gt; &amp;text[0..i],
+           None =&gt; text,
+       }
+   }
+
+   fn main() {
+       let title = String::from(&quot;Spring Snow&quot;);
+       let word = first_word(&amp;title);
+       println!(&quot;{word}&quot;);
+       println!(&quot;{}&quot;, first_word(&quot;Kokoro&quot;));
+   }
+
+   Spring
+   Kokoro
+
+   word is a slice into the letters that title owns. Nothing was
+   copied.
+
+2. Between the two lines it does not build:
+
+   error[E0502]: cannot borrow `title` as mutable because it is
+   also borrowed as immutable
+   10 |     let word = first_word(&amp;title);
+      |                           ------ immutable borrow occurs here
+   11 |     title.push_str(&quot;, part one&quot;);
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here
+   12 |     println!(&quot;{word}&quot;);
+      |                ---- immutable borrow later used here
+
+   word points into title&#x27;s block, and push_str may move that
+   block. Below the print it builds: the reader&#x27;s last use is over
+   before the writer starts.
+
+3. error[E0597]: `inner` does not live long enough
+   11 |         let inner = String::from(&quot;Snow Country&quot;);
+      |             ----- binding `inner` declared here
+   12 |         kept = first_word(&amp;inner);
+      |                           ^^^^^^ borrowed value does not
+      |                                  live long enough
+   13 |     }
+      |     - `inner` dropped here while still borrowed
+   14 |     println!(&quot;{kept}&quot;);
+      |                ---- borrow later used here
+
+   It is gone.c: an address that outlives the thing it points at.
+   inner is freed at the inner brace, and kept would point into
+   the freed block. &quot;Dropped&quot; is rustc&#x27;s word for freed.
+
+4. error[E0106]: missing lifetime specifier
+     = help: this function&#x27;s return type contains a borrowed
+       value, but the signature does not say whether it is
+       borrowed from `a` or `b`
+   help: consider introducing a named lifetime parameter
+     |
+   1 | fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+     |          ++++     ++          ++          ++
+
+   With that first line it builds, and
+   println!(&quot;{}&quot;, longer(&quot;Kokoro&quot;, &quot;Spring Snow&quot;)); prints
+   Spring Snow. The result may be either argument, so it may be
+   used only while both are alive.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>Rust allows any number of <code>&amp;</code> references to a value at once, or one <code>&amp;mut</code> reference, but never both together. Which bug from C does this rule make impossible, and how?</p><details><summary>show answer</summary><p>The stale pointer. A writer may grow a block, and growing may move it and free the old one, as <code>realloc</code> does. A reader that still held the old address would read freed memory. With no reader alive while a writer exists, no such address can be left over.</p></details></div>
+<div class="quiz"><p>In Rust, <code>let word = &amp;text[0..5];</code> is followed by <code>text.push_str(&quot;...&quot;);</code> and then <code>println!(&quot;{word}&quot;);</code>. The build fails. It succeeds when the <code>println!</code> line is moved above the <code>push_str</code>. Why?</p><details><summary>show answer</summary><p>A borrow lasts from where the reference is made to its last use. With the print last, the reader <code>word</code> is still alive when <code>push_str</code> needs to write, which breaks &quot;many readers or one writer&quot;. With the print first, the reader&#x27;s life is over before the writer starts.</p></details></div>
+<div class="quiz"><p>A Rust <code>&amp;str</code> is made of two numbers and a <code>String</code> of three. What are they, and why does the <code>&amp;str</code> not need the third?</p><details><summary>show answer</summary><p>A <code>&amp;str</code> holds the address of the first byte and the length. A <code>String</code> holds address, length and the room of its heap block. A <code>&amp;str</code> only borrows bytes that something else owns: it never grows or frees them, so it has no use for the room.</p></details></div>
+<div class="quiz"><p>A C function returns the address of one of its local variables, and the program builds. What does Rust do with a function that returns a reference to its own local variable, and which rule is behind it?</p><details><summary>show answer</summary><p>The build fails. A reference must not outlive the value it points at, and a local is freed when the function returns, so the reference would dangle from its first moment. The function has to return the value itself, which moves it to the caller.</p></details></div>
+<div class="quiz"><p>In Rust, what does <code>&#x27;a</code> mean in <code>fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str</code>, and what does it cost when the program runs?</p><details><summary>show answer</summary><p><code>&#x27;a</code> names a lifetime. The line says the returned reference borrows from <code>a</code> or <code>b</code> and may be used only while both are alive. It is information for the compiler&#x27;s check and produces no machine code, so it costs nothing at run time.</p></details></div>
+<div class="quiz"><p>When a Rust program runs, what is a reference made of, and which of the borrow rules are tested then?</p><details><summary>show answer</summary><p>A reference is a plain address of 8 bytes, or address and length for a slice. None of the borrow rules are tested at run time: all of that checking happens during the build. Only the bounds of an index or a slice are tested while running.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Returning a reference to something made inside the function. The value is freed at the return. Return the value itself and let it move to the caller.</li><li>Keeping a slice of a <code>String</code> or a list and then changing the owner. rustc stops with E0502. Finish reading first, or make an owned copy of the part with <code>.to_string()</code>.</li><li>Declaring a parameter as <code>&amp;String</code> when the function only reads text. It then refuses a text in quotes. Take <code>&amp;str</code>.</li><li>Reading a borrow error as a quarrel about syntax and adding <code>clone</code> until it builds. Each such message describes a real bug of C. Ask which one, and repair the order of the lines.</li><li>Slicing text at a byte that lies inside a character. A slice counts bytes, and a letter with an accent takes two. The program panics at that line.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A reference is a pointer the compiler checks: <code>&amp;</code> to read, <code>&amp;mut</code> to write.</li><li>A reference never outlives its value: no dangling pointer.</li><li>Many readers or one writer, never both: no stale pointer into a block that moved.</li><li>A borrow lasts until the reference&#x27;s last use, not to the end of the scope.</li><li>A slice is an address and a length. <code>&amp;str</code> is a slice of text, and functions that read text take it.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, errors as values: <code>Result</code> is an enum like <code>Option</code>, and it takes the place of the error code in C and the exception in Python.</p><button class="finish" data-id="rust-borrowing" data-after="rust-structs-enums"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

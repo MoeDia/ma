@@ -81,7 +81,10 @@ print(io.open("nothing.txt"))
 print(pcall(tonumber, "lots"))
 local ok, e = pcall(error, { code = 404, text = "no such page" })
 print(ok, type(e), e.code)
-print(pcall(function() local t = nil; return t.x end))
+print(pcall(function()
+  local t = nil
+  return t.x
+end))
 local f = assert(io.open("nothing.txt"))
 print("never reached")
 ```
@@ -90,8 +93,8 @@ print("never reached")
 nil	nothing.txt: No such file or directory	2
 true	nil
 false	table	404
-false	values.lua:5: attempt to index a nil value (local 't')
-lua: values.lua:6: nothing.txt: No such file or directory
+false	values.lua:7: attempt to index a nil value (local 't')
+lua: values.lua:9: nothing.txt: No such file or directory
 ```
 
 A missing file raised nothing: `io.open` returned `nil`, a message, and the system's number for the failure. `pcall(tonumber, "lots")` says `true`, because no error happened. The `nil` after it is tonumber's answer. An error value can be a table, and it arrives unchanged, so it can carry a code. The errors Lua raises itself are caught like your own. And `assert` turned the `nil` and message of the first line into an error, which ended the program, with a traceback after the line shown.

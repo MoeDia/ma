@@ -111,7 +111,12 @@ note: consider changing this parameter type in function `letters` to
 <p>Where the simple story ends: some data truly needs several owners, and the library has a type for it that counts its owners while the program runs, as Python does. You pay for the counting only where you ask for it. And Rust promises no double free and no use after free. It does not promise that no block is ever kept too long.</p>
 <h2 id="exercise">exercise</h2>
 <p>Work in <code>~/code/rust</code>.</p>
-<ol><li>Write <code>own.rs</code>. A function <code>shout(text: &amp;String)</code> prints <code>text.to_uppercase()</code>. In <code>main</code>, let <code>word</code> be <code>String::from(&quot;ember&quot;)</code>, call <code>shout(&amp;word)</code>, let <code>other</code> be <code>word.clone()</code>, and print <code>other</code> and <code>word</code> on one line. Before you run it: how many heap blocks exist at the end of <code>main</code>, and who owns each?</li><li>Predict first: does <code>let n = 3; let m = n; println!(&quot;{n} {m}&quot;);</code> build? Add it and see.</li><li>Add a function <code>label(text: String)</code> that prints the text between square brackets. At the end of <code>main</code>, call it twice with a loop: <code>for round in 0..2 { label(word); }</code>. The loop runs its body with <code>round</code> as 0 and then 1, like <code>range(2)</code> in Python. Predict what rustc says about the second round, then build.</li><li>Repair it in two ways and say what each costs: once with <code>clone</code>, once by changing <code>label</code> to borrow.</li></ol>
+<ol><li>Write <code>own.rs</code>. A function <code>shout(text: &amp;String)</code> prints <code>text.to_uppercase()</code>. In <code>main</code>, let <code>word</code> be <code>String::from(&quot;ember&quot;)</code>, call <code>shout(&amp;word)</code>, let <code>other</code> be <code>word.clone()</code>, and print <code>other</code> and <code>word</code> on one line. Before you run it: how many heap blocks exist at the end of <code>main</code>, and who owns each?</li><li>Predict first: does <code>let n = 3; let m = n; println!(&quot;{n} {m}&quot;);</code> build? Add it and see.</li><li>Add a function <code>label(text: String)</code> that prints the text between square brackets. At the end of <code>main</code>, call it twice with the loop below. It runs its body with <code>round</code> as 0 and then 1, like <code>range(2)</code> in Python. Predict what rustc says about the second round, then build.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    for round in 0..2 {
+        println!(&quot;round {round}&quot;);
+        label(word);
+    }</pre></figure>
+<ol start="4"><li>Repair it in two ways and say what each costs: once with <code>clone</code>, once by changing <code>label</code> to borrow.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>In step 3, ask who owns the letters after the first call of label
 has returned. For step 4, one repair makes a new block in every
 round, and the other changes two places: the fn line and the call.</pre></details>
@@ -140,10 +145,12 @@ round, and the other changes two places: the fn line and the call.</pre></detail
    and both names stay usable.
 
 3. error[E0382]: use of moved value: `word`
+     --&gt; own.rs:19:15
       |
-   14 |     for round in 0..2 {
+   17 |     for round in 0..2 {
       |     ----------------- inside of this loop
-   15 |         label(word);
+   18 |         println!(&quot;round {round}&quot;);
+   19 |         label(word);
       |               ^^^^ value moved here, in previous
       |                    iteration of loop
 
@@ -151,8 +158,8 @@ round, and the other changes two places: the fn line and the call.</pre></detail
    label, which frees it on return. The second round would hand
    over a freed block. rustc sees this without running the loop.
 
-4. With clone: label(word.clone()); builds and prints [ember]
-   twice. Each round asks for a new block, copies five bytes, and
+4. With clone: label(word.clone()); builds and prints round 0,
+   [ember], round 1, [ember]. Each round asks for a new block, copies five bytes, and
    frees the block inside label. With a borrow: fn label(text:
    &amp;String) and label(&amp;word). No block is made or freed in the
    loop; label reads the caller&#x27;s letters through an address. The

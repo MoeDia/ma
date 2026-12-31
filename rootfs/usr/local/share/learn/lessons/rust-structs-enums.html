@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Shapes for your data: structs, enums and match</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Shapes for your data: structs, enums and match</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Rust, <code>let book = String::from(&quot;Kokoro&quot;);</code> is followed by <code>let shelf = book;</code>. What is copied, how many heap blocks exist, and which name may still be used? <span class="from">· <a href="rust-ownership.html">Ownership: one name frees each value</a></span></p><details><summary>show answer</summary><p>Three numbers are copied: the block&#x27;s address, the length and the room. There is still one heap block. Only <code>shelf</code> may be used: the value moved, and rustc refuses any later use of <code>book</code>.</p></details></div><div class="quiz"><p>Why can <code>cd</code> not be an ordinary program in <code>/usr/bin</code>, the way <code>ls</code> is? <span class="from">· <a href="c-fork-exec.html">How one program starts another: fork and exec</a></span></p><details><summary>show answer</summary><p>A shell runs a program in a child process made by fork. A child that changed its current folder would change only its own, and that would be gone when it ended; the shell&#x27;s folder would be untouched. So <code>cd</code> is a builtin, run inside the shell&#x27;s own process.</p></details></div><div class="quiz"><p>What is the difference between how the processor runs a Python file and how it runs a compiled C program? <span class="from">· <a href="c-first-program.html">A first C program</a></span></p><details><summary>show answer</summary><p>For Python the processor runs the interpreter, and the interpreter reads the text and carries it out on every run. A C file is translated once by the compiler into machine code, and the processor follows that machine code directly.</p></details></div><h2 id="idea">idea</h2>
+<p>A struct in C keeps a few values side by side under one name, and a class in Python adds the functions that work on them. Both say &quot;this and this and this&quot;. Much real data has another shape: &quot;this or that&quot;. A book is unread, or being read at some page, or finished. Neither language can say &quot;or&quot;. In C you kept a number for the case and a field that only meant something in one of the cases. In Python you used <code>None</code>, or two flags. Nothing stopped a value that made no sense, such as a finished book at page 3, and nothing told you when a new case was forgotten somewhere. Rust has a type for &quot;or&quot;, and the compiler checks every use of it.</p>
+<p class="term"><dfn>struct</dfn> a type of your own made of named fields, as in C: <code>struct Book { title: String, pages: u32 }</code>. A value is written <code>Book { title: ..., pages: ... }</code>, and a field is read with a dot. <code>u32</code> is a whole number of 4 bytes without a sign.</p>
+<p class="term"><dfn>impl</dfn> a block that holds the functions of a type. One whose first parameter is <code>&amp;self</code> is a method, called with a dot: <code>book.left()</code>. <code>&amp;self</code> borrows the value to read it, and <code>&amp;mut self</code> borrows it to change it. A function without <code>self</code> is called on the type, as in <code>Book::new(...)</code>.</p>
+<p class="term"><dfn>enum</dfn> a type whose value is exactly one of the cases you list. Each case may carry data of its own: <code>enum State { Unread, Reading(u32), Finished }</code>. A value is written <code>State::Reading(124)</code>.</p>
+<p class="term"><dfn>match</dfn> a choice by case. Each arm is a pattern, <code>=&gt;</code>, and what to do. A pattern such as <code>State::Reading(page)</code> also takes the data out and names it. rustc refuses a <code>match</code> that leaves a case out.</p>
+<p>The page number exists only inside <code>Reading</code>, and a <code>match</code> arm is the only way to reach it. So data that belongs to one case cannot be read in another.</p>
+<p>The library uses the same tool for a value that may be missing.</p>
+<p class="term"><dfn>Option</dfn> the enum <code>Some(value)</code> or <code>None</code>. A function that may have no answer returns an <code>Option</code>, and the caller has to <code>match</code> before it can touch the value. Rust has no null pointer and no <code>None</code> that fits every type.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/rust</code>, make <code>book.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>enum State {
+    Unread,
+    Reading(u32),
+    Finished,
+}
+
+struct Book {
+    title: String,
+    pages: u32,
+    state: State,
+}
+
+impl Book {
+    fn new(title: &amp;str, pages: u32) -&gt; Book {
+        Book {
+            title: String::from(title),
+            pages,
+            state: State::Unread,
+        }
+    }
+
+    fn left(&amp;self) -&gt; u32 {
+        match self.state {
+            State::Unread =&gt; self.pages,
+            State::Reading(page) =&gt; self.pages - page,
+            State::Finished =&gt; 0,
+        }
+    }
+
+    fn read_to(&amp;mut self, page: u32) {
+        if page &gt;= self.pages {
+            self.state = State::Finished;
+        } else {
+            self.state = State::Reading(page);
+        }
+    }
+}
+
+fn main() {
+    let mut book = Book::new(&quot;Kokoro&quot;, 248);
+    println!(&quot;{}: {} pages left&quot;, book.title, book.left());
+    book.read_to(124);
+    println!(&quot;{}: {} pages left&quot;, book.title, book.left());
+    book.read_to(248);
+    println!(&quot;{}: {} pages left&quot;, book.title, book.left());
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc book.rs &amp;&amp; ./book</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro: 248 pages left
+Kokoro: 124 pages left
+Kokoro: 0 pages left</pre></figure>
+<p><code>Book::new</code> builds a value field by field; <code>pages</code> alone is short for <code>pages: pages</code>. The struct owns its title: when <code>book</code> is freed at the end of <code>main</code>, the title&#x27;s heap block is freed with it. <code>left</code> only reads, so it takes <code>&amp;self</code>. <code>read_to</code> changes the state, so it takes <code>&amp;mut self</code>, and <code>main</code> had to write <code>let mut book</code> to allow it. In <code>left</code>, the arm <code>State::Reading(page)</code> does two things at once: it tests the case and gives the number inside a name. <code>match</code> is also a value: <code>left</code> returns whatever the chosen arm works out.</p>
+<p>Now add a fourth case. A book can be lent out: put <code>Lent,</code> after <code>Finished,</code> in the enum, change nothing else, and build. Predict what rustc objects to:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0004]: non-exhaustive patterns: `State::Lent` not covered
+  --&gt; book.rs:24:15
+   |
+24 |         match self.state {
+   |               ^^^^^^^^^^ pattern `State::Lent` not covered
+   |
+note: `State` defined here
+  --&gt; book.rs:1:6
+   |
+ 1 | enum State {
+   |      ^^^^^
+...
+ 5 |     Lent,
+   |     ---- not covered</pre></figure>
+<p>The enum grew, and rustc went to the <code>match</code> that now has a hole. In a larger program it lists every such <code>match</code>, one error each, and that list is your work plan. In Python an <code>if</code> chain with a missing case runs on and returns <code>None</code>. Take <code>Lent,</code> out again.</p>
+<p>Now a function that may have no answer. Add this method to the <code>impl</code> block:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>    fn page(&amp;self) -&gt; Option&lt;u32&gt; {
+        match self.state {
+            State::Reading(page) =&gt; Some(page),
+            State::Unread | State::Finished =&gt; None,
+        }
+    }</pre></figure>
+<p>A <code>|</code> between two patterns means &quot;or&quot;. In <code>main</code>, before the second <code>read_to</code>, ask for the bookmark, and print it once more at the very end:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>    match book.page() {
+        Some(page) =&gt; println!(&quot;bookmark at page {page}&quot;),
+        None =&gt; println!(&quot;no bookmark&quot;),
+    }</pre></figure>
+<figure class="code"><figcaption>rust</figcaption><pre>    println!(&quot;bookmark: {:?}&quot;, book.page());</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro: 248 pages left
+Kokoro: 124 pages left
+bookmark at page 124
+Kokoro: 0 pages left
+bookmark: None</pre></figure>
+<p><code>{:?}</code> is a hole that prints a value the way a programmer writes it, which is useful for a look at an <code>Option</code>. Now the case that surprises. A bookmark is a number, so try to add to it: change the last line to <code>println!(&quot;next page {}&quot;, book.page() + 1);</code> and build:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0369]: cannot add `{integer}` to `Option&lt;u32&gt;`
+  --&gt; book.rs:57:42
+   |
+57 |     println!(&quot;next page {}&quot;, book.page() + 1);
+   |                              ----------- ^ - {integer}
+   |                              |
+   |                              Option&lt;u32&gt;</pre></figure>
+<p>An <code>Option&lt;u32&gt;</code> is not a <code>u32</code>. It is a box that may be empty, and no arithmetic works on the box. In C the function would return a page number or a special value such as -1, and adding 1 to the -1 would build and run. In Python it would return <code>None</code>, and <code>None + 1</code> fails with a TypeError on the day that path is taken. Here the build stops until you <code>match</code> and say what happens in both cases.</p>
+<h2 id="deeper">deeper</h2>
+<p>An enum value in memory is a small number that says which case it is, followed by room for the data of the largest case:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> size of State: 8 bytes
+
+                      which case    data
+                     +------------+------------+
+ State::Unread       |   Unread   |  not used  |
+                     +------------+------------+
+ State::Reading(124) |  Reading   |    124     |
+                     +------------+------------+
+ State::Finished     |  Finished  |  not used  |
+                     +------------+------------+
+                         4 bytes      4 bytes</pre></figure>
+<p>This is what you would build by hand in C: a struct with an <code>int</code> for the case and a field for the page. The bytes are the same. The difference is the door. In C any line may read the page field, whatever the case says, and gets leftovers when the case is wrong. In Rust the only way to the data is a <code>match</code> arm for the right case, so the mistake cannot be written.</p>
+<p>The same idea decides how to model data. A <code>Book</code> with two flags, <code>started</code> and <code>finished</code>, and a <code>page</code> has four combinations of flags, and two of them make no sense. The enum has exactly the three legal shapes. When wrong states cannot be built, no code has to test for them.</p>
+<p>A <code>Book</code> is 40 bytes in the frame: 24 for the three numbers of its <code>String</code>, 4 for <code>pages</code>, 8 for the state, and 4 of padding, the filler you met with C structs. Moving a <code>Book</code> copies those 40 bytes, and the title&#x27;s letters stay where they are on the heap. Ownership forms a tree: <code>main</code> owns <code>book</code>, and <code>book</code> owns its title.</p>
+<p><code>Option</code> costs nothing where it matters most. <code>std::mem::size_of::&lt;T&gt;()</code> gives the size of a type, like <code>sizeof</code> in C. An <code>Option&lt;u32&gt;</code> is 8 bytes: the case, then the number. An <code>Option</code> of a reference is 8 bytes, the same as the reference alone, because <code>None</code> is stored as address 0. Inside the machine it is the null pointer of C. The difference is that the type says &quot;this may be missing&quot;, and the compiler makes every user look first.</p>
+<p>Where the simple story ends: an arm written <code>_ =&gt;</code> matches every case not named above it. It is sometimes right, and it switches the check off: a case added later falls into it without a word.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>. Prices are whole numbers of cents.</p>
+<ol><li>Write <code>order.rs</code>. An enum <code>Drink</code> has the cases <code>Water</code>, <code>Tea</code> and <code>Coffee(u32)</code>, where the number is how many shots of coffee go in. A struct <code>Order</code> has a <code>drink</code> and a number of <code>cups</code>. Give it <code>Order::new(drink, cups)</code> and a method <code>total(&amp;self) -&gt; u32</code>: water costs 0, tea 250, coffee 300 plus 50 for each shot, times the cups. In <code>main</code>, make the three orders below and print each total. Predict the three numbers first.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let orders = [
+        Order::new(Drink::Water, 1),
+        Order::new(Drink::Tea, 2),
+        Order::new(Drink::Coffee(2), 3),
+    ];
+    for order in orders {
+        println!(&quot;{} cents&quot;, order.total());
+    }</pre></figure>
+<ol start="2"><li>Values between square brackets make an array, as in C, and <code>for</code> walks it as in Python. Add a method <code>shots(&amp;self) -&gt; Option&lt;u32&gt;</code>: the number for a coffee, <code>None</code> for the rest. In the loop, print <code>2 shots in each cup</code> or <code>no coffee in it</code>.</li><li>Predict, then try: delete the <code>None</code> arm in <code>main</code>. Does it build?</li><li>Change one thing and predict again: add <code>Juice,</code> to the enum and build. How many errors, and at which lines? Repair them: juice costs 350, and add a fourth order so the new case is used.</li><li>Predict what these print, then add them to <code>main</code>: <code>let level: u8 = 250;</code>, then <code>println!(&quot;{:?}&quot;, level.checked_add(10));</code> and the same with 5.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>total can match on self.drink and keep the price in a variable:
+let price = match self.drink { ... }; then price * self.cups.
+In shots, one arm gives Some(shots) and one arm names the two
+other cases with a | between them. checked_add answers the
+question &quot;does the sum fit?&quot; with an Option.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. order.rs:
+
+   enum Drink {
+       Water,
+       Tea,
+       Coffee(u32),
+   }
+
+   struct Order {
+       drink: Drink,
+       cups: u32,
+   }
+
+   impl Order {
+       fn new(drink: Drink, cups: u32) -&gt; Order {
+           Order { drink, cups }
+       }
+
+       fn total(&amp;self) -&gt; u32 {
+           let price = match self.drink {
+               Drink::Water =&gt; 0,
+               Drink::Tea =&gt; 250,
+               Drink::Coffee(shots) =&gt; 300 + 50 * shots,
+           };
+           price * self.cups
+       }
+
+       fn shots(&amp;self) -&gt; Option&lt;u32&gt; {
+           match self.drink {
+               Drink::Coffee(shots) =&gt; Some(shots),
+               Drink::Water | Drink::Tea =&gt; None,
+           }
+       }
+   }
+
+   fn main() {
+       let orders = [
+           Order::new(Drink::Water, 1),
+           Order::new(Drink::Tea, 2),
+           Order::new(Drink::Coffee(2), 3),
+       ];
+       for order in orders {
+           println!(&quot;{} cents&quot;, order.total());
+           match order.shots() {
+               Some(n) =&gt; println!(&quot;  {n} shots in each cup&quot;),
+               None =&gt; println!(&quot;  no coffee in it&quot;),
+           }
+       }
+   }
+
+   0 cents
+     no coffee in it
+   500 cents
+     no coffee in it
+   1200 cents
+     2 shots in each cup
+
+3. No: error[E0004]: non-exhaustive patterns: `None` not covered.
+   An Option has two cases, and a match must name both.
+
+4. Two errors, both E0004 with `Drink::Juice` not covered: one at
+   the match in total and one at the match in shots. Add
+   Drink::Juice =&gt; 350, to the first, and write the second arm of
+   shots as Drink::Water | Drink::Tea | Drink::Juice =&gt; None.
+   Without an order that uses it, rustc warns that the variant
+   Juice is never constructed.
+
+5. None, then Some(255). 250 + 10 does not fit in a u8, and
+   checked_add says so with None instead of panicking or wrapping.
+   250 + 5 fits. This is &quot;ask before the step&quot; as a method.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Rust enum is <code>enum State { Unread, Reading(u32), Finished }</code>. A new case <code>Lent</code> is added, and the program has three <code>match</code> blocks on a <code>State</code>. What happens at the next build, and why is that useful?</p><details><summary>show answer</summary><p>The build fails with one error for each <code>match</code> that does not cover <code>Lent</code>. A <code>match</code> must handle every case, so the compiler lists every place that needs a decision about the new case. Nothing is forgotten silently.</p></details></div>
+<div class="quiz"><p>A Rust function returns <code>Option&lt;u32&gt;</code>, and the caller writes <code>result + 1</code>. Why does this not build, and what would the same mistake do in C and in Python?</p><details><summary>show answer</summary><p>An <code>Option&lt;u32&gt;</code> is <code>Some(number)</code> or <code>None</code>, not a number, so arithmetic on it is a type error; the caller must <code>match</code> first. In C a special value such as -1 would be added to without complaint. In Python <code>None + 1</code> raises a TypeError when that line runs.</p></details></div>
+<div class="quiz"><p>In Rust&#x27;s <code>enum State { Unread, Reading(u32), Finished }</code>, how can code get at the page number, and why can it never read a page number from an <code>Unread</code> value?</p><details><summary>show answer</summary><p>Only through a <code>match</code> arm with the pattern <code>State::Reading(page)</code>, which runs only when the value is that case. The data of a case cannot be reached any other way, so there is no line that reads it in the wrong case.</p></details></div>
+<div class="quiz"><p>A Rust method is declared <code>fn read_to(&amp;mut self, page: u32)</code>. What must be true of the variable it is called on, and what does <code>&amp;mut self</code> say that <code>&amp;self</code> does not?</p><details><summary>show answer</summary><p>The variable must be made with <code>let mut</code>. <code>&amp;mut self</code> says the method borrows the value in order to change it; <code>&amp;self</code> borrows it only to read.</p></details></div>
+<div class="quiz"><p>A book is modelled with two flags, <code>started</code> and <code>finished</code>, and a page number. Why is an enum with the cases unread, reading at a page, and finished a better model?</p><details><summary>show answer</summary><p>Two flags allow four combinations, and some of them make no sense, such as finished and not started, or a page number for an unread book. The enum can only hold the three legal shapes, so no code has to test for the wrong ones.</p></details></div>
+<div class="quiz"><p>In Rust, an <code>Option</code> of a reference takes 8 bytes, the same as the reference alone. How is <code>None</code> stored, and what is then the difference from a null pointer in C?</p><details><summary>show answer</summary><p><code>None</code> is stored as address 0, exactly like a null pointer. The difference is in the type: the compiler knows the value may be missing and refuses any use that has not first matched on <code>Some</code> and <code>None</code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Ending a <code>match</code> with <code>_ =&gt;</code> out of habit. It builds today, and a case added next month falls into it in silence. Name the cases, joined by <code>|</code> where they share an arm.</li><li>Calling a method that takes <code>&amp;mut self</code> on a variable made without <code>mut</code>. rustc stops with E0596 and shows where <code>mut</code> goes.</li><li>Writing <code>Reading(124)</code> without the enum&#x27;s name. A case is written <code>State::Reading(124)</code>. Only <code>Some</code> and <code>None</code> are known everywhere without their prefix.</li><li>Using a special number such as 0 or -1 for &quot;nothing&quot;, as in C. The caller can forget to test for it. Return an <code>Option</code>.</li><li>Putting a <code>;</code> after the last expression of a function or an arm. The value is thrown away, and rustc reports mismatched types.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A struct is &quot;this and this&quot;; an enum is &quot;exactly one of these&quot;, and each case can carry its own data.</li><li><code>impl</code> holds a type&#x27;s functions. <code>&amp;self</code> reads, <code>&amp;mut self</code> changes, and a function without <code>self</code> is called on the type.</li><li><code>match</code> must cover every case, and a pattern is the only way to the data inside a case.</li><li><code>Option</code> is the enum <code>Some(value)</code> or <code>None</code>: a value that may be missing is a different type from one that is always there.</li><li>Model data so that wrong states cannot be written. Then nothing has to check for them.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, references: lending a value without giving it away, and the one rule that makes the dangling pointers of C impossible.</p><button class="finish" data-id="rust-structs-enums" data-after="rust-ownership"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

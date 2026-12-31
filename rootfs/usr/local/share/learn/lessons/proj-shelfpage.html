@@ -2,27 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: a shelf page by hand</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: a shelf page by hand</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A CSS grid container is 600 pixels high and has <code>grid-template-rows: 80px 1fr auto</code>. The content of the last row is 40 pixels high. How high is the middle row, and how is that worked out? <span class="from">· <a href="css-grid.html">The whole page on a grid</a></span></p><details><summary>show answer</summary><p>480 pixels. The fixed track takes 80 and the <code>auto</code> track the 40 its content needs. No gap is set, so 600 - 80 - 40 = 480 is free, and the single <code>fr</code> track gets all of it.</p></details></div><div class="quiz"><p>Why do the HTML elements <code>header</code>, <code>main</code> and <code>footer</code> change nothing in how a page looks? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p>The browser&#x27;s built-in stylesheet gives them no look of their own. It only makes them blocks: each starts on a new line and is as wide as its parent. They exist to name parts of the tree, not to draw anything.</p></details></div><div class="quiz"><p><code>SELECT title, year + 100 AS later FROM books WHERE later &gt; 2040;</code> fails with: column &quot;later&quot; does not exist. Why, when the name is made in the same statement? <span class="from">· <a href="sql-where.html">WHERE keeps the rows that pass a test</a></span></p><details><summary>show answer</summary><p>The parts are worked out in the order FROM, WHERE, then the list after SELECT. When WHERE runs, the list has not been worked out, so the name does not exist yet. Repeat the calculation: <code>WHERE year + 100 &gt; 2040</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build a third page for your site: a shelf of the books you read. Each book is a card.</p>
-<p>Build it in four pieces, and look at the page after each one.</p>
-<ul><li>The frame: a new file, <code>shelf.html</code>, with the same head as <code>index.html</code>.</li><li>The parts: the header with your seal and its alt text, a nav of three links, <code>main</code>, and the footer.</li><li>The cards: three <code>article</code> elements in <code>main</code>, each a title and its author.</li><li>The looks: a second stylesheet, <code>shelf.css</code>. It lays the cards out in a grid and draws each card&#x27;s border in your seal&#x27;s colour.</li></ul>
-<p><code>style.css</code> stays as it is. The shelf page loads it first, then <code>shelf.css</code>. The browser reads both into one set of rules, so <code>shelf.css</code> can use the colour names that <code>style.css</code> sets on <code>:root</code>. Change <code>--accent</code> in <code>style.css</code>, and every page&#x27;s borders follow.</p>
-<p class="term"><dfn>custom property</dfn> a name for a value in CSS, such as --accent: #478061; var(--accent) reads it</p>
-<p>The page itself already has a grid for header, <code>main</code> and footer. Inside <code>main</code>, the shelf&#x27;s own grid places the cards. A grid can sit inside a grid.</p>
+<main><article><p class="label">programming · 35 min</p><h1>Project: a shelf page by hand</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A CSS grid container is 600 pixels high and has <code>grid-template-rows: 80px 1fr auto</code>. The content of the last row is 40 pixels high. How high is the middle row, and how is that worked out? <span class="from">· <a href="css-grid.html">The whole page on a grid</a></span></p><details><summary>show answer</summary><p>480 pixels. The fixed track takes 80 and the <code>auto</code> track the 40 its content needs. No gap is set, so 600 - 80 - 40 = 480 is free, and the single <code>fr</code> track gets all of it.</p></details></div><div class="quiz"><p>Why do the HTML elements <code>header</code>, <code>main</code> and <code>footer</code> change nothing in how a page looks? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p>The browser&#x27;s built-in stylesheet gives them no look of their own. It only makes them blocks: each starts on a new line and is as wide as its parent. They exist to name parts of the tree, not to draw anything.</p></details></div><div class="quiz"><p><code>SELECT title, year + 100 AS later FROM books WHERE later &gt; 2040;</code> fails with: column &quot;later&quot; does not exist. Why, when the name is made in the same statement? <span class="from">· <a href="sql-where.html">WHERE keeps the rows that pass a test</a></span></p><details><summary>show answer</summary><p>The parts are worked out in the order FROM, WHERE, then the list after SELECT. When WHERE runs, the list has not been worked out, so the name does not exist yet. Repeat the calculation: <code>WHERE year + 100 &gt; 2040</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>Your site has two pages and no place for the books you read. This project adds a third: a shelf, with one card for each book. Two cards fit side by side in a wide window, and one in a narrow one. With what you know you would write a grid of two columns and a media query that turns it into one. The trouble with that: the numbers in the query depend on the width of the body, the padding and the gap, and each of them can change. The problem is a grid that works out its own number of columns from the room it has.</p>
+<p>You have every other part: the frame of a page, the named parts, <code>article</code>, a class, the box model, a grid, custom properties and the cascade. One new piece does the counting.</p>
+<p class="term"><dfn>repeat(auto-fill, minmax(14rem, 1fr))</dfn> a value for <code>grid-template-columns</code>. It makes as many columns as fit when each is at least 14rem wide, and then shares the width equally among them, because each may grow to <code>1fr</code>.</p>
+<p>The count follows from the method of the last lesson. With a width W, a gap g and a least column width m, n columns need n times m and n - 1 gaps. The largest n that fits is (W + g) / (m + g), rounded down. Each column is then (W - (n - 1) times g) / n wide.</p>
+<p>Build the page in four pieces, and look at it after each one.</p>
+<ol><li>The frame: a new file <code>shelf.html</code> with the head of <code>index.html</code>.</li><li>The parts: the header with the seal, a nav of three links, <code>main</code>, the footer.</li><li>The cards: three <code>article</code> elements in <code>main</code>, each a title and an author.</li><li>The looks: a second stylesheet, <code>shelf.css</code>, loaded after <code>style.css</code>.</li></ol>
+<p><code>style.css</code> stays as it is. The shelf page loads both files, and the browser reads them as one list of rules, in the order of the <code>link</code> elements. So <code>shelf.css</code> can read the colours that <code>style.css</code> set on <code>:root</code>, and where both set the same property with equal selectors, the later file wins.</p>
 <h2 id="example">example</h2>
-<p>Two books as cards. A wide window shows them side by side; a narrow one stacks them.</p>
+<p>Two cards alone, to see the counting. Save this as <code>cards.html</code> in <code>~/code/web</code> and open it with <code>firefox cards.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;title&gt;Shelf&lt;/title&gt;
+  &lt;title&gt;Cards&lt;/title&gt;
   &lt;style&gt;
     .shelf {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
       gap: 1rem;
     }
-    article { border: 2px solid #478061; }
+    article { border: 2px solid #478061; padding: 0 1rem; }
   &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -32,20 +33,37 @@
   &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<p>Save it as <code>cards.html</code> in <code>~/code/site</code> and open it with <code>firefox cards.html</code>. Press Ctrl+Shift+M for Firefox&#x27;s responsive design mode and try a width of 700, then 400. A screen reader reads the words in the order the file gives them, whatever the grid does:</p>
+<p>Press <code>Ctrl+Shift+M</code> for Responsive Design Mode and set the width to 700. The body has the browser&#x27;s margin of 8 on each side, so <code>main</code> is 684 wide. A rem is 16 pixels: m is 224 and g is 16. (684 + 16) / 240 is 2.9, so two columns fit, each (684 - 16) / 2 = 334 wide. Predict the columns for a width of 400, and for 1000, before you type each number.</p>
+<figure class="code"><figcaption>output</figcaption><pre>width  400   main 384   1 column  of 384
+width  700   main 684   2 columns of 334
+width 1000   main 984   4 columns of 234</pre></figure>
+<p>At 1000 comes the case that surprises. Four columns fit, and there are only two cards. The two cards stand at the left, 234 wide each, and half of the row is empty: <code>auto-fill</code> makes every column that fits, with or without a card in it. Both cards are equally tall, though only the longer title needs two lines at that width: a row has one height. Change <code>auto-fill</code> to <code>auto-fit</code>, reload, and the empty columns are given a width of nothing: the two cards share the row, 484 each. Put <code>auto-fill</code> back, and leave with <code>Ctrl+Shift+M</code>.</p>
+<p>A grid changes where boxes stand and never the order of the tree. This prints the words in the order in which a screen reader meets them:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>grep -o -E &#x27;&lt;h2&gt;[^&lt;]*|&lt;p&gt;[^&lt;]*&#x27; cards.html | cut -d &#x27;&gt;&#x27; -f 2</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro
 Natsume Soseki
 The Tale of Genji
 Murasaki Shikibu</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>On the shelf page three grids and one flex row are at work, each inside a cell of the one above:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> body               grid: three rows, head / main / foot
+ ├── header         its cell: head       itself a flex row
+ │   └── nav        a flex item          itself a flex row
+ ├── main.shelf     its cell: main       itself a grid of cards
+ │   ├── article    a cell of the shelf
+ │   ├── article
+ │   └── article
+ └── footer         its cell: foot</pre></figure>
+<p>Every container lays out its own children and nothing further down. The body&#x27;s grid gives <code>main</code> a box. The shelf&#x27;s grid shares that box among the cards and does not know how it came about.</p>
+<p>That decides the number of columns on your page. The room is not the window. It is the width of <code>main</code>, and the body is never wider than <code>66ch</code> with its padding inside: 558.7 pixels of content in this PC&#x27;s font. (558.7 + 16) / 240 is 2.39, so the shelf has two columns of 271.35 in every wide window, however wide. Three columns would need 3 times 224 and two gaps, 704 pixels.</p>
+<p>The cards are taller than their words need. <code>main</code> is the <code>1fr</code> row of the page, so in a tall window it is higher than three cards, and a grid stretches its rows to fill its own height. Each row then stretches its cards.</p>
+<p>Two stylesheets are one cascade. The rule <code>article { border: ... }</code> in <code>shelf.css</code> and the rules in <code>style.css</code> are matched against the same tree, and for a property that both set, the order of the <code>link</code> elements is the order of the rules. This is also why <code>var(--accent)</code> works in a file that never sets it: the value lives on the <code>html</code> element of the page, not in a file.</p>
+<p>The limit of this page: the border follows <code>--accent</code>, so the cards change with the dark colours. The seal does not, because its colour is inside the picture&#x27;s own file.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/site</code> and press Enter. First predict: <code>shelf.css</code> will use <code>var(--accent)</code> but never sets <code>--accent</code> itself. Will the borders be red?</p>
-<ul><li>Piece 1: Type <code>nvim shelf.html</code>. Copy the head of <code>index.html</code>, with the title Shelf. Under the <code>style.css</code> link, add a second link, to <code>shelf.css</code>. Copy the header and the footer too. In the nav, add a third link: Shelf, to <code>shelf.html</code>.</li><li>Piece 2: In <code>main</code>, write three <code>article</code> elements, each an <code>h2</code> title and a <code>p</code> with the author: Kokoro by Natsume Soseki, The Tale of Genji by Murasaki Shikibu, The Sound of Waves by Yukio Mishima. Give <code>main</code> the class <code>shelf</code>. Save with Esc and <code>:wq</code>.</li><li>Piece 3: Type <code>nvim shelf.css</code>. Write the <code>.shelf</code> rule from the example. Write an <code>article</code> rule: <code>border: 2px solid var(--accent);</code> and <code>padding: 0 1rem;</code>. Save.</li><li>Piece 4: Type <code>firefox shelf.html</code>. Press Ctrl+Shift+M and try the widths 700 and 400. Press Ctrl+Shift+M again to leave.</li></ul>
-<p>Last, your other two pages do not link to the shelf yet. Add the link to the nav of <code>index.html</code> and <code>log.html</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>A page&#x27;s stylesheets work as one. A custom property set on :root is inherited by every element of the page.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Yes, the borders are red: style.css sets --accent on :root, and shelf.css reads it.
-
-shelf.html (your own name in h1, as in index.html):
+<p>Work in <code>~/code/web</code>. Look at the page in Firefox after each piece.</p>
+<ol><li>Piece 1: <code>nvim shelf.html</code>. Write the frame with the head of <code>index.html</code>, and the title <code>Shelf</code>. Under the <code>style.css</code> link add a second link, to <code>shelf.css</code>.</li><li>Piece 2: copy the header and the footer of <code>index.html</code>. In the nav add a third link: Shelf, to <code>shelf.html</code>.</li><li>Piece 3: in <code>main</code>, write three <code>article</code> elements, each with an <code>h2</code> for the title and a <code>p</code> for the author: Kokoro by Natsume Soseki, The Tale of Genji by Murasaki Shikibu, The Sound of Waves by Yukio Mishima. Give <code>main</code> the class <code>shelf</code>.</li><li>Piece 4: predict first. <code>shelf.css</code> will read <code>var(--accent)</code> and never set it. Will the borders be green? Then write <code>shelf.css</code>: the <code>.shelf</code> rule of the example, and an <code>article</code> rule with <code>border: 2px solid var(--accent)</code> and <code>padding: 0 1rem</code>.</li><li>Predict the number of columns in Responsive Design Mode at the widths 700 and 400, then try them. At 400 the body&#x27;s content is 400 - 32 wide.</li><li>Change one thing and predict. Add <code>h2 { color: var(--text); }</code> at the end of <code>shelf.css</code>. Which headings change, and on which pages? Then swap the two <code>link</code> lines in <code>shelf.html</code> and reload. Undo both.</li><li>Add the Shelf link to the nav of <code>index.html</code> and of <code>log.html</code>, after Log.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A custom property set on :root is inherited by every element of the page, whichever file a rule stands in. For step 5, put W = 558.7 and then W = 368 into (W + 16) / 240. For step 6: equal selectors, so the later rule wins, and the later file holds the later rules.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>shelf.html:
 
 &lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
@@ -58,9 +76,10 @@ shelf.html (your own name in h1, as in index.html):
 &lt;/head&gt;
 &lt;body&gt;
   &lt;header&gt;
-    &lt;img src=&quot;seal.svg&quot; alt=&quot;My red seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
-    &lt;h1&gt;Your name&lt;/h1&gt;
-    &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; &lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt; &lt;a href=&quot;shelf.html&quot;&gt;Shelf&lt;/a&gt;&lt;/nav&gt;
+    &lt;img src=&quot;seal.svg&quot; alt=&quot;My green seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
+    &lt;h1&gt;My site&lt;/h1&gt;
+    &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; &lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;
+      &lt;a href=&quot;shelf.html&quot;&gt;Shelf&lt;/a&gt;&lt;/nav&gt;
   &lt;/header&gt;
   &lt;main class=&quot;shelf&quot;&gt;
     &lt;article&gt;
@@ -95,18 +114,38 @@ article {
   padding: 0 1rem;
 }
 
-In index.html and log.html, the link goes in each nav, after Log:
-&lt;a href=&quot;shelf.html&quot;&gt;Shelf&lt;/a&gt;
+4. Yes. style.css sets --accent on :root, the article inherits
+   it, and it does not matter which file the rule that reads it
+   stands in.
+
+5. At 700: the body is at its widest, main is 558.7, and
+   574.7 / 240 = 2.39: two columns of 271.35, with the third
+   card alone in a second row. At 400: 384 / 240 = 1.6: one
+   column of 368, three cards in a stack.
+
+6. The three titles on the shelf page take the text colour.
+   &quot;h2&quot; in shelf.css and &quot;h1, h2&quot; in style.css are equally
+   specific, and shelf.css is linked later. Home and Log do not
+   change: they never load shelf.css. With the link lines
+   swapped, style.css is the later file, and the titles are
+   green again.
+
+7. In both pages the nav ends:
+   &lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt; &lt;a href=&quot;shelf.html&quot;&gt;Shelf&lt;/a&gt;&lt;/nav&gt;
 
 To see which stylesheets each page loads:
 grep -o &#x27;href=&quot;[a-z]*\.css&quot;&#x27; *.html</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which file sets the colour --accent?</p><details><summary>show answer</summary><p>style.css</p></details></div>
-<div class="quiz"><p>Which character picks a class in CSS?</p><details><summary>show answer</summary><p>a dot, as in .shelf</p></details></div>
-<div class="quiz"><p>Which part of each card holds the book&#x27;s title?</p><details><summary>show answer</summary><p>the h2</p></details></div>
+<div class="quiz"><p>A CSS grid has <code>grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))</code> and <code>gap: 20px</code>, and it is 700 pixels wide. How many columns does it have, and how wide is each?</p><details><summary>show answer</summary><p>Three columns of 220 pixels. n columns need n times 200 and n - 1 gaps: three need 640, four would need 860. (700 + 20) / (200 + 20) is 3.27, rounded down to 3. The width left after two gaps is 660, shared equally: 220 each.</p></details></div>
+<div class="quiz"><p>A page loads <code>style.css</code> and then <code>shelf.css</code>. <code>shelf.css</code> uses <code>var(--accent)</code> but never sets <code>--accent</code>. Why does it still get a colour?</p><details><summary>show answer</summary><p>The browser reads all stylesheets of a page into one list of rules and matches them against one tree. <code>style.css</code> sets <code>--accent</code> on <code>:root</code>, the <code>html</code> element, and custom properties are inherited by every element below it. The value belongs to the page&#x27;s tree, not to a file.</p></details></div>
+<div class="quiz"><p>Two stylesheets linked from one page both hold a rule <code>h2 { color: ... }</code> with different colours. Which colour does the heading get, and how can you turn the result round without editing either file?</p><details><summary>show answer</summary><p>The one from the file that is linked later. Equal selectors are equally specific, so the later rule wins, and the order of the <code>link</code> elements is the order of the rules. Swapping the two <code>link</code> lines in the HTML turns the result round.</p></details></div>
+<div class="quiz"><p>A grid of cards uses <code>repeat(auto-fill, minmax(14rem, 1fr))</code>. The window is very wide, but the grid never shows more than two columns. What should you look at?</p><details><summary>show answer</summary><p>The width of the grid container itself, not the window. The columns are counted from the room the container has. If a parent limits it, for example a body with <code>max-width</code>, the count stops growing however wide the window becomes.</p></details></div>
+<div class="quiz"><p>In a CSS grid with <code>repeat(auto-fill, minmax(14rem, 1fr))</code>, two cards sit in a container where four columns fit. Half of the row is empty. Why, and which word changes it?</p><details><summary>show answer</summary><p><code>auto-fill</code> makes every column that fits, whether or not there is a card for it, so the two cards take two of four columns. <code>auto-fit</code> gives the empty columns no width, and the cards that exist share the whole row.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>--accent: #478061</code> again in <code>shelf.css</code>: now there are two places to change the day you pick another red. Read the colour with <code>var(--accent)</code> instead.</li><li>Forgetting the dot: <code>shelf { … }</code> picks an element named shelf, none exists, and nothing changes. Write <code>.shelf</code>.</li><li>Copying the nav of <code>index.html</code> without the third link: the shelf page cannot be reached from itself. Add Shelf to every nav.</li></ul>
+<ul><li>Writing <code>--accent: #478061</code> again in <code>shelf.css</code>. There are then two places to change, and the dark colours no longer reach the cards. Read the colour with <code>var(--accent)</code>.</li><li>Forgetting the dot. <code>shelf { ... }</code> picks elements named <code>shelf</code>, there are none, and nothing changes. A class is picked with <code>.shelf</code>.</li><li>Counting columns from the window&#x27;s width. The grid shares the width of its own container. Inspect <code>main</code> and use its width.</li><li>Linking <code>shelf.css</code> before <code>style.css</code> and wondering why a rule in it loses. Of two equal rules the later one wins: link the more special file last.</li><li>Copying the nav without the third link. The shelf page is then missing from its own nav. Every page carries the whole nav.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>repeat(auto-fill, minmax(m, 1fr))</code> makes as many columns of at least m as fit, and shares the width equally among them.</li><li>The count is (W + gap) / (m + gap), rounded down, where W is the width of the grid container, not of the window.</li><li>Containers nest: each lays out its own children inside the box its parent gave it.</li><li>All stylesheets of a page form one cascade, in the order of their <code>link</code> elements.</li><li>A custom property belongs to the tree, so any file&#x27;s rules can read it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: type that grows with the window, and rules nested inside rules.</p><button class="finish" data-id="proj-shelfpage" data-after="css-grid"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: type that grows with the window, rules nested inside rules, and specificity counted exactly.</p><button class="finish" data-id="proj-shelfpage" data-after="css-grid"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

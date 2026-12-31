@@ -177,7 +177,15 @@ Work in `~/code/rust`.
 
 1. Write `own.rs`. A function `shout(text: &String)` prints `text.to_uppercase()`. In `main`, let `word` be `String::from("ember")`, call `shout(&word)`, let `other` be `word.clone()`, and print `other` and `word` on one line. Before you run it: how many heap blocks exist at the end of `main`, and who owns each?
 2. Predict first: does `let n = 3; let m = n; println!("{n} {m}");` build? Add it and see.
-3. Add a function `label(text: String)` that prints the text between square brackets. At the end of `main`, call it twice with a loop: `for round in 0..2 { label(word); }`. The loop runs its body with `round` as 0 and then 1, like `range(2)` in Python. Predict what rustc says about the second round, then build.
+3. Add a function `label(text: String)` that prints the text between square brackets. At the end of `main`, call it twice with the loop below. It runs its body with `round` as 0 and then 1, like `range(2)` in Python. Predict what rustc says about the second round, then build.
+
+```rust
+    for round in 0..2 {
+        println!("round {round}");
+        label(word);
+    }
+```
+
 4. Repair it in two ways and say what each costs: once with `clone`, once by changing `label` to borrow.
 
 ```hint
@@ -212,10 +220,12 @@ round, and the other changes two places: the fn line and the call.
    and both names stay usable.
 
 3. error[E0382]: use of moved value: `word`
+     --> own.rs:19:15
       |
-   14 |     for round in 0..2 {
+   17 |     for round in 0..2 {
       |     ----------------- inside of this loop
-   15 |         label(word);
+   18 |         println!("round {round}");
+   19 |         label(word);
       |               ^^^^ value moved here, in previous
       |                    iteration of loop
 
@@ -223,8 +233,8 @@ round, and the other changes two places: the fn line and the call.
    label, which frees it on return. The second round would hand
    over a freed block. rustc sees this without running the loop.
 
-4. With clone: label(word.clone()); builds and prints [ember]
-   twice. Each round asks for a new block, copies five bytes, and
+4. With clone: label(word.clone()); builds and prints round 0,
+   [ember], round 1, [ember]. Each round asks for a new block, copies five bytes, and
    frees the block inside label. With a borrow: fn label(text:
    &String) and label(&word). No block is made or freed in the
    loop; label reads the caller's letters through an address. The

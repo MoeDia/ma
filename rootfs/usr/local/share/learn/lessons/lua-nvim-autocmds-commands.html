@@ -100,12 +100,12 @@ got Ping</pre></figure>
   win = 1000
 }</pre></figure>
 <p><code>match</code> is what the pattern was tested against. For file events that is the full path, and for <code>FileType</code> it is the kind of file, such as <code>lua</code>. <code>buf</code> is the buffer&#x27;s number from <code>:ls</code>. Because the callback is a closure, it also has every local of the file that made it.</p>
-<p>The first row of the picture is real. In your editor, <code>:autocmd BufWritePre</code> lists an entry in the group <code>Conform</code> with the words <code>[Format on save]</code>: that is all &quot;format on save&quot; is. <code>:autocmd LspAttach</code> shows the status line waiting for a server, to draw its <code>LSP +</code>. A running Neovim with your config holds about 330 such entries, and most of what feels built in is one of them. <code>FileType</code> entries are how a Python buffer gets a shift width of 4 while a text buffer keeps the global value.</p>
+<p>The first row of the picture is real. In your editor, <code>:autocmd BufWritePre</code> lists an entry in the group <code>Conform</code> with the words <code>[Format on save]</code>: that is all &quot;format on save&quot; is. <code>:autocmd LspAttach</code> shows the status line waiting for a server, to draw its <code>LSP +</code>. A running Neovim with your config holds about 330 such entries, and most of what feels built in is one of them. <code>FileType</code> entries are how a Python buffer gets a shift width of 4 while a text buffer keeps the global value. The two spaces of your Lua files arrive the same way: <code>:autocmd nvim.editorconfig</code> shows the entries that read <code>~/.editorconfig</code> whenever a file is opened.</p>
 <p>An error inside a callback does not stop the rest. Neovim prints <code>Error in BufWritePre Autocommands</code> with the Lua message and the line, goes on to the next entry, and then writes the file. That is the right order for an editor, and it means a broken callback can fail at every save without stopping you, so read the message once.</p>
 <p>This is the idea of <code>trap</code> from the lesson on bash&#x27;s strict mode, made general. There, bash called your commands on one event, the script&#x27;s end. Here a program with hundreds of events lets you put a function on any of them.</p>
 <p>Two limits. A callback runs inside the editor, and nothing else happens until it returns: a slow one makes every save slow. And a callback that changes the buffer inside an event about changes can set off itself. Keep callbacks short, and let them call a function that does one thing.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Predict: in <code>twice.lua</code>, the first line of <code>setup</code> becomes <code>local group = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })</code>, and the autocommand gets <code>group = group</code>. How many lines print now? Do it and run.</li><li>Change one thing: <code>clear = false</code>. Predict, run, and put <code>true</code> back.</li><li>Add an autocommand to the group, inside <code>setup</code>: on <code>FileType</code> with the pattern <code>&quot;lua&quot;</code>, its callback sets <code>vim.bo.shiftwidth = 2</code> and prints <code>&quot;a &quot; .. ev.match .. &quot; file: &quot; .. ev.file</code>. After the lines that fire <code>Ping</code>, add <code>vim.cmd(&quot;edit x.lua&quot;)</code> and a print of <code>vim.bo.filetype</code> and <code>vim.bo.shiftwidth</code>, then the same two lines for <code>x.txt</code>. Predict the output. The two files are never written, so none appears on the disk.</li><li>Make a user command <code>Greet</code> that takes one word and prints <code>&quot;hi &quot;</code> and the word: give it the options <code>{ nargs = 1 }</code>, and read the word as <code>o.args</code> in a function with one parameter <code>o</code>. Run it with <code>vim.cmd(&quot;Greet you&quot;)</code>.</li><li>Predict what each of these prints, then add them: <code>print(pcall(vim.cmd, &quot;Greet&quot;))</code> and <code>print(pcall(vim.api.nvim_create_user_command, &quot;greet&quot;, print, {}))</code>.</li><li>In your real editor, type <code>:autocmd BufWritePre</code>. Which group and which words in square brackets do you find? Then type <code>:lua vim.api.nvim_create_user_command(&quot;Hi&quot;, function() print(&quot;hi&quot;) end, {})</code> and <code>:Hi</code>. Close Neovim, open it, and type <code>:Hi</code> again. What happens, and why?</li></ol>
+<ol><li>Predict: in <code>twice.lua</code>, the first line of <code>setup</code> becomes <code>local group = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })</code>, and the autocommand gets <code>group = group</code>. How many lines print now? Do it and run.</li><li>Change one thing: <code>clear = false</code>. Predict, run, and put <code>true</code> back.</li><li>Add an autocommand to the group, inside <code>setup</code>: on <code>FileType</code> with the pattern <code>&quot;lua&quot;</code>, its callback sets <code>vim.bo.textwidth = 72</code>, the width at which Neovim breaks a line you are typing, and prints <code>&quot;a &quot; .. ev.match .. &quot; file: &quot; .. ev.file</code>. After the lines that fire <code>Ping</code>, add <code>vim.cmd(&quot;edit x.lua&quot;)</code> and a print of <code>vim.bo.filetype</code> and <code>vim.bo.textwidth</code>, then the same two lines for <code>x.txt</code>. Predict the output. The two files are never written, so none appears on the disk.</li><li>Make a user command <code>Greet</code> that takes one word and prints <code>&quot;hi &quot;</code> and the word: give it the options <code>{ nargs = 1 }</code>, and read the word as <code>o.args</code> in a function with one parameter <code>o</code>. Run it with <code>vim.cmd(&quot;Greet you&quot;)</code>.</li><li>Predict what each of these prints, then add them: <code>print(pcall(vim.cmd, &quot;Greet&quot;))</code> and <code>print(pcall(vim.api.nvim_create_user_command, &quot;greet&quot;, print, {}))</code>.</li><li>In your real editor, type <code>:autocmd BufWritePre</code>. Which group and which words in square brackets do you find? Then type <code>:lua vim.api.nvim_create_user_command(&quot;Hi&quot;, function() print(&quot;hi&quot;) end, {})</code> and <code>:Hi</code>. Close Neovim, open it, and type <code>:Hi</code> again. What happens, and why?</li></ol>
 <details class="hint"><summary>show hint</summary><pre>For step 2, clear = false makes the group if it is missing and
 otherwise leaves it as it is. For step 5, pcall returns false and
 the message when the call raises an error. For step 6, ask when
@@ -134,7 +134,7 @@ the line ran and where it was written down.</pre></details>
        group = group,
        pattern = &quot;lua&quot;,
        callback = function(ev)
-         vim.bo.shiftwidth = 2
+         vim.bo.textwidth = 72
          print(&quot;a &quot; .. ev.match .. &quot; file: &quot; .. ev.file)
        end,
      })
@@ -145,9 +145,9 @@ the line ran and where it was written down.</pre></details>
    vim.api.nvim_exec_autocmds(&quot;User&quot;, { pattern = &quot;Ping&quot; })
 
    vim.cmd(&quot;edit x.lua&quot;)
-   print(vim.bo.filetype, vim.bo.shiftwidth)
+   print(vim.bo.filetype, vim.bo.textwidth)
    vim.cmd(&quot;edit x.txt&quot;)
-   print(vim.bo.filetype, vim.bo.shiftwidth)
+   print(vim.bo.filetype, vim.bo.textwidth)
 
    vim.api.nvim_create_user_command(&quot;Greet&quot;, function(o)
      print(&quot;hi &quot; .. o.args)
@@ -158,14 +158,14 @@ the line ran and where it was written down.</pre></details>
 
    got Ping
    a lua file: x.lua
-   lua 2
-   text 8
+   lua 72
+   text 0
    hi you
 
    Opening x.lua fired FileType with the match lua, and the
-   callback set that buffer&#x27;s shift width. x.txt is of the kind
+   callback set that buffer&#x27;s text width. x.txt is of the kind
    text, the pattern did not fit, and its buffer kept Neovim&#x27;s
-   default of 8.
+   default of 0, which means that no line is broken.
 
 5. Two lines, each wider than this box:
 

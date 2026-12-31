@@ -23,10 +23,10 @@ o.relativenumber = true</pre></figure>
 <p><code>vim.g</code> is a table of Neovim&#x27;s global variables, and <code>mapleader</code> is the one Neovim reads when a key is written with <code>&lt;leader&gt;</code>. <code>local o = vim.o</code> is a second name for the options table, to save typing. Each line after it sets one option. Ask Neovim what the program left behind:</p>
 <table class="keys"><tr><td><kbd>:set scrolloff?</kbd></td><td>the bottom line answers scrolloff=6</td></tr><tr><td><kbd>:verbose set scrolloff?</kbd></td><td>the same, and the file that set it last</td></tr><tr><td><kbd>Enter</kbd></td><td>the message goes away</td></tr><tr><td><kbd>:help &#x27;scrolloff&#x27;</kbd></td><td>what the option means; :q closes the help</td></tr></table>
 <p>Part 3 starts at <code>local lazypath</code>. <code>vim.fn.stdpath(&quot;data&quot;)</code> is <code>~/.local/share/nvim</code>. <code>vim.uv.fs_stat</code> gives <code>nil</code> for a path that does not exist, so the <code>if</code> runs only on the very first start: it clones lazy.nvim with git and checks out the exact commit that <code>lazy-lock.json</code> names. Part 4 is a table of tables. One entry of it:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>{ &quot;&lt;leader&gt;f&quot;, &quot;&lt;cmd&gt;FzfLua files&lt;cr&gt;&quot;, desc = &quot;files&quot; },</pre></figure>
-<p>That is a key, what it runs, and a word about it. Part 5 ends the file with a loop you can read whole. It is one long line in the file:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>{ &quot;&lt;leader&gt;f&quot;, &quot;&lt;cmd&gt;FzfLua files&lt;cr&gt;&quot;,     desc = &quot;files&quot; },</pre></figure>
+<p>That is a key, what it runs, and a word about it. The extra spaces only line it up with the two entries below it. Part 5, near the end of the file, has a loop you can read whole. Its first line is one long line in the file, broken here to fit:</p>
 <figure class="code"><figcaption>lua</figcaption><pre>for _, server in ipairs({ &quot;clangd&quot;, &quot;rust_analyzer&quot;, &quot;lua_ls&quot;,
-    &quot;bashls&quot;, &quot;pyright&quot; }) do
+  &quot;bashls&quot;, &quot;pyright&quot; }) do
   pcall(vim.lsp.enable, server)
 end</pre></figure>
 <p>Leave with <code>:q</code>. Now a config of your own, three statements long, to test what order does. Save this as <code>init.lua</code> in <code>~/code/nvim</code>:</p>
@@ -44,7 +44,7 @@ nvim --clean -u init.lua --headless \
 <p>Now move the leader line to the end of the file, save, and predict the second answer before you run the same command again:</p>
 <figure class="code"><figcaption>output</figcaption><pre>6
 []</pre></figure>
-<p>Space f does nothing. <code>vim.keymap.set</code> read the leader at the moment it ran, found none, and used Neovim&#x27;s default leader, a backslash. The key was made as backslash f. The line that set the leader ran later and changed nothing that was already made. That is why the real file sets the leader on its first line.</p>
+<p>Space f does nothing. <code>vim.keymap.set</code> read the leader at the moment it ran, found none, and used Neovim&#x27;s default leader, a backslash. The key was made as backslash f. The line that set the leader ran later and changed nothing that was already made. That is why the real file sets the leader before anything else.</p>
 <h2 id="deeper">deeper</h2>
 <p>What happens between pressing Enter on <code>nvim</code> and the first screen:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> nvim starts
@@ -71,7 +71,7 @@ nvim --clean -u init.lua --headless \
 <p><code>lazy-lock.json</code> pins each plugin to one commit, by its hash, as in the lesson on commits. A fresh clone and yours are then the same code, and nothing changes until you ask with <code>:Lazy update</code>.</p>
 <p>When a line fails, Neovim prints the file and the line and still starts, with whatever ran before the failure. One kind of mistake is different: if the file is not well formed Lua, nothing in it runs, as with a SyntaxError in Python.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Open <code>nvim ~/.config/nvim/init.lua</code>. Predict from the file, then check with <code>:set name?</code>: the values of <code>shiftwidth</code>, <code>relativenumber</code> and <code>clipboard</code>. Which of the options you see makes <code>5j</code> land on the line marked 5 at the left?</li><li><code>:Lazy</code> counts eight plugins: the seven of the list, and lazy.nvim itself. Predict from the list: one of them is not loaded right now. Which, and why? Type <code>:Lazy</code> and read the two headings, then close the list with <code>q</code>.</li><li>Press Space, then f. A list of files opens: close it with Esc. Open <code>:Lazy</code> again. What changed, and what does the text after the plugin&#x27;s name tell you? Close with <code>q</code>, then leave with <code>:q</code>.</li><li>In <code>~/code/nvim</code>, write <code>broken.lua</code> with three lines: <code>vim.o.scrolloff = 6</code>, then <code>vim.o.shiftwidth = &quot;four&quot;</code>, then <code>vim.o.number = true</code>. Predict the two values the command below prints, then run it. Its first <code>\n</code> only puts the answer on a line of its own, below any error.</li><li>Change one thing: make line 2 <code>vim.o.shiftwidth = = 4</code>. Predict the two values again, then run the same command.</li></ol>
+<ol><li>Open <code>nvim ~/.config/nvim/init.lua</code>. Predict from the file, then check with <code>:set name?</code>: the values of <code>shiftwidth</code>, <code>relativenumber</code> and <code>clipboard</code>. One answer is not what the file says: ask <code>:verbose set shiftwidth?</code> what set it. Which of the options you see makes <code>5j</code> land on the line marked 5 at the left?</li><li><code>:Lazy</code> counts eight plugins: the seven of the list, and lazy.nvim itself. Predict from the list: one of them is not loaded right now. Which, and why? Type <code>:Lazy</code> and read the two headings, then close the list with <code>q</code>.</li><li>Press Space, then f. A list of files opens: close it with Esc. Open <code>:Lazy</code> again. What changed, and what does the text after the plugin&#x27;s name tell you? Close with <code>q</code>, then leave with <code>:q</code>.</li><li>In <code>~/code/nvim</code>, write <code>broken.lua</code> with three lines: <code>vim.o.scrolloff = 6</code>, then <code>vim.o.shiftwidth = &quot;four&quot;</code>, then <code>vim.o.number = true</code>. Predict the two values the command below prints, then run it. Its first <code>\n</code> only puts the answer on a line of its own, below any error.</li><li>Change one thing: make line 2 <code>vim.o.shiftwidth = = 4</code>. Predict the two values again, then run the same command.</li></ol>
 <figure class="code"><figcaption>bash</figcaption><pre>nvim --clean -u broken.lua --headless \
   +&#x27;lua io.stdout:write(&quot;\nscrolloff &quot;, vim.o.scrolloff)&#x27; \
   +&#x27;lua io.stdout:write(&quot; number &quot;, tostring(vim.o.number), &quot;\n&quot;)&#x27; +q</pre></figure>
@@ -79,12 +79,19 @@ nvim --clean -u init.lua --headless \
 In step 4, the lines above a failing line have already run, and the
 lines below it never do. In step 5, ask whether the file is Lua at
 all: Neovim must read the whole file before it can run line 1.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>1. shiftwidth=4, relativenumber, clipboard=unnamedplus. For an
-   on-or-off option, :set shows the bare name when it is on and
-   the name with &quot;no&quot; in front when it is off. relativenumber makes
-   each line show its distance from the cursor, so 5j lands on the
-   line marked 5. number makes the cursor&#x27;s own line show its real
-   number.
+<details class="answer"><summary>show answer</summary><pre>1. relativenumber and clipboard=unnamedplus, as the file says.
+   For an on-or-off option, :set shows the bare name when it is on
+   and the name with &quot;no&quot; in front when it is off. But
+   shiftwidth=2, where the file says 4. :verbose names what set
+   it last: /usr/share/nvim/runtime/plugin/editorconfig.lua.
+   ~/.editorconfig is a settings file for the whole home folder,
+   which editors read by themselves, and it says that Lua files
+   are indented by two spaces. init.lua set 4 for the editor, and
+   Neovim then set 2 for this one buffer, because it holds a Lua
+   file. In a Python file the answer is 4.
+   relativenumber makes each line show its distance from the
+   cursor, so 5j lands on the line marked 5. number makes the
+   cursor&#x27;s own line show its real number.
 
 2. fzf-lua. Its table has keys, so lazy.nvim made the three keys
    and left the plugin unloaded. :Lazy says Loaded (7) and
@@ -118,7 +125,7 @@ all: Neovim must read the whole file before it can run line 1.</pre></details>
    Neovim&#x27;s own default, 0. A badly formed init.lua means an editor
    with no settings at all until you repair that line.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Neovim&#x27;s settings file <code>init.lua</code> sets the leader key on its first line, before any key is defined. What would go wrong if that line were moved to the end of the file?</p><details><summary>show answer</summary><p>A key written with <code>&lt;leader&gt;</code> is built at the moment its line runs, with the leader that is set at that moment. With the leader line at the end, every key above it would be made with the default leader, a backslash, and Space followed by the letter would do nothing.</p></details></div>
+<div class="quiz"><p>Neovim&#x27;s settings file <code>init.lua</code> sets the leader key at its very top, before any key is defined. What would go wrong if that line were moved to the end of the file?</p><details><summary>show answer</summary><p>A key written with <code>&lt;leader&gt;</code> is built at the moment its line runs, with the leader that is set at that moment. With the leader line at the end, every key above it would be made with the default leader, a backslash, and Space followed by the letter would do nothing.</p></details></div>
 <div class="quiz"><p>In Neovim&#x27;s Lua, <code>vim.o.scrolloff = &quot;six&quot;</code> fails at once, on that line. A plain Lua table would store any value. What makes <code>vim.o</code> different?</p><details><summary>show answer</summary><p><code>vim.o</code> has a metatable. Writing a key runs its <code>__newindex</code> function, which hands the value to Neovim, and Neovim checks that it fits the option. Reading runs <code>__index</code>, which asks Neovim for the current value. The table itself stores nothing.</p></details></div>
 <div class="quiz"><p>A Neovim plugin is listed in <code>init.lua</code>, yet <code>:Lazy</code> shows it as not loaded after start. How can its keys still work?</p><details><summary>show answer</summary><p>The plugin manager made the keys at start without loading the plugin. The first press of one of those keys loads the plugin&#x27;s folder and then runs the command. Plugins that are rarely used cost no start-up time that way.</p></details></div>
 <div class="quiz"><p>Line 30 of a Neovim <code>init.lua</code> calls a function that does not exist. Which settings does the editor have after it starts?</p><details><summary>show answer</summary><p>Those from lines 1 to 29. The file is a program that runs from the top; an error stops it at that line, Neovim prints the file and line, and starts with what had already run. Only a file that is not well formed Lua runs nothing at all.</p></details></div>

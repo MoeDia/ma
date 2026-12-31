@@ -63,14 +63,14 @@ Enter                      the message goes away
 Part 3 starts at `local lazypath`. `vim.fn.stdpath("data")` is `~/.local/share/nvim`. `vim.uv.fs_stat` gives `nil` for a path that does not exist, so the `if` runs only on the very first start: it clones lazy.nvim with git and checks out the exact commit that `lazy-lock.json` names. Part 4 is a table of tables. One entry of it:
 
 ```lua
-{ "<leader>f", "<cmd>FzfLua files<cr>", desc = "files" },
+{ "<leader>f", "<cmd>FzfLua files<cr>",     desc = "files" },
 ```
 
-That is a key, what it runs, and a word about it. Part 5 ends the file with a loop you can read whole. It is one long line in the file:
+That is a key, what it runs, and a word about it. The extra spaces only line it up with the two entries below it. Part 5, near the end of the file, has a loop you can read whole. Its first line is one long line in the file, broken here to fit:
 
 ```lua
 for _, server in ipairs({ "clangd", "rust_analyzer", "lua_ls",
-    "bashls", "pyright" }) do
+  "bashls", "pyright" }) do
   pcall(vim.lsp.enable, server)
 end
 ```
@@ -105,7 +105,7 @@ Now move the leader line to the end of the file, save, and predict the second an
 []
 ```
 
-Space f does nothing. `vim.keymap.set` read the leader at the moment it ran, found none, and used Neovim's default leader, a backslash. The key was made as backslash f. The line that set the leader ran later and changed nothing that was already made. That is why the real file sets the leader on its first line.
+Space f does nothing. `vim.keymap.set` read the leader at the moment it ran, found none, and used Neovim's default leader, a backslash. The key was made as backslash f. The line that set the leader ran later and changed nothing that was already made. That is why the real file sets the leader before anything else.
 
 ## deeper
 What happens between pressing Enter on `nvim` and the first screen:
@@ -145,7 +145,7 @@ Not every plugin is loaded at start. The entry for fzf-lua carries `keys`, so la
 When a line fails, Neovim prints the file and the line and still starts, with whatever ran before the failure. One kind of mistake is different: if the file is not well formed Lua, nothing in it runs, as with a SyntaxError in Python.
 
 ## exercise
-1. Open `nvim ~/.config/nvim/init.lua`. Predict from the file, then check with `:set name?`: the values of `shiftwidth`, `relativenumber` and `clipboard`. Which of the options you see makes `5j` land on the line marked 5 at the left?
+1. Open `nvim ~/.config/nvim/init.lua`. Predict from the file, then check with `:set name?`: the values of `shiftwidth`, `relativenumber` and `clipboard`. One answer is not what the file says: ask `:verbose set shiftwidth?` what set it. Which of the options you see makes `5j` land on the line marked 5 at the left?
 2. `:Lazy` counts eight plugins: the seven of the list, and lazy.nvim itself. Predict from the list: one of them is not loaded right now. Which, and why? Type `:Lazy` and read the two headings, then close the list with `q`.
 3. Press Space, then f. A list of files opens: close it with Esc. Open `:Lazy` again. What changed, and what does the text after the plugin's name tell you? Close with `q`, then leave with `:q`.
 4. In `~/code/nvim`, write `broken.lua` with three lines: `vim.o.scrolloff = 6`, then `vim.o.shiftwidth = "four"`, then `vim.o.number = true`. Predict the two values the command below prints, then run it. Its first `\n` only puts the answer on a line of its own, below any error.
@@ -165,12 +165,19 @@ all: Neovim must read the whole file before it can run line 1.
 ```
 
 ```answer
-1. shiftwidth=4, relativenumber, clipboard=unnamedplus. For an
-   on-or-off option, :set shows the bare name when it is on and
-   the name with "no" in front when it is off. relativenumber makes
-   each line show its distance from the cursor, so 5j lands on the
-   line marked 5. number makes the cursor's own line show its real
-   number.
+1. relativenumber and clipboard=unnamedplus, as the file says.
+   For an on-or-off option, :set shows the bare name when it is on
+   and the name with "no" in front when it is off. But
+   shiftwidth=2, where the file says 4. :verbose names what set
+   it last: /usr/share/nvim/runtime/plugin/editorconfig.lua.
+   ~/.editorconfig is a settings file for the whole home folder,
+   which editors read by themselves, and it says that Lua files
+   are indented by two spaces. init.lua set 4 for the editor, and
+   Neovim then set 2 for this one buffer, because it holds a Lua
+   file. In a Python file the answer is 4.
+   relativenumber makes each line show its distance from the
+   cursor, so 5j lands on the line marked 5. number makes the
+   cursor's own line show its real number.
 
 2. fzf-lua. Its table has keys, so lazy.nvim made the three keys
    and left the plugin unloaded. :Lazy says Loaded (7) and
@@ -207,7 +214,7 @@ all: Neovim must read the whole file before it can run line 1.
 
 ## quiz
 ```quiz
-q: Neovim's settings file `init.lua` sets the leader key on its first line, before any key is defined. What would go wrong if that line were moved to the end of the file?
+q: Neovim's settings file `init.lua` sets the leader key at its very top, before any key is defined. What would go wrong if that line were moved to the end of the file?
 a: A key written with `<leader>` is built at the moment its line runs, with the leader that is set at that moment. With the leader line at the end, every key above it would be made with the default leader, a backslash, and Space followed by the letter would do nothing.
 ```
 

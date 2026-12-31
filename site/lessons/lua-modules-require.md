@@ -151,6 +151,7 @@ of the whole program. require looks in package.loaded first.
    function M.double(n)
      return n * 2
    end
+
    return M
 
    calc.lua:

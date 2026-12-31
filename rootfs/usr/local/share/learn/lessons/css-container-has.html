@@ -2,25 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Parts that fit where they are</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Parts that fit where they are</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does vw count a hundredth of? <span class="from">· <a href="css-fluid-type.html">Type that grows, rules that nest</a></span></p><details><summary>show answer</summary><p>The window&#x27;s width.</p></details></div><div class="quiz"><p>A web form has a field with <code>required</code> and a number field with <code>min=&quot;1&quot;</code>. Why must the server still check that the title is present and the number is at least 1? <span class="from">· <a href="html-forms.html">Forms: the page sends something back</a></span></p><details><summary>show answer</summary><p>Those rules are checked by the sender&#x27;s browser before it sends. The server receives only bytes and cannot know which program wrote them. Anybody can write the same request with another program, such as curl, and put any values in it.</p></details></div><div class="quiz"><p>In PostgreSQL, <code>SELECT &#x27;10&#x27; &lt; &#x27;9&#x27;;</code> answers true and <code>SELECT 10 &lt; 9;</code> answers false. Why? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>The type decides how values compare. With nothing else to go by, the quoted values are compared as text, character by character, and 1 comes before 9. As whole numbers, 10 is larger than 9. This is why numbers and dates get their own column types.</p></details></div><h2 id="idea">idea</h2>
-<p>A media query asks about the window. A container query asks about the box a part sits in. The same card can sit in a wide main or a narrow side column, and fit each.</p>
-<p class="term"><dfn>container query</dfn> <code>@container (width &gt; 25rem) { rules }</code>: the rules apply while the nearest container is over 25rem wide.</p>
-<p>A container is an element you name as one. <code>container-type: inline-size</code> makes main a container: the rules inside <code>@container</code> then read main&#x27;s width, not the window&#x27;s.</p>
-<p class="term"><dfn>container-type</dfn> <code>inline-size</code> makes an element a container whose width the <code>@container</code> rules inside it can read.</p>
-<p>Why not a media query? Your main is never wider than 66ch, however wide the window. A media query would ask the window and guess. The container query asks main itself, so the cards change exactly where they stop fitting.</p>
-<p><code>:has()</code> picks an element by what it holds. <code>article:has(img)</code> is an article with an image inside. Other selectors only go down, to elements inside. <code>:has()</code> looks inside and styles the outer element, or one beside it.</p>
-<p class="term"><dfn>:has()</dfn> picks an element by what is inside it: <code>article:has(img)</code> is an article holding an image.</p>
-<p class="term"><dfn>transition</dfn> how a property moves to its new value: <code>transition: rotate 0.2s</code> turns over a fifth of a second.</p>
-<p class="term"><dfn>:focus-visible</dfn> picks the element the keys are on, when the browser shows it, as it does after Tab.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Parts that fit where they are</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A CSS title has <code>font-size: clamp(1.5rem, 1rem + 2vw, 3rem)</code> and the root font size is 16 pixels. What is the size in a window 1000 pixels wide, and from which width on does it stay at its greatest value? <span class="from">· <a href="css-fluid-type.html">Type that grows, rules that nest</a></span></p><details><summary>show answer</summary><p>36 pixels: 16 plus 2 hundredths of 1000, which is 20, lies between the least, 24, and the greatest, 48. It reaches 48 when 2vw is 32 pixels, at a width of 1600, and stays there in every wider window.</p></details></div><div class="quiz"><p>A web form has a field with <code>required</code> and a number field with <code>min=&quot;1&quot;</code>. Why must the server still check that the title is present and the number is at least 1? <span class="from">· <a href="html-forms.html">Forms: the page sends something back</a></span></p><details><summary>show answer</summary><p>Those rules are checked by the sender&#x27;s browser before it sends. The server receives only bytes and cannot know which program wrote them. Anybody can write the same request with another program, such as curl, and put any values in it.</p></details></div><div class="quiz"><p>In PostgreSQL, <code>SELECT &#x27;10&#x27; &lt; &#x27;9&#x27;;</code> answers true and <code>SELECT 10 &lt; 9;</code> answers false. Why? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>The type decides how values compare. With nothing else to go by, the quoted values are compared as text, character by character, and 1 comes before 9. As whole numbers, 10 is larger than 9. This is why numbers and dates get their own column types.</p></details></div><h2 id="idea">idea</h2>
+<p>A media query asks about the window. But a part of a page does not live in the window: it lives in a box that some layout gave it. The same article can stand in a wide <code>main</code> and in a narrow side column of the same page, at the same window width. The question &quot;is there room for two columns here?&quot; has a different answer in each place, and a media query can give only one.</p>
+<p class="term"><dfn>container query</dfn> <code>@container (width &gt; 25rem) { rules }</code>: the rules inside apply to an element while its container is more than 25rem wide.</p>
+<p class="term"><dfn>container</dfn> an element marked with <code>container-type: inline-size</code>. For any element, its container is the nearest element above it in the tree that is marked so. An element is never its own container.</p>
+<p>So the browser lays out the container first, and then, knowing its width, decides which rules hold for the elements inside it.</p>
+<p>The second tool turns a selector round. Every selector so far looks down the tree: <code>header nav a</code> starts at a <code>header</code> and ends at the link that gets the rule. Nothing could say &quot;the header, when one of its links is under the pointer&quot;.</p>
+<p class="term"><dfn>:has()</dfn> picks an element by what is inside it. <code>article:has(p)</code> is an article that holds a paragraph, and the rule goes to the article, not to the paragraph.</p>
+<p>Two relatives take a list as well. <code>a:is(:hover, :focus-visible)</code> picks a link in either of the two states. <code>:not(.shelf)</code> picks what does not match.</p>
+<p class="term"><dfn>:focus-visible</dfn> picks the element that the keyboard is on, when the browser shows a mark for it, as it does after Tab.</p>
+<p>A state that comes and goes can be shown as a movement.</p>
+<p class="term"><dfn>transition</dfn> how a property gets to a new value: <code>transition: rotate 0.2s</code> turns an element over a fifth of a second where it would otherwise jump.</p>
 <h2 id="example">example</h2>
-<p>A card that lays out by its own box, and a heading coloured because its card holds words:</p>
+<p>One page with two containers of different widths, and the same article in each. <code>&lt;aside&gt;</code> is the element for a part beside the main content. Save this as <code>fit.html</code> in <code>~/code/web</code> and open it with <code>firefox fit.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
   &lt;title&gt;My shelf&lt;/title&gt;
   &lt;style&gt;
-    main { container-type: inline-size; }
+    body { display: grid; grid-template-columns: 1fr 12rem;
+           gap: 1rem; }
+    main, aside { container-type: inline-size; }
     @container (width &gt; 25rem) {
       article { display: grid; grid-template-columns: 6rem 1fr; }
     }
@@ -29,20 +32,45 @@
 &lt;/head&gt;
 &lt;body&gt;
   &lt;main&gt;
-    &lt;article&gt;&lt;h2&gt;Kokoro&lt;/h2&gt;&lt;p&gt;Natsume Soseki, 1914.&lt;/p&gt;&lt;/article&gt;
+    &lt;article&gt;&lt;h2&gt;Kokoro&lt;/h2&gt;&lt;p&gt;Read slowly, one chapter a night.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article&gt;&lt;h2&gt;Botchan&lt;/h2&gt;&lt;/article&gt;
   &lt;/main&gt;
+  &lt;aside&gt;
+    &lt;article&gt;&lt;h2&gt;Kokoro&lt;/h2&gt;&lt;p&gt;Read slowly, one chapter a night.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/aside&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>In a wide window, &quot;Kokoro&quot; in red on the left, the author to its right. Narrow the window below 25rem and the author moves under the title.</pre></figure>
+<p>Press <code>Ctrl+Shift+M</code> and set the width to 1000. Predict first: the body has a margin of 8, the side column is 12rem, 192 pixels, and the gap is 16. Which articles have their title beside their text?</p>
+<figure class="code"><figcaption>output</figcaption><pre>main    776 wide   its articles: title left, text right
+aside   192 wide   its article:  title above the text</pre></figure>
+<p><code>main</code> is 1000 - 16 - 192 - 16 = 776 wide, more than 25rem, which is 400. Its articles get the rule. The article in the <code>aside</code> is the same HTML under the same rule in the same window, and it does not get it: its container is 192 wide. A media query could not have told the two apart.</p>
+<p>The titles show the second tool. Both Kokoro titles are green, and Botchan is black: that article holds no <code>p</code>, so <code>article:has(p)</code> does not pick it.</p>
+<p>Now predict the width at which the articles in <code>main</code> give up their two columns, and try it. <code>main</code> is the window less 224, so it is 400 at a width of 624. At 600 all three articles are stacked.</p>
+<p>Now the case that surprises. Set the width back to 1000, and in the style change the selector <code>main, aside</code> to <code>article</code>, so that the line reads <code>article { container-type: inline-size; }</code>. The articles in <code>main</code> are 776 wide, and each is a container now. Predict, then reload.</p>
+<figure class="code"><figcaption>output</figcaption><pre>main    776 wide   its articles: title above the text</pre></figure>
+<p>No article gets the rule. The query asks about the container of the element that the rule would style. For an article that is the nearest marked element above it, and none is left: <code>main</code> is no longer marked, and an article is never its own container. Put <code>main, aside</code> back, and leave with <code>Ctrl+Shift+M</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why can an element not ask about its own width? Because the rule could change the answer.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> 1. lay out the container         its width is now known
+ 2. test the queries against it   which rules hold inside?
+ 3. lay out what is inside        with those rules
+
+ a rule about the container itself would go back to step 1</pre></figure>
+<p>Suppose a box could say: when I am wider than 400, make me 300 wide. At 300 the rule no longer holds, so the box is wide again, so the rule holds. The browser avoids the circle by the order above, and that order has a price. A container&#x27;s width must be settled without looking at its content: it comes from outside, from the parent&#x27;s layout. <code>main</code> in your page is a cell of the body&#x27;s grid, so its width is given. An element that takes its width from its content, such as a link in a row, collapses to nothing when it is made a container.</p>
+<p>The query&#x27;s rules join the cascade like those of a media query: with the weight of their selector and nothing extra. An <code>article</code> rule inside <code>@container</code> is 0, 0, 1, and any <code>article</code> rule after it, or any heavier one, can overrule it.</p>
+<p><code>:has()</code> used to be impossible for a plain reason. To decide whether a rule holds for an element, the browser looks at the element and at what is above it, which is known when the element appears. <code>:has()</code> depends on what is below, so the browser must look at an element again whenever something inside it changes. What it weighs: the heaviest selector between its brackets is added to the count. <code>header:has(nav a:hover)</code> is the <code>header</code>, plus 0, 1, 2.</p>
+<p><code>:hover</code> exists only for a pointer. A person who moves through the page with Tab never hovers, so anything shown on <code>:hover</code> alone is hidden from the keyboard. <code>:focus-visible</code> is the keyboard&#x27;s counterpart, and <code>:is(:hover, :focus-visible)</code> serves both.</p>
+<p>Movement is not welcome to everyone. A reader can ask the system for less of it, and a page can listen: rules inside <code>@media (prefers-reduced-motion: no-preference) { ... }</code> hold only for readers who have not asked.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web/style.css</code>:</p>
-<ul><li>In the <code>main</code> rule, add <code>container-type: inline-size</code>.</li><li>At the end, write <code>@container (width &gt; 25rem)</code> holding an <code>article</code> rule: <code>display: grid</code>, <code>grid-template-columns: 6rem 1fr</code>, <code>gap: 1rem</code>, <code>align-items: baseline</code>.</li><li>Inside the header rule, after the nested nav, add two rules: <code>img</code> with <code>transition: rotate 0.2s</code>, and <code>&amp;:has(nav a:hover) img</code> with <code>rotate: -12deg</code>.</li></ul>
-<p>Open <code>log.html</code> in Firefox. Guess first: where does Day 1 sit, and what does the seal do when the pointer is on Log? Then open Responsive Design Mode with <code>Ctrl+Shift+M</code> and set the width to 400.</p>
-<p>Last, click the page beside the text and press Tab until Log is picked. The seal stays still: your rule only knows the pointer. Change <code>a:hover</code> to <code>a:is(:hover, :focus-visible)</code>, save, reload and press Tab again.</p>
-<details class="answer"><summary>show answer</summary><pre>The parts that changed in style.css:
+<p>Work in <code>~/code/web</code>.</p>
+<ol><li>In <code>style.css</code>, add <code>container-type: inline-size</code> to the <code>main</code> rule. At the end of the file write <code>@container (width &gt; 25rem)</code> with an <code>article</code> rule inside: <code>display: grid</code>, <code>grid-template-columns: 6rem 1fr</code>, <code>gap: 1rem</code>, <code>align-items: baseline</code>.</li><li>Open <code>log.html</code>. Predict where Day 1 stands in a wide window. Then predict the window width at which it changes, with the body&#x27;s padding of 16 on each side, and check it in Responsive Design Mode with the widths 440 and 420.</li><li>Open <code>shelf.html</code> in a wide window and predict before you look: do the cards change? Explain what you see from the widths of <code>main</code> and of a card.</li><li>Repair the cards in <code>shelf.css</code>, without touching <code>style.css</code>: add a rule with the selector <code>.shelf article</code> and <code>display: block</code>. Why does it win?</li><li>Inside the <code>header</code> rule, after the nested <code>nav</code> rule, add two rules: <code>img</code> with <code>transition: rotate 0.2s</code>, and <code>&amp;:has(nav a:hover) img</code> with <code>rotate: -12deg</code>. Predict what the seal does while the pointer is on Log.</li><li>Change one thing and predict. Click on the page beside the text and press Tab until Log is marked. Does the seal turn? Change <code>a:hover</code> to <code>a:is(:hover, :focus-visible)</code>, reload, and press Tab again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, main is as wide as the window less 32, up to its greatest width, and 25rem is 400 pixels. For step 3, ask which element is the container of a card. For step 4, count &quot;.shelf article&quot; and &quot;article&quot;.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The parts of style.css that changed:
 
 header {
-  ...the rules from before, then:
+  ...the declarations and the nav rule from before, then:
 
   img {
     transition: rotate 0.2s;
@@ -67,16 +95,50 @@ main {
   }
 }
 
-In a wide window, Day 1 sits on the left with its words to the right. The seal turns back 12 degrees over 0.2 s while the pointer is on a nav link, and returns when it leaves. At 400 pixels main is under 25rem, so the day sits on top again.
+And at the end of shelf.css:
 
-With :is(:hover, :focus-visible), a link under the pointer or under the keys turns the seal.</pre></details>
+.shelf article {
+  display: block;
+}
+
+2. Day 1 stands at the left in a column of 6rem, with its words
+   to the right on the same base line. main is more than 400
+   wide when the window is more than 432. At 440 the days have
+   two columns, and at 420 the title is above the words.
+
+3. They do. Each title is squeezed into a column of 96 pixels
+   and breaks over several lines, with the author beside it. A
+   card is 271 wide, but the rule does not ask the card. The
+   container of every article is main, 558.7 wide, and that is
+   more than 400. For the log this is the right question,
+   because a day is as wide as main. For a card it is not.
+
+4. &quot;.shelf article&quot; is 0, 1, 1 and the rule in the query is
+   0, 0, 1. A query adds no weight, so the class decides, and
+   the cards are plain blocks again. The other three
+   declarations of the query still reach the cards and do
+   nothing: they only mean something in a grid.
+
+5. The seal turns 12 degrees to the left in a fifth of a second,
+   stays so while the pointer is on any link of the nav, and
+   turns back when the pointer leaves.
+
+6. With a:hover alone the seal stays still: Tab moves the
+   keyboard&#x27;s mark, and nothing hovers. With
+   :is(:hover, :focus-visible) a link under the pointer or under
+   the keys turns the seal.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which property makes an element a container?</p><details><summary>show answer</summary><p><code>container-type</code></p></details></div>
-<div class="quiz"><p>Fill the gap: <code>article:___(img)</code> picks an article holding an image.</p><details><summary>show answer</summary><p><code>has</code></p></details></div>
-<div class="quiz"><p>Which at-rule asks about a container&#x27;s width?</p><details><summary>show answer</summary><p><code>@container</code></p></details></div>
+<div class="quiz"><p>A page uses <code>@container (width &gt; 30rem)</code> to lay out an article in two columns. The same article appears in a wide main area and in a narrow side column, and only the one in main gets two columns. Why could a media query not do this?</p><details><summary>show answer</summary><p>A media query asks about the window, and both articles are in the same window, so both would get the same answer. A container query asks about the nearest container above each article: main is wider than 30rem, the side column is not.</p></details></div>
+<div class="quiz"><p>In CSS, <code>container-type: inline-size</code> is put on an article, and a rule inside <code>@container (width &gt; 25rem)</code> styles <code>article</code>. The article is 600 pixels wide, yet the rule never applies. Why?</p><details><summary>show answer</summary><p>An element is never its own container. The query for an element is answered by the nearest marked element above it in the tree, and here there is none. Put <code>container-type</code> on the parent, or let the rule style something inside the article.</p></details></div>
+<div class="quiz"><p>Why does CSS not let an element ask about its own width in a container query?</p><details><summary>show answer</summary><p>The rules of the query could change that width, which could change whether the query holds, in a circle. So the browser first settles the container&#x27;s width from outside, then tests the queries, then lays out what is inside with the rules that hold.</p></details></div>
+<div class="quiz"><p>What does the CSS selector <code>article:has(img) h2</code> pick, and what could selectors not do before <code>:has()</code>?</p><details><summary>show answer</summary><p>The <code>h2</code> headings inside every article that holds an image. Selectors without <code>:has()</code> only look at an element and what is above it. They could not pick an element by what it holds.</p></details></div>
+<div class="quiz"><p>A page turns its logo while a nav link matches <code>:hover</code>. A reader who moves through the links with the Tab key never sees it turn. Why, and what is the repair?</p><details><summary>show answer</summary><p><code>:hover</code> is a state of the pointer, and the Tab key moves the keyboard&#x27;s place without hovering anything. <code>:focus-visible</code> picks the element the keyboard is on. <code>a:is(:hover, :focus-visible)</code> matches in either case.</p></details></div>
+<div class="quiz"><p>A rule <code>article { display: grid; }</code> stands inside an <code>@container</code> block, and a rule <code>.shelf article { display: block; }</code> stands in another stylesheet. Which wins for an article inside an element of class <code>shelf</code>, when the query holds?</p><details><summary>show answer</summary><p><code>.shelf article</code>. A rule in a container query has only the weight of its selector, 0, 0, 1 here, and the query adds nothing. <code>.shelf article</code> is 0, 1, 1, and the class decides before the order of the files is looked at.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>@container</code> with no <code>container-type</code> above it: no container is found, and the rules never apply.</li><li><code>container-type</code> on the article itself: an article&#x27;s rules ask about its parent container, never about itself. Put it on main.</li><li>Motion for everyone: a reader who set reduced motion can be spared it with <code>@media (prefers-reduced-motion: no-preference)</code> around the transition.</li><li><code>nav a:hover img</code> for the seal: that picks an image inside the link, and there is none. <code>:has()</code> reaches the seal beside it.</li></ul>
+<ul><li><code>@container</code> with no <code>container-type</code> on anything above the element. No container is found, and the rules never apply.</li><li><code>container-type</code> on the element that the rule should style. An element asks about the container above it, never about itself. Mark the parent.</li><li>A container query written for one page, with a bare <code>article</code> selector, in a file that every page loads. It reaches every article under any container. Check the other pages.</li><li>A <code>:hover</code> effect with no <code>:focus-visible</code> beside it. It does not exist for a keyboard.</li><li><code>nav a:hover img</code> to turn the seal. That picks an image inside the link, and there is none. <code>:has()</code> on the header reaches the seal beside the nav.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A container query asks about the width of the nearest marked element above the styled one, not about the window.</li><li>The container&#x27;s width is settled first and from outside; an element is never its own container.</li><li><code>:has()</code> picks an element by what is inside it, so a rule can go to a parent or to a neighbour&#x27;s parent.</li><li><code>:is()</code> takes a list of alternatives; <code>:hover</code> with <code>:focus-visible</code> serves pointer and keyboard.</li><li>A <code>transition</code> shows a change of state as a short movement, and some readers ask for none.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, JavaScript: your first module and one click.</p><button class="finish" data-id="css-container-has" data-after="css-fluid-type"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: from text to pixels, the steps by which the browser turns the tree and the rules into the picture on the screen.</p><button class="finish" data-id="css-container-has" data-after="css-fluid-type"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
