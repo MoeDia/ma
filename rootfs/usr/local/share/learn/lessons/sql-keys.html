@@ -39,7 +39,7 @@ psql -q -f authors.sql</pre></figure>
   2 | Botchan         | 1906 |         1
   3 | No Longer Human | 1948 |         2
 (3 rows)</pre></figure>
-<p>The author&#x27;s name is not in <code>books</code>. Each book carries the number of its author, and the name is written once, in <code>authors</code>. <code>authors</code> is made first, because <code>books</code> refers to it, and dropped last: one <code>DROP TABLE</code> that names both takes care of the order.</p>
+<p>If no table <code>authors</code> existed yet, a NOTICE says so first. The author&#x27;s name is not in <code>books</code>. Each book carries the number of its author, and the name is written once, in <code>authors</code>. <code>authors</code> is made first, because <code>books</code> refers to it, and dropped last: one <code>DROP TABLE</code> that names both takes care of the order.</p>
 <p>Now try to break the rules. Type <code>psql</code>, and guess before each statement whether it is accepted:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO books VALUES (3, &#x27;Rashomon&#x27;, 1915, 2);
 INSERT INTO books VALUES (4, &#x27;Ghost&#x27;, 1950, 9);</pre></figure>
@@ -49,7 +49,7 @@ DETAIL:  Key (id)=(3) already exists.
 ERROR:  insert or update on table &quot;books&quot; violates foreign key
         constraint &quot;books_author_id_fkey&quot;
 DETAIL:  Key (author_id)=(9) is not present in table &quot;authors&quot;.</pre></figure>
-<p>Every ERROR names the constraint, and the DETAIL names the value. The server gave the constraints their names: the table, the column, and <code>pkey</code>, <code>fkey</code>, <code>check</code> or <code>key</code> for the kind.</p>
+<p>Every ERROR names the constraint, and the DETAIL names the value. The server made those names itself, from the table, the column where there is one, and the kind of rule: <code>pkey</code>, <code>fkey</code>, <code>check</code>, or <code>key</code> for UNIQUE.</p>
 <p>The case that surprises is one that goes in:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO books VALUES (4, &#x27;Undated&#x27;, NULL, NULL);</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>INSERT 0 1</pre></figure>

@@ -2,46 +2,111 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Editing real files</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Editing real files</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two git branches start from the same commit, and each adds one new line at the end of the same file. Neither changes an existing line. What happens when the second is merged after the first, and why? <span class="from">· <a href="proj-diary.html">Project: a diary on a branch</a></span></p><details><summary>show answer</summary><p>A conflict. After the first merge, both sides have put a different line after the same last line of the base. For git that is the same place changed in two ways, and it cannot know which line comes first or whether both should stay.</p></details></div><div class="quiz"><p>In git, a branch <code>idea</code> has two commits and <code>main</code> has one that <code>idea</code> lacks. What does the history look like after <code>git merge idea</code> on main, and what after <code>git rebase main</code> on idea followed by a fast-forward of main? <span class="from">· <a href="git-rebase.html">Replaying a branch on newer work</a></span></p><details><summary>show answer</summary><p>The merge adds a commit with two parents, so the history shows a fork and a join. The rebase copies idea&#x27;s two commits onto main&#x27;s newest commit, so the history is one straight line with no merge commit.</p></details></div><div class="quiz"><p>Say what each stage does in <code>cut -d, -f2 log.csv | sort | uniq -c | sort -n -r | head -n 3</code>, and what the whole line answers. <span class="from">· <a href="text-tools.html">Tools that read lines: grep, sort, uniq, cut</a></span></p><details><summary>show answer</summary><p><code>cut</code> keeps field 2 of each line. <code>sort</code> brings equal values together. <code>uniq -c</code> folds each run into one line with its count in front. <code>sort -n -r</code> orders by count, biggest first. <code>head</code> keeps three. The answer: the three most common values of field 2.</p></details></div><h2 id="idea">idea</h2>
-<p>Real work is finding things, and changing many at once.</p>
-<p>This PC&#x27;s config gives three finder keys, from the fzf-lua plugin. Each opens a list you narrow by typing a few letters; Enter opens the choice, Esc closes the list.</p>
-<table class="keys"><tr><td><kbd>Space f</kbd></td><td>find a file in the folder where you started Neovim</td></tr><tr><td><kbd>Space g</kbd></td><td>search the text of every file there, as you type</td></tr><tr><td><kbd>Space b</kbd></td><td>switch between the files you have open</td></tr></table>
-<p>Behind them run two terminal tools of this PC: fd lists the files, ripgrep reads their text. Inside a git repository both skip what <code>.gitignore</code> names.</p>
-<p>To change a word everywhere in a file, use a command.</p>
-<p class="term"><dfn>substitute</dfn> :%s/old/new/g, Neovim&#x27;s find and replace: % means every line, g every match on a line</p>
-<p>Without <code>%</code>, only the cursor&#x27;s line changes. Without <code>g</code>, only the first match on each line changes.</p>
-<p>To run the file you are editing, type <code>:!python3 %</code> and press Enter. <code>:!</code> runs a shell command, and <code>%</code> stands for the current file&#x27;s name. Its output shows at the bottom; press Enter to come back.</p>
-<p>Before a big change, commit, so git holds the old version.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Editing real files</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two git branches start from the same commit, and each adds one new line at the end of the same file. Neither changes an existing line. What happens when the second is merged after the first, and why? <span class="from">· <a href="proj-diary.html">Project: a diary on a branch</a></span></p><details><summary>show answer</summary><p>A conflict. After the first merge, both sides have put a different line after the same last line of the base. For git that is the same place changed in two ways, and it cannot know which line comes first or whether both should stay.</p></details></div><div class="quiz"><p>In git, a branch <code>idea</code> has two commits and <code>main</code> has one that <code>idea</code> lacks. What does the history look like after <code>git merge idea</code> on main, and what after <code>git rebase main</code> on idea followed by a fast-forward of main? <span class="from">· <a href="git-rebase.html">Replaying a branch on newer work</a></span></p><details><summary>show answer</summary><p>The merge adds a commit with two parents, so the history shows a fork and a join. The rebase copies idea&#x27;s two commits onto main&#x27;s newest commit, so the history is one straight line with no merge commit.</p></details></div><div class="quiz"><p>Say what each stage does in <code>cut -d, -f2 log.csv | sort | uniq -c | sort -n -r | head -n 3</code>, and what the whole line answers. <span class="from">· <a href="text-tools.html">Tools that read lines: grep, sort, uniq, cut</a></span></p><details><summary>show answer</summary><p><code>cut</code> keeps field 2 of each line. <code>sort</code> brings equal values together. <code>uniq -c</code> folds each run into one line with its count in front. <code>sort -n -r</code> orders by count, biggest first. <code>head</code> keeps three. The answer: the three most common values of field 2.</p></details></div><h2 id="idea">idea</h2>
+<p>Until now a session with Neovim was one file: <code>nvim trip.py</code>, edit, <code>:wq</code>. Real work is never one file. A program has a test beside it, data it reads, notes about it, and the answer to &quot;where is that function used?&quot; lies in a file you have not opened. Leaving the editor for each of these, to <code>ls</code>, to <code>rg</code>, to run the program, costs your place every time.</p>
+<p>Three things are needed: to find a file without typing its path, to hold several files open and step between them, and to run other programs on what you are editing.</p>
+<p>The first you have, from the config. Three keys open a list that narrows as you type, the same way fzf narrowed your history:</p>
+<table class="keys"><tr><td><kbd>Space f</kbd></td><td>the files below the folder Neovim was started in</td></tr><tr><td><kbd>Space g</kbd></td><td>every line, in all those files, that holds what you type</td></tr><tr><td><kbd>Space b</kbd></td><td>the files that are open now</td></tr></table>
+<p>In each list, Up and Down choose, Enter opens the choice, and Esc closes the list.</p>
+<p>The second is already how Neovim works. The lesson on never being stuck said that you edit a buffer, a copy of the file in memory. Neovim can hold many buffers at once. Opening a second file does not close the first: its buffer stays, with its unsaved changes, its undo history and its cursor place.</p>
+<p class="term"><dfn>buffer list</dfn> all the buffers Neovim holds at the moment. <code>:ls</code> shows it, and <code>:e name</code> adds a file to it and shows that file.</p>
+<p>The third is the command line again:</p>
+<p class="term"><dfn>shell command</dfn> <code>:!</code> followed by a command line runs it in a shell and shows what it prints. Inside it, <code>%</code> stands for the name of the file you are in: <code>:!python3 %</code>.</p>
+<p>One rule ties the three together, and it is the rule of the buffer. Neovim shows you buffers. Every other program, whether <code>python3</code>, <code>rg</code> or <code>git</code>, reads files. What you have typed and not written with <code>:w</code> exists for Neovim alone.</p>
 <h2 id="example">example</h2>
-<p>One word changed in a whole file, twice: once without g, once with it. The copy one.py keeps the second Konnichiwa on its last line.</p>
-<p>Save this as hi.py in <code>~/code/nvim</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>print(&quot;Konnichiwa&quot;)
-print(&quot;Konnichiwa, Konnichiwa&quot;)</pre></figure>
+<p>Start Neovim with no file, in the folder of the last lessons. It opens on an empty buffer with a greeting:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/nvim
-cp hi.py one.py
-nvim --clean -n --headless +&#x27;%s/Konnichiwa/Hello/&#x27; +&#x27;wq&#x27; one.py 2&gt;/dev/null
-nvim --clean -n --headless +&#x27;%s/Konnichiwa/Hello/g&#x27; +&#x27;wq&#x27; hi.py 2&gt;/dev/null
-python3 one.py
-python3 hi.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Hello
-Hello, Konnichiwa
-Hello
-Hello, Hello</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Copy your first program, change its greeting inside Neovim, run it from Neovim, then find which files still hold the old word.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. If <code>hello.py</code> from your first program is not there, make it: <code>printf &#x27;print(&quot;Konnichiwa&quot;)\n&#x27; &gt; hello.py</code>. Type <code>cp hello.py hi.py</code>, then <code>nvim hi.py</code>. Type <code>:%s/Konnichiwa/Hello/g</code> and press Enter. Type <code>:w</code> and press Enter. Type <code>:!python3 %</code> and press Enter, read the output, press Enter again.</p>
-<p>Now press Space, then g, and type Konnichiwa. Which files still hold it, and why is hi.py not one of them? Press Esc, then <code>:q</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The substitute ran in hi.py alone. hello.py was never opened.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>:!python3 % prints Hello.
+nvim</pre></figure>
+<table class="keys"><tr><td><kbd>:pwd Enter</kbd></td><td>the bottom line shows /home/you/code/nvim</td></tr><tr><td><kbd>Space f</kbd></td><td>a list of the folder&#x27;s files, and a look into one</td></tr><tr><td><kbd>tri</kbd></td><td>the list narrows to trip.py</td></tr><tr><td><kbd>Enter</kbd></td><td>trip.py opens</td></tr><tr><td><kbd>Space g</kbd></td><td>an empty list that waits</td></tr><tr><td><kbd>total</kbd></td><td>every line that holds total: file, line, column, text</td></tr><tr><td><kbd>Down Down</kbd></td><td>the marking moves, and the look into the file follows</td></tr><tr><td><kbd>Enter</kbd></td><td>that file opens, with the cursor on that line</td></tr><tr><td><kbd>:ls Enter</kbd></td><td>the buffer list</td></tr><tr><td><kbd>Enter</kbd></td><td>the list goes away</td></tr><tr><td><kbd>Ctrl+6</kbd></td><td>the other buffer is shown; press it again to return</td></tr></table>
+<p>The list from <code>Space g</code> held <code>plan.txt:5:1:Total: three nights</code> as well: a pattern in small letters finds capitals here too. The buffer list looked like this. Your numbers differ, and the second file is the one you chose:</p>
+<figure class="code"><figcaption>output</figcaption><pre>  7 #h   &quot;trip.py&quot;                      line 1
+ 14 %a   &quot;verbs.py&quot;                     line 7</pre></figure>
+<p><code>%</code> marks the buffer in the window and <code>#</code> the one before it, which is where <code>Ctrl+6</code> goes. <code>h</code> means hidden: held in memory but not on the screen. A <code>+</code> appears here when a buffer has unsaved changes.</p>
+<p>Now run a program without leaving. Go to <code>trip.py</code> with <code>Ctrl+6</code> if you are not in it:</p>
+<table class="keys"><tr><td><kbd>:!python3 % Enter</kbd></td><td>the program&#x27;s two lines appear at the bottom</td></tr><tr><td><kbd>Enter</kbd></td><td>back to the text</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>:!python3 trip.py
+hotel 255
+food 95
 
-Space g lists hello.py (and any other file in ~/code/python that says Konnichiwa). hi.py is not in the list: you replaced the word in the copy only, so it now says Hello.</pre></details>
+Press ENTER or type command to continue</pre></figure>
+<p>Neovim put the file&#x27;s name in place of <code>%</code> before the shell saw the line. Now the case that surprises. Make the second night cheaper, do not save, and predict the total:</p>
+<table class="keys"><tr><td><kbd>5G</kbd></td><td>line 5</td></tr><tr><td><kbd>f9</kbd></td><td>the 9 of 95</td></tr><tr><td><kbd>ciw</kbd></td><td>the number is gone</td></tr><tr><td><kbd>90 Esc</kbd></td><td>nights = [80, 90, 80]</td></tr><tr><td><kbd>:!python3 % Enter</kbd></td><td>which total?</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>:!python3 trip.py
+[No write since last change]
+hotel 255
+food 95</pre></figure>
+<p>Still 255. <code>python3</code> is another program. It opened the file <code>trip.py</code>, and the file still says 95: your 90 is in the buffer. Neovim even says so in the second line. Press Enter, then <code>u</code> to take the change back.</p>
+<p>A shell command can also give its output to the buffer, or take the buffer as its input:</p>
+<table class="keys"><tr><td><kbd>:e five.txt Enter</kbd></td><td>the file from the lesson on moves opens</td></tr><tr><td><kbd>:%!sort Enter</kbd></td><td>five, four, one, three, two</td></tr><tr><td><kbd>u</kbd></td><td>back to one, two, three, four, five</td></tr><tr><td><kbd>:r !python3 trip.py Enter</kbd></td><td>the program&#x27;s two lines appear as text</td></tr><tr><td><kbd>u</kbd></td><td>they are gone again</td></tr><tr><td><kbd>:qa Enter</kbd></td><td>close everything</td></tr></table>
+<h2 id="deeper">deeper</h2>
+<p>One Neovim, and what it starts:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> nvim, a process started in ~/code/nvim
+ +------------------------------------------------------------+
+ | buffers in memory            window: shows one buffer      |
+ |   trip.py    #h                                            |
+ |   verbs.py   %a   &lt;-------&gt;  what you see and edit         |
+ |   five.txt    h +                                          |
+ +------------------------------------------------------------+
+     |              |                 |                |
+  Space f        Space g         :!python3 %       :%!sort
+     v              v                 v                v
+   fd lists      rg reads         a shell, then     buffer lines
+   the files     the files        python3 reads     go to sort&#x27;s
+     |              |             the FILE          stdin; its
+     +--&gt; fzf draws the list                        stdout comes
+                                                    back as lines</pre></figure>
+<p>The three finder keys are not new programs. <code>Space f</code> starts <code>fd</code>, and <code>Space g</code> starts <code>rg</code> again at every letter you type. As at the prompt, both skip what a project&#x27;s <code>.gitignore</code> names. Their output is piped into fzf, which runs inside a window of Neovim. All of them are child processes of Neovim, as in the lesson on processes, so they start from Neovim&#x27;s working folder. That is why you start <code>nvim</code> in the project&#x27;s folder: every list begins there. <code>:pwd</code> shows the folder.</p>
+<p>Since <code>rg</code> reads files, <code>Space g</code> cannot find a word that exists only in an unsaved buffer. It is the rule from the idea once more.</p>
+<p><code>:%!sort</code> is a pipe with the buffer at both ends. Neovim writes the lines of the range to the command&#x27;s standard input and replaces them with what comes out of its standard output. With that, every filter of the lessons on text tools is an editor command: <code>:%!sort -u</code>, <code>:2,9!column -t</code>, or a script of your own. The range works as in the last lesson, and one <code>u</code> undoes the whole filter. <code>:r !command</code> is the half of it that only reads: the output is put below the cursor&#x27;s line.</p>
+<p>With many buffers, three commands change their meaning a little. <code>:w</code> writes only the buffer you are in; <code>:wa</code> writes all. <code>:q</code> closes the window, and Neovim with it when it is the last one, but it refuses while any buffer has unsaved changes and names that buffer in the message. <code>:qa</code> closes all, on the same condition.</p>
+<p>A line typed in the command area has a history. <code>:</code> and then Up brings back the last command, so running the program again is three keys.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, where <code>hello.py</code> from your first program prints <code>Konnichiwa</code> and one more line.</p>
+<ol><li><code>cd ~/code/python</code>, then <code>cp hello.py hi.py</code>, then <code>nvim</code>. Open <code>hi.py</code> with <code>Space f</code>.</li><li>Change the greeting with <code>:%s/Konnichiwa/Hello/</code>. Do not save. Predict the first line <code>:!python3 %</code> prints, then run it.</li><li>Still without saving, predict: does <code>Space g</code> with <code>Konnichiwa</code> list a line of <code>hi.py</code>? Try it, and close the list with Esc.</li><li>Save with <code>:w</code>. Run the program again with <code>:</code> and Up. Then repeat step 3. What changed, and why?</li><li>Open <code>hello.py</code> from the list of <code>Space g</code>. Type <code>:ls</code>. Which buffer carries <code>%</code>, which <code>#</code>, and which key takes you back to <code>hi.py</code>?</li><li>Change one thing: in <code>hi.py</code>, with the cursor on line 1, run <code>:r !python3 %</code>. Predict what the buffer holds. Is the file changed? Undo with <code>u</code>.</li><li>Leave with <code>:qa</code>. If Neovim refuses, read which buffer it names, and decide between <code>:wa</code> and <code>:qa!</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For steps 2 to 4, ask for each program whether it reads the
+buffer or the file: the substitute changed the buffer, python3
+and rg read the file. For step 6, the output of the command is
+put into the buffer below the cursor&#x27;s line.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. Konnichiwa. Above it the output says
+   [No write since last change]: python3 ran the file, and the
+   file still holds the old word. The buffer says Hello.
+
+3. Yes. rg reads the files on the disk, and hi.py on the disk
+   still says Konnichiwa. hello.py is listed too.
+
+4. After :w the program prints Hello. Space g now lists
+   hello.py and not hi.py: the file changed at :w, and rg sees
+   the file.
+
+5. hello.py has %a: it is in the window. hi.py has #: it was
+   there before. Ctrl+6 goes to the buffer marked #.
+
+6. The buffer holds four lines:
+
+   print(&quot;Hello&quot;)
+   Hello
+   I am learning Python
+   print(&quot;I am learning Python&quot;)
+
+   The two lines the program printed were put below line 1, as
+   text. Only the buffer changed, and it is no longer a Python
+   program: u takes the two lines out again.
+
+7. After the u nothing is unsaved, and :qa closes Neovim. Had a
+   buffer been changed, the message would be E37 and E162 with
+   the buffer&#x27;s name; :wa saves every buffer, :qa! drops them.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which keys open the finder for files in the folder where Neovim started?</p><details><summary>show answer</summary><p>Space f</p></details></div>
-<div class="quiz"><p>Which command changes old to new on every line, every match?</p><details><summary>show answer</summary><p>:%s/old/new/g</p></details></div>
-<div class="quiz"><p>Which command runs the Python file you are editing?</p><details><summary>show answer</summary><p>:!python3 %</p></details></div>
+<div class="quiz"><p>In Neovim you change a number in a Python file and, without saving, run it with <code>:!python3 %</code>. The output shows the old number. Why?</p><details><summary>show answer</summary><p>The change is in the buffer, Neovim&#x27;s copy in memory. <code>python3</code> is a separate program that opens the file on the disk, and the file changes only at <code>:w</code>. Neovim prints &quot;No write since last change&quot; above the output as a warning. Save first, then run.</p></details></div>
+<div class="quiz"><p>In Neovim&#x27;s <code>:!python3 %</code>, what is <code>%</code>, and who replaces it?</p><details><summary>show answer</summary><p><code>%</code> stands for the name of the file in the current window. Neovim replaces it before it hands the line to a shell, so the shell runs <code>python3 trip.py</code>. The same sign in front of a command, as in <code>:%s</code>, is a range and means &quot;every line&quot;: its place on the command line decides.</p></details></div>
+<div class="quiz"><p>In Neovim you open a second file with <code>:e</code> while the first has unsaved changes. What happens to those changes, and how do you see which buffers still need saving?</p><details><summary>show answer</summary><p>Nothing is lost. The first buffer stays in memory, hidden, with its changes and its undo history. <code>:ls</code> lists all buffers and marks a changed one with <code>+</code>. <code>:wa</code> writes them all.</p></details></div>
+<div class="quiz"><p>A Neovim buffer holds a list of names in random order. What does <code>:%!sort</code> do, step by step, and how is it related to a pipe in bash?</p><details><summary>show answer</summary><p>Neovim starts <code>sort</code>, writes every line of the buffer to its standard input, and replaces those lines with what <code>sort</code> writes to its standard output. It is a pipe with the buffer at both ends, so any filter that works in a bash pipe works here. <code>u</code> undoes it.</p></details></div>
+<div class="quiz"><p>On this PC, Neovim&#x27;s key Space g searches the text of all files. You start <code>nvim</code> in your home folder instead of the project folder, and the search is slow and full of unrelated lines. Why?</p><details><summary>show answer</summary><p>The search is done by <code>rg</code>, started by Neovim as a child process, and a child starts in its parent&#x27;s working folder. It searches everything below the folder Neovim was started in. Start Neovim inside the project&#x27;s folder.</p></details></div>
+<div class="quiz"><p>In Neovim, <code>:ls</code> shows <code>3 %a &quot;notes.txt&quot;</code> and <code>5 #h + &quot;plan.txt&quot;</code>. What do <code>%</code>, <code>#</code>, <code>h</code> and <code>+</code> say?</p><details><summary>show answer</summary><p><code>%</code> is the buffer in the current window and <code>#</code> the one shown before it, which Ctrl+6 switches to. <code>h</code> means hidden: in memory, not in a window. <code>+</code> means the buffer has changes that are not written to its file.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting the <code>%</code>: <code>:s/old/new/g</code> changes only the cursor&#x27;s line. Undo with u and add the <code>%</code>.</li><li>Forgetting the <code>g</code>: a line with two matches keeps the second. Add <code>g</code> at the end.</li><li>Replacing a short word: <code>:%s/in/on/g</code> also changes print into pront. Search first with <code>/in</code> to see what matches, and u is there after.</li></ul>
+<ul><li>Running the file without saving it. The program that runs is the file on the disk. Type <code>:w</code> first, and take the line &quot;No write since last change&quot; as the reminder it is.</li><li>Starting <code>nvim</code> in the wrong folder and wondering why <code>Space f</code> shows the wrong files. The lists begin at the folder Neovim was started in. Check with <code>:pwd</code>, leave, <code>cd</code> to the project and start again.</li><li>Opening a second terminal and a second Neovim for the second file. Two editors do not share buffers, registers or undo. Open the file in the one you have, with <code>Space f</code> or <code>:e</code>.</li><li>Typing <code>:q!</code> because <code>:q</code> refused, without reading which buffer it named. A hidden buffer may hold an hour of unsaved work. Read the name, look at the buffer, then decide.</li><li>Using <code>:%!</code> with a mistyped command. The buffer&#x27;s lines are replaced by the error text. Press <code>u</code>, and test the command with <code>:!</code> first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Neovim holds many buffers at once; <code>:ls</code> lists them, <code>Space b</code> and <code>Ctrl+6</code> switch, and each keeps its own changes and undo history.</li><li><code>Space f</code> finds files and <code>Space g</code> finds lines, by running <code>fd</code> and <code>rg</code> from the folder Neovim was started in.</li><li><code>:!command</code> runs a program, with <code>%</code> for the current file&#x27;s name.</li><li>Other programs read files, not buffers: save before you run or search.</li><li><code>:range!filter</code> pipes buffer lines through a program and takes its output back.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the daily keys, <code>Space</code> plus a letter.</p><button class="finish" data-id="nvim-use-cases" data-after="proj-diary"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the daily keys, where the keys behind Space, the windows and the completion list turn out to be entries in one table that Neovim looks up.</p><button class="finish" data-id="nvim-use-cases" data-after="proj-diary"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

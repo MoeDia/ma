@@ -2,21 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A first page, by hand</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>A first page, by hand</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which status code means here it is? <span class="from">· <a href="http-basics.html">HTTP, how a browser and a server talk</a></span></p><details><summary>show answer</summary><p>200</p></details></div><div class="quiz"><p>Which statement throws away every change since BEGIN? <span class="from">· <a href="sql-transactions.html">&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</a></span></p><details><summary>show answer</summary><p>ROLLBACK</p></details></div><div class="quiz"><p>In Neovim you type <code>ciw</code>, then <code>total</code>, then Esc. You move to another word and press <code>.</code>. What happens, and what exactly did the dot remember? <span class="from">· <a href="nvim-grammar.html">Verbs and things: the editor&#x27;s grammar</a></span></p><details><summary>show answer</summary><p>The word under the cursor is replaced by <code>total</code>. The dot remembers the last change as a whole: the operator <code>c</code>, the text object <code>iw</code>, and the text typed before Esc. It remembers no position, so it acts where the cursor is now.</p></details></div><h2 id="idea">idea</h2>
-<p>HTML is plain text with tags. A tag is a word in angle brackets. Most come in pairs: <code>&lt;p&gt;</code> opens a paragraph and <code>&lt;/p&gt;</code> closes it. Whatever is between them is the paragraph.</p>
+<main><article><p class="label">programming · 26 min</p><h1>A first page, by hand</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In an HTTP response, how does the client know where the header lines end, and how does it know where the body ends? <span class="from">· <a href="http-basics.html">HTTP, how a browser and a server talk</a></span></p><details><summary>show answer</summary><p>The header lines end at the first empty line. The body is not made of lines, so the <code>Content-Length</code> header states its length in bytes. If that header is missing, the client can only read until the server closes the connection.</p></details></div><div class="quiz"><p>Which program makes a new, empty database? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>createdb</p></details></div><div class="quiz"><p>A branch adds a line at the end of a file. Meanwhile <code>main</code> changes a word in the first line of the same file, five lines higher. Does <code>git rebase main</code> on the branch stop with a conflict? Give the rule. <span class="from">· <a href="proj-diary.html">Project: a diary on a branch</a></span></p><details><summary>show answer</summary><p>No. Git compares each side with the base, and a place conflicts only when both sides changed it, or changed lines that touch. Line 1 and the end of the file are apart, so the branch&#x27;s commit is copied onto the new <code>main</code> without a question.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson ended with a server that sent a few bytes as <code>text/html</code>, and a browser that drew a heading from them. Those bytes are plain text, which you can write in Neovim. The problem they solve: a text has parts, a heading, paragraphs, a word with stress on it, and plain text cannot say which part is which.</p>
 <p class="term"><dfn>HTML</dfn> the language web pages are written in: plain text, with tags that say what each part is.</p>
-<p class="term"><dfn>tag</dfn> a word in angle brackets, like <code>&lt;p&gt;</code>; most come in pairs, like <code>&lt;p&gt;</code> and <code>&lt;/p&gt;</code>.</p>
-<p class="term"><dfn>element</dfn> a tag pair and what is inside it: one part of the page.</p>
-<p>Each tag says what a part is, not how it looks. <code>&lt;h1&gt;</code> is the page&#x27;s main heading, <code>&lt;p&gt;</code> a paragraph, and <code>&lt;em&gt;</code> is a stress in your voice. The browser picks the looks for now; soon you choose them yourself. Screen readers and search engines read the same tags, so the right element helps them too.</p>
-<p class="term"><dfn>semantic HTML</dfn> picking each element for what the part is (a heading, a paragraph), not for how it looks.</p>
-<p>The frame is the same on every page. <code>&lt;!doctype html&gt;</code> says the file is modern HTML. <code>&lt;html lang=&quot;en&quot;&gt;</code> wraps everything and names the language. <code>&lt;head&gt;</code> holds facts about the page: <code>&lt;meta charset=&quot;utf-8&quot;&gt;</code> lets any letter show right, and <code>&lt;title&gt;</code> names the browser tab. <code>&lt;body&gt;</code> holds what you see.</p>
-<p>The browser does not show your text as it stands. It reads the tags and builds a tree of elements, the DOM, then draws that tree. On the page, a run of spaces and new lines counts as one space, so the indents are only for you.</p>
-<p class="term"><dfn>DOM</dfn> the tree of elements a browser builds from the HTML, before it draws anything.</p>
+<p class="term"><dfn>tag</dfn> a word in angle brackets. Most come in pairs: <code>&lt;p&gt;</code> opens a paragraph and <code>&lt;/p&gt;</code> closes it.</p>
+<p class="term"><dfn>element</dfn> an opening tag, its closing tag, and everything between them: one part of the page.</p>
+<p>Elements sit inside elements: a stressed word inside a paragraph inside the body. So a page is a tree, as folders inside folders are a tree.</p>
+<p class="term"><dfn>DOM</dfn> the tree of elements that a browser builds from the HTML text. The browser draws the tree, never the text itself.</p>
+<p>A tag says what a part is, not how it looks. <code>&lt;h1&gt;</code> is the page&#x27;s main heading, <code>&lt;p&gt;</code> a paragraph, <code>&lt;em&gt;</code> a stress in your voice. The browser has a look of its own for each. A screen reader, which speaks a page aloud, reads the same tags.</p>
+<p class="term"><dfn>semantic HTML</dfn> choosing each element for what the part is (a heading, a paragraph), not for how it looks.</p>
+<p>Every page has the same frame. <code>&lt;!doctype html&gt;</code> says that the file is today&#x27;s HTML. <code>&lt;html lang=&quot;en&quot;&gt;</code> holds everything and names the language. <code>&lt;head&gt;</code> holds facts about the page: <code>&lt;meta charset=&quot;utf-8&quot;&gt;</code> names the encoding of the bytes, and <code>&lt;title&gt;</code> is the name on the browser&#x27;s tab. <code>&lt;body&gt;</code> holds what is shown.</p>
+<p>Two rules surprise. A run of spaces and line ends counts as one space, so indenting is for you alone. And the browser never refuses a page. Python stops at a syntax error. HTML has a fixed repair for every mistake, and the browser builds some tree from any text. A mistake shows as a strange page, not as a message.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a folder for your site and a first page:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a folder for your site and its first page:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/web &amp;&amp; cd ~/code/web
 nvim index.html</pre></figure>
-<p>Press <code>i</code> and type this page by hand, not pasted: your fingers learn the frame. Then press Esc, type <code>:wq</code> and press Enter.</p>
+<p>Press <code>i</code> and type this page by hand, so that your fingers learn the frame. Then press Esc, type <code>:wq</code> and press Enter.</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -28,21 +29,76 @@ nvim index.html</pre></figure>
   &lt;p&gt;I learn to code here, &lt;em&gt;one small step&lt;/em&gt; a day.&lt;/p&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<p>Open it in Firefox. It opens in a new tab; if Firefox was closed, this terminal stays busy until you close it, so use a second terminal for the next commands.</p>
+<p>Open it in Firefox. It opens in a new tab. If Firefox was closed, this terminal stays busy until you close Firefox, so use a second terminal for the next commands.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>firefox index.html</pre></figure>
-<p>The tab says &quot;My site&quot;. The page shows a big heading and one paragraph, with &quot;one small step&quot; in italics:</p>
+<p>The tab says &quot;My site&quot;. The page shows a big bold heading and one paragraph, with &quot;one small step&quot; slanted:</p>
 <figure class="code"><figcaption>output</figcaption><pre>My site
 
 I learn to code here, one small step a day.</pre></figure>
-<p>Press <code>Ctrl+Shift+C</code> in Firefox: the Inspector opens and shows the tree. Click a word on the page and its element lights up in the tree.</p>
+<p>Press <code>Ctrl+Shift+C</code>. The Inspector opens and shows the tree that Firefox built. Click a word on the page and its element is marked in the tree. This is the tree:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> html  lang=&quot;en&quot;
+ ├── head
+ │   ├── meta  charset=&quot;utf-8&quot;
+ │   └── title
+ │       └── &quot;My site&quot;
+ └── body
+     ├── h1
+     │   └── &quot;My site&quot;
+     └── p
+         ├── &quot;I learn to code here, &quot;
+         ├── em
+         │   └── &quot;one small step&quot;
+         └── &quot; a day.&quot;</pre></figure>
+<p>The paragraph has three children: text, an element, and text again. The words inside <code>em</code> belong to <code>em</code>, not to <code>p</code>. The title&#x27;s words are in the tree as well, under <code>head</code>, which is never drawn on the page.</p>
+<p>Now the case that surprises. Make a page with no frame at all, and open it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &#x27;&lt;p&gt;hello&#x27; &gt; bare.html
+firefox bare.html</pre></figure>
+<p>The page shows hello. Press <code>Ctrl+U</code>: this view shows the text as it arrived, eight letters and signs. Now look in the Inspector of the page itself:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> html
+ ├── head
+ └── body
+     └── p
+         └── &quot;hello&quot;</pre></figure>
+<p>You wrote one opening tag. The tree has four elements, and the paragraph is closed. The browser added what was missing, by the same rules on every PC.</p>
+<h2 id="deeper">deeper</h2>
+<p>The way from file to screen has four steps:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> bytes ──&gt; characters ──&gt; tags and text ──&gt; tree ──&gt; picture
+      (charset)     (&lt; and &gt;)        (repair rules)</pre></figure>
+<p>The first step is the one <code>open</code> does for a Python file: bytes become characters by an encoding. <code>meta charset</code> names it, and without that line the browser has to guess. The third step is where mistakes are repaired, and a few rules explain most strange pages.</p>
+<p>A <code>&lt;p&gt;</code> cannot hold another paragraph, so a new <code>&lt;p&gt;</code> closes the open one. The missing <code>html</code>, <code>head</code> and <code>body</code> are made. Text after <code>&lt;/body&gt;</code> is put into the body. And when a paragraph ends while an <code>em</code> inside it is still open, the paragraph is closed and the <code>em</code> is opened again around what follows. A page with the line <code>&lt;p&gt;One &lt;em&gt;small step a day.&lt;/p&gt;</code> and one more paragraph gives this body:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> body
+ ├── p
+ │   ├── &quot;One &quot;
+ │   └── em
+ │       └── &quot;small step a day.&quot;
+ └── em
+     └── p
+         └── &quot;This site is my record.&quot;</pre></figure>
+<p>The second paragraph is inside an <code>em</code> that the file never wrote there, so all of it is slanted. The page looks wrong, and the tree says why.</p>
+<p>Since <code>&lt;</code> opens a tag, a text cannot hold a bare one. Write <code>&amp;lt;</code> for <code>&lt;</code> and <code>&amp;amp;</code> for <code>&amp;</code>: the page then shows the sign itself.</p>
+<p>A few elements have no closing tag because they cannot hold anything: <code>meta</code> is one, and <code>&lt;!doctype html&gt;</code> is not an element at all. Without the doctype line Firefox lays the page out by old rules, kept for pages from long ago. With it, the rules are the ones these lessons teach.</p>
+<p>Over HTTP the server&#x27;s <code>Content-Type</code> header can name the encoding as well. A file opened from the disk has no header, so the <code>meta</code> line is all there is.</p>
 <h2 id="exercise">exercise</h2>
-<p>Add a second paragraph under the first: <code>&lt;p&gt;This site is my record: what I build, as I build it.&lt;/p&gt;</code>. Save, reload Firefox with <code>Ctrl+R</code>, and look.</p>
-<p>Before you reload, guess: which words show on the page, and which show only on the tab?</p>
-<p>Then find a bug. A friend&#x27;s page shows everything after one line in italics. Their line is <code>&lt;p&gt;One &lt;em&gt;small step a day.&lt;/p&gt;</code>. What is missing? Try the broken line in your page, reload, look, and put it right again.</p>
-<details class="hint"><summary>show hint</summary><pre>The tab shows the title. The page shows only what is inside body.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The tab shows &quot;My site&quot;, from title. The page shows the h1 and both paragraphs, from body.
+<p>Work in <code>~/code/web</code>, with <code>index.html</code> open in Neovim and in Firefox. After each change save, and reload the page with <code>Ctrl+R</code>.</p>
+<ol><li>Add a second paragraph under the first: <code>&lt;p&gt;This site is my record: what I build, as I build it.&lt;/p&gt;</code>. Predict before you reload: which words show on the page, and which only on the tab?</li><li>In the new paragraph, put ten spaces and three empty lines between <code>my</code> and <code>record</code>. Predict what the page shows. Then put it back.</li><li>Predict with the tree. Delete the <code>&lt;/em&gt;</code> of the first paragraph. What is slanted now, and where is the second paragraph in the Inspector&#x27;s tree? Put the <code>&lt;/em&gt;</code> back.</li><li>Change one thing and predict again. Delete the <code>&lt;/p&gt;</code> of the first paragraph and nothing else. Does the page change? Does the tree? Put it back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The tab shows the title; the page shows what is inside body. For step 3, read the repair rule for an em that is still open when its paragraph ends. For step 4: can a paragraph hold a paragraph?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The tab shows &quot;My site&quot;, from title. The page shows the h1
+   and both paragraphs, from body.
 
-index.html:
+2. One space, as before. A run of spaces and line ends in the
+   text counts as one space.
+
+3. &quot;one small step a day.&quot; is slanted, and so is the whole
+   second paragraph. In the tree the second p sits inside an em,
+   which sits in body: the parser opened the em again after the
+   first paragraph closed.
+
+4. Neither changes. The second &lt;p&gt; closes the first, because a
+   paragraph cannot hold a paragraph. The tree is the same as
+   with the closing tag. Write it all the same: the file is then
+   as easy to read as the tree.
+
+index.html at the end:
 
 &lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
@@ -55,16 +111,19 @@ index.html:
   &lt;p&gt;I learn to code here, &lt;em&gt;one small step&lt;/em&gt; a day.&lt;/p&gt;
   &lt;p&gt;This site is my record: what I build, as I build it.&lt;/p&gt;
 &lt;/body&gt;
-&lt;/html&gt;
-
-The bug: the line has no &lt;/em&gt;. Without it the browser keeps the stress going, into every paragraph after it. Every &lt;em&gt; needs its &lt;/em&gt;.</pre></details>
+&lt;/html&gt;</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which element holds everything a visitor sees on the page?</p><details><summary>show answer</summary><p><code>body</code></p></details></div>
-<div class="quiz"><p>Which element names the browser tab?</p><details><summary>show answer</summary><p><code>title</code>, inside <code>head</code>.</p></details></div>
-<div class="quiz"><p>Which element is the page&#x27;s main heading?</p><details><summary>show answer</summary><p><code>h1</code></p></details></div>
+<div class="quiz"><p>A browser receives the text of an HTML page. What does it build from the text before it draws anything, and why does that matter when a page looks wrong?</p><details><summary>show answer</summary><p>A tree of elements, the DOM. The browser draws the tree, not the text. When a page looks wrong, the tree (in Firefox&#x27;s Inspector) shows what the browser really understood, which can differ from what the file seems to say.</p></details></div>
+<div class="quiz"><p>An HTML file holds only the text <code>&lt;p&gt;hello</code>, with no other tags. Which elements does the browser&#x27;s tree have, and why?</p><details><summary>show answer</summary><p><code>html</code>, <code>head</code>, <code>body</code> and <code>p</code>. HTML is never refused: the parser has a fixed repair for everything that is missing. It makes the three frame elements itself and closes the paragraph at the end of the file.</p></details></div>
+<div class="quiz"><p>In an HTML file a paragraph&#x27;s words are spread over five lines with deep indenting. How does the browser show the gaps between the words, and why?</p><details><summary>show answer</summary><p>As single spaces. A run of spaces and line ends in HTML text counts as one space. Line breaks and indenting in the file are for the person who writes it; only elements make new lines on the page.</p></details></div>
+<div class="quiz"><p>An HTML page has the line <code>&lt;p&gt;One &lt;em&gt;small step.&lt;/p&gt;</code> and then more paragraphs. Everything after it is slanted. Explain it from the tree.</p><details><summary>show answer</summary><p>The <code>em</code> was never closed. When the paragraph ends, the parser closes it and opens the <code>em</code> again around what follows, so the later paragraphs end up inside an <code>em</code> element. Adding <code>&lt;/em&gt;</code> before <code>&lt;/p&gt;</code> repairs it.</p></details></div>
+<div class="quiz"><p>In HTML, what is the difference between what <code>&lt;title&gt;</code> holds and what <code>&lt;h1&gt;</code> holds, and where does each appear?</p><details><summary>show answer</summary><p><code>title</code> is in <code>head</code>: a fact about the page, shown on the browser&#x27;s tab and never on the page. <code>h1</code> is in <code>body</code>: the main heading, drawn on the page.</p></details></div>
+<div class="quiz"><p>A page should show the text <code>a &lt; b</code> in a paragraph. Why can the <code>&lt;</code> not be typed as it is in the HTML, and what is written in its place?</p><details><summary>show answer</summary><p><code>&lt;</code> is the sign that opens a tag, so the parser would try to read a tag there. <code>&amp;lt;</code> stands for the sign itself: <code>a &amp;lt; b</code>. In the same way <code>&amp;amp;</code> stands for <code>&amp;</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A closing tag without its slash: <code>&lt;p&gt;</code> where <code>&lt;/p&gt;</code> belongs opens a second paragraph. Check that every closing tag starts with <code>&lt;/</code>.</li><li>Text outside body: browsers move it into body anyway, so the tree is not what you wrote. Keep everything you show between <code>&lt;body&gt;</code> and <code>&lt;/body&gt;</code>.</li><li><code>&lt;b&gt;</code> or <code>&lt;i&gt;</code> for meaning: say it with <code>&lt;strong&gt;</code> (important) or <code>&lt;em&gt;</code> (stressed) instead.</li></ul>
+<ul><li>Looking for an error message. There is none: the browser repairs every mistake silently and shows the result. Compare the Inspector&#x27;s tree with what you meant.</li><li>A closing tag without its slash: <code>&lt;p&gt;</code> where <code>&lt;/p&gt;</code> belongs opens a second, empty paragraph. Check that every closing tag starts with <code>&lt;/</code>.</li><li>Using line breaks or many spaces to lay text out. They all become one space. A new paragraph needs a new <code>&lt;p&gt;</code>.</li><li><code>&lt;b&gt;</code> or <code>&lt;i&gt;</code> for meaning. They say only &quot;bold&quot; and &quot;slanted&quot;. Say what you mean with <code>&lt;strong&gt;</code> (important) or <code>&lt;em&gt;</code> (stressed).</li><li>Leaving out <code>&lt;meta charset=&quot;utf-8&quot;&gt;</code>. The browser must then guess the encoding, and a wrong guess shows letters such as é as two strange signs.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>HTML is plain text with tags; a tag pair and its content is an element, and elements nest.</li><li>The browser builds a tree from the text, the DOM, and draws the tree.</li><li>Tags say what a part is; the look comes from elsewhere.</li><li>HTML is never refused: every mistake has a fixed repair, so a mistake shows as a wrong tree, not as an error.</li><li>Spaces and line ends in the text count as one space.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, header, nav, main, article and footer: the parts every page of your site shares.</p><button class="finish" data-id="html-first-page" data-after="http-basics"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: header, nav, main, article and footer, the elements that name the big branches of the tree.</p><button class="finish" data-id="html-first-page" data-after="http-basics"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Two programs talk: sockets</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Two programs talk: sockets</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What happens to a whole transaction when one of its statements fails? <span class="from">· <a href="proj-minutes.html">&quot;Project: minutes by author&quot;</a></span></p><details><summary>show answer</summary><p>It is rolled back: none of its changes are kept.</p></details></div><div class="quiz"><p>Which plan reads every row of the table? <span class="from">· <a href="sql-indexes-explain.html">An index, and EXPLAIN showing the plan</a></span></p><details><summary>show answer</summary><p>Seq Scan</p></details></div><div class="quiz"><p>In Neovim you type <code>ciw</code>, then <code>total</code>, then Esc. You move to another word and press <code>.</code>. What happens, and what exactly did the dot remember? <span class="from">· <a href="nvim-grammar.html">Verbs and things: the editor&#x27;s grammar</a></span></p><details><summary>show answer</summary><p>The word under the cursor is replaced by <code>total</code>. The dot remembers the last change as a whole: the operator <code>c</code>, the text object <code>iw</code>, and the text typed before Esc. It remembers no position, so it acts where the cursor is now.</p></details></div><h2 id="idea">idea</h2>
+<p>A pipe joins two programs, but only when one shell starts both, on one PC, and the data flows one way. Firefox and a web server are started at different times, on different machines, and each has things to say to the other. The problem: how do two programs that never met find each other and talk in both directions?</p>
+<p class="term"><dfn>socket</dfn> one end of a two-way connection between two programs. To its program it is a numbered place, like 0, 1 and 2, that can be both read from and written to.</p>
+<p>The finding is done with what the system part taught: an address names a device, and a port names one program on it. The connection is made in three moves.</p>
+<ol><li>One program makes a socket, binds it to an address and a port, and listens. It is now a door with a number on it.</li><li>Another program makes a socket of its own and connects to that address and port.</li><li>The first program accepts. That hands it a new socket for this one caller. The door stays as it was, for the next caller.</li></ol>
+<p class="term"><dfn>server</dfn> the program that listens on a known port and waits for callers.</p>
+<p class="term"><dfn>client</dfn> the program that starts the conversation by connecting to a server.</p>
+<p>After the three moves the two are equal. What one sends, the other receives, in the same order.</p>
+<p>In Python the moves are <code>socket.socket()</code>, <code>bind</code>, <code>listen</code> and <code>accept</code> for the server, and <code>socket.create_connection</code> for the client. Then <code>sendall(data)</code> writes, and <code>recv(n)</code> waits until something has arrived and hands over at most <code>n</code> bytes of it. When the other end has closed, <code>recv</code> returns nothing: <code>b&quot;&quot;</code>.</p>
+<p>Two rules explain most surprises. A socket carries bytes, not text: you encode a string before you send it and decode what you receive, as <code>open</code> does for a file. And a socket carries a stream: the bytes arrive in order, but nothing marks where one <code>sendall</code> ended and the next began.</p>
+<p class="term"><dfn>stream</dfn> bytes that arrive in the order they were sent, with no borders between messages. A pipe is a stream too.</p>
+<h2 id="example">example</h2>
+<p>The server changes what it hears to capitals and sends it back, so that you can tell the answer from an echo of your own typing. Save it as <code>echo_server.py</code> in <code>~/code/python</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import os
+import socket
+
+door = socket.socket()
+door.bind((&quot;127.0.0.1&quot;, 8001))
+door.listen()
+print(&quot;PID&quot;, os.getpid(), &quot;waits at place&quot;, door.fileno())
+while True:
+    talk, caller = door.accept()
+    print(&quot;caller&quot;, caller, &quot;at place&quot;, talk.fileno())
+    while True:
+        data = talk.recv(1024)
+        if not data:
+            break
+        print(&quot;got&quot;, data)
+        talk.sendall(data.upper())
+    talk.close()
+    print(&quot;caller left&quot;)</pre></figure>
+<p>And the client, <code>echo_client.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import socket
+
+talk = socket.create_connection((&quot;127.0.0.1&quot;, 8001))
+talk.sendall(&quot;kyoto\n&quot;.encode())
+print(talk.recv(1024))
+talk.close()</pre></figure>
+<p>Start the server. It prints one line and then seems to hang: it is asleep inside <code>accept</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
+python3 echo_server.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>PID 16254 waits at place 3</pre></figure>
+<p>In a second terminal, look for the door, then run the client:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ss -tln | grep 8001
+python3 echo_client.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>LISTEN 0      128        127.0.0.1:8001       0.0.0.0:*
+b&#x27;KYOTO\n&#x27;</pre></figure>
+<p>The first terminal now shows the server&#x27;s side:</p>
+<figure class="code"><figcaption>output</figcaption><pre>caller (&#x27;127.0.0.1&#x27;, 35324) at place 4
+got b&#x27;kyoto\n&#x27;
+caller left</pre></figure>
+<p>The door is place 3, the first free number after 0, 1 and 2. <code>accept</code> returned a second socket, place 4, together with the caller&#x27;s address and port. The kernel chose 35324 for the client; yours differs, like the PID. The <code>b&#x27;...&#x27;</code> form is how Python prints bytes: <code>encode</code> made six of them from the string, and the answer came back as six bytes, never as a string. When the client closed, the server&#x27;s <code>recv</code> returned <code>b&quot;&quot;</code>, the inner loop ended, and the server went back to <code>accept</code>.</p>
+<p>Now the case that surprises. In the client, replace the <code>print</code> line with these two, and predict what they print:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(talk.recv(4))
+print(talk.recv(4))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>b&#x27;KYOT&#x27;
+b&#x27;O\n&#x27;</pre></figure>
+<p>The server sent six bytes with one <code>sendall</code>, and the client received them in two pieces. <code>recv(4)</code> means &quot;at most four&quot;. One send is not one receive. The other way happens too: two short sends can arrive as one piece. If a message must have an end, the two programs have to agree on a mark for it. Here the mark could be the newline.</p>
+<h2 id="deeper">deeper</h2>
+<p>A socket sits in the same table as a file or a pipe. With a caller connected, <code>ls -l /proc/PID/fd</code> shows the server&#x27;s table. These are the ends of its lines; step 3 of the exercise runs it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>0 -&gt; /dev/pts/1
+1 -&gt; /dev/pts/1
+2 -&gt; /dev/pts/1
+3 -&gt; socket:[1507330]
+4 -&gt; socket:[1507331]</pre></figure>
+<p>Places 0, 1 and 2 are the terminal, as in the lesson on pipes, where a pipe showed as <code>pipe:[...]</code>. The program reads and writes all of them the same way; the kernel knows what is behind each number.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> server process                        client process
+ 0 1 2  the terminal                   0 1 2  the terminal
+ 3  the door   127.0.0.1:8001
+ 4  one talk   127.0.0.1:8001 &lt;=====&gt;  3  127.0.0.1:35324</pre></figure>
+<p>A connection is the four numbers of the lesson on ports. The door has only two, and no conversation: it holds a queue. The kernel itself completes each new connection and puts it in the queue; <code>accept</code> takes the oldest out. So a second client can connect while the server is busy with the first. Its bytes wait in a buffer in the kernel, as bytes wait in a pipe, until the server reads them.</p>
+<p><code>accept</code> and <code>recv</code> put the process to sleep until there is something to return. This server sleeps in <code>recv</code> for one caller at a time, which is why the second caller waits. A thread for each caller is one cure.</p>
+<p>&quot;Address already in use&quot; has two causes. The plain one: another program listens on that address and port. The other one surprises: the server ended while a caller was connected. The kernel keeps the four numbers of that conversation for 60 seconds, so that a late packet of the old conversation cannot land in a new one. While it does, <code>bind</code> refuses the port, although nothing listens. <code>socket.create_server((&quot;127.0.0.1&quot;, 8001))</code> does <code>socket</code>, <code>bind</code> and <code>listen</code> in one call and sets an option that permits the bind in that case.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code> with three terminals. Put the client&#x27;s single <code>print(talk.recv(1024))</code> line back first.</p>
+<ol><li>Predict: with <code>&quot;café\n&quot;</code> in place of <code>&quot;kyoto\n&quot;</code> in the client, how many bytes does the server say it got, and what comes back? Run it.</li><li>Write <code>chat.py</code>. It connects as the client does and prints <code>talk.getsockname()</code>, its own end. Then it loops: read a line with <code>input(&quot;&gt; &quot;)</code>; on an empty line leave the loop; else send the line with a newline, and print the decoded answer. After the loop it closes the socket. Run it and send two words. Leave it running.</li><li>In the third terminal, list the server&#x27;s places with <code>ls -l /proc/PID/fd</code>, with the PID the server printed. Then start a second <code>chat.py</code> and send <code>osaka</code>. Predict what happens, then look at <code>ss -tln | grep 8001</code> and <code>ss -tn | grep 8001</code>. Now end the first chat with an empty line.</li><li>Change one thing and predict. Stop the server with <code>Ctrl+C</code> while the second chat is still connected, end that chat with an empty line, and start the server again at once. Then run <code>ss -tan | grep 8001</code>.</li><li>In the server, replace the three lines that make the door with <code>door = socket.create_server((&quot;127.0.0.1&quot;, 8001))</code>. When the line of step 4 has gone from <code>ss</code>, repeat step 4.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The server never decodes: bytes.upper() changes only the bytes of the letters a to z. In step 3, ask where the server is asleep: in accept, or in recv for the first caller? In step 4, the old conversation&#x27;s four numbers still hold port 8001.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. got b&#x27;caf\xc3\xa9\n&#x27;  and the client prints  b&#x27;CAF\xc3\xa9\n&#x27;
+   Six bytes for four letters and a newline: é is two bytes in
+   UTF-8. Those two came back unchanged, because the server
+   handled bytes and never knew they were a letter.
+
+2. chat.py:
+
+   import socket
+
+   talk = socket.create_connection((&quot;127.0.0.1&quot;, 8001))
+   print(&quot;my end:&quot;, talk.getsockname())
+   while True:
+       line = input(&quot;&gt; &quot;)
+       if line == &quot;&quot;:
+           break
+       talk.sendall((line + &quot;\n&quot;).encode())
+       print(talk.recv(1024).decode(), end=&quot;&quot;)
+   talk.close()
+
+   my end: (&#x27;127.0.0.1&#x27;, 40870)
+   &gt; nara
+   NARA
+   &gt; kobe
+   KOBE
+
+3. The table is the one in &quot;deeper&quot;: two sockets, the door and
+   one talk. The second chat prints its end and takes your word,
+   but no answer comes. ss shows why (some spaces taken out):
+
+   LISTEN 1      128        127.0.0.1:8001       0.0.0.0:*
+   ESTAB 6      0      127.0.0.1:8001      127.0.0.1:33068
+   ESTAB 0      0      127.0.0.1:33068     127.0.0.1:8001
+   ESTAB 0      0      127.0.0.1:35334     127.0.0.1:8001
+   ESTAB 0      0      127.0.0.1:8001      127.0.0.1:35334
+
+   The 1 after LISTEN is one caller in the door&#x27;s queue. Its
+   connection is ESTAB already, made by the kernel, and the 6 is
+   the six bytes of osaka and its newline, waiting to be read.
+   Each connection shows twice, because both ends are on this PC.
+   When the first chat ends, the server accepts the second, and
+   OSAKA appears there at once.
+
+4. The server ends with a traceback whose last line is
+   KeyboardInterrupt. The new one stops with
+   OSError: [Errno 98] Address already in use
+   and ss shows the reason, a line with 8001 on the left:
+
+   TIME-WAIT 0      0      127.0.0.1:8001      127.0.0.1:33068
+
+   Nothing listens, but the kernel keeps the ended conversation
+   for 60 seconds. Lines with 8001 on the right are ended
+   clients; they do not hold the port.
+
+5. After the minute the server starts. This time the restart of
+   step 4 works at once, though ss shows the same TIME-WAIT
+   line. The option works only when the socket that left the
+   line behind had it too, which is why you waited once more.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Python server calls <code>accept()</code> on its listening socket and gets a second socket back. Why are there two sockets, and what is each for?</p><details><summary>show answer</summary><p>The listening socket is the door: it has an address and a port and holds the queue of new callers. <code>accept</code> takes one caller out and returns a socket for that one conversation, with four numbers. The door stays free to accept the next caller.</p></details></div>
+<div class="quiz"><p>A Python client sends <code>&quot;hello\n&quot;.encode()</code> with one <code>sendall</code>, and the other side calls <code>recv(1024)</code>. Can the receiver rely on getting the whole line in that one call? Why?</p><details><summary>show answer</summary><p>No. A socket carries a stream of bytes without borders between messages. <code>recv(1024)</code> returns at most 1024 bytes of whatever has arrived: it may be part of the line, or this line and the start of the next. The receiver must read until it sees the agreed end mark, here the newline.</p></details></div>
+<div class="quiz"><p>In Python, <code>talk.recv(1024)</code> on a connected socket returns <code>b&quot;&quot;</code>. What does that mean, and what should the program do?</p><details><summary>show answer</summary><p>The other end closed the connection: no more bytes will ever come. It is the socket&#x27;s &quot;end of file&quot;. The program should stop reading and close its own socket.</p></details></div>
+<div class="quiz"><p>A Python program calls <code>talk.sendall(&quot;hello&quot;)</code> on a socket and stops with a TypeError. What rule did it break, and what is the repair?</p><details><summary>show answer</summary><p>A socket carries bytes, not text. A string must be turned into bytes with a stated encoding first: <code>talk.sendall(&quot;hello&quot;.encode())</code>. The receiver turns the bytes back with <code>decode()</code>.</p></details></div>
+<div class="quiz"><p>A small server handles one caller at a time. While it serves the first caller, a second client connects and sends a line. The client&#x27;s connect succeeds and its send succeeds, yet no answer comes. Where is the line?</p><details><summary>show answer</summary><p>In a buffer in the kernel. The kernel completed the connection itself and put it in the listening socket&#x27;s queue, and the bytes wait there. The server is asleep in <code>recv</code> for the first caller and will accept the second only when the first has left.</p></details></div>
+<div class="quiz"><p>You stop a server with <code>Ctrl+C</code> while a client is connected and start it again at once. It fails with &quot;Address already in use&quot;, but <code>ss -tln</code> shows nothing listening on the port. What holds the port?</p><details><summary>show answer</summary><p>The ended conversation. The kernel keeps its two addresses and two ports for about a minute (state TIME-WAIT in <code>ss -tan</code>), so that late packets cannot fall into a new conversation. A server that sets the reuse option, as <code>socket.create_server</code> does, may bind anyway.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Sending a string. <code>sendall(&quot;hi&quot;)</code> stops with <code>TypeError: a bytes-like object is required, not &#x27;str&#x27;</code>. Encode before sending and decode after receiving.</li><li>Treating one <code>recv</code> as one message. It works for short lines on one PC and breaks with long messages or a slow network, because the stream has no borders. Read until the end mark.</li><li>Forgetting the <code>b&quot;&quot;</code> test. After the other end closes, <code>recv</code> returns <code>b&quot;&quot;</code> at once, every time, so a loop without <code>if not data: break</code> spins for ever at full speed.</li><li>Talking on the door. <code>door.recv(1024)</code> stops with <code>Transport endpoint is not connected</code>, because the listening socket has no conversation. Read and write on the socket that <code>accept</code> returned.</li><li>Binding to <code>0.0.0.0</code> to &quot;make it work&quot;. That opens the door to every device on the network. Practise on <code>127.0.0.1</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A socket is a numbered place like a file&#x27;s, with an address and a port at each end, and it carries bytes both ways.</li><li>The server binds, listens and accepts; the client connects. <code>accept</code> returns a new socket for each caller and the door stays.</li><li>What travels is a stream of bytes: encode text before sending, and never expect one <code>recv</code> to match one <code>sendall</code>.</li><li><code>recv</code> sleeps until bytes arrive and returns <code>b&quot;&quot;</code> when the other end has closed.</li><li>&quot;Address already in use&quot; means a listener on that port, or a conversation that ended less than a minute ago.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: HTTP, the agreement about what a browser and a server write into such a socket, which you type by hand.</p><button class="finish" data-id="sockets" data-after="proj-minutes"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -68,7 +68,7 @@ psql -q -f authors.sql
 (3 rows)
 ```
 
-The author's name is not in `books`. Each book carries the number of its author, and the name is written once, in `authors`. `authors` is made first, because `books` refers to it, and dropped last: one `DROP TABLE` that names both takes care of the order.
+If no table `authors` existed yet, a NOTICE says so first. The author's name is not in `books`. Each book carries the number of its author, and the name is written once, in `authors`. `authors` is made first, because `books` refers to it, and dropped last: one `DROP TABLE` that names both takes care of the order.
 
 Now try to break the rules. Type `psql`, and guess before each statement whether it is accepted:
 
@@ -87,7 +87,7 @@ ERROR:  insert or update on table "books" violates foreign key
 DETAIL:  Key (author_id)=(9) is not present in table "authors".
 ```
 
-Every ERROR names the constraint, and the DETAIL names the value. The server gave the constraints their names: the table, the column, and `pkey`, `fkey`, `check` or `key` for the kind.
+Every ERROR names the constraint, and the DETAIL names the value. The server made those names itself, from the table, the column where there is one, and the kind of rule: `pkey`, `fkey`, `check`, or `key` for UNIQUE.
 
 The case that surprises is one that goes in:
 

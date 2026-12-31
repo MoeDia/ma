@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>One fact in one place: designing tables</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>One fact in one place: designing tables</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL column is declared <code>year int CHECK (year &gt; 0)</code>. Is a row with a NULL year refused? Why? <span class="from">· <a href="sql-keys.html">Keys and the rules a table keeps</a></span></p><details><summary>show answer</summary><p>No, it goes in. With a NULL year the test <code>year &gt; 0</code> is unknown, and a CHECK refuses a row only when its test is false. To refuse a missing year as well, add NOT NULL.</p></details></div><div class="quiz"><p>What does <code>assert</code> do when its first argument is false? <span class="from">· <a href="lua-project-plugin.html">A small Neovim plugin of your own</a></span></p><details><summary>show answer</summary><p>It raises an error with the message, which stops the test run.</p></details></div><div class="quiz"><p>In Lua, <code>local a = { 1, 2 }</code> and <code>local c = { 1, 2 }</code>. What does <code>a == c</code> give, and what would Python say for two such lists? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>false. <code>==</code> on tables asks whether both sides are the very same table, like Python&#x27;s <code>is</code>. Python&#x27;s <code>==</code> compares the contents and says True.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson kept authors in a table of their own and gave each book only a number. Why not write the author&#x27;s name into every book&#x27;s row? This lesson gives the reason, and a way to decide which tables to make.</p>
+<p>The natural first design is one wide table, like one sheet of a CSV file. Take songs: each row holds the song, its length, its album, and the year the album came out. The fact &quot;Morning came out in 2019&quot; is then written once for every song on Morning, and three bugs follow:</p>
+<ul><li>Change. Correct the year in one row and forget another, and the table says two things about one album.</li><li>Removal. Delete the last song of an album, and the album&#x27;s year is gone with it.</li><li>Adding. An album cannot be stored before one of its songs is.</li></ul>
+<p>None of the constraints you know can repair this, because the fault is the repetition itself.</p>
+<p class="term"><dfn>normalisation</dfn> designing tables so that each fact is written once. Every column of a table says something about that table&#x27;s key and about nothing else. Whoever needs the fact points at it by its key.</p>
+<p>The method is one question for each column: what is this a fact about? The length is about the song. The year is about the album, not the song, so albums get a table of their own.</p>
+<p class="term"><dfn>one-to-many</dfn> a relation in which one row on one side belongs with many rows on the other: an album has many songs, and a song is on one album. The foreign key goes into the table on the many side.</p>
+<p class="term"><dfn>many-to-many</dfn> a relation with many on both sides: a playlist holds many songs, and a song can be on many playlists. No single cell on either side can hold it.</p>
+<p class="term"><dfn>joining table</dfn> a third table that stores a many-to-many relation as pairs. Each row holds two foreign keys and says one thing: this song is on this playlist. The pair is its primary key.</p>
+<p>After the split, the foreign keys are the only link between the pieces. That is safe because the server never lets one dangle.</p>
+<h2 id="example">example</h2>
+<p>First the wide table. In <code>~/code/sql</code>, save this as <code>flat.sql</code> and run it with <code>psql -q -f flat.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS flat;
+CREATE TABLE flat (song text, seconds int, album text, released int);
+INSERT INTO flat VALUES
+  (&#x27;Rain&#x27;, 215, &#x27;Morning&#x27;, 2019),
+  (&#x27;Tram&#x27;, 187, &#x27;Morning&#x27;, 2019),
+  (&#x27;Lanterns&#x27;, 242, &#x27;Evening&#x27;, 2021);
+SELECT * FROM flat;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>   song   | seconds |  album  | released
+----------+---------+---------+----------
+ Rain     |     215 | Morning |     2019
+ Tram     |     187 | Morning |     2019
+ Lanterns |     242 | Evening |     2021
+(3 rows)</pre></figure>
+<p>Now two ordinary changes. You learn that Morning came out in 2020, and you correct it in the row you happen to look at. Then you remove the song Lanterns. Type <code>psql</code>, and guess both answers first:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>UPDATE flat SET released = 2020 WHERE song = &#x27;Tram&#x27;;
+SELECT album, released FROM flat WHERE album = &#x27;Morning&#x27;;
+DELETE FROM flat WHERE song = &#x27;Lanterns&#x27;;
+SELECT released FROM flat WHERE album = &#x27;Evening&#x27;;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>UPDATE 1
+  album  | released
+---------+----------
+ Morning |     2019
+ Morning |     2020
+(2 rows)
+
+DELETE 1
+ released
+----------
+(0 rows)</pre></figure>
+<p>Every statement was accepted, and the table is now wrong twice. It gives two years for one album, and it has forgotten when Evening came out, though nobody asked it to.</p>
+<p>Now the same data with each fact in one place. Save this as <code>music.sql</code> and run it with <code>psql -q -f music.sql</code>. The first run prints a NOTICE for each table that is not there yet; the first two names are for tables the exercise adds.</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS playlist_songs, playlists, songs, albums;
+CREATE TABLE albums (
+  id       int PRIMARY KEY,
+  name     text NOT NULL UNIQUE,
+  released int
+);
+CREATE TABLE songs (
+  id       int PRIMARY KEY,
+  title    text NOT NULL,
+  seconds  int,
+  album_id int NOT NULL REFERENCES albums (id)
+);
+INSERT INTO albums VALUES (1, &#x27;Morning&#x27;, 2019), (2, &#x27;Evening&#x27;, 2021);
+INSERT INTO songs VALUES
+  (1, &#x27;Rain&#x27;, 215, 1),
+  (2, &#x27;Tram&#x27;, 187, 1),
+  (3, &#x27;Lanterns&#x27;, 242, 2);
+SELECT * FROM songs;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> id |  title   | seconds | album_id
+----+----------+---------+----------
+  1 | Rain     |     215 |        1
+  2 | Tram     |     187 |        1
+  3 | Lanterns |     242 |        2
+(3 rows)</pre></figure>
+<p>The same two changes, in psql, and a third that the wide table could not take: an album with no song yet.</p>
+<figure class="code"><figcaption>sql</figcaption><pre>UPDATE albums SET released = 2020 WHERE name = &#x27;Morning&#x27;;
+DELETE FROM songs WHERE title = &#x27;Lanterns&#x27;;
+INSERT INTO albums VALUES (3, &#x27;Night&#x27;, 2023);
+SELECT * FROM albums ORDER BY id;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>UPDATE 1
+DELETE 1
+INSERT 0 1
+ id |  name   | released
+----+---------+----------
+  1 | Morning |     2020
+  2 | Evening |     2021
+  3 | Night   |     2023
+(3 rows)</pre></figure>
+<p>The year of Morning is in one cell, so it cannot disagree with itself. Evening kept its year when its only song went. Night exists with no song at all. Each of the three bugs is gone because the fact it damaged now has a single home.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why does the foreign key sit in <code>songs</code> and not in <code>albums</code>? A cell holds one value. A song has one album, so one cell in the song&#x27;s row is enough. An album has many songs, and no cell can hold them all.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> one-to-many: each row of the many side carries the key of its one
+
+ albums                     songs
+ id  name     released      id  title     seconds  album_id
+ 1   Morning  2019    &lt;---  1   Rain      215      1
+                      &lt;---  2   Tram      187      1
+ 2   Evening  2021    &lt;---  3   Lanterns  242      2
+
+ many-to-many: a third table holds one row for each pair
+
+ playlists       playlist_songs           songs
+ id  name        playlist_id  song_id     id  title
+ 1   Walk        1            1           1   Rain
+ 2   Late        1            3           2   Tram
+                 2            2           3   Lanterns
+                 2            3
+  ^                   |          |         ^
+  +-------------------+          +---------+
+  each playlist_id is            each song_id is
+  an id in playlists             an id in songs</pre></figure>
+<p>With playlists there are many on both sides, so neither table has a cell for it. The pairs get rows of their own:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>CREATE TABLE playlists (
+  id   int PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
+CREATE TABLE playlist_songs (
+  playlist_id int REFERENCES playlists (id),
+  song_id     int REFERENCES songs (id),
+  PRIMARY KEY (playlist_id, song_id)
+);</pre></figure>
+<p>A primary key may be made of two columns, written on a line of its own. Then neither column alone must be unique: song 3 may be on many playlists. Only the same pair twice is refused. Two foreign keys make sure both ends of every pair exist.</p>
+<p>A joining table can hold more than the pair. The place of a song in a playlist is a fact about neither the song nor the playlist. It is about the pair, so it would be a third column there.</p>
+<p>A foreign key works as a name does in Python. Two names for one list see every change to it, because there is one list. Copies do not: change one and the others stay as they were. The wide table held copies.</p>
+<p>Two limits. A copy is right when it records what was true at a moment: the price paid in an old order must not follow today&#x27;s price list. And the split has a cost. A question such as &quot;which album is Tram on, and from which year?&quot; now needs rows from two tables. Putting them side by side again is the work of JOIN, two lessons on.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/sql</code>.</p>
+<ol><li>Add the two tables from the lesson to <code>music.sql</code>, above the last line. Below them, insert the playlists <code>(1, &#x27;Walk&#x27;)</code> and <code>(2, &#x27;Late&#x27;)</code>, and the pairs <code>(1, 1)</code>, <code>(1, 3)</code>, <code>(2, 2)</code>, <code>(2, 3)</code>. Change the last line to <code>SELECT * FROM playlist_songs ORDER BY playlist_id, song_id;</code> and run the file.</li><li>In psql, predict which of these are accepted: <code>INSERT INTO playlist_songs VALUES (2, 3);</code> then the same with <code>(2, 7)</code>, then with <code>(2, 1)</code>.</li><li>Which songs are on playlist 2? Write the query. What does its answer lack?</li><li>Predict: is <code>DELETE FROM songs WHERE id = 3;</code> accepted? What has to happen first?</li><li>On paper: you want to store the place of each song in its playlist, the colour of each album&#x27;s cover, and who plays on each song, where a player plays on many songs and a song has several players. Which table gets each column, and which tables are new?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For every new column ask: what is this a fact about? A song, an
+album, a playlist, or a pair of two of them? Many on both sides
+needs a table of pairs.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The end of music.sql:
+
+   CREATE TABLE playlists (
+     id   int PRIMARY KEY,
+     name text NOT NULL UNIQUE
+   );
+   CREATE TABLE playlist_songs (
+     playlist_id int REFERENCES playlists (id),
+     song_id     int REFERENCES songs (id),
+     PRIMARY KEY (playlist_id, song_id)
+   );
+   INSERT INTO playlists VALUES (1, &#x27;Walk&#x27;), (2, &#x27;Late&#x27;);
+   INSERT INTO playlist_songs VALUES (1, 1), (1, 3), (2, 2), (2, 3);
+   SELECT * FROM playlist_songs ORDER BY playlist_id, song_id;
+
+    playlist_id | song_id
+   -------------+---------
+              1 |       1
+              1 |       3
+              2 |       2
+              2 |       3
+   (4 rows)
+
+2. (2, 3) is refused by playlist_songs_pkey: that pair exists.
+   (2, 7) is refused by playlist_songs_song_id_fkey: there is no
+   song 7. (2, 1) goes in: song 1 is on playlist 1 already, but
+   only the pair must be unique.
+
+3. SELECT song_id FROM playlist_songs
+   WHERE playlist_id = 2 ORDER BY song_id;
+
+   It answers 1, 2 and 3: numbers, not titles. The titles are
+   in songs. Bringing them in takes a JOIN.
+
+4. Refused: song 3 is still referenced from playlist_songs, on
+   two playlists. First DELETE FROM playlist_songs WHERE
+   song_id = 3; then the song can go.
+
+5. The place is a fact about a pair: a column of playlist_songs.
+   The colour is a fact about the album: a column of albums.
+   Players and songs are many-to-many: a new table players
+   (id, name) and a joining table song_players (song_id,
+   player_id) with the pair as its primary key.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>One SQL table holds, for each book, its title, its author&#x27;s name and its author&#x27;s year of birth. Name one bug this design invites, and the tables you would make instead.</p><details><summary>show answer</summary><p>The birth year is written once per book, so correcting it in one row leaves the table saying two things about one author; deleting an author&#x27;s last book loses the year. Make authors (id, name, born) and books (id, title, author_id), where author_id is a foreign key to authors.</p></details></div>
+<div class="quiz"><p>An album has many songs, and each song is on one album. Which of the two SQL tables gets the foreign key column, and why can it not be the other one?</p><details><summary>show answer</summary><p>The songs table: each song row has one cell for its one album. An album row would need to hold many song keys, and a cell holds one value.</p></details></div>
+<div class="quiz"><p>Students take many courses and a course has many students. Why can neither SQL table hold this in a foreign key column, and what is made instead?</p><details><summary>show answer</summary><p>Each side would need many values in one cell. A third table, a joining table, holds one row for each pair: a foreign key to students and one to courses, with the pair as primary key.</p></details></div>
+<div class="quiz"><p>A joining table has <code>PRIMARY KEY (playlist_id, song_id)</code>. What does this key refuse, and what does it still allow?</p><details><summary>show answer</summary><p>It refuses the same pair twice: a song is on a playlist at most once. It allows the same song with other playlists and the same playlist with other songs, because only the two columns together must be unique.</p></details></div>
+<div class="quiz"><p>After a wide table is split into several, what has become harder, and why can the pieces still be trusted to fit together?</p><details><summary>show answer</summary><p>A question that needs facts from two of the tables can no longer be read from one row; the tables must be brought together again with a JOIN. They fit because the server refuses any foreign key that points at a row that is not there.</p></details></div>
+<div class="quiz"><p>A table of order lines stores the price that was paid, although the products table has a price column too. Is that a repeated fact that should be removed?</p><details><summary>show answer</summary><p>No. The price paid on that day and the price today are two different facts; the first must not change when the second does. A copy is right when it records what was true at a moment.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Two values in one cell, such as <code>&#x27;Walk, Late&#x27;</code> in a column of a song. <code>= &#x27;Late&#x27;</code> no longer finds it, and no constraint can check the parts. One value in a cell; pairs go in a joining table.</li><li>Numbered columns: <code>playlist1</code>, <code>playlist2</code>, <code>playlist3</code>. Three is never the right number, and every query has to test all of them. Rows grow without a change to the table; columns do not.</li><li>The foreign key on the wrong side: <code>song_id</code> in <code>albums</code>. Then an album has room for one song. The key goes where the many are.</li><li>Linking by a name instead of a key: the album&#x27;s name as text in every song. One correction then has to reach every such row, and a row that is missed points at nothing.</li><li>Splitting off what is not repeated. The length of a song is a fact about the song and stays in its row. Split only where a fact is about something else than the row&#x27;s key.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A fact written in many rows will sooner or later disagree with itself. Write each fact once and point at it by its key.</li><li>For every column ask what it is a fact about. If the answer is not the row&#x27;s key, it belongs in another table.</li><li>One-to-many: the foreign key goes into the table on the many side.</li><li>Many-to-many: a joining table holds one row for each pair, with the pair as its primary key.</li><li>The split is paid for when reading: facts from several tables are brought together with a JOIN.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a project that builds a small lending list with keys, constraints and a foreign key, and asks it who has your book.</p><button class="finish" data-id="sql-design" data-after="sql-keys"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

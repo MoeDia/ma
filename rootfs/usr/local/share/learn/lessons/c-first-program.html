@@ -2,20 +2,29 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A first C program</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>A first C program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does key= tell max to compare? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>each file&#x27;s size</p></details></div><div class="quiz"><p>Which attribute makes the list ask as the page opens? <span class="from">· <a href="proj-authors.html">Project: the authors, live</a></span></p><details><summary>show answer</summary><p>hx-trigger, with the value load</p></details></div><div class="quiz"><p>Which short psql option chooses the database to talk to? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>-d</p></details></div><h2 id="idea">idea</h2>
-<p>Python reads your file and runs it, every time. C does not. A compiler reads the whole file first and turns it into machine code: the numbers your CPU runs. You run that new file, not the text.</p>
-<p class="term"><dfn>compiler</dfn> a program that turns source text into machine code, once, before it runs.</p>
-<p class="term"><dfn>executable</dfn> a file of machine code you can run, like <code>./hello</code>.</p>
-<p><code>gcc</code> is the C compiler on this PC. Every C program starts in <code>main</code>. <code>int main(void)</code> says main takes nothing and gives back a whole number: the exit code, 0 for went well. It is the same number <code>$?</code> shows in bash.</p>
-<p><code>int day = 115;</code> makes a variable. In C you say its type first, here <code>int</code>, a whole number, and a <code>;</code> ends each statement. <code>printf</code> prints. Its <code>%d</code> is a gap that the next value fills, here <code>day</code>, and <code>\n</code> ends the line. <code>#include &lt;stdio.h&gt;</code> brings printf in.</p>
-<p>The gcc line in this track is long, and each word earns its place. <code>-std=c23</code> asks for modern C, the 2023 standard. <code>-Wall -Wextra</code> turn on warnings, and <code>-Werror</code> makes every warning stop the build: in C a warning is often a real bug. <code>-g</code> keeps your line numbers for the debugger. <code>-fsanitize=address,undefined</code> builds in two checkers, AddressSanitizer and UBSan, that stop the program at a memory mistake or at code C gives no meaning to, and name the line. <code>-fno-sanitize-recover=all</code> stops at the first one. <code>-o hello</code> names the program gcc makes.</p>
-<p>On Void the checkers&#x27; libraries come in a separate package, <code>libsanitizer-devel</code>. Install it once, as the example shows.</p>
+<main><article><p class="label">programming · 25 min</p><h1>A first C program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does key= tell max to compare? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>each file&#x27;s size</p></details></div><div class="quiz"><p>Which attribute makes the list ask as the page opens? <span class="from">· <a href="proj-authors.html">Project: the authors, live</a></span></p><details><summary>show answer</summary><p>hx-trigger, with the value load</p></details></div><div class="quiz"><p>How is the one value 200 written as parameters? <span class="from">· <a href="sql-psycopg.html">&quot;psycopg 3: PostgreSQL from Python, safely&quot;</a></span></p><details><summary>show answer</summary><p>(200,)</p></details></div><h2 id="idea">idea</h2>
+<p><code>python3 hello.py</code> starts the interpreter, and the interpreter reads your text and carries it out, on every run. The processor never follows your Python. It follows the interpreter, which works out at each step what a name means and what kind of value it holds. That costs time on every run, and a mistake in line 40 shows only when line 40 runs.</p>
+<p>C moves that work to before the run.</p>
+<p class="term"><dfn>compiler</dfn> a program that reads a whole source file and translates it into machine code, once. <code>gcc</code> is the C compiler on this PC.</p>
+<p class="term"><dfn>machine code</dfn> the processor&#x27;s own instructions, stored as bytes. It is the only thing a processor can follow.</p>
+<p class="term"><dfn>executable</dfn> a file of machine code that the kernel can load into memory and start, such as <code>./hello</code>.</p>
+<p>So there are two files: <code>hello.c</code>, the text you write, and <code>hello</code>, the program gcc makes from it. You run the second. It no longer needs gcc or the text, and it does not change when the text does: after every edit you build again.</p>
+<p>A translation done once must know everything in advance. Three rules of the text follow from that.</p>
+<ul><li>Every variable has a type, written before its name: <code>int day = 115;</code> makes a whole number. The type never changes, because the compiler has to know how many bytes each value takes.</li><li>A statement ends with <code>;</code>. A block stands between <code>{</code> and <code>}</code>, and a test stands in round brackets: <code>if (day &gt; 100) { ... } else { ... }</code>. Indentation is for people; the compiler ignores it.</li><li>The run starts in a function named <code>main</code>. <code>int main(void)</code> takes nothing and gives back an <code>int</code>, and that number is the exit code bash keeps in <code>$?</code>.</li></ul>
+<p><code>printf</code> prints. A <code>%d</code> in its text is a gap for a whole number, filled by the next argument. <code>\n</code> ends the line, because <code>printf</code> adds no line end by itself. <code>#include &lt;stdio.h&gt;</code> at the top tells the compiler what <code>printf</code> is.</p>
+<p>A compiler that reads the whole file first can find mistakes before anything runs. gcc does so when asked, and in this track you always ask.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Install the checkers once, make a practice folder and go into it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>sudo xbps-install libsanitizer-devel
-mkdir -p ~/code/c &amp;&amp; cd ~/code/c
-nvim hello.c</pre></figure>
-<p>Press <code>i</code> and type this program by hand, not pasted. Then press Esc, type <code>:wq</code> and press Enter.</p>
+<p>Make the folder for this track and two small files in it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/c &amp;&amp; cd ~/code/c
+echo &quot;-std=c23&quot; &gt; compile_flags.txt
+nvim .clang-format</pre></figure>
+<p>Type these four lines into <code>.clang-format</code> and save:</p>
+<figure class="code"><figcaption>text</figcaption><pre>IndentWidth: 4
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: None
+SortIncludes: Never</pre></figure>
+<p>Both files are for clangd, the language server Neovim uses for C. It marks mistakes while you type and formats a C file each time you save. <code>compile_flags.txt</code> tells it which C to expect; without it, clangd marks words of the newest C as errors. <code>.clang-format</code> sets the layout: four spaces a level, a function&#x27;s <code>{</code> on a line of its own, a short function not folded into one line, <code>#include</code> lines left in your order. With it a saved file keeps the layout printed here, so the line numbers in error messages agree. Both files count for this folder and every folder inside it.</p>
+<p>Now <code>nvim hello.c</code>. Type the program by hand:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 int main(void)
@@ -24,47 +33,99 @@ int main(void)
     printf(&quot;Day %d: hello from C\n&quot;, day);
     return 0;
 }</pre></figure>
-<p>Build it and run it. The gcc line is one line; your screen may fold it.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all -o hello hello.c
+<p>Build it and run it. A <code>\</code> at the end of a line means the command goes on in the next line:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g \
+    -fsanitize=address,undefined -fno-sanitize-recover=all \
+    -o hello hello.c
 ./hello
 echo $?</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Day 115: hello from C
 0</pre></figure>
-<p>No news is good news: gcc says nothing when the build is clean.</p>
+<p>gcc printed nothing: a clean build is silent. <code>./hello</code> ran the new file, and <code>echo $?</code> showed what <code>main</code> returned.</p>
+<p>Every word of the build command has a job. From here on it is called your gcc line; <code>Ctrl+R</code> and the letters <code>gcc</code> bring it back.</p>
+<ul><li><code>-std=c23</code> asks for the C of 2023.</li><li><code>-Wall -Wextra</code> turn on warnings: places where the text is legal C but probably not what you meant.</li><li><code>-Werror</code> refuses to build while there is a warning.</li><li><code>-g</code> stores line numbers in the program, for error reports and for the debugger.</li><li><code>-fsanitize=address,undefined</code> builds two checkers into the program. They watch it while it runs and stop it, naming the line, at a memory mistake or at an operation C gives no meaning to.</li><li><code>-fno-sanitize-recover=all</code> makes them stop at the first one.</li><li><code>-o hello</code> names the executable.</li></ul>
+<p>Now the case that surprises. Open <code>hello.c</code>, change 115 to 116, save, and run <code>./hello</code> without building:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Day 115: hello from C</pre></figure>
+<p>The text says 116 and the program says 115. <code>./hello</code> is a separate file of machine code, made from the text as it was. Build again and it prints 116.</p>
+<p>Last, see what the warnings are for. Delete <code>, day</code> so the line reads <code>printf(&quot;Day %d: hello from C\n&quot;);</code>, and build. gcc answers, shortened here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>hello.c: In function &#x27;main&#x27;:
+hello.c:6:18: error: format &#x27;%d&#x27; expects a matching &#x27;int&#x27; argument
+    6 |     printf(&quot;Day %d: hello from C\n&quot;);
+      |                 ~^
+      |                  |
+      |                  int
+hello.c:5:9: error: unused variable &#x27;day&#x27; [-Werror=unused-variable]</pre></figure>
+<p><code>hello.c:6:18</code> is the file, the line and the column. This is legal C. Build it with no flags at all, <code>gcc -o hello2 hello.c</code>, and it builds in silence; <code>./hello2</code> then prints a different meaningless number on each run, such as <code>Day -248054536</code>. <code>printf</code> took four bytes from the place where the argument should have been. <code>-Wall</code> notices, and <code>-Werror</code> makes you fix it now. Put <code>, day</code> back, build with your gcc line, and remove the other one with <code>rm hello2</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here are both ways of running a program, side by side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Python                           C
+
+ hello.py   (text)                hello.c   (text)
+     |                                |
+     |  every run                     |  once: gcc
+     v                                v
+ python3 reads the text,          hello     (machine code)
+ decides, then acts                   |
+     |                                |  every run
+     v                                v
+ the processor follows            the processor follows
+ python3&#x27;s machine code           hello&#x27;s own machine code</pre></figure>
+<p><code>python3</code> is itself an executable of machine code, and it was written in C. When you run a Python file, the processor follows the interpreter&#x27;s instructions, and the interpreter follows yours. When you run <code>./hello</code>, nothing stands between: the kernel copies the file into memory, as it does for <code>ls</code>, and the processor starts at its first instruction.</p>
+<p>You can look at the result. <code>file hello</code> reports an <code>ELF 64-bit</code> executable for <code>x86-64</code>, the kind of processor in this PC. <code>od -A d -t x1 hello | head -n 2</code> shows its first bytes, and it is not text: after the four bytes <code>7f 45 4c 46</code> that mark an executable come numbers meant for the kernel and the processor. <code>ls -l hello</code> shows about 30,000 bytes for a program of one line; most of that is the two checkers and the line numbers <code>-g</code> stored.</p>
+<p>Two things follow from translating first. The machine code is made for one kind of processor and one kind of system; it would not start on a phone. And whole classes of mistakes are found before the run: a misspelt name, a missing argument, a text handed over where a number belongs. Python finds those only when the line runs.</p>
+<p>One part of the story is left for later lessons. <code>hello</code> does not contain <code>printf</code>. That function lives in a library every program shares, and the kernel loads it with your program. The lesson on linking opens that up.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/c</code>, add a second line under the first <code>printf</code>: <code>printf(&quot;I am learning C\n&quot;);</code>. Save, build again and run. Predict both lines before you look.</p>
-<p>Then find the bug a friend made. They wrote <code>printf(&quot;Day %d: hello from C\n&quot;);</code> without <code>, day</code>. Make the same change in your file. Does it build? Read what gcc says, then put <code>, day</code> back and build once more.</p>
-<details class="hint"><summary>show hint</summary><pre>Build again after every change. `./hello` is still the old program until gcc makes a new one. To get the long gcc line back, press Ctrl+R and type `gcc`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>hello.c:
+<p>Work in <code>~/code/c</code> with <code>hello.c</code>.</p>
+<ol><li>Predict first: you change <code>return 0;</code> to <code>return 3;</code> and build. What does <code>echo $?</code> print after <code>./hello</code>? And does <code>./hello &amp;&amp; echo fine</code> print <code>fine</code>? Try both.</li><li>Under the <code>printf</code> line, add a test: if <code>day</code> is more than 100, print <code>past the hundredth day</code>, otherwise print <code>still early</code>. Build and run.</li><li>Change one thing and predict again: set <code>day</code> to 99, save, and run <code>./hello</code> before you build. Which of the two lines appears? Then build and run.</li><li>Delete the <code>;</code> after <code>int day = 99</code>. Build, and read the message. Which line does gcc name, and why that one? Put the <code>;</code> back and set the return value to 0 again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The exit code is whatever main returns, and &amp;&amp; runs its right side
+only after a 0. The test is written
+if (day &gt; 100) { ... } else { ... } with one printf in each block.
+For step 4, ask where gcc first notices that something is missing.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. echo $? prints 3. ./hello &amp;&amp; echo fine prints only the Day line:
+   &amp;&amp; runs its right side after an exit code of 0, and main gave 3.
+   The $ of your prompt turns red for the same reason.
 
-#include &lt;stdio.h&gt;
+2. hello.c:
 
-int main(void)
-{
-    int day = 115;
-    printf(&quot;Day %d: hello from C\n&quot;, day);
-    printf(&quot;I am learning C\n&quot;);
-    return 0;
-}
+   #include &lt;stdio.h&gt;
 
-Build and run:
+   int main(void)
+   {
+       int day = 116;
+       printf(&quot;Day %d: hello from C\n&quot;, day);
+       if (day &gt; 100) {
+           printf(&quot;past the hundredth day\n&quot;);
+       } else {
+           printf(&quot;still early\n&quot;);
+       }
+       return 3;
+   }
 
-gcc -std=c23 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all -o hello hello.c
-./hello
+   Day 116: hello from C
+   past the hundredth day
 
-It prints:
+3. Before the build: &quot;past the hundredth day&quot;. The executable was
+   made when day was 116, and nothing has changed it. After the
+   build: &quot;Day 99: hello from C&quot; and &quot;still early&quot;.
 
-Day 115: hello from C
-I am learning C
+4. hello.c:6:5: error: expected &#x27;,&#x27; or &#x27;;&#x27; before &#x27;printf&#x27;
 
-Without &quot;, day&quot; it does not build. gcc warns that %d expects a value that is not there, and that day is set but never used. -Werror turns both warnings into a stop. Without the flags it would build and print whatever number lay where day should be.</pre></details>
+   gcc names line 6, the line after the mistake. Line ends mean
+   nothing to it, so the statement might have gone on; only at the
+   word printf was it sure that a ; is missing. Look at the end of
+   the line above the one it names.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which function does every C program start in?</p><details><summary>show answer</summary><p><code>main</code></p></details></div>
-<div class="quiz"><p>Which gcc flag turns every warning into a stop?</p><details><summary>show answer</summary><p><code>-Werror</code></p></details></div>
-<div class="quiz"><p>In printf, which two characters make a gap for a whole number?</p><details><summary>show answer</summary><p><code>%d</code></p></details></div>
+<div class="quiz"><p>You change a number in hello.c, save it, and run <code>./hello</code>. The program still prints the old number. Why?</p><details><summary>show answer</summary><p><code>./hello</code> is a separate file of machine code that gcc made from the text as it was. Saving the text does not change it. The program has to be built again with gcc.</p></details></div>
+<div class="quiz"><p>A C program&#x27;s <code>main</code> ends with <code>return 3;</code>. What does bash see, and what does <code>./prog &amp;&amp; echo ok</code> print?</p><details><summary>show answer</summary><p>The value main returns becomes the program&#x27;s exit code, so <code>$?</code> is 3. <code>&amp;&amp;</code> runs its right side only after an exit code of 0, so <code>ok</code> is not printed.</p></details></div>
+<div class="quiz"><p>What is the difference between how the processor runs a Python file and how it runs a compiled C program?</p><details><summary>show answer</summary><p>For Python the processor runs the interpreter, and the interpreter reads the text and carries it out on every run. A C file is translated once by the compiler into machine code, and the processor follows that machine code directly.</p></details></div>
+<div class="quiz"><p>A C file calls <code>printf(&quot;Day %d\n&quot;);</code> with no value for the <code>%d</code>. Built with plain <code>gcc</code> and no flags it builds and prints a random-looking number. Why is the build command in this course given <code>-Wall -Werror</code>?</p><details><summary>show answer</summary><p>The line is legal C, so the compiler accepts it, and printf reads bytes from where the argument should have been. <code>-Wall</code> makes gcc report such likely mistakes, and <code>-Werror</code> refuses to build until they are fixed, so the bug never reaches a run.</p></details></div>
+<div class="quiz"><p>gcc reports <code>expected &#x27;;&#x27; before &#x27;printf&#x27;</code> and names line 6, but line 6 looks correct. Where is the mistake likely to be, and why?</p><details><summary>show answer</summary><p>At the end of line 5. Line ends mean nothing to the compiler, so it notices the missing <code>;</code> only when it reaches the next word, which is on the following line.</p></details></div>
+<div class="quiz"><p>An executable built by gcc on this PC is copied to a machine with another kind of processor. Will it run, and why?</p><details><summary>show answer</summary><p>No. The file holds machine code, the instructions of one kind of processor. The C text could be compiled again there, but the executable itself only fits the processor and system it was built for.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving out a <code>;</code>. gcc says <code>expected &#x27;;&#x27;</code>, and may name the next line, as only there does it see the gap. Look at the line above the one it names.</li><li>Running <code>./hello</code> after a change without building again. You run the old program. Build, then run, every time.</li><li>Writing <code>printf(&quot;%d\n&quot;)</code> with no value. Pass one value for each <code>%d</code>.</li><li>Building with <code>-fsanitize</code> before <code>libsanitizer-devel</code> is installed. The link fails with an error about <code>libasan</code> or <code>libubsan</code>. Install the package, then build again.</li></ul>
+<ul><li>Running <code>./hello</code> after a change without building. You run the old program. The same happens after a build that failed with an error: gcc made no new file, and the old one is still there.</li><li>Leaving out a <code>;</code>. gcc reports it at the next word, often one line further down. Look at the line above the one it names.</li><li>Passing fewer values than there are <code>%d</code> gaps. <code>printf</code> reads whatever bytes lie where the argument should be. With your gcc line the build stops; pass one value for each gap.</li><li>Reading only the last line of gcc&#x27;s output. The first error is the real one; later ones often follow from it. Fix the first and build again.</li><li>Building with a shorter command to save typing. Without <code>-Wall -Wextra -Werror</code> and the checkers, the mistakes the next lessons are about pass in silence.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>gcc translates the whole text into machine code once; the processor then runs that file directly, with no interpreter between.</li><li>The text and the executable are two files. After every change to the text, build again.</li><li>In C every variable has a fixed type, statements end with <code>;</code>, blocks stand in <code>{ }</code>, and the run starts in <code>main</code>, whose return value is the exit code.</li><li>Your gcc line turns likely mistakes into build errors and builds two checkers into the program that stop it at a memory mistake.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, types: how many bytes a value takes, and what those bytes mean.</p><button class="finish" data-id="c-first-program" data-after="proj-sitecheck"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, types: how many bytes a value takes in memory, and how the same bytes can be read in more than one way.</p><button class="finish" data-id="c-first-program" data-after="proj-sitecheck"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

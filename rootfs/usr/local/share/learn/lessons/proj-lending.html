@@ -2,70 +2,151 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: who has my book</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: who has my book</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL column is declared <code>year int CHECK (year &gt; 0)</code>. Is a row with a NULL year refused? Why? <span class="from">· <a href="sql-keys.html">Keys and the rules a table keeps</a></span></p><details><summary>show answer</summary><p>No, it goes in. With a NULL year the test <code>year &gt; 0</code> is unknown, and a CHECK refuses a row only when its test is false. To refuse a missing year as well, add NOT NULL.</p></details></div><div class="quiz"><p>What does <code>assert</code> do when its first argument is false? <span class="from">· <a href="lua-project-plugin.html">A small Neovim plugin of your own</a></span></p><details><summary>show answer</summary><p>It raises an error with the message, which stops the test run.</p></details></div><div class="quiz"><p>In Lua, <code>local a = { 1, 2 }</code> and <code>local c = { 1, 2 }</code>. What does <code>a == c</code> give, and what would Python say for two such lists? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>false. <code>==</code> on tables asks whether both sides are the very same table, like Python&#x27;s <code>is</code>. Python&#x27;s <code>==</code> compares the contents and says True.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build one small database from the last few lessons. It remembers which of your books a friend has. Each fact is written once, and the rules refuse a loan that makes no sense.</p>
-<p>Build it in four pieces, and run the file after each one:</p>
-<ul><li>The tables: friends and loans, each with a primary key.</li><li>The rules: a loan needs a title, a date and a friend who exists.</li><li>The rows: two friends, three loans, and one loan to a friend who is not there.</li><li>The question: what one friend has, newest loan first, only the first two.</li></ul>
-<p>Four habits make a small database you can trust. Keys name each row. NOT NULL leaves no hole. REFERENCES refuses a loan to nobody. WHERE, ORDER BY and LIMIT turn the table into an answer: keep the true rows, sort them, cut the list.</p>
-<p>Running the file after each piece means an ERROR points at the piece you just wrote, not at four pieces at once. Because the file starts by dropping its tables, you can run it as often as you like.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: who has my book</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>One SQL table holds, for each book, its title, its author&#x27;s name and its author&#x27;s year of birth. Name one bug this design invites, and the tables you would make instead. <span class="from">· <a href="sql-design.html">One fact in one place: designing tables</a></span></p><details><summary>show answer</summary><p>The birth year is written once per book, so correcting it in one row leaves the table saying two things about one author; deleting an author&#x27;s last book loses the year. Make authors (id, name, born) and books (id, title, author_id), where author_id is a foreign key to authors.</p></details></div><div class="quiz"><p>In SQL you write no loop to find rows. Who decides how the rows are found, and what does that give you? <span class="from">· <a href="sql-first-select.html">A table, and the question you ask it</a></span></p><details><summary>show answer</summary><p>The server. A query only describes the rows wanted. The server checks it, chooses a way to get the rows and runs it, so the same query stays right when the table grows or the server finds a faster way.</p></details></div><div class="quiz"><p>In Lua, <code>trip.flight</code> prints nil, but <code>trip.flight.city</code> stops the program. Why is one safe and the other not? <span class="from">· <a href="lua-tables-maps.html">Lua tables as maps</a></span></p><details><summary>show answer</summary><p>Reading a missing key of a table gives <code>nil</code>. The second line then asks <code>nil</code> for a field, and <code>nil</code> is not a table: &quot;attempt to index a nil value (field &#x27;flight&#x27;)&quot;. Test the middle first: <code>if trip.flight then</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>You lend books, and after a few months you no longer know who has which. A note in a text file does not help much. It cannot answer &quot;what is still out, the oldest loan first&quot;, and it accepts nonsense: a loan to nobody, or a book that came back before it left.</p>
+<p>A small database can do both, and you have every part: tables with types, a primary key, a foreign key, CHECK, and a query with WHERE, ORDER BY and LIMIT. The project is to join them. One piece is new.</p>
+<p class="term"><dfn>current_date</dfn> today&#x27;s date, as the server&#x27;s clock has it. A date minus a date gives a whole number of days, so <code>current_date - lent</code> says how many days a loan has lasted.</p>
+<p>Design first, with the question of the last lesson: what is each fact about?</p>
+<ul><li>A friend&#x27;s name is a fact about the friend. Friends get a table, so that a name is written once.</li><li>The title, the friend, the day it left and the day it came back are facts about one loan. Loans get a table, and each loan points at its friend.</li><li>A loan needs a key of its own. The pair of friend and title will not do, because the same friend may borrow the same book again.</li></ul>
+<p>The day of return is the interesting column. For a book that is still out, that day is not known yet, and NULL means exactly that. So &quot;who has my book&quot; becomes a condition you know: <code>returned IS NULL</code>.</p>
+<p>The rules follow from what makes no sense. A loan with no title, no friend or no start: NOT NULL. A friend who does not exist: REFERENCES. A return before the loan: <code>CHECK (returned &gt;= lent)</code>, which passes while <code>returned</code> is still NULL, as every CHECK does when the result is unknown.</p>
+<p>Build the file in pieces and run it after each one. An ERROR then points at the few lines you wrote last. Because the file begins by dropping its tables, you can run it as often as you like.</p>
 <h2 id="example">example</h2>
-<p>The start of it: a loan points at a friend, and the table refuses a loan to nobody. Save this as <code>~/code/sql/start.sql</code>:</p>
+<p>The start of it: a loan points at a friend. In <code>~/code/sql</code>, save this as <code>start.sql</code>:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS loans, friends;
 CREATE TABLE friends (id int PRIMARY KEY, name text NOT NULL);
 CREATE TABLE loans (
-  id int PRIMARY KEY,
-  title text NOT NULL,
+  id        int PRIMARY KEY,
+  title     text NOT NULL,
   friend_id int NOT NULL REFERENCES friends (id)
 );
 INSERT INTO friends VALUES (1, &#x27;Aiko&#x27;);
 INSERT INTO loans VALUES (1, &#x27;Kokoro&#x27;, 1);
-SELECT title FROM loans;</pre></figure>
+SELECT title, friend_id FROM loans;</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
 psql -q -f start.sql</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre> title
---------
- Kokoro
+<figure class="code"><figcaption>output</figcaption><pre> title  | friend_id
+--------+-----------
+ Kokoro |         1
 (1 row)</pre></figure>
+<p><code>loans</code> is named first in the DROP and made last, because it points at <code>friends</code>.</p>
+<p>The project adds dates, and dates have a trap. Type <code>psql</code>, and guess what this answers:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT 2026-12-01 AS lent;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> lent
+------
+ 2013
+(1 row)</pre></figure>
+<p>Without quotes it is a sum: 2026 minus 12 minus 1. A date column refuses that number, with an ERROR that says the column is of type date but the expression is of type integer. A date takes quotes. Where no column says what the characters are, <code>::date</code> does:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT &#x27;2026-12-20&#x27;::date - &#x27;2026-11-20&#x27;::date AS days;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> days
+------
+   30
+(1 row)</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>The finished tables, and the way one question passes through them:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> friends            loans
+ id  name           id  title            friend_id  lent    returned
+ 1   Aiko  &lt;------  1   Kokoro           1          Nov 02  Nov 16
+           &lt;------  3   No Longer Human  1          Dec 01  NULL
+ 2   Ren   &lt;------  2   Botchan          2          Nov 20  NULL
+           &lt;------  4   Kokoro           2          Dec 05  NULL
+
+ FROM loans                 4 rows
+ WHERE returned IS NULL     3 rows: loans 2, 3 and 4 are still out
+ SELECT title, friend_id, lent
+ ORDER BY lent              Botchan, No Longer Human, Kokoro</pre></figure>
+<p>Each rule guards one arrow or one cell. The foreign key guards the arrows: no loan can point at a friend who is not there, and no friend can be removed while a loan still points at them, even a loan that ended long ago. The CHECK guards a pair of cells in one row.</p>
+<p>NULL earns its place here. An empty text or a made-up date such as <code>1900-01-01</code> in <code>returned</code> would be a value, and every comparison would treat it as one: that loan would have lasted a negative number of days. NULL takes part in no comparison. <code>returned - lent</code> is NULL for a book that is still out, which is the honest answer: its length is not known yet. The price is the one you know. <code>WHERE returned = NULL</code> finds nothing, and <code>WHERE returned &lt;&gt; &#x27;2026-11-16&#x27;</code> leaves out every book that is still out.</p>
+<p>Kokoro appears twice in <code>loans</code>, and that is no repeated fact. The two rows are two loans, on different days, to different friends. But the title is typed twice, and a typing slip would make two books of one. If you kept a table of your books, a loan would carry a book&#x27;s number, and <code>loans</code> would be a joining table between friends and books: one row for each time a friend had a book, with the two dates as facts about that pair.</p>
+<p>One thing the answers lack. &quot;Who has Kokoro?&quot; is answered with <code>2</code>, a number. The name is in the other table, and you need a second query to fetch it. The next lesson asks both tables at once.</p>
 <h2 id="exercise">exercise</h2>
-<p>Before you start, predict: a loan names friend 9, and no friend 9 exists. Is the loan stored?</p>
-<p>In <code>~/code/sql</code>, make <code>lending.sql</code>.</p>
-<ul><li>Pieces 1 and 2: start with the example&#x27;s DROP and two CREATE TABLEs. Add a column <code>lent date NOT NULL</code> to loans, after title.</li><li>Piece 3: insert friends 1 Aiko and 2 Ren. Insert four loans: loan 1 is Kokoro to friend 1 on 2026-11-02; loan 2 is Botchan to 2 on 2026-11-20; loan 3 is No Longer Human to 1 on 2026-12-01; loan 4 is Ghost to 9 on 2026-12-02.</li><li>Piece 4: <code>SELECT title, lent FROM loans WHERE friend_id = 1 ORDER BY lent DESC LIMIT 2;</code></li></ul>
-<p>Run it with <code>psql -q -f lending.sql</code>. Read the ERROR, then the two rows. Last, say in one sentence why Aiko&#x27;s name is in friends only, and not in every loan.</p>
-<details class="hint"><summary>show hint</summary><pre>Dates go in single quotes: &#x27;2026-12-01&#x27;. Put the loan to friend 9 in an INSERT of its own, so its ERROR does not take the other three loans with it.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>lending.sql:
+<p>Work in <code>~/code/sql</code>. Predict first: a loan names friend 9, and there is no friend 9. Is it stored?</p>
+<ol><li>Piece 1, the tables. Copy the start with <code>cp start.sql lending.sql</code>. Make the name in <code>friends</code> UNIQUE. Give <code>loans</code> two more columns after <code>friend_id</code>: <code>lent</code>, a date that must be there, and <code>returned</code>, a date with the CHECK from the lesson. Replace the two INSERTs with one that adds the friends 1 Aiko and 2 Ren. End with <code>SELECT * FROM friends;</code> and run <code>psql -q -f lending.sql</code>.</li><li>Piece 2, the rows. Above the last line, insert four loans in one statement: loan 1, Kokoro to friend 1, lent 2026-11-02, returned 2026-11-16; loan 2, Botchan to 2, lent 2026-11-20; loan 3, No Longer Human to 1, lent 2026-12-01; loan 4, Kokoro to 2, lent 2026-12-05. The last three are still out. Change the last line to <code>SELECT count(*) FROM loans;</code> and run the file.</li><li>Piece 3, the rules. In psql, predict what each statement does, then try it: <code>INSERT INTO loans VALUES (5, &#x27;Ghost&#x27;, 9, &#x27;2026-12-06&#x27;, NULL);</code> and <code>UPDATE loans SET returned = &#x27;2026-11-01&#x27; WHERE id = 2;</code></li><li>Piece 4, the questions. Replace the last line of the file with two queries. The first shows title, friend_id and lent of every book that is still out, the oldest loan first. The second shows title, lent and returned of the two newest loans of friend 1. Predict both answers, then run the file.</li><li>In psql, show for each book that is still out how many days it has been away, the longest first.</li><li>Botchan comes back on 2026-12-10. Write the WHERE as a SELECT first and check that it finds one row. Then write the UPDATE. Predict the answer of the first query of step 4 afterwards.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A book that is still out has NULL where its day of return goes:
+write NULL in the INSERT, with no quotes, and test it with IS
+NULL. The newest loan is the largest date. For step 5, a
+calculation in the list can be given a name with AS, and ORDER
+BY may use that name.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The loan to friend 9 is not stored: the foreign key refuses it.
+
+lending.sql after piece 4:
 
 DROP TABLE IF EXISTS loans, friends;
-CREATE TABLE friends (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE friends (
+  id   int PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
 CREATE TABLE loans (
-  id int PRIMARY KEY,
-  title text NOT NULL,
-  lent date NOT NULL,
-  friend_id int NOT NULL REFERENCES friends (id)
+  id        int PRIMARY KEY,
+  title     text NOT NULL,
+  friend_id int NOT NULL REFERENCES friends (id),
+  lent      date NOT NULL,
+  returned  date CHECK (returned &gt;= lent)
 );
 INSERT INTO friends VALUES (1, &#x27;Aiko&#x27;), (2, &#x27;Ren&#x27;);
 INSERT INTO loans VALUES
-  (1, &#x27;Kokoro&#x27;, &#x27;2026-11-02&#x27;, 1),
-  (2, &#x27;Botchan&#x27;, &#x27;2026-11-20&#x27;, 2),
-  (3, &#x27;No Longer Human&#x27;, &#x27;2026-12-01&#x27;, 1);
-INSERT INTO loans VALUES (4, &#x27;Ghost&#x27;, &#x27;2026-12-02&#x27;, 9);
-SELECT title, lent FROM loans WHERE friend_id = 1 ORDER BY lent DESC LIMIT 2;
+  (1, &#x27;Kokoro&#x27;, 1, &#x27;2026-11-02&#x27;, &#x27;2026-11-16&#x27;),
+  (2, &#x27;Botchan&#x27;, 2, &#x27;2026-11-20&#x27;, NULL),
+  (3, &#x27;No Longer Human&#x27;, 1, &#x27;2026-12-01&#x27;, NULL),
+  (4, &#x27;Kokoro&#x27;, 2, &#x27;2026-12-05&#x27;, NULL);
+SELECT title, friend_id, lent FROM loans
+WHERE returned IS NULL
+ORDER BY lent;
+SELECT title, lent, returned FROM loans
+WHERE friend_id = 1
+ORDER BY lent DESC
+LIMIT 2;
 
-The foreign key refuses Ghost with an ERROR: key (friend_id)=(9) is not present in table &quot;friends&quot;. Then the answer:
+2. The count is 4.
 
-      title      |    lent
------------------+------------
- No Longer Human | 2026-12-01
- Kokoro          | 2026-11-02
-(2 rows)
+3. Both are refused, and each ERROR names its rule:
+   loans_friend_id_fkey, because key (friend_id)=(9) is not
+   present in table &quot;friends&quot;; and loans_check, because the row
+   would hold a return on 2026-11-01 for a loan of 2026-11-20.
 
-Aiko&#x27;s name is written once, so a spelling fix is one change to one row, and no loan can disagree with another about her name.</pre></details>
+4.       title      | friend_id |    lent
+   -----------------+-----------+------------
+    Botchan         |         2 | 2026-11-20
+    No Longer Human |         1 | 2026-12-01
+    Kokoro          |         2 | 2026-12-05
+   (3 rows)
+
+         title      |    lent    |  returned
+   -----------------+------------+------------
+    No Longer Human | 2026-12-01 |
+    Kokoro          | 2026-11-02 | 2026-11-16
+   (2 rows)
+
+5. SELECT title, friend_id, current_date - lent AS days
+   FROM loans WHERE returned IS NULL ORDER BY days DESC;
+
+   Run on 31 December 2026 it showed 41 days for Botchan, 30 for
+   No Longer Human and 26 for Kokoro. Your numbers are larger.
+
+6. SELECT * FROM loans
+   WHERE title = &#x27;Botchan&#x27; AND returned IS NULL;
+
+   One row, loan 2. Then, with the same WHERE:
+
+   UPDATE loans SET returned = &#x27;2026-12-10&#x27;
+   WHERE title = &#x27;Botchan&#x27; AND returned IS NULL;
+
+   The server says UPDATE 1. The list of books that are out now
+   has two rows: No Longer Human and Kokoro. Running the file
+   again brings Botchan&#x27;s loan back as it was, since the file
+   builds everything anew.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What refuses a loan to a friend who is not there?</p><details><summary>show answer</summary><p>the foreign key: REFERENCES friends (id)</p></details></div>
-<div class="quiz"><p>Which word sorts the newest loan first?</p><details><summary>show answer</summary><p>DESC</p></details></div>
-<div class="quiz"><p>All four loans are in one INSERT, and one names friend 9. How many loans are stored?</p><details><summary>show answer</summary><p>none: one INSERT is all or nothing, so the whole statement is refused</p></details></div>
+<div class="quiz"><p>A SQL table of loans has a column <code>returned</code>, a date. Why is NULL the right content while a book is still out, and which condition finds those books?</p><details><summary>show answer</summary><p>The day of return is not known yet, and NULL is the mark for a value that is not known. No made-up date has to stand in for it. <code>WHERE returned IS NULL</code> finds the books that are out; <code>= NULL</code> would find nothing.</p></details></div>
+<div class="quiz"><p>A table has <code>returned date CHECK (returned &gt;= lent)</code>. A new loan goes in with returned NULL. Does the CHECK refuse it, and why is that what you want?</p><details><summary>show answer</summary><p>No. With a NULL the test is unknown, and a CHECK refuses only what is false. So a loan can be stored before the book is back, and the rule starts to bite at the moment a real date is put in.</p></details></div>
+<div class="quiz"><p>Why does a table of loans get an id of its own as primary key, and not the pair of friend and title?</p><details><summary>show answer</summary><p>A primary key may never repeat, and the same friend can borrow the same book a second time. That would be the same pair twice. A number that names the loan itself never repeats.</p></details></div>
+<div class="quiz"><p>In PostgreSQL an INSERT gives a date as 2026-12-01 with no quotes. What does the server make of it?</p><details><summary>show answer</summary><p>A subtraction: 2026 minus 12 minus 1, the whole number 2013. A date column refuses it, because a whole number is not a date. A date is written in single quotes: &#x27;2026-12-01&#x27;.</p></details></div>
+<div class="quiz"><p>Four loans are written in one SQL INSERT, and one of them names a friend who does not exist. How many loans are stored?</p><details><summary>show answer</summary><p>None. A statement is all or nothing, so the foreign key error for one row undoes the whole INSERT. Put a doubtful row in a statement of its own.</p></details></div>
+<div class="quiz"><p>Why build a file of SQL in pieces, running it after each piece, and why must it begin by dropping its tables?</p><details><summary>show answer</summary><p>After each run a new ERROR can only come from the lines added last, so it is found at once. The file can be run again and again only if it first removes what the last run made; otherwise CREATE TABLE fails and the rows pile up.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Dropping friends before loans: refused, because loans still points at it. Drop loans first, or both in one statement.</li><li>A date without quotes: 2026-12-01 is read as a sum, 2013, and the INSERT fails because an integer is not a date. Write &#x27;2026-12-01&#x27;.</li><li>ORDER BY before WHERE: a syntax error. The order is WHERE, ORDER BY, LIMIT.</li></ul>
+<ul><li>Dropping <code>friends</code> before <code>loans</code>. It is refused, because a constraint of <code>loans</code> depends on it. Name <code>loans</code> first, or both in one DROP.</li><li>A date without quotes. <code>2026-12-01</code> is a sum, 2013, and the INSERT fails because a whole number is not a date. Write <code>&#x27;2026-12-01&#x27;</code>.</li><li><code>WHERE returned = NULL</code> to find what is out. It finds nothing and reports no error. Write <code>returned IS NULL</code>.</li><li>Marking a return with an UPDATE that has no WHERE. Every loan gets that day of return, also those that ended earlier. Write the WHERE as a SELECT first, and read the count after the UPDATE.</li><li>Writing ORDER BY before WHERE. It is a syntax error. The written order is WHERE, ORDER BY, LIMIT.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Ask of every fact what it is about: that decides the tables, and each table gets a key.</li><li>NULL stands for &quot;not known yet&quot;; IS NULL finds it, and constraints let it pass until a real value comes.</li><li>Each rule refuses one kind of nonsense: NOT NULL a hole, REFERENCES a loan to nobody, CHECK a return before the loan.</li><li>WHERE, ORDER BY and LIMIT turn the table into an answer: keep the rows, sort them, cut the list.</li><li>Build a file in pieces, run it after each, and let it begin by dropping what it makes.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: JOIN puts a loan and its friend&#x27;s name side by side again.</p><button class="finish" data-id="proj-lending" data-after="sql-keys"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: JOIN, which puts a loan and the name of its friend side by side, so that one query can answer with names where this project gave numbers.</p><button class="finish" data-id="proj-lending" data-after="sql-design"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

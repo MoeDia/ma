@@ -2,39 +2,105 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The daily keys, Space and a letter</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>The daily keys, Space and a letter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which keys open the finder for files in the folder where Neovim started? <span class="from">· <a href="nvim-use-cases.html">Editing real files</a></span></p><details><summary>show answer</summary><p>Space f</p></details></div><div class="quiz"><p>In Neovim&#x27;s Lua, <code>vim.o.scrolloff = &quot;six&quot;</code> fails at once, on that line. A plain Lua table would store any value. What makes <code>vim.o</code> different? <span class="from">· <a href="nvim-his-config.html">Your editor&#x27;s config, line by line</a></span></p><details><summary>show answer</summary><p><code>vim.o</code> has a metatable. Writing a key runs its <code>__newindex</code> function, which hands the value to Neovim, and Neovim checks that it fits the option. Reading runs <code>__index</code>, which asks Neovim for the current value. The table itself stores nothing.</p></details></div><div class="quiz"><p>In <code>awk -F, &#x27;{ sum += $3 } END { print sum }&#x27; costs.csv</code>, how often does each of the two rules run for a file of 100 lines, and why is <code>sum</code> not lost between lines? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p>The first rule has no pattern, so it runs 100 times, once per line. <code>END</code> runs once, after the last line. awk&#x27;s names belong to the whole run, not to one line, so <code>sum</code> grows from round to round.</p></details></div><h2 id="idea">idea</h2>
-<p>Most daily jobs in Neovim are a short key or two. Some come from this PC&#x27;s config, many are built into Neovim itself.</p>
-<table class="keys"><tr><td><kbd>Space f</kbd></td><td>find a file</td></tr><tr><td><kbd>Space g</kbd></td><td>search the text of every file</td></tr><tr><td><kbd>Space b</kbd></td><td>switch between open files</td></tr></table>
-<p>Code keys work when a language server runs for the file. The config turns on servers for Python, C, Rust, Lua and Bash, if they are installed.</p>
-<p class="term"><dfn>language server</dfn> a program that reads your code as you type, and tells Neovim about names, errors and fixes</p>
-<table class="keys"><tr><td><kbd>grn</kbd></td><td>rename the name under the cursor everywhere</td></tr><tr><td><kbd>gra</kbd></td><td>offer a fix or action for this spot</td></tr><tr><td><kbd>grr</kbd></td><td>list every place that uses this name</td></tr><tr><td><kbd>gO</kbd></td><td>list this file&#x27;s functions and names</td></tr><tr><td><kbd>K</kbd></td><td>show what the name under the cursor is</td></tr><tr><td><kbd>]d</kbd></td><td>jump to the next problem</td></tr><tr><td><kbd>[d</kbd></td><td>jump to the previous problem</td></tr><tr><td><kbd>Ctrl+W d</kbd></td><td>show the problem on this line in a small window</td></tr></table>
-<p>Windows are built in: Ctrl+W v splits to the right, Ctrl+W s below, Ctrl+W h j k l move left, down, up, right, Ctrl+W q closes one.</p>
-<p>Completion appears as you type: Ctrl+N and Ctrl+P choose, Ctrl+Y accepts, Ctrl+E hides it. Brackets and quotes close themselves. <code>saiw)</code> puts brackets around the word under the cursor; <code>sd)</code> takes them off again.</p>
-<p>Git: the left column marks changed lines. For commits, type <code>lg</code> in a terminal: lazygit.</p>
-<p>Undo survives closing the file. The config sets <code>undofile</code>, so the history is kept in <code>~/.local/state/nvim/undo</code>.</p>
+<main><article><p class="label">programming · 25 min</p><h1>The daily keys, Space and a letter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Neovim you change a number in a Python file and, without saving, run it with <code>:!python3 %</code>. The output shows the old number. Why? <span class="from">· <a href="nvim-use-cases.html">Editing real files</a></span></p><details><summary>show answer</summary><p>The change is in the buffer, Neovim&#x27;s copy in memory. <code>python3</code> is a separate program that opens the file on the disk, and the file changes only at <code>:w</code>. Neovim prints &quot;No write since last change&quot; above the output as a warning. Save first, then run.</p></details></div><div class="quiz"><p>In Neovim&#x27;s Lua, <code>vim.o.scrolloff = &quot;six&quot;</code> fails at once, on that line. A plain Lua table would store any value. What makes <code>vim.o</code> different? <span class="from">· <a href="nvim-his-config.html">Your editor&#x27;s config, line by line</a></span></p><details><summary>show answer</summary><p><code>vim.o</code> has a metatable. Writing a key runs its <code>__newindex</code> function, which hands the value to Neovim, and Neovim checks that it fits the option. Reading runs <code>__index</code>, which asks Neovim for the current value. The table itself stores nothing.</p></details></div><div class="quiz"><p>In <code>awk -F, &#x27;{ sum += $3 } END { print sum }&#x27; costs.csv</code>, how often does each of the two rules run for a file of 100 lines, and why is <code>sum</code> not lost between lines? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p>The first rule has no pattern, so it runs 100 times, once per line. <code>END</code> runs once, after the last line. awk&#x27;s names belong to the whole run, not to one line, so <code>sum</code> grows from round to round.</p></details></div><h2 id="idea">idea</h2>
+<p>Count the keys of the last lessons: motions, verbs, three keys behind Space, <code>Ctrl+6</code>, and some that did their work unasked, such as the bracket that closed itself. Some are built into Neovim, some were made by a line of the config, some by a plugin. Two problems follow. Nobody can hold all of that as a list learnt by heart. And when a key does something you did not expect, you need a way to find out why.</p>
+<p>One fact answers both: to Neovim, a key is an entry in a table.</p>
+<p class="term"><dfn>keymap</dfn> an entry that binds a sequence of keys, in one mode, to an action. Each mode has a table of its own: <code>:nmap</code> lists the one for normal mode, <code>:imap</code> the one for insert mode.</p>
+<p>When you press keys, Neovim looks in the table of the mode you are in. If an entry fits, its action runs. If none fits, the keys do what is built in. Because it is a table, it can be read and searched, and every entry can say in a few words what it does and which file made it.</p>
+<p>The entries you will use most, sorted by where they come from. From the config, through the finder plugin:</p>
+<table class="keys"><tr><td><kbd>Space f</kbd></td><td>find a file</td></tr><tr><td><kbd>Space g</kbd></td><td>find a line in all files</td></tr><tr><td><kbd>Space b</kbd></td><td>choose among the open buffers</td></tr></table>
+<p>Built into Neovim, for windows:</p>
+<p class="term"><dfn>window</dfn> a view onto a buffer inside Neovim. The screen can be split into several, and two windows may show the same buffer. It is not a window of the desktop.</p>
+<table class="keys"><tr><td><kbd>Ctrl+W v</kbd></td><td>split: a second window, to the right</td></tr><tr><td><kbd>Ctrl+W s</kbd></td><td>split: a second window, below</td></tr><tr><td><kbd>Ctrl+W h</kbd></td><td>go to the window on the left; j k l go down, up, right</td></tr><tr><td><kbd>Ctrl+W q</kbd></td><td>close this window</td></tr><tr><td><kbd>Ctrl+W o</kbd></td><td>close all windows but this one</td></tr></table>
+<p>From the completion plugin, in insert mode, while its list of proposals is open:</p>
+<table class="keys"><tr><td><kbd>Ctrl+N</kbd></td><td>the next proposal; Ctrl+P the one before</td></tr><tr><td><kbd>Ctrl+Y</kbd></td><td>yes: take the marked proposal</td></tr><tr><td><kbd>Ctrl+E</kbd></td><td>close the list and keep what you typed</td></tr></table>
+<p>From the plugin for pairs and surroundings:</p>
+<table class="keys"><tr><td><kbd>saiw)</kbd></td><td>put brackets around the word: sa is a verb, iw its thing</td></tr><tr><td><kbd>sd)</kbd></td><td>take the brackets away again</td></tr><tr><td><kbd>sr)]</kbd></td><td>replace the round brackets by square ones</td></tr></table>
+<p>Two helpers have no key at all. Brackets and quotes close themselves as you type them. And in a git repository, the column at the left edge marks each line that differs from the last commit.</p>
 <h2 id="example">example</h2>
-<p>Undo that outlives Neovim. A file says one. Neovim adds a line two, saves and ends. A second Neovim presses u and saves: the line two is gone. <code>--clean</code> leaves your config out, so the example turns <code>undofile</code> on by hand.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd &quot;$(mktemp -d)&quot;
-printf &#x27;one\n&#x27; &gt; u.txt
-nvim --clean -n --headless --cmd &#x27;set undofile undodir=.&#x27; +&#x27;normal! otwo&#x27; +&#x27;wq&#x27; u.txt 2&gt;/dev/null
-nvim --clean -n --headless --cmd &#x27;set undofile undodir=.&#x27; +&#x27;normal! u&#x27; +&#x27;wq&#x27; u.txt 2&gt;/dev/null
-cat u.txt</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>one</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Undo a change after closing and reopening the file, then work with two windows.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/nvim</code> and press Enter. Type <code>nvim undo.txt</code> and press Enter. Press i, type one, press Esc, type <code>:wq</code> and press Enter. Open it again with <code>nvim undo.txt</code>. Press o, type two, press Esc, type <code>:wq</code> and press Enter. Open it a third time and press u. Type <code>:wq</code>, then <code>cat undo.txt</code>.</p>
-<p>Predict before the second part: with undo.txt open, you press Ctrl+W v. How many windows show the file, and which keys move the cursor to the right one? Open it, try Ctrl+W v, Ctrl+W h and Ctrl+W l, then Ctrl+W q. Leave with <code>:qa</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>One u undoes one change. The line two was the last change.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After one u the line two is gone, though you closed the file in between. cat undo.txt shows: one. A second u would undo your first line too.
+<p>Ask the table about a key you know from the lesson on grammar. In <code>~/code/nvim</code>, open <code>trip.py</code> and type:</p>
+<table class="keys"><tr><td><kbd>:verbose nmap gcc Enter</kbd></td><td>what gcc is bound to, and who bound it</td></tr><tr><td><kbd>Enter</kbd></td><td>the answer goes away</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>n  gcc         * &lt;Lua 14&gt;
+                 Toggle comment line
+	Last set from Lua (run Nvim with -V1 for more details)</pre></figure>
+<p><code>n</code> is the mode, <code>gcc</code> the keys, and <code>&lt;Lua 14&gt;</code> says the action is a Lua function; the number may differ. The second line is the entry&#x27;s description. <code>Last set from Lua</code> without a file name means Neovim made it itself. Ask the same for <code>&lt;Space&gt;f</code> and the last line names <code>~/.config/nvim/init.lua</code>.</p>
+<p>Searching the whole table is better than asking for one key. Predict what happens in a Neovim that was started a moment ago:</p>
+<table class="keys"><tr><td><kbd>:FzfLua keymaps Enter</kbd></td><td>look at the bottom line</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>E492: Not an editor command: FzfLua keymaps</pre></figure>
+<p>The command does not exist yet. The lesson on the config explained it: the finder plugin is loaded by the first press of one of its three keys, and its commands come with it. So:</p>
+<table class="keys"><tr><td><kbd>Space f</kbd></td><td>the file list opens, and the plugin with it</td></tr><tr><td><kbd>Esc</kbd></td><td>close the list</td></tr><tr><td><kbd>:FzfLua keymaps Enter</kbd></td><td>every entry: mode, keys, description</td></tr><tr><td><kbd>surround</kbd></td><td>only the entries about surroundings are left</td></tr><tr><td><kbd>Esc</kbd></td><td>close</td></tr></table>
+<p>Now let the completion list type for you. Add a line at the end of the file:</p>
+<table class="keys"><tr><td><kbd>G</kbd></td><td>the last line</td></tr><tr><td><kbd>o</kbd></td><td>a new line, in insert mode</td></tr><tr><td><kbd>print(to</kbd></td><td>a list opens; total is marked, and a ) is there already</td></tr><tr><td><kbd>Ctrl+Y</kbd></td><td>the line reads print(total()) with the cursor inside</td></tr><tr><td><kbd>ni</kbd></td><td>the list offers nights first</td></tr><tr><td><kbd>Ctrl+Y</kbd></td><td>print(total(nights))</td></tr><tr><td><kbd>Esc</kbd></td><td>normal mode</td></tr><tr><td><kbd>dd</kbd></td><td>the practice line is gone again</td></tr></table>
+<p>Twenty characters, typed with twelve keys, and the two names cannot be misspelt. Last, two windows:</p>
+<table class="keys"><tr><td><kbd>Ctrl+W v</kbd></td><td>the window splits; both halves show trip.py</td></tr><tr><td><kbd>Space f</kbd></td><td>choose plan.txt: it opens in the half you are in</td></tr><tr><td><kbd>Ctrl+W h</kbd></td><td>the cursor is in the left half, in trip.py</td></tr><tr><td><kbd>Ctrl+W l</kbd></td><td>and back in the right half</td></tr><tr><td><kbd>Ctrl+W q</kbd></td><td>the right half closes; plan.txt is still a buffer</td></tr><tr><td><kbd>:qa!</kbd></td><td>leave; the practice line was not meant to stay</td></tr></table>
+<h2 id="deeper">deeper</h2>
+<p>How a press is looked up:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the table for normal mode (a few of its entries)
 
-Ctrl+W v shows the same file in two windows, side by side; the new one opens on the right, because the config sets splitright. Ctrl+W l moves to the right window, Ctrl+W h back to the left. Ctrl+W q closes the window you are in, and :qa leaves all of them.</pre></details>
+   keys        action                    made by
+   &lt;Space&gt;f    open the file list        init.lua, for the finder
+   &lt;Space&gt;g    open the line search      init.lua, for the finder
+   gcc         comment the line          Neovim
+   sa          add a surrounding         the mini plugin
+   s           nothing                   the mini plugin
+
+ you press Space    several entries begin with it, none is
+                    Space alone: Neovim waits for the next key
+ f within 1 second  &lt;Space&gt;f fits: its action runs
+ no key in 1 second no entry fits: the built-in Space runs,
+                    and the cursor moves one place right</pre></figure>
+<p>The wait is the option <code>timeoutlen</code>, 1000 milliseconds. It exists because one entry&#x27;s keys can be the beginning of another&#x27;s, and Neovim cannot know which you mean until the next key comes or time runs out.</p>
+<p>An entry hides the built-in key of the same name. Neovim has a built-in <code>s</code>, which deletes a character and enters insert mode. The plugin for surroundings needs <code>s</code> as the first key of <code>sa</code>, <code>sd</code> and <code>sr</code>, so it made an entry that binds <code>s</code> alone to nothing. On this PC <code>cl</code> does what <code>s</code> did: change one character to the right, in the grammar you know.</p>
+<p>The tables are separate for each mode, which is how one key can mean two things. <code>:verbose imap (</code> shows an insert-mode entry made by the pairs helper: it types the bracket and its partner. In normal mode no entry exists for <code>(</code>, and the built-in motion runs.</p>
+<p>The entry for <code>Space f</code> was made at start, by lazy.nvim, while the plugin behind it was not yet loaded. Its action is a small function that loads the plugin and then presses the key again. That is why the first use of the finder in a session takes a moment longer than the second.</p>
+<p>The completion list is filled from several sources: the words in your buffers, file paths, and for code the language server, which is the subject of the next lesson. The first proposal is marked at once, so <code>Ctrl+Y</code> alone takes it.</p>
+<p>One daily comfort has no key of its own: undo survives closing the file. The option <code>undofile</code> makes Neovim write each buffer&#x27;s undo history into <code>~/.local/state/nvim/undo</code> when you save. On opening, Neovim checks that the file still has the content the history ends with. If another program changed the file in between, the history no longer fits and is dropped.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Predict, then try in <code>trip.py</code>: press Space and wait two seconds. What moves, and why? Then press <code>s</code> and wait. Why does nothing happen?</li><li>Type <code>:verbose imap (</code>. Which file is named in the last line, although no line of that file mentions a bracket? Explain.</li><li>Put the cursor on <code>nights</code> in line 5. Make it <code>(nights)</code> with a surround key, then <code>[nights]</code>, then <code>nights</code> again, three commands in all. Leave with <code>:q!</code>.</li><li>In <code>~/code/nvim</code>, open <code>nvim undo.txt</code>, type the line <code>one</code>, and leave with <code>:wq</code>. Open it again, add the line <code>two</code> with <code>o</code>, and <code>:wq</code>. Open it a third time and press <code>u</code>. Predict what <code>cat undo.txt</code> shows after <code>:wq</code>.</li><li>Change one thing and predict again: add <code>two</code> once more in Neovim and save. Then, at the prompt, run <code>echo three &gt;&gt; undo.txt</code>. Open the file and press <code>u</code>. What does Neovim say, and why?</li><li>Open <code>plan.txt</code> and press <code>Ctrl+W v</code>. Predict: you delete a line in the left window with <code>dd</code>. What does the right window show? Try it, undo, and leave with <code>:qa</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, look at the picture: which entry fits when only Space
+came? For step 2, the line in init.lua loads a plugin, and the
+plugin makes the entries. For step 5, the history describes how
+to get from one content of the file to another. For step 6, ask
+what a window is a view of.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. After a second the cursor moves one place to the right. No
+   entry is Space alone, so when the wait ended the built-in
+   Space ran. s does nothing: there is an entry for s alone, and
+   its action is nothing. Neovim waits a second first, because
+   sa, sd and sr begin with s too.
+
+2. The last line names ~/.config/nvim/init.lua. That file calls
+   the setup function of the pairs helper, and the entry was
+   made while that line ran. Neovim records the file that was
+   running, not the plugin&#x27;s own file.
+
+3. saiw) gives (nights). sr)] gives [nights]. sd] gives nights.
+   Each is a verb, then what it acts on: sa takes a thing and a
+   sign, sr an old sign and a new one, sd a sign.
+
+4. one. The u removed the line two, although Neovim had been
+   closed in between: the history came from the undo file.
+
+5. The file holds one, two, three. u does nothing and the bottom
+   line says: Already at oldest change. The stored history ended
+   with a file of two lines; the file now has three, so Neovim
+   dropped the history instead of undoing into a wrong text.
+
+6. The line vanishes in both. A window is a view onto a buffer,
+   and both windows show the same buffer. There is one text, one
+   [+] and one undo history; only the cursor and the scroll
+   position belong to each window.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which keys rename a name everywhere, with a language server running?</p><details><summary>show answer</summary><p>grn</p></details></div>
-<div class="quiz"><p>Which keys split the window to the right?</p><details><summary>show answer</summary><p>Ctrl+W v</p></details></div>
-<div class="quiz"><p>Which keys jump to the next problem in the file?</p><details><summary>show answer</summary><p>]d</p></details></div>
+<div class="quiz"><p>On this PC, pressing Space in Neovim&#x27;s normal mode and then waiting moves the cursor one place right, about a second later. Pressing Space and quickly <code>f</code> opens a file list. What explains both?</p><details><summary>show answer</summary><p>Keys are looked up in a table. Several entries begin with Space, so after Space Neovim waits up to <code>timeoutlen</code>, one second, for the next key. With <code>f</code> the entry <code>&lt;Space&gt;f</code> fits and runs. With no key, nothing fits, and the built-in meaning of Space runs: one step right.</p></details></div>
+<div class="quiz"><p>In Neovim, how do you find out what a key combination is bound to and which file bound it, for example <code>gcc</code> in normal mode?</p><details><summary>show answer</summary><p><code>:verbose nmap gcc</code>. The answer shows the mode, the keys, the action, the entry&#x27;s description, and &quot;Last set from&quot; with the file that made it. <code>:verbose imap</code> asks the same for insert mode.</p></details></div>
+<div class="quiz"><p>In Neovim, <code>(</code> typed in insert mode inserts <code>()</code> on this PC, but <code>(</code> pressed in normal mode moves the cursor. How can one key do two things?</p><details><summary>show answer</summary><p>Each mode has a keymap table of its own. A plugin made an entry for <code>(</code> in the insert-mode table. The normal-mode table has no entry for it, so there the built-in motion runs.</p></details></div>
+<div class="quiz"><p>Two Neovim windows show the same file after <code>Ctrl+W v</code>. You type in one of them. What happens in the other, and why?</p><details><summary>show answer</summary><p>The same text appears there. A window is a view onto a buffer, and both show one buffer. The text, its unsaved state and its undo history exist once; each window has only its own cursor and scroll position.</p></details></div>
+<div class="quiz"><p>With Neovim&#x27;s <code>undofile</code> option on, you close a file, change it with another program, and open it again. <code>u</code> says &quot;Already at oldest change&quot;. Why was the undo history not used?</p><details><summary>show answer</summary><p>The stored history records steps back from the content the file had when Neovim wrote it. Another program changed the content, so those steps no longer fit the text. Neovim compares the two on opening and drops a history that does not match.</p></details></div>
+<div class="quiz"><p>In a freshly started Neovim on this PC, <code>:FzfLua keymaps</code> gives &quot;Not an editor command&quot;, but after one press of Space f it works. Why?</p><details><summary>show answer</summary><p>The finder plugin is loaded lazily: at start only its three keys are made. The first press of one of them loads the plugin, and the plugin&#x27;s own commands exist only from then on.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing Space in insert mode: it types a space. Press Esc first.</li><li>Trying grn in a plain text file: no language server runs for it, so nothing happens. Code keys work in code files.</li><li>Pressing u too many times: each u undoes one more change, even changes from last week. Ctrl+R redoes.</li></ul>
+<ul><li>Pressing Space and a letter in insert mode. It types a space and the letter. The entries are in the normal-mode table: press Esc first.</li><li>Pausing between Space and the letter. After a second the wait ends, Space runs alone, and the letter then runs alone as well: <code>f</code> waits for a character to jump to. Press Esc and type the two keys together.</li><li>Pressing Enter to take a proposal from the completion list. Enter starts a new line. <code>Ctrl+Y</code> takes the proposal, and <code>Ctrl+E</code> closes the list.</li><li>Using <code>s</code> to replace a character, as other descriptions of the editor say. Here <code>s</code> begins the surround keys. Use <code>cl</code>.</li><li>Closing a window with <code>:q!</code> to get rid of a split. If it was the last window on a changed buffer, the changes go with it. <code>Ctrl+W q</code> closes a window and refuses when work would be lost.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A key is an entry in a table, one table for each mode; what has no entry does what is built in.</li><li><code>:verbose nmap keys</code> shows one entry and who made it, and <code>:FzfLua keymaps</code> searches all of them once the finder is loaded.</li><li>After the first key of a longer entry, Neovim waits one second for the rest.</li><li>Windows are views onto buffers: <code>Ctrl+W</code> and <code>v</code>, <code>s</code>, <code>h j k l</code>, <code>q</code>.</li><li>In the completion list <code>Ctrl+Y</code> takes and <code>Ctrl+E</code> closes; <code>sa</code>, <code>sd</code>, <code>sr</code> are verbs for surroundings; undo outlives the session.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a coding session from start to finish.</p><button class="finish" data-id="nvim-daily-keys" data-after="nvim-use-cases"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: language servers, the separate programs that fill the completion list for code and mark mistakes before you run anything.</p><button class="finish" data-id="nvim-daily-keys" data-after="nvim-use-cases"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

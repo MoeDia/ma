@@ -9,7 +9,7 @@ needs: [reading-docs]
 ## idea
 You already keep data: a list of dictionaries in Python, saved as JSON or CSV. That works while one small program owns the file. It stops working as the data grows and is shared. Every question is a loop you write yourself. The whole file is read to find one row. Nothing stops a row with a misspelt key, or a year written as a word. And two programs that write the file at the same moment spoil it.
 
-A database server takes over all four jobs. It is a service that keeps the data on disk, checks every row on its way in, and answers the questions of many programs at once.
+A database server takes these problems off you. It is a service that keeps the data on disk, checks every row on its way in, and answers the questions of many programs at once.
 
 ```term database
 a named set of tables that a database server keeps on disk. On this PC the server is PostgreSQL.

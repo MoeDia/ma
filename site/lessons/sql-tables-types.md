@@ -77,7 +77,7 @@ DELETE 1
 (1 row)
 ```
 
-After each change the server says how many rows it touched: two inserted (the 0 before it is a leftover that is always 0), one updated, one deleted. Read that number every time. It is the first sign of a WHERE that caught too much, or nothing. The INSERT named three columns, so `finished` took its default, false, until the UPDATE.
+On the very first run a NOTICE comes before these lines, as there is no table to drop yet. After each change the server says how many rows it touched: two inserted (the 0 before it is a leftover that is always 0), one updated, one deleted. Read that number every time. It is the first sign of a WHERE that caught too much, or nothing. The INSERT named three columns, so `finished` took its default, false, until the UPDATE.
 
 Now the case that surprises. Type `psql`, and put in two rows whose page counts are not whole numbers written plainly. Guess what is stored:
 

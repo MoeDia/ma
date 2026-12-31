@@ -11,7 +11,7 @@ For many lessons Neovim has numbered your lines, closed your brackets and kept y
 
 Many programs keep a list of `name = value` lines, as in the lesson on settings. Neovim's answer is stronger: its settings are a program. At every start it runs one Lua file, `~/.config/nvim/init.lua`, from the first line to the last, once. What that program did is your editor. You can read it now, because it is the Lua of the last lessons: tables, functions, `require`, `pcall`, a `for` over `ipairs`.
 
-Inside Neovim, Lua has one global table that plain `lua5.4` lacks: `vim`. Everything the file does goes through it.
+Inside Neovim, Lua has one global table that plain `lua` lacks: `vim`. Everything the file does goes through it.
 
 ```term option
 one named setting of Neovim's, with a value: `number` is true or false, `scrolloff` is a number. `vim.o.name = value` sets one from Lua, and `:set name?` shows one.
