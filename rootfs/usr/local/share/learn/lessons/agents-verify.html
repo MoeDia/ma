@@ -94,8 +94,9 @@ index 314ec1d..e1811f5 100644
  assert mean([4, 5, 6]) == 5
 +assert callable(median)
  print(&quot;ok&quot;)</pre></figure>
-<p>The two files are the expected ones. Read the diff for the three things. Asked for: <code>median</code> is there. Not asked for: two new lines inside <code>mean</code>, although the request said to change nothing else. They make an empty list answer 0, which turns a mistake into a result, and the summary does not mention them. A name you may not know: <code>statistics.median_sorted</code>. Ask Python which names the module has.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &quot;import statistics; print([n for n in dir(statistics) if &#x27;median&#x27; in n])&quot;</pre></figure>
+<p>The two files are the expected ones. Read the diff for the three things. Asked for: <code>median</code> is there. Not asked for: two new lines inside <code>mean</code>, although the request said to change nothing else. They make an empty list answer 0, which turns a mistake into a result, and the summary does not mention them. A name you may not know: <code>statistics.median_sorted</code>. Ask Python which names the module has. The command spans two lines inside one pair of quotes.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &quot;import statistics as s
+print([n for n in dir(s) if &#x27;median&#x27; in n])&quot;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[&#x27;median&#x27;, &#x27;median_grouped&#x27;, &#x27;median_high&#x27;, &#x27;median_low&#x27;]</pre></figure>
 <p>There is no <code>median_sorted</code>. It is a likely name, and it does not exist. Now check 3, the proof, on the agent&#x27;s branch. Predict what it prints.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>git switch -q median

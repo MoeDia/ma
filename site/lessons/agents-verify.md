@@ -139,10 +139,11 @@ index 314ec1d..e1811f5 100644
  print("ok")
 ```
 
-The two files are the expected ones. Read the diff for the three things. Asked for: `median` is there. Not asked for: two new lines inside `mean`, although the request said to change nothing else. They make an empty list answer 0, which turns a mistake into a result, and the summary does not mention them. A name you may not know: `statistics.median_sorted`. Ask Python which names the module has.
+The two files are the expected ones. Read the diff for the three things. Asked for: `median` is there. Not asked for: two new lines inside `mean`, although the request said to change nothing else. They make an empty list answer 0, which turns a mistake into a result, and the summary does not mention them. A name you may not know: `statistics.median_sorted`. Ask Python which names the module has. The command spans two lines inside one pair of quotes.
 
 ```bash
-python3 -c "import statistics; print([n for n in dir(statistics) if 'median' in n])"
+python3 -c "import statistics as s
+print([n for n in dir(s) if 'median' in n])"
 ```
 
 ```output

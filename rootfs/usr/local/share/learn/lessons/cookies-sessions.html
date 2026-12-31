@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>How a site remembers you: cookies</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>How a site remembers you: cookies</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A FastAPI function for <code>/books</code> returns a string of <code>li</code> lines, and the page&#x27;s list has <code>hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;</code>. Follow one opening of the page: which requests are made, in which order, and who answers each? <span class="from">· <a href="htmx-fastapi.html">Your server answers htmx</a></span></p><details><summary>show answer</summary><p>First the browser asks for the page and then for its stylesheet, scripts and pictures. No function has those paths, so the mounted static files answer them. When htmx has loaded it finds the attribute and sends a GET for <code>/books</code>. That path has a function, which asks the database and returns the lines, and htmx puts them inside the list.</p></details></div><div class="quiz"><p>A web page counts clicks in a JavaScript variable and shows the number. After a reload the count is back at zero. Why, and where did the number live? <span class="from">· <a href="js-first-module.html">Your first module, one click</a></span></p><details><summary>show answer</summary><p>The number lived in a variable of the page&#x27;s script, kept alive by the listener that uses it. A reload throws the page away and builds a new one from the same files. The script runs again from its first line, so the variable starts at its first value.</p></details></div><div class="quiz"><p>A pg_dump file is restored with psql into a database that already holds the same tables. Why is the result worse than a plain failure? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>psql goes on after each error. CREATE TABLE is refused, and COPY is refused where a key catches the repeated rows, but a table with no key takes all its rows a second time. The database ends up half changed. Restore into a new, empty database, or with <code>psql -1</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>The stamp counter of your server was one number for everybody. To count for each visitor, the server must know, when a request arrives, whether it has met this visitor before. Nothing in HTTP says so. Each request stands alone: a method, a path, some headers. Two requests from one browser and two requests from two browsers look alike. The address they come from is no help, since a whole household shares one. The problem: how does a server recognise the next request of the same browser?</p>
+<p>It hands the browser a note and asks to get it back.</p>
+<p class="term"><dfn>cookie</dfn> a small text of the form <code>name=value</code> that a server gives a browser in a response header, <code>Set-Cookie: name=value</code>. The browser stores it under the server&#x27;s host name and sends it back in a request header, <code>Cookie: name=value</code>, with every later request to that host.</p>
+<p>That is all a cookie is: two headers, and a browser that carries the text. The server remembers nothing. The browser reminds it each time.</p>
+<p>A note that travels through the visitor&#x27;s hands can be read and rewritten by the visitor. So a careful server writes nothing on it that matters.</p>
+<p class="term"><dfn>session</dfn> what a server remembers about one visitor between requests. It is kept on the server, under a long random number, the session id, and the cookie carries only that id.</p>
+<p>The id is the key to a drawer. Whoever shows the key gets the drawer, so the id must be impossible to guess and hard to steal. Three attributes, written after the value in <code>Set-Cookie</code>, each close one way of stealing or misusing it. <code>HttpOnly</code> hides the cookie from scripts. <code>Secure</code> keeps it off plain HTTP. <code>SameSite</code> keeps it out of requests that a page of another site makes.</p>
+<p>A login works the same way. The server checks the password once, and notes in the session who you are.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>cookie_server.py</code>. It is <code>tiny.py</code> with three changes: it collects the cookies of the request into a dictionary, it counts in a cookie named <code>stamps</code>, and it answers only the path <code>/</code>.</p>
+<figure class="code"><figcaption>python</figcaption><pre>import socket
+
+
+def cookies(value):
+    pairs = {}
+    for part in value.split(&quot;;&quot;):
+        name, sign, text = part.strip().partition(&quot;=&quot;)
+        pairs[name] = text
+    return pairs
+
+
+door = socket.create_server((&quot;127.0.0.1&quot;, 8001))
+while True:
+    talk, caller = door.accept()
+    reader = talk.makefile(&quot;rb&quot;)
+    first = reader.readline().decode()
+    found = {}
+    while True:
+        line = reader.readline().decode()
+        if line in (&quot;\r\n&quot;, &quot;&quot;):
+            break
+        name, colon, value = line.partition(&quot;:&quot;)
+        if name.lower() == &quot;cookie&quot;:
+            found = cookies(value)
+    print(first.strip(), found)
+    head = &quot;HTTP/1.0 404 Not Found\r\n&quot;
+    body = b&quot;no such path\n&quot;
+    if first.split()[1:2] == [&quot;/&quot;]:
+        stamps = int(found.get(&quot;stamps&quot;, &quot;0&quot;)) + 1
+        body = f&quot;Stamps: {stamps}\n&quot;.encode()
+        head = &quot;HTTP/1.0 200 OK\r\n&quot;
+        head += f&quot;Set-Cookie: stamps={stamps}\r\n&quot;
+    head += &quot;Content-Type: text/plain\r\n&quot;
+    head += f&quot;Content-Length: {len(body)}\r\n\r\n&quot;
+    talk.sendall(head.encode() + body)
+    talk.close()</pre></figure>
+<p>Run <code>python3 cookie_server.py</code>, and ask from a second terminal:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -v http://127.0.0.1:8001/</pre></figure>
+<p>Among curl&#x27;s own lines:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&gt; GET / HTTP/1.1
+&gt; Host: 127.0.0.1:8001
+&gt; User-Agent: curl/8.24.0
+&gt; Accept: */*
+&gt;
+&lt; HTTP/1.0 200 OK
+&lt; Set-Cookie: stamps=1
+&lt; Content-Type: text/plain
+&lt; Content-Length: 10
+&lt;
+Stamps: 1</pre></figure>
+<p>The server handed over a note. Run the same command again: <code>Stamps: 1</code> again, and no <code>Cookie</code> line in the request. curl carries nothing back unless it is given a file to keep cookies in. <code>-c</code> names the file to write them to, and <code>-b</code> the file to send them from. Run the first line three times:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -s -c jar.txt -b jar.txt http://127.0.0.1:8001/
+tail -n 1 jar.txt
+curl -v -b jar.txt http://127.0.0.1:8001/</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Stamps: 1
+Stamps: 2
+Stamps: 3
+127.0.0.1	FALSE	/	FALSE	0	stamps	3
+&gt; Cookie: stamps=3
+&lt; Set-Cookie: stamps=4
+Stamps: 4</pre></figure>
+<p>The last three lines are picked from what <code>curl -v</code> prints. The jar holds the host, the name and the value. Now the server counts for each client that carries its note back, and it keeps no list of anyone.</p>
+<p>Now the case that surprises. <code>-b</code> also takes the cookie itself. Predict the answer:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -s -b &quot;stamps=1000&quot; http://127.0.0.1:8001/</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Stamps: 1001</pre></figure>
+<p>The server believed a note that the visitor wrote. A cookie is a header of the request, and like every part of a request it is text from a stranger. Had the note said <code>admin=yes</code>, the result would be the same.</p>
+<h2 id="deeper">deeper</h2>
+<p>A session puts only a key on the note:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> browser                              server
+ GET /                         ---&gt;   no cookie: a stranger
+                               &lt;---   Set-Cookie: sid=a3c47b11...
+ stores, for 127.0.0.1:               sessions = {&quot;a3c47b11...&quot;: 1}
+   sid=a3c47b11...
+ GET /
+ Cookie: sid=a3c47b11...       ---&gt;   a key it knows: the same
+                                      browser, drawer found
+ GET /
+ Cookie: sid=1000              ---&gt;   no such key: a stranger again</pre></figure>
+<p>The id comes from <code>secrets.token_hex(16)</code>: 32 hex digits from the kernel&#x27;s source of random numbers. Guessing one is hopeless, so the ways left are stealing it and misusing it. Each attribute closes one.</p>
+<p><code>HttpOnly</code>: the cookie is sent with requests but <code>document.cookie</code>, with which a script reads the page&#x27;s cookies, does not show it. A script that got into the page by XSS cannot carry the id away.</p>
+<p><code>Secure</code>: the browser sends the cookie only over HTTPS, so nobody on the network between reads the id. Firefox counts <code>127.0.0.1</code> as safe, so on this PC you cannot see the difference.</p>
+<p><code>SameSite=Lax</code>: the cookie is left out when a page of another site makes the request, by a form, a script or a picture. It is still sent when you follow a link to the site. <code>Strict</code> leaves it out then as well. Without the attribute, Firefox on this PC sends the cookie along with a form posted from another site. Then a stranger&#x27;s page can make your browser act in your session.</p>
+<p>The browser files cookies by host name and ignores the port. Two servers on <code>127.0.0.1</code> share one set and can overwrite each other&#x27;s <code>sid</code>. A cookie with no <code>Max-Age</code> is dropped when the browser closes. <code>Max-Age=3600</code> keeps it for an hour.</p>
+<p>A cookie belongs to the host that set it, not to the page you are reading. That is how a tracker works. Sites A and B both hold a small picture from host T. Your browser asks T for it from both pages, and without a guard it sends T the same cookie each time, with a header that names the page. T can list the pages one browser read. On this PC, Firefox keeps a separate set of cookies for an embedded host under each site that embeds it, so T meets two strangers, and uBlock Origin drops requests to trackers it knows.</p>
+<p>Where the simple story ends: the sessions of this lesson live in a dictionary and die with the server. A real site keeps them in a database. With FastAPI, <code>response.set_cookie(...)</code> and <code>request.cookies</code> write and read the same two headers.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, with <code>cookie_server.py</code> running at first.</p>
+<ol><li>Predict what happens to the server, then run <code>curl -s -b &quot;stamps=abc&quot; http://127.0.0.1:8001/</code>. Who can no longer reach the site?</li><li>Copy the file to <code>session_server.py</code> and change it by the plan below. Run it. Predict each answer: three requests with the jar, then one with <code>-b &quot;sid=1000&quot;</code>, then one more with the jar.</li><li>Open <code>http://127.0.0.1:8001/</code> in Firefox and reload twice. Open the same address in a second tab. Predict the number there, and say why it differs from the stamp button of your site.</li><li>In the console (<code>Ctrl+Shift+K</code>) type <code>document.cookie</code>. Predict the answer. Then press <code>Shift+F9</code>, the Storage panel, and find the cookie under Cookies.</li><li>In <code>~/code/web</code>, save the page below as <code>trick.html</code>. Serve the folder with <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and open <code>http://localhost:8000/trick.html</code>: by its host name this is another site. Predict the number, then press the button.</li><li>Change one thing and predict. Take <code>; SameSite=Lax</code> out of the server, restart it, load <code>http://127.0.0.1:8001/</code> twice, and press the button of the trick page again. Put the attribute back.</li><li>Predict: you restart the server and reload its page. Which number shows? Then stop both servers.</li></ol>
+<p>The plan for step 2: import <code>secrets</code>. Above the door, make <code>sessions = {}</code>. For the path <code>/</code>: take <code>sid</code> from the cookies, or <code>&quot;&quot;</code>. If it is not a key of <code>sessions</code>, make a new one with <code>secrets.token_hex(16)</code> and store 0 under it. Add 1 to the session&#x27;s number and answer with it. Send <code>Set-Cookie: sid=...; HttpOnly; SameSite=Lax</code>.</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;A prize&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;You won&lt;/h1&gt;
+  &lt;form action=&quot;http://127.0.0.1:8001/&quot; method=&quot;post&quot;&gt;
+    &lt;button&gt;Collect the prize&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>For step 1, read the line with int(). For step 3, ask where the count lives and where the key to it lives: in the page, or in the browser? For steps 5 and 6, the form is on a page of the site localhost and posts to the site 127.0.0.1.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. curl prints nothing, and the server&#x27;s terminal shows a
+   traceback that ends ValueError: invalid literal for int()
+   with base 10: &#x27;abc&#x27;. The server is gone, for everybody. One
+   request from anyone stopped it, because it trusted a cookie.
+   Start it again.
+
+2. The changed lines of session_server.py:
+
+   import secrets
+   import socket
+
+   sessions = {}
+
+       if first.split()[1:2] == [&quot;/&quot;]:
+           sid = found.get(&quot;sid&quot;, &quot;&quot;)
+           if sid not in sessions:
+               sid = secrets.token_hex(16)
+               sessions[sid] = 0
+           sessions[sid] += 1
+           body = f&quot;Stamps: {sessions[sid]}\n&quot;.encode()
+           head = &quot;HTTP/1.0 200 OK\r\n&quot;
+           head += f&quot;Set-Cookie: sid={sid}; HttpOnly; SameSite=Lax\r\n&quot;
+
+   Delete the old jar.txt first. With the jar: 1, 2, 3. With
+   sid=1000: Stamps: 1, a stranger with a new drawer. With the
+   jar again: 4. The forged note opened nothing, and a value
+   like abc is only a key that is not there.
+
+3. 1, 2, 3 in the first tab, and 4 in the second. The count
+   lives on the server and the key in the browser&#x27;s store of
+   cookies, which all tabs share. The stamp button counted in
+   a variable of one page.
+
+4. An empty string. HttpOnly hides the cookie from scripts. The
+   Storage panel shows it: the name sid, the value, the host
+   127.0.0.1, HttpOnly true, SameSite Lax, and Session where an
+   expiry date would be.
+
+5. Stamps: 1. The POST arrived without your cookie, as the
+   server&#x27;s terminal shows, so the server saw a stranger. The
+   other site&#x27;s page could not act in your session. (The answer
+   carried a new cookie, which replaced yours: this small
+   server greets every stranger with one.)
+
+6. After two loads the page says 2, and the trick&#x27;s button
+   shows Stamps: 3. Without SameSite, Firefox sent your cookie
+   with a form that another site&#x27;s page posted. That page made
+   a request in your session without knowing your id. On a
+   real site the request could be &quot;send money&quot;.
+
+7. Stamps: 1. The browser still sends its sid, but the new
+   process has an empty dictionary and knows no such key.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A browser makes two requests to the same web server, one after the other. Without cookies, what in the second request tells the server that it comes from the same browser as the first?</p><details><summary>show answer</summary><p>Nothing. Every HTTP request stands alone, and its address can be shared by many people. Only when the server gave the browser a cookie in its first answer, and the browser sends it back in a <code>Cookie</code> header, can the server connect the two.</p></details></div>
+<div class="quiz"><p>Which two HTTP headers make a cookie work, who sends each, and what does the browser do between them?</p><details><summary>show answer</summary><p>The server sends <code>Set-Cookie: name=value</code> in a response. The browser stores the text under the server&#x27;s host name. With every later request to that host it sends <code>Cookie: name=value</code>. The server keeps nothing: the browser reminds it.</p></details></div>
+<div class="quiz"><p>A shop&#x27;s server stores <code>discount=10</code> in a cookie and reads the discount from the cookie at checkout. What is wrong, and what is the safe design?</p><details><summary>show answer</summary><p>The cookie is part of the request, so the visitor can send any value, <code>discount=100</code> included. The safe design is a session: the cookie holds only a long random id, and the discount is kept on the server under that id, where the visitor cannot write.</p></details></div>
+<div class="quiz"><p>What does the cookie attribute <code>HttpOnly</code> do, and which attack does it blunt?</p><details><summary>show answer</summary><p>The browser still sends the cookie with requests, but scripts in the page cannot read it through <code>document.cookie</code>. If foreign code gets to run in the page by XSS, it cannot read the session id and send it to its maker.</p></details></div>
+<div class="quiz"><p>A page on another site holds a form that posts to your bank. You are logged in at the bank. What decides whether the bank sees your session cookie with that request?</p><details><summary>show answer</summary><p>The cookie&#x27;s <code>SameSite</code> attribute. With <code>Lax</code> or <code>Strict</code> the browser leaves the cookie out of a request that a page of another site makes, so the bank sees a stranger. Without it the cookie may be sent, and the foreign page acts in your session.</p></details></div>
+<div class="quiz"><p>Two unrelated websites both show a small picture from the same third host. How can that host learn that one person read both sites, and what stops it on this PC?</p><details><summary>show answer</summary><p>The host sets a cookie with the first picture. The browser would send the same cookie with the request from the second site, with a header naming the page, so the host sees one id on both. Firefox here keeps separate cookies for an embedded host under each site, and uBlock Origin drops requests to known trackers.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Keeping facts in the cookie: a count, a name, <code>admin=yes</code>. The visitor can rewrite them. Keep an id there and the facts on the server.</li><li>Making the id from something guessable, like a counter or the time. Whoever guesses an id owns that session. Use <code>secrets</code>.</li><li>Leaving out <code>HttpOnly</code> and <code>SameSite</code> because the site works without them. They cost nothing and each closes a door.</li><li>Using a GET for something that changes data. A link or a picture on any page can make a GET, and <code>SameSite=Lax</code> lets a followed link through.</li><li>Running two test servers on <code>127.0.0.1</code> with the same cookie name. The browser ignores the port, and each overwrites the other&#x27;s cookie.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>HTTP forgets. A cookie is a text the server hands out with <code>Set-Cookie</code> and the browser brings back with <code>Cookie</code>.</li><li>A cookie is written by the client as far as the server can tell, so it carries only a random session id, and the facts stay on the server.</li><li><code>HttpOnly</code> keeps the id from scripts, <code>Secure</code> from plain HTTP, <code>SameSite</code> from requests made by other sites&#x27; pages.</li><li>Cookies belong to a host and are shared by all tabs, and a third host seen from many sites can use one to follow a browser.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a project that puts the authors of your shelf on the page, counted live by the database.</p><button class="finish" data-id="cookies-sessions" data-after="htmx-fastapi"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

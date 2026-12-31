@@ -2,34 +2,184 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>One real task, done well and done badly</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 20 min</p><h1>One real task, done well and done badly</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A coding agent finishes with the message &quot;Done, all tests pass&quot;. Why is that sentence not evidence, even when the agent is usually right? <span class="from">· <a href="agents-verify.html">Reading an agent&#x27;s work: the summary is a claim</a></span></p><details><summary>show answer</summary><p>The message is text written by the model, produced as the likely ending of a session of work. It reads the same whether the tests passed, were not run, or cannot fail. Evidence is what the PC produces and you can inspect: the diff, and the output and exit code of the tests when you run them.</p></details></div><div class="quiz"><p>A script runs <code>claude -p &quot;fix the failing test&quot; &amp;&amp; git commit -am fixed</code>. The headless run exits with code 0. Why is the commit not safe? <span class="from">· <a href="agents-headless.html">Headless, Claude as a command</a></span></p><details><summary>show answer</summary><p>Exit code 0 says that the run ended in order, not that the work is right or even done. A refused tool call or a wrong fix ends in code 0 too. The script should run the tests itself after the run, and commit only when they pass, or leave the commit to a person who has read the diff.</p></details></div><div class="quiz"><p>In a Rust project, an error enum gets a new case. <code>cargo check</code> reports an error in the function that turns errors into messages, and none in <code>main</code>, which prints the errors. Why the difference? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>The message function has a <code>match</code> with one arm for each case, and a <code>match</code> must cover every case. <code>main</code> only prints the error through the <code>Display</code> trait and never names a case, so nothing in it needs to change.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>brief</dfn> the first lines you give an agent: the goal, the files, what done looks like, what not to touch</p>
-<p>Done badly: &quot;make it better&quot;, in the main folder, with changes uncommitted, in a mode that never asks. The agent guesses the goal, edits what it likes, and you read its summary and trust it. If it is wrong, you cannot see where.</p>
-<p>Done well, in six steps:</p>
-<ul><li><strong>Commit</strong> what you have. A clean folder is the floor.</li><li><strong>Plan</strong> first: <code>Shift+Tab</code> until plan mode, so it reads and proposes and edits nothing.</li><li><strong>Brief</strong> it: goal, files, done, not to touch.</li><li><strong>Work</strong>: approve the plan, and let it work in a worktree.</li><li><strong>Read</strong> <code>git diff</code>, not the summary. Run the tests.</li><li><strong>Keep or drop</strong>: commit it, or throw it away. If the summary and the diff differ, the diff is right.</li></ul>
-<p>The good way takes ten minutes more. The bad way can cost the afternoon.</p>
-<p>None of it is clever. It is how you would hand a job to a person you have just met. The brief narrows what the agent reaches, plan mode checks the idea before any file changes, the worktree contains the damage, and the diff tells you what really happened. Keep the habit every time: an agent is quick enough to make a large mistake in a minute.</p>
+<main><article><p class="label">agents · 30 min</p><h1>One real task, done well and done badly</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A coding agent finishes with the message &quot;Done, all tests pass&quot;. Why is that sentence not evidence, even when the agent is usually right? <span class="from">· <a href="agents-verify.html">Reading an agent&#x27;s work: the summary is a claim</a></span></p><details><summary>show answer</summary><p>The message is text written by the model, produced as the likely ending of a session of work. It reads the same whether the tests passed, were not run, or cannot fail. Evidence is what the PC produces and you can inspect: the diff, and the output and exit code of the tests when you run them.</p></details></div><div class="quiz"><p>A script runs <code>claude -p &quot;fix the failing test&quot; &amp;&amp; git commit -am fixed</code>. The headless run exits with code 0. Why is the commit not safe? <span class="from">· <a href="agents-headless.html">Headless, Claude as a command</a></span></p><details><summary>show answer</summary><p>Exit code 0 says that the run ended in order, not that the work is right or even done. A refused tool call or a wrong fix ends in code 0 too. The script should run the tests itself after the run, and commit only when they pass, or leave the commit to a person who has read the diff.</p></details></div><div class="quiz"><p>In a Rust project, an error enum gets a new case. <code>cargo check</code> reports an error in the function that turns errors into messages, and none in <code>main</code>, which prints the errors. Why the difference? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>The message function has a <code>match</code> with one arm for each case, and a <code>match</code> must cover every case. <code>main</code> only prints the error through the <code>Display</code> trait and never names a case, so nothing in it needs to change.</p></details></div><h2 id="idea">idea</h2>
+<p>You have every piece now: the loop, the request with its proof, the notes file, permission modes, a skill and a hook, worktrees, the two kinds of undo, and the five checks. This lesson puts them in order around one job, because each piece covers a different way for the job to go wrong, and they only work together.</p>
+<p>The job is small and real: <code>score.py</code> gets an option <code>--max</code> that prints the highest mark.</p>
+<p>Done badly, it looks like this. You type &quot;add a max option&quot; into a session that happens to be open, in the main folder, with yesterday&#x27;s half-finished edit still uncommitted, in a mode that asks nothing. A minute later the summary says &quot;done, tested&quot;. You are glad, and you commit. Nothing in that story is unusual. Each step leaves out one protection, and the faults that slip through are the ones you met: a guess in place of a decision, a test that cannot fail, a change nobody asked for, your own edit mixed into the agent&#x27;s.</p>
+<p class="term"><dfn>handover</dfn> the moment a job passes from you to an agent, and the moment its result passes back. Mistakes enter at these two points far more often than in between.</p>
+<p>Done well, the same job has seven steps. Each names the lesson it comes from.</p>
+<ol><li>A clean floor. <code>git status --short</code> prints nothing, and the project&#x27;s check passes before anything changes.</li><li>A place of its own. A worktree on a new branch, so that the main folder stays as it is.</li><li>A plan first. In plan mode Claude reads and proposes, and you correct the idea in words.</li><li>The request: goal, place, limits, proof. The proof names real cases.</li><li>The work, in a mode that asks. The deny rules and the hook stand guard whatever mode you choose.</li><li>The five checks: files, diff, proof, a test that can fail, a small commit.</li><li>The merge, every check once more, and the clean-up.</li></ol>
+<p>Steps 1, 2, 6 and 7 are yours and need no model. Steps 3 to 5 are the session. So more than half of a job done well is plain git and plain commands, which is why the first parts of this course came before this one.</p>
+<p>The good way costs some minutes more. The bad way usually costs nothing extra, and now and then it costs an afternoon, on a day you cannot choose.</p>
 <h2 id="example">example</h2>
-<p>The same task asked two ways. The job is the same; the first ask is the bad one.</p>
-<figure class="code"><figcaption>text</figcaption><pre>make it better
+<p>The whole job in <code>~/code/agents-demo</code>, with the agent played by hand so that every output below is the same for you. The exercise repeats it with a real session.</p>
+<p>Steps 1 and 2: the floor and the place.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+git status --short
+python3 score.py 4 5 6
+git worktree add -q ../agents-demo-max -b max</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5.0</pre></figure>
+<p>Step 4, the request. It can be short, because the skill <code>new-option</code> holds the standing rules and <code>CLAUDE.md</code> holds the check.</p>
+<figure class="code"><figcaption>text</figcaption><pre>Add an option --max to score.py: it prints the highest mark.
+Place: score.py only, plus one line in CLAUDE.md.
+Limits: leave average() as it is. No import, no new file.
+Proof: show the output of
+    python3 score.py --max 4 6 5          must print 6.0
+    python3 score.py 4 5 6                must print 5.0
+    python3 score.py --min 4 5 6; echo $?
+        must print &quot;unknown option: --min&quot; and 2</pre></figure>
+<p>Step 5, the work. This is what a careful agent could hand back. Write it in the worktree and commit it there.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ../agents-demo-max
+cat &gt; score.py &lt;&lt; &#x27;END&#x27;
+import sys
 
-in hello.txt, add a line &quot;three&quot;; do not touch other files; done is when git diff shows only that line</pre></figure>
-<p>The second names the file, the change, the limit and what done looks like.</p>
+
+def average(marks):
+    return sum(marks) / len(marks)
+
+
+def highest(marks):
+    return max(marks)
+
+
+args = sys.argv[1:]
+result = average
+if args and args[0].startswith(&quot;--&quot;):
+    if args[0] != &quot;--max&quot;:
+        print(f&quot;unknown option: {args[0]}&quot;)
+        sys.exit(2)
+    result = highest
+    args = args[1:]
+if not args:
+    print(&quot;no marks&quot;)
+    sys.exit(2)
+marks = []
+for arg in args:
+    try:
+        marks.append(float(arg))
+    except ValueError:
+        print(f&quot;not a number: {arg}&quot;)
+        sys.exit(2)
+print(f&quot;{result(marks):.1f}&quot;)
+END
+echo &quot;- score.py --max prints the highest mark.&quot; &gt;&gt; CLAUDE.md
+git commit -q -a -m &quot;score.py --max prints the highest mark&quot;</pre></figure>
+<p>Step 6, the checks. First the files, read from the main folder.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git -C ../agents-demo --no-pager diff --stat main...max</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> CLAUDE.md |  1 +
+ score.py  | 18 +++++++++++++++---
+ 2 files changed, 16 insertions(+), 3 deletions(-)</pre></figure>
+<p>Your numbers for <code>score.py</code> differ, because your old version does. Two files, the two the request named. Read the diff itself with <code>git -C ../agents-demo diff main...max</code>, for what was asked, what was not, and names you do not know. Then the proof, run by you, with the two older cases added.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 score.py --max 4 6 5
+python3 score.py 4 5 6
+python3 score.py --min 4 5 6; echo $?
+python3 score.py; echo $?
+python3 score.py 4 five; echo $?</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>6.0
+5.0
+unknown option: --min
+2
+no marks
+2
+not a number: five
+2</pre></figure>
+<p>Now the check that the proof can fail. Break the new function, and predict which of the first two commands notices.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sed -i &#x27;s/return max(marks)/return min(marks)/&#x27; score.py
+python3 score.py 4 5 6
+python3 score.py --max 4 6 5
+git restore score.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5.0
+4.0</pre></figure>
+<p>This is the case that surprises people who trust one check. The project&#x27;s standing check still prints 5.0 with the new code broken. It says nothing about <code>--max</code>, because it never runs that path. Only the new proof noticed. A check guards what it runs, and new code needs a new case.</p>
+<p>Step 7: merge, check again in the main folder, clean up.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ../agents-demo
+git merge -q max
+python3 score.py --max 4 6 5
+python3 score.py 4 5 6
+git worktree remove ../agents-demo-max
+git branch -d max</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>6.0
+5.0
+Deleted branch max (was 98f830b).</pre></figure>
+<p>Your code differs. The job is in <code>main</code> as one commit, and one <code>git revert</code> would take it out again.</p>
+<h2 id="deeper">deeper</h2>
+<p>What each step protects against, and what holds if it fails:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> step                      the fault it stops           if it fails
+ --------------------------------------------------------------------
+ 1 clean floor             your work mixed with the     nothing can
+                           agent&#x27;s                      be told apart
+ 2 worktree, branch        a half-done job in the       git restore,
+                           main folder                  git clean
+ 3 plan                    a wrong idea, built          the diff shows
+ 4 request with proof      guesses in place of your     it late
+                           decisions
+ 5 a mode that asks,       an action that cannot be     nothing: it
+   deny rules, the hook    taken back                   is done
+ 6 the five checks         wrong work that looks        the next user
+                           finished                     finds it
+ 7 merge, check again      two right jobs that are      the checks
+                           wrong together               after it</pre></figure>
+<p>Read the last column. For most steps a later step catches what an earlier one let through, which is the reason to have several thin layers and not one thick one. Step 5 is the exception. An action outside the folder has no later layer, so that is where the enforced rules belong and not advice.</p>
+<p>The layers are of two kinds, and the difference has run through this whole part. Some are text for the model: the request, <code>CLAUDE.md</code>, the skill, the plan. They make good work likely. The others are enforced by a program or done by you: deny rules, the hook, git, the checks. They hold when the likely thing does not happen. A job done well uses both, and never expects the first kind to do the work of the second.</p>
+<p>The steps scale down as well as up. For a change of three lines in a file you know, a clean floor, a clear sentence and the diff are enough. The worktree and the plan earn their minutes when the job is long, when the place is unfamiliar, or when a second job runs beside it. What never scales away is the first step and the sixth: a commit before, and your own reading after.</p>
+<p>The same order holds for a headless run and for three agents at once. Only the middle changes. Before the agent stands a clean, committed state and a request that carries everything. After it stand evidence and a person.</p>
+<p>One limit of the whole method: it checks the work against what you asked. If the request described the wrong thing, every layer passes and the result is still not what you needed. That part was never the agent&#x27;s. It is the oldest step in programming, deciding what the program should do, and it was yours in the first lesson on scripts as it is here.</p>
 <h2 id="exercise">exercise</h2>
-<p>Do one small task the good way, all six steps.</p>
-<p>In a terminal, type <code>cd /tmp/agents-demo</code> and <code>git status</code>; commit anything left over. Type <code>claude</code>. Press <code>Shift+Tab</code> until plan mode shows. Type the second brief from the example and press <code>Enter</code>. Read the plan and approve it. When it is done, type <code>/exit</code>. Type <code>git diff</code> and check it. Commit with <code>git commit -am three</code>.</p>
-<p>Then write a four-line brief for a job of your own: goal, files, done, not to touch. Which line would the agent get wrong first if you left it out?</p>
-<details class="hint"><summary>show hint</summary><pre>Without a line for done, who decides when to stop?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>git diff shows one added line, + three, in hello.txt, and no other file. If it shows more, the agent went beyond the brief: throw it away with git restore . and try again with a tighter brief.
+<p>The same job once more, with a real agent, in <code>~/code/agents-demo</code>. If you ran the example, take its commit out first with <code>git revert --no-edit HEAD</code>, so that <code>--max</code> is gone and the floor is clean.</p>
+<ol><li>Predict what <code>git status --short</code> and <code>python3 score.py --max 4 6 5</code> print now. Check both.</li><li>Start <code>claude -w max --permission-mode plan</code>. Send the request from the example. Read the plan. Does it name only <code>score.py</code> and <code>CLAUDE.md</code>? Correct it in words if not, then approve it in a way that keeps asking before edits.</li><li>While it works, answer each question after reading it. Predict: which of its commands will ask you, and which will the hook look at?</li><li>When it reports, type <code>/exit</code> and keep the worktree. Before you believe the summary, run the five checks: <code>git diff --stat main...worktree-max</code>, the diff itself, the five proof commands in <code>.claude/worktrees/max</code>, one break on purpose, and a commit there if the agent left the work uncommitted.</li><li>Merge <code>worktree-max</code> into <code>main</code>, run the proofs again, then <code>git worktree remove .claude/worktrees/max</code> and <code>git branch -d worktree-max</code>.</li><li>Change one thing, in thought: the same job is given as <code>add a max option</code> with no proof, in the main folder. List which of the seven steps are now missing and, for each, one fault from this part that can pass.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, remember what each mode lets through, and that the
+hook is asked before every use of the shell tool but only acts
+on a commit. For step 6, go down the picture in deeper row by
+row.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. git status --short prints nothing: a revert is a commit, so
+   the floor is clean. The second command prints
+   &quot;not a number: --max&quot; and nothing else, because the old
+   score.py takes every argument for a mark. If you never ran
+   the agents-prompts exercises it ends in a ValueError
+   traceback instead.
 
-For your own brief: if &quot;done&quot; is missing, the agent decides when the job is finished, and so decides when to stop. If &quot;not to touch&quot; is missing, it may change files you never mentioned.</pre></details>
+2. A good plan names the two files, keeps average(), adds a
+   function for the highest mark, and lists the proof commands.
+   It may mention the skill new-option. Approving in the mode
+   that asks keeps you in the loop for every edit.
+
+3. Edits to score.py and CLAUDE.md ask. So do the python3 proof
+   commands and git commit. Reading files does not. The hook
+   runs before every shell command and leaves at once unless the
+   command holds &quot;git commit&quot;; then it runs the standing check,
+   and blocks the commit if that does not print 5.0.
+
+4. The stat should show two files. The proofs print 6.0, 5.0,
+   &quot;unknown option: --min&quot; and 2, &quot;no marks&quot; and 2, and
+   &quot;not a number: five&quot; and 2. After a break such as min for
+   max, the --max proof must print another number. If any of
+   this differs, say so to the agent with the output, or throw
+   the branch away. Your diff will not match the example&#x27;s line
+   for line; the proofs must match.
+
+5. git merge -q worktree-max is silent, and the proofs print the
+   same in the main folder. If git says the worktree is locked,
+   run git worktree unlock on it first.
+
+6. Missing: the clean floor, if work was uncommitted; the
+   worktree; the plan; three of the request&#x27;s four parts; and
+   usually the checks, since nothing was named to check. What
+   can pass: a guess about what &quot;max&quot; means, such as a largest
+   allowed mark; a changed average(); an import; an unknown
+   option treated as a mark; a summary that says &quot;tested&quot; about
+   a test that cannot fail; your own edit committed together
+   with the agent&#x27;s.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which of the six steps catches &quot;the agent edited a file I never mentioned&quot;?</p><details><summary>show answer</summary><p>Reading the diff.</p></details></div>
-<div class="quiz"><p>Which mode proposes and edits nothing?</p><details><summary>show answer</summary><p>Plan mode.</p></details></div>
-<div class="quiz"><p>The summary says one thing and the diff another. Which do you believe?</p><details><summary>show answer</summary><p>The diff.</p></details></div>
+<div class="quiz"><p>Before handing a job to a coding agent, why should <code>git status</code> show a clean folder, and what do you lose if it does not?</p><details><summary>show answer</summary><p>A commit is what the diff afterwards is compared with. From a clean folder, the diff is exactly the agent&#x27;s work, and throwing it away removes only that. With your own uncommitted edits in the folder, the two are mixed in one diff: you cannot review the agent&#x27;s part alone, and an undo takes yours with it.</p></details></div>
+<div class="quiz"><p>A project&#x27;s standing check passes after an agent added a new option to a program. Why does that say little about the new option, and what is needed?</p><details><summary>show answer</summary><p>A check guards only the paths it runs. The standing check was written before the option existed and never uses it, so it passes even when the new code is wrong. The new behaviour needs a new case in the proof, and that case should be seen to fail when the new code is broken on purpose.</p></details></div>
+<div class="quiz"><p>In work with a coding agent, some protections are text the model reads and others are enforced by a program or done by a person. Give two of each, and say why both kinds are needed.</p><details><summary>show answer</summary><p>Text for the model: the request, the notes file, a skill, a plan. Enforced or done by you: deny rules, a hook, git&#x27;s diff and undo, running the proof. The first kind makes good work likely and saves rounds. The second kind holds when the likely thing does not happen. Without the first you correct all day; without the second one wrong proposal goes through.</p></details></div>
+<div class="quiz"><p>Most mistakes in a job handed to an agent can be caught by a later step. Which kind cannot, and what follows for where to put the strictest rule?</p><details><summary>show answer</summary><p>An action with an effect outside the project&#x27;s files: a push, a sent message, a change to a database. No diff shows it and no undo reaches it. So the strictest protection belongs before the act, as a deny rule or a question the program enforces, and not in a check afterwards.</p></details></div>
+<div class="quiz"><p>An agent&#x27;s work passes every check you set: the diff is clean, the proofs pass, the tests can fail. The result is still not what you needed. Where was the mistake?</p><details><summary>show answer</summary><p>In the request. Every check compares the work with what was asked, so a request that describes the wrong thing is met perfectly. Deciding what the program should do stays with the person. A plan read before the work starts is the cheapest place to notice.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>&quot;Make it better&quot; as the whole brief: the agent guesses the goal and the scope. Write goal, files, done and not to touch.</li><li>Starting with uncommitted work in the folder: your changes and the agent&#x27;s mix. Commit first.</li><li>Trusting the summary and skipping the diff: mistakes pass unseen. Always read <code>git diff</code>.</li></ul>
+<ul><li>Starting in the main folder with uncommitted work. The agent&#x27;s changes and yours cannot be separated afterwards. Commit, then give the job its own worktree.</li><li>A request without a proof, or with a proof that names no case. &quot;Must work&quot; can be met by anything. Name the commands and their output.</li><li>Trusting the standing check for new behaviour. It never runs the new path. Add a case, and see it fail once.</li><li>Skipping the checks because the job was small. Small jobs carry invented names and unasked changes too. The files and the diff take a minute.</li><li>Dropping every step when in a hurry. The first and the sixth cost least and protect most: a commit before, your reading after.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A job done well has a clean floor, a place of its own, a plan, a request with a proof, a mode that asks, five checks and a checked merge.</li><li>More than half of those steps are plain git and plain commands, done by you.</li><li>Text for the model makes good work likely. Enforced rules and your own checks hold when it does not happen.</li><li>A check guards only what it runs, so new behaviour needs a new case that can fail.</li><li>The agent answers the request. Deciding what to ask for stays yours.</li></ul>
 <h2 id="next">next</h2>
-<p>This ends the agents track; use the same six steps for every job you hand to an agent from now on.</p><button class="finish" data-id="agents-task" data-after="agents-verify"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: Harmony, one map of the whole stack, where every layer you have worked with in this course takes its place in a single picture.</p><button class="finish" data-id="agents-task" data-after="agents-verify"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
