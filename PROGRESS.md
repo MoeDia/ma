@@ -66,11 +66,10 @@ step is the reminder to discuss updating (checklist § 13).
   about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
   (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
-- Batches running since 15:50 on 31 Dec: 17 (5 lessons left), 18 (written; its report is due),
-  20 (9 left), 23 (10 left). Started, nothing written yet: 30, 31. Not started: 19 (after 18),
-  21 and 22 (after 20), 25 (after 23), 26-29
+- Batches running since 15:50 on 31 Dec: 17 (5 lessons left), 19, 20 (9 left), 23 (10 left).
+  Started, nothing written yet: 30, 31. Not started: 21 and 22 (after 20), 25 (after 23), 26-29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-16, 24.
+- Batches done, reviewed and committed: 1-16, 18, 24.
 - Also done on the side: 17 new typing stages (32 in all); lists drawn with dashes; the logs,
   the package check and the calculator's package fixed (see lessons.md, 31 Dec).
 - After all batches: every `next` line names the real next lesson; "233" becomes the new count
