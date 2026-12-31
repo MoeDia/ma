@@ -32,7 +32,7 @@ herdr</pre></figure>
   status: running
   version: 0.9.5</pre></figure>
 <p>The screen is gone and the server runs. Type <code>herdr</code> again: both panes are there, with whatever was on them.</p>
-<p>Now the case that surprises. Do not detach this time: close the foot window with <code>Super+Q</code>. Open a new terminal and ask for the status again. It still says <code>running</code>, and <code>herdr</code> brings both panes back. Closing a terminal sends its programs the HUP signal, and they end. The client ended. The server and the shells in the panes never belonged to that terminal.</p>
+<p>Now the case that surprises. Do not detach this time: close the foot window with <code>Super+Shift+Q</code>. Open a new terminal and ask for the status again. It still says <code>running</code>, and <code>herdr</code> brings both panes back. Closing a terminal sends its programs the HUP signal, and they end. The client ended. The server and the shells in the panes never belonged to that terminal.</p>
 <h2 id="deeper">deeper</h2>
 <p>The processes, after two panes and one detach:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> runit (PID 1)

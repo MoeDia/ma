@@ -237,7 +237,7 @@ a: The model gives chances for the next token, and sampling picks one by chance,
 
 ```quiz
 q: A language model was trained a year ago. You ask it which options a command has in the version installed on your PC today. What should you expect, and what would make the answer reliable?
-a: It will answer from its training text, which may describe an older version, and it will sound just as sure. The answer becomes reliable only when the real facts are in its context, for example the output of the command's own help, and when you check the answer by running it.
+a: It will answer from its training text, which may describe an older version, and it will sound equally sure. The answer becomes reliable only when the real facts are in its context, for example the output of the command's own help, and when you check the answer by running it.
 ```
 
 ```quiz

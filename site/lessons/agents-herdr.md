@@ -85,7 +85,7 @@ server:
 
 The screen is gone and the server runs. Type `herdr` again: both panes are there, with whatever was on them.
 
-Now the case that surprises. Do not detach this time: close the foot window with `Super+Q`. Open a new terminal and ask for the status again. It still says `running`, and `herdr` brings both panes back. Closing a terminal sends its programs the HUP signal, and they end. The client ended. The server and the shells in the panes never belonged to that terminal.
+Now the case that surprises. Do not detach this time: close the foot window with `Super+Shift+Q`. Open a new terminal and ask for the status again. It still says `running`, and `herdr` brings both panes back. Closing a terminal sends its programs the HUP signal, and they end. The client ended. The server and the shells in the panes never belonged to that terminal.
 
 ## deeper
 The processes, after two panes and one detach:

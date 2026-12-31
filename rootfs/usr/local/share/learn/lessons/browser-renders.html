@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>From text to pixels: how the browser draws a page</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 26 min</p><h1>From text to pixels: how the browser draws a page</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A page uses <code>@container (width &gt; 30rem)</code> to lay out an article in two columns. The same article appears in a wide main area and in a narrow side column, and only the one in main gets two columns. Why could a media query not do this? <span class="from">· <a href="css-container-has.html">Parts that fit where they are</a></span></p><details><summary>show answer</summary><p>A media query asks about the window, and both articles are in the same window, so both would get the same answer. A container query asks about the nearest container above each article: main is wider than 30rem, the side column is not.</p></details></div><div class="quiz"><p>In CSS, two rules set the colour of the same heading: <code>h1 { color: green; }</code> first and <code>h1 { color: black; }</code> further down the file. Which wins, and what changes if the first is written <code>header h1</code>? <span class="from">· <a href="css-first-rules.html">A first stylesheet</a></span></p><details><summary>show answer</summary><p>With equal selectors the later rule wins: black. As <code>header h1</code> the first rule is more specific, two element names against one, and specificity is decided before order: green, though it stands earlier.</p></details></div><div class="quiz"><p>A table books has <code>author_id int REFERENCES authors (id)</code>. Name the two different changes that the server now refuses. <span class="from">· <a href="sql-keys.html">Keys and the rules a table keeps</a></span></p><details><summary>show answer</summary><p>In books: an INSERT or UPDATE that sets author_id to a number that is no id in authors. In authors: a DELETE, or a change of id, for an author that a row of books still points at.</p></details></div><h2 id="idea">idea</h2>
+<p>You know the two halves of a page. The HTML text becomes a tree, the DOM. The CSS becomes rules, and the browser matches them against the tree. What lies between those and the picture has been one phrase so far: &quot;then it draws&quot;. The problem: a page stays empty for a second, or its text jumps while it loads, or it stops answering, and &quot;then it draws&quot; explains none of it. The steps do.</p>
+<p>There are four, always in this order.</p>
+<p class="term"><dfn>parser</dfn> the part of the browser that reads text and builds a tree from it. The HTML parser works from the top of the file down, and adds each element to the DOM as soon as it has read its opening tag.</p>
+<p class="term"><dfn>computed value</dfn> the one value an element ends up with for a property, after the cascade and inheriting are worked out. Every element has a computed value for every property.</p>
+<p class="term"><dfn>layout</dfn> working out the size and the place of every box, in pixels, from the tree and the computed values. The place of a box depends on the boxes before it and around it.</p>
+<p class="term"><dfn>paint</dfn> filling in the pixels of each box: its background, its border, its letters, its picture.</p>
+<p>So: parse the text into the tree, work out the values, lay out the boxes, paint. When something changes later, the browser does not start again. It repeats the steps the change touches, from the first one touched to the last.</p>
+<p class="term"><dfn>reflow</dfn> layout done again, because a size or a place changed. A new font size moves everything below it. A new colour moves nothing and needs only paint.</p>
+<p>A page can also hold a program.</p>
+<p class="term"><dfn>script</dfn> a program inside a page, written in JavaScript, the language of the next lesson. It stands in a <code>&lt;script&gt;</code> element, or in a file that the element names with <code>src</code>.</p>
+<p>A script can read the tree and change it. So the parser treats it unlike everything else. When it meets a <code>&lt;script&gt;</code>, it stops building, fetches the file if one is named, runs the program to its end, and only then reads on. A script sees the tree as far as it is built, and everything below the script waits.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/web</code>, save this page as <code>when.html</code>. It holds the same line of program three times. Read the line as: count every element that is in the tree now, and print the number. <code>document</code> is the tree, the selector <code>*</code> picks every element, and <code>console.log</code> prints.</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;When&lt;/title&gt;
+  &lt;script&gt;
+    console.log(&quot;head&quot;, document.querySelectorAll(&quot;*&quot;).length);
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;When does a script run?&lt;/h1&gt;
+  &lt;script&gt;
+    console.log(&quot;middle&quot;, document.querySelectorAll(&quot;*&quot;).length);
+  &lt;/script&gt;
+  &lt;p&gt;First paragraph.&lt;/p&gt;
+  &lt;p&gt;Last paragraph.&lt;/p&gt;
+  &lt;script&gt;
+    console.log(&quot;end&quot;, document.querySelectorAll(&quot;*&quot;).length);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>The whole tree has eleven elements. Predict the three numbers. Then run <code>firefox when.html</code> and press <code>Ctrl+Shift+K</code>: the Web Console opens and shows what the page printed.</p>
+<figure class="code"><figcaption>output</figcaption><pre>head 5
+middle 8
+end 11</pre></figure>
+<p>One file, three moments. The first script ran when the tree held <code>html</code>, <code>head</code>, <code>meta</code>, <code>title</code> and the script itself. The body did not exist yet. The second ran after <code>body</code>, <code>h1</code> and itself were added. Only the last one saw everything.</p>
+<p>Now look at the other steps through the Inspector. Open your <code>index.html</code> in Firefox, press <code>Ctrl+Shift+C</code> and click the title, My site. The tree on the left is the result of step one. The rules beside it are the ones that matched. Your <code>h1</code> rule says <code>font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem)</code>. Click the tab Computed: it lists the result of step two, and there the size is plain <code>36px</code> in a wide window. Click the tab Layout and find Box Model: the result of step three, the box in pixels, about 130 wide and 43 high at that size.</p>
+<p>Now the case that surprises: a script that arrives late. In <code>~/code/python</code>, write <code>late.py</code>. It is <code>tiny.py</code> with a nap: it reads a request, prints its first line, sleeps three seconds, and answers with an empty file.</p>
+<figure class="code"><figcaption>python</figcaption><pre>import socket
+import time
+
+door = socket.create_server((&quot;127.0.0.1&quot;, 8001))
+while True:
+    talk, caller = door.accept()
+    reader = talk.makefile(&quot;rb&quot;)
+    first = reader.readline().decode()
+    while reader.readline() not in (b&quot;\r\n&quot;, b&quot;&quot;):
+        pass
+    print(first, end=&quot;&quot;)
+    time.sleep(3)
+    kind = &quot;text/css&quot; if &quot;.css&quot; in first else &quot;text/javascript&quot;
+    head = &quot;HTTP/1.0 200 OK\r\n&quot;
+    head += f&quot;Content-Type: {kind}\r\n&quot;
+    head += &quot;Content-Length: 0\r\n\r\n&quot;
+    talk.sendall(head.encode())
+    talk.close()</pre></figure>
+<p>Run <code>python3 late.py</code> and leave it running. In <code>~/code/web</code>, save <code>late.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Late&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Late&lt;/h1&gt;
+  &lt;p&gt;First paragraph.&lt;/p&gt;
+  &lt;script src=&quot;http://127.0.0.1:8001/late.js&quot;&gt;&lt;/script&gt;
+  &lt;p&gt;Last paragraph.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>Predict what the window shows during the three seconds, then run <code>firefox late.html</code>. The heading and the first paragraph are there at once. The last paragraph appears three seconds later. The parser stopped at the script and waited for the file. What it had built went through values, layout and paint. The last paragraph was still text that nobody had read.</p>
+<h2 id="deeper">deeper</h2>
+<p>The steps, and how far back each kind of change reaches:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> HTML text --parse--&gt; DOM tree --+
+                                 +--&gt; values --&gt; layout --&gt; paint
+ CSS text ---parse--&gt; rules -----+
+
+ what changes                   what is done again
+ a new element in the tree      values, layout, paint
+ a font size, a width           values, layout, paint
+ a colour, an underline         values, paint
+ rotate, opacity                values; the painted box is turned</pre></figure>
+<p>The last row is why the seal of your site turns smoothly. For a few properties the browser keeps the painted box as a picture of its own and turns or fades that picture. Nothing is laid out and nothing is painted again, so no other box moves.</p>
+<p>Three kinds of file hold up three different things. A script holds up the parser, as you saw. A stylesheet does not: the parser reads on and the tree is whole in a moment, but the browser paints nothing until the rules have arrived, because a page drawn without them would be drawn twice. A picture holds up nothing. The page is painted without it, and when it arrives its box gets its size and everything below moves down: a reflow, which <code>width</code> and <code>height</code> in the tag prevent. Measured on this PC with a server that holds one file back for two seconds, the first paint came after 0.02 seconds for a late picture and after 2.03 seconds for a late stylesheet.</p>
+<p>All four steps and every script of a page run in one thread, the line of execution you met with Python&#x27;s threads. A page has one. While a script runs, nothing is parsed, laid out or painted, and no click is answered. Waiting for a file is different: the thread is free then, so the top of <code>late.html</code> could be painted.</p>
+<p><code>&lt;script defer src=&quot;...&quot;&gt;</code> changes the order: the parser fetches the file while it builds and runs it when the tree is whole.</p>
+<p>Not everything in the tree gets a box. <code>head</code> and its children have none, and neither has an element with <code>display: none</code>. And the tree is not the file: <code>Ctrl+U</code> shows the text that arrived, the Inspector shows the tree as it is now, after every repair and every script.</p>
+<p>Where the simple story ends: the browser does not run the steps after each small change. It collects the changes a script makes and does values, layout and paint once, before the screen&#x27;s next picture.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/web</code>, with <code>late.py</code> running in <code>~/code/python</code>.</p>
+<ol><li>In <code>when.html</code>, move the middle script down, between the two paragraphs. Predict its number, then reload and read the console.</li><li>In <code>late.html</code>, write <code>defer</code> into the tag: <code>&lt;script defer src=...&gt;</code>. Predict what the window shows during the three seconds. Reload.</li><li>Change one thing and predict. Delete the script line from <code>late.html</code>, and put <code>&lt;link rel=&quot;stylesheet&quot; href=&quot;http://127.0.0.1:8001/late.css&quot;&gt;</code> under the title. What shows during the three seconds now?</li><li>Delete the <code>link</code> line. As the last line of the body, add the script below. It is a loop that does nothing for three seconds. It stands under every paragraph, so predict: are the paragraphs on the screen while it runs?</li><li>Open <code>index.html</code>. Three things can change while the page lives. For each, name the first step that is done again. You make the window narrower and the lines break in new places. The pointer moves on to Log and the underline goes away. The seal turns.</li><li>Stop <code>late.py</code> with <code>Ctrl+C</code>.</li></ol>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;script&gt;
+  const end = Date.now() + 3000;
+  while (Date.now() &lt; end) {}
+&lt;/script&gt;</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>For step 1, count the elements above the script and add the script itself. For steps 2 to 4, ask each time what is held up: the parser, the paint, or the one thread. For step 5, the title&#x27;s font size is worked out from the window&#x27;s width.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. middle 9. Above it are html, head, meta, title, the first
+   script, body, h1 and one p; the script itself is the ninth.
+
+2. Everything at once: the heading and both paragraphs. The
+   parser did not stop. The tab still shows that the page is
+   loading for three seconds, because the script has not run.
+
+3. Nothing: the tab stays empty for three seconds, and then the
+   whole page appears. The tree was whole at once, but the
+   browser paints nothing before the stylesheet has arrived.
+   late.py printed GET /late.css HTTP/1.1.
+
+4. No. The window stays empty for three seconds, though every
+   paragraph was in the tree before the loop began. Painting
+   needs the thread, and the script had it. Where a script
+   stands decides what it can see. It does not make a long
+   script harmless.
+
+5. The window: values first, because the title&#x27;s size comes
+   from the width; then layout of every box, then paint. The
+   text was not parsed again: the tree is the same.
+   The underline: values, since a :hover rule now matches, and
+   paint. An underline takes no room, so no reflow.
+   The seal: values, and then the painted picture of the seal is
+   turned. No layout and no paint: the name beside it stays
+   where it is.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A browser turns HTML and CSS into a picture in four steps. Name them in order, and say what each one produces.</p><details><summary>show answer</summary><p>Parse: the text becomes the tree of elements, and the CSS becomes rules. Values: every element gets one computed value for every property. Layout: every box gets a size and a place in pixels. Paint: the pixels of each box are filled in.</p></details></div>
+<div class="quiz"><p>A page has <code>&lt;script src=&quot;big.js&quot;&gt;&lt;/script&gt;</code> as the first line of its body, and the file takes two seconds to arrive. What does the visitor see during those two seconds, and why?</p><details><summary>show answer</summary><p>An empty page. The parser stops at a script tag until the file has arrived and run, because the script may change the tree. Nothing below the tag is in the tree yet, so there is nothing to lay out or paint.</p></details></div>
+<div class="quiz"><p>A script in the <code>head</code> of a page asks the tree for the first paragraph and gets nothing, though the page has ten paragraphs. Why?</p><details><summary>show answer</summary><p>The script runs at the moment the parser reaches it. Then the tree holds only what stands above the script: <code>html</code>, <code>head</code> and what <code>head</code> holds so far. The body and its paragraphs are added afterwards. A script at the end of the body, or one with <code>defer</code>, sees the whole tree.</p></details></div>
+<div class="quiz"><p>On a living page the colour of a heading changes, and later its font size changes. Which steps does the browser repeat for each change, and why do they differ?</p><details><summary>show answer</summary><p>For the colour: the values and paint. A colour changes no size and no place, so the layout stands. For the font size: values, layout and paint. The heading&#x27;s box grows, and every box below it gets a new place. That second layout is a reflow.</p></details></div>
+<div class="quiz"><p>A page shows its text at once. A moment later a picture appears above the text and pushes it down. Which step ran twice, and what prevents it?</p><details><summary>show answer</summary><p>Layout. The page was laid out and painted before the picture&#x27;s size was known. When the picture arrived, its box grew and everything below was laid out again. <code>width</code> and <code>height</code> in the <code>img</code> tag keep the box free from the start.</p></details></div>
+<div class="quiz"><p>A script at the very end of a page&#x27;s body runs a loop for three seconds. Every element stands above it. Is the page visible during those three seconds? Explain.</p><details><summary>show answer</summary><p>No. Parsing, layout, paint and every script of a page share one thread. While the loop runs, the thread cannot paint, so the window stays empty, and it answers no click either. The place of a script decides what it sees, not whether it blocks.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Putting a script that needs the page&#x27;s elements into the <code>head</code> as a plain <code>&lt;script&gt;</code>. It runs before the body exists and finds nothing. Put it at the end of the body, or give it <code>defer</code>, or make it a module, which a coming lesson does.</li><li>Reading <code>Ctrl+U</code> to see what a page holds now. That is the text as it arrived. The tree after repairs and scripts is in the Inspector.</li><li>Blaming the network when a page freezes. If the page is drawn and does not answer, a script is running: the one thread is busy. If part of the page is missing, the parser waits for a file.</li><li>Leaving <code>width</code> and <code>height</code> off a picture. The text is laid out twice and jumps when the picture arrives.</li><li>Thinking that <code>display: none</code> removes an element. It stays in the tree, and scripts and selectors still find it. It only gets no box.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A page is drawn in four steps: parse into the tree, work out the values, lay out the boxes, paint the pixels.</li><li>A change repeats only the steps it touches: a size means layout again, a colour only paint.</li><li>The parser stops at a script until it has run, so a script sees only the tree above it.</li><li>A stylesheet holds up the paint, a script holds up the parser, a picture holds up nothing and causes a reflow when it comes.</li><li>One thread does all of it: while a script runs, the page neither draws nor answers.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: JavaScript, the language those scripts are written in, learned in the terminal by comparing it with the Python you know.</p><button class="finish" data-id="browser-renders" data-after="css-container-has"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
