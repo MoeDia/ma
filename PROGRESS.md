@@ -71,22 +71,13 @@ step is the reminder to discuss updating (checklist § 13).
   scratch folders stayed. Work around: four helpers at a time, each told to write a lesson file
   as soon as it is checked, a commit after every report. The scratchpad `course/` survived; the
   copy in `/var/tmp/course/` is the spare.
-- All 31 batches are done, reviewed and committed (31 Dec, 22:00): 318 lessons, all in the
-  deeper form, and the builder now refuses a lesson without the eight parts. Still owed: the
-  report to the owner (percentage and level), the question cards below, then the rail.
-- The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
-  bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
-  by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
-  a fixed place. Changes the Bar row of decisions.md (their decision). Measure on the real screen.
-- The owner (31 Dec): keep going until all 31 are done, then report the overall improvement as a
-  percentage and the level of skill the whole course leads to.
+- All 31 batches are done, reviewed and committed (31 Dec): 318 lessons, all in the deeper
+  form, and the builder refuses a lesson without the eight parts. The report was given to the
+  owner (about 360 % more material: 151,497 to 699,716 words; baseline commit c02b687).
+- The rail is done as the owner asked on 31 Dec ("ditch the moving clock and rule idea"): three
+  fixed groups, measured on the screen (lessons.md). The owner has not yet said it looks right.
+- Next: the question cards below, then back to the walkthrough (Part 3: calculator, clipboard).
 - The editor's settings now match the course (C, Lua, its own settings file: see lessons.md).
-- The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
-  bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
-  by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
-  a fixed place. Changes the Bar row of decisions.md (their decision). Measure on the real screen.
-- The owner (31 Dec): keep going until all 31 are done, then report the overall improvement as a
-  percentage and the level of skill the whole course leads to.
 - The editor's settings are being matched to the course (the batch 17 helper tests in its scratch
   copy): Lua re-indented to 4 spaces on save while the lessons print 2; the Lua server warns
   "Undefined global vim" in the editor's own Lua files. Done already: C (home/.clang-format,

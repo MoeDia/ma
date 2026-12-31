@@ -33,17 +33,10 @@ window { background-color: transparent; }
 .drives button:disabled { color: #727272; }
 
 // The rail: a framed tile, all on black, in one font and three sizes: 17 px for the hour, the
-// minutes and the day, 13 for the desks, 11 for the rest. One grey for words; the ruler darker, so
-// it stays behind them. The words stand 12 px inside the frame.
+// minutes and the day, 13 for the desks, 11 for the rest. One grey for words. The words stand
+// 12 px inside the frame.
 .rail { border: 1px solid #62b086; background-color: #000000; font-family: "Iosevka Term"; font-size: 11px; font-weight: 500; color: #8f8f8f; }
-.ruler .lead { min-height: 99px; }    // hour 0's tick 99 px inside the frame
-.ruler .tick { min-height: 1px; margin: 0 5px 5px 0; }   // 6 px apart: every 10 minutes
-.ruler .minor { min-width: 3px; background-color: #333333; }
-.ruler .hour { min-width: 7px; background-color: #4a4a4a; }
-.hours { margin-top: 307px; }         // each number's middle on its tick (99 + 216 - 8)
-.hours .n { background-color: rgba(0, 0, 0, 0); min-height: 216px; margin-left: 7px; color: #727272; }   // clear, or the theme paints over the ticks
-.hours .n.off { color: rgba(0, 0, 0, 0); }
-.top label, .foot label, .now label { background-color: #000000; }   // black under each word only
+.now { margin-top: 491px; }           // the time is 80 px tall: its middle 531 px inside the frame
 .top .name { margin-top: 9px; margin-bottom: 4px; }
 .desk label { min-height: 20px; font-size: 13px; }
 .desk.focused label { color: #62b086; font-weight: 600; }
@@ -53,11 +46,15 @@ window { background-color: transparent; }
 .recording, .drive label { margin-bottom: 16px; }
 .big, .now .h, .now .m { font-size: 17px; font-weight: 600; color: #ffffff; }
 .now .h { padding-top: 3px; }
-.now .m { color: #62b086; }
-.now .p { padding-bottom: 3px; }
+.now .m { color: #62b086; margin-top: -1px; }      // the four lines 8 px apart
+.now .p { padding-bottom: 3px; margin-top: 1px; }
+.more { margin-top: 6px; }            // a timer and the stopwatch: 16 px under the time, 8 px apart
+.more label { min-height: 16px; }
 // the layout as a small key, the same size for EN and ع, each letter on its middle row
 .layout > box { margin: 12px 0 12px 0; }
-.layout .key { color: #cccccc; border: 1px solid #4a4a4a; padding: 2px 3px 0 3px; min-width: 13px; min-height: 15px; }
+.layout .key { color: #cccccc; border: 1px solid #4a4a4a; padding: 2px 3px 0 3px; min-width: 14px; min-height: 15px; }   // 22 px wide: 8 px each side
 .layout.ar .key { font-family: "IBM Plex Sans Arabic"; font-size: 9px; padding: 0 3px 2px 3px; }
+// one sign alone is an odd width in an even space: 1 px puts its middle on the rail's
+.desk.one label, .now .h.one { padding-left: 1px; }
 .link:hover label { color: #62b086; }
 .link.layout:hover .key { border-color: #62b086; }
