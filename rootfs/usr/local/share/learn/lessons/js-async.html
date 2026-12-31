@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Later, not now: promises and await</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Later, not now: promises and await</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A page&#x27;s script gives a click listener to every <code>li</code> of a list when the page loads. Later the script adds a new <code>li</code>. Clicks on the new item do nothing. Why, and what is the usual cure? <span class="from">· <a href="js-dom-events.html">The page as objects: DOM and events</a></span></p><details><summary>show answer</summary><p>The listeners were given to the items that existed when the loop ran. The new item was made afterwards and has none. The cure is one listener on the list itself: clicks on any item, old or new, bubble up to it, and <code>event.target</code> says which item was clicked.</p></details></div><div class="quiz"><p>A stylesheet ends with <code>a { color: black; }</code>, yet the links in the nav stay green because of an earlier rule <code>header nav a { color: green; }</code>. Why does the later rule lose? <span class="from">· <a href="css-fluid-type.html">Type that grows, rules that nest</a></span></p><details><summary>show answer</summary><p>Specificity is compared before order. <code>header nav a</code> names three elements, 0, 0, 3, and <code>a</code> names one, 0, 0, 1. The more specific selector wins wherever it stands; the later rule wins only when the numbers are equal.</p></details></div><div class="quiz"><p>A SQL column holds the values 2, 4 and NULL in three rows. What are <code>count(*)</code>, <code>count(column)</code> and <code>avg(column)</code>, and why? <span class="from">· <a href="sql-group-by.html">GROUP BY: one row for each group</a></span></p><details><summary>show answer</summary><p>3, 2 and 3. count(*) counts rows. count(column) and avg skip NULL, so the mean is of 2 and 4 only: the missing value is left out, not counted as zero.</p></details></div><h2 id="idea">idea</h2>
+<p>A page has one thread. While a function of yours runs, nothing is painted and no click is answered: you saw a loop keep a page empty for three seconds. Yet a program has to wait all the time: for a timer, for a server&#x27;s answer, for the next click. The problem: how does a program wait without holding the thread?</p>
+<p>The answer is that it never waits. It asks for something, hands over a function to be called when the thing is ready, and returns.</p>
+<p class="term"><dfn>callback</dfn> a function handed over to be called later, when something has happened. A click listener is one. So is the function in <code>setTimeout(fn, 1000)</code>, which is called after about 1000 milliseconds.</p>
+<p class="term"><dfn>event loop</dfn> the round that runs all JavaScript: take the oldest waiting job from a queue, run it to its end, take the next. A job is the first run of a script, a click with its listeners, a timer that is due. A job is never interrupted, and when the queue is empty the loop sleeps.</p>
+<p>Callbacks inside callbacks are hard to read, and an error in one has nowhere to go. So the thing that was asked for got a shape of its own.</p>
+<p class="term"><dfn>promise</dfn> an object that stands for a result that is not there yet. It is pending. Later it is either fulfilled with a value or rejected with an error, once and for good.</p>
+<p class="term"><dfn>async and await</dfn> <code>async function</code> marks a function that may pause. Inside it, <code>await promise</code> pauses the function until the promise is settled, and then gives the promise&#x27;s value or throws its error. While the function is paused the thread is free, and the loop runs other jobs.</p>
+<p>An async function may not be finished when it returns. So calling one always gives a promise, at once, for the result it will have.</p>
+<p><code>await</code> reads like waiting and is the opposite: the function steps aside. In a module, <code>await</code> may also stand outside any function.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/js</code>, save <code>later.mjs</code>. Predict the order of the three words, then run <code>node later.mjs</code>.</p>
+<figure class="code"><figcaption>js</figcaption><pre>console.log(&quot;one&quot;);
+setTimeout(() =&gt; console.log(&quot;two&quot;), 0);
+console.log(&quot;three&quot;);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>one
+three
+two</pre></figure>
+<p>Zero milliseconds, and still last. <code>setTimeout</code> runs nothing. It puts a job into the queue for later, and the loop takes the next job only when the running one has ended. The running job was the file itself, down to its last line.</p>
+<p>Now promises. Save <code>brew.mjs</code>:</p>
+<figure class="code"><figcaption>js</figcaption><pre>function sleep(ms) {
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+async function brew(name, ms) {
+  console.log(`${name}: start`);
+  await sleep(ms);
+  console.log(`${name}: done`);
+  return name.length;
+}
+
+const start = Date.now();
+const tea = brew(&quot;tea&quot;, 1000);
+const rice = brew(&quot;rice&quot;, 2000);
+console.log(tea);
+console.log(await tea, await rice);
+console.log(`${Date.now() - start} ms`);</pre></figure>
+<p><code>new Promise(fn)</code> makes a pending promise and hands <code>fn</code> a function, here called <code>resolve</code>. Calling <code>resolve</code> fulfils the promise. So <code>sleep(ms)</code> gives a promise that a timer fulfils after <code>ms</code> milliseconds. <code>Date.now()</code> is the time in milliseconds. One brew takes a second and the other two. Predict the lines and the total time.</p>
+<figure class="code"><figcaption>output</figcaption><pre>tea: start
+rice: start
+Promise { &lt;pending&gt; }
+tea: done
+rice: done
+3 4
+2002 ms</pre></figure>
+<p>Your last number differs by a few milliseconds. Two things here surprise. The first is the third line: <code>brew(&quot;tea&quot;, 1000)</code> did not give 3. It ran until its first <code>await</code>, paused there, and returned a promise. The main lines went on at once and started the second brew, which paused too. The second surprise is the total: two seconds, not three. Both timers were running while the main lines waited at <code>await tea</code>. Nothing ran twice as fast. The two waits overlapped, and waiting needs no thread.</p>
+<h2 id="deeper">deeper</h2>
+<p>The same run as a picture. The thread is busy only in the short stretches in brackets:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ms       0                     1000                  2000
+
+ thread   [main ...]   sleeps   [tea: done]   sleeps  [rice: done]
+           |    |                ^                     ^ [main ...]
+ timers    +----|--- 1000 ms ----+                     |
+                +------------- 2000 ms ----------------+</pre></figure>
+<p>Compare this with the threads you used in Python. There, two lines of execution ran side by side and could be interrupted between any two steps, which made <code>total = total + 1</code> a race and called for a lock. Here there is one line of execution and a job is never interrupted. A function gives up the thread only at an <code>await</code>, and every such place is written in the text. Between two awaits nothing else can run. Across an await, anything may have changed. With the <code>sleep</code> of the example:</p>
+<figure class="code"><figcaption>js</figcaption><pre>let total = 0;
+
+async function add(n) {
+  const seen = total;
+  await sleep(10);
+  total = seen + n;
+}
+
+await Promise.all([add(1), add(1)]);
+console.log(total);</pre></figure>
+<p>This prints 1. Both calls read 0 before either wrote. The cure needs no lock: do not carry a value across an <code>await</code> and write it back. <code>Promise.all</code> takes a list of promises and gives one promise for the list of their values.</p>
+<p>The price of one thread is the other half of the picture. <code>await</code> frees the thread only while something outside is awaited: a timer, the network, a file. A loop that computes for three seconds holds the thread whether it stands in an async function or not, and every timer and every click waits behind it. So the time given to <code>setTimeout</code> is a least time, never a promise of punctuality.</p>
+<p>An error thrown inside an async function rejects its promise, and <code>await</code> on that promise throws the error again, where <code>try</code> and <code>catch</code> take it like Python&#x27;s <code>try</code> and <code>except</code>. A rejected promise that nobody awaits is reported by node as an error, and the program ends.</p>
+<p>Where the simple story ends: there are two queues. What continues after an <code>await</code> is put into a queue of its own, which is emptied after every job, before the next timer or click. That is why a function that awaits a value that is ready at once still runs on before a timer of 0 milliseconds.</p>
+<p>A browser runs the same loop. Its queue also holds the clicks and the keys, and between jobs it paints.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/js</code>.</p>
+<ol><li>Save the program below as <code>order.mjs</code>. Predict the order of the four letters, then run it.</li><li>In <code>brew.mjs</code>, make the two brews run one after the other: <code>const tea = await brew(&quot;tea&quot;, 1000);</code> and the same for rice, and print <code>tea, rice</code> without <code>await</code>. Predict the order of the lines and the total.</li><li>Undo step 2. After the line that starts the rice, add <code>while (Date.now() - start &lt; 3000) {}</code>, a loop that computes for three seconds. Predict when <code>tea: done</code> is printed, and the total.</li><li>Write <code>load.mjs</code> with <code>sleep</code> and an async function <code>load(title)</code>. It sleeps 100 milliseconds, then throws <code>new Error(&quot;a book needs a title&quot;)</code> when the title is <code>&quot;&quot;</code>, and otherwise returns <code>title.toUpperCase()</code>. In a <code>try</code> block print <code>await load(&quot;Kokoro&quot;)</code> and then <code>await load(&quot;&quot;)</code>. In the <code>catch (error)</code> block print <code>failed:</code> and <code>error.message</code>. Predict the output.</li><li>Change one thing and predict. After the <code>catch</code> block, add <code>const n = load(&quot;Botchan&quot;);</code> and <code>console.log(n + &quot;!&quot;);</code>.</li><li>As the last line add <code>await load(&quot;&quot;);</code>, outside any <code>try</code>. Run it, then type <code>echo $?</code>.</li></ol>
+<figure class="code"><figcaption>js</figcaption><pre>async function quick() {
+  console.log(&quot;a&quot;);
+  await null;
+  console.log(&quot;b&quot;);
+}
+
+setTimeout(() =&gt; console.log(&quot;c&quot;), 0);
+quick();
+console.log(&quot;d&quot;);</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>For step 1: an async function runs like any other until its first await, and what follows an await is queued, even when the value is ready. The last part of the deeper section says which queue goes first. For step 3, ask when the thread is free to run a timer&#x27;s job. For step 5, ask what a call of an async function gives.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. a d b c. quick() ran at once and printed a. At await it
+   paused, though null is no promise and is &quot;ready&quot; at once,
+   and the main lines went on to d. Then the first job ended.
+   The rest of quick was waiting in the queue that is emptied
+   after every job, so b came before the timer&#x27;s c.
+
+2. tea: start
+   tea: done
+   rice: start
+   rice: done
+   3 4
+   3002 ms
+
+   await brew(...) pauses the main lines until the tea is done,
+   so the rice starts a second late. The waits no longer
+   overlap: three seconds.
+
+3. tea: start
+   rice: start
+   then nothing for three seconds, and then at once:
+   tea: done
+   rice: done
+   3 4
+   3000 ms
+
+   Both timers were due long before, but their jobs could not
+   run while the loop held the thread. await does not help
+   against computing.
+
+4. load.mjs:
+
+   function sleep(ms) {
+     return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+   }
+
+   async function load(title) {
+     await sleep(100);
+     if (title === &quot;&quot;) {
+       throw new Error(&quot;a book needs a title&quot;);
+     }
+     return title.toUpperCase();
+   }
+
+   try {
+     console.log(await load(&quot;Kokoro&quot;));
+     console.log(await load(&quot;&quot;));
+   } catch (error) {
+     console.log(`failed: ${error.message}`);
+   }
+
+   KOKORO
+   failed: a book needs a title
+
+   The throw rejected the promise, and await threw the error
+   again inside the try block.
+
+5. [object Promise]!
+   n is a promise, not a string, because the await is missing.
+   + turned it into text. No error, as so often.
+
+6. node prints the line of the throw and
+   Error: a book needs a title
+   and ends. echo $? prints 1: a rejected promise that nothing
+   catches ends the program with a failure, like an exception
+   in Python that nothing catches.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A JavaScript file runs <code>setTimeout(() =&gt; console.log(&quot;two&quot;), 0);</code> and then <code>console.log(&quot;three&quot;);</code>. Which word is printed first, and why?</p><details><summary>show answer</summary><p><code>three</code>. <code>setTimeout</code> only puts a job into the event loop&#x27;s queue. The loop takes the next job when the running one has ended, and the running one is the file itself, to its last line. Zero milliseconds means &quot;as soon as the thread is free&quot;.</p></details></div>
+<div class="quiz"><p>In JavaScript, <code>const n = count();</code> calls an async function that returns 3, and <code>console.log(n)</code> shows a promise, not 3. Why, and what gives the 3?</p><details><summary>show answer</summary><p>Calling an async function always returns a promise at once, because the function may pause before it is finished. <code>await count()</code> pauses the caller until the promise is fulfilled and gives its value, 3.</p></details></div>
+<div class="quiz"><p>Two JavaScript async functions each wait one second for a timer. Started one after the other without <code>await</code> between them, and then both awaited, they take one second together. How can one thread do two waits at once?</p><details><summary>show answer</summary><p>Waiting needs no thread. Each function runs up to its <code>await</code>, hands its timer to the system and pauses, which frees the thread. Both timers run down at the same time. The thread is needed only for the short moments when a function goes on.</p></details></div>
+<div class="quiz"><p>Python threads needed a lock around <code>total = total + 1</code>. JavaScript code that runs between two <code>await</code>s needs none. Why, and when can a lost update still happen in JavaScript?</p><details><summary>show answer</summary><p>A JavaScript job is never interrupted: a function gives up the thread only at an <code>await</code>, so the lines between two awaits run as one piece. A lost update still happens when a function reads a value, awaits, and then writes back what it read: another function may have changed the value during the pause.</p></details></div>
+<div class="quiz"><p>A page&#x27;s click listener starts a loop that computes for five seconds inside an <code>async</code> function. Does the page still answer other clicks during that time? Explain.</p><details><summary>show answer</summary><p>No. <code>async</code> and <code>await</code> free the thread only while something outside is awaited, such as a timer or the network. A computing loop holds the one thread until it ends, so no other job runs: no click, no timer, no paint.</p></details></div>
+<div class="quiz"><p>In JavaScript, how does an error that happens inside an async function reach the code that called it?</p><details><summary>show answer</summary><p>The error rejects the promise that the call returned. When the caller awaits that promise, <code>await</code> throws the error at that line, and a <code>try</code> and <code>catch</code> around the <code>await</code> takes it. Without an <code>await</code>, the caller never sees the error.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Forgetting <code>await</code>. You hold a promise where you wanted its value, and the next line makes <code>[object Promise]</code> or <code>NaN</code> of it without an error.</li><li>Writing <code>await</code> in a plain function. It is a SyntaxError outside an <code>async function</code> and outside the top level of a module.</li><li>Awaiting things one by one that could wait together. Start them all first, then await each, or use <code>Promise.all</code>.</li><li>Expecting <code>setTimeout(fn, 1000)</code> to call after exactly one second. It is called when a second has passed and the thread is free.</li><li>Reading a value, awaiting, and writing it back. The value may have changed during the pause.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>One thread runs jobs from a queue, each to its end. A job is never interrupted.</li><li>A program does not wait: it hands over a callback, or it awaits a promise and steps aside.</li><li>A promise stands for a later result, and calling an async function gives one at once.</li><li><code>await</code> pauses only its own function. It gives the value or throws the error.</li><li>Waits overlap for free, and computing does not: a long loop holds everything up.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: <code>fetch</code>, the function with which a script makes an HTTP request, and a promise for the server&#x27;s answer.</p><button class="finish" data-id="js-async" data-after="js-dom-events"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

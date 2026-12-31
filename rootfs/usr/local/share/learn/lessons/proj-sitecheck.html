@@ -2,41 +2,87 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the site check in a window</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: the site check in a window</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which rule name colours the whole window? <span class="from">· <a href="textual-widgets.html">Textual widgets in the desktop&#x27;s colours</a></span></p><details><summary>show answer</summary><p>Screen</p></details></div><div class="quiz"><p>Which htmx attribute sends a request that changes something? <span class="from">· <a href="htmx-fastapi.html">Your server answers htmx</a></span></p><details><summary>show answer</summary><p><code>hx-post</code></p></details></div><div class="quiz"><p>An identity column has handed out 1 and 2. An INSERT fails a CHECK, and the next INSERT works. Which id does the new row get, and why does the gap do no harm? <span class="from">· <a href="sql-bookshelf.html">The bookshelf: your books, your schema</a></span></p><details><summary>show answer</summary><p>4. The failed INSERT had already drawn 3, and a drawn number is never given back, not after an error and not after a ROLLBACK. A key only has to name its row and be different from all others; nothing counts on the numbers being without gaps.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build one small tool from what you know. It checks your published site, <code>~/code/public</code>, and shows the answer in a Textual window in the desktop&#x27;s colours.</p>
-<p>Build it in two files and four pieces, and run after each one.</p>
-<ul><li><code>sitecheck.py</code>: a function <code>check(folder)</code>. It gives back four things: how many files, their bytes, the largest one&#x27;s name, and a list of missing links.</li><li>The same file, run alone, prints them.</li><li><code>site_tui.py</code>: a Textual app that imports <code>check</code> and shows two lines.</li><li>Its CSS: the screen on the desktop&#x27;s ground, the links line muted, and red only when a link is missing.</li></ul>
-<p>Why two files? <code>check</code> knows nothing of screens. Any program can import it: the window, a test, or a script. Only <code>site_tui.py</code> needs Textual.</p>
-<p class="term"><dfn>key function</dfn> max(items, key=f) compares f(item) for each item, and gives back the item itself</p>
-<p>The bytes are the page speed you measured before: fewer bytes, a faster page. The window runs <code>check</code> once, in <code>compose</code>, before anything is drawn.</p>
+<main><article><p class="label">programming · 40 min</p><h1>Project: the site check in a window</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Textual app has <code>count = reactive(0)</code> and a method <code>watch_count</code>. One handler runs <code>self.count = self.count + 1</code>, another runs <code>self.count = self.count</code>. For which of them is <code>watch_count</code> called, and why? <span class="from">· <a href="textual-widgets.html">Textual widgets in the desktop&#x27;s colours</a></span></p><details><summary>show answer</summary><p>Only for the first. An assignment to a reactive attribute is turned into a call that compares the old value with the new one, and the watcher is called only when they differ. Adding 1 gives a different value. Assigning the value that is already there changes nothing, so nothing is called.</p></details></div><div class="quiz"><p>Which htmx attribute sends a request that changes something? <span class="from">· <a href="htmx-fastapi.html">Your server answers htmx</a></span></p><details><summary>show answer</summary><p><code>hx-post</code></p></details></div><div class="quiz"><p>A server sends the bytes <code>&lt;h1&gt;hello&lt;/h1&gt;</code> with the header <code>Content-Type: text/plain</code>. What does the browser show, and why? <span class="from">· <a href="http-basics.html">HTTP, how a browser and a server talk</a></span></p><details><summary>show answer</summary><p>The letters themselves, tags and all. The browser decides what to do with a body by its <code>Content-Type</code>, not by its content or the file&#x27;s name. With <code>text/html</code> the same bytes would be drawn as a heading.</p></details></div><h2 id="idea">idea</h2>
+<p><code>publish.py</code> builds <code>~/code/public</code>, and you then look at it in a browser and believe it is whole. Looking finds what you look at. A link on a page you did not open, a file that slipped in, a path that starts with <code>/</code>: each stays unseen until a visitor meets it. This project writes the looking down as a program, so that it is done the same way every time, on every file.</p>
+<p>No idea in it is new. It joins the regular expressions, paths, tests, exit codes and Textual of earlier lessons. Build it in five pieces, in a folder of its own, <code>~/code/sitecheck</code>:</p>
+<ol><li>The tests, first: <code>test_sitecheck.py</code> says what the check must find, on tiny sites the tests build themselves.</li><li>The check: <code>sitecheck.py</code> holds one function, <code>check(folder)</code>. It gives back a report: the number of files, their bytes, the name of the largest, and a list of problems.</li><li>The command: run alone, the same file prints the report and ends with exit code 1 when there is a problem.</li><li>The screen: <code>site_tui.py</code>, a Textual app that shows the report in the desktop&#x27;s colours, and checks again on <code>r</code>.</li><li>A test that drives the screen with a pilot.</li></ol>
+<p>Three kinds of problem come straight from the last lessons. A file is missing: a page names it and it is not in the folder. A reference leaves the folder: it starts with <code>/</code>. A stray lies in the folder: anything that is not a page, a stylesheet, a script or a picture.</p>
+<p>The order of the pieces is the point. <code>check</code> knows nothing of terminals, colours or keys. It takes a folder and returns data. So a test can call it, a script can call it, and a screen can call it, and none of them needs the others.</p>
+<p class="term"><dfn>tmp_path</dfn> a parameter that a pytest test function may name. pytest then makes a fresh, empty folder for that one test and passes its path, as a <code>Path</code>. A test can write any files there, and no test sees the files of another.</p>
+<p>With <code>tmp_path</code> a test builds a site of two files, runs <code>check</code> on it, and compares the report with what it should be. Your real site is never touched by a test.</p>
 <h2 id="example">example</h2>
-<p>A tiny site of two pages, made by the program itself. It counts the files and their bytes, then looks for every file a page names.</p>
+<p>The heart of the check is one question about each reference in a page: is this a file of the folder, and which one? This script asks it for a few lines of HTML. Save it as <code>refs.py</code> in <code>~/code/sitecheck</code> and predict the word for each of the seven:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import re
-from pathlib import Path
 
-site = Path(&quot;tiny&quot;)
-site.mkdir(exist_ok=True)
-(site / &quot;index.html&quot;).write_text(&#x27;&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt; &lt;img src=&quot;seal.svg&quot; alt=&quot;My red seal&quot;&gt;&#x27;)
-(site / &quot;log.html&quot;).write_text(&#x27;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&#x27;)
+page = &quot;&quot;&quot;&lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;a href=&quot;log.html#day-2&quot;&gt;Log&lt;/a&gt; &lt;a href=&quot;/books&quot;&gt;Books&lt;/a&gt;
+&lt;a href=&quot;https://voidlinux.org/&quot;&gt;Void&lt;/a&gt; &lt;a href=&quot;#top&quot;&gt;Top&lt;/a&gt;
+&lt;ul hx-get=&quot;/authors&quot;&gt;&lt;/ul&gt; &lt;img src=&quot;seal.svg&quot; alt=&quot;&quot;&gt;&quot;&quot;&quot;
 
-files = sorted(p for p in site.iterdir() if p.is_file())
-print(len(files), &quot;files,&quot;, sum(p.stat().st_size for p in files), &quot;bytes&quot;)
-for page in files:
-    for ref in re.findall(r&#x27;(?:href|src)=&quot;([^&quot;]+)&quot;&#x27;, page.read_text()):
-        if not (site / ref).exists():
-            print(&quot;missing:&quot;, page.name, ref)</pre></figure>
-<p>Saved as <code>tiny.py</code> in <code>~/code/python</code> and run with <code>python3 tiny.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>2 files, 94 bytes
-missing: index.html seal.svg</pre></figure>
+for ref in re.findall(r&#x27;(?:href|src|hx-get)=&quot;([^&quot;]*)&quot;&#x27;, page):
+    if ref.startswith((&quot;http://&quot;, &quot;https://&quot;, &quot;#&quot;)):
+        kind = &quot;not a file of this folder&quot;
+    elif ref.startswith(&quot;/&quot;):
+        kind = &quot;leaves the folder&quot;
+    else:
+        kind = &quot;the file &quot; + ref.split(&quot;#&quot;)[0]
+    print(ref.ljust(22), kind)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/sitecheck &amp;&amp; cd ~/code/sitecheck
+python3 refs.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>style.css              the file style.css
+log.html#day-2         the file log.html
+/books                 leaves the folder
+https://voidlinux.org/ not a file of this folder
+#top                   not a file of this folder
+/authors               leaves the folder
+seal.svg               the file seal.svg</pre></figure>
+<ul><li>The pattern reads: one of three attribute names, then <code>=&quot;</code>, then everything up to the next quote. <code>(?:...)</code> groups the three names without keeping them, so <code>findall</code> returns only the part in the plain brackets: the value.</li><li><code>startswith</code> takes a tuple and answers True if the text starts with any of them. A full URL points to another site. A reference that is only <code>#top</code> points into the page itself.</li><li><code>log.html#day-2</code> is the file <code>log.html</code>. The part after <code>#</code> names a place inside the page and is never sent to a server, so it is cut off before the file is looked for. A check that forgets this calls a good link broken.</li><li><code>hx-get</code> is read like <code>href</code>: on a file server, what htmx asks for must be a file too.</li></ul>
+<h2 id="deeper">deeper</h2>
+<p>One function, three users:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                      sitecheck.py
+                      check(folder)  --&gt;  Report
+                         ^       ^       ^
+                         |       |       |
+  the command            |       |       |          site_tui.py
+  prints the report,  ---+       |       +---  shows the report,
+  exit code 0 or 1               |             r checks again
+                                 |
+                      test_sitecheck.py
+                      builds a folder in tmp_path,
+                      compares the Report</pre></figure>
+<p>The report is data, not text. Had <code>check</code> printed its findings, the screen would have to read printed lines back, and a test would compare long strings that break when a word changes. A dataclass with four fields can be compared with <code>==</code>, field by field, which is the <code>__eq__</code> it was given for free.</p>
+<p>The exit code turns the command into a part for other programs. <code>python3 sitecheck.py ~/code/public &amp;&amp; echo ready</code> prints <code>ready</code> only for a clean folder, by the rule of <code>&amp;&amp;</code> you know from bash. A build script can refuse to go on in the same way.</p>
+<p>The screen has one method that changes it, <code>action_recheck</code>, and that method runs at the start and on <code>r</code>. A reactive value earns its place when several methods change one thing. Here a plain method is enough, and simpler to read.</p>
+<p>The test of the screen does what you would do by hand: it makes a broken folder, starts the app on it, looks at the list, repairs the folder, presses <code>r</code> and looks again. A pilot inside a pytest test needs no new tool. The test function is plain, and it runs an <code>async def</code> of its own with <code>asyncio.run</code>.</p>
+<p>The limits belong to the tool&#x27;s truth. A regular expression is not a browser. It misses a value in single quotes, finds a link inside a comment, and cannot know of a request that a script builds while it runs. <code>check</code> reads one folder and no folders inside it. And a clean report says that these three kinds of fault were not found, not that the site is good: whether the words are right, the <code>alt</code> true and the colours readable is still yours to judge. A check narrows where you must look. It does not replace looking.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/python</code>, then <code>nvim sitecheck.py</code>.</p>
-<ul><li>Piece 1: write <code>def size(path):</code> that returns <code>path.stat().st_size</code>. Then write <code>def check(folder):</code>. Make <code>folder</code> a <code>Path</code>, and collect the files, sorted, as the example does. Add up their sizes. Find the largest with <code>max(files, key=size)</code>. Loop over each <code>.html</code> page&#x27;s <code>href</code> and <code>src</code>, and keep <code>&quot;page: ref&quot;</code> for each one that is missing. Return the four values.</li><li>Piece 2: under <code>if __name__ == &quot;__main__&quot;:</code>, print one line like <code>6 files, 51 KB, the largest htmx.min.js</code>, then each missing link. Save with <code>:w</code>, and in a second terminal run <code>python3 sitecheck.py</code>.</li><li>Piece 3: type <code>:e site_tui.py</code>. Write an App, as in the Textual lessons, that imports <code>check</code> from <code>sitecheck</code>. Its <code>compose</code> yields two Statics: the first line, and the missing links or <code>no missing links</code>, with <code>id=&quot;links&quot;</code>. Give that Static <code>classes=&quot;bad&quot;</code> only when links are missing.</li><li>Piece 4: in its CSS, the <code>Screen</code> black with <code>#cccccc</code> text, <code>#links</code> muted <code>#8f8f8f</code>, and <code>#links.bad</code> red <code>#f58e84</code>. Save with <code>:wq</code>, run <code>uv run --with textual site_tui.py</code>, and leave with Ctrl+Q.</li></ul>
-<p>Last, break it on purpose: delete <code>~/code/public/seal.svg</code>, run both files, then rebuild with <code>publish.py</code>. Did either of your two files need a change to notice?</p>
-<details class="hint"><summary>show hint</summary><pre>The key function tells max what to compare: here each file&#x27;s size, not its name. Pass size itself, with no brackets.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>sitecheck.py:
+<p>Work in <code>~/code/sitecheck</code>. Run the tests after every piece.</p>
+<ol><li>Piece 1, the tests. Write <code>test_sitecheck.py</code>. Import <code>check</code> from <code>sitecheck</code>. Write a helper <code>make(folder, pages)</code> that takes a dictionary of file names and texts and writes each file into the folder. Then three tests, each with the parameter <code>tmp_path</code>: a site of two pages that link to each other has 2 files and no problems; a page with <code>&lt;img src=&quot;seal.svg&quot; alt=&quot;&quot;&gt;</code> and no such file has the one problem <code>missing: index.html: seal.svg</code>; a page with <code>&lt;ul hx-get=&quot;/books&quot;&gt;&lt;/ul&gt;</code> has the one problem <code>leaves the folder: index.html: /books</code>. Predict what <code>uvx pytest -q</code> says now, and run it.</li><li>Piece 2, the check. Write <code>sitecheck.py</code>: a dataclass <code>Report</code> with <code>files</code>, <code>total</code>, <code>largest</code> and <code>problems</code>; a function <code>size(path)</code>; and <code>check(folder)</code>. It lists the files of the folder, sorted. For each <code>.html</code> page it takes the references as in the example, but looks for the file with <code>(folder / ref).is_file()</code>, without cutting anything off. Run the tests until all three pass.</li><li>Piece 3, the command. Under <code>if __name__ == &quot;__main__&quot;:</code>, check the folder named in <code>sys.argv[1]</code>, print one line like <code>8 files, 57295 bytes, the largest is htmx.min.js</code>, then each problem, and leave with <code>sys.exit(1)</code> if there are problems, else 0. Predict what it prints for <code>~/code/public</code>, and for <code>~/code/web</code>. Run both, with <code>echo $?</code> after each.</li><li>A new rule, test first. Write a test: <code>index.html</code> and a file <code>todo.txt</code> give the one problem <code>stray: todo.txt</code>. See it fail. Then make it pass: everything in the folder that is a folder itself, or whose <code>suffix</code> is not one of <code>.html</code>, <code>.css</code>, <code>.js</code>, <code>.svg</code>, is a stray.</li><li>A fault, test first. A link <code>log.html#day-2</code> to a page that exists must be no problem. Write the test, predict what the failing run shows, run it, and repair <code>check</code>.</li><li>Piece 4, the screen. Write <code>site_tui.py</code>: a class attribute <code>folder = Path.home() / &quot;code&quot; / &quot;public&quot;</code>; two Statics with the ids <code>summary</code> and <code>problems</code>, and a Footer; a binding from <code>r</code> to <code>recheck</code>; <code>on_mount</code> calls <code>self.action_recheck()</code>. That action runs <code>check</code>, updates both Statics, shows <code>no problems</code> for an empty list, and sets the class <code>bad</code> on <code>#problems</code> with <code>set_class(len(report.problems) &gt; 0, &quot;bad&quot;)</code>. The CSS: the desktop&#x27;s ground and text, the summary in <code>#8f8f8f</code>, the problems in green <code>#62b086</code>, and in red <code>#f58e84</code> with the class <code>bad</code>. Run it with <code>uv run --with textual site_tui.py</code>.</li><li>Break the site and predict. In a second terminal, <code>rm ~/code/public/seal.svg</code>, then press <code>r</code> in the app. How many lines turn up, and why that many? Build the folder again with <code>uv run python3 publish.py</code> in <code>~/code/shelf-server</code>, and press <code>r</code>.</li><li>Piece 5. Write <code>test_site_tui.py</code>: one test that does step 7 in a <code>tmp_path</code>, with a pilot. Set <code>app.folder = tmp_path</code> before <code>run_test</code>. Run all tests with <code>uvx --with textual pytest -q</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, think about what Python does at the import line
+when there is no sitecheck.py yet. max(files, key=size) gives
+the largest file; guard it for an empty folder. For step 5, the
+part after # never names a file: ref.split(&quot;#&quot;)[0] is what is
+left. For step 7, count the pages that show the seal.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One error and no test run: ModuleNotFoundError: No module
+   named &#x27;sitecheck&#x27;. The tests are written against a file that
+   does not exist yet. That is the first red.
+
+sitecheck.py, after step 5:
 
 import re
+import sys
+from dataclasses import dataclass
 from pathlib import Path
+
+ALLOWED = {&quot;.html&quot;, &quot;.css&quot;, &quot;.js&quot;, &quot;.svg&quot;}
+
+
+@dataclass
+class Report:
+    files: int
+    total: int
+    largest: str
+    problems: list[str]
 
 
 def size(path):
@@ -45,27 +91,102 @@ def size(path):
 
 def check(folder):
     folder = Path(folder)
-    files = sorted(p for p in folder.iterdir() if p.is_file())
+    entries = sorted(folder.iterdir())
+    files = [p for p in entries if p.is_file()]
+    problems = []
+    for entry in entries:
+        if entry.is_dir() or entry.suffix not in ALLOWED:
+            problems.append(f&quot;stray: {entry.name}&quot;)
+    for page in files:
+        if page.suffix != &quot;.html&quot;:
+            continue
+        refs = re.findall(r&#x27;(?:href|src|hx-get)=&quot;([^&quot;]*)&quot;&#x27;,
+                          page.read_text())
+        for ref in refs:
+            if ref.startswith((&quot;http://&quot;, &quot;https://&quot;, &quot;#&quot;)):
+                continue
+            if ref.startswith(&quot;/&quot;):
+                problems.append(
+                    f&quot;leaves the folder: {page.name}: {ref}&quot;)
+            elif not (folder / ref.split(&quot;#&quot;)[0]).is_file():
+                problems.append(f&quot;missing: {page.name}: {ref}&quot;)
+    largest = max(files, key=size).name if files else &quot;&quot;
     total = sum(size(p) for p in files)
-    largest = max(files, key=size)
-    missing = []
-    for page in sorted(folder.glob(&quot;*.html&quot;)):
-        for ref in re.findall(r&#x27;(?:href|src)=&quot;([^&quot;]+)&quot;&#x27;, page.read_text()):
-            if not (folder / ref).exists():
-                missing.append(f&quot;{page.name}: {ref}&quot;)
-    return len(files), total, largest.name, missing
+    return Report(len(files), total, largest, problems)
 
 
 if __name__ == &quot;__main__&quot;:
-    count, total, largest, missing = check(&quot;../public&quot;)
-    print(f&quot;{count} files, {total // 1024} KB, the largest {largest}&quot;)
-    for line in missing:
-        print(&quot;missing:&quot;, line)
+    report = check(sys.argv[1])
+    print(f&quot;{report.files} files, {report.total} bytes,&quot;,
+          f&quot;the largest is {report.largest}&quot;)
+    for line in report.problems:
+        print(line)
+    sys.exit(1 if report.problems else 0)
+
+test_sitecheck.py:
+
+from sitecheck import check
+
+
+def make(folder, pages):
+    for name, text in pages.items():
+        (folder / name).write_text(text)
+
+
+def test_clean(tmp_path):
+    make(tmp_path, {&quot;index.html&quot;: &#x27;&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;&#x27;,
+                    &quot;log.html&quot;: &#x27;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&#x27;})
+    report = check(tmp_path)
+    assert report.files == 2
+    assert report.problems == []
+
+
+def test_missing(tmp_path):
+    make(tmp_path, {&quot;index.html&quot;: &#x27;&lt;img src=&quot;seal.svg&quot; alt=&quot;&quot;&gt;&#x27;})
+    assert check(tmp_path).problems == [
+        &quot;missing: index.html: seal.svg&quot;]
+
+
+def test_leaves(tmp_path):
+    make(tmp_path, {&quot;index.html&quot;: &#x27;&lt;ul hx-get=&quot;/books&quot;&gt;&lt;/ul&gt;&#x27;})
+    assert check(tmp_path).problems == [
+        &quot;leaves the folder: index.html: /books&quot;]
+
+
+def test_stray(tmp_path):
+    make(tmp_path, {&quot;index.html&quot;: &quot;&lt;p&gt;Hello&lt;/p&gt;&quot;, &quot;todo.txt&quot;: &quot;bank&quot;})
+    assert check(tmp_path).problems == [&quot;stray: todo.txt&quot;]
+
+
+def test_part_of_a_page(tmp_path):
+    make(tmp_path, {&quot;index.html&quot;: &#x27;&lt;a href=&quot;log.html#day-2&quot;&gt;Day 2&lt;/a&gt;&#x27;,
+                    &quot;log.html&quot;: &#x27;&lt;h2 id=&quot;day-2&quot;&gt;Day 2&lt;/h2&gt;&#x27;})
+    assert check(tmp_path).problems == []
+
+3. ~/code/public, with your own number of bytes, and exit 0:
+   8 files, 57295 bytes, the largest is htmx.min.js
+
+   ~/code/web, exit 1. The first line counts more files if
+   practice pages of earlier lessons still lie there, and they
+   may add lines of their own. These two are always among them:
+   leaves the folder: index.html: /books
+   leaves the folder: shelf.html: /authors
+
+   The working folder asks a program for its two lists. That is
+   what the build replaces, and the check says so.
+
+5. One test fails, and pytest shows both sides of the ==:
+   Left contains one more item:
+   &#x27;missing: index.html: log.html#day-2&#x27;
+   The check looked for a file with a # in its name. Cutting
+   the reference at the # repairs it, and five tests pass.
 
 site_tui.py:
 
+from pathlib import Path
+
 from textual.app import App
-from textual.widgets import Static
+from textual.widgets import Footer, Static
 
 from sitecheck import check
 
@@ -73,27 +194,77 @@ from sitecheck import check
 class SiteCheck(App):
     CSS = &quot;&quot;&quot;
     Screen { background: #000000; color: #cccccc; }
-    #links { color: #8f8f8f; }
-    #links.bad { color: #f58e84; }
+    #summary { color: #8f8f8f; }
+    #problems { color: #62b086; }
+    #problems.bad { color: #f58e84; }
     &quot;&quot;&quot;
+    BINDINGS = [(&quot;r&quot;, &quot;recheck&quot;, &quot;Check again&quot;)]
+
+    folder = Path.home() / &quot;code&quot; / &quot;public&quot;
 
     def compose(self):
-        count, total, largest, missing = check(&quot;../public&quot;)
-        yield Static(f&quot;{count} files, {total // 1024} KB, the largest {largest}&quot;)
-        yield Static(&quot;\n&quot;.join(missing) or &quot;no missing links&quot;, id=&quot;links&quot;, classes=&quot;bad&quot; if missing else &quot;&quot;)
+        yield Static(id=&quot;summary&quot;)
+        yield Static(id=&quot;problems&quot;)
+        yield Footer()
+
+    def on_mount(self):
+        self.action_recheck()
+
+    def action_recheck(self):
+        report = check(self.folder)
+        self.query_one(&quot;#summary&quot;).update(
+            f&quot;{report.files} files, {report.total} bytes, &quot;
+            f&quot;the largest is {report.largest}&quot;)
+        problems = self.query_one(&quot;#problems&quot;)
+        problems.update(&quot;\n&quot;.join(report.problems) or &quot;no problems&quot;)
+        problems.set_class(len(report.problems) &gt; 0, &quot;bad&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
     SiteCheck().run()
 
-With seal.svg gone, both show index.html: seal.svg, the window in red. sitecheck.py and site_tui.py needed no change: they only show what is in the folder.</pre></details>
+7. Three red lines: missing: index.html: seal.svg, and the same
+   for log.html and shelf.html. One file is gone, and three
+   pages name it. The summary says 7 files. After the build and
+   r, the list is one green line again: no problems. Neither of
+   your two files changed: they show what is in the folder.
+
+8. test_site_tui.py:
+
+import asyncio
+
+from site_tui import SiteCheck
+
+
+def test_red_then_green(tmp_path):
+    (tmp_path / &quot;index.html&quot;).write_text(&#x27;&lt;img src=&quot;seal.svg&quot; alt=&quot;&quot;&gt;&#x27;)
+
+    async def drive():
+        app = SiteCheck()
+        app.folder = tmp_path
+        async with app.run_test() as pilot:
+            problems = app.query_one(&quot;#problems&quot;)
+            assert problems.has_class(&quot;bad&quot;)
+            assert problems.content == &quot;missing: index.html: seal.svg&quot;
+            (tmp_path / &quot;seal.svg&quot;).write_text(&quot;&lt;svg/&gt;&quot;)
+            await pilot.press(&quot;r&quot;)
+            assert not problems.has_class(&quot;bad&quot;)
+            assert problems.content == &quot;no problems&quot;
+
+    asyncio.run(drive())
+
+   uvx --with textual pytest -q ends with: 6 passed</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does key= tell max to compare?</p><details><summary>show answer</summary><p>each file&#x27;s size</p></details></div>
-<div class="quiz"><p>Which file can run without Textual?</p><details><summary>show answer</summary><p>sitecheck.py</p></details></div>
-<div class="quiz"><p>Which method of the app calls check?</p><details><summary>show answer</summary><p>compose</p></details></div>
+<div class="quiz"><p>A function that checks a folder of web pages could print its findings, or return them as a data object. A command, a test and a screen should all use it. Why is returning data the better design?</p><details><summary>show answer</summary><p>Each user needs the findings in a different form: the command prints lines, the screen fills widgets, the test compares values. If the function printed, the other two would have to read printed text back, and every change of a word would break them. Returned data can be formatted by each user in its own way, and a test can compare it exactly with <code>==</code>.</p></details></div>
+<div class="quiz"><p>A link checker looks for the file named by each <code>href</code>. A page links to <code>log.html#day-2</code>, and <code>log.html</code> exists. A careless checker reports the link as broken. What did it forget?</p><details><summary>show answer</summary><p>The part after <code>#</code> is not part of the file&#x27;s name. It names a place inside the page, the browser handles it by itself, and it is never sent to a server. The checker must cut the reference at the <code>#</code> and look for <code>log.html</code>. An <code>href</code> that is only <code>#top</code> names no file at all and should be skipped.</p></details></div>
+<div class="quiz"><p>A pytest test function is written as <code>def test_missing(tmp_path):</code>. Where does <code>tmp_path</code> come from, and why is it better for a test of file-handling code than a folder in your home?</p><details><summary>show answer</summary><p>pytest sees the parameter&#x27;s name and passes a fresh, empty folder that it made for this one test, as a <code>Path</code>. The test builds exactly the files it needs there, so its result does not depend on what happens to lie in a real folder, no test sees another test&#x27;s files, and nothing of yours can be damaged.</p></details></div>
+<div class="quiz"><p>A script <code>sitecheck.py</code> ends with <code>sys.exit(1 if report.problems else 0)</code>. What does <code>python3 sitecheck.py public &amp;&amp; echo ready</code> print for a folder with a missing file, and why?</p><details><summary>show answer</summary><p>It prints the report and no <code>ready</code>. A missing file makes the list of problems non-empty, so the script ends with exit code 1. In bash, <code>&amp;&amp;</code> runs the command on its right only when the one on its left ended with 0. The exit code lets other programs act on the result without reading the printed text.</p></details></div>
+<div class="quiz"><p>A link check built on a regular expression reports &quot;no problems&quot; for a site. Name two faults of the site that such a tool cannot have ruled out, and say why.</p><details><summary>show answer</summary><p>Any two of these. A request that a script builds while it runs: the text of the page does not hold it. A reference written in single quotes, if the pattern looks for double quotes. Pages in folders inside the folder, if only the top is read. And everything that is not a matter of files: a wrong word, an <code>alt</code> that describes the wrong picture. A clean report means only that the faults it looks for were not found.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>max(files)</code> without <code>key</code>: it compares names, and gives the last name in the alphabet. Pass <code>key=size</code>.</li><li>Importing textual in <code>sitecheck.py</code>: then the plain print needs Textual too. Keep the screen in <code>site_tui.py</code>.</li><li>Calling <code>check</code> in code that runs on every redraw: it reads the disk each time. Once, in <code>compose</code>, is enough.</li></ul>
+<ul><li>Importing Textual in <code>sitecheck.py</code>, or printing inside <code>check</code>. The plain command and the tests then need a terminal app, or have to read printed text. Keep the function free of both: it takes a folder and returns a report.</li><li>Writing the code first and the tests &quot;later&quot;. A test that has never failed has not shown that it can. Write the test, see it fail, then make it pass.</li><li>Testing against <code>~/code/public</code>. The test passes or fails with whatever is in that folder today. Build the files the test needs in <code>tmp_path</code>.</li><li>Running <code>uvx pytest -q</code> once <code>test_site_tui.py</code> exists. It stops with &quot;No module named &#x27;textual&#x27;&quot;. Add <code>--with textual</code>, as with <code>uv run</code>.</li><li>Reading a clean report as proof. The tool finds three kinds of fault in one folder. Open the pages too.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A check written as a program looks at every file the same way every time; your eyes look only where you look.</li><li>Keep the working part a function that takes input and returns data; commands, tests and screens are thin layers around it.</li><li>A test builds its own small world in <code>tmp_path</code> and compares the result exactly.</li><li>Write the failing test first for each new rule and each fault found.</li><li>An exit code makes a tool usable by other programs, and a pilot makes a screen testable without a terminal.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: your first C program, which <code>gcc</code> turns into machine code.</p><button class="finish" data-id="proj-sitecheck" data-after="textual-widgets"><kbd>enter</kbd>finish</button></article></main>
+<p>Next comes a different kind of language: your first C program, which <code>gcc</code> turns into machine code before it runs.</p><button class="finish" data-id="proj-sitecheck" data-after="textual-widgets"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

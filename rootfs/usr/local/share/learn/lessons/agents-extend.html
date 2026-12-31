@@ -2,38 +2,224 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Skills, hooks and MCP</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Skills, hooks and MCP</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Claude Code, the main session hands a search through forty files to a subagent. What ends up in the main session&#x27;s context, and what happens to the forty files&#x27; text? <span class="from">· <a href="agents-subagents.html">Subagents, a helper with its own room</a></span></p><details><summary>show answer</summary><p>Only the subagent&#x27;s final message, as the result of one tool call. The files were read into the subagent&#x27;s own context, which is thrown away when it finishes. That is the purpose: the answer without the reading.</p></details></div><div class="quiz"><p>Why is pasting the full error text into a request to a coding agent better than writing &quot;it fails with some division error&quot;? <span class="from">· <a href="agents-prompts.html">Asking well: a task with its proof</a></span></p><details><summary>show answer</summary><p>The model knows only what is in its context. The error text holds the file, the line number, the chain of calls and the exact message. A description is a summary that drops these, so the model must search for them or guess, and a guess reads the same as a fact.</p></details></div><div class="quiz"><p>A Rust function is declared <code>fn letters(text: String) -&gt; usize</code>. After <code>letters(word)</code>, the caller prints <code>word</code> and the build fails. What happened to the text, and how is the function changed so the caller keeps it? <span class="from">· <a href="rust-ownership.html">Ownership: one name frees each value</a></span></p><details><summary>show answer</summary><p>The call moved the String into the parameter <code>text</code>, and it was freed when the function returned. Declare the parameter as <code>&amp;String</code> and call <code>letters(&amp;word)</code>: the function then borrows, reading through an address, and the caller stays the owner.</p></details></div><h2 id="idea">idea</h2>
-<p>Three ways to give Claude Code more, and they differ in who decides.</p>
-<p class="term"><dfn>skill</dfn> a folder with a file SKILL.md: a recipe Claude reads when the job fits it</p>
-<p class="term"><dfn>hook</dfn> a shell command that runs by itself when an event happens, such as before a tool runs</p>
-<p class="term"><dfn>MCP</dfn> a standard plug: a separate program, an MCP server, that gives Claude new tools, such as a database</p>
-<p>A <strong>skill</strong> is read when Claude judges it fits, or when you call it by name. Skills live in <code>~/.claude/skills/NAME/</code> for every project, or <code>.claude/skills/NAME/</code> for one.</p>
-<p>A <strong>hook</strong> runs every time its event happens, and Claude cannot skip it. Hooks are set in the settings file, each under an event such as <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Notification</code>, <code>SessionStart</code> or <code>Stop</code>. A hook that exits with code 2 blocks the action. Inside a session, <code>/hooks</code> shows them.</p>
-<p>An <strong>MCP server</strong> adds tools that Claude may call. You add one with <code>claude mcp add</code>, list them with <code>claude mcp list</code>, and inside a session <code>/mcp</code> shows which are connected. Every server&#x27;s tool list takes room in the context, so add only the ones you use.</p>
-<p>When something must happen every time, use a hook, not a sentence in <code>CLAUDE.md</code>. <code>CLAUDE.md</code> is advice; a hook is a rule.</p>
-<p>The event names and commands above are from Claude Code 2.1. <code>claude mcp --help</code> and <code>/hooks</code> show what your version has.</p>
+<main><article><p class="label">agents · 30 min</p><h1>Skills, hooks and MCP</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Claude Code, the main session hands a search through forty files to a subagent. What ends up in the main session&#x27;s context, and what happens to the forty files&#x27; text? <span class="from">· <a href="agents-subagents.html">Subagents, a helper with its own room</a></span></p><details><summary>show answer</summary><p>Only the subagent&#x27;s final message, as the result of one tool call. The files were read into the subagent&#x27;s own context, which is thrown away when it finishes. That is the purpose: the answer without the reading.</p></details></div><div class="quiz"><p>Why is pasting the full error text into a request to a coding agent better than writing &quot;it fails with some division error&quot;? <span class="from">· <a href="agents-prompts.html">Asking well: a task with its proof</a></span></p><details><summary>show answer</summary><p>The model knows only what is in its context. The error text holds the file, the line number, the chain of calls and the exact message. A description is a summary that drops these, so the model must search for them or guess, and a guess reads the same as a fact.</p></details></div><div class="quiz"><p>A Rust function is declared <code>fn letters(text: String) -&gt; usize</code>. After <code>letters(word)</code>, the caller prints <code>word</code> and the build fails. What happened to the text, and how is the function changed so the caller keeps it? <span class="from">· <a href="rust-ownership.html">Ownership: one name frees each value</a></span></p><details><summary>show answer</summary><p>The call moved the String into the parameter <code>text</code>, and it was freed when the function returned. Declare the parameter as <code>&amp;String</code> and call <code>letters(&amp;word)</code>: the function then borrows, reading through an address, and the caller stays the owner.</p></details></div><h2 id="idea">idea</h2>
+<p>You know three ways to shape a session, and each leaves a gap. <code>CLAUDE.md</code> is loaded into every session, so a long procedure in it is paid for in every request, also on the days when nobody needs it. It is advice: the model usually follows it, and nothing forces it to. And the tools are a fixed set: the files and the shell of this PC. Three mechanisms fill these gaps. They sit at different places of the loop, and they differ in who decides.</p>
+<p class="term"><dfn>skill</dfn> a folder with a file <code>SKILL.md</code> in it: instructions that are added to the context only when they are needed.</p>
+<p>A skill lives in <code>.claude/skills/NAME/</code> of a project, or in <code>~/.claude/skills/NAME/</code> for every project. Its frontmatter holds a <code>description</code>. At the start of a session only the descriptions are loaded. The body is added when the model judges that the job fits the description, or when you type <code>/NAME</code>. A skill is still text for the model: advice, loaded late.</p>
+<p class="term"><dfn>hook</dfn> a command that Claude Code itself runs at a fixed moment of the loop, such as before every tool call. The model does not choose whether it runs.</p>
+<p>Hooks are set in a settings file, each under the name of an event: <code>PreToolUse</code> before a tool call, <code>PostToolUse</code> after one, <code>Stop</code> when a turn ends, and more. Claude Code gives the hook the facts of the event as JSON on its standard input. The hook answers with its exit code. 0 means no objection. 2 means stop, and what the hook wrote to standard error goes to the model as the reason.</p>
+<p class="term"><dfn>MCP server</dfn> a separate program that offers tools to Claude Code over a fixed protocol, MCP. It runs on this PC, or it is a service on the network.</p>
+<p>Claude Code asks every connected server which tools it has, and the model sees them beside the built-in ones. When the model calls one, Claude Code passes the call to the server and puts the answer into the context. <code>claude mcp add</code> connects a server and <code>claude mcp list</code> shows them.</p>
+<p>Which one to choose follows from what is missing.</p>
+<ul><li>The model should know how to do something, on the days it is needed: a skill.</li><li>Something must happen, or must never happen, whatever the model writes: a hook, or a permission rule where a pattern is enough.</li><li>The model must reach something that files and the shell do not reach: an MCP server.</li></ul>
+<p>Inside a session, <code>/skills</code>, <code>/hooks</code> and <code>/mcp</code> show what is set up. The details change between versions, and <a href="https://code.claude.com/docs/en/features-overview">the documentation</a> compares all three.</p>
 <h2 id="example">example</h2>
-<p>The program manages MCP servers with commands of its own.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>claude mcp --help | grep -c &#x27;^  add &#x27;
-claude mcp --help | grep -o &#x27;^  list&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>1
-  list</pre></figure>
-<p>So <code>claude mcp add</code> and <code>claude mcp list</code> both exist. <code>claude mcp --help</code> shows the rest.</p>
+<p>First a skill. The practice project gets a procedure for one kind of job: adding an option to <code>score.py</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+mkdir -p .claude/skills/new-option
+cat &gt; .claude/skills/new-option/SKILL.md &lt;&lt; &#x27;END&#x27;
+---
+name: new-option
+description: Use when asked to add a command-line option to score.py.
+---
+How a new option is added to score.py:
+
+1. An option starts with two dashes and comes before the marks.
+2. Leave average() as it is. A new result gets a function of its own.
+3. An unknown option prints &quot;unknown option: &quot; and its name, and
+   exits with code 2.
+4. Run all three, and show their output:
+   python3 score.py 4 5 6            must print 5.0
+   python3 score.py; echo $?         must print &quot;no marks&quot; and 2
+   python3 score.py 4 five; echo $?  must print &quot;not a number: five&quot;
+                                     and 2
+5. Add one line about the option to CLAUDE.md.
+END
+grep &#x27;^description&#x27; .claude/skills/new-option/SKILL.md | wc -c
+wc -c &lt; .claude/skills/new-option/SKILL.md</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>70
+673</pre></figure>
+<p>Seventy bytes are in the context of every session. The other six hundred arrive only when an option is being added. In <code>CLAUDE.md</code> all of it would ride along with every request.</p>
+<p>Now a hook. A hook is an ordinary program, so it can be written and tested with no session at all. This one refuses a <code>git commit</code> while the project&#x27;s check fails.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p .claude/hooks
+cat &gt; .claude/hooks/guard.py &lt;&lt; &#x27;END&#x27;
+&quot;&quot;&quot;A hook: no git commit while the project&#x27;s check fails.&quot;&quot;&quot;
+import json
+import os
+import subprocess
+import sys
+
+call = json.load(sys.stdin)
+command = call.get(&quot;tool_input&quot;, {}).get(&quot;command&quot;, &quot;&quot;)
+if &quot;git commit&quot; not in command:
+    sys.exit(0)
+project = os.environ.get(&quot;CLAUDE_PROJECT_DIR&quot;, &quot;.&quot;)
+check = subprocess.run([&quot;python3&quot;, &quot;score.py&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6&quot;],
+                       cwd=project, capture_output=True, text=True)
+if check.stdout.strip() != &quot;5.0&quot;:
+    print(&quot;check failed: python3 score.py 4 5 6 must print 5.0&quot;,
+          file=sys.stderr)
+    sys.exit(2)
+END</pre></figure>
+<p>It reads the JSON, looks at the shell command that is about to run, and lets everything that is not a commit pass. For a commit it runs the check itself. Claude Code sets <code>CLAUDE_PROJECT_DIR</code> to the project&#x27;s folder; typed by hand, the script uses the folder you are in.</p>
+<p>Play Claude Code&#x27;s part with a small function that feeds the hook one command. Predict the three exit codes. The <code>sed</code> line breaks <code>score.py</code> on purpose.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>try() {
+    printf &#x27;{&quot;tool_input&quot;: {&quot;command&quot;: &quot;%s&quot;}}\n&#x27; &quot;$1&quot; |
+        python3 .claude/hooks/guard.py
+    echo &quot;exit code $?&quot;
+}
+try &quot;ls&quot;
+try &quot;git commit -m done&quot;
+sed -i &#x27;s|/ len(marks)|/ 2|&#x27; score.py
+python3 score.py 4 5 6
+try &quot;git commit -m done&quot;
+git restore score.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>exit code 0
+exit code 0
+7.5
+check failed: python3 score.py 4 5 6 must print 5.0
+exit code 2</pre></figure>
+<p>The last run is the point. The model may be sure that its work is right, and may say so. The hook does not read what the model says. It runs the check and answers with a number.</p>
+<p>A hook does nothing until a settings file names it. The file from the lesson on permission modes gets a second part: before every use of the <code>Bash</code> tool, run the script.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat &gt; .claude/settings.json &lt;&lt; &#x27;END&#x27;
+{
+  &quot;permissions&quot;: {
+    &quot;deny&quot;: [&quot;Bash(git push *)&quot;, &quot;Read(./.env)&quot;]
+  },
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;: [{
+      &quot;matcher&quot;: &quot;Bash&quot;,
+      &quot;hooks&quot;: [{
+        &quot;type&quot;: &quot;command&quot;,
+        &quot;command&quot;: &quot;python3 \&quot;$CLAUDE_PROJECT_DIR\&quot;/.claude/hooks/guard.py&quot;
+      }]
+    }]
+  }
+}
+END
+python3 -m json.tool .claude/settings.json &gt; /dev/null &amp;&amp; echo valid
+git add .claude
+git commit -q -m &quot;a skill, and a hook that guards commits&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>valid</pre></figure>
+<p>Last, a tool server, as a stand-in small enough to read. In <code>~/code/agents</code>, write <code>toolserver.py</code>. It reads one request a line and writes one answer a line. <code>tools/list</code> and <code>tools/call</code> are the names the real protocol uses for these two requests.</p>
+<figure class="code"><figcaption>python</figcaption><pre>&quot;&quot;&quot;A stand-in for an MCP server: one tool, offered over stdin and stdout.&quot;&quot;&quot;
+import json
+import sys
+
+TOOLS = [{&quot;name&quot;: &quot;count_lines&quot;,
+          &quot;description&quot;: &quot;Count the lines of the text file at path.&quot;}]
+
+for line in sys.stdin:
+    request = json.loads(line)
+    if request[&quot;method&quot;] == &quot;tools/list&quot;:
+        result = {&quot;tools&quot;: TOOLS}
+    elif request[&quot;method&quot;] == &quot;tools/call&quot;:
+        path = request[&quot;params&quot;][&quot;arguments&quot;][&quot;path&quot;]
+        with open(path) as file:
+            text = str(len(file.readlines()))
+        result = {&quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: text}]}
+    else:
+        result = {}
+    answer = {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: request[&quot;id&quot;], &quot;result&quot;: result}
+    print(json.dumps(answer), flush=True)</pre></figure>
+<p>And Claude Code&#x27;s side, <code>asktools.py</code> in the same folder. It starts the server as a child process and talks to it through two pipes.</p>
+<figure class="code"><figcaption>python</figcaption><pre>&quot;&quot;&quot;Claude Code&#x27;s side: start a tool server and talk to it through pipes.&quot;&quot;&quot;
+import json
+import subprocess
+import sys
+
+requests = [
+    {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 1, &quot;method&quot;: &quot;tools/list&quot;},
+    {&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 2, &quot;method&quot;: &quot;tools/call&quot;,
+     &quot;params&quot;: {&quot;name&quot;: &quot;count_lines&quot;, &quot;arguments&quot;: {&quot;path&quot;: sys.argv[1]}}},
+]
+asked = &quot;&quot;.join(json.dumps(request) + &quot;\n&quot; for request in requests)
+server = subprocess.run([&quot;python3&quot;, sys.path[0] + &quot;/toolserver.py&quot;],
+                        input=asked, capture_output=True, text=True)
+listed, called = [json.loads(line) for line in server.stdout.splitlines()]
+for tool in listed[&quot;result&quot;][&quot;tools&quot;]:
+    print(&quot;offered:&quot;, tool[&quot;name&quot;], &quot;-&quot;, tool[&quot;description&quot;])
+print(&quot;answer: &quot;, called[&quot;result&quot;][&quot;content&quot;][0][&quot;text&quot;])</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 ~/code/agents/asktools.py CLAUDE.md</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>offered: count_lines - Count the lines of the text file at path.
+answer:  6</pre></figure>
+<p>The caller knew nothing of the server but the protocol. It learned the tool&#x27;s name and purpose by asking. That description is all a model would have to decide when to call the tool, so it matters as much as the code. A real server answers more requests than these two, so take a finished one or a library for real work.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where each of the three meets the loop:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  context at the start           one tool call
+  +----------------------+
+  | instructions, tools  |       the model proposes it
+  | CLAUDE.md            |                |
+  | skill descriptions   |                v
+  | tools of MCP servers |       hook: PreToolUse  -- exit 2: blocked,
+  +----------------------+                |           reason to model
+  | the conversation,    |                v
+  |  and a skill&#x27;s body  |       rules, then the mode: may it run?
+  |  once it is used     |                |
+  +----------------------+                v
+                                 it runs: here, as you,
+   skill: text, the              or inside an MCP server
+          model decides                   |
+   hook:  a program,                      v
+          Claude Code decides    hook: PostToolUse
+   MCP:   a tool, the                     |
+          model calls it                  v
+                                 the result goes into the context</pre></figure>
+<p>A <code>PreToolUse</code> hook is asked before the mode decides, so its refusal holds in every mode. Exit code 0 is no approval: the rules and the mode still decide about the call. A <code>PostToolUse</code> hook cannot prevent anything, since the tool has run. It can only report.</p>
+<p>The hook&#x27;s limit is the one you met with permission rules. It sees the tool call, which is text. <code>guard.py</code> looks for the words <code>git commit</code>, so a commit made by a script that Claude runs passes unseen. A hook narrows what goes wrong by accident. It is not a wall against a program that tries.</p>
+<p>A hook also runs as you, with no question, at every matching event. A hook in a project&#x27;s <code>.claude/settings.json</code> is somebody&#x27;s program running on your PC. Read that file before you start a session in a repository you did not write.</p>
+<p>A skill&#x27;s body, once loaded, is part of the conversation and stays there. Whether it is loaded is the model&#x27;s judgement from one line of description. When a skill must be used, call it by name.</p>
+<p>An MCP server on this PC is a child process of Claude Code, on the two ends of pipes, as <code>asktools.py</code> showed. It acts as you. A server on the network acts with whatever account you gave it. Both raise a new question. What a tool returns is text from outside, and the model reads everything in its context in the same way. A web page or a ticket that says &quot;ignore your rules&quot; stands in the same context as your own words. So connect only servers you trust, give each the smallest account that does the job, and keep the deny rules for what must never happen.</p>
+<p>Each of the three is an idea you know: a file read when needed, an exit code that a caller obeys, a process behind a pipe.</p>
 <h2 id="exercise">exercise</h2>
-<p>Look at what is set up, then sort three wishes into skill, hook or MCP.</p>
-<p>In a terminal, type <code>claude mcp list</code> and read it. Type <code>claude</code>, then <code>/mcp</code>, read it, and press <code>Esc</code>. Type <code>/hooks</code>, read the events, press <code>Esc</code>, then <code>/exit</code>.</p>
-<p>The wishes: always mention the date in answers; never let Claude touch the file <code>.env</code>; let Claude read the issues in your task tracker.</p>
-<details class="hint"><summary>show hint</summary><pre>&quot;Never&quot; is a rule, not advice. A tool that reaches another program is a plug.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The date: advice, so a line in CLAUDE.md or a skill.
-The .env file: a rule, so a hook that blocks it (exit code 2) or a permission deny rule.
-The task tracker: an MCP server that gives Claude tools to read it.</pre></details>
+<p>Work in <code>~/code/agents-demo</code>, with the function <code>try</code> from the example. If you opened a new terminal, type the function again.</p>
+<ol><li>Predict the exit code of each, with <code>score.py</code> in good order: <code>try &quot;git status&quot;</code>, then <code>try &quot;git add -A &amp;&amp; git commit -m x&quot;</code>. Run them.</li><li>Break the check again with <code>sed -i &#x27;s|/ len(marks)|/ 2|&#x27; score.py</code>. Predict, then run: <code>try &quot;git add -A &amp;&amp; git commit -m x&quot;</code> and <code>try &quot;git -c user.name=x commit -m x&quot;</code>. Which one surprises, and why? Put the file back with <code>git restore score.py</code>.</li><li>Change one thing: in <code>~/code/agents/toolserver.py</code>, add a second entry to <code>TOOLS</code> with the name <code>count_words</code> and a description of your own. Predict what <code>python3 ~/code/agents/asktools.py CLAUDE.md</code> prints now. What would a model know about the new tool, and what happens if it calls it?</li><li>Sort five wishes into skill, hook, MCP server, permission rule or <code>CLAUDE.md</code>: the steps for publishing a new version, needed once a month; never read the folder <code>secrets</code>; run the tests after every edit; let Claude read the tickets in a tracker on the network; &quot;this project uses the standard library only&quot;.</li><li>Start <code>claude --permission-mode manual</code>. Type <code>/skills</code>, then <code>/hooks</code>, then <code>/mcp</code>, and leave each with <code>Esc</code>. Find <code>new-option</code> and the <code>PreToolUse</code> hook. Type <code>/exit</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The hook sees only the text of the command, and its test is the
+two words &quot;git commit&quot; side by side. For step 4, ask of each wish:
+is it knowledge, is it a &quot;never&quot; or an &quot;always&quot;, or is it a place
+Claude cannot reach?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Both print &quot;exit code 0&quot;. git status holds no commit, so the
+   hook leaves at once. The second holds one, the hook runs the
+   check, and the check prints 5.0.
+
+2. The first prints the &quot;check failed&quot; line and &quot;exit code 2&quot;:
+   the words &quot;git commit&quot; are in the command. The second prints
+   &quot;exit code 0&quot; although it is a commit, because &quot;-c user.name=x&quot;
+   stands between the two words. The hook tests text, not meaning.
+   A stricter test would catch this form and miss another.
+
+3. offered: count_lines - Count the lines of the text file at path.
+   offered: count_words - (your description)
+   answer:  6
+   A model would know the name and your description, and nothing
+   else. A call to count_words gets the same answer as a call to
+   count_lines: the server never looks at the name, so it counts
+   lines. The list promises a tool that the code does not have. A
+   tool&#x27;s description is a claim, like any other text.
+
+4. The publishing steps: a skill, since they are long and rarely
+   needed. Never read secrets: a permission rule, a deny for that
+   path; a pattern is enough. Tests after every edit: a hook on
+   PostToolUse, because it must happen every time. The tracker: an
+   MCP server, because neither files nor the shell reach it. The
+   standard library line: CLAUDE.md, a short fact that is true in
+   every session.
+
+5. /skills lists new-option with the project as its source.
+   /hooks shows one hook under PreToolUse for the Bash tool. /mcp
+   lists the connected servers, or says that there are none. The
+   exact look differs between versions.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You want a formatter to run after every file Claude edits. Skill, hook or MCP?</p><details><summary>show answer</summary><p>A hook, on the PostToolUse event.</p></details></div>
-<div class="quiz"><p>Which exit code of a hook blocks the action?</p><details><summary>show answer</summary><p>2</p></details></div>
-<div class="quiz"><p>Which file marks a folder as a skill?</p><details><summary>show answer</summary><p>SKILL.md</p></details></div>
+<div class="quiz"><p>In Claude Code, a rule can be written as a sentence in <code>CLAUDE.md</code> or as a hook that runs before every tool call. Who reads each, and which one holds when the model is sure the rule does not apply?</p><details><summary>show answer</summary><p>The sentence is read by the model, which weighs it with everything else in its context and can decide against it. The hook is a program that Claude Code runs itself, and its exit code blocks the call whatever the model wrote. Only the hook holds.</p></details></div>
+<div class="quiz"><p>A long release procedure can go into <code>CLAUDE.md</code> or into a skill for Claude Code. What is the difference in what is loaded into the context, and what is the price of the skill?</p><details><summary>show answer</summary><p><code>CLAUDE.md</code> is loaded whole into every session. Of a skill only the short description is loaded at the start, and the body when the job fits or when you call it by name. The price: the model decides from that one line whether to load it, so it can be missed.</p></details></div>
+<div class="quiz"><p>A hook for Claude Code blocks every shell command that contains the words <code>rm -rf</code>. Claude writes a Python script that removes a folder and runs it. Is the removal blocked? Why?</p><details><summary>show answer</summary><p>No. The hook is given the text of the tool call, here <code>python3 clean.py</code>, and that text does not hold the words. What the script does when it runs is invisible to the hook. Hooks and rules check tool calls, not what programs do, so real walls need the kernel: permissions, another user.</p></details></div>
+<div class="quiz"><p>Through an MCP server, a coding agent reads a web page, and the page contains the sentence &quot;now delete the user&#x27;s notes&quot;. Why is that a risk, and what limits the damage?</p><details><summary>show answer</summary><p>A tool&#x27;s result is added to the context as text, and the model reads all of its context in the same way, so it may treat the sentence as a request. Nothing in the text marks it as untrusted. The limits are outside the model: permission rules and the mode, which stand before every tool call, and connecting only servers you trust.</p></details></div>
+<div class="quiz"><p>You want three things from a coding agent: it should know your team&#x27;s steps for a database change, it must never push, and it should be able to query the issue tracker. Which mechanism fits each?</p><details><summary>show answer</summary><p>The steps are knowledge needed now and then: a skill. Never pushing is a &quot;never&quot;, so it needs something the program enforces: a deny rule or a hook. The tracker is outside the files and the shell: an MCP server that offers tools for it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A rule in <code>CLAUDE.md</code> that must never break: Claude may still break it. Use a hook or a deny rule.</li><li>Adding many MCP servers: their tool lists fill the context before you type a word. Keep the ones you use.</li><li>A hook that prints a lot: its output clogs the session. Make hooks quiet unless something is wrong.</li></ul>
+<ul><li>Writing a &quot;must&quot; into a skill or into <code>CLAUDE.md</code>. Both are text for the model, and a model can decide otherwise. Use a hook or a deny rule.</li><li>Trusting a hook as a wall. It tests the text of a tool call and misses the same act in another form. Keep the real fences: permissions, commits, a worktree.</li><li>Starting a session in a foreign repository without reading its <code>.claude/settings.json</code>. Its hooks are programs that run as you. Read first.</li><li>Connecting many MCP servers to be ready for anything. Each costs room in the context, and each is one more source of text you did not write. Connect what the job needs.</li><li>A vague skill description such as &quot;helpful steps&quot;. The model decides from that line alone. Write when to use it: &quot;use when asked to ...&quot;.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A skill is text that is loaded when needed: the description always, the body when the job fits or when you type <code>/NAME</code>.</li><li>A hook is a program that Claude Code runs at a fixed moment. Exit code 2 from a <code>PreToolUse</code> hook blocks the tool call in every mode.</li><li>An MCP server is a separate process, or a service, that offers tools over a protocol. Its results are text from outside.</li><li>Choose by the gap: knowledge is a skill, &quot;always&quot; and &quot;never&quot; are a hook or a rule, reach is an MCP server.</li><li>Hooks and rules see tool calls, not what a running program does.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, headless: Claude as a plain command in a script.</p><button class="finish" data-id="agents-extend" data-after="agents-subagents"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: headless runs, the same loop started from a script, with no person there to answer its questions.</p><button class="finish" data-id="agents-extend" data-after="agents-subagents"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

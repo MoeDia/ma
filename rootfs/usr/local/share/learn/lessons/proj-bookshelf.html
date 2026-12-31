@@ -2,18 +2,52 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The bookshelf project and its README</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The bookshelf project and its README</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many ideas does one commit hold? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>One.</p></details></div><div class="quiz"><p>A Rust loop <code>for title in titles</code> runs over a <code>Vec&lt;String&gt;</code>, and a later line that uses <code>titles</code> does not build. What happened, and which form of the loop keeps the list? <span class="from">· <a href="rust-collections-iterators.html">Vec, HashMap and iterators</a></span></p><details><summary>show answer</summary><p><code>for title in titles</code> moves the whole <code>Vec</code> into the loop, which hands out each <code>String</code> and frees the list at the end. <code>for title in &amp;titles</code> only lends the items for reading, and the list stays with its owner.</p></details></div><div class="quiz"><p>A memory checker reports a use after free in a C program and names three places in the code. What are the three, and which one usually holds the mistake? <span class="from">· <a href="c-memory-bugs.html">Memory bugs: ASan and valgrind catch them</a></span></p><details><summary>show answer</summary><p>The line that used the block, the line that freed it, and the line that made it. The mistake is usually at the free: a function freed a block that another part of the program still owned and went on using.</p></details></div><h2 id="idea">idea</h2>
-<p>A README answers three questions in order: what is this, how do I run it, how do I know it works.</p>
-<p>It is often the first file a visitor opens, and code-hosting sites show it on the project&#x27;s own page. It is written in Markdown.</p>
-<p class="term"><dfn>Markdown</dfn> plain text with light marks: # starts a heading, four spaces in front make a line code</p>
-<p>The first line is the project&#x27;s name, and one sentence under it says what the project does. Under <code>Run:</code> stands the command that starts it. Under <code>Tests:</code> stands the command that proves it.</p>
-<p>Each command stands on a line of its own, with four spaces in front. So a visitor can copy it, and a program can find it.</p>
-<p>Those commands must be true. A visitor types them as they stand. If the first one fails, nothing else in the project is believed. So a README is tested like code: take its commands out and run them. Markdown was made to be read as it is, so a README needs no program to make sense; <code>grep</code> only looks at how each line begins.</p>
+<main><article><p class="label">programming · 35 min</p><h1>The bookshelf project and its README</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p><code>git log</code> lists the newest commit first. Why does it come out in that order, and which option shows a project&#x27;s story from its beginning? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>Git starts at <code>HEAD</code> and follows each commit to its parent, so it meets the newest first. <code>git log --reverse</code> turns the finished list round and puts the oldest on top.</p></details></div><div class="quiz"><p>A Rust loop <code>for title in titles</code> runs over a <code>Vec&lt;String&gt;</code>, and a later line that uses <code>titles</code> does not build. What happened, and which form of the loop keeps the list? <span class="from">· <a href="rust-collections-iterators.html">Vec, HashMap and iterators</a></span></p><details><summary>show answer</summary><p><code>for title in titles</code> moves the whole <code>Vec</code> into the loop, which hands out each <code>String</code> and frees the list at the end. <code>for title in &amp;titles</code> only lends the items for reading, and the list stays with its owner.</p></details></div><div class="quiz"><p>A memory checker reports a use after free in a C program and names three places in the code. What are the three, and which one usually holds the mistake? <span class="from">· <a href="c-memory-bugs.html">Memory bugs: ASan and valgrind catch them</a></span></p><details><summary>show answer</summary><p>The line that used the block, the line that freed it, and the line that made it. The mistake is usually at the free: a function freed a block that another part of the program still owned and went on using.</p></details></div><h2 id="idea">idea</h2>
+<p>The captures project ended with a README of two commands. This project is about that file. The problem: a visitor to your project has the files and does not have you. They cannot ask what it is, what it needs or how it starts. If the first command they try fails, they stop believing the rest.</p>
+<p class="term"><dfn>README</dfn> a text file in a project&#x27;s top folder, named <code>README.md</code>, that answers a visitor&#x27;s first questions. It is the first file most people open, and sites that host repositories show it on the project&#x27;s page.</p>
+<p>It answers the questions in the order a visitor asks them:</p>
+<ul><li>What is this? The name, and one sentence.</li><li>What does it need? The programs that must be there before it runs.</li><li>How do I run it? The command, and what it prints.</li><li>How do I know it works? The command that runs the tests.</li><li>What does it expect? The files it reads and their shape.</li></ul>
+<p class="term"><dfn>Markdown</dfn> plain text with a few light marks, made to be read as it stands. A line that starts with <code>#</code> is a heading. A line with four spaces in front is code. The <code>.md</code> in a file name says the text is Markdown.</p>
+<p>Every answer in a README is a claim about the code, and nothing ties the two together. A test fails when the code changes under it. A README stays as it was and becomes false without a sound. So you make its claims testable. Each command stands on a line of its own with four spaces in front. A person can copy the line, and <code>grep</code> can find it, so the commands can be taken out of the file and run.</p>
+<p>Where you run them matters as much. Your folder holds more than a visitor gets: files you never committed, and everything else that is on this PC. A visitor gets what <code>git clone</code> copies, the commits and nothing more. So the true test of a README is to run its commands in a fresh clone.</p>
+<p>The project is small on purpose: bookshelf adds up the pages of the books in a list.</p>
 <h2 id="example">example</h2>
-<p>A README for a tiny project, and two ways to read it: its name, then its commands. Save this as <code>README.md</code>:</p>
+<p>Make the project and its data, one book on a line as <code>title;pages</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/bookshelf &amp;&amp; cd ~/code/projects/bookshelf
+git init -q
+printf &#x27;Kokoro;248\nBotchan;176\nSnow Country;175\n&#x27; &gt; books.txt</pre></figure>
+<p>Write the test first, as <code>test_shelf.py</code>, and see it fail:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from shelf import total
+
+assert total([248, 176]) == 424
+assert total([]) == 0
+print(&quot;ok&quot;)</pre></figure>
+<p>Then <code>shelf.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def read_pages(path):
+    numbers = []
+    with open(path) as f:
+        for line in f:
+            title, pages = line.strip().split(&quot;;&quot;)
+            numbers.append(int(pages))
+    return numbers
+
+
+def total(numbers):
+    return sum(numbers)</pre></figure>
+<p>And <code>app.py</code>, which finds the list beside itself, as the lesson on paths taught:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from pathlib import Path
+
+from shelf import read_pages, total
+
+numbers = read_pages(Path(__file__).parent / &quot;books.txt&quot;)
+print(total(numbers), &quot;pages in&quot;, len(numbers), &quot;books&quot;)</pre></figure>
+<p>Commit the three, then write <code>README.md</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add test_shelf.py shelf.py app.py
+git commit -q -m &quot;add up the pages of the books&quot;
+nvim README.md</pre></figure>
 <figure class="code"><figcaption>text</figcaption><pre># bookshelf
 
-Counts the books on your shelf.
+Adds up the pages of the books in books.txt.
 
 Run:
 
@@ -22,60 +56,141 @@ Run:
 Tests:
 
     python3 test_shelf.py</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>head -n 1 README.md
-grep &#x27;^    &#x27; README.md</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre># bookshelf
-    python3 app.py
-    python3 test_shelf.py</pre></figure>
+<p>Now let the README run itself. <code>grep</code> keeps the lines that start with four spaces, and the pipe hands them to a new bash:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep &#x27;^    &#x27; README.md | bash -e</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>599 pages in 3 books
+ok</pre></figure>
+<p>Both claims hold. Commit the README, then be the visitor: clone the project into a folder beside it and run the same line there. Predict what happens.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add README.md
+git commit -q -m &quot;say what bookshelf does and how to run it&quot;
+git clone -q . ../visitor
+cd ../visitor
+grep &#x27;^    &#x27; README.md | bash -e
+cd ../bookshelf</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Traceback (most recent call last):
+  File &quot;/home/you/code/projects/visitor/app.py&quot;, line 5, in &lt;module&gt;
+    numbers = read_pages(Path(__file__).parent / &quot;books.txt&quot;)
+  File &quot;/home/you/code/projects/visitor/shelf.py&quot;, line 3, in read_pages
+    with open(path) as f:
+         ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory:
+&#x27;/home/you/code/projects/visitor/books.txt&#x27;</pre></figure>
+<p>The first command a visitor types fails, on a project where everything passed a minute ago. Nothing is wrong with the code or with the README&#x27;s words. <code>books.txt</code> was never added, so it is in no commit, and a clone holds only commits. In your folder the file was there, and the run leaned on it without telling you.</p>
+<h2 id="deeper">deeper</h2>
+<p>Put the two folders side by side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> your folder                        the visitor&#x27;s clone
+ ~/code/projects/bookshelf          ~/code/projects/visitor
+
+ README.md       tracked    ----&gt;   README.md
+ app.py          tracked    ----&gt;   app.py
+ shelf.py        tracked    ----&gt;   shelf.py
+ test_shelf.py   tracked    ----&gt;   test_shelf.py
+ books.txt       untracked          (not there)
+ __pycache__/    untracked          (not there)
+
+ python3, your PATH,                the same on this PC,
+ your home folder                   other things on another PC</pre></figure>
+<p>A command that passes in your folder proves little, because your folder is the one place where everything the program leans on is present. The lesson on deploying a program named what a program leans on: its working folder, its environment and the packages it imports. A project adds one more: files that sit in the folder and are in no commit. <code>git status --short</code> marks them with <code>??</code>.</p>
+<p>The clone removes that last kind of leaning and no other. It is still on this PC, with this PC&#x27;s programs and your home. A command with <code>/home/you</code> in it passes in the clone and fails for everyone else. A program you installed last month is there for the clone and missing on another PC. So the line that says what the project needs cannot be tested from here. You have to write it from knowledge: look at the imports and at the commands.</p>
+<p>Why <code>bash -e</code>? bash reads its commands from standard input, the place the pipe is joined to, exactly as it reads them from the keyboard. Without <code>-e</code> it runs every line whatever happens, and its exit code is that of the last one. A failed run followed by a passing test would end with 0. <code>-e</code> is the <code>set -e</code> of the lesson on strict mode, given as an option: stop at the first command that fails.</p>
+<p>Where the check ends: it runs commands. It cannot read the sentence &quot;Adds up the pages&quot; and compare it with what the code does. Prose is checked by people only, so keep it short, and do not repeat in the README what the code says better. A list of every function is stale after the next commit.</p>
+<p>Markdown has a second way to mark code, between two lines of three backtick signs. This project uses the four spaces because one <code>grep</code> finds them.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make the project:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/bookshelf &amp;&amp; cd ~/code/projects/bookshelf
-git init -b main
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;</pre></figure>
-<p>The test first. Write <code>test_shelf.py</code> with nvim:</p>
-<figure class="code"><figcaption>python</figcaption><pre>from shelf import pages
+<p>Work in <code>~/code/projects/bookshelf</code>, as it stands after the example.</p>
+<ol><li>Find the cause with one command in your folder, before you fix anything. Which line of <code>git status --short</code> explains the visitor&#x27;s failure? Decide what <code>books.txt</code> is: private data, or a sample that belongs to the project. Here it is a sample. Commit it, remove the clone with <code>rm -rf ../visitor</code>, clone again and run the README&#x27;s commands there.</li><li>Make the visit one command. Write <code>check.sh</code>: in strict mode, it makes a temporary folder with <code>mktemp -d</code>, sets a trap that removes the folder at the end, clones the project into it, goes there, runs the README&#x27;s commands with <code>bash -e</code>, and prints <code>the README is true</code>. Make it executable, run it and commit it.</li><li>The README answers three of the five questions. Add the two that are missing: a line <code>Needs:</code> and a line <code>Data:</code>. Under <code>Run:</code>, say what the command prints. Commit, and run <code>./check.sh</code>.</li><li>Predict, then try. Rename the program with <code>git mv app.py main.py</code>, which renames the file and records the rename in the index. Commit it and leave the README alone. What does <code>./check.sh</code> print, and what is its exit code?</li><li>Change one thing and predict again. Correct the README in Neovim, save it, do not commit, and run <code>./check.sh</code>. Does it pass? Then commit and run it once more.</li><li>In thought: the README of another project says <code>Needs: Python 3</code>, and its program starts with <code>import textual</code>. The check passes on its maker&#x27;s PC. Why, and who finds out?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>mktemp -d makes a new empty folder and prints its name, as
+mktemp does for a file: visitor=$(mktemp -d). The trap line is
+trap &#x27;rm -rf &quot;$visitor&quot;&#x27; EXIT, right after it. git clone takes
+the place to copy from and the place to copy to: here . and
+&quot;$visitor&quot;. For step 5, ask what a clone copies.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ?? books.txt
+   The two question marks say that git does not track the file.
 
-assert pages([310, 96]) == 406
-print(&quot;ok&quot;)</pre></figure>
-<p>Add it and commit it as <code>add tests</code>. Then write <code>shelf.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>def pages(books):
-    return sum(books)</pre></figure>
-<p>And <code>app.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>from shelf import pages
+   git add books.txt
+   git commit -m &quot;add the sample list of books&quot;
+   rm -rf ../visitor
+   git clone -q . ../visitor
+   cd ../visitor
+   grep &#x27;^    &#x27; README.md | bash -e
+   cd ../bookshelf
+   rm -rf ../visitor
 
-print(pages([310, 96, 224]), &quot;pages&quot;)</pre></figure>
-<p>Add both and commit them as <code>add code</code>. Last, write <code>README.md</code>, shaped like the example&#x27;s: the same name line, <code>Run:</code>, <code>Tests:</code> and two commands, the sentence in your own words. Add it and commit it as <code>add README</code>. Then let the README&#x27;s commands run themselves; the pipe hands them to bash:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>grep &#x27;^    &#x27; README.md | bash</pre></figure>
-<p>Then think, change nothing: a friend renames <code>app.py</code> to <code>main.py</code> and commits it, with no word in the README. Who finds out, and when?</p>
-<details class="hint"><summary>show hint</summary><pre>Four spaces stand between the two marks of grep &#x27;^    &#x27;. If nothing prints, check the spaces in front of each command in README.md.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>grep &#x27;^    &#x27; README.md | bash prints:
-630 pages
-ok
+   599 pages in 3 books
+   ok
 
-README.md:
-# bookshelf
+2. check.sh:
 
-Adds up the pages of your books.
+   #!/usr/bin/env bash
+   set -euo pipefail
 
-Run:
+   visitor=$(mktemp -d)
+   trap &#x27;rm -rf &quot;$visitor&quot;&#x27; EXIT
+   git clone -q . &quot;$visitor&quot;
+   cd &quot;$visitor&quot;
+   grep &#x27;^    &#x27; README.md | bash -e
+   echo &quot;the README is true&quot;
 
-    python3 app.py
+   chmod +x check.sh
+   ./check.sh
 
-Tests:
+   599 pages in 3 books
+   ok
+   the README is true
 
-    python3 test_shelf.py
+3. README.md:
 
-Each file goes in with git add FILE, then git commit -m &quot;MESSAGE&quot;: add tests, add code, add README.
+   # bookshelf
 
-The rename: the next visitor finds out, on the first command they type. Running grep &#x27;^    &#x27; README.md | bash after the rename would have told the friend first: No such file or directory.</pre></details>
+   Adds up the pages of the books in books.txt.
+
+   Needs: Python 3, and nothing else.
+
+   Run:
+
+       python3 app.py
+
+   It prints one line, such as: 599 pages in 3 books
+
+   Tests:
+
+       python3 test_shelf.py
+
+   It prints ok.
+
+   Data: books.txt holds one book on a line, as title;pages.
+
+   The sentences under the commands have no spaces in front, so
+   grep does not take them for commands.
+
+4. python3: can&#x27;t open file &#x27;/tmp/tmp.chsoCtce3G/app.py&#x27;: [Errno 2]
+   No such file or directory
+
+   The exit code is 2, python3&#x27;s own, passed on by bash -e and
+   then by set -e. The folder&#x27;s name is random and differs each
+   time. &quot;the README is true&quot; is not printed.
+
+5. It fails in the same way. The clone copies commits, and the
+   corrected README is only in your folder. After
+   git commit -am &quot;name main.py in the README&quot; it passes. The
+   check tests the last commit, which is what a visitor gets.
+
+6. textual is installed on the maker&#x27;s PC, so the clone there
+   finds it. The first visitor on a PC without it finds out, at
+   the first command. The clone removes untracked files from the
+   test and nothing else. Read the imports before you write the
+   Needs line.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which question does a README answer first?</p><details><summary>show answer</summary><p>What is this.</p></details></div>
-<div class="quiz"><p>In Markdown, which sign starts a heading?</p><details><summary>show answer</summary><p>#</p></details></div>
-<div class="quiz"><p>How many spaces in front of a line make it code in Markdown?</p><details><summary>show answer</summary><p>Four.</p></details></div>
+<div class="quiz"><p>A project&#x27;s README lists the commands to run it. They all pass in the author&#x27;s own folder and the first one fails for a visitor who cloned the repository. What is the most likely cause, and which command shows it to the author?</p><details><summary>show answer</summary><p>The program reads a file that is in the author&#x27;s folder and was never committed, so the clone does not have it. <code>git status --short</code> in the author&#x27;s folder marks such a file with <code>??</code>.</p></details></div>
+<div class="quiz"><p>The commands of a README are taken out with <code>grep</code> and piped into <code>bash</code>. The first command fails and the second passes. What is the exit code of that <code>bash</code>, and what changes with <code>bash -e</code>?</p><details><summary>show answer</summary><p>0, because bash runs every line it reads and ends with the exit code of the last one, so the failure is hidden. With <code>-e</code> it stops at the first command that fails and ends with that command&#x27;s code.</p></details></div>
+<div class="quiz"><p>A script tests a README by cloning the project into a temporary folder and running the README&#x27;s commands there. You correct a wrong command in the README, save the file, and the script still fails. Why?</p><details><summary>show answer</summary><p>A clone copies commits, and the corrected file is only in the working tree. The script tests what the last commit holds, which is what a visitor would get. Commit the correction and it passes.</p></details></div>
+<div class="quiz"><p>Which five questions does a project&#x27;s README answer, and why in that order?</p><details><summary>show answer</summary><p>What is this, what does it need, how do I run it, how do I know it works, and what data does it expect. That is the order in which a visitor asks: nobody reads how to run a thing before knowing what it is, or tests it before it runs.</p></details></div>
+<div class="quiz"><p>A README says the project needs only Python. Its commands pass in a fresh clone on the author&#x27;s PC. Why does that not prove the sentence?</p><details><summary>show answer</summary><p>The clone is on the same PC, with every program and package the author ever installed. The test removes untracked files and nothing else. A package the program imports may be present there and missing for everyone else.</p></details></div>
+<div class="quiz"><p>Why does each command in a README stand on a line of its own, with four spaces in front, and not inside a sentence?</p><details><summary>show answer</summary><p>It gives the command two readers. A person can copy the whole line without cutting words away, and a program such as <code>grep</code> can find every command by how the line begins, so the README&#x27;s claims can be run as a test.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A README that starts with how it was built: a visitor wants to know what it is. Put the name and one sentence first.</li><li>A command that only works on your PC, such as a path in your own home folder: it fails for everyone else. Write commands that run from the project&#x27;s folder.</li><li>A file renamed in the code and not in the README: the first command a visitor types fails. Run the README&#x27;s commands after every rename.</li></ul>
+<ul><li>A README that starts with how the project was built. A visitor first wants to know what it is. Put the name and one sentence on top.</li><li>Testing the README only in your own folder. Everything the program leans on is there, so the test proves little. Run the commands in a fresh clone.</li><li>A command with a path from your own home, such as <code>/home/you/code/...</code>. It passes on your PC, even in a clone, and fails for everyone else. Write commands that run from the project&#x27;s folder.</li><li>Renaming a file in the code and not in the README. The first command a visitor types fails. Run the check after every rename.</li><li>Describing every function in the README. It repeats the code and is false after the next change. Answer the five questions and stop.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A README answers, in order: what is this, what does it need, how do I run it, how do I know it works, what data does it expect.</li><li>Its answers are claims that nothing keeps true, so write the commands on lines of their own and run them as a test.</li><li>Run them in a fresh clone, because a visitor gets the commits and not the other files in your folder.</li><li>The clone still has this PC&#x27;s programs and your home, so the line about what the project needs is written from knowledge.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the site project and its licence.</p><button class="finish" data-id="proj-bookshelf" data-after="proj-captures"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the site project and its licence, the file that says what a visitor may do with the work once it runs.</p><button class="finish" data-id="proj-bookshelf" data-after="proj-captures"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

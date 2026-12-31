@@ -2,67 +2,210 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The captures project, told in commits</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The captures project, told in commits</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust word counter reads a file into one <code>String</code> and counts with a <code>HashMap&lt;&amp;str, usize&gt;</code>. What are the keys of the map made of, and what does that save compared with keys of type <code>String</code>? <span class="from">· <a href="rust-small-tool.html">A small tool in Rust</a></span></p><details><summary>show answer</summary><p>Each key is a slice: the address of a word inside the text&#x27;s heap block, and its length. No word is copied, so counting makes no new heap block for any word. <code>String</code> keys would need one small block for each different word.</p></details></div><div class="quiz"><p>A C program ignores the value that <code>fclose</code> returns, and a Python function calls <code>int(text)</code> without a <code>try</code>. What happens in each when the step fails, and what does Rust do differently with a function that returns a <code>Result</code>? <span class="from">· <a href="rust-errors.html">Result and Option, errors as values</a></span></p><details><summary>show answer</summary><p>In C nothing happens: the failure is lost and the program runs on. In Python an exception climbs until something catches it or the program ends, and nothing in the code showed it could. In Rust the value cannot be used without handling the <code>Err</code> case, and a <code>Result</code> that is thrown away draws a warning during the build.</p></details></div><div class="quiz"><p>In C, a function <code>char *join(...)</code> returns the address of a string it made with <code>malloc</code>. Who must call <code>free</code> for it, and why not the function itself? <span class="from">· <a href="c-malloc-free.html">malloc and free: ask, use, give back</a></span></p><details><summary>show answer</summary><p>The caller. The function hands the block, and the duty to free it, to whoever receives the address. If the function freed it before returning, the caller would get the address of a block that no longer exists.</p></details></div><h2 id="idea">idea</h2>
-<p>A project&#x27;s history is its story. One commit holds one idea, and its message says that idea in one short sentence.</p>
-<p class="term"><dfn>commit message</dfn> one short sentence that says what a commit does, as an order: add tests</p>
-<p>A project that others can trust shows three things. Its tests came first, so you can see what it promises. Its code came second. Its README came last, and says what the code really does.</p>
-<p>The log puts the newest commit on top, so read the story from the bottom up. <code>git log --reverse</code> turns the list around: the oldest on top.</p>
-<p>Git stores each commit as a snapshot of the files plus the name of the commit before it, its parent. The log is that chain, followed from the newest back to the first. Of all a commit holds, only the message says why, which is why it is worth a sentence.</p>
-<p>Over the next few lessons you make small projects, one idea each. This first one, captures, finds the month in a screenshot&#x27;s name. Screenshots on this PC land in <code>~/Pictures/Screenshots</code>; the names in this exercise are made up, so the code does not depend on any one naming scheme.</p>
+<main><article><p class="label">programming · 35 min</p><h1>The captures project, told in commits</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust word counter reads a file into one <code>String</code> and counts with a <code>HashMap&lt;&amp;str, usize&gt;</code>. What are the keys of the map made of, and what does that save compared with keys of type <code>String</code>? <span class="from">· <a href="rust-small-tool.html">A small tool in Rust</a></span></p><details><summary>show answer</summary><p>Each key is a slice: the address of a word inside the text&#x27;s heap block, and its length. No word is copied, so counting makes no new heap block for any word. <code>String</code> keys would need one small block for each different word.</p></details></div><div class="quiz"><p>A C program ignores the value that <code>fclose</code> returns, and a Python function calls <code>int(text)</code> without a <code>try</code>. What happens in each when the step fails, and what does Rust do differently with a function that returns a <code>Result</code>? <span class="from">· <a href="rust-errors.html">Result and Option, errors as values</a></span></p><details><summary>show answer</summary><p>In C nothing happens: the failure is lost and the program runs on. In Python an exception climbs until something catches it or the program ends, and nothing in the code showed it could. In Rust the value cannot be used without handling the <code>Err</code> case, and a <code>Result</code> that is thrown away draws a warning during the build.</p></details></div><div class="quiz"><p>In C, a function <code>char *join(...)</code> returns the address of a string it made with <code>malloc</code>. Who must call <code>free</code> for it, and why not the function itself? <span class="from">· <a href="c-malloc-free.html">malloc and free: ask, use, give back</a></span></p><details><summary>show answer</summary><p>The caller. The function hands the block, and the duty to free it, to whoever receives the address. If the function freed it before returning, the caller would get the address of a block that no longer exists.</p></details></div><h2 id="idea">idea</h2>
+<p>You know how to make a history: one idea in each commit, and a message that says it. You know how to look at one step with <code>git show</code>. This lesson turns that round. The problem: a project you open for the first time, or your own after a year, is a folder of finished files. The files show what the program is. They do not show in which order it grew, which line answers which trouble, or why a strange check is there. The history holds those answers, if it was written to be read.</p>
+<p>Four commands read it:</p>
+<ul><li><code>git log --oneline --reverse</code> lists the steps with the oldest on top. The plain log starts at <code>HEAD</code> and walks back from parent to parent, so the newest comes first; <code>--reverse</code> turns the finished list round.</li><li><code>git log --stat</code> adds, under each commit, the files it touched and how many lines went in and out.</li><li><code>git log --oneline -- FILE</code> keeps only the commits that changed that one file.</li><li><code>git blame FILE</code> goes down to single lines.</li></ul>
+<p class="term"><dfn>git blame</dfn> a command that prints a file with, in front of every line, the short code of the commit that last wrote that line.</p>
+<p>From a line you get a code, and <code>git show</code> on that code gives the message: the reason the line exists.</p>
+<p>A history is readable when it has three properties. The first you know: one idea in each commit. The second is the message.</p>
+<p class="term"><dfn>subject and body</dfn> the two parts of a commit message. The subject is the first line and says what the commit does. The body, after an empty line, says why, when the diff cannot show it.</p>
+<p><code>git commit -m &quot;subject&quot; -m &quot;body&quot;</code> writes both. <code>--oneline</code> shows only the subject.</p>
+<p>The third property: every commit runs. Its tests pass. Then any step of the story can be visited and tried, by you or by a command.</p>
+<p>Over the next lessons you make six small projects, each carrying one such idea. The first, captures, counts the screenshots of each month. A screenshot on this PC is named after its moment, like <code>2026-12-18_14-05-31.png</code>, so the month is in the name.</p>
 <h2 id="example">example</h2>
-<p>A tiny project, saved in three commits. Its log tells how it was made:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>git init -q -b main captures
-cd captures
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;
-echo &#x27;from captures import month&#x27; &gt; test_names.py
-git add test_names.py
-git commit -q -m &quot;add tests&quot;
-echo &#x27;month = &quot;2026-11&quot;&#x27; &gt; captures.py
-git add captures.py
-git commit -q -m &quot;add code&quot;
-echo &quot;# captures&quot; &gt; README.md
-git add README.md
-git commit -q -m &quot;add README&quot;
-git log --format=%s</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>add README
-add code
-add tests</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make the project and its repository:</p>
+<p>Make the project, and write the test before the code, as the lesson on tests taught:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/captures &amp;&amp; cd ~/code/projects/captures
-git init -b main
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;</pre></figure>
-<p>The test comes first. Type <code>nvim test_names.py</code>, press Enter, then <code>i</code>, and type:</p>
+git init -q
+nvim test_names.py</pre></figure>
 <figure class="code"><figcaption>python</figcaption><pre>from captures import month
 
-assert month(&quot;2026-11-24_0915.png&quot;) == &quot;2026-11&quot;
+assert month(&quot;2026-12-18_14-05-31.png&quot;) == &quot;2026-12&quot;
 print(&quot;ok&quot;)</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run <code>python3 test_names.py</code>: <code>No module named &#x27;captures&#x27;</code>. The test fails first, as it should. Commit it: <code>git add test_names.py</code>, then <code>git commit -m &quot;add tests&quot;</code>.</p>
-<p>Now write <code>captures.py</code> the same way:</p>
+<p><code>python3 test_names.py</code> fails with <code>No module named &#x27;captures&#x27;</code>, as it should. Save that step, then write <code>captures.py</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add test_names.py
+git commit -q -m &quot;add a test for month&quot;
+nvim captures.py</pre></figure>
 <figure class="code"><figcaption>python</figcaption><pre>def month(name):
     return name[:7]</pre></figure>
-<p><code>name[:7]</code> is the first seven characters of <code>name</code>. Run the test again: <code>ok</code>. Add <code>captures.py</code> and commit it as <code>add code</code>. Last, <code>README.md</code>: its first line is <code># captures</code>, then an empty line, then one line that says what the project does. Add it and commit it as <code>add README</code>. Run <code>git log --reverse --format=%s</code>. Is it the story in order? Press <code>q</code> if a pager holds the list.</p>
-<details class="answer"><summary>show answer</summary><pre>git log --reverse --format=%s prints, oldest first:
-add tests
-add code
-add README
+<p>The first seven characters of the name are the year, a dash and the month. Run the test, save the second step, and read the story from its start:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 test_names.py
+git add captures.py
+git commit -q -m &quot;find the month in a screenshot&#x27;s name&quot;
+git log --oneline --reverse</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok
+13219a5 add a test for month
+e94f1fa find the month in a screenshot&#x27;s name</pre></figure>
+<p>Your codes differ, because your name and the time are part of what is hashed. Now the case that surprises. A history is more than a list of messages: every step is still there, whole, and can be put back into the folder. Go to the first step and run its test. Predict what you see.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch -q --detach HEAD~1
+ls
+python3 test_names.py
+git switch -q main</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ModuleNotFoundError: No module named &#x27;captures&#x27;</pre></figure>
+<p><code>ls</code> shows no <code>captures.py</code>: the folder holds the first snapshot, and in that snapshot the project does not run. The history proves that the test came first, at a price: one of its steps is broken. Anyone who visits it, and any command that tests it, meets a failure that says nothing about the code. So from here on, a test and the code that makes it pass go into one commit. You still write the test first and watch it fail. You commit when it passes.</p>
+<h2 id="deeper">deeper</h2>
+<p>The finished project will have five commits. Lay them out as a table, with one column for each commit and one row for each file:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                13219a5   e94f1fa   7d15e6f    f76356e   4012f50
+                a test    month     refuse     count     README
+                alone               notes.txt
 
-README.md holds:
-# captures
+ test_names.py    +4        .       +1         +4 -1       .
+ captures.py                +2      +6 -1      +18         .
+ sample/                                       4 files     .
+ README.md                                                 +11
 
-Finds the month a screenshot was taken, from its name.
+ oldest  &lt;----- each commit names the one on its left -----  HEAD</pre></figure>
+<p>Each reading command is a walk over this table. <code>git log</code> starts at the right and follows the parents to the left. <code>--stat</code> prints one column. A commit stores whole files and no changes, as the lesson on diffs showed, so the numbers are worked out when you ask, from a commit and its parent.</p>
+<p><code>git log -- captures.py</code> is the row of that file: the commits where the row has an entry. Git finds them without reading the file. Each commit names a tree, and the tree holds the name of the file&#x27;s blob. That name is the hash of the content, so two equal names mean equal content, and the commit is skipped.</p>
+<p><code>git blame</code> walks one row line by line. A line stays with the newest commit until git reaches a commit whose parent does not have that exact line. Here the rule from the lesson on diffs returns: git has no idea of a changed line. A line with one new space in front is an old line taken out and a new line put in. So blame names the commit that last touched a line, which is not always the one that thought of it. The diff of the named commit shows, with a minus, what stood there before.</p>
+<p>Three limits. The history shows what was committed and nothing of what was tried between two commits. A message is a claim written by a person; the diff is the fact. And a project saved as one large commit has a table with one column: every line is blamed on it, and there is no order to read.</p>
+<p>The third property pays off with <code>git bisect run</code> from the lesson on halving: it runs a command at commits of its choice and reads the exit code. A commit that fails for a reason of its own sends that search the wrong way.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/projects/captures</code>, with the two commits of the example. Each step ends in one commit that holds the test and the code together.</p>
+<ol><li>The third commit. Predict first: what does <code>month(&quot;notes.txt&quot;)</code> give now? Add the line <code>assert month(&quot;notes.txt&quot;) is None</code> to the test and watch it fail. Change <code>month</code>: only a name that starts like a screenshot (four digits, a dash, two digits, a dash, two digits, an underscore) has a month, and any other name gives <code>None</code>. <code>re.search</code> with <code>^</code> at the start of the pattern does it. Commit both files with the subject <code>ignore names that are not screenshots</code> and a body that says why.</li><li>The fourth commit. Write <code>count(names)</code>: it returns a dictionary from each month to the number of names in it, and skips names without a month. Test it with the list below and with an empty list. Then make the file a command: under the guard, list the folder named by the first argument and print each month with its count, in order. Make a folder of empty sample files to try it on, and commit everything with the subject <code>count the screenshots of each month</code>.</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir sample
+touch sample/2026-11-03_09-15-00.png sample/2026-11-20_18-40-12.png
+touch sample/2026-12-18_14-05-31.png sample/notes.txt
+python3 captures.py sample</pre></figure>
+<ol start="3"><li>The fifth commit. Write <code>README.md</code>: a line <code># captures</code>, one sentence that says what the project does, and the two commands that run it and test it. Commit it.</li><li>Now read. Predict how many lines <code>git log --oneline -- captures.py</code> prints, then run it. Run <code>git log --stat --oneline</code>: which commit was the largest step?</li><li>Predict which commit stands in front of the line <code>return name[:7]</code>, then run <code>git --no-pager blame -s -L 6,9 captures.py</code>. <code>-s</code> leaves out the author and the date, and <code>-L 6,9</code> keeps lines 6 to 9. Take the code in front of line 7 and run <code>git --no-pager show --stat</code> on it. What does the body tell you that the diff could not?</li><li>Visit every step. Predict what each of the five prints:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>for c in $(git log --reverse --format=%h); do
+    git switch -q --detach &quot;$c&quot;
+    python3 test_names.py 2&gt;&amp;1 | tail -n 1
+done
+git switch -q main</pre></figure>
+<ol start="7"><li>Change one thing in thought, and predict again. Suppose step 1 had been two commits: the new test line alone, and then the fix. How many lines would the loop print, and which would be errors?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The pattern is r&quot;^\d{4}-\d{2}-\d{2}_&quot;. The test list is
+[&quot;2026-11-03_09-15-00.png&quot;, &quot;notes.txt&quot;, &quot;2026-11-20_18-40-12.png&quot;]
+and count gives {&quot;2026-11&quot;: 2} for it. counts.get(m, 0) + 1 is
+the running total from the lesson on dictionaries. p.name is the
+last part of a path p, and Path(...).iterdir() gives the paths in
+a folder. --format=%h prints only each commit&#x27;s short code.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. &quot;notes.t&quot;: the first seven characters of any name.
 
-Each step was: write the file in nvim, git add FILE, git commit -m &quot;MESSAGE&quot;.
-A friend&#x27;s project with one commit named &quot;final&quot; cannot show whether the test came before the code, and leaves no earlier step to go back to.</pre></details>
+   git commit -am &quot;ignore names that are not screenshots&quot; \
+       -m &quot;month gave notes.t for notes.txt, which is no month.&quot;
+
+2. captures.py:
+
+   import re
+   import sys
+   from pathlib import Path
+
+
+   def month(name):
+       if re.search(r&quot;^\d{4}-\d{2}-\d{2}_&quot;, name):
+           return name[:7]
+       return None
+
+
+   def count(names):
+       months = {}
+       for name in names:
+           m = month(name)
+           if m is not None:
+               months[m] = months.get(m, 0) + 1
+       return months
+
+
+   if __name__ == &quot;__main__&quot;:
+       names = [p.name for p in Path(sys.argv[1]).iterdir()]
+       months = count(names)
+       for m in sorted(months):
+           print(m, months[m])
+
+   test_names.py:
+
+   from captures import count, month
+
+   assert month(&quot;2026-12-18_14-05-31.png&quot;) == &quot;2026-12&quot;
+   assert month(&quot;notes.txt&quot;) is None
+   names = [&quot;2026-11-03_09-15-00.png&quot;, &quot;notes.txt&quot;,
+            &quot;2026-11-20_18-40-12.png&quot;]
+   assert count(names) == {&quot;2026-11&quot;: 2}
+   assert count([]) == {}
+   print(&quot;ok&quot;)
+
+   python3 captures.py sample prints:
+
+   2026-11 2
+   2026-12 1
+
+   git add captures.py test_names.py sample
+   git commit -m &quot;count the screenshots of each month&quot;
+
+   For your own shots: python3 captures.py ~/Pictures/Screenshots.
+   The folder exists once you have taken a screenshot.
+
+3. README.md:
+
+   # captures
+
+   Counts the screenshots in a folder, month by month.
+
+   Run:
+
+       python3 captures.py sample
+
+   Tests:
+
+       python3 test_names.py
+
+4. Three lines: the first and the last commit did not touch the
+   file.
+
+   f76356e count the screenshots of each month
+   7d15e6f ignore names that are not screenshots
+   e94f1fa find the month in a screenshot&#x27;s name
+
+   The largest step is the fourth: 6 files changed, 22
+   insertions(+), 1 deletion(-).
+
+5. e94f1fa 6) def month(name):
+   7d15e6f 7)     if re.search(r&quot;^\d{4}-\d{2}-\d{2}_&quot;, name):
+   7d15e6f 8)         return name[:7]
+   7d15e6f 9)     return None
+
+   The line was written in the second commit, and blame names the
+   third. The third commit moved it four spaces to the right, and
+   for git that is an old line out and a new line in.
+
+   git --no-pager show --stat 7d15e6f prints the author, the date,
+   and then:
+
+       ignore names that are not screenshots
+
+       month gave notes.t for notes.txt, which is no month.
+
+    captures.py   | 7 ++++++-
+    test_names.py | 1 +
+    2 files changed, 7 insertions(+), 1 deletion(-)
+
+   The diff shows that a check was added. Only the body says which
+   wrong answer made it necessary.
+
+6. ModuleNotFoundError: No module named &#x27;captures&#x27;
+   ok
+   ok
+   ok
+   ok
+
+   Only the first step, the test alone, cannot run.
+
+7. Six lines, two of them errors: the first as before, and the
+   third, AssertionError, where the new claim stood without the
+   code that keeps it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many ideas does one commit hold?</p><details><summary>show answer</summary><p>One.</p></details></div>
-<div class="quiz"><p>Fill the gap: git ___ -m &quot;add tests&quot; saves what was added.</p><details><summary>show answer</summary><p>commit</p></details></div>
-<div class="quiz"><p>Which comes first in a project others can trust: the code, the tests or the README?</p><details><summary>show answer</summary><p>The tests.</p></details></div>
+<div class="quiz"><p><code>git log</code> lists the newest commit first. Why does it come out in that order, and which option shows a project&#x27;s story from its beginning?</p><details><summary>show answer</summary><p>Git starts at <code>HEAD</code> and follows each commit to its parent, so it meets the newest first. <code>git log --reverse</code> turns the finished list round and puts the oldest on top.</p></details></div>
+<div class="quiz"><p>In a git repository, <code>git blame</code> names commit B in front of a line that was first typed in the older commit A. Commit B only indented that line. Why does blame name B?</p><details><summary>show answer</summary><p>Git compares whole lines. An indented line has different bytes, so for git the old line was removed and a new one added in B. Blame names the last commit that touched a line; the diff of B shows, with a minus, what stood there before.</p></details></div>
+<div class="quiz"><p>A git history has a commit that holds only a new test, which fails, and the code that makes it pass comes in the next commit. What is the cost of saving it that way?</p><details><summary>show answer</summary><p>The project does not run at that commit. Anyone who visits it meets a failure that is no bug, and <code>git bisect run</code>, which tests commits by a command&#x27;s exit code, can be sent the wrong way. Commit the test together with the code that makes it pass.</p></details></div>
+<div class="quiz"><p>A project is saved in git as one commit named &quot;final&quot; that holds every file. What can <code>git log --stat</code>, <code>git log -- FILE</code> and <code>git blame</code> no longer tell a reader?</p><details><summary>show answer</summary><p>Nothing about how it grew. There is one step, so there is no order, every file was &quot;changed&quot; in that step, and every line is blamed on it. The reader cannot learn which part came first or why any line exists.</p></details></div>
+<div class="quiz"><p>In a git repository with forty commits, <code>git log --oneline -- notes.py</code> prints two lines. What does that say, and how can git tell without reading the file forty times?</p><details><summary>show answer</summary><p>Only two commits changed <code>notes.py</code>. For each commit git compares the name of the file&#x27;s blob with the name in the parent&#x27;s tree. The name is the hash of the content, so equal names mean an unchanged file.</p></details></div>
+<div class="quiz"><p>A commit changes <code>if n &gt; 0</code> to <code>if n &gt;= 0</code>, and its message is the one word &quot;fix&quot;. What is missing, and where in a commit message does it belong?</p><details><summary>show answer</summary><p>The reason: which wrong answer the old line gave. The subject should say what the commit does, and a body under it, written with a second <code>-m</code>, should say why, because the diff shows the change and not the trouble that caused it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>One huge commit named <code>final</code>: no one can tell what it changed, or go back to a step. Commit each idea on its own.</li><li>A commit that holds a password or a key: it stays in the history even after you delete the file. Keep secrets out before you <code>git add</code>.</li><li>A README written first and never changed: it describes code that no longer exists. Write it last, and change it with the code.</li></ul>
+<ul><li>Saving a whole project as one commit named <code>final</code>. Nobody can read how it grew or go back to a step. Commit each idea when its test passes.</li><li>Committing a failing test alone, to prove it came first. That step of the history cannot run. Write the test first, and commit it with the code that makes it pass.</li><li>A subject that says <code>fix</code> or <code>changes</code>. The log becomes a list of words that tell nothing. Say what the commit does, and add a body when the reason is not in the diff.</li><li>Taking the commit that blame names for the origin of a line. It is the last commit that touched the line, and that may have been an indent. Look at that commit&#x27;s diff for what stood there before.</li><li>Forgetting <code>git switch main</code> after a visit to an old commit. You stand on no branch, and new commits there belong to none. Switch back before you work.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A history that is written to be read tells the order in which a program grew and the reason for each part.</li><li><code>git log --reverse</code> reads it from the start, <code>--stat</code> shows where each step worked, <code>-- FILE</code> follows one file, and <code>git blame</code> leads from a line to its commit and message.</li><li>A readable history has one idea in each commit, a subject that says what and a body that says why, and tests that pass at every step.</li><li>Every commit is a whole snapshot that can be put back into the folder and run.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the bookshelf project and its README.</p><button class="finish" data-id="proj-captures" data-after="rust-small-tool"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the bookshelf project, whose README makes claims about the code that you test like the code itself.</p><button class="finish" data-id="proj-captures" data-after="rust-small-tool"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

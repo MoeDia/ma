@@ -2,64 +2,196 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A first Textual app</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>A first Textual app</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which kind of host serves files as they are and runs no code? <span class="from">· <a href="web-publish.html">Your site as plain files</a></span></p><details><summary>show answer</summary><p>a static host</p></details></div><div class="quiz"><p>Fill the gap: <code>response.___</code> is true for a status from 200 to 299. <span class="from">· <a href="js-fetch.html">Fetch reads your books</a></span></p><details><summary>show answer</summary><p><code>ok</code></p></details></div><div class="quiz"><p>A pg_dump file is restored with psql into a database that already holds the same tables. Why is the result worse than a plain failure? <span class="from">· <a href="sql-backups.html">pg_dump keeps a copy, psql puts it back</a></span></p><details><summary>show answer</summary><p>psql goes on after each error. CREATE TABLE is refused, and COPY is refused where a key catches the repeated rows, but a table with no key takes all its rows a second time. The database ends up half changed. Restore into a new, empty database, or with <code>psql -1</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>Your terminal can show more than lines of text. It can show a whole app, with colours, keys and a mouse.</p>
-<p class="term"><dfn>Textual</dfn> a Python library that draws apps in the terminal, in colour, with keys and a mouse</p>
-<p class="term"><dfn>widget</dfn> one part of a Textual screen: a line of text, an input box, a button</p>
-<p class="term"><dfn>Python class</dfn> a recipe for a kind of thing: class Hello(App) is an App with your changes added</p>
-<p>Write <code>class Hello(App)</code>. Inside it, a method named <code>compose</code> says which widgets the screen holds, one <code>yield</code> for each. Textual calls <code>compose</code> once and draws what it finds, top to bottom, in the order you yield them.</p>
-<p class="term"><dfn>self</dfn> a method&#x27;s first name in its brackets: the value the method belongs to, here the app itself</p>
-<p class="term"><dfn>yield</dfn> hands one value out of a function, then goes on from there for the next one</p>
-<p><code>run()</code> takes over the terminal. It sends the keys to the app, redraws when a widget changes, and gives the terminal back when you quit. The line <code>if __name__ == &quot;__main__&quot;:</code> keeps <code>run()</code> from starting when other code only imports your app.</p>
-<p>Textual is not part of Python. uv brings it for each run, kept apart from the PC&#x27;s own Python. The first run downloads it, so it needs the internet once.</p>
-<p class="term"><dfn>uv run --with</dfn> uv run --with textual FILE runs a Python file with that package, kept apart from the PC&#x27;s Python</p>
+<main><article><p class="label">programming · 30 min</p><h1>A first Textual app</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A site&#x27;s pages link to their stylesheet with <code>href=&quot;/style.css&quot;</code>. On the author&#x27;s PC, served at <code>http://localhost:8000/</code>, everything works. A host then serves the same folder at <code>https://example.org/you/</code>. What happens to the style, and what is the repair? <span class="from">· <a href="web-publish.html">Your site as plain files</a></span></p><details><summary>show answer</summary><p>The style is lost. A URL that starts with <code>/</code> is completed from the host&#x27;s name alone, so the browser asks for <code>https://example.org/style.css</code>, outside the folder, and gets a 404 or someone else&#x27;s file. Write <code>href=&quot;style.css&quot;</code>: a relative URL is completed from the address of the page, so it follows the folder wherever it is served.</p></details></div><div class="quiz"><p>Reading data with <code>fetch</code> in JavaScript takes two awaits: <code>await fetch(url)</code> and then <code>await response.json()</code>. What arrives at each? <span class="from">· <a href="js-fetch.html">Fetch reads your books</a></span></p><details><summary>show answer</summary><p>The first is fulfilled when the head of the HTTP response has arrived: the status line and the headers. The body may still be on its way. The second waits for the whole body and parses it as JSON into arrays, objects and values.</p></details></div><div class="quiz"><p>Minutes are in a table sittings, names in a table authors, and a table books links the two. Describe how one SQL query gives the minutes of each author. <span class="from">· <a href="proj-minutes.html">Project: minutes by author</a></span></p><details><summary>show answer</summary><p>FROM joins the three tables, the foreign keys to the keys they point at, which gives one wide row for each sitting with its author&#x27;s name. GROUP BY the author makes one group for each author, and <code>sum(minutes)</code> adds up each group. HAVING can then drop groups with a small sum.</p></details></div><h2 id="idea">idea</h2>
+<p>Every Python program you wrote for the terminal runs from its first line to its last, and it decides when you may type: at each <code>input()</code>. An app is the other way round. It shows a screen and waits, and you decide what comes next: this key, that key, in any order. A browser page already works like that, and you know its three parts: a tree of elements, a loop that hands events to your functions, and a stylesheet.</p>
+<p class="term"><dfn>Textual</dfn> a Python library that runs apps of that kind in the terminal: it draws a screen of text in colour, reads the keys and the mouse, and calls your methods.</p>
+<p>Textual has the same three parts, with the same shapes.</p>
+<p class="term"><dfn>widget</dfn> one part of a Textual screen: a line of text, a button, an input, a footer. Widgets form a tree, as elements do in the DOM. The app is the root, a screen is its child, and your widgets are children of the screen.</p>
+<p>You say which widgets there are in a method called <code>compose</code>. It is a generator: each <code>yield</code> hands one widget to Textual, which puts them on the screen in that order, top to bottom. Later, <code>self.query_one(&quot;#count&quot;)</code> finds a widget by a CSS selector, as <code>querySelector</code> does in a page.</p>
+<p class="term"><dfn>message</dfn> an object that says something happened: a key was pressed, a button was clicked, the tree is ready. Messages wait in a queue. The app takes one at a time and calls the method whose name fits: <code>on_key</code> for a key, <code>on_mount</code> when the tree is ready.</p>
+<p class="term"><dfn>binding</dfn> an entry in the class&#x27;s <code>BINDINGS</code> list: a key, the name of an action, and a few words for the footer. <code>(&quot;s&quot;, &quot;stamp&quot;, &quot;Stamp the day&quot;)</code> makes the key <code>s</code> call the method <code>action_stamp</code>.</p>
+<p>Nothing in your class is called by your own code. You write methods with the right names, and the loop inside <code>run()</code> calls them when their message comes up. Between messages the app waits and uses almost no processor time.</p>
+<p><code>run()</code> takes the terminal over. It switches to a second screen that the terminal keeps for such programs, reads the keys itself, and gives everything back when the app ends. <code>Ctrl+Q</code> ends a Textual app.</p>
+<p>Textual is not part of Python. <code>uv run --with textual file.py</code> brings it for the run, as it did psycopg. The first run downloads it and needs the network once.</p>
 <h2 id="example">example</h2>
-<p>Here the app runs with no screen (headless). A pilot acts in place of your hands: <code>look</code> has it leave the app with the Static&#x27;s text, and <code>print</code> shows it.</p>
+<p>The stamp counter of your home page, as a terminal app. Save it as <code>stamp_tui.py</code> in <code>~/code/python</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>from textual.app import App
-from textual.widgets import Static
+from textual.widgets import Footer, Static
 
 
-class Hello(App):
+class Stamp(App):
+    BINDINGS = [(&quot;s&quot;, &quot;stamp&quot;, &quot;Stamp the day&quot;)]
+
     def compose(self):
-        yield Static(&quot;hello, Textual&quot;)
+        yield Static(&quot;Not stamped yet.&quot;, id=&quot;count&quot;)
+        yield Footer()
+
+    def on_mount(self):
+        self.stamps = 0
+
+    def action_stamp(self):
+        self.stamps = self.stamps + 1
+        self.query_one(&quot;#count&quot;).update(f&quot;Stamps: {self.stamps}&quot;)
 
 
-def look(pilot):
-    return pilot.exit(pilot.app.query_one(Static).content)
+if __name__ == &quot;__main__&quot;:
+    Stamp().run()</pre></figure>
+<p>Neovim may mark the two imports as unknown. Its checker looks at the Python of this PC, where Textual is not installed, and the app runs all the same.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
+uv run --with textual stamp_tui.py</pre></figure>
+<p>The terminal clears. Press <code>s</code> twice, and the screen reads as below. The empty lines between are left out, and the gap in the last line depends on the width of the window:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Stamps: 2
+
+ s Stamp the day                                ▏^p palette</pre></figure>
+<p>Press <code>Ctrl+Q</code>. The app is gone and the lines that stood in the terminal before are back.</p>
+<ul><li><code>class Stamp(App)</code> inherits a whole app and adds four things to it.</li><li><code>compose</code> yields a <code>Static</code>, a widget that shows text, and a <code>Footer</code>, which lists the bindings by itself. It also lists <code>^p</code>, which is <code>Ctrl+P</code>: a palette of commands that every app has.</li><li><code>on_mount</code> runs once, when the widgets are in the tree. It gives the app a counter.</li><li><code>action_stamp</code> runs for each <code>s</code>. It changes the counter and then tells the widget its new text with <code>update</code>.</li></ul>
+<p>An app can also be run with no terminal at all, and driven by a program. Textual calls that program a pilot. It is how the outputs in these lessons are made, and how an app is tested.</p>
+<p class="term"><dfn>async def</dfn> a function that can wait in the middle and let others run meanwhile. Calling it does not run it: <code>asyncio.run(main())</code> runs it, and inside one, <code>await</code> waits for another. They are the same two words as in JavaScript, with the same meaning.</p>
+<p>Save this as <code>stamp_pilot.py</code> beside the app:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import asyncio
+
+from stamp_tui import Stamp
 
 
-print(Hello().run(headless=True, auto_pilot=look))</pre></figure>
-<p>Save it as <code>look.py</code> in <code>~/code/python</code> and run <code>uv run --with textual look.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>hello, Textual</pre></figure>
+def show(widget, depth=0):
+    print(&quot;  &quot; * depth + type(widget).__name__, widget.id or &quot;&quot;)
+    for child in widget.children:
+        show(child, depth + 1)
+
+
+async def main():
+    app = Stamp()
+    async with app.run_test() as pilot:
+        show(app)
+        print(app.query_one(&quot;#count&quot;).content)
+        await pilot.press(&quot;s&quot;, &quot;s&quot;, &quot;x&quot;, &quot;s&quot;)
+        print(app.query_one(&quot;#count&quot;).content)
+
+
+asyncio.run(main())</pre></figure>
+<p><code>app.run_test()</code> starts the app without a screen, and <code>async with</code> is a <code>with</code> block whose start and end may wait. <code>pilot.press</code> sends keys and waits until the app has handled them. Predict the last line: four keys are pressed.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>uv run --with textual stamp_pilot.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Stamp
+  Screen _default
+    Static count
+    Footer
+Not stamped yet.
+Stamps: 3</pre></figure>
+<p>The first four lines are the tree, printed by the recursive <code>show</code>: the app, the one screen every app gets, and your two widgets. Three stamps, not four: <code>x</code> has no binding, so its message found no method and was dropped. Importing <code>stamp_tui</code> did not start the app, because <code>run()</code> stands under <code>if __name__ == &quot;__main__&quot;:</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>What happens between your finger and the new text:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> terminal              inside run()                    your class
+ --------              ------------                    ----------
+ you press s   ---&gt;    bytes arrive
+                       they become a message: Key s
+                       the message joins the queue
+                       the loop takes the next one
+                       a binding for s?    yes   ---&gt;  action_stamp()
+                                                         stamps = 1
+                                                         update(...)
+                       the Static is marked as
+                       changed                   &lt;---  returns
+                       draw what changed
+ new text      &lt;---    write it to the terminal
+                       wait for the next message</pre></figure>
+<p>It is the event loop of a browser page: one queue, one message at a time, and a handler that must return before anything else can happen. A handler that sleeps for five seconds freezes the app for five seconds. Keys pressed meanwhile wait in the queue and are all handled afterwards.</p>
+<p>The screen changes only after your method returns, and only where a widget said it changed. That is why the counter needs two steps. <code>self.stamps</code> is a plain attribute of an object. Setting it changes a number in memory, and nothing watches it. The widget is a node of the tree, and <code>update</code> both stores the new text and marks the node for drawing. It is the same pair as a variable and <code>textContent</code> in a page.</p>
+<p>The tree does not exist while the class is being read, nor inside <code>compose</code> before the widgets are handed over. A query made too early finds nothing. <code>on_mount</code> is the first moment at which every widget of <code>compose</code> can be found, as a module script runs when the page&#x27;s tree is complete.</p>
+<p>While the app runs, the terminal is its canvas. Textual takes <code>print</code> away for that time, so a <code>print</code> in a handler shows nothing. To see a value, put it into a widget. An error in a handler ends the app: Textual gives the terminal back first and then prints the traceback in a frame, with the error&#x27;s name on the last line.</p>
+<p>The keys also come to Textual as they are. <code>Ctrl+C</code> does not end the app, as it would end a plain program. It arrives as a key like any other, and Textual answers it with a note that names <code>Ctrl+Q</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write <code>hello_tui.py</code>, a Textual app with a line of text and a footer, and run it.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim hello_tui.py</code>, press <code>i</code>, and type the app: import <code>App</code> from <code>textual.app</code>, and <code>Footer</code> and <code>Static</code> from <code>textual.widgets</code>. Make <code>class HelloApp(App):</code> with a <code>compose</code> that yields <code>Static(&quot;hello, Textual&quot;)</code>, then <code>Footer()</code>. At the left edge, add <code>if __name__ == &quot;__main__&quot;:</code> and under it <code>HelloApp().run()</code>.</p>
-<p>Neovim&#x27;s Python checker may mark the imports: it cannot see the packages uv brings. The app still runs. Press Esc, type <code>:wq</code>.</p>
-<p>Type <code>uv run --with textual hello_tui.py</code>. Press Ctrl+Q to leave. Then predict: where would a second <code>yield Static(&quot;Ada&quot;)</code> appear? Add it under the first, and run again.</p>
-<details class="hint"><summary>show hint</summary><pre>yield gives Textual one widget. Widgets stack from the top, in the order you yield them.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>hello_tui.py:
+<p>Write a tally: a number that keys move up and down.</p>
+<ol><li>In <code>~/code/python</code>, write <code>tally_tui.py</code>. The class <code>Tally</code> has three bindings: <code>u</code> for the action <code>up</code>, <code>d</code> for <code>down</code>, <code>r</code> for <code>reset</code>. <code>compose</code> yields a <code>Static(&quot;0&quot;, id=&quot;count&quot;)</code>, a <code>Static(&quot;no key yet&quot;, id=&quot;last&quot;)</code> and a <code>Footer</code>. <code>on_mount</code> sets <code>self.count = 0</code>. A method <code>show</code> puts <code>str(self.count)</code> into <code>#count</code>. The three actions change <code>self.count</code> and call <code>show</code>.</li><li>Run it with <code>uv run --with textual tally_tui.py</code>. Press <code>u</code>, <code>u</code>, <code>d</code>, then <code>Ctrl+Q</code>.</li><li>Predict first. Add a method <code>on_key(self, event)</code> that puts <code>f&quot;last key: {event.key}&quot;</code> into <code>#last</code>. When you press <code>u</code>, which runs: the action, <code>on_key</code>, or both?</li><li>Write <code>tally_pilot.py</code>: it presses <code>u</code>, <code>u</code>, <code>d</code>, <code>x</code>, <code>u</code> and prints the content of both Statics. Predict the two lines, then run it.</li><li>Predict the name Textual gives the space bar, <code>Enter</code>, and <code>Ctrl+A</code>. Make the pilot press <code>&quot;space&quot;</code>, <code>&quot;enter&quot;</code> and <code>&quot;ctrl+a&quot;</code>, one at a time, printing <code>#last</code> after each, or press them yourself in the running app.</li><li>Break it and predict. In <code>show</code>, change <code>&quot;#count&quot;</code> to <code>&quot;#total&quot;</code>. Run the app and press <code>u</code>. What happens to the app, and to the terminal? Put it back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A binding and on_key are two different ways to hear of the same
+key. For step 4: count only the keys that have a binding, and
+ask which key was the last one pressed. For step 6: query_one
+must find exactly one widget, and an error in a handler ends
+the app.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>tally_tui.py:
 
 from textual.app import App
 from textual.widgets import Footer, Static
 
 
-class HelloApp(App):
+class Tally(App):
+    BINDINGS = [(&quot;u&quot;, &quot;up&quot;, &quot;Up&quot;), (&quot;d&quot;, &quot;down&quot;, &quot;Down&quot;),
+                (&quot;r&quot;, &quot;reset&quot;, &quot;Reset&quot;)]
+
     def compose(self):
-        yield Static(&quot;hello, Textual&quot;)
+        yield Static(&quot;0&quot;, id=&quot;count&quot;)
+        yield Static(&quot;no key yet&quot;, id=&quot;last&quot;)
         yield Footer()
+
+    def on_mount(self):
+        self.count = 0
+
+    def show(self):
+        self.query_one(&quot;#count&quot;).update(str(self.count))
+
+    def action_up(self):
+        self.count = self.count + 1
+        self.show()
+
+    def action_down(self):
+        self.count = self.count - 1
+        self.show()
+
+    def action_reset(self):
+        self.count = 0
+        self.show()
+
+    def on_key(self, event):
+        self.query_one(&quot;#last&quot;).update(f&quot;last key: {event.key}&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
-    HelloApp().run()
+    Tally().run()
 
-The screen shows hello, Textual at the top. The Footer is the bottom line; it lists keys, here ^p, which is Ctrl+P, for a palette of commands. A second yield Static(&quot;Ada&quot;) puts Ada under the first line, above the Footer.</pre></details>
+3. Both. The key is one message. on_key hears every key, and
+   the binding then runs its action. After u, u, d the screen
+   says 1 and &quot;last key: d&quot;.
+
+4. tally_pilot.py:
+
+import asyncio
+
+from tally_tui import Tally
+
+
+async def main():
+    app = Tally()
+    async with app.run_test() as pilot:
+        await pilot.press(&quot;u&quot;, &quot;u&quot;, &quot;d&quot;, &quot;x&quot;, &quot;u&quot;)
+        print(app.query_one(&quot;#count&quot;).content)
+        print(app.query_one(&quot;#last&quot;).content)
+
+
+asyncio.run(main())
+
+   It prints 2 and &quot;last key: u&quot;. Up, up, down, up is 2. The x
+   moved nothing, but on_key heard it: for a moment the second
+   line said &quot;last key: x&quot;.
+
+5. space, enter and ctrl+a. A key that prints a letter has that
+   letter as its name; the others have a word. In the app,
+   Ctrl+A shows &quot;last key: ctrl+a&quot; and changes nothing else.
+
+6. The app ends at the first u. The terminal comes back, and a
+   framed traceback points at the line in show. Its last line:
+   NoMatches: No nodes match &#x27;#total&#x27; on Screen(id=&#x27;_default&#x27;)
+   Where a page&#x27;s querySelector would give null, query_one
+   raises an error, and an error in a handler ends the app.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which method lists the widgets of a screen?</p><details><summary>show answer</summary><p>compose</p></details></div>
-<div class="quiz"><p>Which keyword hands one widget to Textual?</p><details><summary>show answer</summary><p>yield</p></details></div>
-<div class="quiz"><p>Which keys leave a Textual app?</p><details><summary>show answer</summary><p>Ctrl+Q</p></details></div>
+<div class="quiz"><p>In a Textual app, a method changes <code>self.stamps</code> from 2 to 3 and does nothing else. The screen still says &quot;Stamps: 2&quot;. Why, and what is missing?</p><details><summary>show answer</summary><p><code>self.stamps</code> is a plain attribute: setting it changes a number in memory, and nothing watches it. The screen is drawn from the tree of widgets, and only a widget that was told its new content is drawn again. The method must also call something like <code>self.query_one(&quot;#count&quot;).update(f&quot;Stamps: {self.stamps}&quot;)</code>. It is the same as changing a variable in a web page without setting <code>textContent</code>.</p></details></div>
+<div class="quiz"><p>A handler in a Textual app calls <code>time.sleep(5)</code>. During those five seconds the user presses three keys. What do they see, and when are the keys handled?</p><details><summary>show answer</summary><p>Nothing changes for five seconds: the app is frozen. It has one loop that takes one message at a time, and the next message waits until the running handler returns. The three keys are in the queue. When the sleep ends, the screen is drawn and the three keys are handled one after another. A browser page behaves the same way while a function runs.</p></details></div>
+<div class="quiz"><p>In Textual, <code>compose</code> yields three widgets. Why can code in <code>on_mount</code> find them with <code>query_one</code>, while code that runs when the app object is made cannot?</p><details><summary>show answer</summary><p>The tree is built after the app has started: Textual calls <code>compose</code>, takes each yielded widget and puts it under the screen. Before that there is no screen and no widget to find. <code>on_mount</code> is called when the widgets are in the tree, so it is the first safe place for a query, as a module script in a page runs once the DOM is complete.</p></details></div>
+<div class="quiz"><p>A Textual app has the binding <code>(&quot;s&quot;, &quot;stamp&quot;, &quot;Stamp&quot;)</code> and also a method <code>on_key</code>. The user presses <code>x</code>, then <code>s</code>. Which methods run for each key?</p><details><summary>show answer</summary><p>For <code>x</code>: only <code>on_key</code>, since no binding names that key. For <code>s</code>: <code>on_key</code>, and <code>action_stamp</code> through the binding. A key press is one message; <code>on_key</code> hears every key, and a binding adds an action for one key. A key with neither is dropped without an error.</p></details></div>
+<div class="quiz"><p>You add <code>print(self.count)</code> to a handler of a Textual app to see a value. Nothing appears while the app runs in the terminal. Why, and how do you see the value?</p><details><summary>show answer</summary><p>While it runs, the app owns the terminal: the whole window is its picture, drawn by Textual, and Textual takes <code>print</code> away so stray text cannot spoil the picture. Put the value into a widget, for example a Static that you update, or check it from a test that drives the app with <code>run_test()</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>self</code> in <code>def compose(self):</code>: Textual stops with compose() takes 0 positional arguments but 1 was given. Every method starts with <code>self</code>.</li><li>Writing <code>return</code> for the first widget: <code>compose</code> ends there, and the screen stays almost empty. Use <code>yield</code> for each widget.</li><li>Closing the window to leave: the terminal may be left in a muddle. Press Ctrl+Q, so Textual gives the terminal back clean.</li></ul>
+<ul><li>Leaving out <code>self</code> in <code>def compose(self):</code>. The app stops with &quot;compose() takes 0 positional arguments but 1 was given&quot;. Every method starts with <code>self</code>.</li><li>Writing <code>return</code> where <code>yield</code> belongs in <code>compose</code>. With a <code>yield</code> further down, the generator ends at the <code>return</code> and the screen stays empty. With none, the app stops with &quot;&#x27;Static&#x27; object is not iterable&quot;. Use one <code>yield</code> for each widget.</li><li>Running the file with plain <code>python3</code>. It stops with &quot;No module named &#x27;textual&#x27;&quot;. Run it with <code>uv run --with textual</code>.</li><li>Changing an attribute and expecting the screen to follow. Tell the widget: <code>update</code> for a Static.</li><li>Pressing <code>Ctrl+C</code> again and again, or closing the window, to get out. The app only shows a note. <code>Ctrl+Q</code> ends it and gives the terminal back clean.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A Textual app is a tree of widgets and a loop: messages wait in a queue, and the loop calls your methods one at a time.</li><li><code>compose</code> yields the widgets; <code>on_mount</code> is the first place where they can be found with <code>query_one</code>.</li><li>A binding ties a key to an <code>action_</code> method; <code>on_key</code> hears every key.</li><li>The screen follows the widgets, not your variables: change a widget to change the screen.</li><li><code>run_test()</code> runs an app without a terminal, and its pilot presses the keys.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, more widgets, and the desktop&#x27;s colours through Textual&#x27;s CSS.</p><button class="finish" data-id="textual-first-app" data-after="web-publish"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the third part: a stylesheet for the widgets in the desktop&#x27;s colours, messages that climb the tree, and values the screen follows by itself.</p><button class="finish" data-id="textual-first-app" data-after="web-publish"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

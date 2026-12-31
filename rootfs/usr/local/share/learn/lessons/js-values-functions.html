@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>JavaScript, the language: values and functions</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>JavaScript, the language: values and functions</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A browser turns HTML and CSS into a picture in four steps. Name them in order, and say what each one produces. <span class="from">· <a href="browser-renders.html">From text to pixels: how the browser draws a page</a></span></p><details><summary>show answer</summary><p>Parse: the text becomes the tree of elements, and the CSS becomes rules. Values: every element gets one computed value for every property. Layout: every box gets a size and a place in pixels. Paint: the pixels of each box are filled in.</p></details></div><div class="quiz"><p>In a flex row, one item has <code>margin-left: auto</code>. Where does it go, and what happens to the items after it? <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p>It moves as far right as it can, and the items after it move with it to the right end. An auto margin claims the row&#x27;s free space, so all of the empty room ends up to the left of that item.</p></details></div><div class="quiz"><p>Students take many courses and a course has many students. Why can neither SQL table hold this in a foreign key column, and what is made instead? <span class="from">· <a href="sql-design.html">One fact in one place: designing tables</a></span></p><details><summary>show answer</summary><p>Each side would need many values in one cell. A third table, a joining table, holds one row for each pair: a foreign key to students and one to courses, with the pair as primary key.</p></details></div><h2 id="idea">idea</h2>
+<p>A script is a program in JavaScript. You can program already: values with types, names, lists and dictionaries, functions as values, closures. JavaScript has all of them under other spellings. The spelling is not the problem. The problem is the few places where a line that looks like Python does something else, and does it silently. This lesson crosses the common ground fast and stops at those places.</p>
+<p class="term"><dfn>node</dfn> a program that runs JavaScript in the terminal, without a browser: <code>node file.mjs</code>. It has the language and <code>console.log</code>, and no page.</p>
+<p>A file whose name ends in <code>.mjs</code> is a module, the kind of JavaScript file your pages will load. Every file of this course is one. Blocks are marked by braces, not by indenting, and a statement ends with a semicolon. A name has to be declared before it is used.</p>
+<p class="term"><dfn>const and let</dfn> <code>const title = &quot;Kokoro&quot;;</code> makes a name that can never be given another value. <code>let page = 1;</code> makes one that can. Both exist only inside the braces they stand in.</p>
+<p>There is one type of number, the float you met in Python: <code>7 / 2</code> is <code>3.5</code>, and <code>Math.floor</code> cuts it to 3. In backticks, <code>${page}</code> puts a value into a string, as an f-string does.</p>
+<p class="term"><dfn>undefined</dfn> the value of everything that was never given one: a name declared without a value, an item past the end of a list, a missing key, a parameter nobody passed, the result of a function that returns nothing. <code>null</code> is a second nothing, the one a programmer writes on purpose, like Python&#x27;s <code>None</code>.</p>
+<p>Where Python stops with an IndexError or a KeyError, JavaScript hands you <code>undefined</code> and goes on.</p>
+<p class="term"><dfn>===</dfn> &quot;the same type and the same value&quot;. The older <code>==</code> first converts one side to the type of the other, so <code>1 == &quot;1&quot;</code> is true. Write <code>===</code> and <code>!==</code>, always.</p>
+<p class="term"><dfn>array and object</dfn> an array is Python&#x27;s list: <code>[1, 2, 3]</code>, with <code>.length</code>. An object is Python&#x27;s dictionary with strings as keys: <code>{ title: &quot;Kokoro&quot;, pages: 248 }</code>. A key is read as <code>book.title</code> or <code>book[&quot;title&quot;]</code>.</p>
+<p class="term"><dfn>arrow function</dfn> a function written as a value: <code>(x) =&gt; x * 2</code>. One expression after the arrow is the result. With braces after the arrow it is a block, and needs <code>return</code>.</p>
+<p><code>function double(x) { return x * 2; }</code> is the long form, like <code>def</code>. A function is a value, and it keeps the variables around it alive, as a closure does in Lua.</p>
+<h2 id="example">example</h2>
+<p>Make a folder and a first file, <code>values.mjs</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/js &amp;&amp; cd ~/code/js
+nvim values.mjs</pre></figure>
+<figure class="code"><figcaption>js</figcaption><pre>const title = &quot;Kokoro&quot;;
+let page = 124;
+page = page + 1;
+console.log(`${title}: page ${page}`);
+console.log(typeof page, typeof title, typeof true);
+console.log(7 / 2, Math.floor(7 / 2), 0.1 + 0.2);
+console.log(&quot;3&quot; + 4, &quot;3&quot; * 4);
+console.log(1 == &quot;1&quot;, 1 === &quot;1&quot;);</pre></figure>
+<p>Predict each of the five lines, then run <code>node values.mjs</code>.</p>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro: page 125
+number string boolean
+3.5 3 0.30000000000000004
+34 12
+true false</pre></figure>
+<p><code>typeof</code> gives the name of a value&#x27;s type. A whole number and a fraction are both <code>number</code>, and <code>0.1 + 0.2</code> shows the same float as in Python. The fourth line is the first trap. With a string on one side, <code>+</code> joins text and turns the number into text. <code>*</code> knows only numbers, so it turns the string into a number. Python refuses <code>&quot;3&quot; + 4</code> with a TypeError. JavaScript converts and says nothing. The same converting is what makes <code>==</code> unsafe, as the last line shows.</p>
+<p>Now lists, dictionaries and functions. Save <code>shelf.mjs</code>:</p>
+<figure class="code"><figcaption>js</figcaption><pre>const books = [
+  { title: &quot;Kokoro&quot;, pages: 248 },
+  { title: &quot;The Tale of Genji&quot;, pages: 970 },
+  { title: &quot;The Sound of Waves&quot;, pages: 175 },
+];
+
+function isLong(book) {
+  return book.pages &gt; 200;
+}
+
+const long = books.filter(isLong);
+const titles = long.map((book) =&gt; book.title);
+console.log(titles);
+console.log(books.length, books[0].title);
+console.log(books[5], books[0].author);
+console.log(books[5].title);</pre></figure>
+<p><code>filter</code> calls the function for each item and keeps the items for which it answers true. <code>map</code> calls it for each item and collects the results. In Python both are comprehensions. Predict the four prints, the last two with care.</p>
+<figure class="code"><figcaption>output</figcaption><pre>[ &#x27;Kokoro&#x27;, &#x27;The Tale of Genji&#x27; ]
+3 Kokoro
+undefined undefined
+file:///home/you/code/js/shelf.mjs:16
+console.log(books[5].title);
+                     ^
+
+TypeError: Cannot read properties of undefined (reading &#x27;title&#x27;)
+    at file:///home/you/code/js/shelf.mjs:16:22</pre></figure>
+<p>A few lines about node itself follow. This is the case that surprises. A sixth book does not exist, and no book has an author, yet the third print ran without complaint and showed <code>undefined</code> twice. The error came one step later, when the program asked <code>undefined</code> for its <code>title</code>. The message names what was read and from what. It does not name the mistake, which was the 5. In a longer program the <code>undefined</code> can travel through ten lines before something reads a key from it. Read this error backwards: which value before the dot was <code>undefined</code>, and where did it come from?</p>
+<h2 id="deeper">deeper</h2>
+<p>The common ground, side by side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Python                        JavaScript
+ x = 5                         let x = 5;   or   const x = 5;
+ None, True, False             null, true, false
+ and, or, not                  &amp;&amp;, ||, !
+ if x &gt; 3: ... elif ...        if (x &gt; 3) { } else if ( ) { }
+ # a note                      // a note
+ print(x)                      console.log(x);
+ 7 // 2                        Math.floor(7 / 2)
+ f&quot;{title}: {n}&quot;               `${title}: ${n}`
+ len(a), a.append(x)           a.length, a.push(x)
+ d[&quot;title&quot;]                    d.title   or   d[&quot;title&quot;]
+ a == b    the same content    no sign for lists and objects
+ a is b    the same object     a === b
+ def f(x): return x * 2        function f(x) { return x * 2; }
+ lambda x: x * 2               (x) =&gt; x * 2
+ [x * 2 for x in a]            a.map((x) =&gt; x * 2)
+ [x for x in a if x &gt; 1]       a.filter((x) =&gt; x &gt; 1)
+ for x in a:                   for (const x of a) { }</pre></figure>
+<p>Three rules explain most surprises.</p>
+<p>A number is always a 64-bit float. Whole numbers are exact up to 2 to the power 53, and <code>2 ** 53 + 1</code> prints <code>9007199254740992</code>, one too few. Python&#x27;s <code>int</code> has no such limit.</p>
+<p><code>const</code> fixes the name, not the value. It is the picture of names and objects you know from Python: <code>const books = []</code> ties the name to one array for good, and <code>books.push(x)</code> still changes that array. For the same reason <code>===</code> on two arrays or two objects asks whether they are one object, like Python&#x27;s <code>is</code>: <code>[1, 2] === [1, 2]</code> is false.</p>
+<p>Values are converted where Python would stop. In arithmetic <code>null</code> counts as 0, and <code>undefined</code> gives <code>NaN</code>, &quot;not a number&quot;, which spreads through every sum it meets. Sorting converts too:</p>
+<figure class="code"><figcaption>js</figcaption><pre>console.log([10, 9, 1].sort());
+console.log([10, 9, 1].sort((a, b) =&gt; a - b));</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[ 1, 10, 9 ]
+[ 1, 9, 10 ]</pre></figure>
+<p>Without a function, <code>sort</code> compares the items as text, and the text <code>10</code> comes before <code>9</code>. The function is asked about two items at a time: a negative answer puts <code>a</code> first.</p>
+<p>One word has no twin in Python. A function stored in an object is a method, and inside it <code>this</code> is the object in front of the dot at the moment of the call:</p>
+<figure class="code"><figcaption>js</figcaption><pre>const book = {
+  title: &quot;Kokoro&quot;,
+  describe() {
+    return `${this.title} is on the shelf`;
+  },
+};
+console.log(book.describe());
+const loose = book.describe;
+console.log(loose());</pre></figure>
+<p>The first call prints <code>Kokoro is on the shelf</code>. The second has no dot and no object, <code>this</code> is <code>undefined</code>, and you meet the error of the example again. Python&#x27;s <code>book.describe</code> remembers its object. JavaScript decides at every call. An arrow function has no <code>this</code> of its own and uses the one of the place it was written in.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/js</code>.</p>
+<ol><li>Write <code>progress.mjs</code>. A <code>const books</code> holds three objects with <code>title</code>, <code>pages</code> and <code>read</code>, the page you reached: Kokoro, 248 and 124; The Tale of Genji, 970 and 97; The Sound of Waves, 175 and <code>null</code>. A function <code>percent(book)</code> returns <code>Math.floor(book.read * 100 / book.pages)</code>. A <code>for (const book of books)</code> loop prints lines like <code>Kokoro: 50 %</code>. Predict the third line, then run it.</li><li>Repair it. <code>percent</code> returns <code>null</code> when <code>book.read === null</code>. A second function, <code>line(book)</code>, returns the text for one book, with <code>not started</code> in place of the percent when it is <code>null</code>.</li><li>With <code>filter</code>, make <code>started</code>, the books that have a page. Print their titles with <code>map</code>. Then predict and print <code>started.map((book) =&gt; book.read).sort()</code>. Make it right.</li><li>Change one thing and predict. At the end add <code>books.push({ title: &quot;Botchan&quot;, pages: 176, read: null });</code> and print <code>books.length</code> and <code>started.length</code>. Then add <code>books = [];</code> as the last line, run it, and delete that line again.</li><li>At the end write a function <code>makeCounter</code> that holds <code>let count = 0;</code> and returns an arrow function, which adds 1 to <code>count</code> and returns it. Make two counters, <code>a</code> and <code>b</code>. Predict <code>console.log(a(), a(), b());</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, read the third rule of the deeper section: what does null count as in arithmetic? For step 3, sort without a function compares text: which comes first, &quot;124&quot; or &quot;97&quot;? For step 4, ask what const fixes. For step 5, each call of makeCounter runs its let line once.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Kokoro: 50 %
+   The Tale of Genji: 10 %
+   The Sound of Waves: 0 %
+
+   null * 100 is 0. A book nobody opened looks like a book at
+   0 %, and no error says that a value was missing.
+
+2 and 3. progress.mjs:
+
+   const books = [
+     { title: &quot;Kokoro&quot;, pages: 248, read: 124 },
+     { title: &quot;The Tale of Genji&quot;, pages: 970, read: 97 },
+     { title: &quot;The Sound of Waves&quot;, pages: 175, read: null },
+   ];
+
+   function percent(book) {
+     if (book.read === null) {
+       return null;
+     }
+     return Math.floor(book.read * 100 / book.pages);
+   }
+
+   function line(book) {
+     const done = percent(book);
+     if (done === null) {
+       return `${book.title}: not started`;
+     }
+     return `${book.title}: ${done} %`;
+   }
+
+   for (const book of books) {
+     console.log(line(book));
+   }
+
+   const started = books.filter((book) =&gt; book.read !== null);
+   console.log(started.map((book) =&gt; book.title));
+   console.log(started.map((book) =&gt; book.read).sort());
+
+   The Sound of Waves: not started
+   [ &#x27;Kokoro&#x27;, &#x27;The Tale of Genji&#x27; ]
+   [ 124, 97 ]
+
+   Not sorted, it seems. As text, &quot;124&quot; comes before &quot;97&quot;,
+   because &quot;1&quot; comes before &quot;9&quot;. With .sort((a, b) =&gt; a - b)
+   the line is [ 97, 124 ].
+
+4. 4 2. push changed the array that the name books is tied to,
+   which const allows. started is another array, made earlier
+   from three books, and does not grow. The line books = [];
+   stops the program:
+   TypeError: Assignment to constant variable.
+
+5. function makeCounter() {
+     let count = 0;
+     return () =&gt; {
+       count = count + 1;
+       return count;
+     };
+   }
+
+   const a = makeCounter();
+   const b = makeCounter();
+   console.log(a(), a(), b());
+
+   1 2 1. Each call of makeCounter made a new count, and each
+   arrow function keeps its own alive: a closure, as in Lua.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A JavaScript array holds three items and a program reads <code>list[5]</code>. What does it get, how does Python differ, and why does the difference matter?</p><details><summary>show answer</summary><p>It gets <code>undefined</code>, with no error. Python raises an IndexError at that line. In JavaScript the program goes on, and the error shows up later, where something is read from the <code>undefined</code>, far from the line with the mistake.</p></details></div>
+<div class="quiz"><p>In JavaScript, <code>1 == &quot;1&quot;</code> is true and <code>1 === &quot;1&quot;</code> is false. What is the difference between the two signs?</p><details><summary>show answer</summary><p><code>==</code> converts one side to the type of the other before it compares, so the string becomes the number 1. <code>===</code> converts nothing: the values must have the same type and the same value. That is why <code>===</code> is the one to write.</p></details></div>
+<div class="quiz"><p>In JavaScript, <code>const list = [1, 2];</code> is followed by <code>list.push(3);</code>. Does the second line fail? Explain what <code>const</code> fixes.</p><details><summary>show answer</summary><p>It works, and the array holds three items. <code>const</code> fixes the name: <code>list</code> can never be tied to another value, so <code>list = []</code> fails. The array it is tied to can still change.</p></details></div>
+<div class="quiz"><p>In JavaScript, what does <code>[10, 9, 1].sort()</code> give, why, and how do you sort the numbers by size?</p><details><summary>show answer</summary><p><code>[1, 10, 9]</code>. Without a function, <code>sort</code> compares the items as text, and the text <code>10</code> comes before <code>9</code>. Pass a function that compares two items as numbers: <code>.sort((a, b) =&gt; a - b)</code>.</p></details></div>
+<div class="quiz"><p>A JavaScript function is written as <code>const double = (x) =&gt; { x * 2; };</code>. What does <code>double(4)</code> give, and why?</p><details><summary>show answer</summary><p><code>undefined</code>. Braces after the arrow make a block, and a block gives a result only through <code>return</code>. The line works out 8 and throws it away. Write <code>(x) =&gt; x * 2</code>, or put <code>return</code> inside the braces.</p></details></div>
+<div class="quiz"><p>In JavaScript, a method that uses <code>this.title</code> works as <code>book.describe()</code>. After <code>const f = book.describe;</code> the call <code>f()</code> fails. What rule decides what <code>this</code> is?</p><details><summary>show answer</summary><p><code>this</code> is the object in front of the dot at the moment of the call. <code>book.describe()</code> has <code>book</code> there. <code>f()</code> has no dot, so <code>this</code> is <code>undefined</code>, and reading <code>title</code> from it is a TypeError. The function does not remember the object it was taken from.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Writing <code>==</code>. It converts before it compares, so <code>0 == &quot;&quot;</code> is true. Write <code>===</code>.</li><li>Braces after an arrow and no <code>return</code>. The function gives <code>undefined</code> and nothing complains. One expression needs no braces; a block needs <code>return</code>.</li><li>Comparing two arrays with <code>===</code> to see whether they hold the same items. It asks whether they are one object. Compare their lengths and their items.</li><li><code>for (const x in list)</code>. With <code>in</code> the loop gives the positions, as the strings <code>&quot;0&quot;</code>, <code>&quot;1&quot;</code>. The items come with <code>of</code>.</li><li><code>if (list)</code> to ask whether a list has items. An empty array counts as true, unlike Python&#x27;s empty list. Ask <code>list.length &gt; 0</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>JavaScript has Python&#x27;s values under other spellings: arrays for lists, objects for dictionaries, arrow functions for lambda, <code>const</code> and <code>let</code> for names.</li><li>A missing item, key or argument is <code>undefined</code>, not an error, and the error comes later, where something is read from it.</li><li>JavaScript converts types silently in <code>+</code>, <code>*</code>, <code>==</code> and <code>sort</code>. <code>===</code> never converts.</li><li><code>const</code> fixes the name, and <code>===</code> on two objects asks whether they are one.</li><li><code>this</code> is the object in front of the dot when the function is called.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: your first module in a page, which finds an element in the tree and counts your clicks.</p><button class="finish" data-id="js-values-functions" data-after="browser-renders"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

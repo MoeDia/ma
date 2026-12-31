@@ -1,37 +1,126 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Worktrees, a second copy for a second job</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Worktrees, one repository in several folders</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Worktrees, a second copy for a second job</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which flag prints the answer and exits? <span class="from">· <a href="agents-headless.html">Headless, Claude as a command</a></span></p><details><summary>show answer</summary><p>-p (--print)</p></details></div><div class="quiz"><p>During a session with a coding agent, which usually takes more of the context: an hour of typed conversation, or one command whose output is four thousand lines? What follows for how you ask for things? <span class="from">· <a href="agents-context.html">Context: what Claude knows right now</a></span></p><details><summary>show answer</summary><p>The command. Every tool result goes into the context as text, and a long output is far larger than typed messages. So ask for what you need: the failing test&#x27;s lines and not the whole run, a search and not a whole file.</p></details></div><div class="quiz"><p>A Rust <code>&amp;str</code> is made of two numbers and a <code>String</code> of three. What are they, and why does the <code>&amp;str</code> not need the third? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>A <code>&amp;str</code> holds the address of the first byte and the length. A <code>String</code> holds address, length and the room of its heap block. A <code>&amp;str</code> only borrows bytes that something else owns: it never grows or frees them, so it has no use for the room.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>worktree</dfn> a second working folder of the same git repository, on its own branch, sharing the same history</p>
-<p>Two agents in one folder collide. Two folders do not. A worktree gives the second agent its own folder and its own branch, while both still belong to one repository.</p>
-<p>Claude Code makes one for you:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>claude --worktree NAME</pre></figure>
-<p>The short form is <code>-w NAME</code>. It makes the folder <code>.claude/worktrees/NAME/</code> on a branch called <code>worktree-NAME</code>, and starts the session there. Add <code>.claude/worktrees/</code> to the project&#x27;s <code>.gitignore</code>, or git shows the new folder as untracked files.</p>
-<p>When you leave a worktree session with no changes, Claude removes the worktree. If it holds work, it asks what to do.</p>
-<p>Git sees all of it: <code>git worktree list</code> shows every folder, and <code>git branch</code> shows the new branch.</p>
-<p>The two jobs never meet while the agents work. They meet when you merge the branches. If both changed the same lines, that is where the conflict shows, and you settle it then.</p>
-<p>In herdr this becomes one rule: one pane, one worktree, one job. When the job is done, read its branch with <code>git diff</code>, then merge it or throw it away.</p>
-<p>A subagent can be given its own worktree too, with <code>isolation: worktree</code> in its file.</p>
+<main><article><p class="label">agents · 25 min</p><h1>Worktrees, one repository in several folders</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A headless run of Claude Code (<code>claude -p</code>) needs to edit a file, and nothing was allowed beforehand. Nobody is at the keyboard. What happens to the edit, and what does the run do next? <span class="from">· <a href="agents-headless.html">Headless, Claude as a command</a></span></p><details><summary>show answer</summary><p>The edit is refused, because a call that needs a yes has nobody to give it. The refusal is added to the context like a tool result, and the loop goes on: the model usually ends with a message saying that it could not make the change. The file is as it was.</p></details></div><div class="quiz"><p>During a session with a coding agent, which usually takes more of the context: an hour of typed conversation, or one command whose output is four thousand lines? What follows for how you ask for things? <span class="from">· <a href="agents-context.html">Context: what Claude knows right now</a></span></p><details><summary>show answer</summary><p>The command. Every tool result goes into the context as text, and a long output is far larger than typed messages. So ask for what you need: the failing test&#x27;s lines and not the whole run, a search and not a whole file.</p></details></div><div class="quiz"><p>A Rust <code>&amp;str</code> is made of two numbers and a <code>String</code> of three. What are they, and why does the <code>&amp;str</code> not need the third? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>A <code>&amp;str</code> holds the address of the first byte and the length. A <code>String</code> holds address, length and the room of its heap block. A <code>&amp;str</code> only borrows bytes that something else owns: it never grows or frees them, so it has no use for the room.</p></details></div><h2 id="idea">idea</h2>
+<p>Two agents in one folder go wrong: each edits against its own old copy of the files, and they overwrite each other. The cure is a folder for each. A second clone would give one, but a clone is a second repository. Its commits stay in it until they are pushed or fetched, and two clones can each hold a branch with the same name and different commits.</p>
+<p>You know what a repository&#x27;s folder is made of. The files you see were filled in from one commit. <code>.git</code> holds the store of objects, the branches, a <code>HEAD</code> that names the branch you are on, and the index. Only the last two belong to the folder you work in. The store and the branches could serve many folders, and git lets them.</p>
+<p class="term"><dfn>worktree</dfn> one more working folder of the same repository. It has its own files, its own <code>HEAD</code> and its own index, and it shares the object store and the branches with the first folder.</p>
+<table class="keys"><tr><td><kbd>git worktree add ../NAME -b BRANCH</kbd></td><td>a new folder beside this one, on a new branch</td></tr><tr><td><kbd>git worktree list</kbd></td><td>every folder of the repository, and its branch</td></tr><tr><td><kbd>git worktree remove ../NAME</kbd></td><td>take the folder away; its branch stays</td></tr></table>
+<p>Three rules follow from the sharing.</p>
+<ul><li>A commit made in any worktree is in the one store at once. The other folders see it in <code>git log --all</code> with no push and no fetch.</li><li>A branch can be checked out in one worktree only. Each folder stands on a branch of its own.</li><li>A new worktree is filled from a commit, so it holds the tracked files and nothing else. Untracked and ignored files, such as <code>CLAUDE.local.md</code>, are not in it.</li></ul>
+<p>For agents this is the missing piece: one worktree, one branch, one agent, one job. Their work cannot collide while they work. It meets later, at a merge, where git shows every clash and you decide.</p>
+<p>Claude Code can make the worktree itself. <code>claude --worktree NAME</code>, or <code>-w NAME</code>, makes the folder <code>.claude/worktrees/NAME/</code> inside the project on a new branch <code>worktree-NAME</code>, and starts the session there. When you leave, it looks at what the worktree holds. If there are changes or commits, it asks whether to keep the folder or to remove it together with its branch.</p>
+<p>The details are in <a href="https://code.claude.com/docs/en/worktrees">the documentation</a>, and <code>git worktree -h</code> lists git&#x27;s own commands.</p>
 <h2 id="example">example</h2>
-<p>Both the Claude flag and git&#x27;s own command are on this PC.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>claude --help | grep -o -- &#x27;--worktree&#x27; | head -1
-git worktree -h 2&gt;&amp;1 | grep -c &#x27;git worktree add&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>--worktree
-1</pre></figure>
+<p>Give the practice project a second folder, for work on a <code>--max</code> option.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+git worktree add ../agents-demo-max -b max
+git worktree list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Preparing worktree (new branch &#x27;max&#x27;)
+HEAD is now at bc8e8b4 a skill, and a hook that guards commits
+/home/you/code/agents-demo     bc8e8b4 [main]
+/home/you/code/agents-demo-max bc8e8b4 [max]</pre></figure>
+<p>Your codes differ. One repository, two folders, each on its own branch, both at the same commit. Now look at what git wrote. Predict: is <code>.git</code> in the new folder a folder?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat ../agents-demo-max/.git
+cat .git/HEAD .git/worktrees/agents-demo-max/HEAD</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>gitdir: /home/you/code/agents-demo/.git/worktrees/agents-demo-max
+ref: refs/heads/main
+ref: refs/heads/max</pre></figure>
+<p>It is a file of one line. It points back into the first folder&#x27;s <code>.git</code>, where a small folder holds what is private to the new worktree: its <code>HEAD</code>, which names <code>max</code>, and its index. There is no second <code>objects</code> folder anywhere.</p>
+<p>Work in the new folder, then look from the old one. Predict what <code>cat hello.txt</code> prints there, and whether the log shows the new commit.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ../agents-demo-max
+echo two &gt;&gt; hello.txt
+git commit -q -a -m &quot;hello.txt says two&quot;
+cd ../agents-demo
+cat hello.txt
+git --no-pager log --oneline --all | head -n 2</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>one
+97075da hello.txt says two
+bc8e8b4 a skill, and a hook that guards commits</pre></figure>
+<p>The file in the first folder is untouched: its <code>HEAD</code> still names <code>main</code>, and <code>main</code> has not moved. The commit is visible all the same, because both folders read one store.</p>
+<p>Two cases that surprise.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch max
+wc -l CLAUDE.local.md ../agents-demo-max/CLAUDE.local.md</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>fatal: &#x27;max&#x27; is already used by worktree at &#x27;/home/you/code/agents-demo-max&#x27;
+ 1 CLAUDE.local.md
+wc: ../agents-demo-max/CLAUDE.local.md: No such file or directory
+ 1 total</pre></figure>
+<p>git refuses to put <code>max</code> into a second folder. And your private notes are not in the new worktree: the file is ignored, so it is in no commit, and a worktree is filled from a commit.</p>
+<p>Clean up. The change to <code>hello.txt</code> was only for looking, so the branch goes too. <code>-D</code> deletes a branch whose commits were never merged.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git worktree remove ../agents-demo-max
+git branch -D max
+git worktree list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Deleted branch max (was 97075da).
+/home/you/code/agents-demo bc8e8b4 [main]</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>What is stored once, and what is stored for each folder:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ~/code/agents-demo/                  ~/code/agents-demo-max/
+   hello.txt  score.py  ...             hello.txt  score.py  ...
+   .git/        a folder                .git       a file, one line:
+     objects/   every commit,             gitdir: .../.git/worktrees/
+                tree and blob                     agents-demo-max
+     refs/      every branch                          |
+     HEAD       ref: main                             |
+     index      staged here                           |
+     worktrees/                                       |
+       agents-demo-max/   &lt;---------------------------+
+         HEAD   ref: max
+         index  staged there</pre></figure>
+<p>The three rules can be read from this picture. A commit is an object, and there is one <code>objects</code> folder, so every worktree has it the moment it is written. A branch is one small file in <code>refs</code>. If two folders stood on the same branch, a commit in one would move that file, and the other folder&#x27;s files and index would no longer match the branch its <code>HEAD</code> names. git prevents the state by refusing the checkout. And a new folder is filled from a tree, which lists tracked files only.</p>
+<p>A worktree also costs little, for the reason a branch costs little. No object is copied. Only the files of one commit are written out.</p>
+<p>Know what a worktree does not separate. It is not a fence: an agent in it runs as you and can read and write any folder you can. It separates files, and nothing else. Two agents that both start a server on port 8000, or both write to one database, still collide. And they draw on the same usage.</p>
+<p>The missing untracked files have a price. A file of secrets, a folder of downloaded packages and the build output are all absent, so the first build in a new worktree starts from nothing. What is committed is there: <code>CLAUDE.md</code>, and <code>.claude/</code> with the deny rules and the hook, so those hold in every worktree.</p>
+<p>Two details about <code>claude --worktree</code>. The folder it makes lies inside the project, so add <code>.claude/worktrees/</code> to <code>.gitignore</code>, or <code>git status</code> lists it as untracked. And where a repository has a remote, the new branch starts from the remote&#x27;s main branch and not from the commit you stand on, unless a setting says otherwise. Commits you have not pushed are then missing in the worktree. <code>git log --oneline -1</code> in the new folder shows where it began.</p>
+<p>Removing a worktree is the one step that can lose work. <code>git worktree remove</code> refuses while the folder holds uncommitted changes. Commits are safe as long as their branch exists.</p>
 <h2 id="exercise">exercise</h2>
-<p>Let an agent work in a worktree, then find its folder and branch with git.</p>
-<p>In a terminal, type <code>cd /tmp/agents-demo</code> and <code>git status</code>; commit anything left over first. Type <code>printf &#x27;.claude/worktrees/\n&#x27; &gt;&gt; .gitignore</code>, then <code>git add .gitignore &amp;&amp; git commit -m ignore</code>. Type <code>claude -w try-one</code>. Ask <code>add a line hello to hello.txt</code>, and when it is done, type <code>/exit</code> and keep the worktree when asked. Now type <code>git worktree list</code> and <code>git branch</code>. What do they show, and is <code>hello.txt</code> in <code>/tmp/agents-demo</code> changed?</p>
-<details class="hint"><summary>show hint</summary><pre>The edit happened in the worktree&#x27;s folder, not the main one.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>git worktree list shows two folders: /tmp/agents-demo on your main branch, and /tmp/agents-demo/.claude/worktrees/try-one on worktree-try-one. git branch lists worktree-try-one.
-hello.txt in /tmp/agents-demo is unchanged; the new line is only in the worktree&#x27;s copy. To see it, type cd .claude/worktrees/try-one and git diff (or git log -p if the agent committed it).</pre></details>
+<p>Work in <code>~/code/agents-demo</code>.</p>
+<ol><li>Make a worktree for notes: <code>git worktree add -q ../agents-demo-notes -b notes</code>. Predict what <code>git worktree list</code> prints, then run it.</li><li>In the new folder, write a file and commit it: <code>cd ../agents-demo-notes</code>, <code>echo &quot;ideas for score.py&quot; &gt; notes.txt</code>, <code>git add notes.txt</code>, <code>git commit -q -m &quot;a notes file&quot;</code>, <code>cd ../agents-demo</code>. Predict: is <code>notes.txt</code> in this folder now? Does <code>git log --oneline --all</code> show the commit here? Check both.</li><li>Change one thing: leave an uncommitted file in the worktree with <code>echo draft &gt; ../agents-demo-notes/draft.txt</code>. Predict what <code>git worktree remove ../agents-demo-notes</code> does. Then delete the draft, remove the worktree, and delete the branch with <code>git branch -D notes</code>.</li><li>Prepare the project for Claude&#x27;s own worktrees: <code>echo &quot;.claude/worktrees/&quot; &gt;&gt; .gitignore</code>, then <code>git commit -q -a -m &quot;ignore agent worktrees&quot;</code>.</li><li>Start <code>claude -w try-one --permission-mode manual</code>. Ask <code>add a line saying two to hello.txt</code>, allow the edit, and type <code>/exit</code>. If you are asked, keep the worktree. Predict what <code>git worktree list</code>, <code>git branch</code> and <code>cat hello.txt</code> show, then run them. Read the change with <code>git -C .claude/worktrees/try-one diff</code>, and clean up: <code>git worktree remove --force .claude/worktrees/try-one</code> and <code>git branch -D worktree-try-one</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For each question, ask where the thing is stored: in the shared
+object store, in a branch, or only as a file in one folder. A
+commit is in the store. A file you have not committed is only in
+its folder.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. /home/you/code/agents-demo       bc8e8b4 [main]
+   /home/you/code/agents-demo-notes bc8e8b4 [notes]
+   Two folders, two branches, the same commit. Your code differs.
+
+2. notes.txt is not in ~/code/agents-demo: this folder stands on
+   main, and main has not moved. The log shows the commit:
+   ac1e3ae a notes file
+   It is in the shared store, on the branch notes.
+
+3. fatal: &#x27;../agents-demo-notes&#x27; contains modified or untracked
+   files, use --force to delete it
+   git will not throw away a file that is in no commit. After
+   rm ../agents-demo-notes/draft.txt the remove works without a
+   word, and git branch -D notes prints
+   Deleted branch notes (was ac1e3ae).
+   The commit with notes.txt is now on no branch. That was the
+   wish here; for work you want, merge before you delete.
+
+4. git status --short prints nothing afterwards.
+
+5. git worktree list shows a second line for
+   /home/you/code/agents-demo/.claude/worktrees/try-one on the
+   branch [worktree-try-one]. git branch lists worktree-try-one.
+   cat hello.txt prints only &quot;one&quot;: the edit was made in the
+   worktree&#x27;s own hello.txt. The diff there shows the added line
+   &quot;+two&quot;, or nothing if the agent committed it, in which case
+   git log -p -1 shows it. --force is needed for the remove while
+   the change is uncommitted, and it throws the change away. If
+   git answers that the worktree is locked, run
+   git worktree unlock .claude/worktrees/try-one first.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>On which branch does claude -w NAME work?</p><details><summary>show answer</summary><p>worktree-NAME</p></details></div>
-<div class="quiz"><p>Two agents in two worktrees edit the same line. When do the two changes meet?</p><details><summary>show answer</summary><p>At the merge.</p></details></div>
-<div class="quiz"><p>Which git command lists the worktrees?</p><details><summary>show answer</summary><p>git worktree list</p></details></div>
+<div class="quiz"><p>A git repository has two worktrees. You commit in the second one. Without any push or fetch, <code>git log --all</code> in the first one shows the new commit. Why?</p><details><summary>show answer</summary><p>Both worktrees are folders of one repository and share one object store and one set of branches. The commit was written into that store and its branch file was moved, so every worktree can see it at once. Only the files, the <code>HEAD</code> and the index are separate for each folder.</p></details></div>
+<div class="quiz"><p>In a git repository with two worktrees, <code>git switch max</code> fails with &quot;already used by worktree&quot;. Which problem does git prevent by refusing?</p><details><summary>show answer</summary><p>Two folders standing on the same branch. A commit in one would move the branch, and the other folder&#x27;s files and index would no longer match the branch its <code>HEAD</code> names, so its next commit would silently undo work. One branch in one worktree keeps every folder in step with its own branch.</p></details></div>
+<div class="quiz"><p>You start an agent in a new git worktree and it reports that the project does not build, although it builds in your main folder. Nothing in the code differs. What is the likely cause?</p><details><summary>show answer</summary><p>A new worktree is filled from a commit and holds tracked files only. Ignored and untracked things are missing: a file of secrets, downloaded packages, earlier build output. The agent is building from nothing. Set the folder up first, or tell the agent how.</p></details></div>
+<div class="quiz"><p>Two coding agents work in two worktrees of one repository, and both change the same function. When do the two changes meet, and who settles it?</p><details><summary>show answer</summary><p>Not while they work: each has its own files and its own branch. They meet when the second branch is merged, where git reports a conflict in the lines both changed. You settle it then, with both versions in front of you, which is better than one agent silently overwriting the other.</p></details></div>
+<div class="quiz"><p>Someone says: &quot;My agent runs in its own git worktree, so it cannot harm my other projects.&quot; What is wrong with that?</p><details><summary>show answer</summary><p>A worktree separates files of one repository, and nothing else. The agent&#x27;s commands still run as you, with all your rights, and can reach any folder you can. Limits on what an agent may do come from permission rules, the mode and the kernel&#x27;s permissions, not from the folder it starts in.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Two agents in one folder because a worktree felt like effort: they overwrite each other. One <code>-w</code> is all it takes.</li><li>Forgetting <code>.claude/worktrees/</code> in <code>.gitignore</code>: git shows the worktree&#x27;s files as new in the main folder. Add the line once per project.</li><li>Merging a branch without reading it: you take in whatever the agent did. Read <code>git diff</code> first.</li></ul>
+<ul><li>Putting two agents into one folder because a worktree seemed like effort. They overwrite each other&#x27;s work. One <code>git worktree add</code> is all it takes.</li><li>Expecting an ignored file in the new worktree. It was never committed, so it is not there. Copy what the job needs, or say how to make it.</li><li>Removing a worktree with <code>--force</code> before reading it. Uncommitted changes are gone for good. Look at <code>git status</code> and <code>git diff</code> in it first.</li><li>Deleting the branch of work you wanted. The commits then hang on no name. Merge first, then delete with <code>-d</code>, which refuses unmerged work.</li><li>Taking a worktree for a fence. It keeps files apart, and gives an agent no fewer rights. The rules and the mode do that.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A worktree is one more working folder of the same repository: its own files, <code>HEAD</code> and index, with the object store and the branches shared.</li><li>Commits made in one worktree are visible in all of them at once, and each branch is checked out in one folder only.</li><li>A new worktree holds tracked files only. Ignored and untracked files stay behind.</li><li>One worktree, one branch, one agent, one job: the work meets at the merge, where you can see it.</li><li><code>claude -w NAME</code> makes <code>.claude/worktrees/NAME/</code> on the branch <code>worktree-NAME</code>. A worktree separates files and limits nothing else.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, undo: what you can take back, and what you cannot.</p><button class="finish" data-id="agents-worktrees" data-after="agents-headless"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: undoing an agent&#x27;s work, with Claude Code&#x27;s own checkpoints and with git, and what neither can take back.</p><button class="finish" data-id="agents-worktrees" data-after="agents-headless"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

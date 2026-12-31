@@ -2,86 +2,188 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Light and open to all, measured</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Light and open to all, measured</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A FastAPI app has <code>app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;))</code> on line 20 and a function under <code>@app.get(&quot;/authors&quot;)</code> on line 25. What does a request for <code>/authors</code> get, and why? <span class="from">· <a href="proj-authors.html">Project: the authors, live</a></span></p><details><summary>show answer</summary><p>A 404. The app keeps its routes in a list, in the order the lines ran, and walks it from the top for each request. The mount at <code>/</code> takes every path, so the walk stops there. StaticFiles looks for a file called <code>authors</code>, finds none and answers 404. The function below is never reached. Put every route above the mount.</p></details></div><div class="quiz"><p>A page has <code>&lt;script src=&quot;big.js&quot;&gt;&lt;/script&gt;</code> as the first line of its body, and the file takes two seconds to arrive. What does the visitor see during those two seconds, and why? <span class="from">· <a href="browser-renders.html">From text to pixels: how the browser draws a page</a></span></p><details><summary>show answer</summary><p>An empty page. The parser stops at a script tag until the file has arrived and run, because the script may change the tree. Nothing below the tag is in the tree yet, so there is nothing to lay out or paint.</p></details></div><div class="quiz"><p>In PostgreSQL, what is the difference between <code>EXPLAIN query</code> and <code>EXPLAIN (ANALYZE) query</code>, and why does it matter for a DELETE? <span class="from">· <a href="sql-indexes-explain.html">An index, and EXPLAIN showing the plan</a></span></p><details><summary>show answer</summary><p>Plain EXPLAIN shows the plan with estimates and runs nothing. With ANALYZE the statement is really run, and the plan shows the real rows and pages. An <code>EXPLAIN (ANALYZE) DELETE ...</code> deletes the rows.</p></details></div><h2 id="idea">idea</h2>
-<p>A page is good when it comes fast and everyone can read and use it. Both can be measured, so measure them; never guess.</p>
-<p>Speed is bytes and requests. Every file the page names is one more request, and every byte has to travel. A web font is both: one more file, and text may wait for it. Your site uses the reader&#x27;s own font. Firefox shows the requests: press F12, then the Network tab.</p>
-<p class="term"><dfn>request</dfn> the browser asking the server for one file; a page plus each file it names</p>
-<p>Contrast is how far text stands from its background, from 1:1, the same colour, to 21:1, black on white. WCAG asks 4.5:1 for text (level AA), 7:1 for the best (AAA), and 3:1 for large text and the lines of a control. The ratio is never rounded: 4.48 fails 4.5.</p>
-<p class="term"><dfn>WCAG</dfn> the Web Content Accessibility Guidelines, the W3C&#x27;s rules for pages everyone can use; 2.2 is current</p>
-<p class="term"><dfn>contrast ratio</dfn> (L1 + 0.05) / (L2 + 0.05): the lighter colour&#x27;s luminance over the darker&#x27;s</p>
-<p class="term"><dfn>luminance</dfn> how much light a colour gives, from 0, black, to 1, white</p>
-<p>Screens store colour bent, with more numbers for the dark tones the eye tells apart best. The <code>** 2.4</code> in the example bends it back to real light. The weights 0.2126, 0.7152 and 0.0722 are how bright the eye finds red, green and blue.</p>
-<p>Keys: some readers never touch a mouse. Tab moves to the next link or button, Shift+Tab back, Enter follows a link. Whatever has the keys must show it, and <code>:focus-visible</code> styles exactly that. A click never shows it, so the ring appears only for keys.</p>
-<p class="term"><dfn>outline</dfn> a line drawn around an element, outside its box; it takes no room, so nothing moves</p>
-<p>Firefox can check a page too: F12, then the Accessibility tab, and Check for issues, Contrast.</p>
+<main><article><p class="label">programming · 35 min</p><h1>Light and open to all, measured</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A FastAPI app has <code>app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;))</code> on line 20 and a function under <code>@app.get(&quot;/authors&quot;)</code> on line 25. What does a request for <code>/authors</code> get, and why? <span class="from">· <a href="proj-authors.html">Project: the authors, live</a></span></p><details><summary>show answer</summary><p>A 404. The app keeps its routes in a list, in the order the lines ran, and walks it from the top for each request. The mount at <code>/</code> takes every path, so the walk stops there. StaticFiles looks for a file called <code>authors</code>, finds none and answers 404. The function below is never reached. Put every route above the mount.</p></details></div><div class="quiz"><p>In a browser&#x27;s click listener, what is the difference between <code>event.target</code> and <code>event.currentTarget</code>? <span class="from">· <a href="js-dom-events.html">The page as objects: DOM and events</a></span></p><details><summary>show answer</summary><p><code>event.target</code> is the innermost element the click happened on. <code>event.currentTarget</code> is the element whose listener is running. They differ whenever the event has bubbled up from a child to a listener on a parent.</p></details></div><div class="quiz"><p>With psycopg, <code>conn.execute(&quot;SELECT * FROM %s&quot;, (&quot;books&quot;,))</code> fails with: syntax error at or near &quot;$1&quot;. Why can a placeholder not stand for a table name? <span class="from">· <a href="sql-psycopg.html">psycopg 3: PostgreSQL from Python, safely</a></span></p><details><summary>show answer</summary><p>The server receives the text with a hole, <code>$1</code>, and must check the names and plan the statement before any value arrives. A table name is part of the statement&#x27;s meaning, not a value. Names are written in the SQL text itself.</p></details></div><h2 id="idea">idea</h2>
+<p>On this PC your site opens at once, and you read it with your own eyes. Two visitors are not so placed: one on a slow line, and one who cannot see the screen. What each of them gets follows from a mechanism, and both can be measured. A guess is wrong here more often than right.</p>
+<p>Speed first. You know the rules from the lesson on how a browser draws a page, where you watched them on a test page:</p>
+<ul><li>A stylesheet holds up the paint: nothing is drawn before it has arrived.</li><li>A plain <code>&lt;script src=&quot;...&quot;&gt;</code> holds up the parser, and with it everything that stands below the script.</li><li>A picture holds up nothing. The page is drawn with an empty box, and the picture follows.</li><li>A script with <code>type=&quot;module&quot;</code>, or with the attribute <code>defer</code>, is fetched while the parser reads on, and runs when the tree is whole.</li></ul>
+<p>Here the rules get numbers, on your own site.</p>
+<p class="term"><dfn>first paint</dfn> the moment a browser first draws text or a picture of a page. Until then the visitor looks at an empty window.</p>
+<p class="term"><dfn>blocking</dfn> a file blocks when the browser will not paint, or will not parse on, before that file has arrived.</p>
+<p>So the wait is not the sum of all bytes. It is the HTML and every file that blocks.</p>
+<p>Now the visitor who cannot see. The browser builds a second tree from the DOM, for programs that are not a screen.</p>
+<p class="term"><dfn>screen reader</dfn> a program that reads a page aloud and is driven by keys. It can list the headings or the links of a page and jump to one.</p>
+<p class="term"><dfn>accessibility tree</dfn> a tree the browser derives from the DOM for such programs. Each node has a role, which says what kind of thing it is (link, button, heading, image), and a name, which says what it is called.</p>
+<p>The role comes from the element: <code>nav</code> is navigation, <code>button</code> is a button, <code>div</code> is nothing in particular. The name comes from the text inside, from <code>alt</code> for a picture, from the <code>label</code> for an input. A screen reader says &quot;Log, link&quot;. It can only say what the tree holds, so the right element with the right text is the whole work.</p>
+<p>The third measure is for eyes that see less well: text must stand out from its ground.</p>
+<p class="term"><dfn>contrast ratio</dfn> a number from 1 to 21 that compares the light of two colours: 1 is the same colour twice, 21 is black on white. Text of normal size needs 4.5 or more, and large text and the lines of a control need 3.</p>
 <h2 id="example">example</h2>
-<p>WCAG&#x27;s formula, in Python: each colour&#x27;s light, then their ratio.</p>
-<figure class="code"><figcaption>python</figcaption><pre>def luminance(hex_colour):
-    rgb = [int(hex_colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    r, g, b = [c / 12.92 if c &lt;= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+<p>The server <code>late.py</code> of that lesson answered every request with an empty file. This one hands out the real files of the folder it is started in, and makes one of them two seconds late. Save it as <code>slow.py</code> in <code>~/code/python</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import sys
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+slow = sys.argv[1]
 
 
-def contrast(a, b):
-    light, dark = sorted([luminance(a), luminance(b)], reverse=True)
-    return (light + 0.05) / (dark + 0.05)
+class Slow(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == &quot;/&quot; + slow:
+            time.sleep(2)
+        SimpleHTTPRequestHandler.do_GET(self)
 
 
-print(f&quot;{contrast(&#x27;000000&#x27;, &#x27;ffffff&#x27;):.2f}:1&quot;)
-print(f&quot;{contrast(&#x27;777777&#x27;, &#x27;ffffff&#x27;):.2f}:1&quot;)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>21.00:1
-4.48:1</pre></figure>
-<p><code>f&quot;{ratio:.2f}&quot;</code> writes a number with two decimals: 4.4789 as 4.48.</p>
+ThreadingHTTPServer((&quot;127.0.0.1&quot;, 8001), Slow).serve_forever()</pre></figure>
+<p><code>SimpleHTTPRequestHandler</code> is the class behind <code>python3 -m http.server</code>. For each GET the server calls <code>do_GET</code>. The class <code>Slow</code> inherits everything and replaces that one method: it sleeps for the named file, then calls the parent&#x27;s method to do the real work. The server gives every request a thread of its own, so the other files are not held up.</p>
+<p>Predict first: which of the two makes the visitor wait, a slow stylesheet or a slow picture?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/web
+python3 ~/code/python/slow.py style.css</pre></figure>
+<p>Open <code>http://localhost:8001</code> in Firefox and press <code>Ctrl+Shift+K</code> for the console. Press <code>Ctrl+Shift+R</code>, which loads the page again and fetches every file anew. Then type this line in the console:</p>
+<figure class="code"><figcaption>js</figcaption><pre>performance.getEntriesByType(&quot;paint&quot;)[0].startTime</pre></figure>
+<p>It answers with the milliseconds from the request for the page to the first paint. Stop the server with <code>Ctrl+C</code>, start it again with <code>seal.svg</code> as the slow file, reload with <code>Ctrl+Shift+R</code> and ask once more:</p>
+<figure class="code"><figcaption>output</figcaption><pre>slow file    first paint
+style.css    2019
+seal.svg     35</pre></figure>
+<p>Your numbers differ by a few milliseconds. The stylesheet held the whole page back for the two seconds. With the slow picture the words were there at once, and the seal dropped into its box two seconds later. The reading list is empty here, because this server knows no <code>/books</code>.</p>
+<p>The contrast ratio is arithmetic, so Python can do it. Save this as <code>contrast.py</code> in <code>~/code/python</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def light(part):
+    c = part / 255
+    if c &lt;= 0.04045:
+        return c / 12.92
+    return ((c + 0.055) / 1.055) ** 2.4
+
+
+def luminance(colour):
+    red, green, blue = [int(colour[i:i + 2], 16) for i in (0, 2, 4)]
+    return (0.2126 * light(red) + 0.7152 * light(green)
+            + 0.0722 * light(blue))
+
+
+def contrast(one, two):
+    high, low = sorted([luminance(one), luminance(two)], reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+for one, two in [(&quot;000000&quot;, &quot;ffffff&quot;), (&quot;777777&quot;, &quot;ffffff&quot;),
+                 (&quot;ff0000&quot;, &quot;00ff00&quot;)]:
+    print(one, two, f&quot;{contrast(one, two):.2f}&quot;)
+print(&quot;808080&quot;, f&quot;{luminance(&#x27;808080&#x27;):.3f}&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>000000 ffffff 21.00
+777777 ffffff 4.48
+ff0000 00ff00 2.91
+808080 0.216</pre></figure>
+<p>A colour is three numbers from 0 to 255. <code>luminance</code> turns them into one: how much light the colour gives, from 0 for black to 1 for white. The three weights say how bright the eye finds each part: green counts ten times as much as blue. <code>contrast</code> divides the lighter by the darker, each with 0.05 added.</p>
+<p>Two lines surprise. Pure red on pure green fails with 2.91, though no two colours look more different: contrast measures light, not colour, and those two give nearly the same light. And the grey <code>808080</code>, half of 255, gives a fifth of the light, not half. A screen stores colours on a bent scale that spends more of its numbers on the dark tones, where the eye tells more steps apart. <code>light</code> bends each part back before the sum.</p>
+<p>The grey <code>777777</code> on white gives 4.48. That is not 4.5: the ratio is compared as it is and never rounded up.</p>
+<h2 id="deeper">deeper</h2>
+<p>What a screen reader is given for your home page:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the DOM                         the accessibility tree
+ -------                         ----------------------
+ header                          banner
+ ├── img  alt=&quot;My green seal&quot;    ├── image    &quot;My green seal&quot;
+ ├── h1   My site                ├── heading  &quot;My site&quot;  level 1
+ └── nav                         └── navigation
+     ├── a  Home                     ├── link  &quot;Home&quot;
+     ├── a  Log                      ├── link  &quot;Log&quot;
+     └── a  Shelf                    └── link  &quot;Shelf&quot;
+ main                            main
+ ├── p, p                        ├── two paragraphs
+ ├── button  Stamp the day       ├── button   &quot;Stamp the day&quot;
+ ├── output                      ├── status
+ ├── h2   Reading                ├── heading  &quot;Reading&quot;  level 2
+ └── ul                          └── list, three items
+ footer                          contentinfo</pre></figure>
+<p>Every role on the right came from the choice of element on the left, and you wrote no extra line for it. The landmarks have roles of their own, which is how a screen reader offers &quot;jump to navigation&quot;. Had you built the page from <code>div</code> elements with classes, the picture on the screen could be the same, and the right column would be a flat run of text.</p>
+<p>Three rules decide the name. A link, a button and a heading take it from the text inside them. A picture takes it from <code>alt</code>. An input takes it from its <code>label</code>. Three cases follow. An <code>img</code> without <code>alt</code> is an image with no name, and a screen reader can only say &quot;image&quot;. With <code>alt=&quot;&quot;</code> the picture is left out of the tree, which is right for decoration. A link whose only content is a picture with an empty <code>alt</code> is a link with no name: the worst case, because it can be reached and nothing says where it leads.</p>
+<p>The keys follow the same tree. <code>Tab</code> goes to the next thing that can take the keys: links, buttons and inputs, in the order of the tree. A grid or a flex row changes where boxes stand and never that order. A <code>div</code> with a click listener is not in the list, so <code>Tab</code> passes it by.</p>
+<p>Firefox shows this tree. Press <code>Shift+F12</code>, or open the tools and choose the Accessibility tab. Each row is a role and a name. Firefox writes some roles in its own words, so read the names first.</p>
+<p>The limit of measuring: a program can find a missing <code>alt</code> and compute a ratio. It cannot tell whether &quot;My green seal&quot; is a true description, or whether the page makes sense read from top to bottom. That part stays with you.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write <code>contrast.py</code>, a tool that grades any two colours.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code>, then <code>nvim contrast.py</code>. Write the example&#x27;s two functions. Below them, read two colours from <code>sys.argv</code> and print the ratio with two decimals, then AAA, AA, AA large or fails. Test from the highest. Save and quit with <code>:wq</code>.</p>
-<p>Your site&#x27;s colours are at the top of <code>~/code/site/style.css</code>. Type them without the <code>#</code>, since <code>#</code> starts a comment in bash. Ink on paper: <code>python3 contrast.py 3b3228 f2e8d5</code>. Seal on paper: <code>python3 contrast.py a8322d f2e8d5</code>. Then the grey from the example: <code>python3 contrast.py 777777 ffffff</code>.</p>
-<p>Last, add this rule at the end of <code>~/code/site/style.css</code>, reload the page, click beside the text and press Tab until the red ring shows on Home:</p>
-<figure class="code"><figcaption>text</figcaption><pre>:focus-visible {
+<p>Use the site in <code>~/code/web</code>, and your own server from the last lessons for steps that say <code>localhost:8000</code>.</p>
+<ol><li>Count the bytes. Predict which file is the largest and what share of the site it is, then run <code>wc -c *.html *.css *.js *.svg</code> in <code>~/code/web</code>.</li><li>Predict the first paint with <code>htmx.min.js</code> as the slow file. Look at its <code>script</code> tag in the head of <code>index.html</code> first. Then measure as in the example.</li><li>Change one word and predict again: write <code>defer</code> into that <code>script</code> tag, in <code>index.html</code> and in <code>shelf.html</code>. Measure. Then check on <code>localhost:8000</code> that the reading list still fills.</li><li>Make a tool of <code>contrast.py</code>. Replace the last lines with code that reads two colours from <code>sys.argv</code> and prints the ratio with two decimals and a grade: <code>AAA</code> from 7, <code>AA</code> from 4.5, <code>large text only</code> from 3, else <code>fails</code>. Type colours without the <code>#</code>, which starts a comment in bash.</li><li>Measure your site. <code>style.css</code> holds two sets of colours. Run the tool for the text on the ground and for the accent on the ground, in both sets: <code>252525 f5f5f5</code>, <code>478061 f5f5f5</code>, <code>cccccc 000000</code>, <code>62b086 000000</code>. Your links are accent on ground, in normal size. Which visitors get a link that fails?</li><li>Repair it in one place: set the light <code>--accent</code> to <code>#3f7357</code> and measure that pair. The seal keeps its own colour. Why is that allowed?</li><li>At the end of <code>style.css</code> add the rule below. Predict the order in which <code>Tab</code> visits the home page, then press it. Click the button with the mouse: does the ring show?</li></ol>
+<figure class="code"><figcaption>css</figcaption><pre>:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>import sys at the top, then ratio = contrast(sys.argv[1], sys.argv[2]), then if ratio &gt;= 7, elif &gt;= 4.5, elif &gt;= 3, else.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>contrast.py:
+<p class="term"><dfn>AA and AAA</dfn> two levels of the Web Content Accessibility Guidelines, WCAG, the public standard these numbers come from. AA asks a ratio of 4.5 for normal text and is the level most rules require. AAA asks 7.</p>
+<p class="term"><dfn>outline</dfn> a line drawn around an element, outside its border. It takes no room in the layout, so nothing moves when it appears.</p>
+<details class="hint"><summary>show hint</summary><pre>A plain script in the head stops the reading of everything below
+it, and the body is below it. In step 4, test from the highest
+grade down with if, elif, elif, else. In step 5, remember which
+set of colours this PC shows, and who sees the other one.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 1072 index.html
+    741 log.html
+   1065 shelf.html
+    210 shelf.css
+   1265 style.css
+  52182 htmx.min.js
+    223 main.js
+    239 seal.svg
+  56997 total
 
-import sys
+   These are the eight files of the site. Your pages differ by
+   a few bytes, and practice pages of earlier lessons that still
+   lie in the folder are listed and counted too. htmx.min.js is
+   92 percent of the site. Everything you wrote by hand for it
+   is under 5000 bytes.
 
+2. About 2035. The tag is a plain &lt;script src&gt;, so the reading
+   stops there until the file has come and run. The body stands
+   below it, so there is nothing to draw for two seconds.
 
-def luminance(hex_colour):
-    rgb = [int(hex_colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-    r, g, b = [c / 12.92 if c &lt;= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+3. &lt;script defer src=&quot;htmx.min.js&quot; integrity=&quot;sha384-...&quot;&gt;&lt;/script&gt;
 
+   About 33. The file still takes two seconds, but the reading
+   goes on, the page is drawn, and htmx runs when the tree is
+   complete. That is early enough: the list fills as before.
+   main.js never blocked, because a module is deferred by itself.
 
-def contrast(a, b):
-    light, dark = sorted([luminance(a), luminance(b)], reverse=True)
-    return (light + 0.05) / (dark + 0.05)
+4. The end of contrast.py, with import sys at the top:
 
+if __name__ == &quot;__main__&quot;:
+    ratio = contrast(sys.argv[1], sys.argv[2])
+    if ratio &gt;= 7:
+        grade = &quot;AAA&quot;
+    elif ratio &gt;= 4.5:
+        grade = &quot;AA&quot;
+    elif ratio &gt;= 3:
+        grade = &quot;large text only&quot;
+    else:
+        grade = &quot;fails&quot;
+    print(f&quot;{ratio:.2f}:1 {grade}&quot;)
 
-ratio = contrast(sys.argv[1], sys.argv[2])
-if ratio &gt;= 7:
-    grade = &quot;AAA&quot;
-elif ratio &gt;= 4.5:
-    grade = &quot;AA&quot;
-elif ratio &gt;= 3:
-    grade = &quot;AA large&quot;
-else:
-    grade = &quot;fails&quot;
-print(f&quot;{ratio:.2f}:1 {grade}&quot;)
+5. python3 contrast.py 252525 f5f5f5     14.06:1 AAA
+   python3 contrast.py 478061 f5f5f5     4.25:1 large text only
+   python3 contrast.py cccccc 000000     13.08:1 AAA
+   python3 contrast.py 62b086 000000     8.07:1 AAA
 
-The three runs print:
-10.33:1 AAA
-5.47:1 AA
-4.48:1 AA large
+   The light accent fails for text of normal size. The headings
+   pass, because they are large. The links in the nav do not.
+   You never saw it: this PC asks for dark pages and shows the
+   second set. A visitor whose system is light gets the first.
 
-The seal on paper is AA for text, and more than 3:1, so it is strong enough for the focus ring.</pre></details>
+6. python3 contrast.py 3f7357 f5f5f5     5.07:1 AA
+
+   One line changed, and every link, heading and border follows,
+   because they read var(--accent). The seal is a picture, not
+   text. A picture needs 3 against its ground, and it has 4.25.
+
+7. Home, Log, Shelf, then the button: the order of the tree.
+   The ring shows on each. After a click with the mouse the
+   button has the keys and shows no ring: :focus-visible matches
+   only when the keys are in use, so a ring never appears under
+   a pointer that already shows where you are.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Fill the gap: WCAG asks ___:1 for normal text at level AA.</p><details><summary>show answer</summary><p>4.5</p></details></div>
-<div class="quiz"><p>Which pseudo-class styles what has the keys, but not what was clicked?</p><details><summary>show answer</summary><p>:focus-visible</p></details></div>
-<div class="quiz"><p>Which key moves to the next link or button?</p><details><summary>show answer</summary><p>Tab</p></details></div>
+<div class="quiz"><p>A web page has a stylesheet of 2 KB and a photograph of 2 MB, both on a slow line. Which of the two delays the first paint of the page, and why?</p><details><summary>show answer</summary><p>The stylesheet. A browser will not draw anything before the stylesheets in the head have arrived and been read, because the page would show in the wrong shape and then jump. A picture blocks nothing: the page is drawn with an empty box and the picture follows. The wait before the first paint is the HTML plus the files that block, not the sum of all bytes.</p></details></div>
+<div class="quiz"><p>A page has <code>&lt;script src=&quot;big.js&quot;&gt;&lt;/script&gt;</code> in its head, and the first paint waits for that file. Name two changes to that line, either of which lets the page be drawn before the script has arrived, and say what both have in common.</p><details><summary>show answer</summary><p>Add <code>defer</code>, or make it <code>type=&quot;module&quot;</code>. In both cases the browser fetches the file while it goes on reading the HTML, and runs the script only when the tree is complete. A plain script stops the reading until it has arrived and run, and the body below it cannot be drawn.</p></details></div>
+<div class="quiz"><p>Two pages look the same on the screen. One is built from <code>header</code>, <code>nav</code>, <code>button</code> and <code>h1</code>; the other from <code>div</code> and <code>span</code> with classes and click listeners. What is different for a visitor who uses a screen reader and the keyboard?</p><details><summary>show answer</summary><p>The screen reader reads the accessibility tree, which the browser derives from the elements. On the first page it finds a banner, a navigation, buttons and a heading, and can list them and jump to them. On the second page every node is generic: no roles, a flat run of text. <code>Tab</code> also skips the second page&#x27;s controls, because only links, buttons and inputs take the keys by themselves.</p></details></div>
+<div class="quiz"><p>What does a screen reader get for each of these: <code>&lt;img src=&quot;a.png&quot; alt=&quot;A map of the town&quot;&gt;</code>, <code>&lt;img src=&quot;a.png&quot; alt=&quot;&quot;&gt;</code>, and <code>&lt;img src=&quot;a.png&quot;&gt;</code>?</p><details><summary>show answer</summary><p>The first is an image with the name &quot;A map of the town&quot;. The second is left out of the accessibility tree: an empty alt says the picture is decoration. The third is an image with no name, so the screen reader can only say &quot;image&quot;, or reads out the file name. Leave alt empty on purpose, never leave it out.</p></details></div>
+<div class="quiz"><p>Pure red text, <code>#ff0000</code>, on a pure green ground, <code>#00ff00</code>, has a contrast ratio of 2.91. The colours could hardly look more different. Why is the ratio so low?</p><details><summary>show answer</summary><p>The contrast ratio compares how much light two colours give, not which colour they are. Red and green of full strength give nearly the same amount of light, so the ratio is near 1. A visitor who cannot tell red from green sees two patches of similar brightness. Text needs a difference in light: 4.5 to 1 for normal size.</p></details></div>
+<div class="quiz"><p>A text colour has a contrast ratio of 4.48 against its ground. Does it meet the rule of 4.5 for text of normal size?</p><details><summary>show answer</summary><p>No. The ratio is compared as it is and never rounded up, so 4.48 fails even though it prints as 4.5 with one decimal. Compare the full number and round only when you print.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Rounding before you compare: 4.48 shown as 4.5 still fails AA. Compare the full number, round only when you print.</li><li><code>outline: none</code> on links to look clean: keyboard readers lose their place. Keep a ring, or draw a better one.</li><li>A web font for the title alone: one more request, and the title may wait for it. Use the reader&#x27;s font.</li></ul>
+<ul><li>Judging speed by how the site feels on the PC that serves it. Every file arrives in a millisecond there. Slow one file on purpose and measure the first paint.</li><li>Putting a large plain script in the head. The page stays empty until it has arrived. Add <code>defer</code>, or use a module.</li><li>Leaving <code>alt</code> out because the picture &quot;is obvious&quot;. A screen reader then says &quot;image&quot; and nothing else. Describe the picture, or write <code>alt=&quot;&quot;</code> when it is decoration.</li><li>Writing <code>outline: none</code> to make links look clean. A keyboard user can no longer see where the keys are. Keep a ring and style it.</li><li>Checking the colours only in the scheme your own system shows. Measure every pair the stylesheet can produce.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The first paint waits for the HTML, the stylesheets and every plain script above the content; pictures, modules and deferred scripts do not block.</li><li>Measure, do not guess: bytes with <code>wc -c</code>, requests in the server&#x27;s terminal, the first paint in the console.</li><li>A screen reader reads the accessibility tree: a role from the element, a name from the text, the <code>alt</code> or the <code>label</code>.</li><li><code>Tab</code> follows the order of the tree and stops only at links, buttons and inputs.</li><li>Contrast is a ratio of light, 4.5 or more for normal text, and it is never rounded up.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, you turn your site into a folder of plain files, checked, ready to go online.</p><button class="finish" data-id="web-speed-a11y" data-after="proj-authors"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, your site becomes a folder of plain files that any server can hand out, and you see what such a folder must never hold.</p><button class="finish" data-id="web-speed-a11y" data-after="proj-authors"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

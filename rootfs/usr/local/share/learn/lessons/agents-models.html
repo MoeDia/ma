@@ -2,35 +2,121 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Model, effort and the usage limit</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Model, effort and the usage limit</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>An agent edits one file with its edit tool, then runs sed on another. You rewind. Which file comes back? <span class="from">· <a href="agents-rewind.html">Undo, and what it cannot take back</a></span></p><details><summary>show answer</summary><p>Only the first. The sed change was made by a shell command, which checkpoints do not track.</p></details></div><div class="quiz"><p>herdr&#x27;s sidebar shows an agent as blocked. What has happened inside that agent&#x27;s session, and what does it need? <span class="from">· <a href="agents-herdr.html">herdr, a room for several agents</a></span></p><details><summary>show answer</summary><p>The model proposed a tool call that may not run without you, such as an edit or a command, and Claude Code has stopped the loop to ask. Nothing more will happen in that session until you go to its pane and answer the question.</p></details></div><div class="quiz"><p>Rust refuses <code>scores.push(1)</code> inside a loop <code>for s in &amp;scores</code>. Which rule is that, and what could go wrong in a language that allows it? <span class="from">· <a href="rust-collections-iterators.html">Vec, HashMap and iterators</a></span></p><details><summary>show answer</summary><p>Many readers or one writer. The loop holds a reader for as long as it runs, and <code>push</code> needs to write. A push may move the heap block to a new place, and the loop would go on reading the old, freed one. In Python the loop runs on over a list that grows beneath it.</p></details></div><h2 id="idea">idea</h2>
-<p>Claude Code can use more than one model, and each can think more or less before it answers.</p>
-<p class="term"><dfn>model</dfn> the AI that writes Claude&#x27;s answers; it runs on Anthropic&#x27;s servers, not on this PC</p>
-<p class="term"><dfn>effort</dfn> how long the model thinks before it answers: low is quick and spends little, max is slow and thorough</p>
-<p class="term"><dfn>limit</dfn> the usage limit: the work your plan allows in a session and in a week</p>
-<p><code>/model</code> switches the model in a session and saves it as your default; <code>claude --model NAME</code> starts one session on a chosen one. The names include short aliases such as <code>sonnet</code>, <code>opus</code> and <code>haiku</code>, and <code>opusplan</code>, which plans with one model and does the work with another. The list changes over time, so read it in <code>/model</code> rather than from memory. <code>/effort</code> sets how hard it thinks, from low to max.</p>
-<p>Match the job to the pair. A rename across a folder is mechanical: a quick model at low effort. A design that must be right needs a strong model at high effort. It is how hard the job is that counts, not how big.</p>
-<p><code>/usage</code> shows what you have used and where your plan stands. When you reach a limit, Claude Code says so, for the session or for the week. The plans&#x27; exact numbers are not something to quote from memory: read <code>/usage</code>.</p>
-<p>Work stopped by the limit is not lost. The conversation is still there, and <code>claude -c</code> continues it later.</p>
+<main><article><p class="label">agents · 25 min</p><h1>Model, effort and the usage limit</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a Claude Code session, the agent edits one file with its edit tool and changes a second file by running <code>sed</code> in the shell. You rewind to before that turn. Which file comes back, and why? <span class="from">· <a href="agents-rewind.html">Undo, and what it cannot take back</a></span></p><details><summary>show answer</summary><p>Only the first. A checkpoint is a copy that the edit tools keep of a file before they change it. The shell command changed the second file without any copy being taken, so there is nothing to put back. <code>git diff</code> still shows that change, and <code>git restore</code> undoes it.</p></details></div><div class="quiz"><p>herdr&#x27;s sidebar shows an agent as blocked. What has happened inside that agent&#x27;s session, and what does it need? <span class="from">· <a href="agents-herdr.html">herdr, a room for several agents</a></span></p><details><summary>show answer</summary><p>The model proposed a tool call that may not run without you, such as an edit or a command, and Claude Code has stopped the loop to ask. Nothing more will happen in that session until you go to its pane and answer the question.</p></details></div><div class="quiz"><p>Rust refuses <code>scores.push(1)</code> inside a loop <code>for s in &amp;scores</code>. Which rule is that, and what could go wrong in a language that allows it? <span class="from">· <a href="rust-collections-iterators.html">Vec, HashMap and iterators</a></span></p><details><summary>show answer</summary><p>Many readers or one writer. The loop holds a reader for as long as it runs, and <code>push</code> needs to write. A push may move the heap block to a new place, and the loop would go on reading the old, freed one. In Python the loop runs on over a list that grows beneath it.</p></details></div><h2 id="idea">idea</h2>
+<p>Every request of a session is answered by one language model, and the service offers several. You want three things from the one you pick: answers that are right on hard problems, answers that come quickly, and little drawn from what your account allows. No setting gives all three. Depth costs time and usage, and this lesson is about spending them where they buy something.</p>
+<p>The first choice is the model. A larger model has more weights. It gets hard problems right more often, each of its tokens takes longer, and the same text counts for more of your usage. A smaller model is quick and cheap, and it is enough for work that is clear and mechanical. <code>/model</code> lists the models your account offers, with a line about each, and switches to the one you pick. <code>claude --model NAME</code> starts one session on a chosen model.</p>
+<p>The second choice is the effort.</p>
+<p class="term"><dfn>effort</dfn> a setting for how much the model reasons before it answers. The reasoning is text that the model writes for itself first, and the answer continues from it.</p>
+<p>You know why that can help: a model continues the text it has, so an answer that follows worked-out steps is built on more than an answer written at once. You also know the price: more tokens to write, each of them waited for and paid for. <code>/effort</code> sets the level in a session, and <code>claude --effort LEVEL</code> for one session.</p>
+<p>Both draw on the third thing, which is not a choice.</p>
+<p class="term"><dfn>usage limit</dfn> the amount of work your account allows within a window of time. Every session, every subagent and every headless run draws on the same one.</p>
+<p><code>/usage</code> shows what the current session used and where your account stands. When a limit is reached, Claude Code says so, and requests wait until the window starts again.</p>
+<p>One rule matches the three: choose by how hard the job is, not by how big it is. Renaming a word in forty files is big and easy. Finding out why a program sometimes hangs is small and hard.</p>
+<p>The names of the models, the levels and the sizes of the limits change often, and this lesson gives none of them on purpose. Look them up where they are true today: <code>/model</code>, <code>/effort</code>, <code>/usage</code>, <code>claude --help</code>, and <a href="https://code.claude.com/docs/en/model-config">the documentation</a>.</p>
 <h2 id="example">example</h2>
-<p>The model and the effort are flags, and both are in the help.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>claude --help | grep -o -- &#x27;--model&#x27; | head -1
-claude --help | grep -o -- &#x27;--effort&#x27; | head -1</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>--model
---effort</pre></figure>
+<p>The levels of the version on this PC:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>claude --help | grep -A 1 -- &#x27;^  --effort&#x27; | tr -s &#x27; &#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> --effort &lt;level&gt; Effort level for the current session
+ (low, medium, high, xhigh, max)</pre></figure>
+<p>Your version may list others, and not every model accepts every level.</p>
+<p>Now the trade-off itself, as arithmetic you can change. In <code>~/code/agents</code>, write <code>tradeoff.py</code>. Every number in it is invented. A job takes 20 steps. The small model&#x27;s step costs 1 and takes 2 seconds. The large model&#x27;s step costs 5 and takes 6 seconds, and it is right more often, above all in a hard job.</p>
+<figure class="code"><figcaption>python</figcaption><pre>&quot;&quot;&quot;Two models and two jobs, in invented numbers. Only the shape is real.&quot;&quot;&quot;
+import sys
+
+STEPS = 20
+# for one step: its cost, its seconds, and the chance that it is right
+MODELS = {&quot;small&quot;: (1, 2, {&quot;easy&quot;: 0.98, &quot;hard&quot;: 0.80}),
+          &quot;large&quot;: (5, 6, {&quot;easy&quot;: 0.99, &quot;hard&quot;: 0.97})}
+checked = sys.argv[1:] == [&quot;checked&quot;]
+
+print(&quot;job   model   steps   cost  minutes&quot;)
+for job in (&quot;easy&quot;, &quot;hard&quot;):
+    for name, (cost, seconds, right) in MODELS.items():
+        if checked:
+            steps = STEPS / right[job]            # a wrong step is redone
+        else:
+            steps = STEPS / right[job] ** STEPS   # a wrong run is redone
+        print(f&quot;{job}  {name}  {steps:6.0f} {steps * cost:6.0f} &quot;
+              f&quot;{steps * seconds / 60:8.1f}&quot;)</pre></figure>
+<p>Without a check, a job is good only if all 20 steps are right, and the chance of that is the chance of one step multiplied by itself 20 times. A failed run is thrown away and done again. The table shows the steps you pay for on average until one run is good. Predict which model is cheaper for the easy job, and which for the hard one.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents
+python3 tradeoff.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>job   model   steps   cost  minutes
+easy  small      30     30      1.0
+easy  large      24    122      2.4
+hard  small    1735   1735     57.8
+hard  large      37    184      3.7</pre></figure>
+<p>For the easy job the small model costs a quarter and takes less than half the time. The large one buys nothing there. For the hard job it is the other way round by far: the small model is right four times in five at each step, which sounds good, and over 20 steps that leaves one good run in about ninety. The model with five times the price for a step is nine times cheaper for the job.</p>
+<p>Now the case that surprises. Give the loop a check after each step, so that a wrong step is seen and done again at once and no whole run is lost.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 tradeoff.py checked</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>job   model   steps   cost  minutes
+easy  small      20     20      0.7
+easy  large      20    101      2.0
+hard  small      25     25      0.8
+hard  large      21    103      2.1</pre></figure>
+<p>The small model wins the hard job too, at a quarter of the cost. The check changed the result more than the choice of model did. Real checks do not catch every wrong step, so the truth lies between the two tables. The direction is real: a proof that the agent can run inside its loop is worth more than a size of model.</p>
+<h2 id="deeper">deeper</h2>
+<p>What one job draws from your usage:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  usage of a job  =  steps  x  ( context sent  x  the model&#x27;s price
+                                 + reasoning written )
+
+  steps        fewer with a sharp request and a proof in it
+  context      smaller with one job in one session
+  price        set by the model
+  reasoning    set by the effort</pre></figure>
+<p>Two of the four factors are settings. The other two are how you work, and they are multiplied with the rest. A long session on the smallest model can draw more than a short one on the largest.</p>
+<p>A larger model cannot know what is not in its context. When an answer is wrong because a decision of yours, the error text or the right file was missing, a larger model or more effort buys a more elaborate guess. So after a wrong result, ask first whether the model had what it needed. Raise the model or the effort when the facts were there and the reasoning failed.</p>
+<p>More effort is not always better. On a plain job the extra reasoning finds complications that are not there, and you wait for them. The highest levels are for problems with many parts that depend on each other.</p>
+<p>Switching in the middle of a session has a hidden cost. The lesson on context said that the service reuses its work on the part of the context that did not change. That reuse belongs to one model, and mostly to one effort level. After a switch, the next request is read from its first token again. Choose at the start of a job, and change at a break, such as after <code>/clear</code>.</p>
+<p>Different parts of one job can run on different models. A subagent&#x27;s file takes a line <code>model:</code>, so a helper that only searches and sums up can run on a small one while the main session keeps the large one. <code>/model</code> may also offer a setting that plans on one model and carries out on another.</p>
+<p>The limit is counted for the account, not for a session, so three agents side by side reach it three times as fast. A turn that stops at the limit can leave files half changed. The conversation is saved, and <code>claude -c</code> goes on later, but look at <code>git status</code> before you trust the folder. This is one more reason to commit before a long job.</p>
+<p>It is the question you asked of every algorithm: what grows, and how fast? Here the steps, the context and the price multiply.</p>
 <h2 id="exercise">exercise</h2>
-<p>Look at the choices you have, then pick a pair for two jobs.</p>
-<p>In a terminal, type <code>claude</code>. Type <code>/model</code>, read the choices, press <code>Esc</code>. Type <code>/effort</code>, read the levels, press <code>Esc</code>. Type <code>/usage</code> and read where you stand. Type <code>/exit</code>.</p>
-<p>Now choose: job one renames one word in 40 files; job two plans a big change and then carries it out. Which model and effort for each?</p>
-<details class="hint"><summary>show hint</summary><pre>Ask which part of each job needs judgment.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Job one: a quick model at low effort; the work is mechanical.
-Job two: opusplan, if your /model list offers it: the planning needs judgment, and the doing is plain work. Otherwise plan with a strong model at high effort, then switch to a quicker one for the doing.</pre></details>
+<ol><li>In <code>~/code/agents/tradeoff.py</code>, change one thing: set <code>STEPS = 5</code>, a short job. Predict which model is cheaper for the hard job now, without a check. Run <code>python3 tradeoff.py</code>. Then set <code>STEPS = 60</code>, predict the direction, and run it again. Put 20 back.</li><li>Predict which model and effort suit each of five jobs: rename a function in forty files; find why a program hangs about once in a hundred runs; sum up the commits of a week; design the tables for a new program; fix a typing mistake in one message.</li><li>A session has made the same mistake twice on a job, at the default settings. Name two things to check before you raise the model or the effort.</li><li>Start <code>claude</code> in <code>~/code/agents-demo</code>. Type <code>/model</code>, read the list and the line about each model, and leave with <code>Esc</code> without choosing. Type <code>/effort</code> and read the levels. Type <code>/usage</code> and find what this session has used and where the account stands. Type <code>/exit</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In the model without a check, every step of a run must be right,
+so the length of the job is an exponent. Ask what happens to a
+chance of 0.8 when it is multiplied by itself 5 times, and 60
+times. For step 2, ask of each job: where does it need judgement?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. With STEPS = 5:
+   hard  small      15     15      0.5
+   hard  large       6     29      0.6
+   The small model is cheaper even for the hard job: five steps
+   at 0.8 leave one run in three good, and its steps are cheap.
+   With STEPS = 60 the row for the small model shows about 39
+   million steps: 0.8 multiplied by itself 60 times is almost
+   nothing. Errors multiply with the length of a job. Splitting
+   a long job into short ones that are each checked helps for the
+   same reason as the check in the example.
+
+2. The rename and the summary are mechanical: a small model, low
+   effort. The typing mistake too, or do it by hand. The hang is
+   small and hard: a large model, high effort, since the cause
+   must be reasoned out from little evidence. The table design is
+   judgement with consequences that last: a large model, and a
+   plan to read before anything is built.
+
+3. Whether the request named the goal, the place, the limits and
+   the proof, and whether the facts were in the context: the real
+   error text, the right file, the decision already made. Then
+   whether the context is crowded with the failed attempts; if
+   so, clear it or rewind before asking again. Only when all of
+   that is in order does more depth help.
+
+4. The list, the levels and the numbers are those of your account
+   and your version; they are the reason this lesson names none.
+   /usage shows the session&#x27;s own figures and how much of the
+   account&#x27;s windows is used.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command switches the model?</p><details><summary>show answer</summary><p>/model</p></details></div>
-<div class="quiz"><p>Which command shows how much of your plan you have used?</p><details><summary>show answer</summary><p>/usage</p></details></div>
-<div class="quiz"><p>Which flag sets how hard the model thinks for one session?</p><details><summary>show answer</summary><p>--effort</p></details></div>
+<div class="quiz"><p>A coding agent offers a small, fast model and a large, slow one. A job renames one function in forty files; another finds why a program hangs once in a hundred runs. Which model suits which, and what is the rule?</p><details><summary>show answer</summary><p>The small model for the rename, the large one for the hang. The rule is to choose by how hard the job is, not by how big. The rename is large and mechanical, and can be checked by a search. The hang is small and needs reasoning from little evidence, which is what the larger model and more effort buy.</p></details></div>
+<div class="quiz"><p>A model is right at each step of a job four times in five, and a job has twenty steps with no check in between. Why is the job almost never right, and what changes that more than a better model?</p><details><summary>show answer</summary><p>Every step must be right, so the chances multiply: 0.8 twenty times over is about one in ninety. Errors grow with the length of the job. A check after each step, such as a test the agent runs in its loop, lets a wrong step be seen and redone at once, so one slip no longer spoils the run. Shorter jobs help for the same reason.</p></details></div>
+<div class="quiz"><p>An agent&#x27;s answer is wrong because it never saw the real error message. Someone switches to the largest model at the highest effort and asks again. Why will that probably not help?</p><details><summary>show answer</summary><p>A model knows only what is in its context. The missing fact is missing for a larger model too, so it produces a more elaborate guess. The fix is to put the error text into the context. More depth helps when the facts were there and the reasoning was not good enough.</p></details></div>
+<div class="quiz"><p>In the middle of a long Claude Code session you switch to another model for one question and then back. Why can those two switches cost more than the question?</p><details><summary>show answer</summary><p>The service reuses its work on the unchanged start of the context, and that reuse belongs to one model. After each switch the whole conversation is read again from its first token. In a long session that is a large amount, paid twice. Choose the model at the start of a job, or switch after clearing the context.</p></details></div>
+<div class="quiz"><p>Three agents run side by side on one account, each in its own worktree. Each alone would stay within the usage limit for the day. Why might the work stop anyway, and what should be true of the folders before that happens?</p><details><summary>show answer</summary><p>The limit is counted for the account, and every session, subagent and headless run draws on the same one, so three agents use it up three times as fast. A turn can then stop with files half changed. Each folder should start from a commit, so that <code>git status</code> and <code>git diff</code> show what a stopped agent left.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Max effort for a mechanical job: it spends usage and time for nothing. Use low.</li><li>Reaching the limit in the middle of a job you never committed: the files are left half-changed. Commit before long jobs.</li><li>Quoting a plan&#x27;s limit from memory: plans change. Read <code>/usage</code>.</li></ul>
+<ul><li>The largest model and the highest effort for everything. Mechanical jobs get slower and dearer and no better. Choose by how hard the job is.</li><li>Raising the model when the request was the problem. A larger model guesses more finely from the same gaps. Fix the request and the context first.</li><li>Switching model or effort back and forth inside one session. Each switch reads the whole context anew. Decide at the start.</li><li>Learning model names and limits by heart. They change, and an old number misleads. Read <code>/model</code> and <code>/usage</code>.</li><li>Starting a long job near the limit with uncommitted work. A stop in the middle leaves a folder you cannot judge. Commit first, and look at <code>/usage</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A larger model and more effort buy depth, and both cost time and usage. A smaller model at low effort is right for clear, mechanical work.</li><li>Choose by how hard the job is, not by how big.</li><li>The usage of a job is steps times context times price, so a sharp request, a proof and a small context save more than any setting.</li><li>More depth does not replace a missing fact. Check what was in the context before raising anything.</li><li>Names, levels and limits change: <code>/model</code>, <code>/effort</code> and <code>/usage</code> show what is true today.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, several agents at once in herdr, without collisions.</p><button class="finish" data-id="agents-models" data-after="agents-rewind"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: several agents at once, where the hard parts are cutting the work into jobs and putting the results together.</p><button class="finish" data-id="agents-models" data-after="agents-rewind"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,76 +2,216 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Textual widgets in the desktop&#x27;s colours</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Textual widgets in the desktop&#x27;s colours</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which method lists the widgets of a screen? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p>compose</p></details></div><div class="quiz"><p>Fill the gap: <code>hx-swap=&quot;___&quot;</code> replaces the target itself. <span class="from">· <a href="htmx-first.html">htmx swaps a part</a></span></p><details><summary>show answer</summary><p><code>outerHTML</code></p></details></div><div class="quiz"><p>With psycopg, <code>conn.execute(&quot;SELECT * FROM %s&quot;, (&quot;books&quot;,))</code> fails with: syntax error at or near &quot;$1&quot;. Why can a placeholder not stand for a table name? <span class="from">· <a href="sql-psycopg.html">psycopg 3: PostgreSQL from Python, safely</a></span></p><details><summary>show answer</summary><p>The server receives the text with a hole, <code>$1</code>, and must check the names and plan the statement before any value arrives. A table name is part of the statement&#x27;s meaning, not a value. Names are written in the SQL text itself.</p></details></div><h2 id="idea">idea</h2>
-<p>Widgets bring their own look. CSS changes it, with the same words you used for a web page.</p>
-<p class="term"><dfn>Textual CSS</dfn> rules in a string called CSS: a widget&#x27;s name, then braces holding colours and sizes</p>
-<p><code>Screen</code> is the whole window, so its background is the ground behind all the widgets. A widget&#x27;s name, such as <code>Button</code>, picks every widget of that kind. Three double quotes open a Python string of many lines; three more close it.</p>
-<p class="term"><dfn>hex colour</dfn> # and six digits, 0 to 9 and a to f: two each for red, green and blue; #ff0000 is pure red</p>
-<p>The desktop on this PC uses few colours: a pitch black ground <code>#000000</code>, text <code>#cccccc</code>, muted text <code>#8f8f8f</code>, and one green, <code>#62b086</code>, that means &quot;here&quot;: the window, the item or the button that has your keys. Red means something is wrong or live.</p>
-<p class="term"><dfn>focus</dfn> the widget your keys go to; Tab moves it to the next widget</p>
-<p><code>Button:focus</code> picks a button only while it has the keys, like <code>:focus-visible</code> on a web page. Textual has CSS of its own for each widget, and your rules win over it. Its own focused button swaps its two colours; the desktop&#x27;s way is quieter: the letters turn green, with no box behind them.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Textual widgets in the desktop&#x27;s colours</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a Textual app, a method changes <code>self.stamps</code> from 2 to 3 and does nothing else. The screen still says &quot;Stamps: 2&quot;. Why, and what is missing? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p><code>self.stamps</code> is a plain attribute: setting it changes a number in memory, and nothing watches it. The screen is drawn from the tree of widgets, and only a widget that was told its new content is drawn again. The method must also call something like <code>self.query_one(&quot;#count&quot;).update(f&quot;Stamps: {self.stamps}&quot;)</code>. It is the same as changing a variable in a web page without setting <code>textContent</code>.</p></details></div><div class="quiz"><p>With htmx, a link fetches a whole page with <code>hx-get</code> and <code>hx-target=&quot;main&quot;</code>, but without <code>hx-select</code>. What does the page look like after the click, and why? <span class="from">· <a href="htmx-first.html">htmx swaps a part</a></span></p><details><summary>show answer</summary><p>The whole body of the fetched page sits inside <code>main</code>: a second header, a second main, a second footer. The target receives the complete answer unless <code>hx-select</code> picks one part of it, such as <code>hx-select=&quot;main&quot;</code>.</p></details></div><div class="quiz"><p>In Python, <code>talk.recv(1024)</code> on a connected socket returns <code>b&quot;&quot;</code>. What does that mean, and what should the program do? <span class="from">· <a href="sockets.html">Two programs talk: sockets</a></span></p><details><summary>show answer</summary><p>The other end closed the connection: no more bytes will ever come. It is the socket&#x27;s &quot;end of file&quot;. The program should stop reading and close its own socket.</p></details></div><h2 id="idea">idea</h2>
+<p>Your first app had two of the three parts of a page: a tree and a loop. It looked the way Textual chose, on a dark grey ground, and its screen followed the counter only because every action remembered to call <code>update</code>. This lesson adds the third part, a stylesheet, and removes the remembering.</p>
+<p class="term"><dfn>Textual CSS</dfn> rules in a string named <code>CSS</code> inside the app&#x27;s class. A rule is a selector and declarations in braces, as on the web. A widget is picked by the name of its class (<code>Button</code>), by <code>#id</code>, by <code>.class</code>, and by a state such as <code>:focus</code>.</p>
+<p>The cascade works as you know it. Every widget brings rules of its own, as a browser has a stylesheet of its own, and your rules win over them. <code>color</code> is inherited down the tree; a background is not. Two things differ from the web. Sizes count character cells, not pixels: <code>width: 16</code> is sixteen letters. And Textual reads strictly: a property it does not know stops the app with the line marked, where a browser would skip it.</p>
+<p>The desktop of this PC uses few colours, and an app that uses the same ones looks at home: the ground <code>#000000</code>, text <code>#cccccc</code>, quiet text <code>#8f8f8f</code>, one green <code>#62b086</code> that means &quot;here&quot;, and a red <code>#f58e84</code> that means wrong.</p>
+<p class="term"><dfn>focus</dfn> the one widget that gets the keys. <code>Tab</code> moves it to the next widget that can take keys, in the order of the tree, and <code>:focus</code> picks the widget that has it.</p>
+<p>Widgets that do something tell you with messages of their own. A <code>Button</code> that is pressed sends <code>Button.Pressed</code>, and an <code>Input</code> in which you press <code>Enter</code> sends <code>Input.Submitted</code>. The handler&#x27;s name is built from both words: <code>on_button_pressed</code>, <code>on_input_submitted</code>. Such a message starts at its widget and climbs the tree, parent by parent, to the app. So one method on the app hears every button, and <code>event.button</code> says which one it was.</p>
+<p class="term"><dfn>reactive</dfn> an attribute made in the class with <code>reactive(0)</code>. When code assigns it a value that differs from the old one, Textual calls the method <code>watch_</code> plus the attribute&#x27;s name, with the new value.</p>
+<p>With a reactive value the screen follows the data by itself. The actions change the value, and one watcher puts it on the screen.</p>
 <h2 id="example">example</h2>
-<p>An input box and a button on the desktop&#x27;s ground. As before, <code>look</code> runs the app with no screen, leaves it with two colours, and <code>print</code> shows them.</p>
+<p>The stamp counter again, with two buttons. Save it as <code>stamp2_tui.py</code> in <code>~/code/python</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>from textual.app import App
-from textual.widgets import Button, Input
+from textual.reactive import reactive
+from textual.widgets import Button, Static
 
 
-class Notes(App):
+class Stamp(App):
     CSS = &quot;&quot;&quot;
     Screen { background: #000000; color: #cccccc; }
-    Button { background: #000000; color: #cccccc; }
+    Button { background: #000000; color: #cccccc; border: none; }
+    Button:focus { color: #62b086; }
+    #count { color: #8f8f8f; }
     &quot;&quot;&quot;
 
+    stamps = reactive(0)
+
     def compose(self):
-        yield Input(placeholder=&quot;a note&quot;)
-        yield Button(&quot;keep&quot;)
+        yield Button(&quot;Stamp the day&quot;, id=&quot;stamp&quot;)
+        yield Button(&quot;Start again&quot;, id=&quot;again&quot;)
+        yield Static(id=&quot;count&quot;)
+
+    def on_button_pressed(self, event):
+        if event.button.id == &quot;stamp&quot;:
+            self.stamps = self.stamps + 1
+        else:
+            self.stamps = 0
+
+    def watch_stamps(self, stamps):
+        self.query_one(&quot;#count&quot;).update(f&quot;Stamps: {stamps}&quot;)
 
 
-def look(pilot):
-    screen = pilot.app.screen.styles.background.hex
-    button = pilot.app.query_one(Button).styles.color.hex
-    return pilot.exit(screen + &quot;\n&quot; + button)
+if __name__ == &quot;__main__&quot;:
+    Stamp().run()</pre></figure>
+<p>Run it with <code>uv run --with textual stamp2_tui.py</code>. The first button has the keys and is green. Press <code>Enter</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre> Stamp the day
+  Start again
+Stamps: 1</pre></figure>
+<p><code>Tab</code> moves the green to the second button, and <code>Enter</code> there sets the count to 0. Leave with <code>Ctrl+Q</code>.</p>
+<ul><li><code>Screen</code> is the widget under the app that holds all others, so its background is the ground of the whole window.</li><li><code>Button</code> picks both buttons. <code>Button:focus</code> picks the one that has the keys, and being later and more specific, its colour wins.</li><li>Neither button has a handler of its own. <code>on_button_pressed</code> belongs to the app, and both messages climb to it.</li><li>No line calls <code>watch_stamps</code>. The two assignments to <code>self.stamps</code> do, through <code>reactive</code>. It also ran once at the start, which is where <code>Stamps: 0</code> came from.</li></ul>
+<p>A pilot checks what a hand would do. Save it as <code>stamp2_pilot.py</code>, and predict the three counts and which button ends green:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import asyncio
+
+from stamp2_tui import Stamp
 
 
-print(Notes().run(headless=True, auto_pilot=look))</pre></figure>
-<p>Saved as <code>look2.py</code> in <code>~/code/python</code> and run with <code>uv run --with textual look2.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>#000000
-#CCCCCC</pre></figure>
+async def main():
+    app = Stamp()
+    async with app.run_test() as pilot:
+        count = app.query_one(&quot;#count&quot;)
+        print(count.content)
+        await pilot.press(&quot;enter&quot;)
+        await pilot.pause(0.5)
+        await pilot.press(&quot;enter&quot;)
+        print(count.content)
+        await pilot.press(&quot;tab&quot;, &quot;enter&quot;)
+        print(count.content)
+        for button in app.query(&quot;Button&quot;):
+            print(button.id, button.rich_style.color.name)
+
+
+asyncio.run(main())</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Stamps: 0
+Stamps: 2
+Stamps: 0
+stamp #cccccc
+again #62b086</pre></figure>
+<p><code>app.query</code> gives every widget that matches, as <code>querySelectorAll</code> does, and <code>rich_style</code> is the style a widget is drawn with at this moment. The pause is there for a reason. A button shows for a moment that it was pressed, and it takes no second <code>Enter</code> during that moment. Without the half second the pilot is faster than any hand, and the second press is lost.</p>
+<h2 id="deeper">deeper</h2>
+<p>The two paths of one press, up the tree and back to the screen:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> App  Stamp       on_button_pressed(event)      3. heard here
+  |                 self.stamps = 1             4. an assignment
+  |                 reactive: 0 is not 1,
+  |                 so call watch_stamps(1)     5. the watcher
+ Screen                                         2. no handler here
+  |
+  +-- Button #stamp   Enter: Button.Pressed     1. starts here
+  +-- Button #again
+  +-- Static #count   update(&quot;Stamps: 1&quot;)       6. marked, drawn</pre></figure>
+<p>The climb is the bubbling you met in the DOM: an event starts at the element and visits each parent. It is why one listener on a parent serves many children. A handler anywhere on the path may call <code>event.stop()</code> to end the climb. A key press takes the same road. It starts at the widget with the focus, which is how an <code>Input</code> takes your letters and no binding of the app ever sees them.</p>
+<p><code>reactive</code> works through an idea from the lesson on special methods: Python can turn a piece of syntax into a call. <code>a == b</code> becomes a call of <code>__eq__</code>. In the same way, <code>self.stamps = 1</code> on a reactive attribute becomes a call into Textual. That call compares the old value with the new one. If they are equal, nothing more happens. If they differ, it stores the new one and calls the watcher.</p>
+<p>Two cases follow from that rule. Assigning the value that is already there calls no watcher. And changing a list in place is no assignment at all: <code>self.notes.append(&quot;tea&quot;)</code> asks the list to change itself, the attribute still names the same list, and Textual is never told. The name and the object are two things, as in the lesson on names. To be seen, bind the name to a new list: <code>self.notes = self.notes + [&quot;tea&quot;]</code>.</p>
+<p>Why do your rules beat Textual&#x27;s own even where its selector is more specific? Its rule for a button is written for <code>Button</code> with a class added, which outranks your plain <code>Button</code>. The cascade compares where a rule comes from before it compares selectors: the app&#x27;s stylesheet first, a widget&#x27;s own rules after. A browser does the same with its own stylesheet and yours.</p>
+<p>Inheritance has the same limit as on the web. A value comes down from the parent only where no rule sets one. <code>Static</code> sets no colour, so it takes the screen&#x27;s. <code>Input</code> sets its own, so the screen&#x27;s <code>color</code> never reaches the text you type.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write <code>notes_tui.py</code>: an input box and a button in the desktop&#x27;s colours, where the widget with your keys shows green.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/python</code>, then <code>nvim notes_tui.py</code>. Start from the example&#x27;s class with only the <code>Screen</code> rule, and end the file with <code>if __name__ == &quot;__main__&quot;:</code> and <code>Notes().run()</code>. Save, then run <code>uv run --with textual notes_tui.py</code>. Press Tab: the button gets your keys, and Textual swaps its colours. Press Ctrl+Q.</p>
-<p>Now add three rules: <code>Button</code> on a black ground with <code>#cccccc</code> letters; <code>Button:focus</code> with green letters, bold, so the swap is gone; and <code>Input:focus</code> with a green border, <code>border: tall #62b086;</code>. Run it again and press Tab twice.</p>
-<details class="hint"><summary>show hint</summary><pre>Textual&#x27;s own focus style for a button is bold and reversed. text-style: bold; replaces it.</pre></details>
+<p>Write <code>notes_tui.py</code> in <code>~/code/python</code>: you type a note, <code>Enter</code> or a button keeps it, and the notes are listed below.</p>
+<ol><li>Write the class <code>Notes</code> without any CSS. Give it <code>notes = reactive(list)</code>: for a list, <code>reactive</code> takes the function that makes one, so every app starts with its own empty list. <code>compose</code> yields <code>Input(placeholder=&quot;a note&quot;)</code>, <code>Button(&quot;Keep&quot;)</code>, <code>Static(id=&quot;count&quot;)</code> and <code>Static(id=&quot;notes&quot;)</code>. A method <code>keep</code> takes the Input with <code>self.query_one(Input)</code>. If its <code>value</code> is not empty, it assigns <code>self.notes + [box.value]</code> to <code>self.notes</code> and sets the Input&#x27;s <code>value</code> to <code>&quot;&quot;</code>. <code>on_input_submitted</code> and <code>on_button_pressed</code> both call <code>keep</code>. <code>watch_notes(self, notes)</code> puts <code>f&quot;{len(notes)} kept&quot;</code> into <code>#count</code> and the notes, joined with <code>&quot;\n&quot;</code>, into <code>#notes</code>.</li><li>Run it. Type <code>tea</code>, press <code>Enter</code>, type <code>rice</code>, press <code>Tab</code> and <code>Enter</code>. Look at Textual&#x27;s own colours, then leave.</li><li>Predict first: the rule <code>Screen { background: #000000; color: #cccccc; }</code> is added. Which of the four widgets draw their text in <code>#cccccc</code> now? Add a <code>CSS</code> string with that rule and with these: the Input on a black ground with <code>border: tall #8f8f8f</code>; the focused Input with a green border; the Button black with <code>#cccccc</code> letters and no border; the focused Button with green letters; <code>#count</code> in the quiet grey.</li><li>Write <code>notes_pilot.py</code>. It prints the type of <code>app.focused</code>, presses <code>t</code>, <code>e</code>, <code>a</code>, <code>enter</code>, then <code>r</code>, <code>i</code>, <code>c</code>, <code>e</code>, <code>tab</code>, prints the type of <code>app.focused</code> again, presses <code>enter</code>, and prints both Statics. Then it prints, for each widget in <code>app.screen.children</code>, the type and <code>widget.rich_style.color.name</code>. Predict every line.</li><li>Change one thing and predict. In <code>keep</code>, write <code>self.notes.append(box.value)</code> in place of the assignment. What does the pilot print for <code>#count</code>? Put the assignment back.</li><li>Predict, then try each alone and undo it: <code>colour</code> for <code>color</code> in one rule; <code>button</code> for <code>Button</code>; a rule for <code>#total</code>, an id that no widget has.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3: color is inherited only by widgets whose own rules
+set none, and an Input has a colour of its own. For step 5: the
+watcher runs when the attribute is assigned a different value.
+Does append assign anything? For step 6, remember which of the
+three a browser would let pass.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>notes_tui.py:
 
 from textual.app import App
-from textual.widgets import Button, Input
+from textual.reactive import reactive
+from textual.widgets import Button, Input, Static
 
 
 class Notes(App):
     CSS = &quot;&quot;&quot;
     Screen { background: #000000; color: #cccccc; }
-    Button { background: #000000; color: #cccccc; }
-    Button:focus { color: #62b086; text-style: bold; }
+    Input { background: #000000; color: #cccccc; border: tall #8f8f8f; }
     Input:focus { border: tall #62b086; }
+    Button { background: #000000; color: #cccccc; border: none; }
+    Button:focus { color: #62b086; }
+    #count { color: #8f8f8f; }
     &quot;&quot;&quot;
+
+    notes = reactive(list)
 
     def compose(self):
         yield Input(placeholder=&quot;a note&quot;)
-        yield Button(&quot;keep&quot;)
+        yield Button(&quot;Keep&quot;)
+        yield Static(id=&quot;count&quot;)
+        yield Static(id=&quot;notes&quot;)
+
+    def keep(self):
+        box = self.query_one(Input)
+        if box.value:
+            self.notes = self.notes + [box.value]
+            box.value = &quot;&quot;
+
+    def on_input_submitted(self, event):
+        self.keep()
+
+    def on_button_pressed(self, event):
+        self.keep()
+
+    def watch_notes(self, notes):
+        self.query_one(&quot;#count&quot;).update(f&quot;{len(notes)} kept&quot;)
+        self.query_one(&quot;#notes&quot;).update(&quot;\n&quot;.join(notes))
 
 
 if __name__ == &quot;__main__&quot;:
     Notes().run()
 
-If nothing starts, Textual names the line of the CSS it could not read.</pre></details>
+3. Only the two Statics. They set no colour and inherit the
+   screen&#x27;s. The Input and the Button have colours from their
+   own rules and stay at #e0e0e0 until a rule of yours names
+   them. That is why the Input rule above sets color too.
+
+4. notes_pilot.py:
+
+import asyncio
+
+from notes_tui import Notes
+
+
+async def main():
+    app = Notes()
+    async with app.run_test() as pilot:
+        print(type(app.focused).__name__)
+        await pilot.press(&quot;t&quot;, &quot;e&quot;, &quot;a&quot;, &quot;enter&quot;)
+        await pilot.press(&quot;r&quot;, &quot;i&quot;, &quot;c&quot;, &quot;e&quot;, &quot;tab&quot;)
+        print(type(app.focused).__name__)
+        await pilot.press(&quot;enter&quot;)
+        print(app.query_one(&quot;#count&quot;).content)
+        print(app.query_one(&quot;#notes&quot;).content)
+        for widget in app.screen.children:
+            print(type(widget).__name__, widget.rich_style.color.name)
+
+
+asyncio.run(main())
+
+   It prints:
+   Input
+   Button
+   2 kept
+   tea
+   rice
+   Input #cccccc
+   Button #62b086
+   Static #8f8f8f
+   Static #cccccc
+
+   The first widget that can take keys has the focus at the
+   start. Tab moved it to the button, so the last Enter was a
+   Button.Pressed, and the button is the green one at the end.
+
+5. &quot;0 kept&quot;, and an empty list on the screen, though app.notes
+   holds both notes. append changed the list in place. Nothing
+   was assigned, so the watcher never ran after the start.
+
+6. colour: the app does not start. Textual shows the CSS with
+   the line marked and &quot;CSS parsing failed&quot;. A browser would
+   skip the line.
+   button: the same kind of stop, with &quot;Expected selector or
+   end of file&quot;. The names of widgets start with a capital.
+   #total: no error. The rule matches nothing, as on the web.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which rule name colours the whole window?</p><details><summary>show answer</summary><p>Screen</p></details></div>
-<div class="quiz"><p>Which key hands your keys to the next widget?</p><details><summary>show answer</summary><p>Tab</p></details></div>
-<div class="quiz"><p>Which selector picks a button only while it has the keys?</p><details><summary>show answer</summary><p>Button:focus</p></details></div>
+<div class="quiz"><p>A Textual app has <code>count = reactive(0)</code> and a method <code>watch_count</code>. One handler runs <code>self.count = self.count + 1</code>, another runs <code>self.count = self.count</code>. For which of them is <code>watch_count</code> called, and why?</p><details><summary>show answer</summary><p>Only for the first. An assignment to a reactive attribute is turned into a call that compares the old value with the new one, and the watcher is called only when they differ. Adding 1 gives a different value. Assigning the value that is already there changes nothing, so nothing is called.</p></details></div>
+<div class="quiz"><p>In a Textual app, <code>notes = reactive(list)</code> has a watcher that redraws a list on the screen. A handler runs <code>self.notes.append(&quot;tea&quot;)</code>, and the screen does not change. Why, and what is the repair?</p><details><summary>show answer</summary><p>The watcher runs when the attribute is assigned a different value. <code>append</code> assigns nothing: it asks the list object to change itself, and the attribute still names the same list, so Textual is never told. Bind the name to a new list, <code>self.notes = self.notes + [&quot;tea&quot;]</code>, and the watcher runs.</p></details></div>
+<div class="quiz"><p>A Textual screen holds five buttons, and the app class has one method <code>on_button_pressed</code>. None of the buttons has a handler. How does that one method hear all five, and how does it know which was pressed?</p><details><summary>show answer</summary><p>A <code>Button.Pressed</code> message starts at the button and climbs the tree, parent by parent, to the app, and any widget on the way with a handler of that name is called. The app is above every button, so its method hears all of them. The message carries its sender: <code>event.button</code>, and <code>event.button.id</code> tells them apart. It is the same bubbling as in the DOM, where one listener on a parent serves many children.</p></details></div>
+<div class="quiz"><p>A Textual app&#x27;s stylesheet says <code>Screen { color: #cccccc; }</code>. The text of a <code>Static</code> turns to that colour, but the text typed into an <code>Input</code> does not. What rule explains the difference?</p><details><summary>show answer</summary><p>Inheritance fills in a value only where no rule sets one for the widget. <code>Static</code> has no colour of its own, so it takes its parent&#x27;s. <code>Input</code> brings a rule of its own that sets a colour, and a rule that names the widget beats an inherited value. A rule for <code>Input</code> in the app&#x27;s stylesheet changes it. The web works the same way.</p></details></div>
+<div class="quiz"><p>Textual&#x27;s own rule for a button has a more specific selector than the <code>Button { background: #000000; }</code> in your app&#x27;s <code>CSS</code>. Yours still wins. Why?</p><details><summary>show answer</summary><p>The cascade looks at where a rule comes from before it compares selectors. Rules in the app&#x27;s stylesheet come before the rules a widget brings for itself, whatever their selectors. Specificity only decides between rules of the same origin. A browser treats its own stylesheet and a page&#x27;s stylesheet the same way.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>button</code> for <code>Button</code>: Textual stops with Expected selector and shows the line. Widget names start with a capital.</li><li>No semicolon between two declarations: Textual stops and asks whether you forgot one. End each declaration with <code>;</code>.</li><li>A colour without its <code>#</code>: Textual stops with Invalid value. Write <code>#62b086</code>.</li></ul>
+<ul><li>Changing a reactive list or dictionary in place, with <code>append</code> or <code>d[key] = value</code>. The screen does not follow, because nothing was assigned. Assign a new list or dictionary.</li><li>Writing <code>button</code> for <code>Button</code> in the CSS. The app stops with &quot;Expected selector or end of file&quot;. A widget is picked by the name of its class, capital and all.</li><li>A colour without its <code>#</code>, or a property Textual does not know. The app does not start, and the line is marked. Read the marked line: unlike a browser, Textual skips nothing.</li><li>Setting <code>color</code> on <code>Screen</code> and expecting every widget to take it. Widgets with a colour in their own rules keep it. Name them in a rule.</li><li>Pressing a button twice in a pilot with no pause. The second press falls into the moment in which the button shows that it was pressed, and is ignored. Pause half a second between them.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An app&#x27;s <code>CSS</code> string is a stylesheet: selectors by widget name, <code>#id</code>, <code>.class</code> and <code>:focus</code>, with the cascade and inheritance of the web.</li><li>Your rules always beat a widget&#x27;s own; sizes are character cells; unknown properties are errors.</li><li>A widget&#x27;s message climbs the tree to the app, so one <code>on_button_pressed</code> hears every button, and <code>event.button</code> names the sender.</li><li>A reactive attribute calls its <code>watch_</code> method when it is assigned a different value; a change in place is not an assignment.</li><li><code>Tab</code> moves the focus in the order of the tree, and <code>:focus</code> styles the widget that has it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a project: a check of your published site, shown in a Textual window.</p><button class="finish" data-id="textual-widgets" data-after="textual-first-app"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, a project puts these parts to work: a tool that checks your published folder, with tests, and a Textual screen for its findings.</p><button class="finish" data-id="textual-widgets" data-after="textual-first-app"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

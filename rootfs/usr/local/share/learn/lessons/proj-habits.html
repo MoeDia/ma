@@ -2,67 +2,219 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The habit tracker and its .gitignore</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The habit tracker and its .gitignore</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does the law allow others to do with work that has no licence? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>Nothing.</p></details></div><div class="quiz"><p>A Rust function works when tried by hand with one pair of numbers, and <code>cargo test</code> then reports <code>left: Some(3)</code> and <code>right: Some(4)</code> for an <code>assert_eq!</code>. What do the two lines mean, and what did the hand run miss? <span class="from">· <a href="rust-modules-tests.html">A project that grows: modules, cargo and tests</a></span></p><details><summary>show answer</summary><p><code>left</code> is the first value given to <code>assert_eq!</code>, here what the code returned, and <code>right</code> the second, what the test expected. The hand run used numbers for which the code happens to be right. The test asked about a case the hand run did not try.</p></details></div><div class="quiz"><p>In a C program, score.h declares the functions that score.c defines. Why should score.c include score.h itself, although it already contains those functions? <span class="from">· <a href="c-compile-link.html">Preprocess, compile, link: one program</a></span></p><details><summary>show answer</summary><p>So the compiler sees each declaration next to the real definition and stops the build if they disagree. The linker cannot catch that later: it matches names only and knows nothing of types.</p></details></div><h2 id="idea">idea</h2>
-<p>A <code>.gitignore</code> lists what git must not record: private files, caches, secrets. Each line is a pattern for names.</p>
-<p class="term"><dfn>.gitignore</dfn> a file of patterns, one a line; git leaves out the untracked files whose names match</p>
-<p>A name alone, like <code>habits.json</code>, matches that name anywhere below. A slash at the end, like <code>__pycache__/</code>, matches folders only. A star stands for any letters: <code>*.log</code> is every name that ends in <code>.log</code>. A line that starts with <code>#</code> is a note for people.</p>
-<p>What goes in? Three kinds of files.</p>
-<p>Files a program makes again by itself. Python keeps bytecode in <code>__pycache__</code>; a compiler makes a program.</p>
-<p>Files that are yours alone, such as the habits you ticked.</p>
-<p>Files that hold a secret, such as a key. Those belong outside the project too.</p>
-<p>The <code>.gitignore</code> itself is committed, so the next person has it. Make it the first commit: it only speaks for files git does not track yet. A file already committed stays tracked, whatever the list says.</p>
+<main><article><p class="label">programming · 30 min</p><h1>The habit tracker and its .gitignore</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A project sits in a public repository with no licence file. A stranger wants to copy one of its functions into a program of their own. May they, and why? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>No. Copyright gives the work to its maker from the moment it is made, and without a licence nobody else has leave to copy, change or pass it on. Public means it can be read; it does not mean it may be used.</p></details></div><div class="quiz"><p>A Rust function works when tried by hand with one pair of numbers, and <code>cargo test</code> then reports <code>left: Some(3)</code> and <code>right: Some(4)</code> for an <code>assert_eq!</code>. What do the two lines mean, and what did the hand run miss? <span class="from">· <a href="rust-modules-tests.html">A project that grows: modules, cargo and tests</a></span></p><details><summary>show answer</summary><p><code>left</code> is the first value given to <code>assert_eq!</code>, here what the code returned, and <code>right</code> the second, what the test expected. The hand run used numbers for which the code happens to be right. The test asked about a case the hand run did not try.</p></details></div><div class="quiz"><p>In a C program, score.h declares the functions that score.c defines. Why should score.c include score.h itself, although it already contains those functions? <span class="from">· <a href="c-compile-link.html">Preprocess, compile, link: one program</a></span></p><details><summary>show answer</summary><p>So the compiler sees each declaration next to the real definition and stops the build if they disagree. The linker cannot catch that later: it matches names only and knows nothing of types.</p></details></div><h2 id="idea">idea</h2>
+<p>In the bookshelf project a file that was missing from the commits made a visitor&#x27;s first command fail. This project has the opposite problem: files in the folder that must never reach a commit. As long as they are only untracked, every <code>git status</code> lists them with <code>??</code>, the real news drowns among them, and one <code>git add .</code> puts them all into the next commit. You met the cure in one line during the coding session: a <code>.gitignore</code>. This lesson is about how it decides.</p>
+<p class="term"><dfn>ignored file</dfn> a file that git does not track and that matches a pattern in <code>.gitignore</code>. <code>git status</code> does not list it, and <code>git add .</code> does not add it.</p>
+<p>A <code>.gitignore</code> holds one pattern on a line. The patterns are the globs of the shell, with a few rules about slashes:</p>
+<ul><li><code>days.txt</code> matches that name in the top folder and in every folder below it.</li><li><code>/days.txt</code>, with a slash in front, matches only beside the <code>.gitignore</code> itself.</li><li><code>__pycache__/</code>, with a slash at the end, matches folders only.</li><li><code>*.log</code> matches every name that ends in <code>.log</code>. The star stands for any characters except a slash.</li><li><code>!keep.log</code> makes an exception to an earlier line, and a line that starts with <code>#</code> is a note.</li></ul>
+<p>One rule stands above the patterns: they are asked about untracked files only. A file that is already in a commit stays tracked, whatever the list says.</p>
+<p>Three kinds of file belong on the list. The first is what a program makes again by itself: Python&#x27;s <code>__pycache__</code>, a compiled program, cargo&#x27;s <code>target</code>. The second is what is yours alone, such as the days you marked in a tracker. The third is a secret, such as a key, and a secret is better kept outside the project folder altogether.</p>
+<p>The <code>.gitignore</code> itself is committed, so every clone has the same list. Make it the first commit of a project, before anything can slip in.</p>
+<p class="term"><dfn>git check-ignore</dfn> a command that says whether git ignores a name. With <code>-v</code> it prints the file, the line number and the pattern that decided.</p>
+<p>The project is a habit tracker. Its code is for everyone, and the days it records are yours.</p>
 <h2 id="example">example</h2>
-<p>A folder with three things git does not track, before and after a <code>.gitignore</code>:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>git init -q -b main habits
-cd habits
-mkdir __pycache__
-touch __pycache__/habits.pyc habits.py habits.json
-git status --short
-printf &#x27;__pycache__/\nhabits.json\n&#x27; &gt; .gitignore
-echo &quot;with a .gitignore&quot;
+<p>A practice folder with five things in it, of which one is source code:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/git/ignore-try &amp;&amp; cd ~/code/git/ignore-try
+git init -q
+mkdir __pycache__ old
+touch habits.py days.txt old/days.txt run.log __pycache__/habits.pyc
 git status --short</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>?? __pycache__/
-?? habits.json
+?? days.txt
 ?? habits.py
-with a .gitignore
-?? .gitignore
-?? habits.py</pre></figure>
+?? old/
+?? run.log</pre></figure>
+<p>Write three patterns, and ask for the status with the ignored names shown too. Predict what becomes of <code>old/days.txt</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;__pycache__/\n/days.txt\n*.log\n&#x27; &gt; .gitignore
+git status --short --ignored
+git check-ignore -v days.txt old/days.txt run.log</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>?? .gitignore
+?? habits.py
+?? old/
+!! __pycache__/
+!! days.txt
+!! run.log
+.gitignore:2:/days.txt	days.txt
+.gitignore:3:*.log	run.log</pre></figure>
+<p><code>!!</code> marks an ignored name. <code>check-ignore</code> names the line that decided: line 2 for <code>days.txt</code>, line 3 for <code>run.log</code>. For <code>old/days.txt</code> it prints nothing, and <code>old/</code> is still listed with <code>??</code>. The slash in front of <code>/days.txt</code> ties the pattern to the top folder. Without it, both files would be ignored.</p>
+<p>Now the case that surprises. Commit what is left, then make the classic mistake: commit a key, and put it on the list afterwards.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add .
+git commit -q -m &quot;start&quot;
+echo &quot;door code 4321&quot; &gt; key.txt
+git add key.txt
+git commit -q -m &quot;add the key&quot;
+echo &quot;key.txt&quot; &gt;&gt; .gitignore
+echo &quot;door code 9999&quot; &gt; key.txt
+git status --short
+git check-ignore -v key.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> M .gitignore
+ M key.txt</pre></figure>
+<p>The key is on the list, and git still reports every change to it. <code>check-ignore</code> prints nothing: for git the name is not ignored. The file was added before the pattern existed, so it is tracked, and the list is never asked about a tracked file. <code>git add .</code> was safe here only because the <code>.gitignore</code> was written first.</p>
+<h2 id="deeper">deeper</h2>
+<p>For every name it meets in the folder, git asks two questions, in this order:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a name in the folder
+        |
+        v
+ is it in the index?  --- yes ---&gt;  tracked: compared at every
+        |                           status; the list is not asked
+        no
+        v
+ does a pattern match? -- yes ---&gt;  ignored: not listed, and not
+        |                           taken by &quot;git add .&quot;
+        no
+        v
+ untracked: listed with ??, and taken by &quot;git add .&quot;</pre></figure>
+<p>The index is the record of the next commit, from the lesson on commits. A file is in it from its first <code>git add</code>. So the list filters only the search for new files. It was never a rule about what a repository may hold.</p>
+<p>That explains both cures. <code>git rm --cached FILE</code> takes a file out of the index and leaves it in the folder. After the next commit the first question answers no, and the pattern works. <code>git add -f FILE</code> goes the other way: it adds a file although a pattern matches. The list keeps honest mistakes out. It stops nobody who insists.</p>
+<p>It also explains what the list cannot do. A commit is a whole snapshot and never changes. The commit named &quot;add the key&quot; holds the key for ever, and every clone has it. Ignoring the file afterwards only stops new versions from following. A secret that was committed once must be replaced by a new one.</p>
+<p>Patterns can live in three places. The <code>.gitignore</code> in the top folder is shared with every clone. A <code>.gitignore</code> inside a folder speaks for that folder and below. And <code>.git/info/exclude</code> holds patterns for your clone alone, never committed: the place for the leftovers of your own tools.</p>
+<p>The list has other readers. <code>fd</code> and <code>rg</code>, and with them the finder keys of Neovim, skip what it names, as the lesson on those tools said. So an ignored file is also a file your searches do not show, until you add <code>fd -I</code> or <code>rg --no-ignore</code>.</p>
+<p>Where the simple story ends: ignored does not mean safe. An ignored file is in no commit, so no clone has it. <code>days.txt</code> exists once, in your folder. If it matters, it needs the backup that the lesson on backups described, because git will not help.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make the project, and a file that stands for the days you ticked:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/habits &amp;&amp; cd ~/code/projects/habits
-git init -b main
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;
-touch habits.json
-git status --short</pre></figure>
-<p>Write <code>.gitignore</code> with nvim: two lines, <code>__pycache__/</code> and <code>habits.json</code>. Run <code>git status --short</code>: <code>habits.json</code> is gone from the list. Add <code>.gitignore</code> and commit it as <code>add .gitignore</code>. Then write <code>test_habits.py</code>; <code>x</code> is a day done, a dot a day missed:</p>
-<figure class="code"><figcaption>python</figcaption><pre>from habits import streak
+<ol><li>Make <code>~/code/projects/habits</code> with <code>git init -q</code>. The first commit is the <code>.gitignore</code>: one pattern for Python&#x27;s cache folder and one for a file <code>days.txt</code> in the top folder, each with a note above it that says which kind of file it is.</li><li>The test first, in <code>test_habits.py</code>. A text of marks stands for the days, <code>x</code> for a day done and a dot for a day missed. <code>streak(days)</code> is the number of days done in a row at the end: 3 for <code>&quot;xx.xxx&quot;</code>, 0 for <code>&quot;xx.&quot;</code>, 0 for an empty text. Watch it fail, write <code>streak</code> in <code>habits.py</code>, and commit both with <code>git add .</code>. Before the commit, predict what <code>git status --short</code> shows after the test has run.</li><li>Make it a command. <code>python3 habits.py done</code> adds an <code>x</code> to <code>days.txt</code> beside the program, <code>python3 habits.py missed</code> adds a dot, and with no word it changes nothing. Each time it prints <code>streak</code>, the number and the marks. A missing <code>days.txt</code> counts as no days. Commit the program, then mark four days: done, done, missed, done. Predict what <code>git status --short</code> prints, and what it prints with <code>--ignored</code>.</li><li>Write a README that answers the five questions. Under Data, say that the file is the reader&#x27;s own and is not in the repository. Copy <code>check.sh</code> from the bookshelf project. Predict: the clone has no <code>days.txt</code>. Does the check pass? Run it and commit. <code>git ls-files</code> lists the files git tracks: predict its lines.</li><li>Back in <code>~/code/git/ignore-try</code>, cure the key. Run <code>git rm --cached key.txt</code>, then <code>git status --short</code>, then commit with <code>git commit -am &quot;stop tracking the key&quot;</code>. Predict each: is <code>key.txt</code> still in the folder? What does <code>git check-ignore -v key.txt</code> print now?</li><li>Change the question and predict again: is the old door code gone from the repository? Look with <code>git log --oneline -- key.txt</code> and <code>git show</code> on the older of the two codes.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>days.split(&quot;.&quot;) cuts the text at each dot, and [-1] is the last
+piece: the marks after the last dot. Path(__file__).parent /
+&quot;days.txt&quot; is the file beside the program, and it has .exists(),
+.read_text() and .write_text(). For step 4, remember why the
+bookshelf&#x27;s clone failed, and what your program does when the
+file is missing.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. .gitignore:
 
-assert streak(&quot;xx.xxx&quot;) == 3
-assert streak(&quot;xx.&quot;) == 0
-print(&quot;ok&quot;)</pre></figure>
-<p>Add it and commit it as <code>add tests</code>. Then write <code>habits.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>def streak(days):
-    return len(days.split(&quot;.&quot;)[-1])</pre></figure>
-<p>Run <code>python3 test_habits.py</code>: <code>ok</code>. Python made <code>__pycache__</code> as it loaded <code>habits.py</code>; <code>ls</code> shows it. Add <code>habits.py</code> and commit it as <code>add code</code>. Write a <code>README.md</code> as in the bookshelf project, with <code>python3 test_habits.py</code> under Tests. Commit it as <code>add README</code>. Run <code>git status --short</code>: nothing.</p>
-<p>Then think, change nothing: a friend commits <code>key.txt</code>, then writes <code>key.txt</code> into <code>.gitignore</code> and commits again. Does git still track <code>key.txt</code>? Can a stranger with a copy of the project read the key?</p>
-<details class="hint"><summary>show hint</summary><pre>days.split(&quot;.&quot;) cuts the text at each dot; [-1] is the last piece. For the friend: which files does .gitignore speak for?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first git status --short shows: ?? habits.json
+   # made again by Python
+   __pycache__/
+   # mine alone: the days I marked
+   /days.txt
 
-git ls-files lists what git tracks, and the private file and the cache are not in it:
-.gitignore
-README.md
-habits.py
-test_habits.py
+   git add .gitignore
+   git commit -m &quot;keep caches and my own days out of git&quot;
 
-The friend: git still tracks key.txt, because it was committed first. git rm --cached key.txt stops that and keeps the file. But the first commit still holds the key, so any copy of the project can read it. The key itself must be changed.</pre></details>
+2. test_habits.py:
+
+   from habits import streak
+
+   assert streak(&quot;xx.xxx&quot;) == 3
+   assert streak(&quot;xx.&quot;) == 0
+   assert streak(&quot;&quot;) == 0
+   print(&quot;ok&quot;)
+
+   git status --short shows two lines, and no __pycache__, though
+   Python made that folder when the test ran:
+
+   ?? habits.py
+   ?? test_habits.py
+
+3. habits.py:
+
+   import sys
+   from pathlib import Path
+
+   DAYS = Path(__file__).parent / &quot;days.txt&quot;
+
+
+   def streak(days):
+       return len(days.split(&quot;.&quot;)[-1])
+
+
+   if __name__ == &quot;__main__&quot;:
+       days = &quot;&quot;
+       if DAYS.exists():
+           days = DAYS.read_text().strip()
+       if len(sys.argv) &gt; 1:
+           if sys.argv[1] == &quot;done&quot;:
+               days += &quot;x&quot;
+           else:
+               days += &quot;.&quot;
+           DAYS.write_text(days + &quot;\n&quot;)
+       print(&quot;streak&quot;, streak(days), days)
+
+   The four runs print:
+
+   streak 1 x
+   streak 2 xx
+   streak 0 xx.
+   streak 1 xx.x
+
+   git status --short prints nothing: the program is committed,
+   and the only new file is ignored. With --ignored:
+
+   !! __pycache__/
+   !! days.txt
+
+4. README.md:
+
+   # habits
+
+   Marks each day as done or missed, and counts the days done in
+   a row.
+
+   Needs: Python 3, and nothing else.
+
+   Run:
+
+       python3 habits.py
+
+   It prints your streak and your days. With done or missed after
+   it, it marks today first.
+
+   Tests:
+
+       python3 test_habits.py
+
+   Data: your days are kept in days.txt, beside the program: x
+   for a day done, a dot for a day missed. The file is yours
+   alone. Git ignores it, and the program starts it when it is
+   missing.
+
+   ./check.sh passes, and the visitor sees an empty tracker:
+
+   streak 0
+   ok
+   the README is true
+
+   The bookshelf&#x27;s clone failed because its program needed a file
+   that was in no commit. Here the program does not need one.
+   A project with private data has to work without it.
+
+   git ls-files:
+
+   .gitignore
+   README.md
+   check.sh
+   habits.py
+   test_habits.py
+
+5. git rm --cached prints rm &#x27;key.txt&#x27;, and the status shows
+
+    M .gitignore
+   D  key.txt
+
+   The D in the left column says that the next commit drops the
+   file. It is still in the folder: ls shows it. After the commit
+   the file is untracked, the pattern is asked, and check-ignore
+   prints
+
+   .gitignore:4:key.txt	key.txt
+
+6. No. The log shows two commits, with your own codes:
+
+   95b95ee stop tracking the key
+   4692c09 add the key
+
+   git show on the older one prints the line +door code 4321.
+   The commit is a snapshot and cannot change, and every clone
+   holds it. The door needs a new code.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What do you call a file of name patterns that git leaves out?</p><details><summary>show answer</summary><p>.gitignore</p></details></div>
-<div class="quiz"><p>Does .gitignore hide a file that is already committed?</p><details><summary>show answer</summary><p>No.</p></details></div>
-<div class="quiz"><p>What does a slash at the end of a pattern match?</p><details><summary>show answer</summary><p>Folders only.</p></details></div>
+<div class="quiz"><p>A file is committed to a git repository, and afterwards its name is written into <code>.gitignore</code>. Does git stop reporting changes to it? Why?</p><details><summary>show answer</summary><p>No. The patterns are asked only about files git does not track. This file is in the index, so git compares it at every status and never consults the list. <code>git rm --cached FILE</code> takes it out of the index and keeps it in the folder; after the next commit the pattern works.</p></details></div>
+<div class="quiz"><p>In a <code>.gitignore</code>, what is the difference between the patterns <code>notes.txt</code> and <code>/notes.txt</code>?</p><details><summary>show answer</summary><p><code>notes.txt</code> matches that name in the top folder and in every folder below it. <code>/notes.txt</code> matches only the file beside the <code>.gitignore</code> itself, because a slash in front ties the pattern to that folder.</p></details></div>
+<div class="quiz"><p>A password was committed to a git repository by mistake. The owner deletes the file, adds its name to <code>.gitignore</code> and commits. Is the password safe now?</p><details><summary>show answer</summary><p>No. The earlier commit is a whole snapshot that still holds the file, and every clone has that commit. Ignoring a name only keeps new versions out. The password must be changed.</p></details></div>
+<div class="quiz"><p>A git project ignores its data file because the data is private. What must the program do so that a visitor&#x27;s fresh clone still runs, and what should the README say?</p><details><summary>show answer</summary><p>The program must work when the file is missing, for example by starting with no data, because the clone does not have it. The README should say where the data is kept and that it is not part of the repository.</p></details></div>
+<div class="quiz"><p>You cannot tell why git leaves a file out of <code>git status</code>. Which command names the cause, and what does it print?</p><details><summary>show answer</summary><p><code>git check-ignore -v NAME</code>. It prints the file that holds the pattern, the line number and the pattern itself, such as <code>.gitignore:3:*.log</code>. If it prints nothing, no pattern matches or the file is tracked.</p></details></div>
+<div class="quiz"><p>A file is listed in <code>.gitignore</code>, and the folder that holds the project is deleted by accident. A clone of the repository exists on another disk. Is the file in the clone?</p><details><summary>show answer</summary><p>No. An ignored file is in no commit, and a clone holds only commits. The file existed once, in the lost folder. Data that matters and is ignored needs a backup of its own.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>.gitignore</code> after the first commit: what is tracked stays tracked. Commit the <code>.gitignore</code> first.</li><li>A secret kept in the project and hidden by <code>.gitignore</code>: one <code>git add -f</code>, and it is out. Keep secrets outside the project folder.</li><li>Leaving <code>.gitignore</code> itself untracked: the next person has no list. Commit it like any other file.</li></ul>
+<ul><li>Writing the <code>.gitignore</code> after the first <code>git add .</code>. What is tracked stays tracked, and the cache or the data is in the history. Commit the <code>.gitignore</code> first.</li><li>Hiding a secret in the project with a pattern. One <code>git add -f</code>, or one commit made before the pattern, and it is out for good. Keep secrets outside the project folder.</li><li>Leaving the <code>.gitignore</code> itself untracked. The next clone has no list, and its first <code>git add .</code> takes everything. Commit it like any other file.</li><li>Writing <code>days.txt</code> when you mean one file in the top folder. The pattern also hides every <code>days.txt</code> in the folders below. Put a slash in front.</li><li>Taking ignored for backed up. No commit holds an ignored file. Back up what matters by other means.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A <code>.gitignore</code> is a list of glob patterns, one on a line, for names git should neither list nor add.</li><li>The patterns are asked about untracked files only: what is already tracked stays tracked until <code>git rm --cached</code> takes it out of the index.</li><li>Three kinds of file belong on the list: what a program makes again, what is yours alone, and secrets, which are safer outside the folder.</li><li><code>git check-ignore -v</code> names the pattern that decides, and <code>git status --ignored</code> shows what is left out.</li><li>The list keeps mistakes out of future commits and changes nothing in the commits that exist.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the snake game and <code>make test</code>.</p><button class="finish" data-id="proj-habits" data-after="proj-site"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the snake game, a loop of input, update and draw around one struct, with its tests run by <code>make test</code>.</p><button class="finish" data-id="proj-habits" data-after="proj-site"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

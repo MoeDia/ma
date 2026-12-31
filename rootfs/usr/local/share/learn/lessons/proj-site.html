@@ -2,74 +2,171 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The site project and its licence</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The site project and its licence</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which question does a README answer first? <span class="from">· <a href="proj-bookshelf.html">The bookshelf project and its README</a></span></p><details><summary>show answer</summary><p>What is this.</p></details></div><div class="quiz"><p>A Python function calls <code>item.summary()</code> on whatever it is given, and a Rust function takes <code>item: &amp;T</code> with <code>T: Summary</code>. Both are passed a number by mistake. When and where does each language report it? <span class="from">· <a href="rust-traits-generics.html">One function for many types: traits and generics</a></span></p><details><summary>show answer</summary><p>Python reports it when the line runs, inside the function, as an AttributeError; a call that is never reached is never checked. Rust reports it during the build, at the call, because the number&#x27;s type has not implemented the trait.</p></details></div><div class="quiz"><p>The same C file prints one answer when built with <code>-O0</code> and another with <code>-O2</code>, and gcc gives no warning either time. What does that tell you about the program? <span class="from">· <a href="c-undefined-behaviour.html">What C does not promise</a></span></p><details><summary>show answer</summary><p>That it contains undefined behaviour. Optimisation must not change what a correct program does. A difference means the program breaks a promise, and each build is one of the many results C allows for it.</p></details></div><h2 id="idea">idea</h2>
-<p>A licence is a file that says what others may do with your work. Without one, the law says: nothing.</p>
-<p class="term"><dfn>copyright</dfn> the law that gives a work to its maker; nobody else may copy or change it without leave</p>
-<p>You have copyright the moment you write a thing. You ask nobody and pay nothing.</p>
-<p class="term"><dfn>licence</dfn> a file that says what others may do with a work, and on what terms</p>
-<p>The file is named <code>LICENSE</code>, spelled the American way, so people and programs find it. Which text goes in? Never write your own: use a known one, whole.</p>
-<p class="term"><dfn>MIT</dfn> the MIT License: anyone may use, change, share and sell the work, if its notice stays in each copy</p>
-<p>The MIT text has three parts. The first gives leave: it starts with &quot;Permission is hereby granted&quot;. The second sets one condition: the copyright line and the leave stay in every copy (&quot;The above copyright notice&quot;). The third promises nothing: if the work breaks, the maker is not to blame (&quot;THE SOFTWARE IS PROVIDED&quot;).</p>
-<p>The year and the name on the copyright line are yours to fill in. Every other word stays as it is. The official text is at <a href="https://spdx.org/licenses/MIT.html">spdx.org/licenses/MIT.html</a>.</p>
-<p>Nothing runs a licence: it is read by people, and by programs that look for a file of that name.</p>
+<main><article><p class="label">programming · 30 min</p><h1>The site project and its licence</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A project&#x27;s README lists the commands to run it. They all pass in the author&#x27;s own folder and the first one fails for a visitor who cloned the repository. What is the most likely cause, and which command shows it to the author? <span class="from">· <a href="proj-bookshelf.html">The bookshelf project and its README</a></span></p><details><summary>show answer</summary><p>The program reads a file that is in the author&#x27;s folder and was never committed, so the clone does not have it. <code>git status --short</code> in the author&#x27;s folder marks such a file with <code>??</code>.</p></details></div><div class="quiz"><p>A Python function calls <code>item.summary()</code> on whatever it is given, and a Rust function takes <code>item: &amp;T</code> with <code>T: Summary</code>. Both are passed a number by mistake. When and where does each language report it? <span class="from">· <a href="rust-traits-generics.html">One function for many types: traits and generics</a></span></p><details><summary>show answer</summary><p>Python reports it when the line runs, inside the function, as an AttributeError; a call that is never reached is never checked. Rust reports it during the build, at the call, because the number&#x27;s type has not implemented the trait.</p></details></div><div class="quiz"><p>The same C file prints one answer when built with <code>-O0</code> and another with <code>-O2</code>, and gcc gives no warning either time. What does that tell you about the program? <span class="from">· <a href="c-undefined-behaviour.html">What C does not promise</a></span></p><details><summary>show answer</summary><p>That it contains undefined behaviour. Optimisation must not change what a correct program does. A difference means the program breaks a promise, and each build is one of the many results C allows for it.</p></details></div><h2 id="idea">idea</h2>
+<p>A README tells a visitor what a project is and how to run it. It leaves one question open: may I use this? The problem: you put a project where others can read it, and most people guess that public means free to take. The law says the opposite.</p>
+<p class="term"><dfn>copyright</dfn> the rule of law that a work belongs to its maker from the moment it is made. Nobody else may copy it, change it or pass it on without the maker&#x27;s leave. In almost every country this needs no form, no sign and no payment.</p>
+<p>So a project with no licence can be read and may not be used. Being able to copy a file and being allowed to are two different things.</p>
+<p class="term"><dfn>licence</dfn> a text in which the holder of a copyright gives leave to everyone who gets a copy, and names the conditions.</p>
+<p>The text lives in a file named <code>LICENSE</code>, in the project&#x27;s top folder, where people and programs look for it. Do not write the text yourself. Use a known one, whole. People have read the known text once and know what it allows. Programs recognise it. Words of your own leave questions that only a court could answer, so careful people stay away.</p>
+<p class="term"><dfn>MIT License</dfn> a short, widely used licence. It lets anyone use, copy, change, share and sell the work, on one condition: its notice stays in every copy.</p>
+<p>Its text has three parts. The first gives the leave: &quot;Permission is hereby granted&quot;. The second sets the condition: &quot;The above copyright notice and this permission notice shall be included in all copies&quot;. The third promises nothing: the work comes &quot;AS IS&quot;, and its maker is not to blame if it breaks. The year and the name on the copyright line are yours. Every other word stays.</p>
+<p>Known licences come in two families. Those like MIT ask only that the notice stays. The others add a second condition: whoever passes on a changed version must pass it on under the same licence, with its source. Choose by what others should be allowed to do with their changes.</p>
+<p>This PC shows how it works in practice. Every package records its licence, <code>xbps-query -p license NAME</code> prints it, and the texts are in <code>/usr/share/licenses</code>.</p>
 <h2 id="example">example</h2>
-<p>The start of a licence file, and its first lines read back:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;MIT License\n\nCopyright (c) 2026 Ada\n\nPermission is hereby granted, free of charge\n&#x27; &gt; LICENSE
-head -n 3 LICENSE
-grep -c &#x27;free of charge&#x27; LICENSE</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>MIT License
+<p>Ask Void about the terminal you are typing in, foot:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -p license foot
+ls /usr/share/licenses/foot
+wc -l &lt; /usr/share/licenses/foot/LICENSE</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>MIT
+LICENSE
+21</pre></figure>
+<p><code>-p license</code> prints one property of a package. The answer is the short standard name of a known text, and the text is on your disk, 21 lines long. Its third line is the copyright line of foot&#x27;s maker; the last 17 lines are the three parts.</p>
+<p>Now test the claim that a known text is used whole. foot, grim and slurp come from different makers. Hash the last 17 lines of each one&#x27;s licence. Predict what you see.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>for p in foot grim slurp; do
+    tail -n 17 /usr/share/licenses/$p/LICENSE | sha256sum
+done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d  -
+f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d  -
+f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d  -</pre></figure>
+<p>Three equal hashes: the same bytes, down to each line end. Only the copyright lines above them differ. That is what &quot;known&quot; means. Whoever has read these 17 lines once has read the licence of every project that uses them.</p>
+<p>Now the case that surprises. Change one word, as someone might who wants to allow a little less: &quot;sell&quot; becomes &quot;lend&quot;.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>tail -n 17 /usr/share/licenses/foot/LICENSE |
+    sed &#x27;s/and\/or sell/and\/or lend/&#x27; | sha256sum</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>4b4af0137acf1fefc8d81e37806bd9976e78641fd6c663b80a5858496bab7df9  -</pre></figure>
+<p>One word, and the text is no longer the known one. No program recognises it, and no person can rely on what they know about the original: they would have to read every word again and judge what the change means. A licence with a private change is a licence of your own.</p>
+<h2 id="deeper">deeper</h2>
+<p>The one condition is what makes the leave travel:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you                   a visitor               the visitor&#x27;s friend
+ hold the copyright    has a copy              has a copy of the copy
 
-Copyright (c) 2026 Ada
-1</pre></figure>
+ site + LICENSE  ---&gt;  may use, change,  ---&gt;  has the same leave,
+                       share and sell;         given by you, and
+                       must keep the           knows it only because
+                       notice; is              the notice came along
+                       promised nothing</pre></figure>
+<p>The leave goes from you to each person who holds a copy. The friend never met you. The notice in their copy is the only way they can know what they may do, which is why the licence insists on it.</p>
+<p>You have just seen that condition kept. foot&#x27;s maker gave the leave, Void made a package, and the package put the notice on your disk beside the program. Some long licences are used without any change at all, so Void keeps one copy of each as a plain file in <code>/usr/share/licenses</code>. An MIT text differs from project to project in its copyright line, so each package carries its own file.</p>
+<p>Four things follow from the rule that the holder gives leave.</p>
+<ul><li>You are not bound by your own licence. You hold the copyright, so you may use the work as you like and give later versions another licence.</li><li>A version once given stays given. The MIT text names no end date and has no clause for taking the leave back. Every commit is a whole snapshot, as the captures project showed, so each clone made while the <code>LICENSE</code> was there still holds it.</li><li>The licence covers your work only. A picture, a font or a script made by someone else keeps its maker&#x27;s licence, and that licence decides whether you may pass it on. The htmx file in <code>~/code/web</code> is such a file. The seal is yours.</li><li>The third part protects you. You give the work away for nothing, so you promise nothing about it.</li></ul>
+<p>Where this lesson ends: it gives the general shape and is not legal advice. The laws of countries differ in detail, and work you do for an employer usually belongs to the employer.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make the project:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/site &amp;&amp; cd ~/code/projects/site
-git init -b main
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;</pre></figure>
-<p>The test first. Write <code>test_site.py</code> with nvim:</p>
-<figure class="code"><figcaption>python</figcaption><pre>page = open(&quot;index.html&quot;).read()
+<p>Build a one-page site as a project of its own, with what the last two projects taught, and give it a licence.</p>
+<ol><li>Make <code>~/code/projects/site</code> with <code>git init -q</code>. Write the test first, <code>test_site.py</code>: it reads <code>index.html</code> from its own folder, claims that the page has a <code>&lt;title&gt;</code>, finds every name in a <code>src=&quot;...&quot;</code> or <code>href=&quot;...&quot;</code> with <code>re.findall</code>, and claims for each that the file exists. Watch it fail.</li><li>Write <code>index.html</code>: the frame of a page, a link to <code>style.css</code>, a header with the seal and an <code>h1</code>, and a list of what you built so far. Write a short <code>style.css</code>. Copy the seal with <code>cp ~/code/web/seal.svg .</code>. Run the test after each file, and commit when it passes.</li><li>Write a <code>README.md</code> that answers the five questions. The page is opened in a browser, which is no command that ends, so say it in a sentence. Copy <code>check.sh</code> from the bookshelf project, run it, and commit both.</li><li>The licence. Predict first: after you change the copyright line, will the hash of the last 17 lines equal foot&#x27;s? Copy the text with <code>cp /usr/share/licenses/foot/LICENSE LICENSE</code>. In Neovim go to line 3 with <code>3G</code>, replace it with <code>cc</code>, and type <code>Copyright (c)</code>, the year and your name. Check with <code>head -n 3 LICENSE</code> and the hash. Add a line about the licence to the README and commit both files.</li><li>Which lines of <code>LICENSE</code> start the three parts? Find them with <code>grep -n</code>.</li><li>Predict, then try. Take the licence away: <code>rm LICENSE</code>, then <code>git commit -am &quot;take the licence away&quot;</code>. What does <code>git log --oneline -- LICENSE</code> print? Is the text gone from the repository? May someone who cloned the project yesterday still use the page?</li><li>Put it back with <code>git revert --no-edit HEAD</code>, and say in your own words what a stranger may do with your site, what they must keep, and what you did not promise.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>(here / name).exists() says whether a file is there, with here
+set to Path(__file__).parent. assert takes a message after a
+comma. One findall for src and one for href, joined with +, is
+enough. For step 5, each part starts at the beginning of a line:
+&quot;Permission&quot;, &quot;The above&quot; and &quot;THE SOFTWARE&quot;. For step 6: what
+does a commit hold, and what does a clone copy?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. test_site.py:
 
-assert &quot;&lt;title&gt;&quot; in page
-print(&quot;ok&quot;)</pre></figure>
-<p>Add it and commit it as <code>add tests</code>. Copy the page you made in the HTML lessons with <code>cp ~/code/site/index.html .</code>. If you have none, write a short <code>index.html</code> with a <code>&lt;title&gt;</code> in nvim. Run <code>python3 test_site.py</code>: <code>ok</code>. Add <code>index.html</code> and commit it as <code>add code</code>. Write a <code>README.md</code> as in the bookshelf project: Run is <code>python3 -m http.server 8000</code>, Tests is <code>python3 test_site.py</code>. Commit it as <code>add README</code>.</p>
-<p>Now the licence. Type <code>nvim LICENSE</code>, press Enter, then <code>i</code>, and type the MIT text from the answer below, word for word, or copy it from the official page in Firefox. Put the year and your own name on the copyright line. Save, then find the three parts. Add it and commit it as <code>add licence</code>.</p>
-<p>Last, say it in your own words: what may a stranger do with your site now, what must they keep, and what did you not promise?</p>
-<details class="answer"><summary>show answer</summary><pre>The full MIT License text, with your name in place of Ada:
+   import re
+   from pathlib import Path
 
-MIT License
+   here = Path(__file__).parent
+   page = (here / &quot;index.html&quot;).read_text()
 
-Copyright (c) 2026 Ada
+   assert &quot;&lt;title&gt;&quot; in page, &quot;the page has no title&quot;
+   names = re.findall(r&#x27;src=&quot;([^&quot;]*)&quot;&#x27;, page)
+   names += re.findall(r&#x27;href=&quot;([^&quot;]*)&quot;&#x27;, page)
+   for name in names:
+       assert (here / name).exists(), name + &quot; is missing&quot;
+   print(&quot;ok,&quot;, len(names), &quot;files named&quot;)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the &quot;Software&quot;), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+   It fails with FileNotFoundError until index.html exists, then
+   with AssertionError: seal.svg is missing, and at the end it
+   prints: ok, 2 files named
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. index.html:
 
-THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   &lt;!doctype html&gt;
+   &lt;html lang=&quot;en&quot;&gt;
+   &lt;head&gt;
+     &lt;meta charset=&quot;utf-8&quot;&gt;
+     &lt;title&gt;What I built&lt;/title&gt;
+     &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+   &lt;/head&gt;
+   &lt;body&gt;
+     &lt;header&gt;
+       &lt;img src=&quot;seal.svg&quot; alt=&quot;My green seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
+       &lt;h1&gt;What I built&lt;/h1&gt;
+     &lt;/header&gt;
+     &lt;main&gt;
+       &lt;ul&gt;
+         &lt;li&gt;captures counts screenshots by month.&lt;/li&gt;
+         &lt;li&gt;bookshelf adds up the pages of a list of books.&lt;/li&gt;
+       &lt;/ul&gt;
+     &lt;/main&gt;
+   &lt;/body&gt;
+   &lt;/html&gt;
 
-git log --reverse --format=%s then shows: add tests, add code, add README, add licence.
-If the test says No such file, you are not in ~/code/projects/site.
+   style.css:
 
-In your own words: copyright is yours from the start; with no licence nobody may copy or change the work; MIT lets anyone use, change, share and sell it; the copyright line and the leave stay in every copy; you promise nothing about how it works.</pre></details>
+   body { max-width: 40rem; margin: 2rem auto; }
+   h1 { color: #478061; }
+
+3. README.md, with the line that step 4 adds at its end:
+
+   # site
+
+   One page that lists the small projects I built.
+
+   Needs: a browser. The test needs Python 3.
+
+   Run: open index.html in the browser.
+
+   Tests:
+
+       python3 test_site.py
+
+   Licence: MIT. The full text is in LICENSE.
+
+   cp ../bookshelf/check.sh .
+   ./check.sh prints: ok, 2 files named
+                      the README is true
+
+4. Yes. The copyright line is line 3, and the hash covers lines
+   5 to 21, which you did not touch.
+
+   head -n 3 LICENSE:
+   MIT License
+
+   Copyright (c) 2026 you
+
+   tail -n 17 LICENSE | sha256sum prints the hash of the example,
+   f9c4c77b... and so on.
+
+5. grep -n -e &quot;^Permission&quot; -e &quot;^The above&quot; -e &quot;^THE SOFTWARE&quot; \
+       LICENSE
+   Lines 5, 12 and 15: the leave, the condition, no promise.
+
+6. Two lines, with your own codes:
+
+   1dbf79d take the licence away
+   e73d8ae let others use the site under the MIT licence
+
+   The file is gone from the folder and from the newest commit.
+   The older commit still holds it, whole: git switch --detach
+   to it and ls shows LICENSE. Yesterday&#x27;s clone has that commit,
+   with the leave in it, and nothing in the text ends that leave.
+   Taking the file away changes what you offer from now on.
+
+7. A stranger may use, copy, change, share and sell the page.
+   They must keep the copyright line and the leave in every copy.
+   You promised nothing: if the page is wrong or breaks, that is
+   not your debt.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does the law allow others to do with work that has no licence?</p><details><summary>show answer</summary><p>Nothing.</p></details></div>
-<div class="quiz"><p>What is the licence file called?</p><details><summary>show answer</summary><p>LICENSE</p></details></div>
-<div class="quiz"><p>Which licence lets anyone use, change, share and sell the work if its notice stays?</p><details><summary>show answer</summary><p>MIT</p></details></div>
+<div class="quiz"><p>A project sits in a public repository with no licence file. A stranger wants to copy one of its functions into a program of their own. May they, and why?</p><details><summary>show answer</summary><p>No. Copyright gives the work to its maker from the moment it is made, and without a licence nobody else has leave to copy, change or pass it on. Public means it can be read; it does not mean it may be used.</p></details></div>
+<div class="quiz"><p>Someone takes the text of a known licence and changes one word to allow a little less. What have they lost?</p><details><summary>show answer</summary><p>Everything the known text gave them. Programs no longer recognise it, and people can no longer rely on what they know about the original: every reader has to study the whole text again and judge the change. It is now a private licence.</p></details></div>
+<div class="quiz"><p>The MIT License sets one condition: the copyright notice and the permission stay in every copy. What does that condition achieve for a person who gets a copy from a copy?</p><details><summary>show answer</summary><p>It is how they learn what they may do. The leave comes from the maker, whom they never met, and the notice in their copy is the only thing that tells them the leave exists and what it covers.</p></details></div>
+<div class="quiz"><p>A maker publishes a project under the MIT License for a year, then deletes the licence file in a new commit. Can people who cloned it before still use that older version?</p><details><summary>show answer</summary><p>Yes. The leave was given with the copies they hold, the text has no end date and no clause for taking it back, and the older commits still contain the file. The maker has only changed what is offered from then on.</p></details></div>
+<div class="quiz"><p>Your project is under the MIT License and contains a font that someone else made. Does your licence let visitors copy the font?</p><details><summary>show answer</summary><p>No. A licence covers only the work of the one who gives it. The font keeps its maker&#x27;s licence, and that licence decides whether you may pass it on at all. Keep its licence with it, or leave the font out.</p></details></div>
+<div class="quiz"><p>On Void, <code>xbps-query -p license foot</code> prints <code>MIT</code>, and the file <code>/usr/share/licenses/foot/LICENSE</code> is on the disk. Which condition of that licence does the file fulfil?</p><details><summary>show answer</summary><p>The notice must be included in every copy of the software. The package is a copy, so it carries the maker&#x27;s copyright line and permission text and puts them on the disk beside the program.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>No licence, because the project is small: then nobody may copy even one line of it. Add a <code>LICENSE</code> to anything you share.</li><li>A licence in your own words: no one knows what it allows, so no one dares to use the work. Use a known text, whole.</li><li>Somebody else&#x27;s picture or font in your project: your licence covers your own work only. Keep their licence with it, or leave it out.</li></ul>
+<ul><li>Leaving out the licence because the project is small. Then nobody may copy even one line of it. Add a <code>LICENSE</code> to anything you want others to use.</li><li>Writing a licence in your own words, or editing a known one. Nobody can tell what it allows, so careful people do not touch the work. Copy a known text whole and change only the copyright line.</li><li>Thinking your licence covers everything in the folder. Somebody else&#x27;s picture, font or script keeps its own licence. Keep that licence with the file, or leave the file out.</li><li>Removing the notice from a copy of someone&#x27;s MIT work. The notice is the one condition, and without it your copy has no leave. Keep the file.</li><li>Deleting the <code>LICENSE</code> to take the leave back. The older commits and every clone still hold it. Decide before you publish.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Copyright is yours from the moment you make a thing, and without a licence nobody else may copy, change or share it.</li><li>A licence is the holder&#x27;s leave with its conditions, in a file named <code>LICENSE</code>; use a known text whole and change only the copyright line.</li><li>The MIT License has three parts: the leave, the one condition that the notice stays in every copy, and no promise.</li><li>The notice travels with each copy, which is how a person far down the line knows what they may do.</li><li>A licence covers your own work only, and a version once given stays given.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the habit tracker and its <code>.gitignore</code>.</p><button class="finish" data-id="proj-site" data-after="proj-bookshelf"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the habit tracker and its <code>.gitignore</code>, the list of files that must never reach a commit.</p><button class="finish" data-id="proj-site" data-after="proj-bookshelf"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

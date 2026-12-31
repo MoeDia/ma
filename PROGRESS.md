@@ -71,10 +71,10 @@ step is the reminder to discuss updating (checklist § 13).
   scratch folders stayed. Work around: four helpers at a time, each told to write a lesson file
   as soon as it is checked, a commit after every report. The scratchpad `course/` survived; the
   copy in `/var/tmp/course/` is the spare.
-- Batches running at 17:00 on 31 Dec: 21, 22, 26, 28. Interrupted with nothing written, to
+- Batches running at 17:05 on 31 Dec: 21, 26, 28. Interrupted with nothing written, to
   continue next: 30, 31. Not started: 29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-20, 23, 24, 25, 27.
+- Batches done, reviewed and committed: 1-20, 22-25, 27.
 - The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
   bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
   by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
@@ -105,7 +105,9 @@ step is the reminder to discuss updating (checklist § 13).
   invent names); the editor's syntax plugin (nvim-treesitter) is installed but has no
   parsers and is never started, so it colours nothing (make it work at install, or remove it);
   the bash language server marks nothing without shellcheck, which is not shipped (ship it as a
-  learner's tool, or leave bash unmarked); a glossary page; a course map; 318 days and 20-30 minute lessons.
+  learner's tool, or leave bash unmarked); the site's small labels (h3, the block captions, the typing
+  stats) are in the agreed faint grey, 4.4 : 1, a little under the 4.5 : 1 the course's own
+  accessibility lesson teaches (keep, or use the muted grey, 6.5 : 1); a glossary page; a course map; 318 days and 20-30 minute lessons.
 - Still open in the walkthrough: calculator and clipboard ("we will get back"), then parts 4-8.
 
 ## Stress plan (each item: trigger on the test PC, screenshot or command output as proof)

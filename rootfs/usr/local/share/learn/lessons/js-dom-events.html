@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The page as objects: DOM and events</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>The page as objects: DOM and events</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A page has <code>&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;</code> in its <code>head</code>, and the script finds an element that stands in the <code>body</code>. A plain script at the same place would find nothing. Why the difference? <span class="from">· <a href="js-first-module.html">Your first module, one click</a></span></p><details><summary>show answer</summary><p>A plain script runs at the moment the parser reaches it, when the body is not built yet. A module script does not stop the parser: it is fetched while the tree is built and runs when the tree is whole.</p></details></div><div class="quiz"><p>A page loads <code>style.css</code> and then <code>shelf.css</code>. <code>shelf.css</code> uses <code>var(--accent)</code> but never sets <code>--accent</code>. Why does it still get a colour? <span class="from">· <a href="proj-shelfpage.html">Project: a shelf page by hand</a></span></p><details><summary>show answer</summary><p>The browser reads all stylesheets of a page into one list of rules and matches them against one tree. <code>style.css</code> sets <code>--accent</code> on <code>:root</code>, the <code>html</code> element, and custom properties are inherited by every element below it. The value belongs to the page&#x27;s tree, not to a file.</p></details></div><div class="quiz"><p><code>FROM authors a JOIN books b ON b.author_id = a.id</code> is run where one author has three books. How often does that author&#x27;s name appear in the answer, and why? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>Three times. The answer has one row for each pair that fits, and this author&#x27;s row fits three book rows. A join can give more rows than either table has, or fewer.</p></details></div><h2 id="idea">idea</h2>
+<p>Your module found one element and changed its text. A real page does more: it strikes a book off a list, adds a line, takes one away. The problem has two halves. How does a program reach any part of the tree and change it? And how does one function learn which of fifty items was clicked?</p>
+<p>The first half. Every element of the DOM is an object, and <code>document</code> is the object for the whole tree. <code>querySelector</code> and <code>querySelectorAll</code> find elements with the selectors you know from CSS. Called on an element, they search only below it. From an element, <code>parentElement</code> leads up and <code>children</code> leads down.</p>
+<p class="term"><dfn>classList</dfn> the classes of an element as a set you can change: <code>item.classList.add(&quot;done&quot;)</code>, <code>.remove(&quot;done&quot;)</code>, and <code>.toggle(&quot;done&quot;)</code>, which adds the class when it is missing and removes it when it is there.</p>
+<p>A class is how a program changes looks. The program says what an element is now, and a CSS rule says how that looks.</p>
+<p class="term"><dfn>createElement</dfn> <code>document.createElement(&quot;li&quot;)</code> makes a new element object. It is in no tree yet, so it is not drawn. <code>parent.append(child)</code> puts it into the tree as the last child, and <code>element.remove()</code> takes an element out.</p>
+<p>The second half. When the browser calls a listener, it passes one argument.</p>
+<p class="term"><dfn>event object</dfn> the object a listener is called with. <code>event.type</code> is the name of the event. <code>event.target</code> is the element the event happened on. <code>event.currentTarget</code> is the element whose listener is running now.</p>
+<p>Why two elements? Because an event does not stay where it happened.</p>
+<p class="term"><dfn>bubbling</dfn> an event that happened on an element is handed up the tree: to the parent, the grandparent, and on to <code>document</code>. On each of them the listeners for that event are called, the innermost first.</p>
+<p>So a click on a list item is also a click on the list. One listener on the list hears the clicks on all its items, and <code>event.target</code> tells it which one.</p>
+<p class="term"><dfn>default action</dfn> what the browser does by itself after some events: it follows the link that was clicked, it sends the form that was submitted. <code>event.preventDefault()</code> in a listener cancels it.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/web</code>, with the server running, save <code>pile.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;The pile&lt;/title&gt;
+  &lt;style&gt;
+    .done { text-decoration: line-through; }
+  &lt;/style&gt;
+  &lt;script type=&quot;module&quot; src=&quot;pile.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;The pile&lt;/h1&gt;
+  &lt;ul id=&quot;pile&quot;&gt;
+    &lt;li&gt;Kokoro&lt;/li&gt;
+    &lt;li&gt;The Tale of Genji&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;more&quot;&gt;One more&lt;/button&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>And <code>pile.js</code>, which gives every item a listener:</p>
+<figure class="code"><figcaption>js</figcaption><pre>const pile = document.querySelector(&quot;#pile&quot;);
+
+for (const item of pile.querySelectorAll(&quot;li&quot;)) {
+  item.addEventListener(&quot;click&quot;, () =&gt; {
+    item.classList.toggle(&quot;done&quot;);
+  });
+}
+
+document.querySelector(&quot;#more&quot;).addEventListener(&quot;click&quot;, () =&gt; {
+  const item = document.createElement(&quot;li&quot;);
+  item.textContent = &quot;The Sound of Waves&quot;;
+  pile.append(item);
+});</pre></figure>
+<p>Open <code>http://127.0.0.1:8000/pile.html</code>. Click Kokoro: a line goes through it. Click it again: the line is gone. The listener changed one class, and the rule in the style element did the rest. Press the button: a third item appears, made by <code>createElement</code> and put into the tree by <code>append</code>.</p>
+<p>Now the case that surprises. Predict, then click The Sound of Waves. Nothing happens. The loop ran once, when the page loaded, over the two items that <code>querySelectorAll</code> found at that moment. The third item was made later, and nobody gave it a listener.</p>
+<p>Replace the loop by one listener on the list, and leave the rest:</p>
+<figure class="code"><figcaption>js</figcaption><pre>pile.addEventListener(&quot;click&quot;, (event) =&gt; {
+  console.log(event.type, event.target.localName, event.currentTarget.id);
+  if (event.target.matches(&quot;li&quot;)) {
+    event.target.classList.toggle(&quot;done&quot;);
+  }
+});</pre></figure>
+<p>Reload with <code>Ctrl+R</code>, press the button, and click each of the three items. All three work now, and the console (<code>Ctrl+Shift+K</code>) prints for each click:</p>
+<figure class="code"><figcaption>output</figcaption><pre>click li pile</pre></figure>
+<p><code>localName</code> is an element&#x27;s name. The click happened on an <code>li</code> and bubbled up to the <code>ul</code>, where the one listener was waiting. The listener was added before the third item existed, and that does not matter: it belongs to the list, and it looks at the target anew at every click. <code>matches</code> asks whether an element fits a selector. It is needed because a click on the list&#x27;s own edge, beside an item, has the <code>ul</code> as its target.</p>
+<h2 id="deeper">deeper</h2>
+<p>The path of one click, on a word inside an item:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> document                    6
+ └── html                    5
+     └── body                4
+         └── ul  id=&quot;pile&quot;   3   a listener here: currentTarget
+             ├── li
+             └── li          2
+                 └── em      1   the click: target</pre></figure>
+<p>The target is the innermost element under the pointer, here the <code>em</code>. That is the second surprise of this page: with a slanted word inside an item, <code>event.target.matches(&quot;li&quot;)</code> is false for a click on that word. <code>event.target.closest(&quot;li&quot;)</code> is the answer. It walks from the element up the tree and gives the first element that fits the selector, or <code>null</code>.</p>
+<p>The first surprise has a rule too. <code>querySelectorAll</code> answers with the elements that match at the moment of the call. The list it gives does not grow. A listener on the parent keeps no list, so it cannot be out of date. The same holds when a part of the page is replaced whole, which a later lesson does: listeners on the replaced elements go with them, and a listener further up stays.</p>
+<p>An element object has one place. <code>append</code> of an element that is already in the tree moves it, and makes no copy. An element that is in no tree lives on as long as a variable holds it, like any object.</p>
+<p>Your changes meet the four steps of the browser after the listener has returned. Ten changes in one listener are followed by one round of values, layout and paint, and no half-changed page is ever painted.</p>
+<p>A listener runs before the default action, which is why it can cancel it. For a form, the <code>submit</code> event comes only after the browser&#x27;s own checks, such as <code>required</code>, have passed.</p>
+<p><code>textContent</code> takes its value as plain text. A title typed as <code>&lt;b&gt;Botchan&lt;/b&gt;</code> shows with all its signs, and no <code>b</code> element is made.</p>
+<p>Where the simple story ends: not every event bubbles. <code>focus</code>, the event of the keyboard arriving at a field, stays on its element, and <code>event.bubbles</code> says which kind an event is.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/web</code>, with the server running and the second <code>pile.js</code> of the example.</p>
+<ol><li>In <code>pile.html</code>, make the first item <code>&lt;li&gt;Kokoro, &lt;em&gt;slowly&lt;/em&gt;&lt;/li&gt;</code>. Predict what a click on the word slowly does, and try it. Then repair the listener with <code>closest</code>.</li><li>Under the list, add <code>&lt;p id=&quot;left&quot;&gt;&lt;/p&gt;</code>. In <code>pile.js</code>, write a function <code>count()</code> that sets its text to <code>1 of 2 read</code>, from the number of elements in the pile with the class <code>done</code> and the number of the pile&#x27;s children. Call it once at the end of the file and after every change.</li><li>Replace the paragraph with the button by a form with the id <code>add</code>: a label, an input with <code>id=&quot;title&quot;</code>, <code>name=&quot;title&quot;</code> and <code>required</code>, and a button Add. Replace the button&#x27;s listener by a <code>submit</code> listener on the form. It cancels the default action, makes an item from the field&#x27;s <code>value</code>, appends it, empties the field by assigning <code>&quot;&quot;</code> to <code>value</code>, and counts.</li><li>Predict: you press Add with an empty field. Is an empty item added?</li><li>Change one thing and predict. Delete the <code>preventDefault</code> line, reload, and add Botchan. What does the pile hold a moment later, and what does the address bar say? Put the line back.</li><li>Type <code>document.querySelector(&quot;h1&quot;).remove()</code> into the console. Then reload. Explain both pictures.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, look at the picture of the deeper section: what is the target of a click on a slanted word? For step 5, the listener still runs first and to its end, the line that empties the field included, and then the form does what a form does. For step 6, ask what changed: the file or the tree.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Nothing happens. The target is the em, and an em does not
+   match &quot;li&quot;. With closest the listener finds the item from
+   any element inside it.
+
+pile.js at the end of step 3:
+
+const pile = document.querySelector(&quot;#pile&quot;);
+const left = document.querySelector(&quot;#left&quot;);
+const form = document.querySelector(&quot;#add&quot;);
+const field = document.querySelector(&quot;#title&quot;);
+
+function count() {
+  const done = pile.querySelectorAll(&quot;.done&quot;).length;
+  left.textContent = `${done} of ${pile.children.length} read`;
+}
+
+pile.addEventListener(&quot;click&quot;, (event) =&gt; {
+  const item = event.target.closest(&quot;li&quot;);
+  if (item !== null) {
+    item.classList.toggle(&quot;done&quot;);
+    count();
+  }
+});
+
+form.addEventListener(&quot;submit&quot;, (event) =&gt; {
+  event.preventDefault();
+  const item = document.createElement(&quot;li&quot;);
+  item.textContent = field.value;
+  pile.append(item);
+  field.value = &quot;&quot;;
+  count();
+});
+
+count();
+
+And in pile.html, under the list:
+
+  &lt;p id=&quot;left&quot;&gt;&lt;/p&gt;
+  &lt;form id=&quot;add&quot;&gt;
+    &lt;label for=&quot;title&quot;&gt;Title&lt;/label&gt;
+    &lt;input id=&quot;title&quot; name=&quot;title&quot; required&gt;
+    &lt;button&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+
+2. The page keeps no second record of what is read. The count
+   is taken from the tree each time, so it cannot disagree with
+   what the page shows.
+
+4. No. Firefox shows &quot;Please fill out this field.&quot; and sends no
+   submit event, so the listener is not called.
+
+5. The pile holds its first two items, none struck through,
+   and the address ends with pile.html?title=
+   The listener ran first: it added Botchan and emptied the
+   field. Then the default action sent the form, with the field
+   as it was by then, as a GET to the page&#x27;s own address. The
+   browser loaded the page anew, and the new page knows nothing
+   of the old tree.
+
+6. The heading is gone, and the reload brings it back. remove()
+   changed the tree of the living page. The file on the disk
+   never changed, and a reload builds the tree from the file.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A page&#x27;s script gives a click listener to every <code>li</code> of a list when the page loads. Later the script adds a new <code>li</code>. Clicks on the new item do nothing. Why, and what is the usual cure?</p><details><summary>show answer</summary><p>The listeners were given to the items that existed when the loop ran. The new item was made afterwards and has none. The cure is one listener on the list itself: clicks on any item, old or new, bubble up to it, and <code>event.target</code> says which item was clicked.</p></details></div>
+<div class="quiz"><p>In a browser&#x27;s click listener, what is the difference between <code>event.target</code> and <code>event.currentTarget</code>?</p><details><summary>show answer</summary><p><code>event.target</code> is the innermost element the click happened on. <code>event.currentTarget</code> is the element whose listener is running. They differ whenever the event has bubbled up from a child to a listener on a parent.</p></details></div>
+<div class="quiz"><p>A page&#x27;s list items contain <code>&lt;em&gt;</code> words. A listener on the list toggles a class <code>if (event.target.matches(&quot;li&quot;))</code>. Clicks on the slanted words do nothing. Explain, and repair it.</p><details><summary>show answer</summary><p>The target of such a click is the <code>em</code>, the innermost element under the pointer, and an <code>em</code> does not match the selector <code>li</code>. <code>event.target.closest(&quot;li&quot;)</code> walks up from the target and gives the item that holds it, whatever was clicked inside.</p></details></div>
+<div class="quiz"><p>A script&#x27;s submit listener adds the typed title to a list on the page, but it does not call <code>event.preventDefault()</code>. The new item flashes and is gone. What happened?</p><details><summary>show answer</summary><p>After the listener returned, the browser did the form&#x27;s default action: it sent the form and loaded the answer as a new page. The new page was built from the HTML file, which never held the added item. <code>preventDefault()</code> cancels the sending.</p></details></div>
+<div class="quiz"><p>A script runs <code>const item = document.createElement(&quot;li&quot;);</code> and sets its text, and nothing new shows on the page. Why not, and which call is missing?</p><details><summary>show answer</summary><p><code>createElement</code> makes an element object that is in no tree, and the browser draws only the tree. A call such as <code>list.append(item)</code> puts it into the tree as the last child of the list, and then it is laid out and painted.</p></details></div>
+<div class="quiz"><p>A script marks an item as read by adding a class to it, and never touches a colour or a line. How does the item get its new look?</p><details><summary>show answer</summary><p>Through CSS. The class changes what matches: a rule such as <code>.done { text-decoration: line-through; }</code> now picks the item, so the browser works out its values again and paints it. The script states what the element is, and the stylesheet decides how that looks.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Giving a listener to every item in a loop. Items made later have none. Put one listener on the parent.</li><li>Testing <code>event.target</code> as if it were always the element you had in mind. It is the innermost element under the pointer. Use <code>closest</code>.</li><li>Forgetting <code>event.preventDefault()</code> in a submit listener. The form is sent, the page loads anew, and everything the script built is gone.</li><li>Making an element and never appending it. It exists as an object and is not on the page.</li><li>Keeping a count in a variable beside the tree. One forgotten update, and the number and the page disagree. Count from the tree when you need the number.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every element is an object: find it with a selector, change its text and its classes, make new ones with <code>createElement</code> and put them in with <code>append</code>.</li><li>A script changes what an element is, by a class, and a CSS rule decides how that looks.</li><li>An event bubbles from its target up to <code>document</code>, so one listener on a parent serves all its children, those made later included.</li><li><code>event.target</code> is where it happened, and <code>closest</code> finds the element you care about from there.</li><li><code>preventDefault</code> cancels what the browser would do by itself, such as sending a form.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: what happens when an answer takes time, with the queue behind every listener, promises and <code>await</code>.</p><button class="finish" data-id="js-dom-events" data-after="js-first-module"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

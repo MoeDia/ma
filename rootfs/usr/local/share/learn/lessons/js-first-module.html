@@ -2,47 +2,87 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Your first module, one click</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Your first module, one click</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A browser turns HTML and CSS into a picture in four steps. Name them in order, and say what each one produces. <span class="from">· <a href="browser-renders.html">From text to pixels: how the browser draws a page</a></span></p><details><summary>show answer</summary><p>Parse: the text becomes the tree of elements, and the CSS becomes rules. Values: every element gets one computed value for every property. Layout: every box gets a size and a place in pixels. Paint: the pixels of each box are filled in.</p></details></div><div class="quiz"><p>In a flex row, one item has <code>margin-left: auto</code>. Where does it go, and what happens to the items after it? <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p>It moves as far right as it can, and the items after it move with it to the right end. An auto margin claims the row&#x27;s free space, so all of the empty room ends up to the left of that item.</p></details></div><div class="quiz"><p>Students take many courses and a course has many students. Why can neither SQL table hold this in a foreign key column, and what is made instead? <span class="from">· <a href="sql-design.html">One fact in one place: designing tables</a></span></p><details><summary>show answer</summary><p>Each side would need many values in one cell. A third table, a joining table, holds one row for each pair: a foreign key to students and one to courses, with the pair as primary key.</p></details></div><h2 id="idea">idea</h2>
-<p>JavaScript is the language the browser runs. A module is JavaScript loaded with <code>&lt;script type=&quot;module&quot;&gt;</code>, in the page or in a file of its own. It waits until the page is read, then runs once, top to bottom.</p>
-<p class="term"><dfn>module</dfn> JavaScript loaded with <code>type=&quot;module&quot;</code>: it runs once the page is read, and can import other modules.</p>
-<p><code>const</code> names a value you never assign again. <code>let</code> names one you will, like a counter. Start with const; use let only when you must.</p>
-<p><code>document.querySelector(&quot;#count&quot;)</code> finds the first element a CSS selector picks: <code>#count</code> picks <code>id=&quot;count&quot;</code>. Its <code>textContent</code> is its text. Set it, and the page shows the new words.</p>
-<p class="term"><dfn>querySelector</dfn> finds the first element a CSS selector picks: <code>document.querySelector(&quot;#count&quot;)</code>.</p>
-<p>Backticks make a template: <code>${shelf.length}</code> puts a value into the text.</p>
-<p>An event is something that happens to an element: a click, a key. <code>button.addEventListener(&quot;click&quot;, () =&gt; { … })</code> runs the lines between the braces on every click of the button. <code>() =&gt; { … }</code> is an arrow function: lines kept to run later.</p>
-<p>A page opened as a file has no origin, so Firefox refuses to load modules from it. A small local server gives it one, <code>http://localhost:8000</code>. Python has one built in.</p>
-<p class="term"><dfn>origin</dfn> where a page comes from: scheme, host and port, like <code>http://localhost:8000</code>; a file has none.</p>
-<p>JavaScript does one thing at a time. A click waits in a queue until the lines now running are done; then the event loop takes the next thing.</p>
-<p class="term"><dfn>event loop</dfn> the browser&#x27;s round: take one thing from the queue (a click, an answer), run it whole, take the next.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Your first module, one click</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A JavaScript array holds three items and a program reads <code>list[5]</code>. What does it get, how does Python differ, and why does the difference matter? <span class="from">· <a href="js-values-functions.html">JavaScript, the language: values and functions</a></span></p><details><summary>show answer</summary><p>It gets <code>undefined</code>, with no error. Python raises an IndexError at that line. In JavaScript the program goes on, and the error shows up later, where something is read from the <code>undefined</code>, far from the line with the mistake.</p></details></div><div class="quiz"><p>A grid has <code>grid-template-columns: 1fr 2fr</code> and <code>gap: 30px</code>, and it is 630 pixels wide. How wide are the two columns? <span class="from">· <a href="css-grid.html">The whole page on a grid</a></span></p><details><summary>show answer</summary><p>200 and 400. The gap comes off first: 630 - 30 = 600. That is three shares of 200; the first column gets one and the second two.</p></details></div><div class="quiz"><p>Why does a table of loans get an id of its own as primary key, and not the pair of friend and title? <span class="from">· <a href="proj-lending.html">Project: who has my book</a></span></p><details><summary>show answer</summary><p>A primary key may never repeat, and the same friend can borrow the same book a second time. That would be the same pair twice. A number that names the loan itself never repeats.</p></details></div><h2 id="idea">idea</h2>
+<p>You can write JavaScript, and you know when a plain script runs: where the parser meets it, often before the elements it needs exist. A program for a page has three more wishes. It should run when the tree is whole. It should be able to live in several files. And its names should not collide with those of another program on the same page. A module grants all three.</p>
+<p class="term"><dfn>module</dfn> a JavaScript file that keeps its names to itself and says what it shares. <code>export</code> in front of a declaration shares it. <code>import { name } from &quot;./file.js&quot;</code> in another module takes it. A page loads a module with <code>&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;</code>.</p>
+<p>A module script does not stop the parser. The browser fetches the file while it builds the tree, fetches every module that file imports, and runs them when the tree is whole. So the tag can stand in the head, and the program still finds every element.</p>
+<p class="term"><dfn>querySelector</dfn> <code>document.querySelector(&quot;#count&quot;)</code> gives the first element of the tree that the CSS selector picks, or <code>null</code> when none does. <code>#count</code> picks the element with <code>id=&quot;count&quot;</code>.</p>
+<p>An element is an object. Its <code>textContent</code> is its text. Assign to it, and the tree changes, and the browser lays out and paints what changed.</p>
+<p class="term"><dfn>event</dfn> something that happens to an element: a click, a key, a form being sent. Each kind has a name, such as <code>click</code>.</p>
+<p class="term"><dfn>listener</dfn> a function that you hand to the browser for one element and one kind of event: <code>button.addEventListener(&quot;click&quot;, stamp)</code>. The browser keeps it and calls it each time the event happens.</p>
+<p>Here a page&#x27;s program parts from every program you wrote so far. Those ran from top to bottom and ended. A module runs from top to bottom too, once, and that only sets things up. After that none of your lines runs until the browser calls a listener.</p>
+<p class="term"><dfn>origin</dfn> where a page comes from: the scheme, host and port of its address together, such as <code>http://127.0.0.1:8000</code>. A page opened from the disk has no origin that counts.</p>
+<p>Firefox loads a module file only for a page that has an origin. From here on your pages are served by <code>python3 -m http.server</code>, which also shows you every request.</p>
 <h2 id="example">example</h2>
-<p>A module that finds a paragraph and writes into it:</p>
+<p>In <code>~/code/web</code>, write three files. The page, <code>count.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;title&gt;My shelf&lt;/title&gt;
-  &lt;script type=&quot;module&quot;&gt;
-    const shelf = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Kusamakura&quot;];
-    const line = document.querySelector(&quot;#count&quot;);
-    line.textContent = `${shelf.length} books on the shelf.`;
-  &lt;/script&gt;
+  &lt;title&gt;Count&lt;/title&gt;
+  &lt;script type=&quot;module&quot; src=&quot;count.js&quot;&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
+  &lt;h1&gt;My shelf&lt;/h1&gt;
   &lt;p id=&quot;count&quot;&gt;No script ran.&lt;/p&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<p>Serve the folder from a second terminal, and leave it running until you press <code>Ctrl+C</code>:</p>
+<p>A module that shares one name, <code>titles.js</code>:</p>
+<figure class="code"><figcaption>js</figcaption><pre>export const titles = [&quot;Kokoro&quot;, &quot;The Tale of Genji&quot;, &quot;The Sound of Waves&quot;];</pre></figure>
+<p>And the module the page names, <code>count.js</code>:</p>
+<figure class="code"><figcaption>js</figcaption><pre>import { titles } from &quot;./titles.js&quot;;
+
+const line = document.querySelector(&quot;#count&quot;);
+line.textContent = `${titles.length} books on the shelf.`;
+console.log(document.querySelectorAll(&quot;*&quot;).length);</pre></figure>
+<p>Serve the folder in a second terminal, and open <code>http://127.0.0.1:8000/count.html</code> in Firefox:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/web
-python3 -m http.server 8000</pre></figure>
-<p>Then open <code>http://localhost:8000/try.html</code> in Firefox (if you saved the example as <code>try.html</code>):</p>
-<figure class="code"><figcaption>output</figcaption><pre>3 books on the shelf.</pre></figure>
+python3 -m http.server 8000 --bind 127.0.0.1</pre></figure>
+<p>The page shows the heading and <code>3 books on the shelf.</code> The ends of the server&#x27;s lines:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;GET /count.html HTTP/1.1&quot; 200 -
+&quot;GET /count.js HTTP/1.1&quot; 200 -
+&quot;GET /titles.js HTTP/1.1&quot; 200 -</pre></figure>
+<p>Three requests. The page named <code>count.js</code>, and the <code>import</code> line in it named <code>titles.js</code>, so the browser asked again, as it does for a stylesheet or a picture. The console (<code>Ctrl+Shift+K</code>) shows 8: the script stands in the head and still saw the whole tree, the paragraph included.</p>
+<p>Now two cases that surprise. Delete <code>type=&quot;module&quot;</code> from the tag, save, and reload with <code>Ctrl+R</code>. The page says <code>No script ran.</code>, and the console explains:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Uncaught SyntaxError: import declarations may only appear at top
+level of a module</pre></figure>
+<p>Without the attribute the file is read as a plain script, and a plain script may not import. Put the attribute back. Then open the page from the disk, with <code>firefox count.html</code>. Again <code>No script ran.</code>, and the console says, folded here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Cross-Origin Request Blocked: The Same Origin Policy disallows
+reading the remote resource at file:///home/you/code/web/count.js.
+(Reason: CORS request not http).
+Module source URI is not allowed in this document:
+&quot;file:///home/you/code/web/count.js&quot;.</pre></figure>
+<p>A page from the disk has no origin, so Firefox refuses its module files. Last, run the module where there is no page at all:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>node count.js</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ReferenceError: document is not defined</pre></figure>
+<p>The line stands among others that name the file. JavaScript, the language, is the same in node and in Firefox. <code>document</code> is not part of the language. It is the tree, and only a browser has one.</p>
+<h2 id="deeper">deeper</h2>
+<p>What happens when, for <code>count.html</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the parser    head ... &lt;script type=&quot;module&quot;&gt; ... body h1 p   done
+                              |
+ the network                  fetch count.js --&gt; fetch titles.js
+                                                               |
+ the thread                                   run titles.js, then
+                                              count.js, then wait
+                                              for events</pre></figure>
+<p>The imports run first: a module can count on everything it imported being ready. Each module runs once for a page, however many others import it, and all of them get the same values.</p>
+<p>A module&#x27;s names are its own. Two modules may each have a <code>line</code> without knowing of each other. The price shows in the console: type <code>titles</code> there and you get <code>ReferenceError: titles is not defined</code>, because the console stands outside every module. What a module shares, it shares only through <code>export</code>.</p>
+<p>The path in an <code>import</code> is a relative URL, completed from the address of the importing file, like <code>href</code> and <code>src</code>. It must begin with <code>./</code>, <code>../</code> or <code>/</code>. A bare <code>&quot;titles.js&quot;</code> is refused.</p>
+<p>A listener is a closure, the same thing you built with <code>makeCounter</code>. It uses variables of the module, and they stay alive as long as the page lives. That is the whole memory of a page. A reload throws the page away and builds a new one: the module runs again from its first line, and every variable starts anew. Two tabs with the same address are two pages, each with its own run of the module and its own variables.</p>
+<p>When a listener throws an error, the console shows it and that one call ends. The page lives on, and the next click calls the listener again.</p>
+<p>A reload asks the server for every file again, and a file that has not changed is answered with 304. Opening the address anew is different: Firefox may use the copy it kept without asking. After you change a file, reload with <code>Ctrl+R</code>.</p>
+<p>Where the simple story ends: node decides by the file&#x27;s name or its content whether a file is a module, and a browser decides only by <code>type=&quot;module&quot;</code> in the tag.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web</code>:</p>
-<ul><li>In <code>index.html</code>, in head below the stylesheet link, add <code>&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;</code>.</li><li>In main, add a paragraph: <code>&lt;button type=&quot;button&quot; id=&quot;stamp&quot;&gt;Stamp the day&lt;/button&gt;</code>, a space, then <code>&lt;output id=&quot;count&quot;&gt;Not stamped yet.&lt;/output&gt;</code>.</li><li>Write <code>main.js</code>: find both elements with const and querySelector, named <code>button</code> and <code>note</code>. Add <code>let stamps = 0;</code>. Then a click listener on button that adds 1 to stamps and sets note&#x27;s textContent to <code>Stamps: ${stamps}</code>.</li></ul>
-<p>With the server running, open <code>http://localhost:8000</code>. Press <code>Ctrl+Shift+E</code> for the Network panel and tick Disable Cache, so each reload reads your newest files. Reload and click three times. Guess: what does it say after one more reload?</p>
-<p>Then press Tab until the button is picked, and press Space, then Enter. Does it count? Would a <code>&lt;span&gt;</code> with the same listener?</p>
-<p>Last, in the console (<code>Ctrl+Shift+K</code>), type <code>setTimeout(() =&gt; console.log(&quot;later&quot;), 0); console.log(&quot;now&quot;)</code> and press Enter. Guess first: which word comes first?</p>
-<details class="answer"><summary>show answer</summary><pre>main.js:
+<p>Work in <code>~/code/web</code>, with the server running. Your site gets a button that counts.</p>
+<ol><li>In <code>index.html</code>, in the head under the stylesheet line, add <code>&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;</code>. In <code>main</code>, under the two paragraphs, add a third: <code>&lt;p&gt;&lt;button type=&quot;button&quot; id=&quot;stamp&quot;&gt;Stamp the day&lt;/button&gt; &lt;output id=&quot;count&quot;&gt;Not stamped yet.&lt;/output&gt;&lt;/p&gt;</code>. An <code>output</code> element is for a result that a program writes. <code>type=&quot;button&quot;</code> says that this button sends no form.</li><li>Write <code>main.js</code>. Find both elements with <code>querySelector</code> and name them <code>button</code> and <code>note</code>. Add <code>let stamps = 0;</code>. Add a click listener to <code>button</code> that adds 1 to <code>stamps</code> and sets the text of <code>note</code> to <code>Stamps: 3</code>, with the real number.</li><li>Open <code>http://127.0.0.1:8000</code> and click three times. Predict: what does the page say after a reload?</li><li>Click twice. Open the same address in a second tab and click once there. Predict what each tab says.</li><li>Click on the page beside the text, press Tab until the button is marked, then press Space, then Enter. Does it count? Would a <code>&lt;span&gt;</code> with the same listener?</li><li>Change one thing and predict. Make it <code>const stamps = 0;</code>, reload, and click. What does the page say, and the console? Put <code>let</code> back.</li><li>Predict, then type <code>stamps</code> into the console and press Enter.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For steps 3 and 4, ask where the number is kept and how long that place lives. For step 6, the error is thrown inside the listener, at the first of its two lines. For step 7, ask whose name stamps is.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. The head of index.html now ends:
+
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+  &lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+
+main.js:
 
 const button = document.querySelector(&quot;#stamp&quot;);
 const note = document.querySelector(&quot;#count&quot;);
@@ -53,18 +93,41 @@ button.addEventListener(&quot;click&quot;, () =&gt; {
   note.textContent = `Stamps: ${stamps}`;
 });
 
-After a reload it says &quot;Not stamped yet.&quot; again. A reload starts the page fresh: stamps is 0 until you click. A variable lives as long as the page.
+3. &quot;Not stamped yet.&quot; The number lived in the variable stamps
+   of the page that the reload threw away. The new page ran
+   main.js from its first line, and its stamps is 0. The words
+   come from the HTML, which is the same as before.
 
-A button takes keys by itself: Tab stops on it, Space and Enter click it. A span is only text: no Tab stop, no keys, and a screen reader never calls it a button.
+4. The first tab says Stamps: 2 and the second Stamps: 1. Two
+   pages, two runs of the module, two variables.
 
-&quot;now&quot; comes first. setTimeout puts its line in the queue, even for 0 milliseconds; the event loop takes it when the running lines are done.</pre></details>
+5. It counts on Space and on Enter. A button takes the keys by
+   itself: Tab stops on it, and both keys make a click event.
+   A span is only text. A click with the pointer would call its
+   listener, but Tab never stops on it, and a screen reader
+   would not call it a button.
+
+6. The page still says &quot;Not stamped yet.&quot;, at every click. The
+   console says, once for each click:
+   Uncaught TypeError: invalid assignment to const &#x27;stamps&#x27;
+   The listener stopped at its first line, so the second never
+   changed the text. The page itself lives on.
+
+7. Uncaught ReferenceError: stamps is not defined
+   stamps belongs to the module main.js. The console is outside
+   it and cannot see its names.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word names a value you change later?</p><details><summary>show answer</summary><p><code>let</code></p></details></div>
-<div class="quiz"><p>Which method finds the first element a CSS selector picks?</p><details><summary>show answer</summary><p><code>querySelector</code></p></details></div>
-<div class="quiz"><p>Why does the page need <code>python3 -m http.server</code> to run its module?</p><details><summary>show answer</summary><p>A page opened as a file has no origin, and Firefox refuses its modules. The server gives it one.</p></details></div>
+<div class="quiz"><p>A page has <code>&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;</code> in its <code>head</code>, and the script finds an element that stands in the <code>body</code>. A plain script at the same place would find nothing. Why the difference?</p><details><summary>show answer</summary><p>A plain script runs at the moment the parser reaches it, when the body is not built yet. A module script does not stop the parser: it is fetched while the tree is built and runs when the tree is whole.</p></details></div>
+<div class="quiz"><p>A web page counts clicks in a JavaScript variable and shows the number. After a reload the count is back at zero. Why, and where did the number live?</p><details><summary>show answer</summary><p>The number lived in a variable of the page&#x27;s script, kept alive by the listener that uses it. A reload throws the page away and builds a new one from the same files. The script runs again from its first line, so the variable starts at its first value.</p></details></div>
+<div class="quiz"><p>A page&#x27;s module has the line <code>import { titles } from &quot;./titles.js&quot;;</code>. What does the browser do with that line before any of the module&#x27;s code runs?</p><details><summary>show answer</summary><p>It completes the relative URL from the module&#x27;s own address, makes an HTTP request for that file, and runs it first. Only when every imported module has run does the importing module start, so it can rely on the imported names.</p></details></div>
+<div class="quiz"><p>In a page&#x27;s module, <code>const line = ...</code> is declared at the top. In the browser&#x27;s console, typing <code>line</code> gives a ReferenceError. Why?</p><details><summary>show answer</summary><p>The names of a module belong to that module alone. The console stands outside every module and sees only global names. A module shares a name only by <code>export</code>, and only with a module that imports it.</p></details></div>
+<div class="quiz"><p>A JavaScript program for a page consists of ten lines that find two elements and add one click listener. When do the lines inside the listener run, compared with the other lines?</p><details><summary>show answer</summary><p>The other lines run once, top to bottom, when the page has loaded: they only set things up. The lines inside the listener run later, each time the browser sees a click on that element and calls the function. Between events none of the program runs.</p></details></div>
+<div class="quiz"><p>You open a page straight from the disk with <code>firefox page.html</code>, and the module file it names never runs. Served by a local web server, the same files work. Why?</p><details><summary>show answer</summary><p>A page opened from the disk has no origin, and Firefox refuses to load module files for it. Served over HTTP the page has one, such as <code>http://127.0.0.1:8000</code>, and its modules are fetched with ordinary requests.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>No <code>type=&quot;module&quot;</code>: a script in head runs before the body is read, finds nothing, and querySelector gives null.</li><li><code>const stamps = 0;</code> then <code>stamps = stamps + 1</code>: a TypeError, as you cannot assign to a const. Use let for a counter.</li><li><code>querySelector(&quot;stamp&quot;)</code> without the <code>#</code>: that looks for a <code>&lt;stamp&gt;</code> element, finds none, and gives null.</li><li>Opening <code>index.html</code> as a file, not through the server: the module never runs. Open <code>http://localhost:8000</code>.</li></ul>
+<ul><li>Leaving out <code>type=&quot;module&quot;</code>. The file is then a plain script: <code>import</code> is a SyntaxError, and in the head it runs before the body exists, so <code>querySelector</code> gives <code>null</code>.</li><li><code>querySelector(&quot;stamp&quot;)</code> without the <code>#</code>. That asks for a <code>&lt;stamp&gt;</code> element, finds none and gives <code>null</code>. The next line fails with &quot;button is null&quot;.</li><li><code>import { titles } from &quot;titles.js&quot;</code>. A path in an import must begin with <code>./</code>, <code>../</code> or <code>/</code>.</li><li>Opening the page as a file. The module never runs, and the page looks as if the program did nothing. Use the server&#x27;s address.</li><li>A <code>div</code> or a <code>span</code> with a click listener in place of a <code>button</code>. It works with the pointer and for nobody else: the keys do not reach it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A module runs when the tree is whole, keeps its names to itself, and shares them with <code>export</code> and <code>import</code>.</li><li>Each import is a request for a file, so a page with modules needs an origin: serve it.</li><li><code>querySelector</code> finds an element with a CSS selector, and assigning to <code>textContent</code> changes the tree.</li><li>A listener is a function the browser calls at each event. Between events your program does not run.</li><li>A page&#x27;s variables live as long as the page: a reload starts them anew, and each tab has its own.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, fetch reads a JSON file, and the page shows your books.</p><button class="finish" data-id="js-first-module" data-after="browser-renders"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the tree as objects, with elements found, made and removed by your program, and what an event tells the function it calls.</p><button class="finish" data-id="js-first-module" data-after="js-values-functions"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

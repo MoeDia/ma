@@ -2,65 +2,161 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Your site as plain files</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Your site as plain files</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Fill the gap: WCAG asks ___:1 for normal text at level AA. <span class="from">· <a href="web-speed-a11y.html">Light and open to all, measured</a></span></p><details><summary>show answer</summary><p>4.5</p></details></div><div class="quiz"><p>Which method finds the first element a CSS selector picks? <span class="from">· <a href="js-first-module.html">Your first module, one click</a></span></p><details><summary>show answer</summary><p><code>querySelector</code></p></details></div><div class="quiz"><p>Connection A has changed a row inside a transaction and has not committed. What does connection B get when it reads that row, and what when it tries to UPDATE it? <span class="from">· <a href="sql-transactions.html">BEGIN, COMMIT, ROLLBACK: all or nothing</a></span></p><details><summary>show answer</summary><p>Reading, B sees the row as it was at the last commit, at once: the new copy is not accepted until A commits. Its UPDATE waits until A&#x27;s transaction ends, then works from whatever was committed.</p></details></div><h2 id="idea">idea</h2>
-<p>To put a site online you need a host, a server that hands out files. The simplest and safest kind is static: it serves a folder as it is and runs none of your code, so there is no code of yours to attack.</p>
-<p class="term"><dfn>static host</dfn> a server that hands out a folder&#x27;s files as they are and runs no code of yours</p>
-<p>Your site has one part that needs code: the reading list. htmx asks <code>/books</code>, and FastAPI answers from your database. On a static host <code>/books</code> is a 404, and the list stays empty.</p>
-<p>So you publish a copy. A small script copies the site into <code>~/code/public</code> and writes the list in, as plain <code>li</code> lines, on the day you run it. The list is then a dated record, true as of that day.</p>
-<p class="term"><dfn>build</dfn> the step that makes the folder you publish from the folder you work in</p>
-<p>The script names the files it copies, one by one. A copy of the whole folder would take what you never meant to publish: a backup, a note, a test page. What goes online is public for good.</p>
-<p>The loop in the example checks a folder before it leaves. <code>grep</code> finds every <code>href</code>, <code>src</code> and <code>hx-get</code>; <code>cut</code> keeps what is between the quotes. <code>[[ -e $ref ]]</code> asks whether that file is there; <code>||</code> runs <code>echo</code> only when it is not. A ref that starts with <code>/</code> is looked for at the computer&#x27;s root, so the loop reports <code>/books</code>, as a static host would.</p>
-<p class="term"><dfn>link check</dfn> asking for every file a page names; a missing one is a broken link</p>
-<p>Where the folder goes is your own decision. Any web server can serve it, and git hosts offer pages that serve a repository&#x27;s files. This PC puts nothing online for you.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Your site as plain files</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A web page has a stylesheet of 2 KB and a photograph of 2 MB, both on a slow line. Which of the two delays the first paint of the page, and why? <span class="from">· <a href="web-speed-a11y.html">Light and open to all, measured</a></span></p><details><summary>show answer</summary><p>The stylesheet. A browser will not draw anything before the stylesheets in the head have arrived and been read, because the page would show in the wrong shape and then jump. A picture blocks nothing: the page is drawn with an empty box and the picture follows. The wait before the first paint is the HTML plus the files that block, not the sum of all bytes.</p></details></div><div class="quiz"><p>In JavaScript, <code>const n = count();</code> calls an async function that returns 3, and <code>console.log(n)</code> shows a promise, not 3. Why, and what gives the 3? <span class="from">· <a href="js-async.html">Later, not now: promises and await</a></span></p><details><summary>show answer</summary><p>Calling an async function always returns a promise at once, because the function may pause before it is finished. <code>await count()</code> pauses the caller until the promise is fulfilled and gives its value, 3.</p></details></div><div class="quiz"><p>An identity column has handed out 1 and 2. An INSERT fails a CHECK, and the next INSERT works. Which id does the new row get, and why does the gap do no harm? <span class="from">· <a href="sql-bookshelf.html">The bookshelf: your books, your schema</a></span></p><details><summary>show answer</summary><p>4. The failed INSERT had already drawn 3, and a drawn number is never given back, not after an error and not after a ROLLBACK. A key only has to name its row and be different from all others; nothing counts on the numbers being without gaps.</p></details></div><h2 id="idea">idea</h2>
+<p>Your site runs on three programs: uvicorn, your <code>app.py</code> and PostgreSQL. To put it where others can read it, all three would have to run day and night on a machine that anyone may send requests to, and each would have to be kept safe. Yet most of the site never changes between two requests. It is files.</p>
+<p class="term"><dfn>static site</dfn> a site that is only a folder of files. A server hands out each file as it is and runs no code of yours.</p>
+<p>Handing out files is the simplest work a web server has. It takes the path of the request, finds the file of that name in its folder, and sends the bytes with a few headers. <code>python3 -m http.server</code> does it, and so does every other web server. That is the whole promise of this lesson: a folder that needs nothing but that.</p>
+<p>Two parts of your site are not files: the reading list and the authors. htmx asks <code>/books</code> and <code>/authors</code>, and a function answers. A file server has no such files, so both are a 404 there.</p>
+<p class="term"><dfn>build</dfn> the step that makes the folder you publish from the folder you work in. A program does it, the same way every time.</p>
+<p>So you publish a built copy. A script copies the files into <code>~/code/public</code> and writes the two lists into the pages, as they are on the day it runs. The database is asked once, at the build, and never by a visitor.</p>
+<p>Three rules make such a folder safe to hand over.</p>
+<p>It must not care where it lives. A server may hand it out at <code>/</code>, or under <code>/you/</code>. A relative URL such as <code>style.css</code> is completed from the address of the page, so it follows the folder. A URL that starts with <code>/</code> is completed from the name of the host alone, and under <code>/you/</code> it points outside your folder.</p>
+<p>It holds only what is meant to be read. A file server hands out every file whose name it is asked for, whether or not any page links to it. A note, a backup, a key: once the folder is public, so are they. So the script names each file it copies.</p>
+<p>A file that did not change should look unchanged. A browser keeps copies and asks the server whether its copy is still good. The server answers by the date of the file, not by its bytes.</p>
+<p>Where the folder goes afterwards is your decision. This lesson uploads nothing.</p>
 <h2 id="example">example</h2>
-<p>A small site with one broken link. The loop asks for every file the pages name and reports what is not there.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/try &amp;&amp; cd ~/code/try
-echo &#x27;&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt; &lt;img src=&quot;seal.svg&quot; alt=&quot;My red seal&quot;&gt;&#x27; &gt; index.html
-echo &#x27;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&#x27; &gt; log.html
-for ref in $(grep -oh -E &#x27;(href|src|hx-get)=&quot;[^&quot;]*&quot;&#x27; *.html | cut -d &#x27;&quot;&#x27; -f 2 | sort -u); do
-  [[ -e $ref ]] || echo &quot;missing: $ref&quot;
-done</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>missing: seal.svg</pre></figure>
+<p>A folder with four small files, served from one level above it. The two pages are stubs, enough for a server:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/try/shop &amp;&amp; cd ~/code/try/shop
+echo &#x27;&lt;link rel=&quot;stylesheet&quot; href=&quot;look.css&quot;&gt;&#x27; &gt; index.html
+echo &#x27;&lt;p&gt;&lt;a href=&quot;hours.html&quot;&gt;Hours&lt;/a&gt;&lt;/p&gt;&#x27; &gt;&gt; index.html
+echo &#x27;&lt;p&gt;Open 9 to 5.&lt;/p&gt;&#x27; &gt; hours.html
+echo &#x27;p { color: green; }&#x27; &gt; look.css
+echo &#x27;door code 4321&#x27; &gt; notes.txt
+cd ..
+python3 -m http.server 8001 --bind 127.0.0.1</pre></figure>
+<p>The server hands out <code>~/code/try</code>, so the shop lives under <code>/shop/</code>. In a second terminal, ask for the stylesheet where the page&#x27;s relative link leads, and where a link <code>/look.css</code> would lead. <code>-o /dev/null</code> throws the body away, and <code>-w &#x27;%{http_code}\n&#x27;</code> prints the status code alone. Predict the two codes:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/try
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; localhost:8001/shop/look.css
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; localhost:8001/look.css</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>200
+404</pre></figure>
+<p>The page&#x27;s address is <code>/shop/index.html</code>. <code>look.css</code> is completed to <code>/shop/look.css</code>, wherever the shop is put. <code>/look.css</code> leaves the folder.</p>
+<p>No page links to <code>notes.txt</code>. Predict what the server says:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -s localhost:8001/shop/notes.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>door code 4321</pre></figure>
+<p>A link is only a way to learn a name. The server never asks how you learned it.</p>
+<p>Now the question a browser asks about a copy it holds. <code>-I</code> asks for the head only:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -sI localhost:8001/shop/look.css</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.14.10
+Date: Thu, 31 Dec 2026 12:35:55 GMT
+Content-type: text/css
+Content-Length: 20
+Last-Modified: Thu, 31 Dec 2026 12:35:54 GMT</pre></figure>
+<p>Your dates differ. <code>Last-Modified</code> is the date of the file on the disk, the one <code>ls -l</code> shows. Make a copy, as a browser would, and ask again with <code>-z mine.css</code>: &quot;send it only if yours is newer than this file of mine&quot;. Then touch the server&#x27;s file, which changes its date and not one byte. Wait a second between the lines, because these dates count whole seconds. Predict both codes:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cp shop/look.css mine.css
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -z mine.css \
+  localhost:8001/shop/look.css
+touch shop/look.css
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -z mine.css \
+  localhost:8001/shop/look.css</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>304
+200</pre></figure>
+<p>curl sent the date of <code>mine.css</code> in the header <code>If-Modified-Since</code>. The first answer is 304, &quot;use the copy you have&quot;, with no body. After <code>touch</code> the server sent all the bytes again, though they are the same bytes: it compares dates and reads nothing. Stop the server with <code>Ctrl+C</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>The build, and who asks whom:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ~/code/web             publish.py               ~/code/public
+ you edit here          runs when you say        never edited by hand
+
+ index.html    -----&gt;   copy, put books() in     index.html
+ shelf.html    -----&gt;   copy, put authors() in   shelf.html
+ six more      -----&gt;   copy, date kept          six more
+ todo.txt               not in the list
+
+ ~/code/shelf-server                             any file server
+ app.py, PostgreSQL:                             reads the folder,
+ asked once, at the build                        runs nothing of yours</pre></figure>
+<p>The public folder is output. The script deletes it and makes it again, so a change made there by hand is lost at the next build, and a file that left the list leaves the folder. Edit in <code>~/code/web</code> and build.</p>
+<p><code>publish.py</code> imports <code>books</code> and <code>authors</code> from <code>app.py</code> and calls them. The line <code>@app.get(...)</code> above a function adds it to the list of routes and leaves the function as it was, so any Python code may call it without a request.</p>
+<p>Why does a server answer <code>/public</code> with a 301 to <code>/public/</code>? A relative URL is completed from the address of the page with its last part cut off. From <code>/public/</code> the link <code>style.css</code> becomes <code>/public/style.css</code>. From <code>/public</code> the last part is <code>public</code> itself, and the link would become <code>/style.css</code>. The redirect makes the address end in a slash before the browser reads one link.</p>
+<p>The date rule decides how the script copies. <code>shutil.copy</code> gives the copy the date of now, so after every build each file looks new and every returning visitor fetches everything again. <code>shutil.copy2</code> copies the date too, and an unchanged file goes on answering 304. The two pages that get a list written in are new at every build, whatever you do.</p>
+<p>A 304 saves the bytes and not the request. A server can also send a header that lets a browser use its copy for a set time without asking at all. The price is that a changed file under the same name is not seen until the time is up. <code>http.server</code> sends no such header.</p>
+<p>What is given up: the lists are as old as the last build, and a form that sends a POST has nothing to answer it. The stamp button still counts, because it runs in the browser. What is gained: the machine that serves the folder holds no program of yours and no database, so there is nothing of yours to break into. It is the least privilege a site can have.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write <code>publish.py</code>, which makes <code>~/code/public</code> from your site.</p>
-<p>Press Super+Enter: a terminal opens. First run the example&#x27;s loop in <code>~/code/site</code> and predict what it prints for your site.</p>
-<p>Then type <code>cd ~/code/sql</code>, and <code>nvim publish.py</code>. Import <code>shutil</code>, <code>Path</code> from <code>pathlib</code>, and <code>books</code> from <code>app</code>. Make <code>../public</code> fresh: <code>shutil.rmtree</code> it with <code>ignore_errors=True</code>, then <code>mkdir</code> it. Copy the six files the site needs: <code>index.html</code>, <code>log.html</code>, <code>style.css</code>, <code>main.js</code>, <code>seal.svg</code> and <code>htmx.min.js</code>. Read the copied <code>index.html</code>, replace the empty <code>ul</code> that asks <code>/books</code> with one that holds <code>books()</code>, and write it back. Save and quit with <code>:wq</code>.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, type <code>sudo sv up postgresql18</code>. Run it with <code>uv run --with fastapi --with &quot;psycopg[binary]&quot; python3 publish.py</code>. Type <code>cd ../public</code> and run the loop there: it prints nothing now.</p>
-<p>Then serve the folder as a static host would: stop uvicorn if it runs, type <code>python3 -m http.server 8000 -d ~/code/public</code>, and open <code>http://localhost:8000</code> in Firefox. Stop it with Ctrl+C.</p>
-<p class="term"><dfn>shutil</dfn> Python&#x27;s file tools: copy copies a file, rmtree removes a folder and all inside it</p>
-<details class="hint"><summary>show hint</summary><pre>public = Path(&quot;../public&quot;); for name in [...]: shutil.copy(Path(&quot;../site&quot;) / name, public / name). The empty list reads &#x27;&lt;ul id=&quot;books&quot; hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;&#x27;. read_text and write_text read and write a whole file.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>In ~/code/site the loop prints one line: missing: /books. Everything else the pages name is in the folder.
+<ol><li>Predict what a file server answers for <code>/books</code>. Then serve your working folder as files, <code>python3 -m http.server 8001 --bind 127.0.0.1 -d ~/code/web</code>, and ask with <code>curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; localhost:8001/books</code>. Stop the server.</li><li>In <code>~/code/shelf-server</code>, write <code>publish.py</code>. Import <code>re</code>, <code>shutil</code>, <code>sys</code>, <code>date</code> from <code>datetime</code>, <code>Path</code> from <code>pathlib</code>, and <code>authors</code> and <code>books</code> from <code>app</code>. Name the folders <code>../web</code> and <code>../public</code>, and the eight files of the site in a list. Remove <code>../public</code> with <code>shutil.rmtree(public, ignore_errors=True)</code>, make it again, and copy each named file with <code>shutil.copy2</code>. Write a function <code>fill(page, name, items)</code>: it reads the copied page, finds the empty <code>ul</code> with the id <code>name</code> by a regular expression, puts a <code>ul</code> that holds <code>items</code> in its place, and writes the page back. If the empty list is not found, it stops with <code>sys.exit</code> and a message. Call it for <code>index.html</code> with <code>books()</code> and for <code>shelf.html</code> with <code>authors()</code>. Last, print the number of files, the folder and the day. Start PostgreSQL if it is down, and run <code>uv run python3 publish.py</code>.</li><li>Serve the folder above it: <code>python3 -m http.server 8001 --bind 127.0.0.1 -d ~/code</code>. Predict whether the style, the seal and the three links work at <code>http://localhost:8001/public/</code>, then open it in Firefox. Is there a request for <code>/books</code> in the server&#x27;s terminal?</li><li>Change one thing and predict. In <code>~/code/web/log.html</code>, write the stylesheet link as <code>href=&quot;/style.css&quot;</code>. Build, and reload <code>http://localhost:8001/public/log.html</code>. Put it back and build again.</li><li>Predict the code: <code>curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; -z ~/code/web/style.css localhost:8001/public/style.css</code>. Then change <code>copy2</code> to <code>copy</code> in <code>publish.py</code>, build, and ask again. Put <code>copy2</code> back and build.</li><li>Predict, then try: <code>echo &quot;call the bank&quot; &gt; ~/code/web/todo.txt</code>, build, and ask for <code>localhost:8001/public/todo.txt</code> and for <code>localhost:8001/web/todo.txt</code>. Remove the file with <code>rm ~/code/web/todo.txt</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The empty list in index.html reads
+&lt;ul id=&quot;books&quot; hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;
+and the one in shelf.html is the same with authors. The pattern
+&lt;ul id=&quot;books&quot;[^&gt;]*&gt;&lt;/ul&gt; finds it however its attributes are
+written. re.search gives a match with start() and end(), the
+places in the text where it begins and ends: keep what stands
+before and after, and put the full list between. For step 5:
+which date does the copy in ~/code/public have after copy2, and
+which after copy?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 404. A file server looks for a file named books and finds
+   none. Served this way, the reading list stays empty.
 
-publish.py:
+2. publish.py:
 
+import re
 import shutil
+import sys
+from datetime import date
 from pathlib import Path
 
-from app import books
+from app import authors, books
 
-site, public = Path(&quot;../site&quot;), Path(&quot;../public&quot;)
+web = Path(&quot;../web&quot;)
+public = Path(&quot;../public&quot;)
+names = [&quot;index.html&quot;, &quot;log.html&quot;, &quot;shelf.html&quot;, &quot;style.css&quot;,
+         &quot;shelf.css&quot;, &quot;main.js&quot;, &quot;seal.svg&quot;, &quot;htmx.min.js&quot;]
+
+
+def fill(page, name, items):
+    path = public / page
+    text = path.read_text()
+    found = re.search(f&#x27;&lt;ul id=&quot;{name}&quot;[^&gt;]*&gt;&lt;/ul&gt;&#x27;, text)
+    if found is None:
+        sys.exit(f&quot;{page}: no empty list with the id {name}&quot;)
+    full = f&#x27;&lt;ul id=&quot;{name}&quot;&gt;\n{items}\n&lt;/ul&gt;&#x27;
+    path.write_text(text[:found.start()] + full + text[found.end():])
+
+
 shutil.rmtree(public, ignore_errors=True)
 public.mkdir()
-for name in [&quot;index.html&quot;, &quot;log.html&quot;, &quot;style.css&quot;, &quot;main.js&quot;, &quot;seal.svg&quot;, &quot;htmx.min.js&quot;]:
-    shutil.copy(site / name, public / name)
+for name in names:
+    shutil.copy2(web / name, public / name)
 
-index = public / &quot;index.html&quot;
-empty = &#x27;&lt;ul id=&quot;books&quot; hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;&#x27;
-index.write_text(index.read_text().replace(empty, f&#x27;&lt;ul id=&quot;books&quot;&gt;\n{books()}\n&lt;/ul&gt;&#x27;))
+fill(&quot;index.html&quot;, &quot;books&quot;, books())
+fill(&quot;shelf.html&quot;, &quot;authors&quot;, authors())
+print(f&quot;{len(names)} files in {public.resolve()}, {date.today()}&quot;)
 
-Served by http.server, the reading list is there as plain lines, and no request for /books is made.
+   It prints, with your own day:
+   8 files in /home/you/code/public, 2026-12-31
 
-To date the copy, add from datetime import date at the top, and end with:
-text = index.read_text().replace(empty, f&#x27;&lt;ul id=&quot;books&quot;&gt;\n{books()}\n&lt;/ul&gt;&#x27;)
-text = text.replace(&#x27;&lt;footer&gt;&#x27;, f&#x27;&lt;footer&gt;\n    &lt;p&gt;Published {date.today()}.&lt;/p&gt;&#x27;)
-index.write_text(text)</pre></details>
+3. Everything works: every link in your pages is relative, so
+   each is completed from /public/. The list is in the page as
+   plain li lines, and the terminal shows no request for /books.
+   The Log link still swaps the main part: its hx-get is the
+   relative log.html, a file. One line is a 404: /favicon.ico,
+   which Firefox asks for at the root of the host by itself.
+
+4. The log page loses its style and the terminal shows
+   &quot;GET /style.css&quot; with 404. The link left the folder. On the
+   server of the last lessons the same link worked, because the
+   site stood at / there. A fault of this kind shows only when
+   the folder moves.
+
+5. 304 with copy2: the copy has the date of the file in
+   ~/code/web, so it is not newer. 200 with copy: the copy got
+   the date of the build, and every visitor fetches all eight
+   files again after every build, changed or not.
+
+6. /public/todo.txt is a 404, because the script copies only
+   the names in its list. /web/todo.txt prints &quot;call the bank&quot;:
+   the working folder hands out whatever lies in it. That is why
+   the working folder is never the one you publish.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which kind of host serves files as they are and runs no code?</p><details><summary>show answer</summary><p>a static host</p></details></div>
-<div class="quiz"><p>Fill the gap: [[ ___ $ref ]] asks whether a file is there.</p><details><summary>show answer</summary><p>-e</p></details></div>
-<div class="quiz"><p>Which folder does publish.py make?</p><details><summary>show answer</summary><p>~/code/public</p></details></div>
+<div class="quiz"><p>A site&#x27;s pages link to their stylesheet with <code>href=&quot;/style.css&quot;</code>. On the author&#x27;s PC, served at <code>http://localhost:8000/</code>, everything works. A host then serves the same folder at <code>https://example.org/you/</code>. What happens to the style, and what is the repair?</p><details><summary>show answer</summary><p>The style is lost. A URL that starts with <code>/</code> is completed from the host&#x27;s name alone, so the browser asks for <code>https://example.org/style.css</code>, outside the folder, and gets a 404 or someone else&#x27;s file. Write <code>href=&quot;style.css&quot;</code>: a relative URL is completed from the address of the page, so it follows the folder wherever it is served.</p></details></div>
+<div class="quiz"><p>A folder served by a web server holds <code>index.html</code> and a file <code>notes.txt</code> that no page links to. Can a visitor read <code>notes.txt</code>? Why?</p><details><summary>show answer</summary><p>Yes, by asking for its path. A file server maps the path of a request to a file in its folder and sends it. It does not know or care which pages link where; a link is only one way to learn a name. Anything that lies in a served folder is public, so the folder must hold only what is meant to be read.</p></details></div>
+<div class="quiz"><p>A build script copies a site&#x27;s files into the published folder with a copy that gives each file the date of now. No file&#x27;s content changed since the last build. What do returning visitors&#x27; browsers download after the build, and why?</p><details><summary>show answer</summary><p>Everything again. A browser asks about its stored copy with <code>If-Modified-Since</code> and the date it has. The server compares that date with the date of its file and reads no bytes. The new date makes every file look changed, so it answers 200 with the full body where it could have answered 304. A copy that keeps the date, <code>shutil.copy2</code> in Python, avoids it.</p></details></div>
+<div class="quiz"><p>A page on a static site shows a list that was written into it by a build script from a database. A row is added to the database. When does a visitor see it, and what would have to exist for them to see it at once?</p><details><summary>show answer</summary><p>After the next build and upload: the list is text in a file, a copy made when the script ran. To show it at once, a program would have to answer each request by asking the database, which means running that program and the database on the public machine and keeping both safe. The static copy trades freshness for having no code of yours on the server.</p></details></div>
+<div class="quiz"><p>A server is asked for <code>/shop</code> where <code>shop</code> is a folder, and answers 301 with <code>Location: /shop/</code>. Why does it not send the folder&#x27;s <code>index.html</code> right away?</p><details><summary>show answer</summary><p>Because of relative links. A browser completes <code>look.css</code> from the address of the page with its last part cut off. From <code>/shop/</code> that gives <code>/shop/look.css</code>. From <code>/shop</code> the last part is <code>shop</code> itself, and the link would become <code>/look.css</code>, outside the folder. The redirect makes the address end in a slash first.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Publishing <code>~/code/site</code> as it is: the reading list stays empty, because <code>/books</code> is a 404. Publish the built copy.</li><li>Copying the whole folder: whatever else lies there goes online too. Name the files.</li><li>An absolute link like <code>/log.html</code>: on a host that serves you under <code>/yourname/</code>, it points outside your site. Write <code>log.html</code>.</li></ul>
+<ul><li>Publishing the working folder itself. The lists stay empty, because <code>/books</code> is a 404 on a file server, and every note or backup in the folder is public. Publish the built copy.</li><li>Copying the whole folder in the build, with a star or a whole-tree copy. What you forgot was there goes along: a <code>todo.txt</code>, an editor&#x27;s leftover, the <code>.git</code> folder with every old version of every file. Name the files.</li><li>Editing a file in <code>~/code/public</code>. The next build deletes the folder and the change is gone. Edit the source and build.</li><li>A link that starts with <code>/</code>. It works while the site stands at the root of a host and breaks when the folder is served under a longer path. Write relative links and test the folder one level down.</li><li>Keeping <code>app.py</code>, a database dump or a key beside the pages. A file server runs nothing: it would send <code>app.py</code> as text to anyone who asks.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A static site is a folder of files; any web server can hand it out, and none of your code runs there.</li><li>A build script makes that folder: it names each file and writes in, once, what a program used to answer.</li><li>Relative links follow the folder; a link that starts with <code>/</code> breaks when the folder moves.</li><li>A server hands out every file in its folder by name, linked or not.</li><li>Browsers ask &quot;changed since?&quot; by date; keep the dates of unchanged files, and they answer 304.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, you draw an app of your own in the terminal, with Textual.</p><button class="finish" data-id="web-publish" data-after="web-speed-a11y"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, you leave the browser for the terminal: Textual draws an app there, with an event loop and a tree of widgets that work like the ones you know.</p><button class="finish" data-id="web-publish" data-after="web-speed-a11y"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

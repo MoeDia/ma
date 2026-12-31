@@ -2,67 +2,121 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>htmx swaps a part</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>htmx swaps a part</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word waits for a promise&#x27;s value? <span class="from">· <a href="js-fetch.html">Fetch reads your books</a></span></p><details><summary>show answer</summary><p><code>await</code></p></details></div><div class="quiz"><p>A page loads <code>style.css</code> and then <code>shelf.css</code>. <code>shelf.css</code> uses <code>var(--accent)</code> but never sets <code>--accent</code>. Why does it still get a colour? <span class="from">· <a href="proj-shelfpage.html">Project: a shelf page by hand</a></span></p><details><summary>show answer</summary><p>The browser reads all stylesheets of a page into one list of rules and matches them against one tree. <code>style.css</code> sets <code>--accent</code> on <code>:root</code>, the <code>html</code> element, and custom properties are inherited by every element below it. The value belongs to the page&#x27;s tree, not to a file.</p></details></div><div class="quiz"><p><code>FROM authors a JOIN books b ON b.author_id = a.id</code> is run where one author has three books. How often does that author&#x27;s name appear in the answer, and why? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>Three times. The answer has one row for each pair that fits, and this author&#x27;s row fits three book rows. A join can give more rows than either table has, or fewer.</p></details></div><h2 id="idea">idea</h2>
-<p>htmx is one JavaScript file that reads attributes. You write no script: the attributes say what to ask the server for and where the answer goes.</p>
-<p class="term"><dfn>htmx</dfn> a script that lets any element ask the server for HTML and put it into the page.</p>
-<p><code>hx-get=&quot;today.html&quot;</code> asks the server for <code>today.html</code>. <code>hx-trigger</code> says when: <code>load</code> means as the page loads. Left out, a link or a button asks on a click.</p>
-<p>What comes back goes into the element itself, by default. <code>hx-target</code> names another element, with a CSS selector. <code>hx-select</code> keeps only one part of the answer, also by a selector. <code>hx-swap</code> says how it goes in: <code>innerHTML</code>, the default, fills the target; <code>outerHTML</code> replaces the target whole.</p>
-<figure class="code"><figcaption>html</figcaption><pre>&lt;a href=&quot;log.html&quot; hx-get=&quot;log.html&quot; hx-select=&quot;main&quot; hx-target=&quot;main&quot; hx-swap=&quot;outerHTML&quot;&gt;Log&lt;/a&gt;</pre></figure>
-<p>This link fetches <code>log.html</code>, keeps its main and puts it where your main is. The header and the seal stay. The href stays too: without JavaScript the link still opens <code>log.html</code>.</p>
-<p>Each htmx request carries a header, <code>HX-Request: true</code>, so a server can tell a part of a page is asked for.</p>
-<p>Here htmx comes into your site as a copy, not from another company&#x27;s server. A copy works offline and changes only when you change it. You check its bytes against the hash htmx.org publishes.</p>
-<p class="term"><dfn>hash</dfn> a short fingerprint of a file&#x27;s bytes; one changed byte gives a different one.</p>
-<p class="term"><dfn>integrity</dfn> <code>integrity=&quot;sha384-HASH&quot;</code> on a script: the browser runs it only if its bytes have that hash.</p>
+<main><article><p class="label">programming · 28 min</p><h1>htmx swaps a part</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A script runs <code>const response = await fetch(&quot;list.json&quot;)</code> and the file does not exist on the server. Does the <code>await</code> throw an error? Explain, and say how the script should notice. <span class="from">· <a href="js-fetch.html">Fetch reads your books</a></span></p><details><summary>show answer</summary><p>No. The server answered with a 404, which is a complete response, so the promise is fulfilled. <code>fetch</code> rejects only when no readable answer came at all. The script notices through <code>response.ok</code>, which is false for a 404, or through <code>response.status</code>.</p></details></div><div class="quiz"><p>A page has <code>&lt;script src=&quot;big.js&quot;&gt;&lt;/script&gt;</code> as the first line of its body, and the file takes two seconds to arrive. What does the visitor see during those two seconds, and why? <span class="from">· <a href="browser-renders.html">From text to pixels: how the browser draws a page</a></span></p><details><summary>show answer</summary><p>An empty page. The parser stops at a script tag until the file has arrived and run, because the script may change the tree. Nothing below the tag is in the tree yet, so there is nothing to lay out or paint.</p></details></div><div class="quiz"><p>In PostgreSQL, what is the difference between <code>EXPLAIN query</code> and <code>EXPLAIN (ANALYZE) query</code>, and why does it matter for a DELETE? <span class="from">· <a href="sql-indexes-explain.html">An index, and EXPLAIN showing the plan</a></span></p><details><summary>show answer</summary><p>Plain EXPLAIN shows the plan with estimates and runs nothing. With ANALYZE the statement is really run, and the plan shows the real rows and pages. An <code>EXPLAIN (ANALYZE) DELETE ...</code> deletes the rows.</p></details></div><h2 id="idea">idea</h2>
+<p>Your reading list took twenty lines of JavaScript: fetch, check, parse, make elements, append. Most of what a page asks of a server follows the same three steps: on some event, make a request, and put the answer into the tree. The problem: writing those lines again for every link, button and list, with the same mistakes to make each time. The pattern can be written once, as a script, and steered from the HTML.</p>
+<p class="term"><dfn>htmx</dfn> a script, one file, that reads attributes whose names begin with <code>hx-</code>. They say which request to make, on which event, and where the answer goes. The answer is HTML, and htmx puts it into the tree.</p>
+<p><code>hx-get=&quot;today.html&quot;</code> on an element means: on this element&#x27;s event, GET that address. The event is the natural one, a click for a button or a link, a submit for a form. <code>hx-trigger</code> names another, and <code>hx-trigger=&quot;load&quot;</code> means: as soon as the element is in the page.</p>
+<p class="term"><dfn>target</dfn> the element that receives the answer. Without <code>hx-target</code> it is the element that made the request. <code>hx-target=&quot;#day&quot;</code> names another one with a CSS selector.</p>
+<p class="term"><dfn>swap</dfn> putting the answer into the tree. <code>hx-swap=&quot;innerHTML&quot;</code>, the usual way, replaces what is inside the target. <code>hx-swap=&quot;outerHTML&quot;</code> replaces the target itself.</p>
+<p><code>hx-select</code> keeps one part of the answer, picked by a selector. With it a link can fetch a whole page and take only its <code>main</code>.</p>
+<p>The server&#x27;s part changes as well. <code>books.json</code> was data, and your script had to know its shape to build the elements. Now the server sends the elements ready made, and the page only says where they go.</p>
+<p>htmx is not part of the browser. The page loads it, and here it does so from a copy in your own folder. A copy works without the internet and changes only when you change it. One question is left: is the copy the file its makers published?</p>
+<p class="term"><dfn>integrity</dfn> <code>integrity=&quot;sha384-...&quot;</code> in a <code>script</code> tag holds a hash of the file. The browser works out the hash of the bytes it received and runs the script only when the two are equal.</p>
 <h2 id="example">example</h2>
-<p>A page asks for a second file and puts it inside its section, with no script of its own. <code>today.html</code>:</p>
-<figure class="code"><figcaption>html</figcaption><pre>&lt;p&gt;Day 3: one part of the page, swapped.&lt;/p&gt;</pre></figure>
-<p>The page:</p>
+<p>In <code>~/code/web</code>, fetch htmx 2.0.11 once, from the address its makers name on htmx.org, and print the hash of what arrived:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/web
+curl -sS -L -o htmx.min.js \
+  https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js
+cksum -a sha384 --base64 --untagged &lt; htmx.min.js</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg  -</pre></figure>
+<p><code>cksum</code> read the file from its stdin, so it prints <code>-</code> where the name would be. htmx.org gives the same 64 characters for this version. Compare them, all of them. Now three files. A page, <code>part.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;title&gt;My log&lt;/title&gt;
+  &lt;title&gt;A part&lt;/title&gt;
   &lt;script src=&quot;htmx.min.js&quot;&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;h1&gt;My log&lt;/h1&gt;
-  &lt;section hx-get=&quot;today.html&quot; hx-trigger=&quot;load&quot;&gt;Not here yet.&lt;/section&gt;
+  &lt;h1&gt;A part&lt;/h1&gt;
+  &lt;p&gt;&lt;button hx-get=&quot;today.html&quot; hx-target=&quot;#day&quot;&gt;Show today&lt;/button&gt;&lt;/p&gt;
+  &lt;section id=&quot;day&quot;&gt;Not here yet.&lt;/section&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<p>Served with <code>python3 -m http.server 8000</code>, once htmx has run:</p>
-<figure class="code"><figcaption>output</figcaption><pre>My log
-
-Day 3: one part of the page, swapped.</pre></figure>
+<p>And two files that are no pages, only pieces of one. <code>today.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;p&gt;Day 3: one part of the page, swapped.&lt;/p&gt;
+&lt;p&gt;&lt;button hx-get=&quot;yesterday.html&quot; hx-target=&quot;#day&quot;&gt;Yesterday&lt;/button&gt;&lt;/p&gt;</pre></figure>
+<p><code>yesterday.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;p&gt;Day 2: two pages, linked both ways.&lt;/p&gt;</pre></figure>
+<p>Serve the folder with <code>python3 -m http.server 8000 --bind 127.0.0.1</code>, open <code>http://127.0.0.1:8000/part.html</code> and press the button. The words Not here yet. give way to the Day 3 line and a second button. The server&#x27;s terminal shows one new request:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;GET /today.html HTTP/1.1&quot; 200 -</pre></figure>
+<p>You wrote no script. htmx found the <code>hx-get</code> attribute when the page loaded and gave the button a click listener. On the click it made the request, parsed the answer as HTML, and replaced the inside of <code>#day</code> with it. The address bar still says <code>part.html</code>, the heading was never touched, and <code>Ctrl+U</code> still shows Not here yet., because the file is as it was. Only the tree changed.</p>
+<p>Now the case that surprises. The Yesterday button was not in the page when htmx looked for attributes. In the lesson on events, an item that was added later had no listener. Predict what this button does, then press it. It works: the Day 2 line replaces both paragraphs. htmx looks through every piece it swaps in, as it looked through the page at the start, and sets up what it finds.</p>
+<h2 id="deeper">deeper</h2>
+<p>What htmx does with one click, step by step:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> 1  click on &lt;button hx-get=&quot;today.html&quot; hx-target=&quot;#day&quot;&gt;
+ 2  the listener htmx added runs, and sends:
+        GET /today.html HTTP/1.1
+        HX-Request: true
+ 3  the answer arrives:  &lt;p&gt;Day 3 ...&lt;/p&gt; &lt;p&gt;&lt;button ...&gt;&lt;/p&gt;
+ 4  hx-select, if there is one, keeps a part of it
+ 5  the target is found:  section#day
+ 6  swap:  section#day                section#day
+           └── &quot;Not here yet.&quot;   =&gt;   ├── p
+                                      └── p
+                                          └── button
+ 7  htmx reads the new part for hx- attributes</pre></figure>
+<p>Every step is something you have done by hand: a listener, a fetch, a parse, a change of the tree. The browser itself knows nothing of <code>hx-get</code>. An attribute it does not know is kept in the tree and ignored, which is why these attributes can stand in plain HTML. Without the script, or before it has loaded, a link with <code>hx-get</code> and <code>href</code> is still a link and opens its page whole. With the script, htmx cancels that default action and swaps instead.</p>
+<p>Each request of htmx carries the header <code>HX-Request: true</code>. A server can read it and answer with a piece where it would otherwise send a page. <code>http.server</code> ignores it and sends the file.</p>
+<p>A swap is not a page load, and three things follow. The address stays, so a reload shows the page of the address, without the swap. With <code>hx-push-url=&quot;true&quot;</code> htmx writes the new address into the bar, and Back works. Modules do not run again: <code>main.js</code> ran once, when the page loaded. And elements that were replaced are gone with their listeners, while the new ones look the same and have none. What a module did to the old part, nobody does to the new one. htmx takes one thing from a whole-page answer besides the selected part: its <code>title</code>.</p>
+<p><code>integrity</code> closes a real hole. A script runs with every right your own module has: it can read the page and fetch from your origin. If the file is changed on the server it comes from, the change runs in every visitor&#x27;s browser. With the hash in the tag, a changed file does not run at all. The hash in your page and the file in your folder now vouch for each other.</p>
+<p>Where the simple story ends: the parser does not run <code>script</code> elements inside swapped HTML as it does while a page loads. htmx handles those itself.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web</code>, fetch htmx 2.0.11 once, from the address htmx.org&#x27;s install page gives, and print its hash:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &quot;import urllib.request as u; u.urlretrieve(&#x27;https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js&#x27;, &#x27;htmx.min.js&#x27;)&quot;
-cksum -a sha384 --base64 --untagged htmx.min.js</pre></figure>
-<p>htmx.org gives this hash for 2.0.11: <code>2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg</code>. Compare it with yours, every character. (If your <code>cksum</code> refuses these options, read <code>cksum --help</code>.)</p>
-<p>Then:</p>
-<ul><li>In <code>index.html</code>, in head above main.js, add <code>&lt;script src=&quot;htmx.min.js&quot; integrity=&quot;sha384-HASH&quot;&gt;&lt;/script&gt;</code>, with the hash in place of <code>HASH</code> and no space.</li><li>Give the Log link in nav the four attributes from the idea.</li></ul>
-<p>With the server running, open <code>http://localhost:8000</code> and reload. Guess first: when you click Log, does the address change?</p>
-<p>Then change one character of the hash, save, reload, and click Log. What happens now? Put the hash back.</p>
-<p>Last, open the Network panel (<code>Ctrl+Shift+E</code>), click Log, and click <code>log.html</code> in the list. What does <code>HX-Request</code> say under Request Headers?</p>
-<details class="hint"><summary>show hint</summary><pre>htmx swaps one part and never leaves the page.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The head and the nav of index.html:
+<p>Work in <code>~/code/web</code>, with the server running.</p>
+<ol><li>In <code>index.html</code>, in the head above the <code>main.js</code> line, add <code>&lt;script src=&quot;htmx.min.js&quot; integrity=&quot;sha384-HASH&quot;&gt;&lt;/script&gt;</code>, with your 64 characters in place of <code>HASH</code> and no space among them.</li><li>Give the Log link in the nav four attributes beside its <code>href</code>: <code>hx-get=&quot;log.html&quot;</code>, <code>hx-select=&quot;main&quot;</code>, <code>hx-target=&quot;main&quot;</code>, <code>hx-swap=&quot;outerHTML&quot;</code>. Predict three things before you click Log: the address bar, the words on the tab, and the lines in the server&#x27;s terminal.</li><li>Change one character of the hash, reload, and read the console. Click Log. What happens now? Put the hash right.</li><li>Change one thing and predict. Delete <code>hx-select</code> and <code>hx-swap</code> from the link, reload, click Log, and count the <code>header</code> elements in the Inspector. Put both back.</li><li>Give Home the same four attributes, with <code>index.html</code>. Reload, stamp once, click Log, then Home. Predict: does the stamp count now, and is the reading list there? Then take the four attributes off Home again.</li><li>Press <code>Ctrl+Shift+E</code>, click Log, and click the line of <code>log.html</code>. Find <code>HX-Request</code> among the request headers. Then run <code>curl -s -H &quot;HX-Request: true&quot; http://127.0.0.1:8000/log.html | head -n 3</code>. Did the header change the answer?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, a swap is not a page load, but one thing is taken from the answer&#x27;s head. For step 4, without hx-select the whole answer goes inside main. For step 5, think of the lesson on events: the new main holds new elements, and main.js ran once.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. The head and the nav of index.html:
 
-  &lt;script src=&quot;htmx.min.js&quot; integrity=&quot;sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg&quot;&gt;&lt;/script&gt;
-  &lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;htmx.min.js&quot;
+integrity=&quot;sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg&quot;
+&gt;&lt;/script&gt;
+&lt;script type=&quot;module&quot; src=&quot;main.js&quot;&gt;&lt;/script&gt;
 
-  &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; &lt;a href=&quot;log.html&quot; hx-get=&quot;log.html&quot; hx-select=&quot;main&quot; hx-target=&quot;main&quot; hx-swap=&quot;outerHTML&quot;&gt;Log&lt;/a&gt;&lt;/nav&gt;
+(The hash cannot be broken over two lines, so this one line is long.)
 
-The address still says localhost:8000: htmx swapped one part and stayed on the page. The tab says Log, though: htmx takes the title from the answer.
+    &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;
+      &lt;a href=&quot;log.html&quot; hx-get=&quot;log.html&quot; hx-select=&quot;main&quot;
+         hx-target=&quot;main&quot; hx-swap=&quot;outerHTML&quot;&gt;Log&lt;/a&gt;
+      &lt;a href=&quot;shelf.html&quot;&gt;Shelf&lt;/a&gt;&lt;/nav&gt;
 
-With a wrong hash the browser runs no htmx, and the console names the integrity check. The click then opens log.html as a plain link does.
+   The address bar does not change: no page was loaded. The
+   tab says Log, because htmx takes the title from the answer.
+   The terminal shows one line, GET /log.html, and no request
+   for style.css or the seal: the page kept its head, its
+   header and its footer, and only main was replaced.
 
-The request header says HX-Request: true.</pre></details>
+3. The console says that none of the &quot;sha384&quot; hashes in the
+   integrity attribute match the content, and names the hash it
+   computed. htmx did not run. The click on Log opens log.html
+   as a plain link: the address changes and the whole page
+   loads.
+
+4. Two headers, two mains, two footers. The whole body of
+   log.html went inside your main: its header with a second
+   seal, its main, its footer.
+
+5. The stamp is dead and the list is empty. The main that came
+   back from the server holds a new button and a new, empty ul.
+   The click listener belonged to the old button, and main.js,
+   which added it and filled the list, ran only once, when the
+   page loaded. A plain Home link loads the page anew, and both
+   work again.
+
+6. The panel shows HX-Request: true. curl prints the first
+   lines of the whole page, &lt;!doctype html&gt; and so on: this
+   server hands out files and does not read the header.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which attribute keeps only one part of the answer?</p><details><summary>show answer</summary><p><code>hx-select</code></p></details></div>
-<div class="quiz"><p>Fill the gap: <code>hx-swap=&quot;___&quot;</code> replaces the target itself.</p><details><summary>show answer</summary><p><code>outerHTML</code></p></details></div>
-<div class="quiz"><p>Which attribute makes the browser check a script&#x27;s bytes?</p><details><summary>show answer</summary><p><code>integrity</code></p></details></div>
+<div class="quiz"><p>A button has the attributes <code>hx-get=&quot;today.html&quot;</code> and <code>hx-target=&quot;#day&quot;</code>, and the page loads the htmx script. Describe what happens from the click to the changed page.</p><details><summary>show answer</summary><p>A click listener that htmx added runs. It sends a GET for <code>today.html</code> with the header <code>HX-Request: true</code>, parses the answer as HTML, finds the element with the id <code>day</code>, and replaces what is inside it with the answer. No page is loaded and the address stays.</p></details></div>
+<div class="quiz"><p>With htmx, a link fetches a whole page with <code>hx-get</code> and <code>hx-target=&quot;main&quot;</code>, but without <code>hx-select</code>. What does the page look like after the click, and why?</p><details><summary>show answer</summary><p>The whole body of the fetched page sits inside <code>main</code>: a second header, a second main, a second footer. The target receives the complete answer unless <code>hx-select</code> picks one part of it, such as <code>hx-select=&quot;main&quot;</code>.</p></details></div>
+<div class="quiz"><p>A page&#x27;s own script adds a click listener to a button when the page loads. Later htmx replaces the part of the page that holds the button with fresh HTML from the server, with the same button in it. Why is the button dead?</p><details><summary>show answer</summary><p>The fresh HTML made a new button element. The listener belonged to the old element, which is gone, and the script that added it ran once at page load and does not run again for a swap. A listener on an element that is not replaced, further up the tree, would still work.</p></details></div>
+<div class="quiz"><p>A <code>script</code> tag carries <code>integrity=&quot;sha384-...&quot;</code>, and the file on the server is changed by one byte. What does the browser do, and what does that protect?</p><details><summary>show answer</summary><p>It computes the hash of the bytes it received, sees that it differs from the one in the tag, and does not run the script. A script runs with all the rights of the page, so this keeps a changed or swapped file from running in the visitor&#x27;s browser.</p></details></div>
+<div class="quiz"><p>A link has both <code>href=&quot;log.html&quot;</code> and <code>hx-get=&quot;log.html&quot;</code>. What does a click do when the htmx script failed to load, and why is that useful?</p><details><summary>show answer</summary><p>The browser ignores attributes it does not know, so the link is a plain link and opens <code>log.html</code> as a whole page. The page still works without the script, only less smoothly. With the script, htmx cancels the link&#x27;s default action and swaps a part.</p></details></div>
+<div class="quiz"><p>After an htmx swap replaced the main part of a page, the visitor presses reload. What do they see, and why?</p><details><summary>show answer</summary><p>The page of the address in the bar, as it is in the file, without the swap. A swap changes the tree of the living page. It does not change the address, unless <code>hx-push-url</code> is set, and a reload builds the tree anew from what the server sends for that address.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>hx-target=&quot;main&quot;</code> without <code>hx-select</code>: the whole of <code>log.html</code> goes inside main, a second header and footer with it.</li><li>Opening <code>index.html</code> as a file, without the server: the request for <code>log.html</code> is refused, and nothing swaps. Open <code>http://localhost:8000</code>.</li><li>A space or a line break inside the hash: it never matches, and htmx never runs.</li></ul>
+<ul><li><code>hx-target=&quot;main&quot;</code> without <code>hx-select</code> for an answer that is a whole page. A page ends up inside the page. Select the part, or let the server send only the part.</li><li>A space or a line break inside the hash. It never matches, and htmx never runs. The console names the integrity check.</li><li>Opening the page as a file. The request for the part is refused, as for <code>fetch</code>, and nothing swaps. Use the server&#x27;s address.</li><li>Expecting your own module to take care of swapped parts. It ran once. Let htmx set up what it swaps, or put your listener on an element that stays.</li><li>Taking away the <code>href</code> because <code>hx-get</code> is there. Then the link is nothing without the script, and the keyboard and other programs no longer see a link.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>htmx turns three attributes into the pattern you wrote by hand: on an event, make a request, swap the answer into a target.</li><li>The answer is HTML. <code>hx-select</code> takes a part of it, and <code>hx-swap</code> says whether the target&#x27;s inside or the target itself is replaced.</li><li>A swap changes the living tree only: the address, the modules and the listeners of the page are not renewed.</li><li>htmx sets up every part it swaps in, and it marks its requests with <code>HX-Request: true</code>.</li><li>A script from elsewhere gets a hash in its tag, and the browser runs it only when the bytes match.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, your own server answers htmx, from the bookshelf database.</p><button class="finish" data-id="htmx-first" data-after="js-fetch"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a server of your own that answers htmx with pieces of HTML, made from the bookshelf database.</p><button class="finish" data-id="htmx-first" data-after="js-fetch"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

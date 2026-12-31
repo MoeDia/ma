@@ -135,7 +135,7 @@ Work in `~/code/shelf-server`. If psql cannot connect, start the database first 
 
 1. Piece 1, the question. Predict the rows first: the shelf holds three authors with one book each. In `app.py`, under `query`, write a second string, `by_author`. Select `a.name`, `count(b.id)` and `sum(b.pages)` from `shelf.authors a` with a LEFT JOIN to `shelf.books b`. Group by `a.id`. Order by the sum, the largest first and NULLs last, then by name. Paste the query into psql to see its rows.
 2. Pieces 2 and 3, the answer and its place. Above the `app.mount` line, write `authors()` under `@app.get("/authors", response_class=HTMLResponse)`. It connects as `books()` does and loops over the rows. A line reads `<li>Natsume Soseki: 1 book, 248 pages</li>`. Write `books` for more than one, and `no books yet` for none. Escape the name. Start the server with `uv run uvicorn app:app` and ask `curl -s localhost:8000/authors`.
-3. Piece 4, the page. In `~/code/web/shelf.html`, copy the htmx `script` line from the head of `index.html` into the head. After the third card add a fourth `article`: an `h2` that says Authors, and `<ul id="authors" hx-get="/authors" hx-trigger="load"></ul>`. Open `http://localhost:8000/shelf.html` in Firefox.
+3. Piece 4, the page. In `~/code/web/shelf.html`, copy the htmx `script` tag from the head of `index.html` into the head. After the third card add a fourth `article`: an `h2` that says Authors, and `<ul id="authors" hx-get="/authors" hx-trigger="load"></ul>`. Open `http://localhost:8000/shelf.html` in Firefox.
 4. Change the data and predict. In psql, add the book Botchan, 176 pages, by Natsume Soseki, with the author's id found by a subquery. Reload the page without touching the server. Which card changes, and what does it say? What does the row of cards above it show?
 5. Predict the new line, then run `INSERT INTO shelf.authors (name) VALUES ('Sei Shonagon');` and reload. What would the line say with `count(*)`? Would there be a line at all with a plain JOIN?
 6. Break it on purpose. Predict what `/authors` answers and what the card shows when the whole function, with its `@app.get` line, stands under the `app.mount` line. Move it there, restart the server, look, and move it back.
@@ -181,7 +181,7 @@ def authors():
    <li>Natsume Soseki: 1 book, 248 pages</li>
    <li>Yukio Mishima: 1 book, 175 pages</li>
 
-3. In the head of shelf.html, the script line of index.html,
+3. In the head of shelf.html, the script tag of index.html,
    with its integrity hash. In main, after the third card:
 
     <article>
@@ -248,7 +248,7 @@ a: The browser reads the answer as HTML, so a name that holds `<` becomes an ele
 - Editing `app.py` and reloading the page without restarting uvicorn. The old functions still run. Stop the server with `Ctrl+C` and start it again.
 - Using `count(*)` with the LEFT JOIN. An author without books shows as 1 book. Count a column of the joined table, `count(b.id)`.
 - Putting the name into the f-string without `escape`. A name that holds `<` breaks the list, and could run a script. Escape everything that comes from outside the program.
-- Forgetting the htmx `script` line in `shelf.html`. The attributes are then plain text that no program reads, and the list stays empty with no request in the server's terminal. Every page that uses `hx-` attributes loads htmx itself.
+- Forgetting the htmx `script` tag in `shelf.html`. The attributes are then plain text that no program reads, and the list stays empty with no request in the server's terminal. Every page that uses `hx-` attributes loads htmx itself.
 
 ## recap
 - An app is a list of routes walked from the top; a mount at `/` takes every path, so it stands last.
