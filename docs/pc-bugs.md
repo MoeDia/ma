@@ -36,11 +36,11 @@ what they saw.
 - [ ] 21. Wallpaper picker redesigned: spacing and alignment are wrong.
 - [ ] 22. Clipboard menu redesigned.
 - [ ] 23. Clipboard menu: delete one entry, delete all.
-- [ ] 24. Bluetooth menu: cleaner and larger; its key pressed again behaves.
-- [ ] 25. Bluetooth menu closes with the normal close key.
+- [x] 24. Bluetooth menu: cleaner and larger; its key pressed again behaves.
+- [x] 25. Bluetooth menu closes with the normal close key.
 - [x] 26. Volume and brightness pop-ups: no glitches; brightness works (broken now).
 - [ ] 27. The calculator works, menu and function (broken now).
-- [ ] 28. WireMix: an icon in the launcher, and a key of its own.
+- [x] 28. WireMix: an icon in the launcher, and a key of its own.
 
 ## Apps and keys
 - [ ] 29. Neovim: no glitches, such as the small artifact when a command starts.
