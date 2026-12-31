@@ -61,11 +61,13 @@ step is the reminder to discuss updating (checklist § 13).
   helpers and the batch list are in the scratchpad `course/` with a copy in `/var/tmp/course/`
   (`python3 batch.py` lists the batches, `python3 batch.py N` one of them).
 - `python3 tools/build-site.py --lint` lists lessons not yet in the new form.
-- The helpers use the owner's Claude usage: fifteen at once reached the five-hour limit on the
-  morning of 31 Dec and all stopped (their work was saved). Run about six at a time. A stopped helper
+- The helpers use the owner's Claude usage, and the five-hour limit is what paces the work: it
+  was reached twice on 31 Dec (the second window lasted from 10:50 to about 11:40 and paid for
+  about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
-  (`build-site.py --lint` names them).
-- Batches running at 11:35 on 31 Dec: 17 18 20 23 30 31. Not started: 19 (after 18),
+  (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
+- Batches running since 15:50 on 31 Dec: 17 (5 lessons left), 18 (written; its report is due),
+  20 (9 left), 23 (10 left). Started, nothing written yet: 30, 31. Not started: 19 (after 18),
   21 and 22 (after 20), 25 (after 23), 26-29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
 - Batches done, reviewed and committed: 1-16, 24.
