@@ -61,9 +61,14 @@ step is the reminder to discuss updating (checklist § 13).
   helpers and the batch list are in the scratchpad `course/` with a copy in `/var/tmp/course/`
   (`python3 batch.py` lists the batches, `python3 batch.py N` one of them).
 - `python3 tools/build-site.py --lint` lists lessons not yet in the new form.
-- Batches started (31 Dec): 1 2 3 4 5 6 7 8 11 12 13 14 15 16 17. Not started: 18-23, 25-31
+- The helpers use the owner's Claude usage: fifteen at once reached the five-hour limit at about
+  09:30 on 31 Dec and all stopped (their work was saved). Run about six at a time. A stopped helper
+  is continued with a message; if its id is lost, start the batch again with the lessons left
+  (`build-site.py --lint` names them).
+- Batches started (31 Dec): 2 3 4 5 6 7 8 11 12 13 14 15 16 17. Running again since 10:50: 2 3 4 7
+  8 11; waiting to be continued: 5 6 12 13 14 15 16 17. Not started: 18-23, 25-31
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 9, 10, 24.
+- Batches done, reviewed and committed: 1, 9, 10, 24.
 - Also done on the side: 17 new typing stages (32 in all); lists drawn with dashes; the logs,
   the package check and the calculator's package fixed (see lessons.md, 31 Dec).
 - After all batches: every `next` line names the real next lesson; "233" becomes the new count
