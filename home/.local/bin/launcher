@@ -34,9 +34,16 @@ answer() {
         [[ $sum =~ [[:space:]]to[[:space:]] ]] || sum+=' to AED'
         more=(-s 'maxdeci 2')
     fi
+    # "15% of 240" as people write it: Qalculate wants a times sign there
+    sum=$(sed -E 's/([0-9.]+)[[:space:]]*(%|percent)[[:space:]]+of[[:space:]]+/\1% * /Ig' <<< "$sum")
     # Qalculate never fetches rates itself (it would ask more sites than these two),
     # and money stays in the currency it is in, so an answer can be carried on from
-    qalc -s 'update_exchange_rates 0' -s 'currency_conversion 0' "${more[@]}" -t "$sum" 2>/dev/null
+    local ask=(qalc -s 'update_exchange_rates 0' -s 'currency_conversion 0' "${more[@]}" -t) out one
+    out=$("${ask[@]}" "$sum" 2>/dev/null)
+    # "5 km to miles" comes back as miles, yards and inches: ask again for the one unit named
+    if [[ $sum == *" to "* && $out == *" + "* ]] && one=$("${ask[@]}" "${sum/ to / to -}" 2>/dev/null) &&
+        [[ -n $one && $one != *" + "* ]]; then out=$one; fi
+    [[ -n $out ]] && printf '%s\n' "$out"
 }
 
 programs() {   # "Name<NUL>info<US>id.desktop" for each program a menu would show; the user's own first

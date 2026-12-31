@@ -51,7 +51,7 @@ swayidle
 gtklock
 dconf
 rofi
-libqalculate
+qalculate
 fnott
 eww
 librsvg-utils
