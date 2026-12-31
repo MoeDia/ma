@@ -2,34 +2,88 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Your home, kept in order</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 11 min</p><h1>Your home, kept in order</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC, is <code>~/Downloads</code> an absolute or a relative path, and what makes it so? <span class="from">· Paths name places</span></p><details><summary>show answer</summary><p>Absolute. Before the command runs, bash replaces <code>~</code> with <code>/home/</code> and your name, so the program receives a path that starts at <code>/</code> and works from any folder.</p></details></div><div class="quiz"><p>In the clipboard history (Super+V) you press Enter on an old copy. Is it pasted into the window you were in? <span class="from">· What you copy is kept</span></p><details><summary>show answer</summary><p>No. <code>Enter</code> only makes that copy the one that is ready. You paste it with <code>Ctrl+V</code>, or <code>Ctrl+Shift+V</code> in the terminal.</p></details></div><h2 id="idea">idea</h2>
-<p>Your home folder, <code>~</code>, is the one branch of the tree that is yours. Outside it you can read most things and change almost nothing without <code>sudo</code>. Inside it, everything you keep has a place.</p>
-<p>When this PC was set up, it made the standard folders: <code>Desktop</code>, <code>Documents</code>, <code>Downloads</code>, <code>Music</code>, <code>Pictures</code>, <code>Public</code>, <code>Templates</code> and <code>Videos</code>. Programs know them by name, so they put things in the right place on their own:</p>
-<ul><li><code>Downloads</code>: what Firefox, torrents and LocalSend save.</li><li><code>Pictures/Screenshots</code>: every picture taken with <code>Super+S</code> or <code>Super+Shift+S</code>.</li><li><code>Videos/Recordings</code>: every recording made with <code>Super+R</code>.</li><li><code>Pictures/Wallpapers</code>: the pictures the wallpaper picker offers.</li><li><code>Music</code>: what the music player reads; put songs here and they appear in its library.</li></ul>
-<p>The command <code>xdg-user-dir</code> answers where such a folder is. Scripts on this PC use it, so the folders keep working even if you rename one in <code>~/.config/user-dirs.dirs</code>.</p>
-<p class="term"><dfn>dotfile</dfn> a file or folder whose name starts with a dot; ls leaves it out, so it stays out of sight</p>
-<p>Your home also holds dotfiles. They are your settings and the programs&#x27; own notes, not your documents. The main ones are <code>.bashrc</code> and <code>.bash_profile</code> for the shell, <code>.config</code> for each program&#x27;s settings, <code>.local/bin</code> for the small scripts behind your keys, <code>.local/state</code> for logs and remembered state, and <code>.cache</code> for copies programs made to work faster, such as the wallpaper thumbnails and the pictures of the volume pop-up. <code>ls</code> hides them; <code>ls -a</code>, or the alias <code>la</code>, shows them.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Your home, kept in order</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC, is <code>~/Downloads</code> an absolute or a relative path, and what makes it so? <span class="from">· Paths name places</span></p><details><summary>show answer</summary><p>Absolute. Before the command runs, bash replaces <code>~</code> with <code>/home/</code> and your name, so the program receives a path that starts at <code>/</code> and works from any folder.</p></details></div><div class="quiz"><p>In the clipboard history (Super+V) you press Enter on an old copy. Is it pasted into the window you were in? <span class="from">· What you copy is kept</span></p><details><summary>show answer</summary><p>No. <code>Enter</code> only makes that copy the one that is ready. You paste it with <code>Ctrl+V</code>, or <code>Ctrl+Shift+V</code> in the terminal.</p></details></div><h2 id="idea">idea</h2>
+<p>Your home folder, <code>~</code>, is the one branch of the tree that is yours. Outside it you can read most things and change almost nothing. Inside it live two very different kinds of things: your own files, and the notes that dozens of programs keep about you. The problem is to keep the first kind easy to find and the second kind out of the way, without losing either.</p>
+<p>Your own files go in five plain folders, made when this PC was set up. Programs know them, so things land in the right place by themselves:</p>
+<table class="keys"><tr><td><kbd>Documents</kbd></td><td>yours to fill</td></tr><tr><td><kbd>Downloads</kbd></td><td>what Firefox, torrents and LocalSend save</td></tr><tr><td><kbd>Music</kbd></td><td>what the music player reads; songs put here show in its library</td></tr><tr><td><kbd>Pictures</kbd></td><td>Screenshots and Wallpapers are inside it</td></tr><tr><td><kbd>Videos</kbd></td><td>Recordings is inside it</td></tr></table>
+<p>A program does not guess these names. It asks, and the command <code>xdg-user-dir</code> gives the same answer on the command line: <code>xdg-user-dir PICTURES</code> prints the path of your pictures folder. The answers are written in one small file, <code>~/.config/user-dirs.dirs</code>.</p>
+<p>Everything else in your home belongs to programs, and it is kept out of sight by a rule as plain as it sounds.</p>
+<p class="term"><dfn>dotfile</dfn> a file or folder whose name starts with a dot; ls leaves such names out of a listing unless you ask for all</p>
+<p><code>ls -a</code>, or the short name <code>la</code>, shows them. The main ones:</p>
+<table class="keys"><tr><td><kbd>.bashrc, .bash_profile</kbd></td><td>the shell&#x27;s own settings</td></tr><tr><td><kbd>.config</kbd></td><td>one folder of settings for each program</td></tr><tr><td><kbd>.local/bin</kbd></td><td>the small scripts behind your keys</td></tr><tr><td><kbd>.local/share</kbd></td><td>what programs need to keep: lists, icons</td></tr><tr><td><kbd>.local/state</kbd></td><td>what programs remember: the chosen wallpaper</td></tr><tr><td><kbd>.cache</kbd></td><td>copies made to save time: thumbnails</td></tr></table>
+<p>The split has a purpose. Each place answers one question: what is lost if this is deleted?</p>
 <h2 id="example">example</h2>
-<p>Ask where the pictures go, then look at the hidden part of your home.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>xdg-user-dir PICTURES
-ls -a ~</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>/home/you/Pictures
-Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos
-.bash_history  .bash_profile  .bashrc  .cache  .config  .gitconfig  .local</pre></figure>
-<p>The exact list grows as you use programs: Firefox, for one, adds a dotfolder of its own. <code>la ~</code> shows the same names with size, date and owner on each line.</p>
+<p>List your home twice, the second time with everything:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ ls
+Documents  Downloads  Music  Pictures  Videos
+~ $ ls -a
+.cache   Documents  Pictures       .bash_profile  .hushlogin
+.config  Downloads  Videos         .bashrc
+.local   Music      .bash_history  .gitconfig
+~ $ xdg-user-dir PICTURES
+/home/you/Pictures</pre></figure>
+<p>The second list holds the first, and more: every name that starts with a dot. Yours will be longer, because programs add their own as you use them, and a <code>notes.md</code> is there once you have kept a note with the launcher.</p>
+<p>Now the case that surprises. <code>.config</code> is hidden. Predict what this shows, with no <code>-a</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ ls ~/.config
+btop     gtk-4.0      mpv    service             xdg-desktop-portal-wlr
+eww      gtklock      nvim   sway                xfce4
+fnott    lazygit      rmpc   Thunar              mimeapps.list
+foot     libreoffice  rofi   transmission        user-dirs.dirs
+gtk-3.0  mpd          satty  xdg-desktop-portal</pre></figure>
+<p>Everything inside shows. Hiding is not a property of the folder. It is only the habit of <code>ls</code> to skip names that begin with a dot, in the folder it lists. Listing your home skips the name <code>.config</code>. Listing <code>.config</code> itself finds names like <code>foot</code> and <code>sway</code>, which begin with no dot, so nothing is skipped.</p>
+<p>It follows that a dot protects nothing. A hidden file can be read, changed and removed like any other. The dot keeps your listings short, and that is all it does.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is what lives where, sorted by what a loss would cost:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> place             holds                          if it is deleted
+ ----------------  -----------------------------  ---------------------
+ Documents, ...    your own work                  gone for good
+ ~/.config         settings, a folder per app     the app starts as new
+ ~/.local/share    what apps must keep            that data is gone
+ ~/.local/state    what apps remember             they forget
+ ~/.cache          copies made to save time       time, not work, is lost
+ /run/user/...     notes for this login only      emptied at every logout</pre></figure>
+<p>You have met most rows already. The wallpaper you chose is one line in <code>~/.local/state/wallpaper</code>: delete it and the next login starts black, but no picture is lost. The small pictures of the wallpaper menu are in <code>~/.cache/wallpapers</code>: delete them and the menu draws them again, a little slower once. The number the brightness keys remember is in the last row, a folder that exists only in memory and only while you are logged in.</p>
+<p>The rule is not perfect, and it is honest to say where. The clipboard history is kept under <code>~/.cache</code>, and nothing can make it again. The pictures of the volume pop-up are there too, and they come back only when the command <code>render-levels</code> draws them. &quot;Safe to delete&quot; means your own work survives, not that nothing changes.</p>
+<p>The five visible folders are not fixed by their names either. A program that needs the pictures folder asks, as <code>xdg-user-dir</code> does, and the answer comes from the lines in <code>~/.config/user-dirs.dirs</code>. This explains a puzzle. Rename <code>Pictures</code> to <code>Photos</code> in the file manager and take a screenshot: a new <code>Pictures</code> folder appears, with the screenshot in it. The script asked where pictures go, the file still said <code>Pictures</code>, and the script made the folder again. The names in that file and the names in your home must change together.</p>
+<p>It is the same idea as in the lesson on the look: on this PC a setting is a line in a file, and a program reads the line each time it needs the answer.</p>
 <h2 id="exercise">exercise</h2>
-<p>Take a screenshot of the whole screen with <code>Super+Shift+S</code>. Then, in a terminal, find the new file without opening a file manager: go to the right folder and list it. Last, print the path of your videos folder with one command.</p>
-<details class="hint"><summary>show hint</summary><pre>Screenshots live one level below the folder that xdg-user-dir PICTURES prints.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cd ~/Pictures/Screenshots
-ls                         the new file, named by date and time, such as 2026-12-18_09-41-07.png
-xdg-user-dir VIDEOS        /home/you/Videos</pre></details>
+<ol><li>Take a whole-screen screenshot with <code>Super+Shift+S</code>. In a terminal, go to the folder it landed in and list it.</li><li>Predict: does <code>ls ~/.local</code> need <code>-a</code> to show what is inside? Try it. Then list <code>~/.local/state</code>.</li><li>Print the path of your videos folder with one command. Then find the line that gave that answer: <code>grep VIDEOS ~/.config/user-dirs.dirs</code>.</li><li>Predict, without deleting anything: which of these three would come back by itself after being deleted, and which is gone for good? A thumbnail in <code>~/.cache/wallpapers</code>; a letter in <code>~/Documents</code>; the file <code>~/.local/state/wallpaper</code>.</li><li>Change one thing: run <code>ls -a ~/Pictures</code>. Predict first whether it shows more than <code>ls ~/Pictures</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Screenshots live one level below the folder that xdg-user-dir PICTURES prints. For step 2, look at the first character of each name inside the folder, not at the folder&#x27;s own name.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cd ~/Pictures/Screenshots
+   ls
+   The new file is named after the moment, like
+   2026-12-18_09-41-07.png
+
+2. No. ls ~/.local prints
+   bin  share  state
+   None of those names starts with a dot, so none is skipped.
+   ls ~/.local/state shows at least  sway.log  wallpaper
+
+3. xdg-user-dir VIDEOS
+   /home/you/Videos
+   grep prints the line
+   XDG_VIDEOS_DIR=&quot;$HOME/Videos&quot;
+   $HOME stands for your home folder.
+
+4. The thumbnail comes back: the wallpaper script makes it again the
+   next time the menu opens. The letter is gone for good: it was
+   your own work and nothing else holds it. The state file does not
+   come back, but nothing of yours is lost: the PC forgets which
+   picture you chose, and you choose again.
+
+5. It shows the same two names, Screenshots and Wallpapers. -a adds
+   only names that start with a dot, and that folder has none.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Where does a recording made with Super+R end up?</p><details><summary>show answer</summary><p>In ~/Videos/Recordings</p></details></div>
-<div class="quiz"><p>Why does ls not show .config?</p><details><summary>show answer</summary><p>Its name starts with a dot, so it is hidden; la shows it.</p></details></div>
-<div class="quiz"><p>Where do the small scripts behind your keys live?</p><details><summary>show answer</summary><p>In ~/.local/bin</p></details></div>
+<div class="quiz"><p>In bash, <code>ls</code> in your home does not show the folder <code>.config</code>. Why not, and what does that protect the folder from?</p><details><summary>show answer</summary><p>Its name starts with a dot, and <code>ls</code> leaves such names out unless you add <code>-a</code>. It protects nothing: the folder can be read, changed and removed like any other. The dot only keeps listings short.</p></details></div>
+<div class="quiz"><p><code>.config</code> is a hidden folder, yet <code>ls ~/.config</code> shows foot, sway and the rest without <code>-a</code>. Why are they not hidden too?</p><details><summary>show answer</summary><p>Hiding is decided name by name, in the folder being listed. The names inside <code>.config</code> do not start with a dot, so <code>ls</code> skips none of them. Only the name <code>.config</code>, seen from the home folder, is skipped.</p></details></div>
+<div class="quiz"><p>On this PC you rename the folder Pictures to Photos in the file manager and then take a screenshot. Where does the screenshot go, and why?</p><details><summary>show answer</summary><p>Into a new folder <code>Pictures/Screenshots</code>. The screenshot script asks where pictures go, and the answer comes from a line in <code>~/.config/user-dirs.dirs</code> that still says <code>Pictures</code>, so the script makes that folder again. The line must be changed too.</p></details></div>
+<div class="quiz"><p>Someone deletes everything in ~/.cache to free space. Is any of their own work lost? Name one thing that returns by itself and one that does not.</p><details><summary>show answer</summary><p>No work of their own is lost: <code>.cache</code> holds what programs made for themselves. The wallpaper thumbnails are drawn again when the menu next opens. The clipboard history, which this PC also keeps there, does not come back.</p></details></div>
+<div class="quiz"><p>What kind of thing belongs in ~/.config, and what in ~/.local/state?</p><details><summary>show answer</summary><p><code>~/.config</code> holds settings, one folder for each program: what you or the system chose. <code>~/.local/state</code> holds what programs remember from use, such as which wallpaper was picked. Deleting the first resets a program; deleting the second makes it forget.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Saving your own files inside <code>.config</code> or <code>.local</code>: they get lost among program settings. Keep them in <code>Documents</code>, <code>Pictures</code> and the other plain folders.</li><li>Mixing <code>Music</code> and <code>music</code>: names are case-sensitive, and the music player reads only <code>Music</code>.</li><li>Deleting a dotfile to &quot;clean up&quot;: a program loses its settings. Read what it is first; the settings lesson explains each one.</li></ul>
+<ul><li>Saving your own files inside <code>.config</code> or <code>.local</code>. They get lost among program settings, and a clean-up may remove them. Keep them in <code>Documents</code>, <code>Pictures</code> and the other plain folders.</li><li>Mixing <code>Music</code> and <code>music</code>. Big and small letters differ, and the music player reads only <code>Music</code>.</li><li>Deleting a dotfile to &quot;clean up&quot;. A program loses its settings or its memory. Find out which row of the table it belongs to first.</li><li>Thinking a hidden file is private or safe. Anyone who can use your login can list it with <code>ls -a</code> and read it.</li><li>Renaming one of the five folders in the file manager only. Programs still ask the file <code>user-dirs.dirs</code> and make the old folder again.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Your own files live in five plain folders; everything programs keep about you lives in names that start with a dot.</li><li>A dot only makes <code>ls</code> skip the name in a listing; <code>ls -a</code> shows it, and the file is as open as any other.</li><li>Settings are in <code>~/.config</code>, kept data in <code>~/.local/share</code>, remembered state in <code>~/.local/state</code>, and copies that save time in <code>~/.cache</code>.</li><li>Programs do not guess where pictures or videos go: they ask, and the answer is a line in <code>~/.config/user-dirs.dirs</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you copy, move and remove files from the terminal.</p><button class="finish" data-id="home-folders" data-after="files-and-paths"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you copy, move and remove files from the terminal, and see what each of the three really does to a name.</p><button class="finish" data-id="home-folders" data-after="files-and-paths"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

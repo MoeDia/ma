@@ -2,35 +2,98 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A short routine keeps it healthy</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 14 min</p><h1>A short routine keeps it healthy</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>An installer must create users and install a boot loader for a system that has never started. How can ordinary tools such as <code>useradd</code> work on a disk that is only mounted at /mnt? <span class="from">· How this system was installed</span></p><details><summary>show answer</summary><p>They are run in a chroot: started with /mnt as their root folder. To them /mnt/etc is /etc, so they change the new system&#x27;s files exactly as they would on a running one.</p></details></div><div class="quiz"><p>On this PC, <code>update</code> finished and listed nothing for Steam, yet Steam downloads an update of itself at its next start. Why are both right? <span class="from">· Steam, a plain package</span></p><details><summary>show answer</summary><p>The <code>steam</code> package is only a small starter, which xbps updates. The real Steam lives in <code>~/.local/share/Steam</code> and renews itself and the games there. xbps does not know those files.</p></details></div><div class="quiz"><p>On this PC you add an alias to ~/.bashrc.local. In which terminals does it work without doing anything more, and why? <span class="from">· Your settings are plain files</span></p><details><summary>show answer</summary><p>In terminals opened after the change. Each new shell reads ~/.bashrc, which reads ~/.bashrc.local at its end. Shells that were already open read the files before the change; they need <code>source ~/.bashrc.local</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>This PC needs little care, but it needs some, and only when you choose. A short routine, once every few weeks, catches problems while they are small.</p>
-<p class="term"><dfn>routine</dfn> the same short list of checks, done in the same order each time</p>
-<ol><li><strong>Update.</strong> <code>update</code>, then restart.</li><li><strong>Old kernels.</strong> A kernel update leaves the one before on the disk as a spare, and a later <code>update</code> removes it. <code>vkpurge list</code> shows the old ones.</li><li><strong>Leftover packages.</strong> <code>update</code> also removes packages that were pulled in for something you have since removed, and the downloads. <code>xbps-query -O</code> lists such packages, and is quiet when there are none.</li><li><strong>Services.</strong> <code>sudo sv status /var/service/*</code>. Every line should start with <code>run:</code> and show a large number of seconds. A small, changing number means a service keeps crashing.</li><li><strong>Logs.</strong> The <code>socklog</code> services keep the system&#x27;s messages in <code>/var/log/socklog/</code>, one folder per kind. Your user is in the <code>socklog</code> group, so you can read them. <code>svlogtail</code> shows the latest; <code>less /var/log/socklog/everything/current</code> lets you scroll. Look for the words <code>error</code> and <code>fail</code>.</li><li><strong>Space.</strong> <code>df -h /</code> shows how full the disk is. <code>du -sh ~/* | sort -h</code> shows which folder in your home grew.</li><li><strong>Package check.</strong> <code>sudo xbps-pkgdb -a</code> checks every installed package: files present and unchanged, dependencies met. It reports what it finds wrong; a quiet run is a good sign.</li></ol>
-<p class="term"><dfn>orphan</dfn> a package installed only as a dependency of another, which nothing needs any more</p>
-<p class="term"><dfn>cache</dfn> a folder of downloaded packages that xbps keeps after installing them</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>A short routine keeps it healthy</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>An installer must create users and install a boot loader for a system that has never started. How can ordinary tools such as <code>useradd</code> work on a disk that is only mounted at /mnt? <span class="from">· How this system was installed</span></p><details><summary>show answer</summary><p>They are run in a chroot: started with /mnt as their root folder. To them /mnt/etc is /etc, so they change the new system&#x27;s files exactly as they would on a running one.</p></details></div><div class="quiz"><p>On this PC, <code>update</code> finished and listed nothing for Steam, yet Steam downloads an update of itself at its next start. Why are both right? <span class="from">· Steam, a plain package</span></p><details><summary>show answer</summary><p>The <code>steam</code> package is only a small starter, which xbps updates. The real Steam lives in <code>~/.local/share/Steam</code> and renews itself and the games there. xbps does not know those files.</p></details></div><div class="quiz"><p>A file holds a PNG picture but its name has no ending at all. Can the desktop still open it in the picture viewer? How? <span class="from">· Opening files with Thunar, gThumb, zathura and LibreOffice</span></p><details><summary>show answer</summary><p>Yes. When the name says nothing, the first bytes of the file are read. Every PNG starts with the same eight bytes, so the type is found as image/png.</p></details></div><h2 id="idea">idea</h2>
+<p>An installed system does not stay as the installer left it. Updates replace files, programs write logs and keep downloads, and a service can start failing after a change. None of this announces itself. The problem is to notice such drift while it is small, without watching the PC all day.</p>
+<p>The answer is a routine: the same few checks, in the same order, every few weeks. Each check compares what is with what should be.</p>
+<p class="term"><dfn>routine</dfn> the same short list of checks, done in the same order each time, so that a change stands out.</p>
+<p class="term"><dfn>orphan</dfn> a package that was installed only because another package needed it, and that nothing needs any more.</p>
+<p class="term"><dfn>cache</dfn> a folder of copies kept to save work later. xbps keeps the package files it downloaded in <code>/var/cache/xbps</code>.</p>
+<ol><li><strong>Update.</strong> Type <code>update</code>, read the list, answer, and restart when it is done. The function updates xbps and every package, then removes orphans, kernels older than the running one, and the cache.</li><li><strong>Check the packages.</strong> <code>sudo xbps-pkgdb -a</code> compares every installed file with the hash that was recorded when its package was installed, and checks that every dependency is met.</li><li><strong>Look for leftovers.</strong> <code>xbps-query -O</code> lists orphans and <code>vkpurge list</code> lists old kernels.</li><li><strong>Read the services.</strong> <code>sudo sv status /var/service/*</code> for the system&#x27;s, <code>sv status ~/.config/service/*</code> for yours. Every line should start with <code>run:</code> and show a large number of seconds.</li><li><strong>Read the errors.</strong> <code>tail /var/log/socklog/errors/current</code> shows the last lines that any service marked as an error.</li><li><strong>Measure the space.</strong> <code>df -h /</code> shows how full the disk is.</li></ol>
+<p>The order has a reason. The update changes more than anything else you do, so it comes first, and the restart puts the new kernel and the new programs to work. The checks then describe the system as it will run for the next weeks.</p>
+<p>Steps 2 and 3 print nothing when all is well. Silence is their answer. A tool that reports only problems is easy to read: any line at all deserves your attention.</p>
+<p>Nothing on this PC updates by itself. Between two routines, the system&#x27;s files change only when you change them, which is why a few weeks apart is enough.</p>
 <h2 id="example">example</h2>
-<p>See how full the disk is.</p>
+<p>Start with a check that needs no <code>sudo</code>. <code>uptime</code> says how long the PC has been running; then ask your own services how long they have run.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>uptime
+sv status ~/.config/service/*</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> 08:13:01 up 8 days, 20:17,  2 users,  load average: 0.37, 0.29, 0.26
+run: /home/you/.config/service/dbus: (pid 794) 764235s
+run: /home/you/.config/service/mpd: (pid 791) 764235s
+run: /home/you/.config/service/pipewire: (pid 792) 764235s
+run: /home/you/.config/service/turnstile-ready: (pid 793) 764235s</pre></figure>
+<p>8 days and 20 hours are about 764 000 seconds. Every service shows almost exactly that: each was started once, at login, and has never stopped. That match is the healthy sign. A service that crashed yesterday and was restarted by runit would show a number near 86 000 while the others show 764 000. One that crashes over and over shows a few seconds, and a different PID each time you look. Your numbers will differ.</p>
+<p>Now the disk, with a small surprise in the sums.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>df -h /</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Filesystem      Size  Used Avail Use% Mounted on
-/dev/nvme0n1p2  915G   38G  831G   5% /</pre></figure>
-<p><code>Avail</code> is the space left. Look again when <code>Use%</code> passes 80.</p>
+/dev/nvme0n1p2  916G   32G  838G   4% /</pre></figure>
+<p>Add <code>Used</code> and <code>Avail</code>: 870G, not 916G. The missing 46G is not lost. An ext4 filesystem keeps about one twentieth of itself back for root. If your files ever fill the disk, the system can still write its logs and you can still log in to clean up. So <code>Avail</code> is the number that matters to you, and it reaches zero before the disk is truly full.</p>
+<h2 id="deeper">deeper</h2>
+<p>Seen together, the routine is one idea used six times:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> check               compares                        all is well when
+ -----------------   -----------------------------   -----------------
+ update              installed with the repository   nothing is newer
+ xbps-pkgdb -a       files with recorded hashes      it prints nothing
+ xbps-query -O       packages with what needs them   it prints nothing
+ sv status           seconds running with uptime     they match
+ errors/current      new lines with last time&#x27;s      nothing new repeats
+ df -h /             space used with space there     Avail is plentiful</pre></figure>
+<p>The package check uses the hash you met with encryption. When xbps installs a package it records a SHA-256 hash for each file. <code>xbps-pkgdb -a</code> reads the files as they are now and compares. A file that was altered, damaged by a failing disk, or removed gives a different hash or none, and the tool names it. It reads every file of every package, which takes a little while.</p>
+<p>Know what it cannot see. It checks only files that belong to packages. The files made for this PC in <code>/usr/local</code>, the settings written into <code>/etc</code> at install, and everything in your home belong to no package. No routine on this PC checks or copies those. That is the gap the next lesson fills.</p>
+<p>The logs cannot fill the disk. The log service keeps each kind of message in a folder of its own under <code>/var/log/socklog</code>, in files of a fixed size, and drops the oldest when a folder has ten. So the logs show the recent past, not all of it. The times in them are in UTC, four hours behind this PC&#x27;s clock.</p>
+<p>The same star that helped you can mislead you when you look for what fills your home. <code>du -sh ~/*</code> prints the size of each folder there. As with every glob, <code>*</code> skips names that start with a dot, and the largest folders in a home are often hidden ones: <code>~/.cache</code>, and <code>~/.local</code>, where Steam keeps its games. Name them yourself.</p>
+<p>An error line is not always a fault. A device may complain now and then on a healthy PC. The routine teaches you what this PC&#x27;s normal looks like, so that a new line, or one that repeats many times, stands out.</p>
 <h2 id="exercise">exercise</h2>
-<p>Run steps 2 to 7 of the routine. In the logs, find the most recent line that contains <code>error</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>grep -i error /var/log/socklog/everything/current | tail -n 1</pre></details>
-<details class="answer"><summary>show answer</summary><pre>vkpurge list                 # the spare kernel, or nothing
-xbps-query -O                # quiet: no leftover packages
-sudo sv status /var/service/*
-grep -i error /var/log/socklog/everything/current | tail -n 1
-df -h /
-du -sh ~/* | sort -h         # the biggest folders last
-sudo xbps-pkgdb -a           # quiet: every package checks out</pre></details>
+<p>Do the routine once, from step 2 on. Predict before each command.</p>
+<ol><li>Predict what <code>xbps-query -O</code> and <code>vkpurge list</code> print on a PC that was updated with <code>update</code>. Run both.</li><li>Run <code>sudo xbps-pkgdb -a</code>. While it works, say what a line of output would mean.</li><li>Run <code>uptime</code> and <code>sudo sv status /var/service/*</code>. Which number should the seconds be close to?</li><li>Read the last error lines: <code>tail -n 5 /var/log/socklog/errors/current</code>. For one line, say when it happened in this PC&#x27;s time.</li><li>Run <code>du -sh ~/* | sort -h</code>; <code>|</code> hands the sizes to <code>sort -h</code>, which puts the largest last. Then change one thing: predict whether <code>~/.cache</code> was in that list, and run <code>du -sh ~/.cache ~/.local</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Silence is an answer. For step 4, the log&#x27;s clock is UTC. For step 5, think of what * does with names that start with a dot.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. xbps-query -O
+   vkpurge list
+
+   Both print nothing. update removed the orphans and the kernels
+   older than the running one, so there is nothing left to list.
+
+2. sudo xbps-pkgdb -a
+
+   It prints nothing and returns after a while. A line would name a
+   package and a file whose hash no longer matches the record, a file
+   that is missing, or a dependency that is not installed.
+
+3. uptime
+   sudo sv status /var/service/*
+
+   run: /var/service/chronyd: (pid ...) ...s      and so on
+
+   Every line starts with run: and the seconds are close to the
+   uptime, counted in seconds: each service has run since the start.
+
+4. tail -n 5 /var/log/socklog/errors/current
+
+   Each line starts with a date and time, then the kind and level,
+   such as kern.err, then the message. A line stamped 03:44 happened
+   at 07:44 on this PC&#x27;s clock, which is four hours ahead of UTC.
+   No lines at all is fine too.
+
+5. du -sh ~/* | sort -h
+
+   The folders you can see, smallest first.
+
+   du -sh ~/.cache ~/.local
+
+   ~/.cache was not in the first list: * does not match names that
+   begin with a dot. These two are often larger than everything the
+   first command showed.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command removes packages nothing needs any more?</p><details><summary>show answer</summary><p>update does it after every update; by hand it is sudo xbps-remove -o.</p></details></div>
-<div class="quiz"><p>In sv status, what does a small number of seconds that keeps changing mean?</p><details><summary>show answer</summary><p>The service keeps stopping and runit keeps restarting it: look at its logs.</p></details></div>
-<div class="quiz"><p>Where does socklog keep the system&#x27;s messages?</p><details><summary>show answer</summary><p>In folders under /var/log/socklog/, for example /var/log/socklog/everything/current.</p></details></div>
+<div class="quiz"><p>On Void, <code>sudo xbps-pkgdb -a</code> finishes and prints nothing at all. What did it do, and what does the silence mean?</p><details><summary>show answer</summary><p>It compared every file of every installed package with the hash recorded at install, and checked the dependencies. It reports only problems, so no output means every file is present and unchanged.</p></details></div>
+<div class="quiz"><p>A PC has been up for nine days. <code>sv status</code> shows one service with 40 seconds and all the others with about 780 000. What happened, and what would you look at next?</p><details><summary>show answer</summary><p>That service stopped and runit started it again 40 seconds ago; the others have run since the start. Look again: if the number stays small and the PID changes, it keeps crashing, and its messages in the logs say why.</p></details></div>
+<div class="quiz"><p>On an ext4 disk, <code>df -h</code> shows Size 916G, Used 32G and Avail 838G. Why do Used and Avail not add up to Size?</p><details><summary>show answer</summary><p>ext4 keeps about a twentieth of the filesystem back for root. Ordinary users cannot fill it, so the system can still write logs and be repaired when the disk is &quot;full&quot;. Avail already leaves that part out.</p></details></div>
+<div class="quiz"><p>You run <code>du -sh ~/*</code> to find what fills your home, and the sizes add up to far less than the disk says is used. What did the command miss?</p><details><summary>show answer</summary><p>Hidden folders. The glob <code>*</code> does not match names that start with a dot, so folders such as <code>~/.cache</code> and <code>~/.local</code> were never measured. Name them in the command.</p></details></div>
+<div class="quiz"><p>Why does the health routine on this PC start with the update and a restart, and only then run the checks?</p><details><summary>show answer</summary><p>The update changes more files than anything else, and the restart puts the new kernel and programs to work. Checks made before that would describe a system that is about to change.</p></details></div>
+<div class="quiz"><p>Which files on this Void PC does <code>xbps-pkgdb -a</code> never check, however long it runs?</p><details><summary>show answer</summary><p>Files that belong to no package: everything in your home, the files made for this PC in /usr/local, and settings created in /etc. xbps recorded no hash for them, so only a backup protects them.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Relying on a program that came only as part of another: once nothing needs it, <code>update</code> removes it. Keep it with <code>sudo xbps-pkgdb -m manual NAME</code>.</li><li>Removing the spare kernel by hand right after an update: it is the way back if the new one fails. Restart first; <code>update</code> removes it later.</li><li>Reading the logs only after something breaks: a quick look in the routine shows the first warnings.</li></ul>
+<ul><li>Relying on a program that came only as part of another. Once nothing needs it, <code>update</code> removes it as an orphan. Keep it with <code>sudo xbps-pkgdb -m manual NAME</code>.</li><li>Reading silence as &quot;the command did not work&quot;. These tools print only problems. Nothing printed is the good result.</li><li>Doing the checks first and the update last. The update then changes what you checked.</li><li>Waiting for <code>Use%</code> to reach 100 before making room. <code>Avail</code> reaches zero earlier, and programs fail in confusing ways when they cannot write. Act when <code>Use%</code> passes 80.</li><li>Reading the logs only after something breaks. Without having seen the normal lines, you cannot tell which line is new.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A routine is a few checks in a fixed order; each compares what is with what should be.</li><li>Update and restart first, then check: packages against their hashes, leftovers, services against the uptime, errors, space.</li><li>For the package checks, no output is the good answer.</li><li>A service&#x27;s seconds tell its story: close to the uptime is steady, small and changing is crashing.</li><li>The routine covers the system&#x27;s files. Nothing in it protects your own.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, see which doors this PC has open to the network, and who may use <code>sudo</code>.</p><button class="finish" data-id="keeping-it-healthy" data-after="how-it-was-installed"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: backups, a copy of your own files somewhere else, which no check on this PC can replace.</p><button class="finish" data-id="keeping-it-healthy" data-after="how-it-was-installed"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

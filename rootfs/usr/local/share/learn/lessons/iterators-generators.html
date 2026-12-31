@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>One at a time: iterators and generators</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>One at a time: iterators and generators</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, a class of your own has no <code>__eq__</code>. Two instances hold exactly the same attributes. What does <code>a == b</code> give, and why? <span class="from">· Objects that behave: special methods and dataclasses</span></p><details><summary>show answer</summary><p><code>False</code>. <code>==</code> calls <code>a.__eq__(b)</code>, and the <code>__eq__</code> every class starts with is true only when both sides are the very same object, as <code>is</code> is. To compare by content, write <code>__eq__</code>, or make the class a dataclass.</p></details></div><div class="quiz"><p>A Python program reads years from a CSV file and computes <code>year // 10 * 10</code>. It stops with a TypeError. Why, and what is the repair? <span class="from">· Project: the bookshelf by decade</span></p><details><summary>show answer</summary><p>Every cell of a CSV file arrives as a string, and <code>//</code> cannot divide text. Convert first: <code>int(year) // 10 * 10</code>.</p></details></div><div class="quiz"><p>A Python function&#x27;s body contains a misspelled variable name. The file runs without any error. How is that possible? <span class="from">· A function names a piece of work</span></p><details><summary>show answer</summary><p>The function was never called. A wrong name is found only when its line runs, and a body runs only during a call. Python checks in advance only the shape of the code, such as colons and indents.</p></details></div><h2 id="idea">idea</h2>
+<p>You have written <code>for x in something:</code> over lists, strings, dictionaries, ranges and open files. Those kinds keep their values in very different ways, and the one loop walks them all. It does not walk a number: <code>for x in 5:</code> stops with <code>TypeError: &#x27;int&#x27; object is not iterable</code>. So what does <code>for</code> ask of a value?</p>
+<p>It asks for two things, one after the other. First it calls <code>iter(something)</code> and gets back a small object whose only skill is to hand out the next value. Then it calls <code>next</code> on that object, again and again, and runs the block once for each value that comes back. When there is nothing left, <code>next</code> raises an exception, and <code>for</code> takes that as the end.</p>
+<p class="term"><dfn>iterable</dfn> a value that <code>iter()</code> accepts: a list, a string, a dictionary, a range, an open file. Anything a <code>for</code> loop can walk.</p>
+<p class="term"><dfn>iterator</dfn> what <code>iter()</code> gives back: an object that remembers a position. <code>next(it)</code> returns the next value and moves on. It goes one way, and once.</p>
+<p class="term"><dfn>StopIteration</dfn> the exception that <code>next</code> raises when no value is left. A <code>for</code> loop catches it and ends quietly.</p>
+<p>Writing an iterator of your own as a class takes a dozen lines. A function can do it in three.</p>
+<p class="term"><dfn>generator</dfn> a function with <code>yield</code> in its body. Calling it runs none of the body. It returns an iterator, and each <code>next</code> runs the body as far as the next <code>yield</code>.</p>
+<p class="term"><dfn>yield</dfn> hands one value to whoever called <code>next</code>, and stops the function at that line, with all its local names kept, until the next <code>next</code>.</p>
+<p>That makes a new way of working possible.</p>
+<p class="term"><dfn>lazy</dfn> making each value at the moment it is asked for, and no sooner. The opposite is to build every value first and hand over the full list.</p>
+<p>A lazy row of values needs memory for one value at a time, however long the row is. It can even have no end.</p>
+<h2 id="example">example</h2>
+<p>First the loop done by hand. In <code>~/code/python</code>, write <code>byhand.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>titles = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+it = iter(titles)
+print(next(it))
+print(next(it))
+print(next(it))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 byhand.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro
+Emma
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/byhand.py&quot;, line 5, in &lt;module&gt;
+    print(next(it))
+          ~~~~^^^^
+StopIteration</pre></figure>
+<p>Two values came out, and the third <code>next</code> raised <code>StopIteration</code>. A <code>for</code> loop over <code>titles</code> makes exactly these calls. It turns the exception into the end of the loop, so you have never seen it until now.</p>
+<p>Now a generator. Write <code>lazy.py</code>, and before you run it, decide where in the output the word <code>start</code> appears. <code>//</code> divides and drops what is after the point:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def halves(n):
+    print(&quot;start&quot;)
+    while n &gt;= 1:
+        yield n
+        n = n // 2
+    print(&quot;done&quot;)
+
+
+g = halves(5)
+print(g)
+print(next(g))
+print(next(g))
+for x in g:
+    print(&quot;loop&quot;, x)
+print(list(g))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&lt;generator object halves at 0x7fce6eb12260&gt;
+start
+5
+2
+loop 1
+done
+[]</pre></figure>
+<p>The address in the first line differs from run to run. That first line is the surprise: <code>halves(5)</code> printed no <code>start</code>. Calling a generator runs nothing. It makes the iterator and returns it.</p>
+<p>The first <code>next(g)</code> ran the body from the top: it printed <code>start</code>, reached <code>yield n</code>, handed out 5 and stopped there. The second <code>next</code> went on from that line: <code>n</code> became 2, the loop came round, and <code>yield</code> handed out 2. The <code>for</code> loop then took over the same iterator. It got 1, and on its next call the <code>while</code> ended, <code>done</code> was printed, and the function returned. For a generator, returning is how <code>StopIteration</code> is raised.</p>
+<p>The last line shows the price. <code>g</code> is used up, and <code>list(g)</code> finds nothing. To walk the values again, call <code>halves(5)</code> again.</p>
+<h2 id="deeper">deeper</h2>
+<p>A <code>for</code> loop is a short way to write this, and the long way runs:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> for x in titles:          it = iter(titles)
+     print(x)              while True:
+                               try:
+                                   x = next(it)
+                               except StopIteration:
+                                   break
+                               print(x)</pre></figure>
+<p><code>iter</code> and <code>next</code> ask the object, like <code>len</code> in the last lesson: <code>iter(x)</code> calls <code>x.__iter__()</code>, and <code>next(it)</code> calls <code>it.__next__()</code>. A class with those two methods works in a <code>for</code> loop. A generator is Python writing that class for you.</p>
+<p>An iterable and an iterator are not the same thing. A list is not its own iterator. Each <code>iter(titles)</code> makes a new one that starts at the front, so two loops over one list both see everything, and so do two loops over a <code>range</code>. A generator is its own iterator: there is one position, and a second loop finds it at the end. An open file is its own iterator too. That is the rule behind the file that could be read only once in the lesson on reading files. <code>enumerate(...)</code> behaves the same way.</p>
+<p>How does a function stop in the middle and go on later? A normal call puts its table of local names on the call stack, and the table is thrown away at <code>return</code>. At a <code>yield</code>, the table is taken off the stack and kept. The next <code>next</code> puts it back and goes on from the same line. So a generator costs one small table, whatever it produces:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import sys
+big = [n * n for n in range(1000000)]
+gen = (n * n for n in range(1000000))
+print(sys.getsizeof(big), sys.getsizeof(gen))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>8448728 208</pre></figure>
+<p><code>sys.getsizeof</code> gives the bytes one object takes. The list needs 8 MB for its million arrows alone, before the numbers they point at. The generator expression, which is a generator written without <code>def</code>, needs 208 bytes for any count.</p>
+<p>The limits follow from &quot;one way, once&quot;. A generator has no <code>len</code>, no <code>g[0]</code> and no way back. When you need those, build a list with <code>list(g)</code> and pay for the memory.</p>
+<h2 id="exercise">exercise</h2>
+<p>A file of distances, one to a line, with an empty line in it. Work in <code>~/code/python</code>, and make the file first:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;3\n5\n\n2\n8\n4\n&#x27; &gt; km.txt</pre></figure>
+<ol><li>Predict first: after <code>it = iter(&quot;ab&quot;)</code>, what do three calls of <code>next(it)</code> give? Try it with <code>python3</code>.</li><li>Write <code>stream.py</code>. A generator <code>numbers(path)</code> opens the file with <code>with</code>, loops over its lines, strips each, and for every line that is not empty prints <code>read</code> and the line, then yields it as an <code>int</code>. Under it, loop over <code>numbers(&quot;km.txt&quot;)</code> and print <code>got</code> and the number. Predict the order of the first four lines of output, then run it.</li><li>Change one thing: loop over <code>list(numbers(&quot;km.txt&quot;))</code>. Predict the new order.</li><li>Put the loop back as it was. Add a second generator <code>running(nums)</code> that keeps a total and yields it after each number. Loop over <code>running(numbers(&quot;km.txt&quot;))</code>, print <code>total</code> and the value, and <code>break</code> when the total is more than 9. Predict: which <code>read</code> lines appear?</li><li>Remove the loop and write <code>g = numbers(&quot;km.txt&quot;)</code>, then <code>print(sum(g))</code>, then <code>print(max(g))</code>. Predict both results, and repair the second.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In numbers, the yield sits inside the if, inside the for, inside the
+with. running is a for loop over nums with a yield in its block. For
+the order of the output, follow one value at a time: nothing in a
+generator runs until somebody asks for the next value.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. &#x27;a&#x27;, then &#x27;b&#x27;, then a traceback that ends in StopIteration. A
+   string is iterable, and its iterator gives one character a turn.
+
+2. stream.py:
+
+   def numbers(path):
+       with open(path) as f:
+           for line in f:
+               line = line.strip()
+               if line:
+                   print(&quot;read&quot;, line)
+                   yield int(line)
+
+
+   for n in numbers(&quot;km.txt&quot;):
+       print(&quot;got&quot;, n)
+
+   read 3
+   got 3
+   read 5
+   got 5
+   (and so on, to got 4)
+
+   Reading and using take turns. Each number goes the whole way
+   before the next line of the file is read.
+
+3. Five read lines, then five got lines. list() asks for every
+   value before the loop starts, so the whole file is read first
+   and all five numbers are in memory at once.
+
+4. def running(nums):
+       total = 0
+       for n in nums:
+           total = total + n
+           yield total
+
+
+   for t in running(numbers(&quot;km.txt&quot;)):
+       print(&quot;total&quot;, t)
+       if t &gt; 9:
+           break
+
+   read 3
+   total 3
+   read 5
+   total 8
+   read 2
+   total 10
+
+   The lines for 8 and 4 are never read. Nobody asked for a fourth
+   value, so numbers never ran that far.
+
+5. 22, then ValueError: max() iterable argument is empty. sum used
+   the generator up, and max found nothing left. Make a new one for
+   each walk: print(max(numbers(&quot;km.txt&quot;))) gives 8. Or build the
+   list once: nums = list(numbers(&quot;km.txt&quot;)).</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>Which two calls does a Python <code>for</code> loop make on the value it walks, and how does it know when to stop?</p><details><summary>show answer</summary><p>It calls <code>iter()</code> once on the value to get an iterator, then <code>next()</code> on that iterator before every turn. When no value is left, <code>next</code> raises <code>StopIteration</code>, which the loop catches and treats as the end.</p></details></div>
+<div class="quiz"><p>A Python function has <code>print(&quot;start&quot;)</code> as its first line and a <code>yield</code> further down. The line <code>g = make()</code> calls it. Why is nothing printed?</p><details><summary>show answer</summary><p>A function with <code>yield</code> is a generator. Calling it runs none of its body and returns an iterator. The body starts at the first <code>next(g)</code>, or at the first turn of a <code>for</code> loop over <code>g</code>.</p></details></div>
+<div class="quiz"><p>In Python you can loop twice over a list and get every value both times, but a second loop over a generator gets nothing. What is the difference?</p><details><summary>show answer</summary><p>A list is iterable but is not an iterator: each loop calls <code>iter()</code> on it and gets a new iterator that starts at the front. A generator is its own iterator with one position, and after the first loop that position is at the end.</p></details></div>
+<div class="quiz"><p>In Python, <code>g = (n * n for n in range(10))</code>. What do <code>sum(g)</code> and then a second <code>sum(g)</code> give, and why?</p><details><summary>show answer</summary><p>285, then 0. The first <code>sum</code> asked for every value and used the generator up. The second found nothing left, and the sum of nothing is 0. No error is raised, which makes this mistake easy to miss.</p></details></div>
+<div class="quiz"><p>A Python generator reads a file of ten million lines and yields one number for each line. A <code>for</code> loop adds them up. About how many of the numbers are in memory at any moment, and why?</p><details><summary>show answer</summary><p>One. The generator makes a value only when the loop asks for the next, and stops again at its <code>yield</code>. The loop keeps only the running total. Wrapping the generator in <code>list()</code> would hold all ten million.</p></details></div>
+<div class="quiz"><p>What happens to a Python generator function&#x27;s local names when it reaches <code>yield</code>, compared with a normal function that reaches <code>return</code>?</p><details><summary>show answer</summary><p>At <code>return</code> the call is over and its local names are thrown away. At <code>yield</code> the function is only paused: its names and its place in the body are kept, and the next <code>next()</code> goes on from there.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Walking a generator twice. The second walk is empty and no error says so: a second <code>sum</code> gives 0. Call the generator function again, or keep <code>list(g)</code> when you need the values more than once.</li><li>Calling a generator function and expecting its work to be done. <code>numbers(&quot;km.txt&quot;)</code> alone reads nothing, not even the first line. The work happens only when something asks for values.</li><li>Asking a generator for <code>len(g)</code> or <code>g[0]</code>. Both stop with a <code>TypeError</code>: there is no stored row to count or to index. Build a list first if you need them.</li><li>Wrapping every generator in <code>list()</code> out of habit. That builds everything at once and gives up the low memory. Loop over the generator itself, or hand it to <code>sum</code>, <code>max</code> or <code>any</code>.</li><li>Writing <code>return n</code> where <code>yield n</code> was meant. The function is then a normal one that hands back a single value, and a <code>for</code> loop over an <code>int</code> stops with &quot;object is not iterable&quot;.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>for</code> calls <code>iter()</code> once and <code>next()</code> before every turn; <code>StopIteration</code> ends the loop.</li><li>An iterator goes one way, once. A list hands out a new iterator for each loop; a generator and an open file are their own.</li><li>A function with <code>yield</code> returns an iterator. Its body runs between one <code>next</code> and the following <code>yield</code>, and pauses there with its names kept.</li><li>Lazy values take turns with the code that uses them, and only one is in memory at a time.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: type hints, short notes on a function that say which kinds of value go in and come out, and a program that reads them before yours runs.</p><button class="finish" data-id="iterators-generators" data-after="classes-methods"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>How work grows with the input</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>How work grows with the input</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>shelves = {}</code> and then <code>shelves.get(&quot;a&quot;, []).append(&quot;x&quot;)</code>. What does <code>shelves</code> hold afterwards, and which method would have kept the &quot;x&quot;? <span class="from">· Project: the bookshelf by decade</span></p><details><summary>show answer</summary><p>It is still empty. <code>get</code> hands back the empty list that was offered but does not store it, so the &quot;x&quot; goes into a list nothing points at. <code>shelves.setdefault(&quot;a&quot;, [])</code> stores the list under the key first and returns that same list.</p></details></div><div class="quiz"><p>A CSV file has the line <code>Kokoro,1914</code>. A Python program reads it with <code>csv.reader</code> and adds 1 to the second cell. What happens, and why? <span class="from">· JSON and CSV</span></p><details><summary>show answer</summary><p>It stops with a TypeError, because the cell is the string &#x27;1914&#x27;. CSV has no kinds of values: every cell is text. Call <code>int()</code> on the cell first.</p></details></div><div class="quiz"><p>In Python, what is the difference between <code>d[&quot;x&quot;]</code> and <code>d.get(&quot;x&quot;, 0)</code> when the dictionary <code>d</code> has no key &quot;x&quot;? <span class="from">· A dictionary finds a value by its key</span></p><details><summary>show answer</summary><p><code>d[&quot;x&quot;]</code> stops the program with a KeyError. <code>d.get(&quot;x&quot;, 0)</code> gives 0 and the program goes on. Use <code>.get</code> when a missing key is a normal case.</p></details></div><h2 id="idea">idea</h2>
-<p>A program that is fast on ten books can crawl on ten thousand. What matters is how its work grows when the input grows.</p>
-<p>Take a search that walks a list from the front until it finds the value it wants. If the value sits last, the loop walks every item. Ten items, ten steps; a hundred items, a hundred steps. The work grows in step with the input.</p>
-<p class="term"><dfn>big-O</dfn> how the steps grow as the input grows; O(n) grows in step with n.</p>
-<p class="term"><dfn>quadratic</dfn> steps that grow with the square of the input: ten times the input, a hundred times the steps.</p>
-<p>Big-O drops the small print. It does not say how many seconds; it says what a bigger input does to the work. A walk over a list is O(n). A loop inside a loop over the same list is O(n * n): every item is paired with every item. Doubling the input doubles an O(n) walk and makes an O(n * n) one four times the work, so the two part ways quickly.</p>
-<p>Pick by growth, not by feel. This is also why <code>x in a_set</code> beats <code>x in a_list</code> on a big list: the list is walked, the set is not.</p>
+<main><article><p class="label">programming · 25 min</p><h1>How work grows with the input</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>shelves = {}</code> and then <code>shelves.get(&quot;a&quot;, []).append(&quot;x&quot;)</code>. What does <code>shelves</code> hold afterwards, and which method would have kept the &quot;x&quot;? <span class="from">· Project: the bookshelf by decade</span></p><details><summary>show answer</summary><p>It is still empty. <code>get</code> hands back the empty list that was offered but does not store it, so the &quot;x&quot; goes into a list nothing points at. <code>shelves.setdefault(&quot;a&quot;, [])</code> stores the list under the key first and returns that same list.</p></details></div><div class="quiz"><p>A Python program opens <code>Path(&quot;data&quot;) / &quot;list.txt&quot;</code>. It works when run in its own folder and fails when run from another. Why, and what is the cure? <span class="from">· Paths, now inside a program</span></p><details><summary>show answer</summary><p>The path is relative, so it starts from the working folder, which is wherever the program was run from. Build the path from a fixed starting point: <code>Path(__file__).parent</code>, the folder of the program&#x27;s file, or <code>Path.home()</code>.</p></details></div><div class="quiz"><p>In Python, what is the difference between <code>a == b</code> and <code>a is b</code> for two lists? <span class="from">· Two names, one list</span></p><details><summary>show answer</summary><p><code>==</code> asks whether the two lists hold equal values. <code>is</code> asks whether the two names point at the very same list. Two separate lists <code>[1, 2]</code> and <code>[1, 2]</code> are <code>==</code> but not <code>is</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>A program that answers at once for ten books can take minutes for a hundred thousand. You have met the reason twice already. The lesson on queues timed <code>pop(0)</code> and found that it slows down as the list grows. The lesson on hash tables showed that <code>in</code> walks a list but looks at one place of a set. What you lack is a way to say such things exactly, and to predict them before the program is slow.</p>
+<p>Seconds are no use for that. They change with the PC, with the version of Python, and with what else is running. Something else stays the same everywhere: how many basic steps the program takes, such as comparisons, additions and looks at one place. So count steps. And since every input is different, ask one question about the count: when the input grows, how does it grow? The size of the input is called <code>n</code>.</p>
+<p class="term"><dfn>big-O</dfn> a short way to say how the number of steps grows with the size n of the input. O(n) means the steps grow in proportion to n. It tells the shape of the growth, not the time.</p>
+<p>Five shapes cover almost everything you will write:</p>
+<table class="keys"><tr><td><kbd>O(1)</kbd></td><td>constant: the same work whatever the size</td></tr><tr><td><kbd>O(log n)</kbd></td><td>logarithmic: one more step each time the input doubles</td></tr><tr><td><kbd>O(n)</kbd></td><td>linear: twice the input, twice the work</td></tr><tr><td><kbd>O(n log n)</kbd></td><td>a little more than linear: what good sorting costs</td></tr><tr><td><kbd>O(n * n)</kbd></td><td>quadratic: twice the input, four times the work</td></tr></table>
+<p class="term"><dfn>quadratic</dfn> growing with the square of the input, n * n. Ten times the input costs a hundred times the steps. It comes from doing a walk over the input once for each item of the input.</p>
+<p>Big-O drops the small print on purpose. A walk that does three things for each item takes 3 * n steps, and it is still called O(n): at twice the input it is twice the work, and that is the part that decides how a program ages. Only the fastest-growing part is kept.</p>
+<p>Two rules read the shape from code. A loop over the input is O(n). A loop inside a loop multiplies: n turns of n steps each is O(n * n). The hard part is seeing the loops that are not written as loops.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>In <code>nvim growth.py</code>, count the steps of a search that walks a list from the front:</p>
+<p>In <code>~/code/python</code>, write <code>growth.py</code>. It counts the steps of a search that walks a list from the front:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def steps(items, want):
     n = 0
     for x in items:
@@ -21,34 +21,133 @@
             break
     return n
 
+
 for size in (10, 100, 1000):
-    print(size, steps(list(range(size)), size - 1))</pre></figure>
+    items = list(range(size))
+    print(size, steps(items, 0), steps(items, size - 1), steps(items, -1))</pre></figure>
+<p>The three searches look for the first value, the last value, and a value that is not there. Guess the row for 1000 before you run it.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 growth.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>10 10
-100 100
-1000 1000</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>10 1 10 10
+100 1 100 100
+1000 1 1000 1000</pre></figure>
+<p>The first value is found in one step at any size. The last one costs a step for each item, and so does a value that is missing, because only a full walk can prove it is not there. Big-O states the worst case unless it says otherwise, so this search is O(n).</p>
+<p>Now a loop inside a loop. To find out whether a list holds any value twice, compare each value with every later one. Write <code>pairs.py</code>, which only counts those comparisons:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def pairs(items):
+    steps = 0
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            steps += 1
+    return steps
+
+
+for size in (10, 100, 1000):
+    print(size, pairs(list(range(size))))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>10 45
+100 4950
+1000 499500</pre></figure>
+<p>Ten times the input, about a hundred times the steps. The exact count is n * (n - 1) / 2, about half of n * n. Big-O drops the half and calls it O(n * n), because the half does not change what a bigger input does.</p>
+<p>Last, the loop you cannot see, measured in real time. <code>time.perf_counter()</code> gives the reading of a fine clock in seconds, and the difference of two readings is how long the lines between took. Write <code>shared.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import time
+
+
+def shared(a, b):
+    count = 0
+    for x in a:
+        if x in b:
+            count += 1
+    return count
+
+
+for n in (1000, 2000, 4000, 8000):
+    a = list(range(n))
+    b = list(range(n, 2 * n))
+
+    start = time.perf_counter()
+    shared(a, b)
+    as_list = time.perf_counter() - start
+
+    start = time.perf_counter()
+    shared(a, set(b))
+    as_set = time.perf_counter() - start
+
+    print(f&quot;{n:&gt;5} {as_list * 1000:8.2f} {as_set * 1000:8.2f}&quot;)</pre></figure>
+<p><code>shared</code> counts how many values of <code>a</code> are also in <code>b</code>. It is called twice with the same values, once with <code>b</code> as a list and once as a set. The times are printed in thousandths of a second; <code>8.2f</code> writes a number 8 characters wide with two digits after the point. On this PC:</p>
+<figure class="code"><figcaption>output</figcaption><pre> 1000     5.77     0.02
+ 2000    22.35     0.06
+ 4000    89.60     0.07
+ 8000   347.51     0.23</pre></figure>
+<p>Your numbers will differ. The shape will not. In the middle column each doubling costs about four times as much: quadratic, though <code>shared</code> has one <code>for</code>. The second loop is inside <code>x in b</code>, which walks the list. With a set, <code>in</code> is one look, and the whole function is linear. The right column is too small to measure well, so it jumps about, but from the first row to the last it grows about as the input does. At 8000 values the same function is more than a thousand times faster, and the gap doubles with every doubling.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here are the shapes as step counts. The first column, n itself, is the linear one, and O(1) would be a column of ones:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>         n    log n    n log n            n * n
+        10        3         33              100
+       100        7        664           10 000
+      1000       10      9 966        1 000 000
+ 1 000 000       20 19 931 569    1 000 000 000 000</pre></figure>
+<p>Read the last row as time. A plain Python loop on this PC does about 30 million simple steps a second. A linear pass over a million items takes a thirtieth of a second, and n log n takes under a second. The quadratic count would take about nine hours. No faster PC rescues that. A PC ten times as fast turns nine hours into one, and a better method turns it into a second.</p>
+<p>The loops hidden in Python&#x27;s own tools are the ones to know. These walk the whole list, so each is O(n): <code>x in a_list</code>, <code>a_list.index(x)</code>, <code>a_list.count(x)</code>, <code>max</code>, <code>min</code> and <code>sum</code>. So are <code>pop(0)</code>, from the lesson on queues, and <code>insert(0, x)</code>, which both move every value. <code>sorted</code> is O(n log n). These are O(1): reading <code>a_list[i]</code>, <code>append</code>, <code>pop()</code> from the end, <code>len</code>, and a look in a dictionary or a set. Put an O(n) tool inside a loop over the same data and you have written a quadratic program in two lines.</p>
+<p>Loops that follow each other add, and the larger wins. Building a set from a list is one walk, and using it in a loop is another: n + n steps, still O(n).</p>
+<p>Big-O is honest about growth and silent about three things. It hides the size of a step, so for small inputs a method with a worse shape can be the faster one. It usually states the worst case, and the usual case may be kinder: the search from the front needs half a walk on average, which is still O(n). And it counts steps, not memory. The lesson on hash tables showed the price of the set: several times the memory of the list.</p>
+<p>So use it to choose, then measure. If the input is ten items and always will be, any shape will do.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: the search runs on 2000 items, the wanted value last. How many steps?</p>
-<p>Then, in <code>~/code/python</code>, write <code>pairs.py</code>: set <code>pairs = 0</code>, then a <code>for a in range(30):</code> loop with a <code>for b in range(30):</code> loop inside it that adds 1 to <code>pairs</code>. After both loops, at the left edge, print <code>pairs</code>. Run it. Change both 30s to 60 and run it again. How many times more steps for twice the input?</p>
-<details class="hint"><summary>show hint</summary><pre>The wanted value is last, so every item is walked: the steps equal the size.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>2000 steps.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict the row <code>growth.py</code> would print for a size of 2000. Then change the line with the sizes to try it.</li><li>Predict what <code>pairs.py</code> prints for sizes 30 and 60, using n * (n - 1) / 2. How many times more steps does twice the input cost? Change the sizes and run it.</li><li>Name the shape of each, for a list <code>nums</code> and a set <code>known</code> of n values each: <code>nums[0]</code>, then <code>sum(nums)</code>, then a loop over <code>nums</code> that asks <code>x in known</code> each turn, then a loop over <code>nums</code> that calls <code>nums.count(x)</code> each turn.</li><li>Write <code>halve.py</code>: for each <code>n</code> in <code>(1000, 1000000)</code>, set <code>left = n</code> and <code>turns = 0</code>, and while <code>left</code> is more than 1, replace <code>left</code> by <code>left // 2</code> and add 1 to <code>turns</code>. Print <code>n</code> and <code>turns</code>. Predict the two counts first. Then predict the count for 2000000.</li><li>Predict, then change one thing in <code>shared.py</code>: make the second list <code>b = list(range(n))</code>, so that every value of <code>a</code> is in it. Does the middle column get smaller? Does its shape change? Put the line back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 3, ask of each tool whether it must walk the list. In
+step 4, count how often 1000 can be halved before 1 is reached:
+500, 250, 125, 62, ... In step 5, a value that is found stops the
+walk early, on average half way.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2000 1 2000 2000. One step for the first value, a full walk
+   for the last and for the missing one.
 
-pairs.py:
+2. 435 and 1770. Twice the input costs about four times the steps
+   (1770 / 435 is 4.07).
 
-pairs = 0
-for a in range(30):
-    for b in range(30):
-        pairs += 1
-print(pairs)
+3. nums[0] is O(1): one look, by place.
+   sum(nums) is O(n): one walk.
+   The loop with x in known is O(n): n turns of one look each.
+   The loop with nums.count(x) is O(n * n): count walks the whole
+   list, once for each of the n turns.
 
-It prints 900. With 60 it prints 3600: twice the input, four times the steps. That growth is O(n * n).</pre></details>
+4. halve.py:
+
+   for n in (1000, 1000000):
+       turns = 0
+       left = n
+       while left &gt; 1:
+           left = left // 2
+           turns += 1
+       print(n, turns)
+
+   1000 9
+   1000000 19
+
+   A thousand times the input, and ten more turns. For 2000000 it
+   is 20: doubling the input adds one turn. That is the shape
+   O(log n), and the next lesson builds a search on it.
+
+5. On this PC:
+
+    1000     3.10     0.03
+    2000    10.27     0.08
+    4000    40.33     0.11
+    8000   163.80     0.34
+
+   About half the time, because each walk now stops where it finds
+   the value, on average half way through. The shape is the same:
+   four times the work for twice the input. Half of n * n is still
+   O(n * n).</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>A walk over a list of n items is O(what)?</p><details><summary>show answer</summary><p>O(n).</p></details></div>
-<div class="quiz"><p>Twice the input in a loop inside a loop: how many times the steps?</p><details><summary>show answer</summary><p>Four times.</p></details></div>
-<div class="quiz"><p>Does big-O give a time in seconds?</p><details><summary>show answer</summary><p>No. It says how the steps grow with the input.</p></details></div>
+<div class="quiz"><p>A Python function has one <code>for</code> loop over a list <code>a</code>, and inside it the test <code>if x in b</code>, where <code>b</code> is another list of the same size. Why is the function quadratic, and what one change makes it linear?</p><details><summary>show answer</summary><p><code>x in b</code> on a list is a hidden loop: it walks <code>b</code> until it finds the value. So each of the n turns costs up to n steps. Make <code>b</code> a set, where <code>in</code> is one look whatever the size.</p></details></div>
+<div class="quiz"><p>A program takes 2 seconds on 10 000 items. About how long does it take on 100 000 items if it is O(n), and if it is O(n * n)?</p><details><summary>show answer</summary><p>About 20 seconds if linear: ten times the input, ten times the work. About 200 seconds if quadratic: ten times the input, a hundred times the work.</p></details></div>
+<div class="quiz"><p>Comparing every item of a list with every later item takes n * (n - 1) / 2 steps. Why is that called O(n * n) and not &quot;half of n * n&quot;?</p><details><summary>show answer</summary><p>Big-O keeps only the shape of the growth. With or without the half, twice the input costs four times the steps, and that is what decides how the program behaves as the input grows. Fixed factors and smaller terms are dropped.</p></details></div>
+<div class="quiz"><p>What does big-O say about a program, and what does it not say?</p><details><summary>show answer</summary><p>It says how the number of steps grows as the input grows. It does not give seconds, it hides how large one step is, and it says nothing about small inputs or about memory.</p></details></div>
+<div class="quiz"><p>A loop halves a number until it reaches 1. It takes about 10 turns for 1000. About how many for 1 000 000, and what is this shape called?</p><details><summary>show answer</summary><p>About 20. Each doubling of the input adds one turn, and a million is a thousand doubled ten more times. The shape is O(log n).</p></details></div>
+<div class="quiz"><p>A search walks a Python list from the front. How many steps does it take in the best case and in the worst, and which one does O(n) describe?</p><details><summary>show answer</summary><p>One step when the value is first; n steps when it is last or missing, since only a full walk proves a value is not there. O(n) describes the worst case.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading O(n) as &quot;n seconds&quot;. It counts how steps grow, not time.</li><li>Expecting twice the input to cost twice the work in a loop inside a loop. It costs four times.</li><li>Counting only one of two nested loops. The work is the product of the loops.</li></ul>
+<ul><li>Reading O(n) as a time. It is the shape of the growth; two O(n) programs can differ a hundred times in seconds.</li><li>Counting only the loops you wrote. <code>in</code> on a list, <code>count</code>, <code>index</code>, <code>max</code> and <code>pop(0)</code> are walks too. Inside a loop they make the work quadratic.</li><li>Testing with ten items and trusting the result. A quadratic program is fast on small inputs. Try it at ten times the size and see how the time grows.</li><li>Making code harder to read to save steps where the input is small. Shape matters for big inputs. For a list of ten, write the clearest thing.</li><li>Expecting a faster PC to cure a quadratic program. It divides the time by a fixed number, and the next growth of the input takes it back.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Count steps, not seconds, and ask how the count grows with the size n of the input.</li><li>One walk is O(n); a walk for each item is O(n * n); halving is O(log n); one look is O(1).</li><li>Big-O keeps the fastest-growing part and drops fixed factors: it tells the shape, not the time.</li><li>Python&#x27;s <code>in</code> on a list, <code>count</code>, <code>index</code>, <code>max</code>, <code>sum</code> and <code>pop(0)</code> are hidden walks; a set or a dictionary answers <code>in</code> in one look.</li><li>Choose the method by its shape, then measure with <code>time.perf_counter()</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: <code>try</code> and <code>except</code>, catching the failure of one step and carrying on.</p><button class="finish" data-id="big-o" data-after="proj-shelf"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: binary search, which finds a value in a sorted list by halving, the O(log n) shape of the last exercise put to work.</p><button class="finish" data-id="big-o" data-after="proj-shelf"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

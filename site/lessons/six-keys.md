@@ -91,7 +91,7 @@ bindsym --to-code --no-repeat $mod+Shift+q exec $bin/front close
         |               the key goes no further
         |
         +-- not found:  the key goes to what is in front:
-                        an open menu, else the focused window
+                        an open menu, else the window you are in
 ```
 
 The two words in the middle of each line explain two things you may have noticed.

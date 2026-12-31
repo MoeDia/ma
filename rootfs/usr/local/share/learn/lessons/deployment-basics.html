@@ -2,56 +2,155 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A program that runs from anywhere</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 18 min</p><h1>A program that runs from anywhere</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which start of a file&#x27;s name makes pytest read it, as in test_total.py? <span class="from">· pytest runs your tests for you</span></p><details><summary>show answer</summary><p>test_</p></details></div><div class="quiz"><p>Where does a print go to speak on every turn of a loop? <span class="from">· Make the program say what it does</span></p><details><summary>show answer</summary><p>Inside the loop, indented with the loop&#x27;s body.</p></details></div><div class="quiz"><p>What is a collision in a hash table, and does it make the table give wrong answers? <span class="from">· How a dictionary finds a key at once</span></p><details><summary>show answer</summary><p>A collision is two different keys that are sent to the same place. The answers stay right: the table keeps both keys and compares with == to tell them apart. Many collisions only make it slower.</p></details></div><h2 id="idea">idea</h2>
-<p>Up to now you started Python yourself: <code>python3 hello.py</code>, in the folder of the file.</p>
-<p class="term"><dfn>deploy</dfn> to put a program where it runs for real: another folder, another computer, a timer at night.</p>
-<p>Out there nobody types <code>python3</code> in front of it. The file must say itself how it runs. Three things make that work.</p>
-<p>First, the shebang: the first line, which names the program that runs the file. For Python it reads <code>#!/usr/bin/env python3</code>. <code>env</code> looks <code>python3</code> up in PATH and starts it.</p>
-<p class="term"><dfn>PATH</dfn> the list of folders the shell searches, in order, for a command typed by its name.</p>
-<p>Second, the execute permission, which lets a file run as a program. <code>chmod +x</code> sets it. Without it, <code>./hello.py</code> stops with Permission denied.</p>
-<p>Third, nothing may depend on the folder you stand in. A relative path starts in the working folder, and a timer starts your program in another one. Build paths from <code>Path.home()</code> instead.</p>
-<p>On this PC, <code>~/.local/bin</code> is in PATH, so a runnable file there works by its name alone. For a project with packages, <code>uv tool install</code> does the same job properly: it gives the program its own private Python packages and puts a link to its command in that folder. <code>uv tool dir --bin</code> prints which folder that is.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A program that runs from anywhere</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which start of a file&#x27;s name makes pytest read it, as in test_total.py? <span class="from">· pytest runs your tests for you</span></p><details><summary>show answer</summary><p>test_</p></details></div><div class="quiz"><p>Where does a print go to speak on every turn of a loop? <span class="from">· Make the program say what it does</span></p><details><summary>show answer</summary><p>Inside the loop, indented with the loop&#x27;s body.</p></details></div><div class="quiz"><p>A Python program says <code>open(&quot;notes.txt&quot;)</code>. It works when run inside its folder and stops with FileNotFoundError when run from another folder. Why? <span class="from">· Reading a file</span></p><details><summary>show answer</summary><p>A relative path starts from the working folder of the process, which is the folder the program was started from. The folder that holds the program&#x27;s file plays no part. From elsewhere, the name points at a file that is not there.</p></details></div><h2 id="idea">idea</h2>
+<p>Until now you started every Python program the same way: you stood in its folder and typed <code>python3 hello.py</code>. That line hides three favours you did the program. You named the program that reads it. You said where the file is. And you stood in the folder where its other files are. The problem of this lesson is to take all three favours away, so that the program still runs when something else starts it, from some other folder.</p>
+<p class="term"><dfn>deploy</dfn> to put a program where it does its real work, started by its name alone: from any folder, by a key, by another program.</p>
+<p>Whoever starts a program needs three questions answered, and a deployed program answers them itself.</p>
+<p>What reads this file? You met the answer with your first bash script: a first line <code>#!</code> and the execute bit. The kernel does not care that the file is Python. It reads the first line, starts the program named there, and hands it the file&#x27;s path. For Python the line is <code>#!/usr/bin/env python3</code>.</p>
+<p>Where is the file? A name with no slash is searched for in the folders of <code>PATH</code>, from left to right. On this PC the first folder is <code>~/.local/bin</code>, in your home, so a runnable file placed there is a command.</p>
+<p>What does the program lean on? Three things, and each can be missing in the new place: the working folder, which is where the starter stands; the environment, which is a copy of the starter&#x27;s; and the packages it imports, which Python finds along <code>sys.path</code>.</p>
+<p>For the last one there is a tool. <code>uv tool install</code> gives a program a private set of packages and puts its command in <code>~/.local/bin</code>.</p>
+<p class="term"><dfn>virtual environment</dfn> a folder with its own Python packages and a link to Python. A program started through that link sees those packages and not the ones other programs installed.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a folder and a two-line Python file in it:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a folder and a two-line program, and try to start it by its path:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/deploy &amp;&amp; cd ~/code/deploy
-printf &#x27;#!/usr/bin/env python3\nprint(&quot;hello from anywhere&quot;)\n&#x27; &gt; hello.py</pre></figure>
-<p>Run it by its own name. The first try fails, and the <code>echo</code> after <code>||</code> runs. <code>chmod +x</code> fixes it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>./hello.py || echo &quot;no permission yet&quot;
+printf &#x27;#!/usr/bin/env python3\nprint(&quot;hello from anywhere&quot;)\n&#x27; &gt; hello.py
+./hello.py
 chmod +x hello.py
 ./hello.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>bash: ./hello.py: Permission denied
-no permission yet
 hello from anywhere</pre></figure>
-<p>Now from the top folder, and then by name alone, after a copy into <code>~/.local/bin</code>:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd / &amp;&amp; ~/code/deploy/hello.py
+<p>The kernel refused a file without the <code>x</code> bit, as it did with your bash script. After <code>chmod +x</code> it read the first line and started <code>/usr/bin/env python3 ./hello.py</code>.</p>
+<p>Now take the second favour away. Go to the top folder, run the file by its full path, then copy it into <code>~/.local/bin</code> under a plain name:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd /
+~/code/deploy/hello.py
 cp ~/code/deploy/hello.py ~/.local/bin/hello
-hello</pre></figure>
+hello
+command -v hello</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>hello from anywhere
-hello from anywhere</pre></figure>
+hello from anywhere
+/home/you/.local/bin/hello</pre></figure>
+<p><code>hello</code> has no slash, so bash searched <code>PATH</code> and found the copy in the first folder. A command needs no <code>.py</code> ending: the first line says what reads it, not the name.</p>
+<p>Now the case that surprises. Go back to <code>~/code/deploy</code> and save this as <code>where.py</code>. It prints the three things a program could lean on:</p>
+<figure class="code"><figcaption>python</figcaption><pre>#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+print(&quot;python:&quot;, sys.executable)
+print(&quot;folder:&quot;, Path.cwd())
+print(&quot;file:  &quot;, Path(__file__))</pre></figure>
+<p>Predict which lines change, then run it from two folders, the second time as a copy:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/deploy
+chmod +x where.py
+./where.py
+cp where.py ~/.local/bin/where
+cd /
+where</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>python: /usr/bin/python3
+folder: /home/you/code/deploy
+file:   /home/you/code/deploy/where.py
+python: /usr/bin/python3
+folder: /
+file:   /home/you/.local/bin/where</pre></figure>
+<p>Two of the three moved. The working folder is where you stood. <code>__file__</code> is where the copy lies, which is no longer the folder of your project. A program that reads <code>Path(__file__).parent / &quot;notes.txt&quot;</code> works in its project and fails as a copy in <code>~/.local/bin</code>. Data that a deployed program needs gets a fixed home, built from <code>Path.home()</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>What does <code>uv tool install</code> build? In the exercise you install a small project named <code>greet</code>. Afterwards three things exist:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type: greet
+
+ ~/.local/bin/greet            a symbolic link, found along PATH
+      |
+      v
+ ~/.local/share/uv/tools/greet/
+      bin/greet                a six-line Python file; its first line:
+        |                      #!/home/you/.local/share/uv/tools/
+        |                         greet/bin/python
+        v
+      bin/python               a link to /usr/bin/python3
+      lib/python3.14/
+        site-packages/greet    the program&#x27;s own packages</pre></figure>
+<p>There is no new mechanism in it. The link in <code>~/.local/bin</code> is the kind you made with <code>ln -s</code>. The small file starts with a shebang, as every script does. The one new idea is which Python that shebang names. Python looks at the path it was started through. When a file named <code>pyvenv.cfg</code> lies one folder above, it takes that folder&#x27;s <code>site-packages</code> as the last entry of <code>sys.path</code>, in place of the system&#x27;s. So <code>greet</code> can import its packages, and a plain <code>python3</code> cannot see them. Two tools can then need two versions of one package and never meet.</p>
+<p>The two kinds of shebang behave differently. <code>#!/usr/bin/env python3</code> asks <code>env</code> to search <code>PATH</code> at the moment of starting, so the answer depends on the starter&#x27;s environment:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>PATH=/nowhere ~/code/deploy/hello.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/usr/bin/env: ‘python3’: No such file or directory</pre></figure>
+<p>The shebang of an installed tool is a full path. It needs no search and cannot find the wrong Python, but it stops working if that folder is moved.</p>
+<p>Your shell is not the only starter. Sway starts the scripts behind your keys, and its settings name each one by its full path in <code>~/.local/bin</code>, so no search is involved. Whatever starts a program hands it a copy of its own environment and its own working folder. That is the rule from the lesson on the environment, seen from the program&#x27;s side.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess which file starts when a shebang says <code>/usr/bin/env python3</code>. Check with <code>command -v python3</code>, and look at the folders with <code>echo $PATH</code>.</p>
-<p>Then make a real command with <code>uv</code>. In <code>~/code/deploy</code>, run <code>uv init --package greet</code> and look at what it made with <code>eza --tree greet</code>. Go into <code>greet</code>, run it with <code>uv run greet</code>, then install it with <code>uv tool install .</code> (the dot is this folder). Go to your home with <code>cd ~</code> and type <code>greet</code>. Where did the command land? Remove it again with <code>uv tool uninstall greet</code>, and remove the plain copy with <code>rm ~/.local/bin/hello</code>. If a <code>uv</code> command answers differently, <code>uv init --help</code> and <code>uv tool --help</code> show the current options.</p>
-<p>Last, find the gap. A script <code>notes.py</code> prints <code>Path(&quot;notes.txt&quot;).read_text()</code>, and <code>notes.txt</code> sits next to it in <code>~/code/deploy</code>. There, <code>./notes.py</code> works. A timer starts it in your home folder: <code>FileNotFoundError</code>. Why? Write the path that works from anywhere.</p>
-<details class="hint"><summary>show hint</summary><pre>env does what the shell does when you type a name. For the gap, ask in which folder a relative path starts.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>command -v python3 prints /usr/bin/python3: the first python3 in PATH.
+<ol><li>Predict first: which file does the kernel start for a first line <code>#!/usr/bin/env python3</code>, and which file does <code>env</code> start in turn? Check the second with <code>command -v python3</code>.</li><li>Make a real command. In <code>~/code/deploy</code>, run <code>uv init --package greet</code>, then <code>eza --tree greet</code>. Read <code>greet/pyproject.toml</code> and find the line that names the command. Then:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>cd greet
+uv run greet
+uv tool install .
+cd ~
+greet</pre></figure>
+<ol start="3"><li>Predict, then look: what is the first line of the file behind <code>greet</code>? Use <code>head -n 1 ~/.local/bin/greet</code>. Then try <code>python3 -c &#x27;import greet&#x27;</code>. Why does it fail?</li><li>Remove both commands again: <code>uv tool uninstall greet</code> and <code>rm ~/.local/bin/hello ~/.local/bin/where</code>.</li><li>Change one thing. In <code>~/code/deploy</code>, make <code>notes.txt</code> with <code>echo &quot;buy tea&quot; &gt; notes.txt</code>. Write <code>notes.py</code>: a shebang, then a program that prints the text of the <code>notes.txt</code> next to it, found with <code>Path(__file__).parent</code>. Run it from <code>/</code> by its full path. Then copy it to <code>~/.local/bin/notes</code> and predict what <code>notes</code> says. Change the program so that the copy works too, and remove the copy at the end.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, look at the picture: the file behind greet is a script
+with a shebang, and that shebang names a Python inside the tool&#x27;s own
+folder. Which site-packages does the plain python3 search?
+For step 5, print Path(__file__) from the copy, or remember what
+where.py showed. Which starting point does not move when the file is
+copied?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The kernel starts /usr/bin/env, with python3 and the file&#x27;s path
+   as its words. env searches PATH for python3 and starts the first
+   one: command -v python3 prints /usr/bin/python3.
 
-uv init --package greet makes a project with pyproject.toml, README.md and src/greet/__init__.py. Its pyproject.toml has a [project.scripts] line, greet = &quot;greet:main&quot;, which names the command and the function it runs.
+2. eza --tree greet shows pyproject.toml, README.md and
+   src/greet/__init__.py. In pyproject.toml, under [project.scripts]:
 
-uv run greet prints: Hello from greet!
+   greet = &quot;greet:main&quot;
 
-After uv tool install . the command greet works from any folder. uv tool dir --bin prints the folder it landed in, ~/.local/bin.
+   The command greet runs the function main of the module greet.
+   uv run greet prints, after a few lines about building:
 
-The gap: notes.txt is looked for in the working folder, your home, where it is not. This names it from anywhere:
+   Hello from greet!
 
-Path.home() / &quot;code&quot; / &quot;deploy&quot; / &quot;notes.txt&quot;</pre></details>
+   uv tool install . ends with: Installed 1 executable: greet
+   From your home, greet prints Hello from greet! again.
+
+3. #!/home/you/.local/share/uv/tools/greet/bin/python
+   The tool&#x27;s own Python, not /usr/bin/env python3.
+
+   python3 -c &#x27;import greet&#x27; ends with
+   ModuleNotFoundError: No module named &#x27;greet&#x27;
+   The package lies in the tool&#x27;s site-packages. The system&#x27;s Python
+   does not have that folder in sys.path.
+
+5. notes.py, first version:
+
+   #!/usr/bin/env python3
+   from pathlib import Path
+
+   here = Path(__file__).parent
+   print((here / &quot;notes.txt&quot;).read_text(), end=&quot;&quot;)
+
+   chmod +x notes.py
+   cd /
+   ~/code/deploy/notes.py          prints buy tea
+   cp ~/code/deploy/notes.py ~/.local/bin/notes
+   notes
+
+   FileNotFoundError: [Errno 2] No such file or directory:
+   &#x27;/home/you/.local/bin/notes.txt&#x27;
+
+   __file__ is the path of the copy, so its parent is ~/.local/bin,
+   and no notes.txt is there. A path from the home folder does not
+   move with the file:
+
+   notes = Path.home() / &quot;code&quot; / &quot;deploy&quot; / &quot;notes.txt&quot;
+   print(notes.read_text(), end=&quot;&quot;)
+
+   Copy it again and notes prints buy tea from any folder.
+   rm ~/.local/bin/notes</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command gives <code>hello.py</code> its execute permission?</p><details><summary>show answer</summary><p><code>chmod +x hello.py</code></p></details></div>
-<div class="quiz"><p>Which first line makes a Python file start as <code>./hello.py</code>?</p><details><summary>show answer</summary><p><code>#!/usr/bin/env python3</code></p></details></div>
-<div class="quiz"><p>What does bash say for a file that has no execute permission?</p><details><summary>show answer</summary><p>Permission denied.</p></details></div>
-<div class="quiz"><p>Which command installs a uv project as a command you can type from anywhere?</p><details><summary>show answer</summary><p><code>uv tool install .</code>, run in the project&#x27;s folder.</p></details></div>
+<div class="quiz"><p>A Python file starts with <code>#!/usr/bin/env python3</code> and has the execute bit. You type <code>./tool.py</code>. Which programs are started, in order, and by whom?</p><details><summary>show answer</summary><p>The kernel reads the first line and starts <code>/usr/bin/env</code> with the words <code>python3</code> and <code>./tool.py</code>. <code>env</code> searches PATH for <code>python3</code> and starts it, and that Python reads the file.</p></details></div>
+<div class="quiz"><p>A Python program reads its data file with <code>Path(__file__).parent / &quot;data.txt&quot;</code>. It works in its project folder. You copy the program alone into <code>~/.local/bin</code> and it fails. Why?</p><details><summary>show answer</summary><p><code>__file__</code> is the path of the file that is running, and that is now the copy. Its parent is <code>~/.local/bin</code>, where no <code>data.txt</code> lies. Build the path from a place that does not move with the file, such as <code>Path.home()</code>.</p></details></div>
+<div class="quiz"><p>On this PC you put a runnable file named <code>tidy</code> into <code>~/.local/bin</code>. Why can you now type <code>tidy</code> in any folder?</p><details><summary>show answer</summary><p>A name without a slash is searched for in the folders of PATH, and <code>~/.local/bin</code> is the first of them here. The folder you stand in plays no part in the search.</p></details></div>
+<div class="quiz"><p>A command installed with <code>uv tool install</code> imports a package. A plain <code>python3 -c &#x27;import thatpackage&#x27;</code> fails. Why can the command import it and the plain Python cannot?</p><details><summary>show answer</summary><p>The command&#x27;s first line names a Python inside the tool&#x27;s own folder, a virtual environment. That Python adds the folder&#x27;s own <code>site-packages</code> to <code>sys.path</code>. The system&#x27;s Python never searches that folder.</p></details></div>
+<div class="quiz"><p>A script with the first line <code>#!/usr/bin/env python3</code> runs from your terminal but fails with &quot;env: &#x27;python3&#x27;: No such file or directory&quot; when another program starts it. What differs?</p><details><summary>show answer</summary><p>The PATH. <code>env</code> searches the PATH of whoever started the script, and that starter&#x27;s environment has no folder with <code>python3</code> in it. A shebang with the full path to Python needs no search.</p></details></div>
+<div class="quiz"><p>Why does a command in <code>~/.local/bin</code> need no <code>.py</code> at the end of its name?</p><details><summary>show answer</summary><p>The kernel does not look at the name. It reads the first line of the file, <code>#!</code> and a program, and starts that program with the file&#x27;s path. The ending is only a habit for people and editors.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>chmod +x</code>. bash answers Permission denied.</li><li>Putting anything before <code>#!</code>, even an empty line. Those two characters must come first, or the shebang is ignored.</li><li>Opening a file by a relative path. The program finds it only in the folder you tried it in; build the path from <code>Path.home()</code>.</li><li>Installing packages for a command with <code>pip</code> into the system Python. Use <code>uv tool install</code>, which keeps each command&#x27;s packages apart.</li></ul>
+<ul><li>Forgetting <code>chmod +x</code>. The kernel refuses with &quot;Permission denied&quot;, whatever the first line says. Give the bit once; <code>cp</code> keeps it.</li><li>Opening a data file by a relative path in a program meant to run from anywhere. The path starts in the working folder of whoever starts it. Build it from <code>Path.home()</code>.</li><li>Trusting <code>Path(__file__).parent</code> after copying the file into <code>~/.local/bin</code>. The copy&#x27;s folder is <code>~/.local/bin</code>. Keep the data under a fixed path, or install the whole project with <code>uv tool install</code>.</li><li>Installing packages for one command into the system&#x27;s Python. Every other program then sees them, and two commands cannot have different versions. <code>uv tool install</code> gives each command its own.</li><li>Naming a command like one that exists, such as <code>test</code> or <code>ls</code>. An alias, a function or a builtin of that name wins before PATH is searched. Ask <code>type NAME</code> before you choose.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A deployed program answers three questions itself: what reads it (shebang and <code>x</code> bit), where it is (a folder of PATH), and what it leans on.</li><li>The working folder and the environment belong to whoever starts the program; <code>__file__</code> belongs to the file, and moves when the file is copied.</li><li><code>~/.local/bin</code> is the first folder of PATH on this PC, so a runnable file there is a command.</li><li><code>uv tool install</code> builds a virtual environment and a small script whose shebang names that environment&#x27;s Python; that is how a command carries its packages.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, security basics: where a secret belongs, and where it never goes.</p><button class="finish" data-id="deployment-basics" data-after="tests-pytest"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a program that needs a secret, such as a key, and where the secret lives, since the code is copied everywhere.</p><button class="finish" data-id="deployment-basics" data-after="tests-pytest"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>From a disk to a folder: partitions and mounts</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>From a disk to a folder: partitions and mounts</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Copying to a USB stick looks finished: the progress window has closed. Why can pulling the stick out now still ruin the file? <span class="from">· USB drives, from plug to eject</span></p><details><summary>show answer</summary><p>The kernel first keeps written bytes in memory and writes them to the stick afterwards, in the background. The program is told &quot;done&quot; before the stick has everything. Ejecting waits until all of it is written.</p></details></div><div class="quiz"><p>On Linux, why can you remove a file that you are not allowed to write? <span class="from">· Who may read, write and run</span></p><details><summary>show answer</summary><p>Removing takes a name off the folder&#x27;s list and does not touch the file&#x27;s bytes. It needs the w bit (and x) on the folder, not on the file.</p></details></div><div class="quiz"><p>In bash, <code>ls ~/Pictures</code> lists a folder, but <code>ls &quot;~/Pictures&quot;</code> says No such file or directory. Why? <span class="from">· Paths name places</span></p><details><summary>show answer</summary><p><code>~</code> is replaced by the shell, and inside quotes the shell replaces nothing. <code>ls</code> was given the name <code>~</code> itself and looked for a folder with that name in the working folder.</p></details></div><h2 id="idea">idea</h2>
+<p>You have met this subject from the top: one tree, mounts, a stick that became a folder. This lesson starts at the bottom, at the disk itself, and climbs up to the folder.</p>
+<p>To the kernel a disk is only a long row of numbered blocks of bytes. It has no files, no names and no folders: only &quot;read block 5&quot; and &quot;write block 9000&quot;. The problem is everything between that row and <code>~/Documents/trips/plan.txt</code>. Three layers fill the gap.</p>
+<p class="term"><dfn>partition</dfn> a slice of a disk, from one block to another, written down in a small table at the start of the disk. Each partition gets a device file of its own and is used like a separate disk.</p>
+<p>A disk is sliced because different jobs need different filesystems. This PC&#x27;s disk has two partitions. A small one holds the files that start the PC: the firmware, the board&#x27;s own start-up program, must read it, and firmware understands only FAT. The rest of the disk belongs to Void.</p>
+<p>The second layer is the filesystem. On a partition it is bookkeeping written into the blocks: the inodes, the folders&#x27; lists of names, which blocks belong to which file, and which are free. <code>ext4</code> is the kind on this PC&#x27;s large partition; <code>vfat</code> is the FAT on the small one. Making a new filesystem on a partition writes fresh, empty bookkeeping, and whatever was there before can no longer be found.</p>
+<p class="term"><dfn>UUID</dfn> a long random number written into a filesystem when it is made. It stays with that filesystem wherever the disk is plugged in. Device names such as <code>/dev/sda1</code> do not: they are handed out in the order the kernel finds the disks.</p>
+<p>The third layer is the mount, which attaches a filesystem at a folder. At start-up one text file says what to mount where.</p>
+<p class="term"><dfn>fstab</dfn> the file <code>/etc/fstab</code>: one line for each filesystem that is mounted at start-up, with what it is (by UUID), where it goes, its kind and its options.</p>
+<p>Four tools look at the layers without changing anything: <code>lsblk</code> lists disks and partitions, <code>findmnt</code> shows what is mounted where, <code>df -h</code> shows how full each filesystem is, and <code>du -sh FOLDER</code> adds up what one folder&#x27;s files take.</p>
+<h2 id="example">example</h2>
+<p>Look at the disk and its slices.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,MOUNTPOINTS</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>NAME          SIZE TYPE FSTYPE LABEL MOUNTPOINTS
+nvme0n1     931.5G disk
+├─nvme0n1p1   512M part vfat   EFI   /boot/efi
+└─nvme0n1p2   931G part ext4   void  /</pre></figure>
+<p>One disk, <code>nvme0n1</code>, with two partitions, <code>p1</code> and <code>p2</code>. The disk itself has no filesystem; each partition has one, and each is mounted at a folder. Names and sizes differ from PC to PC.</p>
+<p>Now the file that makes this happen at every start:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat /etc/fstab</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>UUID=xxxxxxxx-xxxx-... / ext4 defaults,noatime 0 1
+UUID=XXXX-XXXX /boot/efi vfat defaults,umask=0077 0 2
+tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0</pre></figure>
+<p>The x&#x27;s stand for your own UUIDs. Each line reads: which filesystem, at which folder, of which kind, with which options. The third line has no disk behind it: <code>tmpfs</code> is memory, which is why <code>/tmp</code> is empty after a restart. The last number is the order in which filesystems are checked for damage at start-up; 0 means never. The number before it is no longer used.</p>
+<p>How full is each one? Before you run this, look at the 931G above and guess the size <code>df</code> will give for <code>/</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>df -h / /boot/efi /tmp</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  916G   32G  838G   4% /
+/dev/nvme0n1p1  511M  296K  511M   1% /boot/efi
+tmpfs            16G  261M   15G   2% /tmp</pre></figure>
+<p>Two things here surprise. The partition is 931G, but the filesystem on it offers 916G. And 916 minus the 32 in use is 884, yet only 838 are available. Nothing is broken; both gaps have a reason, and <code>deeper</code> gives it. Your numbers will differ, and the gaps will be there.</p>
+<h2 id="deeper">deeper</h2>
+<p>The layers on this PC, drawn:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the disk /dev/nvme0n1: blocks 0 to 1953525167, 512 bytes each
+
+ +-------+-----------+--------------------------------------+
+ | table | nvme0n1p1 |              nvme0n1p2               |
+ |       | 512M vfat |              931G ext4               |
+ +-------+-----------+--------------------------------------+
+               |                        |
+        mounted at /boot/efi      mounted at /</pre></figure>
+<p>Now the sizes, step by step. The disk is sold as 1 TB, and it holds 1953525168 blocks of 512 bytes, a little over 1000 billion bytes. <code>lsblk</code> counts in units of 1024 times 1024 times 1024 bytes, though it writes G, and that gives 931.5. Nothing is missing.</p>
+<p>ext4 takes its own share when it is made: tables for 61 million inodes, ready before any file exists, and a journal in which it notes each change before making it, so that a power cut leaves the bookkeeping whole. That is the step from 931G to 916G. Then ext4 keeps 5 percent, here 46G, for root alone. When your files fill the disk, root&#x27;s services can still write their logs and you can still log in and clean up. That is the step from 884G to 838G.</p>
+<p><code>df</code> and <code>du</code> measure in different ways. <code>df</code> asks each filesystem for its own counters, so it answers at once. <code>du</code> walks a folder, looks at every file and adds up. It counts whole blocks: a file of 6 bytes takes 4.0K. It cannot count folders you may not enter. And a file that was removed while a program still has it open takes room in <code>df</code> and is found by no <code>du</code>, because it has no name left.</p>
+<p>fstab names filesystems by UUID because names such as <code>nvme0n1p2</code> are only the order of discovery. The UUIDs are found through links: <code>/dev/disk/by-uuid/</code> holds one symbolic link for each filesystem, named by its UUID and leading to the device file.</p>
+<p>Two options in fstab tie back to earlier lessons. <code>noatime</code> stops the kernel from writing a new &quot;last read&quot; date into the inode at every read. <code>umask=0077</code> is there because FAT stores no permission bits, so the mount must make them up: here nothing for anyone but root. A USB stick has no line in fstab at all. It comes and goes, so it is mounted when it appears, in a folder under <code>/run/media</code>.</p>
+<p>One rule to remember: mounting on a folder hides whatever that folder held, until the unmount. The files are not gone. The path walk goes into the mounted filesystem and never sees them.</p>
+<h2 id="exercise">exercise</h2>
+<p>Everything here only reads.</p>
+<ol><li>Predict, then check each with <code>df -h PATH</code>: which filesystem holds <code>~/Downloads</code>? <code>/tmp</code>? <code>/usr/bin</code>?</li><li>Run <code>lsblk -o NAME,START,SIZE,PARTTYPENAME</code>. <code>START</code> is the block where a partition begins. Predict the size of the first partition from the two <code>START</code> numbers, at 512 bytes a block.</li><li>Run <code>du -sh /usr/bin /usr/lib /usr/share</code>. Predict first which is largest. Then run <code>du -sh /usr</code> and compare it with <code>Used</code> from <code>df -h /</code>. Why is <code>df</code> larger?</li><li>Run <code>ls /boot/efi</code>. Find the cause of the answer in <code>/etc/fstab</code>.</li><li>Change one thing: run <code>df -h /tmp</code>, then <code>echo hello &gt; /tmp/hello.txt</code>, then <code>df -h /tmp</code> again. Predict which memory the file uses, and whether it will be there tomorrow.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>df with a path prints the one filesystem that path is on. For step 2, subtract and multiply. For step 4, read the options of the line for /boot/efi and remember what the bits on a folder mean.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. df -h ~/Downloads
+   /dev/nvme0n1p2  916G   32G  838G   4% /
+   df -h /tmp
+   tmpfs            16G  261M   15G   2% /tmp
+   df -h /usr/bin
+   /dev/nvme0n1p2  916G   32G  838G   4% /
+
+   (Each answer has a line of column names above it.) Your home
+   and /usr are folders of the one ext4 filesystem at /. /tmp is
+   a filesystem of its own, in memory.
+
+2. NAME          START   SIZE PARTTYPENAME
+   nvme0n1             931.5G
+   ├─nvme0n1p1    2048   512M EFI System
+   └─nvme0n1p2 1050624   931G Linux filesystem
+
+   1050624 - 2048 = 1048576 blocks. Times 512 bytes that is
+   536870912 bytes, exactly 512 times 1024 times 1024: the 512M.
+   The second partition starts on the block after the first ends.
+
+3. 697M    /usr/bin
+   4.6G    /usr/lib
+   2.5G    /usr/share
+   8.3G    /usr
+
+   /usr/lib is the largest: the kernel&#x27;s drivers and every
+   program&#x27;s libraries. df says 32G are in use, because /usr is
+   only one folder of the filesystem: your home, /var, /etc and
+   /boot are on it too. Your numbers will differ.
+
+4. Permission denied: /boot/efi - code: 13
+
+   The line for /boot/efi has umask=0077: every bit for the group
+   and for others is removed, so the folder is drwx------ root.
+   FAT has no bits of its own; the mount made these up.
+
+5. The file is in memory: /tmp is tmpfs. It is far too small to
+   change the numbers of df. It will be gone after the next
+   restart, with everything else in /tmp.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A disk is only a row of numbered blocks. Which three layers lie between it and a path such as /home/you/plan.txt, and what does each add?</p><details><summary>show answer</summary><p>A partition marks a slice of the blocks. A filesystem on the partition adds the bookkeeping: inodes, folders and which blocks hold which file. A mount attaches that filesystem at a folder of the one tree.</p></details></div>
+<div class="quiz"><p>On Linux, /etc/fstab names a filesystem by its UUID and not by a device name like /dev/sda1. Why?</p><details><summary>show answer</summary><p>Device names are handed out in the order the kernel finds the disks, so adding or moving a disk can change them. The UUID is written inside the filesystem and stays the same wherever the disk appears.</p></details></div>
+<div class="quiz"><p><code>df -h</code> shows a filesystem with Size 916G, Used 32G and Avail 838G. 916 minus 32 is 884. Where are the other 46G?</p><details><summary>show answer</summary><p>ext4 keeps about 5 percent of the filesystem for root. When ordinary users fill the disk, root&#x27;s services can still write and the system can still be repaired.</p></details></div>
+<div class="quiz"><p>You remove a file of 10 GB, but <code>df</code> shows no more free room than before. From what you know about names and inodes, what can explain it?</p><details><summary>show answer</summary><p>A process still has the file open. rm removed the name, but the bytes are given back only when no name is left and no process has the file open. When that program ends, the room appears.</p></details></div>
+<div class="quiz"><p>A disk sold as 1 TB shows as 931.5G in lsblk. Is part of it missing?</p><details><summary>show answer</summary><p>No. 1 TB is 1000 billion bytes. lsblk counts in units of 1024 x 1024 x 1024 bytes, which are bigger, so the same number of bytes makes fewer units: 931.5.</p></details></div>
+<div class="quiz"><p>A folder holds three files. A filesystem is then mounted on that folder. What do you see in the folder, and what has happened to the three files?</p><details><summary>show answer</summary><p>You see the mounted filesystem&#x27;s files. The three files are still on the disk underneath but hidden, because every path that passes through the folder goes into the mounted filesystem. They come back at the unmount.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Writing to a disk&#x27;s device file, such as <code>/dev/sda</code>, with the wrong name. It overwrites the partition table or the filesystem&#x27;s bookkeeping, and every file on that disk is lost. Run <code>lsblk</code> first and read the name and size twice.</li><li>Reading the <code>tmpfs</code> lines of <code>df</code> as room on the disk. They are memory, and their size is only an upper limit.</li><li>Changing <code>/etc/fstab</code> without a copy. A wrong line can keep the PC from starting. Copy the file first and change it with <code>sudoedit</code>.</li><li>Using <code>du</code> on a huge folder to learn whether the disk is full. It walks every file and takes long. <code>df -h</code> answers at once.</li><li>Expecting <code>Avail</code> and <code>Used</code> to add up to <code>Size</code>. On ext4 the share kept for root stands between them.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A disk is a row of blocks; a partition is a slice of it; a filesystem is the bookkeeping that turns a slice into files and folders; a mount puts it in the tree.</li><li><code>/etc/fstab</code> lists what is mounted at start-up, by UUID, because device names can change.</li><li><code>lsblk</code> shows disks and partitions, <code>findmnt</code> the mounts, <code>df -h</code> how full a filesystem is, <code>du -sh</code> what a folder takes.</li><li>Sizes shrink at each layer for a reason: units of 1024, the filesystem&#x27;s own tables, and the 5 percent kept for root.</li><li>Mounting on a folder hides what the folder held.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you pack many files into one and make it smaller: archives and compression.</p><button class="finish" data-id="disks-and-filesystems" data-after="usb-drives"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

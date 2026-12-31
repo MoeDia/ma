@@ -125,7 +125,7 @@ TypeError: cannot use 'Book' as a set element (unhashable type: 'Book')
 
 Three lines of attributes replaced three methods. `done: int = 0` gave the third parameter of `__init__` a default value. A dataclass is still a class: `left` is a method of your own, and `a.done = 30` changed the object, after which the two books were no longer equal.
 
-The last line is the surprise: a book cannot go into a set. The lesson on hash tables gave the rule that explains it. Equal values must have equal hashes, or the table looks in the wrong place. An object's first hash comes from where it sits in memory, so `a` and `b` would be equal with different hashes. Python does not let that happen. A class that defines `__eq__` loses its hash, unless it promises not to change. Write `@dataclass(frozen=True)` and the attributes cannot be assigned after the object is made, the hash is worked out from them, and `{a, b}` holds one book.
+The last line is the surprise: a book cannot go into a set. The lesson on hash tables gave the rule that explains it. Equal values must have equal hashes, or the table looks in the wrong place. An object's first hash comes from where it sits in memory, so `a` and `b` would be equal with different hashes. Python does not let that happen: a class that defines `__eq__` loses its hash. A dataclass gets one back by promising not to change. Write `@dataclass(frozen=True)` and the attributes cannot be assigned after the object is made, the hash is worked out from them, and `{a, b}` holds one book.
 
 ## deeper
 Every sign and built-in function you have used on a value is a call to a special method of that value:
@@ -272,7 +272,7 @@ a: Every method of a list: `sort`, `reverse`, `clear`, `pop` and the rest can no
 ```
 
 ## mistakes
-- Printing inside `__repr__`. It must return a string. With a `print` and no `return` it returns `None`, and Python stops with `TypeError: __repr__ returned non-string (type NoneType)`.
+- Printing inside `__repr__`. It must return a string. With a `print` and no `return` it returns `None`, and `print(a)` stops with `TypeError: __str__ returned non-string (type NoneType)`.
 - Writing `@dataclass` and then attributes without a kind, as in `title = ""`. Only lines of the form `name: kind` become parameters of `__init__`. A bare assignment stays one value in the class, shared by all instances.
 - Giving a dataclass attribute a list as its default, `items: list = []`. Python refuses with a `ValueError`, because that one list would be shared by every instance. Write `items: list = field(default_factory=list)`, with `field` imported from `dataclasses`.
 - Expecting the kinds in a dataclass to be checked. `Book("Kokoro", "many")` is accepted, and the mistake shows later, in the first sum.

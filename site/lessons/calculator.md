@@ -74,8 +74,8 @@ What `Enter` does in this box is a short chain of questions, always asked in thi
  does the line begin with n: ? yes --> add it to notes.md
    | no
    v
- is the line the answer
- that was just shown? -------- yes --> copy it, close the box
+ is the line still the answer
+ the box last showed? -------- yes --> copy it, close the box
    | no
    v
  Qalculate works the line out; the box shows the answer
