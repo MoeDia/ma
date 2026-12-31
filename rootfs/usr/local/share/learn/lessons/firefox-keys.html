@@ -2,34 +2,85 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Firefox without the mouse</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Firefox without the mouse</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the difference between an archive and compression, and which of the two does tar do? <span class="from">· <a href="archives.html">Many files in one: tar and compression</a></span></p><details><summary>show answer</summary><p>An archive puts many files, with their paths, bits and dates, into one file and makes nothing smaller. Compression writes bytes in a shorter form that can be turned back exactly. tar only archives; gzip, zstd or xz compress the result.</p></details></div><div class="quiz"><p>A symbolic link notes -&gt; /home/you/notes.md exists. You remove notes.md and later make a new, different file with that name. What does the link show now, and what would a hard link have shown? <span class="from">· <a href="links-and-inodes.html">A name is not the file: links</a></span></p><details><summary>show answer</summary><p>The symbolic link shows the new file: it holds only the path, and follows whatever has that name. A hard link holds the inode, so it would still show the old contents.</p></details></div><div class="quiz"><p>Different programs, such as rm, wc and ls, end their error with the very same words, &quot;No such file or directory&quot;. Why? <span class="from">· <a href="reading-errors.html">Read the error, not the panic</a></span></p><details><summary>show answer</summary><p>A program asks the system to do the work on a file, and the system answers a failure with a number. The sentence for each number comes from one list that all programs share, so the wording is the same whoever prints it.</p></details></div><h2 id="idea">idea</h2>
-<p>Firefox is the only browser on this PC. It has no key of its own on the desktop: press <code>Super+D</code>, type <code>fire</code> and press <code>Enter</code>.</p>
-<p class="term"><dfn>browser tab</dfn> one page inside a browser window, shown in the strip at the top; nothing to do with the Tab key</p>
-<p class="term"><dfn>address bar</dfn> the box at the top of the window that shows the page&#x27;s address; you type a new address or a search there</p>
-<p>A handful of keys do most of the work. <code>Ctrl+T</code> opens a new tab with the cursor already in the address bar. <code>Ctrl+W</code> closes the tab in front. <code>Ctrl+Shift+T</code> brings back the last tab you closed; press it again for the one before. <code>Ctrl+L</code> jumps to the address bar and selects the whole address, so you can type over it. <code>Ctrl+Tab</code> goes to the next tab, <code>Ctrl+Shift+Tab</code> to the one before.</p>
-<p>Tabs are also numbered from the left. <code>Alt+1</code> to <code>Alt+8</code> go straight to that tab. <code>Alt+9</code> goes to the last tab, however many there are.</p>
-<p>Two keys close more than a tab. <code>Super+Shift+Q</code> is the desktop&#x27;s key for closing a window: on Firefox it closes the whole window with every tab in it. If that happens, open Firefox again and press <code>Ctrl+Shift+N</code>: it brings back the closed window, tabs and all.</p>
-<p>New tabs and the start page are empty on purpose: a blank page, no news, no sponsored tiles. The cursor waits in the address bar.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>Firefox without the mouse</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the difference between an archive and compression, and which of the two does tar do? <span class="from">· <a href="archives.html">Many files in one: tar and compression</a></span></p><details><summary>show answer</summary><p>An archive puts many files, with their paths, bits and dates, into one file and makes nothing smaller. Compression writes bytes in a shorter form that can be turned back exactly. tar only archives; gzip, zstd or xz compress the result.</p></details></div><div class="quiz"><p>A symbolic link notes -&gt; /home/you/notes.md exists. You remove notes.md and later make a new, different file with that name. What does the link show now, and what would a hard link have shown? <span class="from">· <a href="links-and-inodes.html">A name is not the file: links</a></span></p><details><summary>show answer</summary><p>The symbolic link shows the new file: it holds only the path, and follows whatever has that name. A hard link holds the inode, so it would still show the old contents.</p></details></div><div class="quiz"><p>Different programs, such as rm, wc and ls, end their error with the very same words, &quot;No such file or directory&quot;. Why? <span class="from">· <a href="reading-errors.html">Read the error, not the panic</a></span></p><details><summary>show answer</summary><p>A program asks the system to do the work on a file, and the system answers a failure with a number. The sentence for each number comes from one list that all programs share, so the wording is the same whoever prints it.</p></details></div><h2 id="idea">idea</h2>
+<p>You know that a chord with <code>Super</code> belongs to Sway: Sway takes it before any window hears of it. Every other key goes to the window that has the focus. Firefox is such a window, and it has a problem of its own to solve. One window must hold many pages, and you want to move among them, close them and get them back without reaching for the mouse.</p>
+<p>Firefox is the only browser on this PC. It has no key on the desktop: press <code>Super+D</code>, type <code>fire</code> and press <code>Enter</code>.</p>
+<p class="term"><dfn>browser tab</dfn> one page inside a browser window, shown in the strip at the top. It has nothing to do with the Tab key.</p>
+<p class="term"><dfn>address bar</dfn> the box at the top of the window that shows the page&#x27;s address. You type a new address or a search there.</p>
+<p>A handful of keys do most of the work:</p>
+<table class="keys"><tr><td><kbd>Ctrl+T</kbd></td><td>a new tab, the cursor already in its address bar</td></tr><tr><td><kbd>Ctrl+W</kbd></td><td>close the tab in front</td></tr><tr><td><kbd>Ctrl+L</kbd></td><td>jump to the address bar; the whole address is selected</td></tr><tr><td><kbd>Ctrl+Tab</kbd></td><td>the next tab (with Shift: the one before)</td></tr><tr><td><kbd>Alt+1 to Alt+8</kbd></td><td>the tab at that place, counted from the left</td></tr><tr><td><kbd>Alt+9</kbd></td><td>the last tab, however many there are</td></tr><tr><td><kbd>Alt+Left, Alt+Right back and forward through the pages this tab has shown</kbd></td><td></td></tr><tr><td><kbd>Ctrl+R</kbd></td><td>load the page again</td></tr></table>
+<p>Closing is safe, because Firefox writes down what you close.</p>
+<p class="term"><dfn>session</dfn> the list Firefox keeps of every open window and tab, and of the ones closed lately. It is saved in your home while you browse.</p>
+<p><code>Ctrl+Shift+T</code> undoes the last close, whatever it was: a tab or a whole window. Press it again for the close before that. Firefox keeps the last 25 closed tabs of each window and the last 5 closed windows.</p>
+<p>Two keys close more than a tab. <code>Ctrl+Q</code> ends Firefox with every window; it sits beside <code>Ctrl+W</code>, so Firefox asks before it obeys. <code>Super+Shift+Q</code> is the desktop&#x27;s key for closing a window: on Firefox it closes the window with every tab in it, and when that was the only Firefox window, Firefox itself ends.</p>
+<p>New tabs and the first page are empty on purpose: a blank page, no news, no sponsored tiles. The cursor waits in the address bar. So after a start Firefox looks as if it had forgotten everything. It has not: the session of last time is still in its file.</p>
 <h2 id="example">example</h2>
-<p>Open a tab, close it by mistake, and bring it back.</p>
-<table class="keys"><tr><td><kbd>Super+D, fire, Enter</kbd></td><td>Firefox opens a window</td></tr><tr><td><kbd>Ctrl+T</kbd></td><td>a new tab, the cursor in its address bar</td></tr><tr><td><kbd>voidlinux.org, Enter</kbd></td><td>Void&#x27;s home page in that tab</td></tr><tr><td><kbd>Ctrl+W</kbd></td><td>the tab is gone</td></tr><tr><td><kbd>Ctrl+Shift+T</kbd></td><td>the tab is back, on the same page</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>the tab strip shows one tab again, with Void&#x27;s page title in it</pre></figure>
+<p>Open a tab, close it by mistake, and bring it back. Before the last line, say what you expect: a blank tab, or the page?</p>
+<table class="keys"><tr><td><kbd>Super+D, fire, Enter</kbd></td><td>Firefox opens a window</td></tr><tr><td><kbd>Ctrl+T</kbd></td><td>a new tab, the cursor in its address bar</td></tr><tr><td><kbd>voidlinux.org, Enter</kbd></td><td>Void&#x27;s home page in that tab</td></tr><tr><td><kbd>Ctrl+W</kbd></td><td>the tab is gone</td></tr><tr><td><kbd>Ctrl+Shift+T</kbd></td><td>the tab is back</td></tr></table>
+<p>The tab comes back on the same page, at its old place in the strip, and <code>Alt+Left</code> still goes back through what it showed before. Firefox did not open the address again in a new tab: it took the whole tab out of the list of closed ones.</p>
+<p>Now the case that surprises. Read all of it before you try it, because this lesson closes with the window.</p>
+<table class="keys"><tr><td><kbd>Super+Shift+Q</kbd></td><td>the only Firefox window closes: Firefox ends</td></tr><tr><td><kbd>Super+D, fire, Enter</kbd></td><td>Firefox starts with one blank tab</td></tr><tr><td><kbd>Ctrl+Shift+N</kbd></td><td>nothing happens</td></tr><tr><td><kbd>Ctrl+Shift+T</kbd></td><td>every tab of last time is back, this lesson too</td></tr></table>
+<p><code>Ctrl+Shift+N</code> reopens a window that was closed while Firefox went on running in another window. After a new start that list is empty, so the key has nothing to do. <code>Ctrl+Shift+T</code> looks further: when nothing was closed since the start, it brings back the whole session of last time. The same command is in the menus: press <code>Alt</code>, then History, Restore Previous Session.</p>
+<h2 id="deeper">deeper</h2>
+<p>Three programs may want the same key, and they are asked in a fixed order.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a key is pressed
+       |
+       v
+ Sway        a binding of its own (every Super chord)?   Sway acts
+       | no
+       v
+ Firefox     one of its reserved keys?                   Firefox acts
+       |       Ctrl+T  Ctrl+W  Ctrl+N  Ctrl+Q  F11
+       | no
+       v
+ the page    does the page&#x27;s own program take it?        the page acts
+       | no
+       v
+ Firefox     any other Firefox key (Ctrl+L, Ctrl+F ...)  Firefox acts</pre></figure>
+<p>A page is a program too, and Firefox lets it use the keyboard: a mail page may take <code>Ctrl+F</code> for its own search. Only a few keys are reserved, so that no page can stop you from opening or closing a tab. If a Firefox key does something odd on one site and works on the next, the page took it.</p>
+<p>Firefox is also more than one process. Each site runs in a process of its own, beside the main one that draws the window:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -e -o pid,ppid,comm | rg &#x27;firefox|Web&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> 7578     1 firefox
+ 7805  7737 WebExtensions
+ 8008  7737 Isolated Web Co
+ 8069  7737 Isolated Web Co
+ 8301  7737 Web Content
+ 8390  7737 Web Content</pre></figure>
+<p>Your numbers and the count of lines differ. <code>|</code> inside the quotes means &quot;or&quot; to <code>rg</code>. The lines under <code>firefox</code> are its helpers: pages, and the extensions. Their parent, 7737 here, is a small process that Firefox keeps only to start them. This is the process tree you met with <code>ps</code>, and it explains two things. A page that hangs or crashes takes its own process with it, and the other tabs go on. And closing a tab gives memory back, because its process ends. Firefox shows the same list itself: <code>Shift+Esc</code> opens a page with the memory and the processor share of each site.</p>
+<p>The session is a file in Firefox&#x27;s folder under <code>~/.config/mozilla/firefox</code>, saved again and again while you browse. That is why it outlives the process that wrote it, and why <code>Ctrl+Shift+T</code> can reach back past a restart. The limit: Firefox keeps one last session only. Start it, close it again, and the session before that is gone.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open Firefox. Load <code>voidlinux.org</code> in the first tab and <code>docs.voidlinux.org</code> in a second tab. Use <code>Alt+1</code> and <code>Alt+2</code> to jump between them. Close the second tab with the keyboard, bring it back, then put a third address, <code>man.voidlinux.org</code>, into the same tab without touching the mouse.</p>
-<details class="hint"><summary>show hint</summary><pre>Ctrl+L selects the whole address, so whatever you type replaces it.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+D, type fire, Enter: Firefox opens.
-Ctrl+L, type voidlinux.org, Enter.
-Ctrl+T, type docs.voidlinux.org, Enter.
-Alt+1 shows the first tab, Alt+2 the second.
-Ctrl+W closes the second tab; Ctrl+Shift+T brings it back.
-Ctrl+L, type man.voidlinux.org, Enter: the same tab now shows the manual pages.</pre></details>
+<p>Use the keyboard only.</p>
+<ol><li>Predict first. You open three tabs, on <code>voidlinux.org</code>, <code>docs.voidlinux.org</code> and <code>man.voidlinux.org</code>, then close the third and then the second. You press <code>Ctrl+Shift+T</code> once. Which page comes back, and where in the strip?</li><li>Do it. Then use <code>Alt+1</code>, <code>Alt+2</code> and <code>Alt+9</code> to move, and put a new address into the first tab without deleting the old one by hand.</li><li>Change one thing. Open a second Firefox window with <code>Ctrl+N</code>, load <code>voidlinux.org</code> in it, and close that window with <code>Super+Shift+Q</code>. Predict: does Firefox end? Which keys bring the window back?</li><li>Press <code>Shift+Esc</code> and find the row of the site that uses the most memory.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Closed things come back in the opposite order: the last one closed is the first to return. For step 3, count the Firefox windows that are left after the close.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. docs.voidlinux.org comes back, as the second tab. The last tab closed
+   is the first to return, and it returns to its old place. A second
+   Ctrl+Shift+T brings man.voidlinux.org back as the third.
+
+2. Ctrl+T, voidlinux.org, Enter. Ctrl+T, docs.voidlinux.org, Enter.
+   Ctrl+T, man.voidlinux.org, Enter. Ctrl+W, Ctrl+W, Ctrl+Shift+T.
+   Alt+1, then Ctrl+L: the address is selected, so what you type
+   replaces it. Enter loads it in the same tab.
+
+3. Firefox does not end: the first window is still open, and Firefox
+   ends only with its last window. Ctrl+Shift+N reopens the closed
+   window, and so does Ctrl+Shift+T, because that close was the last
+   thing closed.
+
+4. Shift+Esc opens a tab with one row for each process: its name, its
+   memory and its share of the processor. The numbers are yours.
+   Ctrl+W closes that tab like any other.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which keys jump to the address bar and select the whole address?</p><details><summary>show answer</summary><p>Ctrl+L</p></details></div>
-<div class="quiz"><p>Which keys go to the last tab, however many are open?</p><details><summary>show answer</summary><p>Alt+9</p></details></div>
-<div class="quiz"><p>You pressed Super+Shift+Q on Firefox and lost ten tabs. What brings them back?</p><details><summary>show answer</summary><p>Open Firefox again and press Ctrl+Shift+N: the closed window comes back with its tabs.</p></details></div>
+<div class="quiz"><p>In Firefox you close tab A, then tab B, then tab C. You press Ctrl+Shift+T once. Which tab comes back, and why that one?</p><details><summary>show answer</summary><p>C. Firefox keeps closed tabs in the order they were closed and gives back the last one first; a second press brings B, a third A.</p></details></div>
+<div class="quiz"><p>On this PC you press Super+Shift+Q on the only Firefox window and lose ten tabs. You start Firefox again and see one blank tab. What brings the tabs back, and why does Ctrl+Shift+N not do it?</p><details><summary>show answer</summary><p>Ctrl+Shift+T, or History, Restore Previous Session. Firefox ended with its last window, and the list of closed windows that Ctrl+Shift+N reads starts empty in a new run. Ctrl+Shift+T falls back to the saved session of the last run.</p></details></div>
+<div class="quiz"><p>Firefox has the focus and you press Super+D. Does Firefox ever see that key? Explain.</p><details><summary>show answer</summary><p>No. Sway looks at every key first and has a binding for Super+D, so it opens the launcher and passes nothing on. Only keys Sway has no binding for reach the focused window.</p></details></div>
+<div class="quiz"><p>On one web page Ctrl+F opens the page&#x27;s own search box, not Firefox&#x27;s find bar, yet Ctrl+T still opens a new tab there. Why the difference?</p><details><summary>show answer</summary><p>A page may take most keys before Firefox acts on them, and this page took Ctrl+F. Ctrl+T is one of the few keys Firefox reserves, so no page can take it.</p></details></div>
+<div class="quiz"><p>One Firefox tab hangs on a heavy page while the other tabs still scroll and load. What about the way Firefox runs makes that possible?</p><details><summary>show answer</summary><p>Each site runs in a process of its own. The hanging page keeps only its own process busy; the main process and the other sites&#x27; processes go on.</p></details></div>
+<div class="quiz"><p>In Firefox on this PC, which keys go straight to the address bar with the whole address selected, and which go to the last tab?</p><details><summary>show answer</summary><p>Ctrl+L for the address bar, and Alt+9 for the last tab (Alt+1 to Alt+8 pick a tab by its place).</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Super+Shift+Q</code> to close one tab: it closes the whole window. Use <code>Ctrl+W</code> for one tab.</li><li>Clicking into the address bar and deleting the old address by hand: <code>Ctrl+L</code> selects all of it at once.</li><li>Trying <code>Ctrl+1</code> to pick a tab: Firefox on Linux uses <code>Alt+1</code>.</li></ul>
+<ul><li>Pressing <code>Super+Shift+Q</code> to close one tab. It closes the window with every tab, because Sway knows windows, not tabs. Use <code>Ctrl+W</code>; if it happened, <code>Ctrl+Shift+T</code> brings the tabs back.</li><li>Pressing <code>Ctrl+Shift+N</code> after starting Firefox again and concluding the tabs are lost. That key only knows windows closed in this run. <code>Ctrl+Shift+T</code> restores the last session.</li><li>Starting and closing Firefox twice before restoring. Only one old session is kept, so the second start replaced the one you wanted. Restore first, then go on.</li><li>Trying <code>Ctrl+1</code> to pick a tab. Here the tab numbers are on <code>Alt</code>: <code>Alt+1</code> to <code>Alt+9</code>.</li><li>Clicking into the address bar and deleting the old address by hand. <code>Ctrl+L</code> selects all of it, and typing replaces it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Keys with <code>Super</code> go to Sway; all others go to the focused window, and in Firefox a page may take most of them before Firefox does.</li><li><code>Ctrl+T</code>, <code>Ctrl+W</code>, <code>Ctrl+L</code> and <code>Alt+</code> a number open, close, address and pick tabs.</li><li>Firefox keeps a session of open and closed tabs in a file, so <code>Ctrl+Shift+T</code> undoes a close, even the close of the whole program.</li><li>Each site runs in its own process: one bad page cannot stop the others, and <code>Shift+Esc</code> shows what each one costs.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the address bar as a search box, finding a word in a page, and your history and downloads.</p><button class="finish" data-id="firefox-keys" data-after="archives"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the address bar itself, which decides for every line you type whether it is an address or a search, and the lists Firefox keeps of where you have been.</p><button class="finish" data-id="firefox-keys" data-after="archives"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

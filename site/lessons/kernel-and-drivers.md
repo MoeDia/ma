@@ -176,7 +176,7 @@ a: `lsmod` lists only modules that were loaded from files. The `nvme` driver is 
 ```
 
 ```quiz
-q: On Void, a kernel update has just finished and the PC was not restarted. Which kernel is running, and why can the new one not simply take over?
+q: On Void, a kernel update has just finished and the PC was not restarted. Which kernel is running, and why can the new one not take over at once?
 a: The old one. The kernel is loaded into memory once, when the PC starts, and it is the program that runs everything else, so it cannot be swapped while it runs. The new file on the disk is used at the next start.
 ```
 

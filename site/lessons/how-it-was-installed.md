@@ -80,7 +80,7 @@ During the install there are two trees, and the trick is that one is mounted ins
       └── home/you/              made by the script in the chroot
 ```
 
-Mounting is the idea from the lesson on the file tree: a filesystem appears under a folder. The installer uses it to reach a disk that is not yet a system. After the restart the same ext4 filesystem is mounted at `/` instead, and what was `/mnt/etc` is simply `/etc`.
+Mounting is the idea from the lesson on the file tree: a filesystem appears under a folder. The installer uses it to reach a disk that is not yet a system. After the restart the same ext4 filesystem is mounted at `/` instead, and what was `/mnt/etc` is `/etc`.
 
 Three things make the result trustworthy. First, the stick carries no desktop and no packages, only the installer, so every package is the current one from Void's repository. Second, each package is signed, and xbps checks the signature against Void's public key before it unpacks anything. A package changed on the way is refused, whichever server sent it. The installer copies that key into the new system, which is why `update` trusts the same signer. Third, the kernel hold in `/etc/xbps.d` is in place before the first package lands.
 

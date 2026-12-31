@@ -55,7 +55,7 @@ openssl passwd -6 -salt W7fPz0dK tulip
 ```output
 $6$Yb3xQ2aL$4CcGnv07cu0.pt3qbrY1...WNKfnVlynfOIVb522gNCVyScs/
 $6$Yb3xQ2aL$4CcGnv07cu0.pt3qbrY1...WNKfnVlynfOIVb522gNCVyScs/
-$6$W7fPz0dK$ntNQ4hJt7V.Ont830qp....TZtTi/ECPwnC1P.pBg8/ARGeXiqPQ/8O0
+$6$W7fPz0dK$ntNQ4hJt7V.Ont830qp....87ZtTi/ECPwnC1P.pBg8/ARGeXiqPQ/8O0
 ```
 
 Each line is 98 characters long and is shortened here. The same word with the same salt gives the same line, which is what makes checking possible. The same word with another salt gives a line with nothing in common.
@@ -83,7 +83,7 @@ A line of `/etc/shadow` has nine fields with colons between them. Drawn with the
   +- the account
 ```
 
-The repeating is deliberate. One login costs you a few thousandths of a second; an attacker pays the same for every single guess. A field that holds `!` or `*` in place of a hash fits no password at all: such an account cannot be logged in to with one. The service users, like `_lights`, are made that way.
+The repeating is deliberate. One login costs you a few thousandths of a second; an attacker pays the same for every single guess.
 
 How long does guessing take? Suppose an attacker who holds a hash can try a thousand million passwords a second. The table counts all possible passwords of each kind:
 
@@ -100,7 +100,7 @@ Four more small letters beat every trick with signs and capitals. And the table 
 
 On this PC the lock screen refuses a wrong password at once and allows any number of tries, but each one is typed by hand. The danger is the other kind of guessing. The disk is not encrypted, so someone who holds it can read `/etc/shadow` from another system and guess at full speed. That is one reason the account's password should be a passphrase.
 
-Web sites keep your password as this PC does, if they do it well, and you cannot check. Sites are broken into, and the stolen hashes are guessed at leisure. A password used on two sites then opens both. So every site gets its own, long and random. Nobody can remember those, and nobody has to: on this PC the extension Proton Pass in Firefox makes them, keeps them encrypted under one passphrase of yours, and fills them in. It fills a password in only on the site it belongs to, and it compares the site's real name, which a look-alike page cannot fake.
+Web sites keep your password as this PC does, if they do it well, and you cannot check. Sites are broken into, and a password used on two sites then opens both. So every site gets its own, long and random. Nobody can remember those, and nobody has to: on this PC the extension Proton Pass in Firefox makes them, keeps them encrypted under one passphrase of yours, and fills them in. It fills a password in only on the site it belongs to, and it compares the site's real name, which a look-alike page cannot fake.
 
 A second factor adds something you have to something you know: a code from an app on your phone, or a small key you plug in. A stolen password is then not enough. It does not help against a false page that asks for the code as well and uses it at once. A plugged-in key resists even that, because it too checks the site's name.
 
@@ -166,7 +166,7 @@ a: With the hashes in hand, attackers can guess at full speed, and a guessed pas
 
 ```quiz
 q: Which is harder to guess by trying every possibility: 8 characters drawn from all 94 keyboard signs, or 12 random small letters? Why?
-a: The 12 small letters. The count of possible passwords is the number of signs raised to the length: 26^12 is about fifteen times 94^8. Length multiplies the work with every added character; a larger set of signs helps much less.
+a: The 12 small letters. The count of possible passwords is the number of signs raised to the length: 26^12 is about sixteen times 94^8. Length multiplies the work with every added character; a larger set of signs helps much less.
 ```
 
 ```quiz

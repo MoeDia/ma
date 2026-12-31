@@ -154,7 +154,7 @@ In step 1 the chain is longer than Sway's: a system service stands between your 
 ## quiz
 ```quiz
 q: When a PC is switched on, the kernel is a file on the disk, yet reading files from a disk is the kernel's job. How does starting get round this circle?
-a: With a chain of ever larger programs. The main board's firmware can read just enough to load a boot loader; the boot loader can read just enough to load the kernel and the initramfs into memory; only then does the kernel take over.
+a: With a chain of ever larger programs. The main board's firmware can read only enough to load a boot loader; the boot loader can read only enough to load the kernel and the initramfs into memory; only then does the kernel take over.
 ```
 
 ```quiz

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Addresses and ports: who talks to whom</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>Addresses and ports: who talks to whom</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PC is plugged into a home network for the first time. Which three things must it learn before it can load a web page by name, and who tells it? <span class="from">· <a href="the-network.html">The network, one cable and dhcpcd</a></span></p><details><summary>show answer</summary><p>Its own address, the way out (the router&#x27;s address), and the name servers that turn names into addresses. The router tells it all three in the DHCP conversation, which the service dhcpcd holds on this PC.</p></details></div><div class="quiz"><p>A kernel update on Void has just finished, and <code>uname -r</code> still prints the old version. Is something wrong? <span class="from">· <a href="updates.html">Updates happen when you ask</a></span></p><details><summary>show answer</summary><p>No. The update changed files on the disk. The kernel that runs was loaded into memory when the PC started, so the new one runs only after a restart.</p></details></div><div class="quiz"><p><code>sudo echo test &gt; /etc/try.txt</code> answers &quot;Permission denied&quot; without asking for a password. Why? <span class="from">· <a href="root-and-sudo.html">Root, and borrowing its rights with sudo</a></span></p><details><summary>show answer</summary><p>The shell opens the file for <code>&gt;</code> before it starts any program, and the shell runs as you, who may not write in /etc. sudo, and with it the password question, never starts.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson gave this PC an address. Three problems remain. Data does not flow down a cable like water: many devices share the same cables, so each piece must say where it is going. One address is shared by many programs at once: Firefox, the music, an update. When something arrives for 192.168.1.20, which program is it for? And 192.168.1.20 is used in millions of homes. How can a server on the other side of the world answer yours?</p>
+<p class="term"><dfn>packet</dfn> a small piece of data with a label: the address it comes from and the address it goes to. Everything sent over a network is cut into packets, about 1500 bytes each, and put together again at the other end.</p>
+<p class="term"><dfn>port</dfn> a number from 1 to 65535 that names one conversation partner on a device. An address with a port, like <code>127.0.0.1:6600</code>, names one program.</p>
+<p>A program that waits for others listens on a port that is known in advance: 443 for HTTPS, 80 for HTTP, 53 for DNS. The program that starts a conversation is given a free port by the kernel for that one conversation, on this PC a number between 32768 and 60999. So every connection is four numbers: from address and port, to address and port. That is how the answers for ten browser tabs find the right tab.</p>
+<p class="term"><dfn>localhost</dfn> the address 127.0.0.1, which on every device means &quot;this same device&quot;. Packets sent there never leave the PC.</p>
+<p>Programs meant only for you listen on 127.0.0.1: the music service on port 6600, and this course itself, which a small program serves to Firefox on port 8417. A program that listens on <code>0.0.0.0</code> listens on every address the device has, and other devices can reach it.</p>
+<p class="term"><dfn>private address</dfn> an address from a range that anybody may use at home and that is never sent across the internet: 10.x.x.x, 172.16.x.x to 172.31.x.x, and 192.168.x.x.</p>
+<p class="term"><dfn>NAT</dfn> network address translation: the router puts its own public address on every packet that leaves the house, and puts yours back on the answer.</p>
+<p>Your address is unique only inside your home. The router holds the one public address that the provider gave it. It follows that you can start a conversation with the outside, and nobody outside can start one with you: an arriving packet that answers nothing is dropped.</p>
+<h2 id="example">example</h2>
+<p>See the doors that are open now. <code>ss</code> lists connections: <code>-t</code> for the usual kind (TCP), <code>-l</code> only those that listen, <code>-n</code> numbers as they are.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ss -tln</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      5          127.0.0.1:6600       0.0.0.0:*
+LISTEN 0      5          127.0.0.1:8417       0.0.0.0:*</pre></figure>
+<p>Two programs wait, both on 127.0.0.1: mpd, and the server of this course. No door is open to other devices.</p>
+<p>Now open one of your own. Python brings a small web server that hands out the files of the folder it starts in. It keeps its terminal, so open a second terminal for the other commands.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/net &amp;&amp; cd ~/try/net
+echo &quot;Meet at the north gate&quot; &gt; note.txt
+python3 -m http.server 8000 --bind 127.0.0.1</pre></figure>
+<p>In the second terminal, predict what is new in <code>ss -tln</code>, then ask for the file. <code>curl</code> fetches an address and prints what comes back; <code>-v</code> also prints what it does on the way.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ss -tln
+curl -v http://127.0.0.1:8000/note.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      5          127.0.0.1:6600       0.0.0.0:*
+LISTEN 0      5          127.0.0.1:8000       0.0.0.0:*
+LISTEN 0      5          127.0.0.1:8417       0.0.0.0:*
+*   Trying 127.0.0.1:8000...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8000) from
+  127.0.0.1 port 47806
+...
+Meet at the north gate</pre></figure>
+<p>The line that begins <code>* Established</code> is one line on the screen, and it holds the four numbers: to 127.0.0.1 port 8000, from 127.0.0.1 port 47806. Your program chose 8000. The kernel chose 47806 for curl, for this one conversation, and your number will differ. The first terminal shows a line for the request.</p>
+<p>Now the case that surprises. Leave the server running and start a second one on the same port. It ends by itself. Then stop the first with <code>Ctrl+C</code> and ask for the file again.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m http.server 8000 --bind 127.0.0.1
+curl http://127.0.0.1:8000/note.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>OSError: [Errno 98] Address already in use
+curl: (7) Failed to connect to 127.0.0.1:8000 after 0 ms: Could not
+connect to server</pre></figure>
+<p>The second server ends with a long complaint whose last line is the first one here. An address with a port names one program, so the kernel refuses to give the same pair to two. And with nobody listening, curl fails after 0 ms: the kernel itself answers &quot;nobody here&quot; at once. A wait of many seconds would mean something else: the packets got no answer at all.</p>
+<h2 id="deeper">deeper</h2>
+<p>An address is 32 bits: four bytes, each written as a number from 0 to 255. In <code>192.168.1.20/24</code> the <code>/24</code> says that the first 24 bits, three of the four numbers, name the network, and the last names the device on it. That is how the route table of the last lesson tells a neighbour from a stranger.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> this PC               router                     far server
+ 192.168.1.20          inside:  192.168.1.1       185.199.109.153
+                       outside: 203.0.113.7
+
+ from 192.168.1.20:47806 ---&gt; from 203.0.113.7:47806 ---&gt; to :443
+                              (the router notes the swap)
+ to   192.168.1.20:47806 &lt;--- to   203.0.113.7:47806 &lt;--- from :443</pre></figure>
+<p>The far server never sees 192.168.1.20. It sees the router&#x27;s public address, which this PC never sees in turn: no command here can print it. 203.0.113.7 stands in for it in the picture.</p>
+<p>Between the router and the far server are more routers, each passing the packet one step on. You can count them. Every packet carries a counter, the <code>ttl</code>. Each router takes one off, and a packet that reaches zero is thrown away, so that a lost packet cannot circle for ever. Most systems start the counter at 64.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ping -4 -n -c 1 voidlinux.org</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>PING voidlinux.org (185.199.109.153) 56(84) bytes of data.
+64 bytes from 185.199.109.153: icmp_seq=1 ttl=59 time=6.80 ms</pre></figure>
+<p>The answer arrived with 59 left: five routers stood between. <code>-4</code> asks for the four-number kind of address and <code>-n</code> for numbers without names. <code>traceroute -4 -n voidlinux.org</code> uses the counter as a tool. It sends packets that start at 1, then 2, then 3. Each one dies a router further away, and the router that throws it away sends a note back, which names it. A line of stars is a router that sends no note; it still passes packets on.</p>
+<p>The long addresses with colons that <code>ip -br addr</code> also shows are IPv6, the newer kind: 128 bits, enough for every device to have a public one. Whether your provider hands them out differs from home to home.</p>
+<h2 id="exercise">exercise</h2>
+<p>Use two terminals and the folder <code>~/try/net</code> from the example.</p>
+<ol><li>Start the server again, this time on port 8001: <code>python3 -m http.server 8001 --bind 127.0.0.1</code>. Predict the exact line that <code>ss -tln</code> gains, then look.</li><li>Fetch the note through the new port with <code>curl</code>.</li><li>Change one thing and predict: fetch it with <code>curl http://192.168.1.20:8001/note.txt</code>, with your own address from <code>ip -br addr</code> in place of 192.168.1.20. The PC is the same. Does it work?</li><li>Stop the server with <code>Ctrl+C</code>. Then read the counter: run <code>ping -c 1 127.0.0.1</code> and <code>ping -c 1</code> to your router. What <code>ttl</code> do you expect from each, and why?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 3, look at the Local Address column of ss -tln: on which address is the program listening? In step 4, ask how many routers a packet passes on the way to this same PC, and on the way to the router itself.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. LISTEN 0      5          127.0.0.1:8001       0.0.0.0:*
+
+2. curl http://127.0.0.1:8001/note.txt
+   Meet at the north gate
+
+3. curl http://192.168.1.20:8001/note.txt
+   curl: (7) Failed to connect to 192.168.1.20:8001 after 0 ms: Could
+   not connect to server
+
+   No. The program listens on 127.0.0.1 only, and 192.168.1.20 is
+   another address, though it belongs to the same PC. A door is an
+   address and a port together. This is what keeps mpd and the
+   course&#x27;s server away from other devices.
+
+4. ping -c 1 127.0.0.1
+   64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.012 ms
+   ping -c 1 192.168.1.1
+   64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.179 ms
+
+   Both 64: no router stands between this PC and itself, or between
+   it and the router. Only the times differ. (A router that starts
+   its counter at another number shows that number.)</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>One PC has one IP address, and a browser with ten tabs open to the same website. How does each answer from the site find the right tab?</p><details><summary>show answer</summary><p>Each connection has four numbers: the two addresses and two ports. The site&#x27;s port is the same for all, but the kernel gave each of the browser&#x27;s connections a different port on its own side, and each answer is addressed to that port.</p></details></div>
+<div class="quiz"><p>A program listens on <code>127.0.0.1:6600</code>. Can a phone on the same home network connect to it? Why?</p><details><summary>show answer</summary><p>No. 127.0.0.1 means &quot;this same device&quot; on every device, and packets sent there never leave it. To be reachable from other devices a program must listen on the PC&#x27;s network address or on <code>0.0.0.0</code>.</p></details></div>
+<div class="quiz"><p>At home, <code>curl</code> to an address and port fails at once with &quot;could not connect&quot;. Another time it waits many seconds and then gives up. What is the difference between the two cases?</p><details><summary>show answer</summary><p>Failing at once means the device was reached and its kernel answered that no program listens on that port. A long wait means no answer came back at all: no device at the address, or something on the way dropped the packets.</p></details></div>
+<div class="quiz"><p>Your PC&#x27;s address is 192.168.1.20, and so is a PC&#x27;s in another home. Why do the answers from a website not get mixed up between the two homes?</p><details><summary>show answer</summary><p>192.168.x.x addresses are private and never cross the internet. Each home&#x27;s router puts its own public address on packets that leave and reverses the swap for the answers (NAT). The website sees two different public addresses.</p></details></div>
+<div class="quiz"><p>A second program is started on a port where another already listens on the same address. What happens, and what rule explains it?</p><details><summary>show answer</summary><p>The second fails with &quot;Address already in use&quot;. An address with a port must name exactly one program, or the kernel could not know which of the two an arriving packet is for.</p></details></div>
+<div class="quiz"><p><code>ping</code> to a far server shows <code>ttl=59</code>, and <code>ping</code> to your own router shows <code>ttl=64</code>. What does the difference tell you?</p><details><summary>show answer</summary><p>Every router on the way takes one off the counter. If both started at 64, the far answer passed five routers and the router&#x27;s answer passed none.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading <code>0.0.0.0</code> in the Local Address column as &quot;nowhere&quot;. It means every address of the device: that door is open to other devices too. <code>127.0.0.1</code> is the one that is closed to them.</li><li>Trying to reach a program on another device with <code>127.0.0.1</code>. That address is always the device you are sitting at. Use the other device&#x27;s own address.</li><li>Looking for your public address in <code>ip -br addr</code>. It shows the private one. The public address lives on the router.</li><li>Reading stars in <code>traceroute</code> as &quot;the network is broken there&quot;. A router may pass packets on and still send no note back. If <code>ping</code> to the far end answers, the path works.</li><li>Closing the terminal of a server and wondering why its port is still taken. A program started with <code>&amp;</code> or in another window may still run. <code>ss -tlnp</code> adds the name and PID of your own programs.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Everything travels as packets, each labelled with a from and a to address.</li><li>A port names one program on an address; a connection is four numbers, two addresses and two ports.</li><li>127.0.0.1 is this device alone; what listens there cannot be reached from outside.</li><li>Home addresses are private; the router swaps in its public address on the way out and back, so conversations can only start from inside.</li><li><code>ss -tln</code> shows what listens, <code>ping</code> whether packets go there and back, <code>traceroute</code> the routers on the way.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: you type names, but packets need numbers. How a name becomes an address before any page loads.</p><button class="finish" data-id="ip-and-ports" data-after="the-network"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

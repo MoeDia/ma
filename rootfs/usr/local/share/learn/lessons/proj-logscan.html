@@ -2,69 +2,152 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the log scanner</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: the log scanner</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Is a bug a gap or a crash? <span class="from">· <a href="debugging-method.html">A bug is found by method</a></span></p><details><summary>show answer</summary><p>A gap between what you expected and what really happened. A crash is only one kind.</p></details></div><div class="quiz"><p>Do the lines after the failing one in a try block run? <span class="from">· <a href="try-except.html">Try one step, and catch its failure</a></span></p><details><summary>show answer</summary><p>No, they are skipped.</p></details></div><div class="quiz"><p>In which order does Python look for a name that is read inside a function? <span class="from">· <a href="scope.html">A name lives in a place</a></span></p><details><summary>show answer</summary><p>First among the local names of the running call, then among the global names of the file, then among the names Python itself brings, such as <code>print</code> and <code>len</code>. The first place that has the name answers.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new today. You build one small program from the last few lessons. It uses a pattern, an exception, a small function and a method for finding what went wrong.</p>
-<p>The program reads a log of backup lines. It adds up the sizes, counts the lines it cannot read, and prints a short report.</p>
-<p>Four ideas work together. A pattern finds the digits and says nothing when there are none, so the function must say it: <code>raise ValueError(line)</code> gives the problem a name. <code>try</code> and <code>except</code> keep one bad line from stopping the whole run, and the loop counts what it caught. When a result looks wrong, you ask the debugging question: what did each piece receive, and what did it give back?</p>
-<p>Build it in three pieces and run after each one:</p>
-<ul><li>The log: write <code>backup.log</code> with five lines, one of them broken.</li><li><code>size(line)</code>: takes a line and returns its size in megabytes, or raises <code>ValueError</code> when the line has none.</li><li>The loop: add the sizes, count the bad lines, print both.</li></ul>
+<main><article><p class="label">programming · 35 min</p><h1>Project: the log scanner</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program prints 406 where you worked out 626 by hand, and its input is a list of three numbers, one of them 220. What does the size of the gap tell you, and what would you look at next? <span class="from">· <a href="debugging-method.html">A bug is found by method</a></span></p><details><summary>show answer</summary><p>The gap is 220, exactly one of the inputs, so that one item is probably never added, and the rest of the sum works. Look at which items the loop visits, not at the adding.</p></details></div><div class="quiz"><p>What does counts.get(&quot;pink&quot;, 0) give when pink is not a key? <span class="from">· <a href="small-project.html">A small tool, one piece at a time</a></span></p><details><summary>show answer</summary><p>0</p></details></div><div class="quiz"><p>A Python program prints a set of three words, and the order differs each time the program runs. Is that a fault, and what do you do when the order matters? <span class="from">· <a href="data-structures.html">Sets and tuples</a></span></p><details><summary>show answer</summary><p>It is not a fault. A set promises which values it holds and nothing about order: the places come from the hashes of the values, which differ between runs for strings. Print <code>sorted(the_set)</code> to get a list in a fixed order.</p></details></div><h2 id="idea">idea</h2>
+<p>This project joins the last five lessons in one small program: a dataclass, a generator, type hints, an exception that is raised in one place and caught in another, and the method for the moment a number looks wrong.</p>
+<p>A backup program writes one line to a log for each run, such as <code>ok 120 MB</code>. Some lines are broken. The scanner reads the log, adds up the megabytes, and reports every line it could not read. That last part is the heart of it. A scanner that skips bad lines quietly gives a total that looks right and is not. So the rule of the project is: every line ends up either in the total or in a list of bad lines that is shown.</p>
+<p>The program has three parts, and each has one job.</p>
+<ul><li><code>size(line)</code> knows the shape of one line. It returns the megabytes as an <code>int</code>, or raises <code>ValueError</code> when the line does not fit. It knows nothing about files.</li><li><code>entries(path)</code> is a generator. It walks the file one line at a time, asks <code>size</code>, catches the error, and yields one <code>Entry</code> for every line, good or bad.</li><li>The loop at the bottom knows the report. It adds, collects the bad entries, and prints.</li></ul>
+<p>An <code>Entry</code> holds the line&#x27;s number, its text, and <code>mb</code>, which is hinted <code>int | None</code>: the size, or <code>None</code> for a line that had none. The checker will then insist that the loop asks before it adds.</p>
+<p>One piece of writing is new. A generator is hinted by what it yields:</p>
+<p class="term"><dfn>Iterator</dfn> the hint for something that hands out values one at a time. A generator that yields entries is hinted <code>-&gt; Iterator[Entry]</code>. The name is imported with <code>from collections.abc import Iterator</code>.</p>
+<p>Build it in pieces, as before. Run after each piece, and run <code>pyright scan.py</code> as well: it is a second pair of eyes that costs one command.</p>
 <h2 id="example">example</h2>
-<p>A pattern pulls the digits, and a <code>try</code> catches the line that has none. Run <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code>, then save this as <code>digits.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>import re
-
-for text in [&quot;took 120 ms&quot;, &quot;took ? ms&quot;]:
-    found = re.findall(r&quot;\d+&quot;, text)
-    try:
-        print(int(found[0]))
-    except IndexError:
-        print(&quot;no number&quot;)</pre></figure>
-<p>Run <code>python3 digits.py</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>120
-no number</pre></figure>
-<p><code>found</code> is an empty list for the second line, so <code>found[0]</code> raises <code>IndexError</code>.</p>
-<h2 id="exercise">exercise</h2>
-<p>In <code>~/code/python</code>, make the log:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
-printf &#x27;ok 120 MB\nok 80 MB\nfailed\nok 50 MB\nok 250 MB\n&#x27; &gt; backup.log</pre></figure>
-<p>Then build <code>scan.py</code> in pieces.</p>
-<p>Piece 1: import <code>re</code> and write <code>size(line)</code>. It finds the digits with <code>re.findall(r&quot;\d+&quot;, line)</code>, raises <code>ValueError(line)</code> when there are none, and otherwise returns the first one as an <code>int</code>. Test it with <code>print(size(&quot;ok 120 MB&quot;))</code>: 120.</p>
-<p>Piece 2: replace that print with a loop over the lines of <code>backup.log</code>. Keep a <code>total</code> and a <code>bad</code> count, both starting at 0. Inside the loop, <code>try</code> to add <code>size(line)</code> to the total; on <code>ValueError</code>, add one to <code>bad</code>.</p>
-<p>Piece 3: print <code>total 500 MB</code> and <code>bad 1</code> from your two names.</p>
-<p>Then predict: change the broken line to <code>failed 7 times</code>. What does the report say now?</p>
-<details class="hint"><summary>show hint</summary><pre>The try and the except sit at the same indent, both inside the for. The raise stays in size; the count stays in the loop.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>import re
-
-
-def size(line):
-    found = re.findall(r&quot;\d+&quot;, line)
-    if not found:
+<p>The first piece, tried alone at its edges. In <code>~/code/python</code>, start <code>scan.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def size(line: str) -&gt; int:
+    words = line.split()
+    if len(words) != 3 or words[2] != &quot;MB&quot;:
         raise ValueError(line)
-    return int(found[0])
+    return int(words[1])
 
 
-total = 0
-bad = 0
-for line in open(&quot;backup.log&quot;):
+tries = [&quot;ok 120 MB&quot;, &quot;failed&quot;, &quot;failed 7 times&quot;, &quot;ok 80 mb&quot;, &quot;ok -5 MB&quot;]
+for line in tries:
     try:
-        total += size(line)
-    except ValueError:
-        bad += 1
+        print(size(line))
+    except ValueError as e:
+        print(&quot;bad:&quot;, e)</pre></figure>
+<p>Guess the five lines of output, the last one above all. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 scan.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>120
+bad: failed
+bad: failed 7 times
+bad: ok 80 mb
+-5</pre></figure>
+<p>A good line has exactly three words, and the third is <code>MB</code>. <code>failed</code> has one word. <code>failed 7 times</code> has three, and a number in the middle, but its last word is wrong: a number alone does not make a size. <code>ok 80 mb</code> fails for the same reason, since <code>&quot;mb&quot;</code> and <code>&quot;MB&quot;</code> are different strings.</p>
+<p>The last line is the surprise. <code>ok -5 MB</code> passes, and a backup of minus five megabytes goes into the total. Nothing in <code>size</code> forbids it: <code>int(&quot;-5&quot;)</code> is a number. A function accepts everything that its rules do not refuse, so a rule you did not write is not there. One more <code>if</code> would close this gap. First you have to see it, and you see it by trying the edges on purpose.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow the lines of the log through the finished program:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> backup.log      entries(path)                       the loop
 
-print(&quot;total&quot;, total, &quot;MB&quot;)
-print(&quot;bad&quot;, bad)
+ ok 120 MB  --&gt;  size gives 120     --&gt; Entry(1, .., 120)   --&gt; total
+ ok 80 MB   --&gt;  size gives 80      --&gt; Entry(2, .., 80)    --&gt; total
+ failed     --&gt;  size raises,       --&gt; Entry(3, .., None)  --&gt; bad
+                 caught: mb = None
+ ok 50 MB   --&gt;  size gives 50      --&gt; Entry(4, .., 50)    --&gt; total
+ ok 250 MB  --&gt;  size gives 250     --&gt; Entry(5, .., 250)   --&gt; total</pre></figure>
+<p>Each idea of the last lessons has a place in it.</p>
+<p>The generator makes it a stream. Only one line of the file is in memory at a time, so the log may be a few lines or a few million. The reading and the adding take turns, as the lesson on generators showed.</p>
+<p>The exception travels from the place that knows what is wrong to the place that knows what to do. <code>size</code> can tell that a line is broken, and cannot know whether that should end the run. <code>entries</code> knows that a broken line is normal in a log, so it catches the <code>ValueError</code>, and only that one. A typo in your own code still stops the program with its traceback.</p>
+<p>Why does <code>size</code> raise while <code>Entry</code> uses <code>None</code>? Both say &quot;no value&quot;. A raised error cannot be ignored by accident, which suits a function that may be called from anywhere. <code>None</code> in a field is quiet, which suits a stream that must go on, and it is safe here because of the hint. With <code>mb: int | None</code>, pyright refuses <code>total += entry.mb</code> until the loop has tested for <code>None</code>.</p>
+<p>The dataclass gives each line a shape with names. <code>entry.number</code> reads better than <code>entry[0]</code>, and <code>print(entry)</code> shows all three fields while you build.</p>
+<p>Last, the rule from the idea can be checked by counting: the lines in the total, plus the lines in <code>bad</code>, make the number of lines in the file. A report that shows both leaves nothing out.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>. Make the log first:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;ok 120 MB\nok 80 MB\nfailed\nok 50 MB\nok 250 MB\n&#x27; &gt; backup.log</pre></figure>
+<ol><li>Piece 1. Write <code>size</code> in <code>scan.py</code> and try it as in the example. Then remove the trial lines under it.</li><li>Piece 2. At the top, import <code>Iterator</code> from <code>collections.abc</code> and <code>dataclass</code> from <code>dataclasses</code>. Above <code>size</code>, write the dataclass <code>Entry</code> with <code>number: int</code>, <code>text: str</code> and <code>mb: int | None</code>. Under <code>size</code>, write the generator <code>entries(path: str) -&gt; Iterator[Entry]</code>. It opens the file and loops with <code>enumerate(f, 1)</code>. For each line it tries <code>size(line)</code>; on <code>ValueError</code> the size is <code>None</code>. It yields an <code>Entry</code> with the number, the stripped line and the size. Try it: loop over <code>entries(&quot;backup.log&quot;)</code> and print each entry.</li><li>Piece 3. Replace the trial loop. Start <code>total = 0</code> and <code>bad = []</code>. Loop over the entries with the one line <code>total += entry.mb</code> as the block. Before you run anything, predict what <code>pyright scan.py</code> says. Then run it.</li><li>Piece 4. Repair the loop: an entry without a size goes into <code>bad</code>, any other is added. After the loop print <code>total 500 MB</code>, then <code>bad 1</code>, then one line for each bad entry with its number and its text. Run pyright and the program.</li><li>Predict: in <code>backup.log</code>, change <code>failed</code> to <code>failed 7 times</code>. What does the report say now?</li><li>Now use the method. Put the log back with the <code>printf</code> line, then add a line with <code>printf &#x27;ok 1,200 MB\n&#x27; &gt;&gt; backup.log</code>. Work out the total you expect. Run the scanner. Measure the gap, find the smallest case, make one change, and run again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In entries, the try and the except are inside the for, around the
+one call of size. The yield comes after them, at the indent of the
+try. In the loop at the bottom, test with: if entry.mb is None. For
+step 6, the smallest case is one call: size(&quot;ok 1,200 MB&quot;). Put it
+in a print at the end of the file and read the last line of the
+traceback.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. Each entry prints like Entry(number=3, text=&#x27;failed&#x27;, mb=None).
 
-It prints:
-total 500 MB
-bad 1
+3. pyright reports the line:
+   Operator &quot;+=&quot; not supported for types &quot;int&quot; and &quot;int | None&quot;
+   The program would stop at line 3 of the log with a TypeError.
+   The checker said so before any line of the log was read.
 
-With &quot;failed 7 times&quot;, it prints total 507 MB and bad 0. The 7 looks like a size: a pattern only knows digits, not meaning. The fault is in the pattern, not in the loop.</pre></details>
+4. scan.py:
+
+   from collections.abc import Iterator
+   from dataclasses import dataclass
+
+
+   @dataclass
+   class Entry:
+       number: int
+       text: str
+       mb: int | None
+
+
+   def size(line: str) -&gt; int:
+       words = line.split()
+       if len(words) != 3 or words[2] != &quot;MB&quot;:
+           raise ValueError(line)
+       return int(words[1])
+
+
+   def entries(path: str) -&gt; Iterator[Entry]:
+       with open(path) as f:
+           for number, line in enumerate(f, 1):
+               try:
+                   mb = size(line)
+               except ValueError:
+                   mb = None
+               yield Entry(number, line.strip(), mb)
+
+
+   total = 0
+   bad = []
+   for entry in entries(&quot;backup.log&quot;):
+       if entry.mb is None:
+           bad.append(entry)
+       else:
+           total += entry.mb
+
+   print(&quot;total&quot;, total, &quot;MB&quot;)
+   print(&quot;bad&quot;, len(bad))
+   for entry in bad:
+       print(f&quot;  line {entry.number}: {entry.text!r}&quot;)
+
+   total 500 MB
+   bad 1
+     line 3: &#x27;failed&#x27;
+
+   pyright: 0 errors.
+
+5. The same total and count, with line 3: &#x27;failed 7 times&#x27;. The 7
+   is not taken for a size, because the third word is not MB.
+
+6. Expected: 500 + 1200 = 1700. The scanner prints
+
+   total 500 MB
+   bad 2
+     line 3: &#x27;failed&#x27;
+     line 6: &#x27;ok 1,200 MB&#x27;
+
+   The gap is 1200, exactly the new line, and the report shows that
+   line under bad. Nothing was lost quietly. The smallest case,
+   print(size(&quot;ok 1,200 MB&quot;)) at the end of the file, ends in
+   ValueError: invalid literal for int() with base 10: &#x27;1,200&#x27;
+   The guess: int cannot read the comma. The one change, in size:
+
+       return int(words[1].replace(&quot;,&quot;, &quot;&quot;))
+
+   Now: total 1700 MB, bad 1. Remove the trial print, and put the
+   log back with the first printf.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does raise ValueError(line) do in size?</p><details><summary>show answer</summary><p>It stops the function and reports the problem to its caller.</p></details></div>
-<div class="quiz"><p>Where does the count of bad lines grow?</p><details><summary>show answer</summary><p>In the except block.</p></details></div>
-<div class="quiz"><p>What does re.findall return when nothing matches?</p><details><summary>show answer</summary><p>An empty list.</p></details></div>
+<div class="quiz"><p>A Python function <code>size(line)</code> raises <code>ValueError</code> for a broken line, and the loop that calls it catches the error and counts the line as bad. Why not let <code>size</code> return 0 for a broken line?</p><details><summary>show answer</summary><p>A 0 would be added to the total like any size, and the broken line would vanish without a trace. An exception cannot be mistaken for a value: the caller must decide what a broken line means, and here it records the line so the report can show it.</p></details></div>
+<div class="quiz"><p>A Python generator reads a log file and has a <code>try</code> around the one call that may fail, inside its <code>for</code> loop. What would change if the <code>try</code> were around the whole <code>for</code> loop?</p><details><summary>show answer</summary><p>The first broken line would raise out of the loop, the <code>except</code> would run once, and the lines after it would never be read. With the <code>try</code> inside the loop, only that one line&#x27;s step is skipped and the loop goes on to the next line.</p></details></div>
+<div class="quiz"><p>In Python, a dataclass field is hinted <code>mb: int | None</code>, and a loop says <code>total += entry.mb</code>. What does a type checker report, and what makes it accept the line?</p><details><summary>show answer</summary><p>It reports that <code>+=</code> is not supported for <code>int</code> and <code>None</code>, because <code>mb</code> may be <code>None</code> on some entry. Testing first, with <code>if entry.mb is None:</code> and the adding in the <code>else</code> block, satisfies it: there the checker knows <code>mb</code> is an <code>int</code>.</p></details></div>
+<div class="quiz"><p>A function that reads the megabytes from a log line accepts the line <code>ok -5 MB</code> and returns -5. The code has no mistake in it. What is wrong, and how is such a gap found?</p><details><summary>show answer</summary><p>No rule in the function refuses a negative size, and a function accepts whatever its rules do not refuse. The gap is found by trying edge cases on purpose, such as a negative number, an empty line and a wrong unit, before trusting the function with real data.</p></details></div>
+<div class="quiz"><p>A report of a log scanner shows a total and also lists every line it could not read. Why is the list worth printing when the total is what was asked for?</p><details><summary>show answer</summary><p>Without it a wrong total cannot be told from a right one. A line that was skipped leaves a gap in the total exactly as large as its value, and the list shows at once which line that was. Every line should end up in the total or in the list.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Putting the <code>try</code> around the whole <code>for</code>: the first bad line ends the loop, and the later lines are never read. Put the <code>try</code> inside the loop, around the one step.</li><li>Catching every error with a bare <code>except:</code>: a typo in your own code is hidden and counted as a bad line. Name <code>ValueError</code>.</li><li>Printing a line straight from the file: each line ends in a newline, so <code>print</code> shows an empty line after it. Use <code>line.strip()</code> when you print it.</li></ul>
+<ul><li>Catching every error with a bare <code>except:</code>. A typo in your own code is then counted as a bad line, and the report is quietly wrong. Name <code>ValueError</code>.</li><li>Skipping bad lines without recording them. The total is too small and nothing says so. Count them and show them.</li><li>Printing inside <code>size</code> or <code>entries</code>. The functions can then be used for nothing else, and the output cannot be arranged. Let them return and yield; print in one place.</li><li>Putting the <code>try</code> around the whole <code>for</code> loop. The first bad line ends the loop, and the lines after it are never read. Put it inside the loop, around the one call of <code>size</code>.</li><li>Walking <code>entries(...)</code> twice to get the total and then the bad lines. The second walk needs a new call, and the file is read again. One loop can collect both.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Give each part one job: a function that knows one line, a generator that knows the file, a loop that knows the report.</li><li>Raise where the problem is known; catch where there is something sensible to do about it.</li><li>A value that may be missing is hinted <code>X | None</code>, and the checker then makes every user ask first.</li><li>A scanner accounts for every line: in the total, or in a list that is shown.</li><li>Try each piece at its edges before the next piece is built on it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: regular expressions, patterns that find text when plain words are not enough.</p><button class="finish" data-id="proj-logscan" data-after="debugging-method"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: regular expressions. <code>size</code> found the number by cutting the line at spaces, which works while every line has the same three words; a pattern describes the shape of a line directly.</p><button class="finish" data-id="proj-logscan" data-after="debugging-method"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

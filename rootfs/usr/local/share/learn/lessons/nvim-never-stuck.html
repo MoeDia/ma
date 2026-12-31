@@ -2,45 +2,98 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Never stuck in the editor</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Never stuck in the editor</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In git, the same text is saved in two files with different names and both are committed. How many blob objects does git store for them, and why? <span class="from">· <a href="git-inside.html">Inside .git: how a commit is stored</a></span></p><details><summary>show answer</summary><p>One. A blob holds only content, and its name is the hash of that content. The same content gives the same name, so the object exists once; the tree lists two file names that both point at it.</p></details></div><div class="quiz"><p>You are on branch <code>idea</code> in git and make a commit. What happens to the branch <code>main</code>? <span class="from">· <a href="git-branches.html">A branch as a safe experiment</a></span></p><details><summary>show answer</summary><p>Nothing. A new commit moves only the branch that <code>HEAD</code> names, here <code>idea</code>. <code>main</code> keeps pointing at the commit it pointed at before.</p></details></div><div class="quiz"><p>A PC has a hardware clock on the board and a system clock in the kernel. Why does it need both? <span class="from">· <a href="time-and-clock.html">What time it is, and how the PC knows</a></span></p><details><summary>show answer</summary><p>The system clock is a count in memory, lost when the power goes. The hardware clock runs on a battery while the PC is off, and the kernel reads it once at the start to know where to begin counting.</p></details></div><h2 id="idea">idea</h2>
-<p>Neovim is the editor on this PC. It has modes, and in its resting mode every key is a command, not a letter.</p>
-<p class="term"><dfn>normal mode</dfn> Neovim&#x27;s resting mode: each key is a command (move, delete, save); nothing is typed into the file</p>
-<p class="term"><dfn>insert mode</dfn> the mode where keys type text into the file; i enters it, Esc leaves it</p>
-<p>The status line at the bottom names the mode at its left: Normal or Insert. In a narrow window it shrinks to N or I. When you feel lost, press Esc twice. You are back in normal mode, and every way out starts there.</p>
-<p>A colon opens the command line at the bottom of the screen. <code>:w</code> saves. <code>:q</code> leaves. <code>:wq</code> does both. <code>:q!</code> leaves and throws your changes away. <code>:e!</code> stays, but throws the changes away and loads the file as it was last saved.</p>
-<p>If you type <code>:q</code> with unsaved work, Neovim refuses and says so in red: <code>E37: No write since last change</code>. Nothing is lost. Choose <code>:wq</code> to keep the work or <code>:q!</code> to drop it.</p>
-<p>Why modes at all? Neovim comes from Vi, an older editor, and keeps its idea: most time in an editor is spent moving and changing text, not typing it. So the plain letters do that work, with no Ctrl to hold.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Never stuck in the editor</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In git, the same text is saved in two files with different names and both are committed. How many blob objects does git store for them, and why? <span class="from">· <a href="git-inside.html">Inside .git: how a commit is stored</a></span></p><details><summary>show answer</summary><p>One. A blob holds only content, and its name is the hash of that content. The same content gives the same name, so the object exists once; the tree lists two file names that both point at it.</p></details></div><div class="quiz"><p>You are on branch <code>idea</code> in git and make a commit. What happens to the branch <code>main</code>? <span class="from">· <a href="git-branches.html">A branch as a safe experiment</a></span></p><details><summary>show answer</summary><p>Nothing. A new commit moves only the branch that <code>HEAD</code> names, here <code>idea</code>. <code>main</code> keeps pointing at the commit it pointed at before.</p></details></div><div class="quiz"><p>On a home PC, <code>ping -c 3</code> to the router&#x27;s address works, but <code>ping -c 3 voidlinux.org</code> says it cannot find the name. Which part is broken, and which parts are proven fine? <span class="from">· <a href="the-network.html">The network, one cable and dhcpcd</a></span></p><details><summary>show answer</summary><p>Names are broken: the name server does not answer, or the router has no way out. The cable, this PC&#x27;s address and the route to the router are proven fine, because the first ping needed all three.</p></details></div><h2 id="idea">idea</h2>
+<p>You have opened Neovim a few times by now, and followed the same spell each time: <code>i</code>, type, Esc, <code>:wq</code>. Without the spell the editor seems broken. Letters do not appear, lines vanish, and it will not close. Nothing is broken. Neovim makes two choices that other editors do not make, and once you know both, you can always tell where you are and how to get out.</p>
+<p>The first choice is modes. Most of the time spent in an editor goes on moving about and changing text, not on typing new text. So Neovim gives the plain keys to that work, and typing gets a mode of its own.</p>
+<p>The second choice is that you never edit the file itself.</p>
+<p class="term"><dfn>normal mode</dfn> Neovim&#x27;s resting mode: every key is a command, such as move, delete or undo. Nothing you press is typed into the text.</p>
+<p class="term"><dfn>insert mode</dfn> the mode where keys type text. <code>i</code> enters it at the cursor, <code>a</code> after the cursor, <code>o</code> on a new line below. Esc leaves it.</p>
+<p class="term"><dfn>buffer</dfn> Neovim&#x27;s copy of a file, kept in memory. You edit the buffer; the file on the disk changes only when you write the buffer to it.</p>
+<p>A colon in normal mode opens a command line at the bottom of the window, and Enter runs it. <code>:w</code> writes the buffer to the file. <code>:q</code> closes Neovim, but only if the buffer and the file are the same. <code>:wq</code> does both. <code>:q!</code> closes and throws the buffer away. <code>:e!</code> stays, throws your edits away, and loads the file into the buffer again.</p>
+<p>In normal mode, <code>u</code> undoes the last change and <code>Ctrl+R</code> does it again. <code>x</code> deletes the character under the cursor and <code>dd</code> the whole line.</p>
+<p>The status line at the bottom names the mode at its left end: Normal, Insert, Command. In a narrow window that shrinks to N, I, C. After the file&#x27;s name, <code>[+]</code> means the buffer holds changes that are not in the file.</p>
+<p>So being stuck comes down to two questions. Which mode am I in? Press Esc twice and the answer is normal mode, whatever it was before. Do I want the buffer kept? Then <code>:wq</code>. If not, <code>:q!</code>.</p>
 <h2 id="example">example</h2>
-<p>A script can drive Neovim with no window. Each <code>+&#x27;...&#x27;</code> is a command, as if typed after a colon. <code>normal! o</code> is the key o in normal mode: it opens a line below, then types the rest. The second run deletes a line with <code>dd</code>, then leaves with <code>:q!</code>, which throws that change away.</p>
+<p>Open a new file and follow the keys. Watch the left end of the status line, and the <code>[+]</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/nvim &amp;&amp; cd ~/code/nvim
-printf &#x27;one\n&#x27; &gt; notes.txt
-nvim --clean -n --headless +&#x27;normal! otwo&#x27; +&#x27;normal! othree&#x27; +&#x27;wq&#x27; notes.txt 2&gt;/dev/null
-cat notes.txt
-nvim --clean -n --headless +&#x27;normal! dd&#x27; +&#x27;q!&#x27; notes.txt 2&gt;/dev/null
-cat notes.txt</pre></figure>
+nvim notes.txt</pre></figure>
+<table class="keys"><tr><td><kbd>i</kbd></td><td>the status line says Insert: keys type text now</td></tr><tr><td><kbd>one Enter two</kbd></td><td>two lines of text; [+] appears after the name</td></tr><tr><td><kbd>Esc</kbd></td><td>the status line says Normal: keys are commands again</td></tr><tr><td><kbd>:w Enter</kbd></td><td>the bottom line reports 2L, 8B written; [+] is gone</td></tr><tr><td><kbd>o</kbd></td><td>a new line opens below, in insert mode</td></tr><tr><td><kbd>three</kbd></td><td>a third line; [+] is back</td></tr><tr><td><kbd>Esc</kbd></td><td>normal mode</td></tr></table>
+<p>A small list of words may appear while you type. It offers to finish the word; keep typing and it goes away. Now the case that surprises. The buffer has three lines and the file has two. Predict what <code>:q</code> does:</p>
+<table class="keys"><tr><td><kbd>:q Enter</kbd></td><td>Neovim stays open and prints two red lines and a third</td></tr><tr><td><kbd>Enter</kbd></td><td>the message goes away; the three lines are still there</td></tr><tr><td><kbd>:q! Enter</kbd></td><td>Neovim closes</td></tr></table>
+<p>The message was:</p>
+<figure class="code"><figcaption>output</figcaption><pre>E37: No write since last change
+E162: No write since last change for buffer &quot;notes.txt&quot;
+Press ENTER or type command to continue</pre></figure>
+<p><code>:q</code> refused because closing would have lost the third line without asking. The last line of the message is Neovim waiting for you to have read it: Enter goes on. Then <code>:q!</code> said: yes, lose it. Check what reached the disk:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat notes.txt</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>one
-two
-three
-one
-two
-three</pre></figure>
-<p>On this PC <code>cat</code> is bat, so the lines come inside a frame with line numbers. The words are the same.</p>
+two</pre></figure>
+<p>Only what <code>:w</code> wrote. The third line lived in the buffer alone, and the buffer went with Neovim.</p>
+<h2 id="deeper">deeper</h2>
+<p>Three things hold your text while you edit, and each command moves it between two of them:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> file on the disk            buffer in memory          the window
+ notes.txt                   Neovim&#x27;s copy             what you see
+
+      ---- nvim notes.txt ----&gt;   keys in insert mode,
+      &lt;-------- :w -----------    x, dd, u change only this
+      --------- :e! ---------&gt;
+
+      :q    closes if file and buffer are equal, refuses if not
+      :q!   closes and drops the buffer
+                                    |
+                                    v  every few moments
+                             swap file: unsaved changes, kept
+                             in ~/.local/state/nvim/swap</pre></figure>
+<p>The buffer is the reason <code>cat notes.txt</code> in another terminal shows the old text while you edit: the file has not changed yet. It is the same split as the working tree and the commits in git. Your work is in one place, the record in another, and one command copies between them.</p>
+<p>The swap file is Neovim&#x27;s protection against losing the buffer. While you type, Neovim keeps writing your unsaved changes to it. When Neovim closes in the normal way, the swap file is removed. If the terminal window is closed with Neovim still in it, or the power fails, the swap file stays. The next time you open that file, Neovim shows a full screen that starts with <code>E325: ATTENTION</code> and ends with a row of choices. <code>R</code> recovers the unsaved text into the buffer; write it with <code>:w</code>. The old swap file is still there, so the screen comes once more at the next opening: then <code>D</code> deletes it.</p>
+<p>If the same file is already open in another Neovim, the second one prints a short warning that it is ignoring the other&#x27;s swap file, and opens anyway. Two buffers of one file then exist, and whichever writes last wins. Close one of them.</p>
+<p><code>Ctrl+Z</code> is not undo here. As in the lesson on jobs, it pauses the program in front and gives you the prompt back. Neovim is still there, paused, buffer and all. <code>fg</code> brings it back.</p>
+<p>Two more places look like being stuck, and both are normal mode with something extra open. <code>:help</code> splits the window in two: <code>:q</code> closes the half you are in. <code>q:</code>, typed by accident for <code>:q</code>, opens a list of your past commands: <code>:q</code> closes that too. When several things are open at once, <code>:qa</code> closes all of them, and <code>:qa!</code> closes all and drops every buffer.</p>
+<p>When <code>:w</code> fails because the file is not yours to write, the buffer is still yours. <code>:w ~/copy.txt</code> writes it under another name, and nothing is lost.</p>
 <h2 id="exercise">exercise</h2>
-<p>Write a file of three lines in Neovim, save it and leave. First predict: in insert mode you type <code>:q</code>. Does Neovim close?</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/nvim</code> and press Enter. Type <code>nvim notes.txt</code> and press Enter. Press <code>dG</code> to empty the file from the example. Press i: the status line says Insert. Type one, Enter, two, Enter, three. Now type <code>:q</code> and look. Then press Esc, type <code>:wq</code> and press Enter. Type <code>cat notes.txt</code> and press Enter.</p>
-<details class="hint"><summary>show hint</summary><pre>In insert mode every key is typed into the file, the colon too.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>:q typed in insert mode lands in the file as text; it does not close anything. So after &quot;three&quot; the line reads &quot;three:q&quot;. Press Esc, then u to undo it, or x three times to remove it, and then :wq.
+<ol><li>Predict first: in insert mode you type <code>:q</code>. Does Neovim close? Open the file with <code>nvim notes.txt</code>, press <code>G</code> to go to the last line and <code>o</code> to open a new one, and type <code>three:q</code>.</li><li>Repair it without leaving: press Esc, then <code>x</code> twice, and look at the line. Then save and leave with <code>:wq</code>, and check with <code>cat notes.txt</code>.</li><li>Predict, then try: open the file again and press <code>dd</code> twice. What does the status line show after the name? Now type <code>:e!</code> and Enter. What is in the buffer, and what will <code>:q</code> do now?</li><li>Predict, then try: open the file, press <code>G</code>, then <code>o</code>, type <code>four</code>, press Esc, and press <code>Ctrl+Z</code>. Where are you? Run <code>cat notes.txt</code>. Is <code>four</code> in it? Come back with <code>fg</code> and leave with <code>:q!</code>.</li><li>Change one thing and predict again: do step 4 up to Esc, but then close the terminal window with <code>Super+Shift+Q</code>. Is the line <code>four</code> lost for good? Open a terminal, <code>cd ~/code/nvim</code>, and open the file. Recover the line, save it, leave, and open the file once more to delete the swap file.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In insert mode every key types, the colon too. A command line starts
+with a colon typed in normal mode. For step 4, the file changes only
+at :w. For step 5, read the row of choices at the bottom of the
+screen: R recovers, D deletes the swap file.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. No. In insert mode the colon and the q are text: the line
+   reads three:q.
 
-The file ends with exactly three lines: one, two, three.
+2. Esc leaves the cursor on the q. The first x deletes the q and
+   the cursor lands on the colon; the second x deletes that.
+   After :wq the file holds one, two, three.
 
-If you had made a mess and wanted the saved file back, :q! (leave without saving) or :e! (reload the saved file) both give you that. :w and :wq would save the mess.</pre></details>
+3. After the two dd, the buffer has one line and the status line
+   shows [+]. :e! loads the file again: three lines, and no [+].
+   :q closes without complaint, because buffer and file are equal.
+
+4. Ctrl+Z pauses Neovim and the prompt returns, with a line that
+   says Stopped. cat notes.txt shows one, two, three: four is in
+   the buffer of the paused Neovim, not in the file. fg brings
+   Neovim back with four still on the screen, and :q! drops it.
+
+5. Not lost. Neovim was told that its terminal had gone, kept the
+   swap file, and ended. Opening the file shows E325: ATTENTION
+   and the choices:
+
+   [O]pen Read-Only, (E)dit anyway, (R)ecover, (D)elete it, ...
+
+   R, then Enter, and the buffer holds one, two, three, four, with
+   [+]. :wq writes it. Open the file again: the same screen comes,
+   because the old swap file is still there. D deletes it, and
+   the file opens as usual. Leave with :q.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key brings you back to normal mode?</p><details><summary>show answer</summary><p>Esc</p></details></div>
-<div class="quiz"><p>Which command leaves and throws your changes away?</p><details><summary>show answer</summary><p>:q!</p></details></div>
-<div class="quiz"><p>What does Neovim do when you type :q with unsaved changes?</p><details><summary>show answer</summary><p>It refuses with E37: No write since last change. Use :wq or :q!.</p></details></div>
+<div class="quiz"><p>In Neovim you make changes, type <code>:q</code> and press Enter, and get &quot;E37: No write since last change&quot;. What is Neovim telling you, and what are your two choices?</p><details><summary>show answer</summary><p>The buffer, Neovim&#x27;s copy in memory, differs from the file on the disk, and closing would lose the difference. <code>:wq</code> writes the buffer to the file and closes; <code>:q!</code> closes and throws the changes away.</p></details></div>
+<div class="quiz"><p>You edit a file in Neovim for ten minutes without saving. In another terminal, <code>cat</code> shows the file&#x27;s old content. Why?</p><details><summary>show answer</summary><p>Neovim edits a buffer, a copy of the file kept in memory. The file on the disk is changed only by <code>:w</code>. Until then every other program still reads the old file.</p></details></div>
+<div class="quiz"><p>In Neovim, keys you press are not typed into the text, and some make lines vanish. Which mode are you in, and how do you get to a known state?</p><details><summary>show answer</summary><p>Normal mode, where every key is a command. Press Esc twice to be sure you are in normal mode and nothing is half typed, then <code>u</code> to undo what the stray keys changed, and <code>i</code> when you want to type.</p></details></div>
+<div class="quiz"><p>The terminal window is closed by accident while Neovim holds unsaved text. Is the text gone? What happens when the file is opened again?</p><details><summary>show answer</summary><p>Usually not. Neovim keeps writing unsaved changes to a swap file, and that file stays when Neovim does not close in the normal way. Opening the file again shows the E325 screen; <code>R</code> recovers the text into the buffer, and <code>:w</code> saves it.</p></details></div>
+<div class="quiz"><p>In Neovim you press <code>Ctrl+Z</code> hoping to undo, and find yourself at the shell prompt. What happened, and how do you get back?</p><details><summary>show answer</summary><p><code>Ctrl+Z</code> pauses the program in front and returns to the shell; Neovim is stopped, not closed, and still holds its buffer. <code>fg</code> brings it back. Undo is <code>u</code> in normal mode.</p></details></div>
+<div class="quiz"><p>What is the difference between <code>:q!</code> and <code>:e!</code> in Neovim?</p><details><summary>show answer</summary><p>Both throw away the changes in the buffer. <code>:q!</code> then closes Neovim. <code>:e!</code> stays open and loads the file from the disk into the buffer again, so you can start over from the last saved state.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing <code>:q</code> in insert mode: it goes into the file as text. Press Esc first.</li><li><code>:q!</code> when you meant <code>:wq</code>: your changes are gone, with no question asked. Read the command before you press Enter.</li><li>Ctrl+Z in normal mode, hoping to undo: it stops Neovim and hides it behind the shell. Type <code>fg</code> and press Enter to get it back; undo is u.</li></ul>
+<ul><li>Typing <code>:q</code> or <code>:wq</code> in insert mode. It goes into the text. Press Esc first, and look at the left end of the status line when in doubt.</li><li><code>:q!</code> when you meant <code>:wq</code>. The changes are gone with no question, because the <code>!</code> is the answer to the question. Read the command line before Enter.</li><li><code>Ctrl+Z</code> for undo. Neovim is paused behind the prompt and looks closed. Type <code>fg</code>; undo is <code>u</code>.</li><li>Closing the terminal window to get out. Unsaved text then lives only in a swap file, and the next opening greets you with the E325 screen. Leave with <code>:wq</code> or <code>:q!</code>.</li><li>Opening a second terminal and the same file again because the first Neovim seemed stuck. Two buffers of one file overwrite each other. Go back to the first, press Esc twice, and leave it properly.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Neovim has modes: in normal mode keys are commands, in insert mode they type. Esc always leads back to normal mode.</li><li>You edit a buffer in memory. <code>:w</code> writes it to the file, <code>:q</code> closes only if the two are equal, <code>:q!</code> drops the buffer, <code>:e!</code> loads the file again.</li><li>The status line shows the mode on the left and <code>[+]</code> when the buffer has unsaved changes.</li><li>Unsaved changes are also kept in a swap file, so a closed window or a power cut need not lose them.</li><li><code>Ctrl+Z</code> pauses Neovim and <code>fg</code> brings it back; undo is <code>u</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: your first print, the first thing a Python program says.</p><button class="finish" data-id="nvim-never-stuck" data-after="git-inside"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: your first print, the first thing a Python program says, written in this editor.</p><button class="finish" data-id="nvim-never-stuck" data-after="git-inside"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,49 +2,128 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The whole system, once more</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 15 min</p><h1>The whole system, once more</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How can a computer check that the password you typed is right without having your password stored anywhere? <span class="from">· <a href="passwords-and-accounts.html">Passwords: how they are kept and broken</a></span></p><details><summary>show answer</summary><p>It stores only a hash of the password. At a login it hashes what you typed in the same way and compares the two hashes. A hash cannot be turned back into the password, so the stored line does not reveal it.</p></details></div><div class="quiz"><p>On Void, <code>ps</code> shows that the program with PID 1 is runit and its parent is 0. What does the 0 mean, and why does PID 1 matter? <span class="from">· <a href="the-boot.html">The boot, from GRUB to the desktop</a></span></p><details><summary>show answer</summary><p>No process started it: the kernel did. Every other process descends from PID 1, so it is the root of the whole tree of processes.</p></details></div><div class="quiz"><p>Which keys put a zoomed page back to its own size? <span class="from">· <a href="firefox-reading-mode.html">Long reading, calm</a></span></p><details><summary>show answer</summary><p>Ctrl+0</p></details></div><h2 id="idea">idea</h2>
-<p>You now know the pieces of this PC. This lesson joins them into one map: a key you press, the program it starts, and the plain file that decides how it behaves.</p>
-<p class="term"><dfn>review</dfn> using what you learnt again, so it stays</p>
-<p>Almost every key lives in one file, <code>~/.config/sway/config</code>. Each <code>bindsym</code> line names a key and what it runs. Many of them run a small script in <code>~/.local/bin</code>, and each script uses one program:</p>
-<figure class="code"><figcaption>text</figcaption><pre>key              program               settings or script
-Super+Enter     foot                  ~/.config/foot/foot.ini
-Super+D          rofi, qalc            ~/.local/bin/launcher
-Super+V          cliphist, rofi        ~/.local/bin/clipboard
-Super+S          grim, slurp, satty    ~/.local/bin/shot
-Super+R          wf-recorder           ~/.local/bin/record
-Super+Escape     gtklock, swayidle     ~/.local/bin/lock
-Super+Shift+E    rofi, zzz             ~/.local/bin/power
-Super+/          rofi                  ~/.local/bin/keys
-Super+- / =      wpctl, eww            ~/.local/bin/level
-Super+Shift+- /= ddcutil, eww          ~/.local/bin/level
-Super+[ ] \      mpc, playerctl        ~/.local/bin/media
-Super+Shift+B    bluetui               ~/.local/bin/popup
-Super+M          wiremix               ~/.local/bin/popup
-Super+T          Transmission          ~/.config/transmission/</pre></figure>
-<p>Under the keys sits the system. runit starts the services linked in <code>/var/service</code>, and turnstile starts yours from <code>~/.config/service</code>. xbps installs and updates every package, when you type <code>update</code>. socklog keeps the logs in <code>/var/log/socklog/</code>. Your settings are plain files in your home; the system&#x27;s are in <code>/etc</code> and <code>/usr/local</code>, where updates do not overwrite them.</p>
-<p>When something misbehaves, walk the map backwards: the key, the line in the Sway config, the script, the program, its settings file, and last the service or the logs.</p>
+<main><article><p class="label">linux and this system · 25 min</p><h1>The whole system, once more</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How can a computer check that the password you typed is right without having your password stored anywhere? <span class="from">· <a href="passwords-and-accounts.html">Passwords: how they are kept and broken</a></span></p><details><summary>show answer</summary><p>It stores only a hash of the password. At a login it hashes what you typed in the same way and compares the two hashes. A hash cannot be turned back into the password, so the stored line does not reveal it.</p></details></div><div class="quiz"><p>On Void, <code>ps</code> shows that the program with PID 1 is runit and its parent is 0. What does the 0 mean, and why does PID 1 matter? <span class="from">· <a href="the-boot.html">The boot, from GRUB to the desktop</a></span></p><details><summary>show answer</summary><p>No process started it: the kernel did. Every other process descends from PID 1, so it is the root of the whole tree of processes.</p></details></div><div class="quiz"><p>What travels between you and your friend in Syncplay? <span class="from">· <a href="syncplay-and-mpv.html">Films with mpv, together with Syncplay</a></span></p><details><summary>show answer</summary><p>Only play, pause, the position and chat; each of you plays your own file.</p></details></div><h2 id="idea">idea</h2>
+<p>This part of the course had many lessons, and no one keeps that many separate facts. The problem of a review is to find the few ideas the facts hang on, so that a question you were never taught can still be answered. On this PC there are five.</p>
+<ol><li><strong>The process.</strong> Everything that runs is a process, with a parent, a user, an environment and limits, all handed down from its parent. The chain starts at PID 1, and the boot is that chain being built.</li><li><strong>The file.</strong> Everything that lasts is a file in one tree: programs, settings, logs, and also devices and the kernel&#x27;s own facts. A setting is a line of text in a file you can read.</li><li><strong>The check.</strong> Each time a process opens a file, the kernel compares the process&#x27;s user and groups with the file&#x27;s owner, group and bits. Root passes every check, and <code>sudo</code> borrows root for one command.</li><li><strong>The kernel in the middle.</strong> No program touches hardware. It asks the kernel, and a driver does the work.</li><li><strong>The message.</strong> Processes talk through sockets: a socket file for two programs on this PC, an address and a port for two machines.</li></ol>
+<p class="term"><dfn>layer</dfn> one level of a system, which offers something simple to the level above and uses the level below. A key press on this PC passes through five: the desktop, a program, a service, the kernel and the hardware.</p>
+<p>Two managers keep the layers in order. xbps manages files: every program on the disk came from a package, and <code>update</code> renews them all. runit manages processes: it starts each service and starts it again if it ends.</p>
+<p>On the desktop, almost every key is a line in <code>~/.config/sway/config</code>, and most lines run a small script in <code>~/.local/bin</code>:</p>
+<figure class="code"><figcaption>text</figcaption><pre>key                program               script or settings
+Super+Enter        foot                  ~/.config/foot/foot.ini
+Super+D            rofi, qalc            ~/.local/bin/launcher
+Super+V            cliphist, rofi        ~/.local/bin/clipboard
+Super+S            grim, slurp, satty    ~/.local/bin/shot
+Super+R            wf-recorder           ~/.local/bin/record
+Super+Escape       gtklock, swayidle     ~/.local/bin/lock
+Super+Shift+E      rofi, zzz             ~/.local/bin/power
+Super+/            rofi                  ~/.local/bin/keys
+Super+- / =        wpctl, eww            ~/.local/bin/level
+Super+Shift+- / =  ddcutil, eww          ~/.local/bin/level
+Super+[ ] \        mpc, playerctl        ~/.local/bin/media
+Super+Shift+B      foot, bluetui         ~/.local/bin/popup
+Super+M            foot, wiremix         ~/.local/bin/popup
+Super+T            Transmission          ~/.config/transmission/</pre></figure>
+<p>When something misbehaves, walk down the layers and ask the same question at each: is this link there, and does it get what it needs?</p>
 <h2 id="example">example</h2>
-<p>Let the key-help sheet confirm one row of the map.</p>
-<table class="keys"><tr><td><kbd>Super+/</kbd></td><td>the key list opens, read from the Sway config</td></tr><tr><td><kbd>type: record</kbd></td><td>the list narrows to the recording key</td></tr><tr><td><kbd>Esc</kbd></td><td>the list closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>Super+R   record</pre></figure>
-<p><code>$bin</code> is <code>~/.local/bin</code>, so the key runs <code>~/.local/bin/record</code>, which runs wf-recorder.</p>
+<p>Follow one key, <code>Super+0</code>, which mutes the sound, through every layer. Each command shows one link.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -n &#x27;mod+0&#x27; ~/.config/sway/config
+grep -n &#x27;set-mute&#x27; ~/.local/bin/level
+ls -lg $XDG_RUNTIME_DIR/pipewire-0
+sv status ~/.config/service/pipewire</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>71:bindsym --to-code --no-repeat $mod+0 exec $bin/level volume mute
+41:        mute)  wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+srwxr-xr-x - you you 22 Dec 11:55 /run/user/1000/pipewire-0
+run: /home/you/.config/service/pipewire: (pid 792) 774220s</pre></figure>
+<p>Read it from the top. Sway owns the keyboard, so it gets the key; line 71 of its config tells it to start the script <code>level</code>. Line 41 of that script runs <code>wpctl</code>, a small program that sends one request. The request goes through a socket file in your runtime folder. At the other end waits PipeWire, one of your own services, kept running by your <code>runsvdir</code>. PipeWire asks the kernel, and the kernel&#x27;s sound driver moves the hardware. Your numbers will differ.</p>
+<p>Now the question that surprises. At which step did this need root? At none. Every process in the chain is yours: Sway descends from your login, the script from Sway, and PipeWire from the supervisor that started at your login. The last link is a device file, and the check lets you through for a plain reason:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls -lg /dev/snd/controlC0
+id</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>crw-rw---- 116,17 root audio 22 Dec 11:55 /dev/snd/controlC0
+uid=1000(you) gid=1000(you) groups=1000(you),4(wheel),12(audio),
+13(video),25(input),993(bluetooth),994(_pipewire),996(_seatd),
+997(socklog)</pre></figure>
+<p>The sound device is open to the group <code>audio</code>, and the installer put you in it. The whole desktop works this way. It needs no root, because each device it uses is a file open to a group you belong to. <code>sudo</code> is left for the system&#x27;s own files and services.</p>
+<h2 id="deeper">deeper</h2>
+<p>All of it in one picture:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you press a key
+      |
+ Sway, your process                reads ~/.config/sway/config
+      |  starts
+ a script or program, yours        reads its settings in ~/.config
+      |  a socket, or straight to a device file
+ a service                         kept running by runit;
+      |  system calls              settings in ~/.config or /etc
+ the kernel: the check, drivers    options from GRUB, modules
+      |
+ hardware                          some of it runs firmware
+
+ beside the layers:   xbps put every program file in place
+                      the boot built the chain of processes
+                      the logs record what each layer said
+                      your backup holds the part that is only yours</pre></figure>
+<p>Five questions find most faults. Each belongs to a group of lessons, and each has its commands.</p>
+<ul><li><strong>Is it running?</strong> <code>ps -C NAME</code>, or <code>sv status</code> for a service. A service whose seconds stay small is crashing.</li><li><strong>As whom, and started by whom?</strong> <code>ps -o user,pid,ppid,args</code>. The parent tells you where its environment and limits came from.</li><li><strong>Which files does it read, and may it?</strong> Its settings file, and <code>ls -lg</code> on what it opens. <code>xbps-query -o</code> says whether a package owns a file, and so whether an update will replace it.</li><li><strong>What did it say?</strong> Sway and what it starts write to <code>~/.local/state/sway.log</code>; services to <code>/var/log/socklog</code>; the kernel to its own messages.</li><li><strong>Whom does it talk to?</strong> <code>ss -tulpn</code> for ports, <code>ls -lg</code> for a socket file, and for the network the order address, route, names.</li></ul>
+<p>The questions have an order for a reason. Each layer depends on the ones under it, so a fault low down shows up as many faults higher up. When the sound, the music keys and the mixer fail together, the common link below them, PipeWire, is the place to look, not three programs.</p>
+<p>Where did each layer get its settings? The same rule held in every lesson. What Void packages lives in <code>/usr</code> and is replaced by updates. What was decided for this PC lives in <code>/etc</code> and <code>/usr/local</code>. What is yours lives in your home. A change put in the right one of the three survives; a change put in <code>/usr</code> is gone at the next update.</p>
 <h2 id="exercise">exercise</h2>
-<p>Pick <code>Super+Shift+B</code> and <code>Super+0</code>. For each, find its line in the Sway config, the script or program it runs, and one more place it touches: a settings file, a service or a log.</p>
-<details class="hint"><summary>show hint</summary><pre>grep -n &#x27;Shift+b\|+0 &#x27; ~/.config/sway/config</pre></details>
-<details class="answer"><summary>show answer</summary><pre>grep -n &#x27;Shift+b\|+0 &#x27; ~/.config/sway/config
-  Super+Shift+B: exec $bin/popup bluetooth bluetui --ascii
-      bluetui talks to the bluetoothd system service: sudo sv status bluetoothd
-  Super+0: exec $bin/level volume mute
-      ~/.local/bin/level runs wpctl, which talks to PipeWire,
-      your own service: sv status ~/.config/service/pipewire</pre></details>
+<ol><li>Predict first: <code>Super+Shift+B</code> opens the Bluetooth window. Which layers does it pass, and is the service at the end yours or the system&#x27;s? Find each link: the line in the Sway config, the service with <code>ps -o user,pid,args -C bluetoothd</code>, and the driver with <code>lsmod</code>, where the module&#x27;s name starts with <code>bt</code>.</li><li>For that chain, say which of the five questions each command answered.</li><li>Change one thing. Take the brightness key, <code>Super+Shift+=</code>. Predict which link of the chain is missing this time. Check with <code>grep -n brightness ~/.config/sway/config</code>, <code>grep -n ddcutil ~/.local/bin/level</code> and <code>ls -lg /dev/i2c-*</code>.</li><li>For each fault, name the first question you would ask and the command: (a) the music keys do nothing; (b) <code>ping -c 3 1.1.1.1</code> works but no page loads; (c) <code>update</code> installed a kernel and <code>uname -r</code> shows the old one.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A system service runs as root and is watched by the system&#x27;s runsvdir. For step 3, ask whether brightness needs any program that keeps running.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. grep -n &#x27;Shift+b&#x27; ~/.config/sway/config
+
+   65:bindsym --to-code --no-repeat $mod+Shift+b exec $bin/popup
+   bluetooth bluetui --ascii              (one line, folded here)
+
+   ps -o user,pid,args -C bluetoothd
+
+   USER       PID COMMAND
+   root       749 /usr/libexec/bluetooth/bluetoothd -n
+
+   lsmod shows, among others:    btusb    81920  0
+
+   Sway starts the script popup, which opens a terminal window
+   running bluetui. bluetui asks bluetoothd, a system service that
+   runs as root. bluetoothd asks the kernel, whose module btusb
+   drives the adapter in a USB socket. Your numbers will differ.
+
+2. grep on the config and the script: which files does it read?
+   ps: is it running, and as whom? lsmod: is the kernel&#x27;s link
+   there? No command here asked what it said, or whom it talks to.
+
+3. grep -n brightness ~/.config/sway/config
+
+   72:bindsym --to-code $mod+Shift+minus exec $bin/level brightness -5
+   73:bindsym --to-code $mod+Shift+equal exec $bin/level brightness +5
+
+   grep -n ddcutil ~/.local/bin/level     shows the lines that run it
+
+   ls -lg /dev/i2c-*     prints about twenty lines, most like
+
+   crw-rw----  89,0 root video   22 Dec 11:55 /dev/i2c-0
+
+   The service is missing. ddcutil runs once, opens the device file
+   that leads to the monitor&#x27;s cable, sends the new level and ends.
+   Those files are open to the group video, which you are in. (One
+   has the group _lights: the card&#x27;s logo, from the lights lesson.)
+   So there is no sv status to ask here: the links are the key, the
+   script, a device file and the monitor.
+
+4. (a) Is it running?  sv status ~/.config/service/mpd
+   (b) Whom does it talk to? Numbers travel but names fail, so the
+       link is DNS: cat /etc/resolv.conf
+   (c) Is the new one running? No: the kernel in memory is the old
+       one until a restart. uname -r after the restart.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which file holds almost every key?</p><details><summary>show answer</summary><p>~/.config/sway/config, one bindsym line per key.</p></details></div>
-<div class="quiz"><p>Where do the system services live, and where do yours?</p><details><summary>show answer</summary><p>System: /etc/sv, enabled by links in /var/service. Yours: ~/.config/service, started by turnstile at login.</p></details></div>
-<div class="quiz"><p>The sound stopped. Name two checks, in order.</p><details><summary>show answer</summary><p>sv status ~/.config/service/pipewire, then wpctl status to see the outputs.</p></details></div>
-<div class="quiz"><p>Which command updates the whole PC?</p><details><summary>show answer</summary><p>update, which runs sudo xbps-install -Su and then icons.</p></details></div>
+<div class="quiz"><p>On Linux a program fails to open a file with &quot;Permission denied&quot;. Which two sets of facts did the kernel compare, and which command shows each?</p><details><summary>show answer</summary><p>The process&#x27;s user and groups, shown by <code>id</code> or <code>ps -o user</code>, and the file&#x27;s owner, group and permission bits, shown by <code>ls -l</code>. The kernel uses the first set of bits that fits: owner, then group, then others.</p></details></div>
+<div class="quiz"><p>On this Void PC, xbps and runit each manage one kind of thing. Which, and how do the two meet when a service is updated?</p><details><summary>show answer</summary><p>xbps manages files: it puts each package&#x27;s files on the disk and replaces them at an update. runit manages processes: it starts each service and restarts it when it ends. An update changes the file; the service keeps running the old program in memory until it, or the PC, is restarted.</p></details></div>
+<div class="quiz"><p>The volume keys, the music keys and the sound mixer all stop working at once on this PC. Where do you look first, and why there?</p><details><summary>show answer</summary><p>At PipeWire, with <code>sv status ~/.config/service/pipewire</code>. All three depend on that one service, and a fault in a lower layer shows as several faults above it. Checking the shared link first is quicker than checking three programs.</p></details></div>
+<div class="quiz"><p>You edit a settings file and the program behaves exactly as before. Give three different reasons the system part of this course would suggest.</p><details><summary>show answer</summary><p>The program reads its settings only when it starts, so it must be restarted or told to reload. The file you edited is not the one it reads, for example a packaged copy under /usr that an update replaces. Or the value is inherited, like a limit or an environment variable, and is set only at login.</p></details></div>
+<div class="quiz"><p>On this PC the volume and brightness keys work without <code>sudo</code>, but restarting the network service needs it. What is the difference?</p><details><summary>show answer</summary><p>The keys end at device files that are open to groups you belong to, such as audio and video, so the kernel&#x27;s check lets your own processes through. The network service is supervised by root&#x27;s runsvdir, and only root may talk to that supervisor.</p></details></div>
+<div class="quiz"><p>Where does a change to this Void system belong so that it survives updates: under /usr, under /etc and /usr/local, or in your home?</p><details><summary>show answer</summary><p>Never under /usr outside /usr/local: packages own those files and an update replaces them. A change for the whole PC goes in /etc or /usr/local; a change for you alone goes in your home.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Fixing the program first when a key does nothing: the key&#x27;s line may be wrong. Start at the Sway config.</li><li>Editing a file under <code>/usr/share</code> to change a setting: an update replaces it. Put your change in your home or in <code>/etc</code>.</li><li>Skipping the quiz because the lessons felt easy: recalling is what makes it stay.</li></ul>
+<ul><li>Fixing the program first when a key does nothing. The key&#x27;s line may be wrong, or its script. Start at the Sway config and walk down.</li><li>Editing a file under <code>/usr/share</code> to change a setting. An update replaces it. Put the change in your home or in <code>/etc</code>.</li><li>Reaching for <code>sudo</code> when a desktop program fails. The desktop runs as you from end to end; a program that needs root there has a different fault, and root only hides it.</li><li>Restarting the PC as the first answer. It often works, and it erases the evidence: the process that was stuck, and its last messages on the screen. Ask the five questions first.</li><li>Treating many faults as many problems. Look for the layer they share.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Five ideas carry the system: the process, the file, the kernel&#x27;s check, the kernel in the middle, and the message between processes.</li><li>A key press walks down the layers: Sway, a script or program, sometimes a service, the kernel, the hardware. A fault is in one link.</li><li>The desktop needs no root, because its devices are files open to your groups; <code>sudo</code> is for the system&#x27;s files and services.</li><li>xbps manages the files and runit the processes; <code>/usr</code> belongs to packages, <code>/etc</code> and <code>/usr/local</code> to this PC, your home to you.</li><li>Five questions find most faults: is it running, as whom, which files, what did it say, whom does it talk to.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the programming part begins, and the terminal you know becomes your workbench.</p><button class="finish" data-id="system-review" data-after="passwords-and-accounts"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the programming part begins: the commands you typed one at a time go into a file, and the file becomes a program.</p><button class="finish" data-id="system-review" data-after="passwords-and-accounts"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

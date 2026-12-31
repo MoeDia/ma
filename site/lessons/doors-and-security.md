@@ -102,7 +102,7 @@ The address in front of the port says who can knock. With no --bind the server l
 
 2. ss -tlnp
 
-   LISTEN 0  5  127.0.0.1:8000  0.0.0.0:*  users:(("python3",pid=14969,fd=3))
+   LISTEN 0 5  127.0.0.1:8000  0.0.0.0:*  users:(("python3",pid=14969,fd=3))
 
    curl http://127.0.0.1:8000/page.txt
 
@@ -117,7 +117,7 @@ The address in front of the port says who can knock. With no --bind the server l
 4. python3 -m http.server 8000
    ss -tlnp
 
-   LISTEN 0  5  0.0.0.0:8000  0.0.0.0:*  users:(("python3",pid=14982,fd=3))
+   LISTEN 0 5  0.0.0.0:8000    0.0.0.0:*  users:(("python3",pid=14982,fd=3))
 
    Now every device at home can fetch page.txt, and every other file
    in the folder the server was started in. One missing option
@@ -155,7 +155,7 @@ a: The guards against attacks in which one program reads another's memory throug
 
 ```quiz
 q: This PC is switched off and its disk is taken out and connected to another computer. Do the lock screen and the account password protect the files on it?
-a: No. The lock screen guards the running desktop, and the password is checked by this system when someone logs in. The disk is not encrypted, so another system simply reads the files.
+a: No. The lock screen guards the running desktop, and the password is checked by this system when someone logs in. The disk is not encrypted, so another system reads the files without asking for it.
 ```
 
 ```quiz

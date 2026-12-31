@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Saying what a value is: type hints</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 25 min</p><h1>Saying what a value is: type hints</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which two calls does a Python <code>for</code> loop make on the value it walks, and how does it know when to stop? <span class="from">· <a href="iterators-generators.html">One at a time: iterators and generators</a></span></p><details><summary>show answer</summary><p>It calls <code>iter()</code> once on the value to get an iterator, then <code>next()</code> on that iterator before every turn. When no value is left, <code>next</code> raises <code>StopIteration</code>, which the loop catches and treats as the end.</p></details></div><div class="quiz"><p>An insertion sort is given a list that is already sorted. How many comparisons does it need for n values, and why? <span class="from">· <a href="sorting-algorithms.html">How sorting works</a></span></p><details><summary>show answer</summary><p>n - 1. Each value is compared once with its left neighbour, found to be no smaller, and left where it is. This best case is O(n), though the worst case is quadratic.</p></details></div><div class="quiz"><p>In which order does Python look for a name that is read inside a function? <span class="from">· <a href="scope.html">A name lives in a place</a></span></p><details><summary>show answer</summary><p>First among the local names of the running call, then among the global names of the file, then among the names Python itself brings, such as <code>print</code> and <code>len</code>. The first place that has the name answers.</p></details></div><h2 id="idea">idea</h2>
+<p>Read the first line of a function: <code>def total(prices):</code>. Is <code>prices</code> a list of numbers, or a dictionary from a title to its price? Does the function return a number, or print one and return <code>None</code>? The line does not say. You find out by reading the body, or by running the program and waiting. A wrong argument then fails somewhere inside the function, on a line that is correct, or it does not fail at all: a function that doubles a number turns <code>&quot;ab&quot;</code> into <code>&quot;abab&quot;</code> without a word.</p>
+<p>The kind of each value can be written into that first line.</p>
+<p class="term"><dfn>type hint</dfn> a note in the code that names the kind of a value: <code>pages: int</code> for a parameter or a variable, <code>-&gt; float</code> after a function&#x27;s brackets for what it returns. Another word for it is annotation.</p>
+<p><code>def total(prices: list[float]) -&gt; float:</code> says that a list of floats goes in and a float comes out. A few forms cover most code. <code>list[str]</code> is a list of strings. <code>dict[str, int]</code> is a dictionary from strings to whole numbers. <code>tuple[str, int]</code> is a pair of a string and a whole number. <code>-&gt; None</code> marks a function that returns nothing.</p>
+<p class="term"><dfn>X | None</dfn> a hint for a value that is either of kind X or <code>None</code>. <code>-&gt; Book | None</code> is the honest hint of a search that may find nothing.</p>
+<p>The fact to hold on to: Python stores the hints and never checks them. A call with the wrong kind runs as before. The hints have two readers. One is a person, you in a month. The other is a program.</p>
+<p class="term"><dfn>type checker</dfn> a program that reads code without running it, works out the kind of every value from the hints and from the code itself, and reports each place where the kinds do not fit.</p>
+<p>The checker on this PC is <code>pyright</code>. In a terminal, <code>pyright file.py</code> prints its report. Neovim also runs it by itself on every Python file you open, and writes each message at the end of the line it belongs to, as soon as you leave insert mode with <code>Esc</code>.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>hints.py</code>. It holds two mistakes:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def total(prices: list[float]) -&gt; float:
+    result = 0.0
+    for p in prices:
+        result = result + p
+    return result
+
+
+def label(title: str, pages: int) -&gt; str:
+    return title + &quot;: &quot; + pages
+
+
+print(total([2.5, 4.0]))
+print(total(&quot;abc&quot;))</pre></figure>
+<p>Run it with Python first:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 hints.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>6.5
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/hints.py&quot;, line 13, in &lt;module&gt;
+    print(total(&quot;abc&quot;))
+          ~~~~~^^^^^^^
+  File &quot;/home/you/code/python/hints.py&quot;, line 4, in total
+    result = result + p
+             ~~~~~~~^~~
+TypeError: unsupported operand type(s) for +: &#x27;float&#x27; and &#x27;str&#x27;</pre></figure>
+<p>The hint did not stop the call. Python took <code>&quot;abc&quot;</code> in, walked its letters, and failed at line 4, which is a correct line. Python said nothing of the second mistake. Now ask the checker:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>pyright hints.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/home/you/code/python/hints.py
+  /home/you/code/python/hints.py:9:12 - error: Operator &quot;+&quot; not supported
+for types &quot;str&quot; and &quot;int&quot; (reportOperatorIssue)
+  /home/you/code/python/hints.py:13:13 - error: Argument of type
+&quot;Literal[&#x27;abc&#x27;]&quot; cannot be assigned to parameter &quot;prices&quot; of type
+&quot;list[float]&quot; in function &quot;total&quot;
+    &quot;Literal[&#x27;abc&#x27;]&quot; is not assignable to &quot;list[float]&quot;
+(reportArgumentType)
+2 errors, 0 warnings, 0 informations</pre></figure>
+<p>The long lines are folded here. Each message starts with the file, the line and the column. The second one points at line 13, the call, where the mistake is: a string was handed to a parameter that asks for a list of floats. <code>Literal[&#x27;abc&#x27;]</code> is the checker&#x27;s way of saying &quot;exactly the string abc&quot;.</p>
+<p>The first message is about line 9, in <code>label</code>. Nothing calls <code>label</code>, so Python never ran that line and never could complain. The checker does not run anything. It read that <code>title</code> is a string and <code>pages</code> a whole number, and it knows that <code>+</code> cannot join the two. The repair is <code>str(pages)</code>.</p>
+<p>Now the case hints are best at. Write <code>find.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from dataclasses import dataclass
+
+
+@dataclass
+class Book:
+    title: str
+    pages: int
+
+
+def find(books: list[Book], title: str) -&gt; Book | None:
+    for b in books:
+        if b.title == title:
+            return b
+    return None
+
+
+shelf = [Book(&quot;Kokoro&quot;, 248), Book(&quot;Emma&quot;, 474)]
+print(find(shelf, &quot;Emma&quot;).pages)
+print(find(shelf, &quot;Walden&quot;).pages)</pre></figure>
+<p><code>python3 find.py</code> prints 474 and then stops at the last line with <code>AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;pages&#x27;</code>. Before you run <code>pyright find.py</code>, guess how many lines it reports.</p>
+<figure class="code"><figcaption>output</figcaption><pre>/home/you/code/python/find.py
+  /home/you/code/python/find.py:18:27 - error: &quot;pages&quot; is not a known
+attribute of &quot;None&quot; (reportOptionalMemberAccess)
+  /home/you/code/python/find.py:19:29 - error: &quot;pages&quot; is not a known
+attribute of &quot;None&quot; (reportOptionalMemberAccess)
+2 errors, 0 warnings, 0 informations</pre></figure>
+<p>It reports both lines, the one that works as well. The checker knows kinds, not values. It cannot know that Emma is on the shelf. It knows that <code>find</code> may return <code>None</code>, and that <code>None</code> has no <code>pages</code>. The repair is the same for both: keep the result in a name, and ask before using it.</p>
+<figure class="code"><figcaption>python</figcaption><pre>book = find(shelf, &quot;Walden&quot;)
+if book is None:
+    print(&quot;not on the shelf&quot;)
+else:
+    print(book.pages)</pre></figure>
+<p>Now pyright is silent. It follows the <code>if</code>: in the <code>else</code> block, <code>book</code> can only be a <code>Book</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>A hint is stored and nothing more:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;def double(n: int) -&gt; int:
+    return n * 2
+print(double(&quot;ab&quot;), double.__annotations__)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>abab {&#x27;n&#x27;: &lt;class &#x27;int&#x27;&gt;, &#x27;return&#x27;: &lt;class &#x27;int&#x27;&gt;}</pre></figure>
+<p>The hints sit in a dictionary on the function, and the call went through. The two ways of looking at a program differ in what they can see:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                   python3 file.py             pyright file.py
+
+ when              while the lines run         before, with no run
+ looks at          the real values             the kinds, from hints
+ finds mistakes    only on lines that run,     on every line, for
+                   with the data of this run   every possible run
+ cannot see        lines not reached           what the data will be</pre></figure>
+<p>Without hints the checker still works out a great deal: after <code>n = &quot;5&quot;</code>, it reports <code>n + 1</code>. A parameter is where its knowledge ends, because any caller may pass anything. Take the hints off <code>label</code> and pyright says nothing about its body. So the first line of each function is the place where a hint pays.</p>
+<p>The checker compares claims with claims, and never with the data. <code>int(input())</code> has the kind <code>int</code>, and still stops with a <code>ValueError</code> when a word is typed. <code>first(items: list[int])</code> that returns <code>items[0]</code> passes every check, and stops with an <code>IndexError</code> on an empty list.</p>
+<p>It can also be too careful. <code>max(week, key=week.get)</code>, from the lesson on sorting, is correct, and pyright marks it, as you may have seen in Neovim. <code>get</code> returns <code>None</code> for a missing key, and the checker cannot know that <code>max</code> only asks for keys that are there. <code>key=lambda day: week[day]</code> says the same thing and passes. A hint can be narrower than the code too: <code>total((2.5, 4.0))</code> runs, since a <code>for</code> loop walks any iterable, and the checker refuses it, since a tuple is not the <code>list[float]</code> you promised.</p>
+<p>A dataclass, from two lessons ago, lists its attributes as <code>name: kind</code>. Those are type hints, and the checker holds every <code>Book(...)</code> call to them.</p>
+<h2 id="exercise">exercise</h2>
+<p>A week of temperatures. In <code>~/code/python</code>, write <code>weather.py</code> exactly as it is here:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def average(temps: list[float]) -&gt; float:
+    return sum(temps) / len(temps)
+
+
+def warmest(week: dict[str, float]) -&gt; str | None:
+    best = None
+    for day in week:
+        if best is None or week[day] &gt; week[best]:
+            best = day
+    return best
+
+
+week = {&quot;Mon&quot;: 18.0, &quot;Tue&quot;: 21.5}
+print(average(week))
+print(warmest(week).upper())
+print(average([]))</pre></figure>
+<ol><li>Predict first, for each of the last three lines: does pyright report it, and does Python stop at it? Write six answers down.</li><li>Run <code>pyright weather.py</code>, then <code>python3 weather.py</code>. Compare with your answers.</li><li>Repair line 14 so that the values of the dictionary are handed over as a list, and repair line 15 so that pyright is satisfied. Run both commands again. Which line fails now, and did pyright warn you?</li><li>Change one thing: make <code>average</code> return <code>None</code> for an empty list, and change its hint to say so. Then add the line <code>print(average([1.0]) + 1)</code> at the end. Predict what pyright says about it, and what Python prints.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The checker reports where the kinds cannot fit for some run. Python
+stops where the values of this run do not fit. list(week.values())
+is a list of the temperatures. For line 15, keep the result in a
+name and test it with: if day is not None.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2.
+   line 14, average(week): pyright reports it (a dict is not a
+   list[float]), and Python stops there with
+   TypeError: unsupported operand type(s) for +: &#x27;int&#x27; and &#x27;str&#x27;
+   because sum walked the keys of the dictionary.
+   line 15, warmest(week).upper(): pyright reports it (&quot;upper&quot; is
+   not a known attribute of &quot;None&quot;). Python would run it and print
+   TUE: this week is not empty.
+   line 16, average([]): pyright is silent. An empty list is a
+   list[float]. Python stops with ZeroDivisionError.
+
+3. print(average(list(week.values())))
+   day = warmest(week)
+   if day is not None:
+       print(day.upper())
+
+   pyright: 0 errors. Python prints 19.75 and TUE, and then stops
+   at average([]) with ZeroDivisionError: division by zero. The
+   checker knows the kind of the list, not how long it is.
+
+4. def average(temps: list[float]) -&gt; float | None:
+       if not temps:
+           return None
+       return sum(temps) / len(temps)
+
+   pyright reports the new last line:
+   Operator &quot;+&quot; not supported for &quot;None&quot;
+   Python prints 19.75, TUE, None and 2.0. The line works on this
+   run, and the checker still wants the None case handled. Changing
+   one hint made the checker point at every caller that must now
+   deal with it. That is the use of hints in a large program.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Python function is defined as <code>def double(n: int) -&gt; int:</code> and returns <code>n * 2</code>. What does <code>double(&quot;ab&quot;)</code> do when the program runs, and why?</p><details><summary>show answer</summary><p>It returns &quot;abab&quot;. Python stores type hints and never checks them, so the string is accepted, and <code>*</code> on a string repeats it. Only a type checker, which reads the code without running it, reports the call.</p></details></div>
+<div class="quiz"><p>A type checker reports a mistake inside a Python function that the program never calls, and Python itself never complained about it. How can both be right?</p><details><summary>show answer</summary><p>Python finds a mistake only when the line runs, and that line never ran. A type checker does not run anything: it reads every line and compares the kinds of the values, so it sees lines that no run has reached.</p></details></div>
+<div class="quiz"><p>A Python function has the hint <code>-&gt; Book | None</code>. The line <code>find(shelf, &quot;Emma&quot;).pages</code> works when run, and the type checker still reports it. Why, and how do you satisfy it?</p><details><summary>show answer</summary><p>The checker knows kinds, not values. The function may return <code>None</code>, and <code>None</code> has no <code>pages</code>, whatever happens on this run. Keep the result in a name and test it with <code>if book is None:</code> first; in the other branch the checker knows it is a <code>Book</code>.</p></details></div>
+<div class="quiz"><p>A Python function <code>first(items: list[int]) -&gt; int</code> returns <code>items[0]</code>. The type checker reports nothing for the call <code>first([])</code>. What happens when it runs, and what does that show about hints?</p><details><summary>show answer</summary><p>It stops with an <code>IndexError</code>. An empty list is still a list of whole numbers, so the kinds fit. A checker compares kinds with kinds and knows nothing about the real data, such as how long a list is.</p></details></div>
+<div class="quiz"><p>Why do type hints on a Python function&#x27;s parameters help a type checker more than hints on the variables inside the function?</p><details><summary>show answer</summary><p>Inside a function the checker works out most kinds by itself, from the values assigned. A parameter is different: any caller may pass anything, so without a hint its kind is unknown and nothing in the body can be checked against it.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Believing that a hint protects the function. <code>pages: int</code> does not stop a string from coming in. Where data comes from outside, from <code>input</code> or a file, check it in code and raise an error.</li><li>Writing <code>-&gt; Book</code> for a function that sometimes returns <code>None</code>. The checker then lets every caller use the result unchecked, and the <code>AttributeError</code> comes at run time. Write <code>-&gt; Book | None</code>.</li><li>Silencing a report by removing the hint. The mistake is still there, and now nothing sees it. Read the message: it names the two kinds that do not fit.</li><li>Writing <code>list</code> alone when you know what is in it. <code>list[str]</code> lets the checker follow each item; a bare <code>list</code> tells it nothing about them.</li><li>Taking &quot;0 errors&quot; to mean the program is right. The kinds fit, and that is all. A wrong sum has the right kind.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A type hint names the kind of a parameter, a return value or a variable: <code>pages: int</code>, <code>-&gt; float</code>, <code>list[str]</code>, <code>Book | None</code>.</li><li>Python stores hints and does not check them; a wrong call runs until something else fails.</li><li>A type checker, here pyright, reads the code without running it and reports where kinds cannot fit, on every line, called or not.</li><li>It knows kinds and never values: it wants every <code>None</code> handled, and it cannot see an empty list or a typed word.</li><li>Hints pay most on the first line of a function, where the checker&#x27;s own knowledge ends.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a method for finding a bug, for the mistakes that no checker reports because the kinds are right and the answer is wrong.</p><button class="finish" data-id="type-hints" data-after="iterators-generators"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
