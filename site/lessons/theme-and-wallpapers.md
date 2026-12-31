@@ -24,7 +24,7 @@ Green marks the focused window, the desk you are on, the chosen row in a menu. R
 the toolkit most desktop apps here are built with, such as the file manager; it draws their buttons, lists and text
 ```
 
-The fonts are part of the look: IBM Plex Sans in windows and menus, Iosevka on the bar, Fira Mono in the terminal, IBM Plex Sans Arabic for Arabic. The pointer is white, 24 pixels. Each app keeps its own icon; folders are grey, since green is kept for "here".
+The fonts are part of the look: IBM Plex in windows, menus and notices, Iosevka on the bar, Fira Mono in the terminal, and IBM Plex Sans Arabic for Arabic. The pointer is white, 24 pixels. Each app keeps its own icon; folders are grey, since green is kept for "here".
 
 Behind everything is the wallpaper.
 

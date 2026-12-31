@@ -2,53 +2,103 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>USB drives, from plug to eject</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 11 min</p><h1>USB drives, from plug to eject</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC you press Enter on a file in the file manager and a program opens it. Which three lookups led from the file to the command that ran? <span class="from">· Opening files with Thunar, gThumb, zathura and LibreOffice</span></p><details><summary>show answer</summary><p>From the file to its type, by the name&#x27;s ending or the first bytes. From the type to a desktop file, by the line for that type in ~/.config/mimeapps.list. From the desktop file to a command, by its Exec line with the file&#x27;s path put in.</p></details></div><div class="quiz"><p>On this PC /tmp is a filesystem kept in memory. You save a file in /tmp and restart the PC. What do you find, and why? <span class="from">· One tree, and folders that are not on the disk</span></p><details><summary>show answer</summary><p>The file is gone. Memory is emptied when the power goes, and /tmp is made new and empty at every start. Files to keep belong in your home, which is on the disk.</p></details></div><div class="quiz"><p>How do you paste into foot? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>Ctrl+Shift+V</p></details></div><h2 id="idea">idea</h2>
-<p>When you plug in a USB stick or disk, a small program called udiskie opens it for you, and its name appears in the bar, at the right. When you are done, you eject it before you pull it out.</p>
-<p class="term"><dfn>mount</dfn> to attach a drive&#x27;s files to a folder, so programs can read and write them there</p>
-<p class="term"><dfn>eject</dfn> to finish every write, detach the drive&#x27;s files from their folder and power the drive down, so it is safe to pull out</p>
-<p>udiskie starts with the desktop, from the script <code>~/.local/bin/session</code>, with two options: <code>--no-tray</code> (no small icon) and <code>--no-notify</code> (no notices: the bar shows the drive instead). It mounts each drive in a new folder under <code>/run/media/</code> and your user name, named after the drive&#x27;s label:</p>
-<figure class="code"><figcaption>text</figcaption><pre>/run/media/you/STICK</pre></figure>
-<p>Click the drive&#x27;s name in the bar and a small panel opens: how much room is left, <strong>Open</strong> and <strong>Eject</strong>. Open shows the folder in Thunar. Eject finishes every write, switches the drive off, and a notice says you can pull it out. If a file on it is still open, the notice says so and nothing is lost: close it and eject again. With more than one drive in, the bar says how many, and the panel lists them all.</p>
-<p>Writing to a USB drive is not instant. The PC may still be copying in the background after Thunar says it is done. That is why you eject first: the eject command waits until every byte is written, and only then returns.</p>
-<p>The terminal can do the same, with <code>udiskie-umount</code> and the folder:</p>
-<ul><li><code>udiskie-umount -d /run/media/you/STICK</code> unmounts the drive and powers it down. When the command returns, pull it out.</li><li><code>udiskie-umount -a</code> unmounts every drive udiskie handles.</li></ul>
-<p><code>lsblk</code> lists every disk and where it is mounted. Run it before and after, and you see the drive come and go.</p>
-<p>To move files between this PC and a phone, you need no stick. <strong>LocalSend</strong> sends them over your home network. Start it from the launcher and open LocalSend on the phone too. On the sending side, choose Send, pick the files, then the other device. On the receiving side, accept. Files sent to this PC land in <code>~/Downloads</code>. It receives only while its window is open.</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>USB drives, from plug to eject</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC you press Enter on a file in the file manager and a program opens it. Which three lookups led from the file to the command that ran? <span class="from">· Opening files with Thunar, gThumb, zathura and LibreOffice</span></p><details><summary>show answer</summary><p>From the file to its type, by the name&#x27;s ending or the first bytes. From the type to a desktop file, by the line for that type in ~/.config/mimeapps.list. From the desktop file to a command, by its Exec line with the file&#x27;s path put in.</p></details></div><div class="quiz"><p>On this PC /tmp is a filesystem kept in memory. You save a file in /tmp and restart the PC. What do you find, and why? <span class="from">· One tree, and folders that are not on the disk</span></p><details><summary>show answer</summary><p>The file is gone. Memory is emptied when the power goes, and /tmp is made new and empty at every start. Files to keep belong in your home, which is on the disk.</p></details></div><div class="quiz"><p>While <code>sleep 30</code> runs in a terminal, you type <code>pwd</code> and press Enter. Nothing answers until sleep ends, and then pwd runs. Why? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>The shell runs one command at a time and waits for it to end before it reads again. The typed line is kept on the line between terminal and shell, and bash reads it as soon as it is back at the prompt.</p></details></div><h2 id="idea">idea</h2>
+<p>A USB stick is a disk you carry. When you plug it in, its files should appear in the one tree, and it must be safe to pull out again. Two problems hide in that.</p>
+<p>The first: mounting changes the tree for the whole PC, which is root&#x27;s work, and yet your own stick should not cost you a password. The second: the kernel does not write to a disk at the moment a program saves. It keeps the new bytes in memory and writes them a little later, in the background. A stick pulled out too early holds half a file.</p>
+<p>A chain of small parts solves the first problem:</p>
+<ul><li>The kernel sees the stick and makes device files for it: <code>/dev/sda</code> for the whole stick, <code>/dev/sda1</code> for the part that holds its files.</li><li>udiskie, a small program of yours that starts with the desktop, hears of it and asks the system&#x27;s disk service to mount it.</li><li>A rule file in <code>/etc</code> lets members of the group wheel do exactly this, mount, eject and power off drives, with no password.</li><li>The stick is mounted in a new folder named after its label, such as <code>/run/media/you/STICK</code>.</li><li><code>USB</code> appears at the foot of the bar.</li></ul>
+<p class="term"><dfn>unmount</dfn> to detach a filesystem from the tree, after everything that waits in memory has been written to it. It is refused while any program still uses a file or folder there.</p>
+<p class="term"><dfn>eject</dfn> to unmount a drive and then power it down. After that it is safe to pull out.</p>
+<p>Eject solves the second problem, because it does not return until every byte is on the stick.</p>
+<p>Click <code>USB</code> in the bar and a small panel opens beside it: the drive&#x27;s name, how much room is free, <strong>Open</strong> and <strong>Eject</strong>. Open shows the folder in Thunar. Eject unmounts the drive and switches it off, and a notice says &quot;You can pull it out now.&quot; If something on the drive is still in use, the notice says so and nothing is lost: close it and eject again. With more than one drive plugged in, a number stands under <code>USB</code> and the panel lists them all.</p>
 <h2 id="example">example</h2>
-<p>Plug in a USB stick, look at it, and eject it.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS
-udiskie-umount -d /run/media/$USER/STICK
-lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS</pre></figure>
+<p>Plug in a stick. This one has the label <code>STICK</code>; use your own label in the commands. First see where it landed:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>NAME          SIZE LABEL MOUNTPOINTS
 sda          14.9G
 └─sda1       14.9G STICK /run/media/you/STICK
 nvme0n1     931.5G
 ├─nvme0n1p1   512M EFI   /boot/efi
-└─nvme0n1p2   931G void  /
-NAME          SIZE LABEL MOUNTPOINTS
+└─nvme0n1p2   931G void  /</pre></figure>
+<p><code>lsblk</code> lists every disk with its parts, and where each part is mounted. The stick is <code>sda</code>, its one part <code>sda1</code> holds the files, and they are in the tree under <code>/run/media/you/STICK</code>. The two lines under <code>nvme0n1</code> are the PC&#x27;s own disk. Your names and sizes will differ.</p>
+<p>Copy a file to it and read it back like any other folder:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cp ~/try/open/green.png /run/media/$USER/STICK/
+ls /run/media/$USER/STICK</pre></figure>
+<p><code>$USER</code> is the environment variable that holds your user name. <code>ls</code> shows <code>green.png</code> among whatever the stick held. Now the case that surprises. Walk into the stick with the terminal, then click <code>USB</code> in the bar and <strong>Eject</strong>. Predict what happens.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd /run/media/$USER/STICK</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>STICK is still in use
+Close the files and windows that use it, then eject it again.</pre></figure>
+<p>That is the notice, and the stick stays mounted. Nothing was copying. But your shell&#x27;s working folder is on the stick, and a filesystem cannot be detached while a process stands in it or has a file of it open. Leave, and eject from the terminal this time:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd
+udiskie-umount -d /run/media/$USER/STICK
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>NAME          SIZE LABEL MOUNTPOINTS
 nvme0n1     931.5G
 ├─nvme0n1p1   512M EFI   /boot/efi
 └─nvme0n1p2   931G void  /</pre></figure>
-<p>Your stick&#x27;s label and sizes will differ: use your own label in place of <code>STICK</code>. After <code>-d</code>, the stick is gone from the list.</p>
+<p><code>udiskie-umount -d</code> unmounts the folder and powers the drive down, which is what <strong>Eject</strong> does. The stick is gone from the list, <code>USB</code> is gone from the bar, and the folder under <code>/run/media</code> is gone too. Now pull it out.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why does the kernel hold writes back? Memory is thousands of times quicker than a USB stick. So <code>cp</code> hands its bytes to the kernel, the kernel keeps them in memory and says &quot;done&quot;, and writes them out behind your back. You can watch the amount that waits:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep Dirty /proc/meminfo</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Dirty:               520 kB</pre></figure>
+<p>That number is the data in memory that no disk holds yet, for all disks together, and it changes every second. Copy a film to a stick and it jumps up, then sinks while the stick&#x27;s light flickers. <code>cp</code> has long returned by then, and Thunar&#x27;s progress window has closed. <code>sync</code> is a command that waits until everything that waits has been written. Unmounting does the same for one filesystem, which is why eject can take a while after a big copy.</p>
+<p>The chain from plug to folder, drawn:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> stick in the socket
+    |  kernel: a new disk        /dev/sda, /dev/sda1
+    v
+ the disk service (root)  &lt;---- asks ----  udiskie (you)
+    |  is this user allowed?     a rule in /etc: wheel may
+    v
+ mount /dev/sda1 at /run/media/you/STICK
+    |
+    v
+ the bar shows USB;  the panel: name, room, Open, Eject</pre></figure>
+<p>The folder is under <code>/run</code> for a reason from the lesson on the tree. <code>/run</code> is memory and starts empty at every boot, so a mount folder exists exactly as long as the mount does. No stale folder is left behind after a power cut.</p>
+<p>Most sticks carry a FAT filesystem, because every kind of device can read it. FAT stores no owner and no permission bits. The kernel fills the gap: every file on the stick is shown as yours, and the bits you see are made up at mount time. Its common kind, FAT32, has another limit: one file must be smaller than 4 GiB. A larger film fails with &quot;File too large&quot;, however much room is free.</p>
+<p>If a stick is empty, damaged or of a kind this PC cannot read, <code>USB</code> still shows, and <strong>Open</strong> answers with a notice that the drive cannot be opened.</p>
+<p>To move files between this PC and a phone you need no stick. LocalSend sends them over your home network. Start it from the launcher and open LocalSend on the phone as well. On the sending side choose Send, pick the files, then the other device; on the receiving side accept. Files sent to this PC land in <code>~/Downloads</code>. Each side finds the other only while LocalSend is open on both.</p>
 <h2 id="exercise">exercise</h2>
-<p>Plug in a USB stick. Copy one picture onto it with Thunar. Then eject it safely from the terminal, and check that it is no longer mounted before you pull it out.</p>
-<details class="hint"><summary>show hint</summary><pre>The stick&#x27;s name is in the bar. `$USER` stands for your user name in a command.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Plug it in: its name appears in the bar. Click it, then Open. Copy a picture into the folder.
+<p>You need a USB stick whose contents you do not mind adding one file to.</p>
+<ol><li>Run <code>lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS</code>, plug the stick in, and run it again. Predict first which lines are new and what the last column says.</li><li>Click <code>USB</code> in the bar, then <strong>Open</strong>. Copy one picture into the stick&#x27;s folder with Thunar, then close that window.</li><li>In a terminal, <code>cd</code> into the stick&#x27;s folder. Predict: can the stick be ejected now? Click <code>USB</code> and <strong>Eject</strong>, and read the notice. Then free the stick and eject again.</li><li>Change one thing: plug the stick in again, and this time eject from the terminal. Check with <code>lsblk</code> before you pull it out.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The last column of lsblk is the folder where a part is mounted; an empty one means not mounted. A shell that stands in a folder is a process that uses it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Two new lines: the stick, for example sda, and under it its
+   part, sda1, with the label and the folder
+   /run/media/you/LABEL in the last column. udiskie mounted it
+   by itself.
 
-In the terminal:
+2. Thunar opens on /run/media/you/LABEL. Drag the picture in, or
+   copy it with Ctrl+C and paste it with Ctrl+V.
 
-udiskie-umount -d /run/media/$USER/STICK
-lsblk -o NAME,MOUNTPOINTS
+3. cd /run/media/$USER/LABEL
 
-The stick is gone from the list. Now pull it out.</pre></details>
+   It cannot. The notice reads:
+
+   LABEL is still in use
+   Close the files and windows that use it, then eject it again.
+
+   The shell&#x27;s working folder is on the stick, so the unmount is
+   refused. Type cd to go home, click USB and Eject again:
+
+   LABEL
+   You can pull it out now.
+
+4. udiskie-umount -d /run/media/$USER/LABEL
+   lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS
+
+   The stick&#x27;s lines are gone from the list. It is unmounted and
+   switched off; pull it out.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Under which folder does udiskie mount a USB drive?</p><details><summary>show answer</summary><p>/run/media/ and your user name, then the drive&#x27;s label.</p></details></div>
-<div class="quiz"><p>Which command unmounts a drive and powers it down?</p><details><summary>show answer</summary><p>udiskie-umount -d FOLDER</p></details></div>
-<div class="quiz"><p>Where on the screen do you eject a drive?</p><details><summary>show answer</summary><p>Click its name in the bar, then Eject.</p></details></div>
-<div class="quiz"><p>Why eject before pulling the drive out, even when copying looks finished?</p><details><summary>show answer</summary><p>Writes may still be going on; ejecting waits until they are done.</p></details></div>
+<div class="quiz"><p>Copying to a USB stick looks finished: the progress window has closed. Why can pulling the stick out now still ruin the file?</p><details><summary>show answer</summary><p>The kernel first keeps written bytes in memory and writes them to the stick afterwards, in the background. The program is told &quot;done&quot; before the stick has everything. Ejecting waits until all of it is written.</p></details></div>
+<div class="quiz"><p>You try to eject a USB drive and are told it is still in use, though no copy is running. What can be holding it, and what do you do?</p><details><summary>show answer</summary><p>Any process that has a file of the drive open or whose working folder is on it: a terminal that did cd into it, a player that shows a film from it, a document left open. A filesystem in use cannot be unmounted. Leave the folder or close the program, then eject again.</p></details></div>
+<div class="quiz"><p>On this PC, where in the tree does a USB stick with the label PHOTOS appear, and why is that place under /run?</p><details><summary>show answer</summary><p>At /run/media/ and your user name, then PHOTOS. /run is kept in memory and starts empty at every boot, so the mount folder exists only while the stick is mounted and never lies about a drive that is gone.</p></details></div>
+<div class="quiz"><p>Mounting a filesystem is root&#x27;s work. Why does plugging in a stick on this PC need no password?</p><details><summary>show answer</summary><p>A program of yours, udiskie, asks the system&#x27;s disk service to mount it, and a rule file in /etc allows members of the group wheel to mount, eject and power off drives without a password. Only that is allowed, not root&#x27;s rights in general.</p></details></div>
+<div class="quiz"><p>A film of 5 GiB will not copy to a USB stick that has 20 GiB free: &quot;File too large&quot;. What is the cause?</p><details><summary>show answer</summary><p>The stick carries a FAT32 filesystem, which cannot hold a single file of 4 GiB or more. The free room does not matter; the limit is on one file.</p></details></div>
+<div class="quiz"><p>On a FAT stick every file shows you as its owner, even files another person put there. Why?</p><details><summary>show answer</summary><p>FAT stores no owner and no permission bits. The kernel makes them up when it mounts the stick, and gives every file to the user it was mounted for.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pulling the stick out right after copying: the last writes can be lost and the files broken. Eject first, then pull.</li><li>Ejecting while a terminal or Thunar is still inside the drive&#x27;s folder: the drive is busy and stays mounted. Leave the folder, then eject again.</li><li>Opening LocalSend on the phone only: each device finds the other only while LocalSend is open on both, on the same network.</li><li>Looking for the drive in <code>~</code> or <code>/mnt</code>: udiskie puts it under <code>/run/media/</code>. Click its name in the bar, or run <code>lsblk</code>.</li></ul>
+<ul><li>Pulling the stick out right after a copy. The last writes may still be in memory, and the file on the stick is broken. Eject first, then pull.</li><li>Ejecting while a terminal stands in the stick&#x27;s folder or a program has one of its files open. The unmount is refused and the notice says the drive is in use. Leave the folder or close the file, then eject again.</li><li>Looking for the stick in your home or in <code>/mnt</code>. It is under <code>/run/media/</code> and your user name. Click <code>USB</code> and <strong>Open</strong>, or read the last column of <code>lsblk</code>.</li><li>Taking the end of the progress window for the end of the writing. It only means the bytes reached memory. The notice after <strong>Eject</strong> is the real end.</li><li>Opening LocalSend on the phone only. Each device finds the other only while LocalSend is open on both, on the same network.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Plugging in: the kernel makes <code>/dev/sda1</code>, udiskie has it mounted at <code>/run/media/you/LABEL</code>, and the bar shows <code>USB</code>.</li><li>Writes wait in memory first. Eject unmounts, which writes everything out, and then powers the drive down.</li><li>A filesystem cannot be unmounted while a process uses a file or folder on it.</li><li>FAT sticks keep no owners or bits, and FAT32 takes no file of 4 GiB or more.</li><li><code>lsblk</code> shows every disk, its parts and where they are mounted.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you learn Firefox without the mouse.</p><button class="finish" data-id="usb-drives" data-after="opening-files"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you look at the PC&#x27;s own disk the same way: partitions, filesystems, and how each is mounted into the tree at start-up.</p><button class="finish" data-id="usb-drives" data-after="opening-files"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

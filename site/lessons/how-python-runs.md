@@ -136,7 +136,7 @@ The first pass does more than check. It translates the whole file into bytecode:
 python3 -m dis hello.py
 ```
 
-Each line of your file became about five steps. The first step of each is `LOAD_NAME (print)`: find what the name `print` stands for, now. `CALL` is the function doing its work. The lookup is a step of its own, done while the program runs, and that is why a wrong name stops a program only when that step is reached.
+Each line of your file became about five steps. The first step of each is `LOAD_NAME`, with `(print)` beside it: find what the name `print` stands for, now. `CALL` is the function doing its work. The lookup is a step of its own, done while the program runs, and that is why a wrong name stops a program only when that step is reached.
 
 When a program is made of several files, Python saves the bytecode of the files it brings in, in a folder named `__pycache__` beside them, so that it need not translate them again next time. The file you start is translated on every run. You will meet that folder later; it is safe to delete.
 

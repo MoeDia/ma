@@ -2,37 +2,88 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>How this system was installed</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>How this system was installed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>When a PC is switched on, the kernel is a file on the disk, yet reading files from a disk is the kernel&#x27;s job. How does starting get round this circle? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>With a chain of ever larger programs. The main board&#x27;s firmware can read just enough to load a boot loader; the boot loader can read just enough to load the kernel and the initramfs into memory; only then does the kernel take over.</p></details></div><div class="quiz"><p>In the output of ip route, what does the line starting &quot;default via&quot; tell you? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>The router&#x27;s address: the way out to the internet.</p></details></div><div class="quiz"><p>Why does <code>mv</code> move a 20 GB file to another folder of your home at once, but take minutes to move it to a USB drive? <span class="from">· A name is not the file: links</span></p><details><summary>show answer</summary><p>Inside one filesystem mv only adds a name in one folder&#x27;s list and removes it from another; the inode and bytes stay. A USB drive is another filesystem, so every byte must be copied and the original removed.</p></details></div><h2 id="idea">idea</h2>
-<p>This PC was installed from a USB stick holding a Void live system. The stick was made with <code>void-mklive</code>, Void&#x27;s own tool for building live images, with this desktop&#x27;s files packed inside.</p>
-<p class="term"><dfn>live system</dfn> a whole Void that runs from the USB stick, without touching the PC&#x27;s disk</p>
-<p>On the stick you log in as <code>root</code> with the password <code>voidlinux</code> and type <code>installer</code>. It first checks that the PC started in UEFI mode and that the cable reaches Void&#x27;s package server. Then it asks four things:</p>
-<ol><li>your name, in lower case;</li><li>a computer name, how other devices on the network see this PC;</li><li>a password, typed twice;</li><li>the disk to erase, typed, then typed again to confirm. There is no default.</li></ol>
-<p>Then it works on its own, in four steps:</p>
-<ol><li><strong>Preparing the disk:</strong> everything on it is erased. It gets a 512 MiB EFI partition for GRUB and one ext4 partition, labelled <code>void</code>, for the rest.</li><li><strong>Installing programs:</strong> every package comes from <code>repo-default.voidlinux.org</code>, signed by Void.</li><li><strong>Setting up:</strong> the setup step sets the time zone (Asia/Dubai) and language, copies the system&#x27;s settings into <code>/etc</code> and <code>/usr/local</code>, turns on auto-login, gives the <code>wheel</code> group <code>sudo</code>, links the sound files, builds the <code>lights</code> program, enables the services, creates your user in its groups and copies your settings into your home. Then it installs GRUB, with its theme.</li><li><strong>Finishing:</strong> it unmounts the disk and asks you to remove the stick and press <code>Enter</code>.</li></ol>
-<p>Everything it prints goes to <code>/tmp/installer.log</code> on the stick. If it stops, the last lines there say why.</p>
-<p class="term"><dfn>partition</dfn> a part of a disk with its own file system</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>How this system was installed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>When a PC is switched on, the kernel is a file on the disk, yet reading files from a disk is the kernel&#x27;s job. How does starting get round this circle? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>With a chain of ever larger programs. The main board&#x27;s firmware can read just enough to load a boot loader; the boot loader can read just enough to load the kernel and the initramfs into memory; only then does the kernel take over.</p></details></div><div class="quiz"><p>In the output of ip route, what does the line starting &quot;default via&quot; tell you? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>The router&#x27;s address: the way out to the internet.</p></details></div><div class="quiz"><p>Why does <code>mv</code> move a 20 GB file to another folder of your home at once, but take minutes to move it to a USB drive? <span class="from">· A name is not the file: links</span></p><details><summary>show answer</summary><p>Inside one filesystem mv only adds a name in one folder&#x27;s list and removes it from another; the inode and bytes stay. A USB drive is another filesystem, so every byte must be copied and the original removed.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson followed a start-up from an installed disk. Before the first one, the disk was empty: no partitions, no kernel, no GRUB, no user. The problem an installer solves is building a system that has never run, from the outside, so that the chain of the boot finds every link in place.</p>
+<p class="term"><dfn>live system</dfn> a whole Void that runs from a USB stick and from memory, without touching the PC&#x27;s disk. The installer is a program inside it.</p>
+<p>On this PC the stick starts the installer by itself. It first checks that the PC started in UEFI mode, and in the background it measures Void&#x27;s download servers and keeps the fastest. Then it asks, one question to a screen: your name, a name for the PC, a password (twice), and the disk, chosen with the arrow keys. A last page shows your answers and starts on &quot;Go back&quot;. Nothing on the PC changes until you confirm there.</p>
+<p>Then it works alone, in four steps.</p>
+<ol><li><strong>Preparing the disk.</strong> Everything on it is erased. It gets a 512 MB partition with a FAT filesystem, labelled <code>EFI</code>, and one ext4 partition, labelled <code>void</code>, for the rest. The installer mounts the new ext4 filesystem at the folder <code>/mnt</code> of the live system.</li><li><strong>Downloading.</strong> Every package in the list comes from Void&#x27;s repository, sixteen at a time.</li><li><strong>Installing programs.</strong> xbps unpacks them, not into the live system&#x27;s own <code>/</code>, but into <code>/mnt</code>. It checks each package&#x27;s signature first.</li><li><strong>Setting up your system.</strong> The settings, your user and the boot loader are put in place.</li></ol>
+<p class="term"><dfn>chroot</dfn> to start a program with a chosen folder as its <code>/</code>. Run with <code>/mnt</code> as its root, a program that writes <code>/etc/hostname</code> really writes <code>/mnt/etc/hostname</code>, on the new disk.</p>
+<p>The fourth step is a script run in a chroot. From inside it sees only the new system, so the ordinary tools work on it: <code>useradd</code> makes your user, <code>grub-install</code> puts GRUB on the EFI partition, and dracut builds the initramfs.</p>
+<p class="term"><dfn>fstab</dfn> the file <code>/etc/fstab</code>: the list of filesystems to mount at every start, one per line, with the folder each is mounted at.</p>
+<p>At the end the installer unmounts the disk and asks you to take the stick out. Everything it printed went to <code>/tmp/installer.log</code> on the live system.</p>
 <h2 id="example">example</h2>
-<p>See the two partitions the installer made.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lsblk -f</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>NAME        FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+<p>The traces are still on the disk. Look at the partitions it made, with the columns chosen by <code>-o</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lsblk -o NAME,FSTYPE,LABEL,UUID,MOUNTPOINTS</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>NAME        FSTYPE LABEL UUID                                 MOUNTPOINTS
 nvme0n1
-├─nvme0n1p1 vfat   FAT32 EFI   1A2B-3C4D                             505.2M     1% /boot/efi
-└─nvme0n1p2 ext4   1.0   void  5f0e8a1c-...                          850.1G     4% /</pre></figure>
-<p><code>EFI</code> holds GRUB, mounted at <code>/boot/efi</code>. <code>void</code> holds everything else, mounted at <code>/</code>. Your disk name and sizes will differ.</p>
+├─nvme0n1p1 vfat   EFI   45E6-806C                            /boot/efi
+└─nvme0n1p2 ext4   void  f3084878-92d9-40f7-9a3c-b4d4243ad0d1 /</pre></figure>
+<p>Predict before the next command: by what will the list of mounts name these two partitions?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat /etc/fstab</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>UUID=f3084878-92d9-40f7-9a3c-b4d4243ad0d1 / ext4 defaults,noatime 0 1
+UUID=45E6-806C /boot/efi vfat defaults,umask=0077 0 2
+tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0</pre></figure>
+<p>Not by <code>nvme0n1p2</code>. A UUID is a long random name written into a filesystem at the moment it is made. The kernel hands out names like <code>nvme0n1</code> in the order it finds disks, and a second disk could change that order. The UUID is inside the filesystem and goes wherever it goes. The same UUID was in the kernel&#x27;s options in the last lesson, as <code>root=UUID=...</code>. The third line has no disk at all: <code>/tmp</code> is kept in memory. Your UUIDs will differ.</p>
+<p>Now the case that surprises. Ask xbps how many packages were asked for by name, and how many are installed. <code>|</code> hands the list from one command to the next, and <code>wc -l</code> counts its lines.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -m | wc -l
+xbps-query -l | wc -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>146
+930</pre></figure>
+<p>The installer&#x27;s list names about 145 packages. More than six times as many are on the disk. Each package says what it needs, and xbps fetched those too, and what they need in turn. Nobody chose the other 780 by hand. Your numbers will differ a little.</p>
+<h2 id="deeper">deeper</h2>
+<p>During the install there are two trees, and the trick is that one is mounted inside the other:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the live system (in memory)              the PC&#x27;s disk
+ /                                        nvme0n1
+ ├── usr/local/bin/installer              ├── p1   FAT    EFI
+ ├── tmp/installer.log                    └── p2   ext4   void
+ └── mnt/  &lt;------------- p2 is mounted here
+      ├── boot/efi/  &lt;--- p1 is mounted here
+      ├── usr/  etc/  var/ ...   xbps unpacks the packages here
+      └── home/you/              made by the script in the chroot</pre></figure>
+<p>Mounting is the idea from the lesson on the file tree: a filesystem appears under a folder. The installer uses it to reach a disk that is not yet a system. After the restart the same ext4 filesystem is mounted at <code>/</code> instead, and what was <code>/mnt/etc</code> is simply <code>/etc</code>.</p>
+<p>Three things make the result trustworthy. First, the stick carries no desktop and no packages, only the installer, so every package is the current one from Void&#x27;s repository. Second, each package is signed, and xbps checks the signature against Void&#x27;s public key before it unpacks anything. A package changed on the way is refused, whichever server sent it. The installer copies that key into the new system, which is why <code>update</code> trusts the same signer. Third, the kernel hold in <code>/etc/xbps.d</code> is in place before the first package lands.</p>
+<p>The setup script leaves everything in places that an update never overwrites: the system&#x27;s settings in <code>/etc</code> and <code>/usr/local</code>, yours in your home. It links the services into <code>/var/service</code>, turns on the automatic login, writes the kernel&#x27;s options into <code>/etc/default/grub</code>, and adds your user to the groups that open devices to you. <code>id</code> lists them.</p>
+<p>Your password is handed to the script once and is never written to the disk as you typed it. What is stored instead is the subject of a later lesson.</p>
+<p>The simple story has limits. The disk is not encrypted: anyone who holds it can read it from another system, as the live stick could. And the log lived in the live system&#x27;s memory. Once you restart, it is gone, so a failed install must be read before the restart: the page that reports a failure offers a command line for that.</p>
 <h2 id="exercise">exercise</h2>
-<p>Find three traces of the setup step on this PC: the computer name you typed, the time zone, and the groups your user was put in.</p>
-<details class="hint"><summary>show hint</summary><pre>/etc/hostname holds the name; /etc/localtime is a link; id lists your groups.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cat /etc/hostname         # the computer name you typed
-ls -l /etc/localtime      # a link to /usr/share/zoneinfo/Asia/Dubai
-id                        # groups include wheel, audio, video, input, _seatd,
-                          # _pipewire, bluetooth and socklog</pre></details>
+<ol><li>Predict first: which line of <code>/etc/fstab</code> would still be right if the disk were moved to another PC as its second disk? Explain from what a UUID is.</li><li>Find three traces of the setup script: <code>cat /etc/hostname</code>, <code>ls -l /etc/localtime</code> and <code>id</code>. Say what each one shows.</li><li>Ask xbps when the base of the system was installed: <code>xbps-query -p install-date base-system</code>.</li><li>Change one thing. Plug in a USB stick and run the <code>lsblk</code> line again. Predict first: does the stick appear in <code>/etc/fstab</code>, and do the two old lines still find their partitions? Eject the stick as you learnt.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask where the UUID is kept. For step 4: fstab is a file, and nothing rewrote it; who mounted the stick?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. All three. The two UUID lines name filesystems by a name stored
+   inside each filesystem, so they fit wherever the disk sits and
+   whatever the kernel calls it. The tmpfs line names no disk.
+
+2. cat /etc/hostname          the PC&#x27;s name you typed at the installer
+   ls -l /etc/localtime       a link to /usr/share/zoneinfo/Asia/Dubai:
+                              the time zone
+   id                         uid=1000(you) ... groups=1000(you),
+                              4(wheel),12(audio),13(video),25(input),
+                              993(bluetooth),994(_pipewire),996(_seatd),
+                              997(socklog)
+
+   wheel lets you use sudo; audio, video and input open those devices;
+   socklog lets you read the logs. The numbers may differ.
+
+3. 2026-12-19 08:48 UTC
+
+   The day and time of the install, in UTC. Yours will differ.
+
+4. lsblk shows a new disk, sda, with its own label and UUID, mounted
+   under /run/media/you. It is not in /etc/fstab: that file lists
+   what is mounted at every start, and udiskie mounted the stick when
+   it was plugged in. The two old lines are untouched and still
+   right, because they never named a disk by its place in the list.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Why does the installer ask for the disk twice?</p><details><summary>show answer</summary><p>Everything on it is erased, so a typing mistake must not pick the wrong disk.</p></details></div>
-<div class="quiz"><p>Where do the installed packages come from?</p><details><summary>show answer</summary><p>Void&#x27;s official, signed repository, repo-default.voidlinux.org.</p></details></div>
-<div class="quiz"><p>The installer stopped with an error. Where do you look?</p><details><summary>show answer</summary><p>/tmp/installer.log on the running stick: its last lines say what failed.</p></details></div>
+<div class="quiz"><p>An installer must create users and install a boot loader for a system that has never started. How can ordinary tools such as <code>useradd</code> work on a disk that is only mounted at /mnt?</p><details><summary>show answer</summary><p>They are run in a chroot: started with /mnt as their root folder. To them /mnt/etc is /etc, so they change the new system&#x27;s files exactly as they would on a running one.</p></details></div>
+<div class="quiz"><p>On Linux, why does /etc/fstab name the root filesystem by its UUID and not by a device name such as nvme0n1p2?</p><details><summary>show answer</summary><p>Device names are given in the order the kernel finds disks and can change when a disk is added. A UUID is written inside the filesystem when it is made, so it stays the same wherever the disk sits.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s installer downloads every package during the install, from whichever server is fastest. Why can a package altered on the way not end up installed?</p><details><summary>show answer</summary><p>Every Void package is signed, and xbps checks the signature against Void&#x27;s public key before unpacking. An altered package fails that check, whatever server sent it.</p></details></div>
+<div class="quiz"><p>The installer for this PC asked for about 145 packages by name, yet over 900 are installed. Where did the others come from?</p><details><summary>show answer</summary><p>Each package lists the packages it needs, and xbps installs those too, and theirs in turn. Most of what is on the disk came as a dependency of something that was named.</p></details></div>
+<div class="quiz"><p>An install from a live USB system stops with an error. Why must its log be read before the PC is restarted?</p><details><summary>show answer</summary><p>The log is in /tmp of the live system, which is held in memory. A restart empties memory, and nothing was written to the stick.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving the stick in at the restart: the PC may boot the live system again. Remove it, then press <code>Enter</code>.</li><li>Starting the installer without the cable: it stops with &quot;no network&quot;. Plug the cable in first.</li><li>Reading <code>/tmp/installer.log</code> after the restart: it lived on the stick and is gone. Read it before you restart.</li></ul>
+<ul><li>Leaving the stick in at the restart. The PC may start the live system again. Take it out, then press <code>Enter</code>.</li><li>Starting the installer without the network cable. It needs the repository for every package and stops with &quot;there is no internet&quot;. Plug the cable in and choose &quot;Try again&quot;.</li><li>Choosing the disk in a hurry. Everything on it is erased and nothing can bring it back. The last page starts on &quot;Go back&quot; for that reason.</li><li>Editing <code>/etc/fstab</code> to use a device name because it reads more easily. The PC then fails to start on the day the kernel numbers the disks differently. Keep the UUIDs.</li><li>Thinking the install copied a finished picture of a system. It ran the same xbps you use, into another folder, so every later <code>update</code> continues from the same records.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An installer builds a system from the outside: it makes partitions and filesystems, mounts the new one at a folder, and fills it.</li><li>xbps installs into that folder, and a chroot lets the usual tools set up users, services and GRUB there.</li><li><code>/etc/fstab</code> names filesystems by UUID, a name stored inside each filesystem, so it survives a change of device names.</li><li>Every package was fetched fresh and checked against Void&#x27;s key; most of them came as dependencies.</li><li>Nothing was written until the last question, and the log of the install is gone after the restart.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, put the pieces into a routine that keeps this PC healthy.</p><button class="finish" data-id="how-it-was-installed" data-after="the-boot"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a short routine that keeps this installed system healthy.</p><button class="finish" data-id="how-it-was-installed" data-after="the-boot"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

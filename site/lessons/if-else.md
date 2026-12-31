@@ -67,7 +67,7 @@ soon
 A person of 40 is told `soon`. Both conditions are true for 40, but Python took the first true one and never looked at the second. No age can ever reach `open` here, because every number that is at least 18 is also at least 16. In a chain, the order of the tests is part of the logic: put the narrowest test first.
 
 ## deeper
-The corrected chain, with a question in front and a goodbye after it, drawn as the paths a run can take:
+The chain with its tests in the right order, a question in front and a goodbye after it, drawn as the paths a run can take:
 
 ```picture
               age = int(input("age? "))

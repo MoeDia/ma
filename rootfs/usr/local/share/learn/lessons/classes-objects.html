@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Your own kind of value: classes</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Your own kind of value: classes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does &quot;red blue&quot;.split() give? <span class="from">· A small tool, one piece at a time</span></p><details><summary>show answer</summary><p>[&#x27;red&#x27;, &#x27;blue&#x27;]</p></details></div><div class="quiz"><p>In Python, how do you choose between raising a <code>ValueError</code> and a <code>TypeError</code>, for example for a page count? <span class="from">· A failure has a name</span></p><details><summary>show answer</summary><p>Ask whether another value of the same type would have worked. A count of 0 is a number, only a useless one: <code>ValueError</code>. Text where a number is needed is the wrong type altogether: <code>TypeError</code>.</p></details></div><div class="quiz"><p>In Python&#x27;s <code>sorted(titles, key=len)</code>, why is it <code>len</code> and not <code>len()</code>? <span class="from">· Sorting by what matters</span></p><details><summary>show answer</summary><p><code>key=</code> wants the function itself, so that <code>sorted</code> can call it once on every value. <code>len()</code> with brackets would be a call made right there, before the sort starts, and with nothing to measure it is an error.</p></details></div><h2 id="idea">idea</h2>
+<p>You already keep a thing with several parts in a dictionary: a book is <code>{&quot;title&quot;: &quot;Kokoro&quot;, &quot;pages&quot;: 248, &quot;done&quot;: 0}</code>. You already write functions that work on it: <code>read(book, n)</code> adds to the pages done, and <code>left(book)</code> gives the pages still to read. That design works, and it has three weak points. Nothing says that those functions and that dictionary belong together. Every place that makes a book must spell the same three keys. And <code>left</code> takes any dictionary at all, so a wrong one fails deep inside with a <code>KeyError</code>.</p>
+<p>A class joins the two halves under one name: the data of a thing, and the functions that work on it.</p>
+<p class="term"><dfn>class</dfn> a description, written by you, of one kind of value: its name, and the functions that belong to it. <code>int</code>, <code>str</code> and <code>list</code> are classes that come with Python.</p>
+<p class="term"><dfn>instance</dfn> one value made from a class. <code>Book(&quot;Kokoro&quot;, 248)</code> makes a new instance of the class <code>Book</code>. It is an object like any other, and names point at it.</p>
+<p class="term"><dfn>attribute</dfn> a name that lives inside an object and is reached with a dot: <code>a.title</code>. Each instance has its own attributes.</p>
+<p class="term"><dfn>method</dfn> a function that lives in a class. It is called through an instance, <code>a.left()</code>, and receives that instance as its first argument.</p>
+<p class="term"><dfn>__init__</dfn> the method that Python calls by itself on every new instance, with the arguments from the brackets, so that the instance starts with its attributes.</p>
+<p class="term"><dfn>self</dfn> the usual name of a method&#x27;s first parameter: the instance the method was called on. It is an ordinary parameter. Only the name is a habit.</p>
+<p>Two rules carry everything in this lesson.</p>
+<p>The first is about making. <code>Book(&quot;Kokoro&quot;, 248)</code> makes a new, empty object of the kind <code>Book</code>, calls <code>Book.__init__</code> with that object and the two values, and gives the object back.</p>
+<p>The second is about the dot. <code>a.read(30)</code> means <code>Book.read(a, 30)</code>. The object before the dot is handed in as the first argument, and that is all <code>self</code> is.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>book.py</code>. The lines inside <code>class</code> are indented, and the methods are ordinary <code>def</code> blocks inside it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.done = 0
+
+    def read(self, n):
+        self.done = self.done + n
+
+    def left(self):
+        return self.pages - self.done
+
+
+a = Book(&quot;Kokoro&quot;, 248)
+b = Book(&quot;Emma&quot;, 474)
+a.read(30)
+print(a.title, a.left())
+print(b.title, b.left())
+print(vars(a))
+print(type(a))</pre></figure>
+<p>Guess the first two lines before you run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 book.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro 218
+Emma 474
+{&#x27;title&#x27;: &#x27;Kokoro&#x27;, &#x27;pages&#x27;: 248, &#x27;done&#x27;: 30}
+&lt;class &#x27;__main__.Book&#x27;&gt;</pre></figure>
+<p><code>Book(&quot;Kokoro&quot;, 248)</code> ran <code>__init__</code> with <code>self</code> pointing at the new object, and the three assignments gave that object three attributes. <code>a.read(30)</code> changed <code>a</code> alone: <code>b</code> is a second object with its own <code>done</code>, still 0. <code>vars(a)</code> shows an object&#x27;s own attributes, and they are a dictionary, the same one you used to write by hand. <code>type(a)</code> names the kind. <code>__main__</code> is what Python calls the file it was asked to run.</p>
+<p>Now check the second rule. Add these lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>Book.read(b, 74)
+print(b.left())
+print(str.upper(&quot;moon&quot;))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>400
+MOON</pre></figure>
+<p><code>Book.read(b, 74)</code> did what <code>b.read(74)</code> does: the function is in the class, and the object goes in first. The last line shows that the methods you have used since the lesson on text follow the same rule. <code>&quot;moon&quot;.upper()</code> is <code>str.upper(&quot;moon&quot;)</code>.</p>
+<p>Now the case that surprises. In <code>left</code>, remove the word <code>self</code> from the brackets, so the line reads <code>def left():</code>, and run the file again. The last line of the traceback says:</p>
+<figure class="code"><figcaption>output</figcaption><pre>TypeError: Book.left() takes 0 positional arguments but 1 was given</pre></figure>
+<p>You wrote <code>a.left()</code> with nothing in the brackets, and Python says one argument was given. The rule explains it: <code>a.left()</code> is <code>Book.left(a)</code>. The one argument is <code>a</code>, and the function no longer has a parameter to receive it. Put <code>self</code> back.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where does Python find <code>read</code> when you write <code>a.read</code>? <code>vars(a)</code> showed three attributes, and <code>read</code> was not among them. A dot follows a search with two steps: first the object&#x27;s own attributes, then its class.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> names     objects                            the class Book
+
+ a ----&gt; +---------------------------+
+         | kind: Book  --------------|--.     __init__(self, title, pages)
+         | title &#x27;Kokoro&#x27;            |   \    read(self, n)
+         | pages 248     done 30     |    &gt;-&gt; left(self)
+         +---------------------------+   /
+ b ----&gt; +---------------------------+  /
+         | kind: Book  --------------|-&#x27;
+         | title &#x27;Emma&#x27;              |
+         | pages 474     done 0      |
+         +---------------------------+</pre></figure>
+<p>Each object holds its own data and one arrow to its class. The functions exist once, in the class, however many books there are. <code>a.title</code> is found in the first step. <code>a.read</code> is found in the second, and Python hands <code>a</code> in as <code>self</code>.</p>
+<p>Three things follow from that search.</p>
+<p>A name assigned in the class body, outside every method, lives in the class, so there is one of it for all instances. <code>books = []</code> written there is one list that every instance reaches, and an <code>append</code> through one shows through all. It is the two names for one list from the lesson on mutable values. Data that each object should own is assigned through <code>self</code> in <code>__init__</code>.</p>
+<p>An assignment through an instance always writes to that object&#x27;s own attributes. So <code>a.pagse = 300</code> raises no error: it gives <code>a</code> a fourth attribute, as an assignment to a new key does in a dictionary. Reading is stricter. <code>a.page</code> stops with <code>AttributeError: &#x27;Book&#x27; object has no attribute &#x27;page&#x27;</code>.</p>
+<p>An instance can be changed in place, so everything about names and objects holds. <code>c = a</code> makes a second name for one book, and <code>c.read(10)</code> shows through <code>a</code>.</p>
+<p>When is a dictionary enough? When the keys are data that is only known as the program runs, such as the words of a text and their counts. And when the data only passes through: read from a file, looked at, written out. A class earns its place when the same named parts come back again and again, and several functions all take that same thing as their first parameter.</p>
+<h2 id="exercise">exercise</h2>
+<p>A savings jar has a goal, and an amount saved so far. Work in <code>~/code/python</code>.</p>
+<ol><li>Write <code>jar.py</code> with a class <code>Jar</code>. <code>__init__</code> takes the goal and starts <code>saved</code> at 0. <code>add(amount)</code> adds to what is saved. <code>left()</code> returns what is still missing.</li><li>Under the class, make <code>a = Jar(50)</code> and <code>b = Jar(80)</code>. Add 20 to <code>a</code>. Then write <code>c = a</code> and add 5 through <code>c</code>. Predict the three numbers of <code>print(a.saved, b.saved, c.saved)</code>, then run it.</li><li>Predict, then try: after <code>a.svaed = 100</code>, a spelling mistake, what does <code>a.left()</code> give, and what does <code>vars(a)</code> show? Remove the line afterwards.</li><li>Change one thing: <code>add</code> should refuse an amount of 0 or less with <code>raise ValueError(&quot;amount must be more than 0&quot;)</code>. Call <code>a.add(-5)</code> as the last line. Predict which two blocks the traceback shows.</li><li>Without running anything: write the call <code>a.add(20)</code> in its long form, with the class in front.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Every method has self as its first parameter, and reaches the
+object&#x27;s data as self.goal and self.saved. For step 2, count the
+objects, not the names: how many times was Jar(...) called? For
+step 3, ask where an assignment through a dot writes, and which
+name left() reads.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. jar.py:
+
+   class Jar:
+       def __init__(self, goal):
+           self.goal = goal
+           self.saved = 0
+
+       def add(self, amount):
+           self.saved = self.saved + amount
+
+       def left(self):
+           return self.goal - self.saved
+
+
+   a = Jar(50)
+   b = Jar(80)
+   a.add(20)
+   c = a
+   c.add(5)
+   print(a.saved, b.saved, c.saved)
+
+   25 0 25
+
+   Jar(...) was called twice, so there are two jars. c = a made a
+   second name for the first jar, and the 5 went into that one.
+
+3. a.left() still gives 25, and vars(a) shows
+   {&#x27;goal&#x27;: 50, &#x27;saved&#x27;: 25, &#x27;svaed&#x27;: 100}
+   The assignment made a new attribute. left() reads self.saved,
+   which nobody changed. Python cannot know it was a typo.
+
+4. add becomes:
+
+       def add(self, amount):
+           if amount &lt;= 0:
+               raise ValueError(&quot;amount must be more than 0&quot;)
+           self.saved = self.saved + amount
+
+   The traceback shows the line a.add(-5) at the top level, then the
+   raise line inside add, then
+   ValueError: amount must be more than 0
+   Now every change to saved goes through one function that checks
+   it. With a bare dictionary, any line anywhere could write a bad
+   value.
+
+5. Jar.add(a, 20)</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Python, a class <code>Book</code> has the method <code>def left(self):</code>. What does the call <code>a.left()</code> hand to <code>self</code>, and how would you write the same call with the class in front?</p><details><summary>show answer</summary><p>It hands in <code>a</code>, the object before the dot. The same call is <code>Book.left(a)</code>. A method is a function kept in the class, and the dot passes the instance as its first argument.</p></details></div>
+<div class="quiz"><p>A Python method is written <code>def left():</code> with empty brackets, and the call <code>a.left()</code> stops with &quot;takes 0 positional arguments but 1 was given&quot;. Where does the one argument come from?</p><details><summary>show answer</summary><p>From the dot. <code>a.left()</code> means <code>Book.left(a)</code>, so the instance <code>a</code> is always passed. The method needs a first parameter, by habit called <code>self</code>, to receive it.</p></details></div>
+<div class="quiz"><p>In Python, <code>a = Book(&quot;Kokoro&quot;, 248)</code> and <code>b = Book(&quot;Emma&quot;, 474)</code>. After <code>a.read(30)</code>, why is <code>b.done</code> unchanged, although both objects use the same <code>read</code> function?</p><details><summary>show answer</summary><p>The function is shared, because it lives once in the class. The data is not: each instance has its own attributes. <code>read</code> changed <code>self.done</code>, and in that call <code>self</code> was <code>a</code>.</p></details></div>
+<div class="quiz"><p>In a Python class, what is the difference between <code>books = []</code> written in the class body and <code>self.books = []</code> written inside <code>__init__</code>?</p><details><summary>show answer</summary><p>The first makes one list that belongs to the class, and every instance reaches that same list. The second runs once for each new instance and gives each its own list. Data that each object should own is assigned through <code>self</code>.</p></details></div>
+<div class="quiz"><p>A Python object <code>a</code> has an attribute <code>saved</code>. A line says <code>a.svaed = 100</code>, with a spelling mistake. Why is there no error, and what has changed?</p><details><summary>show answer</summary><p>An assignment through a dot writes to the object&#x27;s own attributes and makes the name if it is not there, as an assignment to a new dictionary key does. <code>a</code> now has an extra attribute <code>svaed</code>, and <code>saved</code> is as it was.</p></details></div>
+<div class="quiz"><p>A Python program counts how often each word appears in a text. Is a dictionary or a class of your own the better fit, and why?</p><details><summary>show answer</summary><p>A dictionary. The keys are the words, which are only known when the program runs. A class suits a thing with a fixed set of named parts and functions that belong to it, such as a book with a title, pages and a <code>left</code> method.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Leaving <code>self</code> out of a method&#x27;s parameters. The call then fails with &quot;takes 0 positional arguments but 1 was given&quot;, because the instance is always passed. Every method starts with <code>self</code>.</li><li>Writing <code>done = 0</code> inside <code>__init__</code> without <code>self.</code> in front. That makes a local name, which is gone when <code>__init__</code> returns, and a later <code>self.done</code> stops with an <code>AttributeError</code>. Write <code>self.done = 0</code>.</li><li>Putting a list in the class body to give each object a list. There is one list, in the class, and all instances share it. Make it in <code>__init__</code> with <code>self.items = []</code>.</li><li>Calling the class without the arguments <code>__init__</code> asks for. <code>Book(&quot;Kokoro&quot;)</code> stops with <code>TypeError: Book.__init__() missing 1 required positional argument: &#x27;pages&#x27;</code>. The brackets after the class name are the arguments of <code>__init__</code>, without <code>self</code>.</li><li>Writing a class for data that only passes through. A dictionary or a tuple says the same with less. Write a class when functions belong to the data.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A class is a kind of value you describe: an instance holds the data, and the class holds the functions.</li><li><code>Book(...)</code> makes a new object and runs <code>__init__</code> on it; <code>self.name = value</code> there gives the object its attributes.</li><li><code>a.read(30)</code> is <code>Book.read(a, 30)</code>: <code>self</code> is the object before the dot.</li><li>A dot looks in the object first and in its class second, which is why methods are shared and data is not.</li><li>Instances are mutable objects: two names can point at one, as with a list.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: special methods, which let your objects answer <code>print</code>, <code>==</code> and <code>len</code> in their own way, and a short form that writes them for you.</p><button class="finish" data-id="classes-objects" data-after="small-project"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

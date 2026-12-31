@@ -125,7 +125,7 @@ python3 -c 'print(list(range(5)))'
 
 A block may hold any statements, as you saw in the bill project. An `if` inside a loop is tested anew on every turn, with the value of that turn, and its own block is indented twice.
 
-Each turn of these loops stands alone: nothing done in one turn is remembered in the next. The next lesson changes that.
+In all these loops no turn needs anything from the turn before it. The next lesson changes that.
 
 ## exercise
 Work in `~/code/python`.

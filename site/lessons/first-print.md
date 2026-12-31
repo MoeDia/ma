@@ -12,7 +12,7 @@ You have written a bash script: a text file of commands that bash runs from the 
 Why a second language? bash is made for starting other programs and joining them. It is clumsy at the work inside a program: arithmetic, taking text apart, keeping lists, deciding. Python is made for that work, and its rules are few and regular. The next lessons use it to show how programs are built.
 
 ```term program
-a text file of instructions for the computer, written in a language that another program can read and carry out.
+instructions for the computer, written as text in a programming language. A Python program is carried out by another program that reads the text.
 ```
 
 ```term python3

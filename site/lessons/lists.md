@@ -66,7 +66,7 @@ None
 Not three titles: `None`, which is Python's value for "nothing". Follow the assignment rule. The right side is worked out first: `append` runs, and the list really does get its third title. But `append` gives nothing back, so the value of the call is `None`. Then the name `books` is moved to that value. The list with three titles has no name left and is lost. Line 2 should have been `books.append("Walden")` alone: a method that changes a list does its work on the list, and there is no result to keep.
 
 ## deeper
-A list is a row of places, and each place refers to a value just as a name does. Before and after the `append`:
+A list is a row of places, and each place refers to a value, exactly as a name does. Before and after the `append`:
 
 ```picture
  books = ["Kokoro", "Emma"]         books.append("Walden")

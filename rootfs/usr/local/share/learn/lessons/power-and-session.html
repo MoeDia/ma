@@ -2,40 +2,63 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Ways to leave the desktop</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>Ways to leave the desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the launcher is open and you press the chord of the power menu. What is on the screen afterwards, and what rule decides it? <span class="from">· One kind of menu</span></p><details><summary>show answer</summary><p>Only the power menu. Every menu is opened through one helper that first closes any menu already open, so there is never more than one. The launcher is closed and the power menu takes its place.</p></details></div><div class="quiz"><p>This PC&#x27;s bar shows the desk numbers 1 and 3. You press Super+5, look at the bar, and press Super+1. What did the bar show in between, and why is the 5 gone afterwards? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>In between it showed 1, 3 and a green 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.</p></details></div><h2 id="idea">idea</h2>
-<p><code>Super+Shift+E</code> opens the power menu. It has four rows: Lock, Sleep, Restart and Power off.</p>
-<p class="term"><dfn>session</dfn> everything running since you logged in: Sway, the bar, and every window you opened</p>
-<p>Lock and Sleep keep your session. Lock hides the desktop behind a password; your programs keep running. Sleep puts the whole PC into a low-power state; a key or the power button brings it back with every window as it was.</p>
-<p class="term"><dfn>sleep</dfn> the PC nearly off, its work held in memory, back in seconds</p>
-<p>Restart and Power off end the session. They close every program at once and do not ask you to save first. Save your work before you choose them.</p>
-<p>The menu is a small script, <code>~/.local/bin/power</code>. Sleep, Restart and Power off are system jobs that normally need your password. One file, <code>/etc/sudoers.d/20-power</code>, allows exactly three commands without a password for your group: <code>zzz</code> (sleep), <code>reboot</code> and <code>poweroff</code>. Nothing else is allowed that way.</p>
-<p>There is a fifth way out, with no row: <code>swaymsg exit</code> in a terminal ends Sway. You land on the text screen, tty1. On this PC tty1 logs you in by itself, and your login starts Sway again, so a fresh desktop appears a moment later, behind the lock screen. It is a quick way to restart the session without restarting the PC.</p>
-<p>A last key is not a way out at all. <code>Super+Shift+C</code> reloads the Sway config: Sway reads its settings again and keeps every window open.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Ways to leave the desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the launcher is open and you press the chord of the power menu. What is on the screen afterwards, and what rule decides it? <span class="from">· One kind of menu</span></p><details><summary>show answer</summary><p>Only the power menu. Every menu is opened through one helper that first closes any menu already open, so there is never more than one. The launcher is closed and the power menu takes its place.</p></details></div><div class="quiz"><p>This PC&#x27;s bar shows the desk numbers 1 and 3. You press Super+5, look at the bar, and press Super+1. What did the bar show in between, and why is the 5 gone afterwards? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>In between it showed 1, 3 and a green 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.</p></details></div><h2 id="idea">idea</h2>
+<p>Sooner or later you stop working. What you want then differs: to step away for a minute, to stop for the night, or to start afresh. The four rows of the power menu, <code>Super+Shift+E</code>, are four answers, and they differ in one thing above all: what happens to the programs you have open.</p>
+<p class="term"><dfn>session</dfn> everything that has been running since you were logged in: Sway, the bar, and every window you opened</p>
+<p class="term"><dfn>sleep</dfn> the PC nearly off, with only its memory kept powered, so that everything is back within seconds</p>
+<ul><li><strong>Lock</strong> hides the desktop behind your password. Every program keeps running: a download goes on, music plays.</li><li><strong>Sleep</strong> locks the screen and then stops the PC, all but its memory. Nothing runs and almost no power is used. A key or the power button brings everything back as it was, behind the lock.</li><li><strong>Restart</strong> ends the session and starts the PC again from the beginning.</li><li><strong>Power off</strong> ends the session and turns the PC off.</li></ul>
+<p>Lock and Sleep keep your session. Restart and Power off end it: every program is closed at once, and none is given the chance to ask whether you want to save. Save your work before you choose them.</p>
+<p>Sleeping, restarting and powering off are jobs of the system, not of an ordinary program, and such jobs normally need your password. The power menu asks for none. One short rule on this PC allows your user exactly three commands without a password: the one that sleeps, the one that restarts and the one that powers off. Nothing else is allowed that way.</p>
+<p>One more key belongs here, because it is often mistaken for a way out. <code>Super+Shift+C</code> makes Sway read its settings again. Every window stays open.</p>
 <h2 id="example">example</h2>
-<p>Open the power menu, look, and leave without doing anything.</p>
-<table class="keys"><tr><td><kbd>Super+Shift+E</kbd></td><td>the power menu opens in the middle of the screen</td></tr><tr><td><kbd>Down</kbd></td><td>the green row moves from Lock to Sleep</td></tr><tr><td><kbd>Esc</kbd></td><td>the menu closes; nothing happened</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>Lock
-Sleep
-Restart
-Power off</pre></figure>
-<p>Now read the one rule that lets the menu work without a password. Only root may read the file, so <code>sudo</code> asks for your password first:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>sudo cat /etc/sudoers.d/20-power</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>[sudo] password for &lt;your name&gt;:
-# power menu: these three, for wheel, without a password. Nothing else.
-%wheel ALL=(root) NOPASSWD: /usr/bin/zzz, /usr/bin/reboot, /usr/bin/poweroff</pre></figure>
+<p>Open the power menu, look, and leave without doing anything:</p>
+<table class="keys"><tr><td><kbd>Super+Shift+E</kbd></td><td>the power menu opens; Lock is green</td></tr><tr><td><kbd>Down</kbd></td><td>the green row moves to Sleep</td></tr><tr><td><kbd>Esc</kbd></td><td>the menu closes; nothing happened</td></tr></table>
+<p>Now put the PC to sleep for a minute, with the stopwatch running so that there is something to read afterwards. Predict each line first.</p>
+<table class="keys"><tr><td><kbd>click the clock</kbd></td><td>the timer menu: choose Start stopwatch, the last row</td></tr><tr><td><kbd>Super+Shift+E</kbd></td><td>the power menu</td></tr><tr><td><kbd>Down</kbd></td><td>Sleep is green</td></tr><tr><td><kbd>Enter</kbd></td><td>the lock screen shows at once</td></tr><tr><td><kbd>(about 3 s)</kbd></td><td>the screen and the PC&#x27;s lights go dark</td></tr><tr><td><kbd>(a minute)</kbd></td><td>nothing: the PC is asleep</td></tr><tr><td><kbd>any key</kbd></td><td>the lock screen is back</td></tr><tr><td><kbd>your password</kbd></td><td>then Enter: the desktop, every window as it was</td></tr></table>
+<p>The lock came first, so the PC woke locked. The three seconds are for the lights and the small display on the cooler, which need that long to go dark. Then the PC stopped. On waking, every program went on from the exact point where it had stopped. None of them was closed, so none had to be opened again.</p>
+<p>Read the stopwatch under the clock. It shows the whole time, the minute asleep included. That is the rule from the lesson on menus: the stopwatch is one stored moment, and the clock subtracts it from the present. No counting was interrupted, because nothing was counting. Stop the stopwatch from the timer menu.</p>
+<h2 id="deeper">deeper</h2>
+<p>The four rows differ in two things: whether programs keep running, and whether the PC&#x27;s memory keeps what it holds.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>             programs        memory     to come back
+ Lock        keep running    kept       your password
+ Sleep       stopped         kept       a key, then your password
+ Restart     ended           emptied    wait; then your password
+ Power off   ended           emptied    the power button</pre></figure>
+<p>Everything you have open lives in the PC&#x27;s memory: each program, the content of each window, the text you typed and did not save. Memory holds its contents only while it has power. That one fact explains the table. Sleep stops the processor and nearly every other part and keeps the memory powered, so nothing is lost and nothing has to be loaded again. Restart and Power off let the memory go, so afterwards only what was saved to the disk is still there.</p>
+<p>Before the memory goes, the system ends the session in order. It tells every program to stop, waits a moment, and stops by force whatever is still running. No program gets time to put a question on the screen, which is why none asks about unsaved work.</p>
+<p>After Restart, the chain from the lesson on starting the PC runs again: firmware, Void, auto-login, Sway, lock screen. That is why a restart ends at the password box. The same chain explains a case the menu does not offer. If Sway alone is ended, the session ends with it, because every window was started inside it. Auto-login then logs you in again, and a fresh desktop appears behind the lock, with no restart of the PC.</p>
+<p>The rule that spares you the password is one line in a file of the system. It names the group your user belongs to and three commands, <code>zzz</code>, <code>reboot</code> and <code>poweroff</code>, and there the list ends. The menu runs those commands for you. A later lesson reads the file.</p>
 <h2 id="exercise">exercise</h2>
-<p>You have a terminal and Firefox open. Restart only the session, not the PC, and check afterwards that the desktop came back by itself.</p>
-<details class="hint"><summary>show hint</summary><pre>The fifth way has no row in the menu. It is a command for Sway.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>In a terminal (Super+Enter), type:
-swaymsg exit
-The windows close and the text screen shows for a moment. Auto-login on tty1 logs you in, and the login starts Sway again, locked. Type your password: the bar and an empty workspace 1 come back. Firefox and the terminal are gone; open them again if you need them.</pre></details>
+<ol><li>Predict first: you have typed half a letter in a program and not saved it. After which of the four rows is the text still there?</li><li>Start the stopwatch, choose Sleep, wait a minute and wake the PC. Predict first: what is on the screen when it wakes, and does the stopwatch show only the time awake, or all of it?</li><li>Change one thing, in thought: a large file is being downloaded in Firefox. For each of the four rows, predict whether the download goes on while you are away.</li><li>Stop the stopwatch.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Ask two questions of each row: do programs keep running, and
+does the memory keep its contents?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. After Lock and after Sleep: both keep the memory, and the
+   unsaved text is in the memory. After Restart and Power off it
+   is gone.
+
+2. The lock screen is on the screen, because Sleep locks before
+   it sleeps. After the password every window is as it was. The
+   stopwatch shows all of the time, the minute asleep included:
+   the clock subtracts the stored starting moment from now.
+
+3. Lock: yes, programs keep running. Sleep: no, nothing runs
+   while the PC sleeps; the download stops and may fail.
+   Restart and Power off: no, Firefox is closed.
+
+4. Click the clock, move to Stop stopwatch, the last row, and
+   press Enter.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which two rows of the power menu keep your open windows?</p><details><summary>show answer</summary><p>Lock and Sleep.</p></details></div>
-<div class="quiz"><p>Which file lets the menu sleep, restart and power off without your password?</p><details><summary>show answer</summary><p>/etc/sudoers.d/20-power</p></details></div>
-<div class="quiz"><p>What does Super+Shift+C do to your open windows?</p><details><summary>show answer</summary><p>Nothing: it only reloads the Sway config, and every window stays.</p></details></div>
+<div class="quiz"><p>On this PC a long download is running and you must leave the room. Which lets it finish, Lock or Sleep, and why?</p><details><summary>show answer</summary><p>Lock. It only hides the desktop behind the password, and every program keeps running. Sleep stops the processor, so nothing runs until the PC is woken.</p></details></div>
+<div class="quiz"><p>On this PC, why do Restart and Power off lose unsaved work, while Sleep does not?</p><details><summary>show answer</summary><p>Unsaved work exists only in the PC&#x27;s memory, and memory keeps its contents only while powered. Sleep keeps the memory powered. Restart and Power off end every program and let the memory go, so only what is on the disk remains.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s power menu sleeps, restarts and powers off without asking for a password, although those are jobs of the system. What allows it, and how far does that reach?</p><details><summary>show answer</summary><p>One rule in a system file allows the user&#x27;s group exactly three commands without a password: the ones that sleep, restart and power off. It covers nothing else; every other system job still asks for the password.</p></details></div>
+<div class="quiz"><p>On this PC you choose Sleep. The lock screen appears at once, and only about three seconds later does the PC go dark. Why is the lock put first?</p><details><summary>show answer</summary><p>So that the PC wakes locked: the lock is already in place when the memory is frozen, and it is the first thing on the screen afterwards. The seconds give the lights and the cooler display time to go dark.</p></details></div>
+<div class="quiz"><p>On this PC you choose Restart with three windows open. After the PC is back and you have typed your password, what do you see, and why?</p><details><summary>show answer</summary><p>An empty desktop on desk 1. Restart ended the session, so every program was closed and the memory emptied. The start chain then ran again, up to the lock screen, and nothing opens programs by itself.</p></details></div>
+<div class="quiz"><p>What does Super+Shift+C do to the open windows on this PC?</p><details><summary>show answer</summary><p>Nothing. It makes Sway read its settings again, so a changed setting takes effect, and every window stays open. It is not a way to leave.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Choosing Restart or Power off with unsaved work: everything closes at once, with no question. Save first.</li><li>Holding the power button to turn the PC off: that cuts it like pulling the plug. Use Power off in the menu.</li><li>Typing <code>swaymsg exit</code> and expecting to pick a user: auto-login starts your own desktop again, and the lock screen asks for your password.</li><li>Expecting the rule to cover other commands, like <code>sudo xbps-install</code>: it names only <code>zzz</code>, <code>reboot</code> and <code>poweroff</code>. Everything else through <code>sudo</code> still asks for your password.</li></ul>
+<ul><li>Choosing Restart or Power off with unsaved work. Every program is ended without a question, and what was only in memory is gone. Save first.</li><li>Holding the power button down to turn the PC off. That cuts the power in the middle of whatever was being written. Use Power off in the menu, which ends everything in order.</li><li>Choosing Sleep to let something finish. Nothing runs during sleep. Use Lock when a download or a long job must go on.</li><li>Expecting other system jobs, such as installing a program, to work without a password because the power menu does. The rule names three commands and no more.</li><li>Pressing <code>Super+Shift+C</code> to &quot;restart the desktop&quot; when something looks wrong. It reads the settings again and closes nothing. To begin afresh, save your work and choose Restart.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Lock and Sleep keep the session; Restart and Power off end it and lose whatever was not saved.</li><li>Under Lock programs keep running; under Sleep nothing runs, and the memory is kept powered.</li><li>Sleep locks first, so the PC always wakes at the lock screen.</li><li>The power menu needs no password because one rule allows three commands, and only those.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, Lock up close: what the lock screen shows, and what happens to the monitor while you are away.</p><button class="finish" data-id="power-and-session" data-after="menus-all-together"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, Lock up close: which program covers the screen, how it checks your password, and why the monitor goes dark after eight seconds.</p><button class="finish" data-id="power-and-session" data-after="menus-all-together"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

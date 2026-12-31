@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Undo in git: restore, revert, reset</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Undo in git: restore, revert, reset</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Git merges two branches by comparing three versions of each file, not two. What is the third version, and what does it make possible? <span class="from">· When two branches change the same line</span></p><details><summary>show answer</summary><p>The merge base: the newest commit both branches share. Against it git can see which side changed a place and which left it alone, so a change made on one side only is taken without asking.</p></details></div><div class="quiz"><p>You stand in <code>~/code/git/notes/deep/more</code>, three folders below a repository&#x27;s top. You type <code>git status</code>. How does git know which repository you mean? <span class="from">· Why history is kept</span></p><details><summary>show answer</summary><p>It looks for a folder named <code>.git</code> where you stand, then in each folder above in turn, and uses the first one it finds. Every folder below a repository&#x27;s top folder belongs to that repository.</p></details></div><div class="quiz"><p>What is the difference between pairing and connecting? <span class="from">· Bluetooth with bluetui</span></p><details><summary>show answer</summary><p>Pairing introduces the device once; connecting starts using a paired device now.</p></details></div><h2 id="idea">idea</h2>
+<p>An editor has one undo key. Git has several undo commands, and choosing the wrong one is how work gets lost. They stop being confusing once you ask one question first: in which of the three places is the thing you want to take back? The working tree, the index and the commits each have their own way back.</p>
+<p>Two words are new.</p>
+<p class="term"><dfn>revert</dfn> to make a new commit that does the opposite of an older one. The older commit stays in the history.</p>
+<p class="term"><dfn>reflog</dfn> git&#x27;s own diary of every commit <code>HEAD</code> has pointed at in this repository, newest first. <code>git reflog</code> prints it.</p>
+<p>In the working tree: you edited a file and want the edit gone. <code>git restore FILE</code> copies the file from the index over your version. This is the one undo in this lesson that truly destroys something, because the edit was never stored anywhere in git.</p>
+<p>In the index: you ran <code>git add</code> too early. <code>git restore --staged FILE</code> copies the file&#x27;s last committed version into the index. The file in your folder is not touched, so nothing is lost.</p>
+<p>In the newest commit: the message has a slip, or a file was forgotten. <code>git commit --amend</code> makes a new commit from the index and puts it in the place of the last one.</p>
+<p>In an older commit: <code>git revert COMMIT</code> works out the diff of that commit, turns it round, and commits the result. Nothing old is touched.</p>
+<p>The branch itself: <code>git reset</code> moves the name of your branch to another commit. <code>git reset --soft HEAD~1</code> moves only the name: the index and the folder stay, so the dropped commit&#x27;s changes wait in the index. <code>git reset --hard HEAD~1</code> moves the name and then overwrites the index and the folder from that commit.</p>
+<p>Commits that a reset or an amend leaves behind are not deleted. They have lost their branch name, and the reflog still lists them.</p>
+<h2 id="example">example</h2>
+<p>The <code>shelf</code> repository holds three books in three commits. First the two undos before a commit. Predict each status:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git/shelf
+echo &quot;Scribble&quot; &gt;&gt; books.txt
+git restore books.txt
+git status --short
+echo &quot;Paper Boats&quot; &gt;&gt; books.txt
+git add books.txt
+git restore --staged books.txt
+git status --short</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> M books.txt</pre></figure>
+<p>The first status printed nothing: <code>git restore</code> put the committed file back, and the scribble is gone for good. The second shows <code>M</code> on the right. The fourth book was taken out of the index again, and it is still in the file.</p>
+<p>Now commit it with a slip in the message, repair the message, and then take the whole commit back with a revert:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git commit -q -am &quot;add a forth book&quot;
+git commit -q --amend -m &quot;add a fourth book&quot;
+git revert --no-edit HEAD
+git log --oneline -n 3</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[main cc46b3c] Revert &quot;add a fourth book&quot;
+ Date: Thu Dec 31 04:12:05 2026 +0000
+ 1 file changed, 1 deletion(-)
+cc46b3c (HEAD -&gt; main) Revert &quot;add a fourth book&quot;
+141e12b add a fourth book
+489aa4c add a third book</pre></figure>
+<p>Your codes and the date differ. The commit with the slip is not in the log: the amended one stands in its place. The revert did not remove a commit. It added one, whose diff is the fourth book&#x27;s diff turned round: one line out. <code>books.txt</code> holds three books again.</p>
+<p>Now the case that surprises. Throw both commits away with a hard reset, then ask the reflog:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git reset --hard HEAD~2
+git log --oneline -n 1
+git reflog -n 4</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>HEAD is now at 489aa4c add a third book
+489aa4c (HEAD -&gt; main) add a third book
+489aa4c (HEAD -&gt; main) HEAD@{0}: reset: moving to HEAD~2
+cc46b3c HEAD@{1}: revert: Revert &quot;add a fourth book&quot;
+141e12b HEAD@{2}: commit (amend): add a fourth book
+2bfddc6 HEAD@{3}: commit: add a forth book</pre></figure>
+<p>The log ends at the third book, as if the rest had never been. The reflog shows every place <code>HEAD</code> has been, and all are still there: the revert, the amended commit, and even <code>2bfddc6</code>, the commit with the slip that the amend replaced. Bring the fourth book back by its code, with your code in place of this one:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git reset --hard 141e12b</pre></figure>
+<p><code>books.txt</code> has four lines again, and the log has four commits.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each undo moves content against the direction of <code>git add</code> and <code>git commit</code>, or moves a name:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> working tree             index                   commits
+      |                     |                        |
+      | ----- git add ----&gt; | ---- git commit -----&gt; |
+      |                     |                        |
+      | &lt;-- git restore --- | &lt;- restore --staged -- |
+      |    (edit is lost)   |    (nothing is lost)   |
+
+                           name of     index      folder
+                           the branch
+ git reset --soft  C       moves to C  kept       kept
+ git reset         C       moves to C  from C     kept
+ git reset --hard  C       moves to C  from C     from C
+ git revert        C       one new commit that undoes C
+ git commit --amend        one new commit in place of the last</pre></figure>
+<p>The rule behind the table is from the lesson on commits: a commit can never be changed, because its name is a hash of its content. So no command here edits a commit. Amend makes a new commit with the same parent and moves the branch name to it. Reset only moves the name. The commits left behind keep existing, without a branch name. That is the same state as after <code>git branch -D</code>, from the lesson on branches.</p>
+<p>The reflog is a plain text file in <code>.git/logs</code>. Every time <code>HEAD</code> moves, git adds a line to it. <code>HEAD@{1}</code> means where <code>HEAD</code> was one move ago. Entries are kept for at least 30 days, and git clears commits away only when no name and no reflog line leads to them.</p>
+<p>So what is truly lost?</p>
+<ul><li>An edit that was never added or committed, once <code>git restore</code> or <code>git reset --hard</code> overwrites the file. Git never had a copy.</li><li>A file git never tracked, once you <code>rm</code> it.</li><li>The reflog itself, and every commit with it, if <code>.git</code> is deleted. They are kept nowhere else.</li></ul>
+<p>Anything that was once committed can be reached for weeks.</p>
+<p>Between revert and reset the question is who has the commits. Reset and amend change which commits your branch leads to. That is harmless for commits only you have. For commits you have already shared, as the lesson on remotes will show, use revert: it only adds.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>In <code>~/code/git/proj</code>, spoil the script with <code>echo &quot;oops&quot; &gt;&gt; greet.sh</code>. Predict the mark in <code>git status --short</code>, then undo the edit and check.</li><li>Make a file with <code>echo &quot;notes&quot; &gt; todo.txt</code> and <code>git add</code> it. Predict the mark. Take it out of the index again and predict the mark once more. Then <code>rm todo.txt</code>.</li><li>Add a line with <code>echo &#x27;echo &quot;bye&quot;&#x27; &gt;&gt; greet.sh</code> and commit with <code>-am &quot;add by&quot;</code>. Note the code in <code>git log --oneline -n 1</code>. Predict: after <code>git commit --amend -m &quot;say bye at the end&quot;</code>, is the code the same? Check.</li><li>Predict, then try: run <code>git reset --soft HEAD~1</code>. What do <code>git log --oneline -n 1</code>, <code>git status --short</code> and <code>cat greet.sh</code> show? Commit again with the same message.</li><li>Predict, then change one thing: run <code>git reset --hard HEAD~1</code> instead. What does <code>cat greet.sh</code> show now? Find the lost commit with <code>git reflog -n 3</code> and bring it back.</li><li>In <code>~/code/git/try</code>, write <code>four</code> into <code>a.txt</code> and commit. Then undo that commit with a revert. How many commits did the log gain in this step, and what does <code>a.txt</code> hold?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>restore copies towards the folder, restore --staged towards the
+index. A new message means new content, and the code is a hash.
+For step 5, the line HEAD@{1} of the reflog is where HEAD stood
+before the reset: git reset --hard takes a code or HEAD@{1}.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1.  M greet.sh, then git restore greet.sh, and the status is empty.
+   The oops line is gone for good; it was never in git.
+
+2. A  todo.txt after git add.
+   git restore --staged todo.txt
+   ?? todo.txt: untracked again, and the file itself is untouched.
+
+3. git commit -am &quot;add by&quot;
+   git log --oneline -n 1         cb2d225 (HEAD -&gt; main) add by
+   git commit --amend -m &quot;say bye at the end&quot;
+   git log --oneline -n 1         ba1204d (HEAD -&gt; main) say bye ...
+
+   The code changed. The message is part of what is hashed, so the
+   amended commit is a new commit that took the old one&#x27;s place.
+
+4. git reset --soft HEAD~1
+   git log --oneline -n 1         eeb3bb3 (HEAD -&gt; main) shout the ...
+   git status --short             M  greet.sh
+   cat greet.sh                   three lines, bye among them
+
+   Only the name main moved back. The bye line is still in the
+   folder and in the index, ready to be committed again:
+
+   git commit -m &quot;say bye at the end&quot;
+
+5. git reset --hard HEAD~1
+   cat greet.sh                   two lines: the bye line is gone
+
+   git reflog -n 3
+   eeb3bb3 (HEAD -&gt; main) HEAD@{0}: reset: moving to HEAD~1
+   61dbbc2 HEAD@{1}: commit: say bye at the end
+   eeb3bb3 (HEAD -&gt; main) HEAD@{2}: reset: moving to HEAD~1
+
+   git reset --hard HEAD@{1}
+   HEAD is now at 61dbbc2 say bye at the end
+
+   The script has three lines again. The commit was never deleted;
+   main had only stopped pointing at it.
+
+6. echo &quot;four&quot; &gt; a.txt
+   git commit -am &quot;make it four&quot;
+   git revert --no-edit HEAD
+   cat a.txt                      three, after two and a half
+
+   The log gained two commits: make it four, and
+   Revert &quot;make it four&quot;. Both stay in the history.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In git you edit a file, do not add or commit it, and run <code>git restore</code> on it. Can the edit be recovered with the reflog? Why?</p><details><summary>show answer</summary><p>No. The reflog lists commits that <code>HEAD</code> has pointed at. An edit that was never added or committed was never stored in git, so once <code>git restore</code> overwrites the file there is no copy anywhere.</p></details></div>
+<div class="quiz"><p>What is the difference between <code>git reset --soft HEAD~1</code> and <code>git reset --hard HEAD~1</code> for the files in your folder?</p><details><summary>show answer</summary><p><code>--soft</code> moves only the branch name back one commit; the index and the folder keep their content, so the dropped commit&#x27;s changes are still there, staged. <code>--hard</code> also overwrites the index and the folder from the older commit, so those changes leave the folder.</p></details></div>
+<div class="quiz"><p>After <code>git commit --amend</code> with a corrected message, the last commit has a different short code. Why, when only the message changed?</p><details><summary>show answer</summary><p>A commit&#x27;s name is a hash of all it holds, the message included. Git cannot edit a commit, so amend makes a new commit with the new message and moves the branch to it. The old commit still exists and is listed in the reflog.</p></details></div>
+<div class="quiz"><p>A wrong git commit is five commits back in the history, and other people already have that history. Which undo fits, <code>git revert</code> or <code>git reset --hard</code>, and why?</p><details><summary>show answer</summary><p><code>git revert</code>. It adds a new commit that undoes the wrong one and leaves every existing commit in place. A reset would drop the five newer commits from your branch and make your history differ from everyone else&#x27;s.</p></details></div>
+<div class="quiz"><p>You ran <code>git reset --hard HEAD~3</code> in git and now regret it. The three commits are missing from <code>git log</code>. How do you get them back, and why is that possible?</p><details><summary>show answer</summary><p>Run <code>git reflog</code>, find the line from before the reset, and <code>git reset --hard</code> to its code (or to <code>HEAD@{1}</code>). Reset only moved the branch name; the commits still exist, and the reflog remembers where <code>HEAD</code> was.</p></details></div>
+<div class="quiz"><p>You ran <code>git add</code> on a file too early and want it out of the next commit without losing your edits. Which command, and what does it copy where?</p><details><summary>show answer</summary><p><code>git restore --staged</code> with the file&#x27;s name. It copies the file&#x27;s version from the last commit into the index. The working tree is not touched, so the edits stay in the file.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Using <code>git restore FILE</code> to &quot;see the old version&quot;. It overwrites your edits at once, with no question and no way back. To look, use <code>git diff</code>; restore only what you mean to throw away.</li><li><code>git reset --hard</code> with uncommitted work in the folder. The reflog brings back commits, not edits that were never committed. Commit first, or check <code>git status --short</code> before any hard reset.</li><li>Amending or resetting commits that others already have. Your branch then leads to different commits than theirs. For shared history, undo with <code>git revert</code>.</li><li>Thinking a revert deletes a commit. It adds one. The wrong commit and its revert both stay, which is the honest record of what happened.</li><li>Deleting the project folder and starting again after a bad reset. The reflog inside <code>.git</code> was the way back, and it went with the folder.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Ask where the thing is: <code>git restore</code> for the folder, <code>git restore --staged</code> for the index, amend for the newest commit, revert for an older one.</li><li>No command changes a commit. Amend and reset make the branch name point elsewhere; revert adds a commit.</li><li><code>--soft</code> keeps index and folder, <code>--hard</code> overwrites both.</li><li>The reflog lists everywhere <code>HEAD</code> has been, so anything once committed can be found again for weeks.</li><li>Only what was never committed is truly lost.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: how to put unfinished work aside for a moment, and how to give a commit a name that people can read.</p><button class="finish" data-id="git-undo" data-after="git-merge-conflicts"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

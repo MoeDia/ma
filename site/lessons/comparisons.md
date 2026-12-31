@@ -190,7 +190,7 @@ a: It means `5 < n and n < 10`: n lies strictly between 5 and 10. For 10 the fir
 
 ```quiz
 q: In Python, `"7" == 7` gives False with no error, but `"7" < 7` stops with a TypeError. Why the difference?
-a: Whether two values are equal can always be answered: values of different types are simply not equal. Which one is smaller needs an order, and there is none between text and numbers.
+a: Whether two values are equal can always be answered: values of different types are not equal, and that is the answer. Which one is smaller needs an order, and there is none between text and numbers.
 ```
 
 ```quiz

@@ -90,21 +90,21 @@ Draw the names. On the left, the result of `upper` gets a name of its own. On th
  loud ---> "MOON"                       +-> "MOON"
 ```
 
-The right side is the assignment rule again: the right side is worked out first, with the old value, and then the name moves. That is how a program "changes" a string: it makes a new one and moves the name. The string `"moon"` itself was never altered.
+The picture on the right is the assignment rule again: the right side of the line is worked out first, with the old value, and then the name moves. That is how a program "changes" a string: it makes a new one and moves the name. The string `"moon"` itself was never altered.
 
 A string is a row of characters, and each has a place number, counted from 0. Square brackets after a string read one character:
 
 ```picture
  word ---> "moon"
 
- place        0    1    2    3
- character    m    o    o    n
- from the end -4   -3   -2   -1
+ place          0    1    2    3
+ character      m    o    o    n
+ from the end  -4   -3   -2   -1
 ```
 
 `word[0]` is `m` and `word[-1]` is `n`. Reading works. Writing does not: `word[0] = "s"` stops with `TypeError: 'str' object does not support item assignment`. Make a new string, for example with `word.replace("m", "s")`, which gives `soon`.
 
-Inside the machine each character is a number, as you saw when text turned out to be bytes. `len` counts characters, not bytes: `len("café")` is 4, though the file that holds the word is 5 bytes long.
+Inside the machine each character is a number, as you saw when text turned out to be bytes. `len` counts characters, not bytes: `len("café")` is 4, though the word takes 5 bytes in a file.
 
 An f-string is worked out once, at the moment its line runs. The result is an ordinary string that knows nothing of the names it was built from:
 

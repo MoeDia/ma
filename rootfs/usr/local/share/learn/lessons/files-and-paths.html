@@ -2,41 +2,103 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Paths name places</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Paths name places</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key opens a terminal? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>Super+Enter</p></details></div><div class="quiz"><p>Why does no program on this PC draw its own notice box, and what does it do instead? <span class="from">· Notices, and the ones that ask</span></p><details><summary>show answer</summary><p>A program can draw only inside its own window, and a new window would push your work aside. So it sends a short message over the session bus, and one program, fnott, draws every notice in the same corner and the same look.</p></details></div><h2 id="idea">idea</h2>
-<p>Every file and folder on this PC hangs in one tree. Its top is a folder named only <code>/</code>. There are no drive letters: a second disk or a USB stick shows up as one more folder somewhere in the tree.</p>
-<p class="term"><dfn>path</dfn> the folder names on the way to a file or folder, joined by /, such as Pictures/Screenshots</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>Paths name places</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A terminal window on this PC involves two programs, foot and bash. What does each of them do? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>foot is the terminal: it draws the text, scrolls, copies, and passes your keys on. bash is the shell inside it: it prints the prompt, reads the line you typed, runs it, waits, and prints the prompt again.</p></details></div><div class="quiz"><p>Why does no program on this PC draw its own notice box, and what does it do instead? <span class="from">· Notices, and the ones that ask</span></p><details><summary>show answer</summary><p>A program can draw only inside its own window, and a new window would push your work aside. So it sends a short message over the session bus, and one program, fnott, draws every notice in the same corner and the same look.</p></details></div><h2 id="idea">idea</h2>
+<p>In the last lesson <code>cd Pictures</code> worked from your home and nowhere else. A name alone says too little: this PC holds hundreds of thousands of files, and many share a name. The problem is how to name one exact place, in a way that every program understands.</p>
+<p>The answer starts with one tree. Every file and folder on this PC hangs in it, and its top is a folder named only <code>/</code>. There are no drive letters: a second disk or a USB stick shows up as one more folder somewhere in the tree.</p>
+<p class="term"><dfn>path</dfn> the names of the folders on the way to a file or folder, joined by /, such as Pictures/Screenshots</p>
 <p class="term"><dfn>absolute path</dfn> a path that starts with /, at the top of the tree; it names the same place from anywhere</p>
-<p class="term"><dfn>working folder</dfn> the folder the shell is in now; pwd prints it, and the prompt shows its last name</p>
+<p class="term"><dfn>working folder</dfn> the folder a running program is in; for the shell, pwd prints it and the prompt shows its last name</p>
 <p class="term"><dfn>relative path</dfn> a path with no / in front; it starts in the working folder</p>
-<p>So <code>/home/you/Pictures/Screenshots</code> is absolute: it works wherever you are. <code>Pictures/Screenshots</code> is relative: it works only from your home.</p>
-<p>Three short names help. <code>~</code> is your home: bash turns it into <code>/home/</code> and your name before the command runs, so <code>~/Pictures</code> is absolute too. <code>..</code> is the folder above the one you are in. <code>.</code> is the folder you are in.</p>
-<p>Paths use <code>/</code>, never <code>\</code>. Names can hold spaces, but then the shell splits them into two words; put the name in quotes, <code>&quot;My Notes&quot;</code>, or let <code>Tab</code> finish it for you.</p>
-<p>One thing is special on this PC: <code>cd</code> also remembers the folders you visit and can jump back to them by a part of their name. A later lesson shows that. Every other command, such as <code>ls</code>, has no memory: a relative path for it always starts where you are.</p>
+<p>So <code>/home/you/Pictures/Screenshots</code> is absolute: it works wherever you are. <code>Pictures/Screenshots</code> is relative: it works only when the working folder is your home.</p>
+<p>Three short names help:</p>
+<table class="keys"><tr><td><kbd>~</kbd></td><td>your home; bash replaces it with /home/ and your name</td></tr><tr><td><kbd>..</kbd></td><td>the folder above</td></tr><tr><td><kbd>.</kbd></td><td>the folder itself</td></tr></table>
+<p>Because <code>~</code> becomes an absolute path, <code>~/Pictures</code> works from anywhere too.</p>
+<p>Paths use <code>/</code>, never <code>\</code>. A name can hold spaces, but the shell splits a line at spaces, so such a name must be put in quotes: <code>&quot;My Notes&quot;</code>.</p>
+<p>One thing is special on this PC: <code>cd</code> also remembers the folders you visit and can jump to one by a part of its name. A later lesson shows that. Every other command has no memory: for <code>ls</code>, a relative path always starts where you are. So this lesson tests paths with <code>ls</code>.</p>
 <h2 id="example">example</h2>
-<p>Walk down the tree and back up.</p>
-<table class="keys"><tr><td><kbd>cd /usr/share</kbd></td><td>Enter     from the very top: the prompt reads share $</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter               /usr/share</td></tr><tr><td><kbd>cd ..</kbd></td><td>Enter             one folder up: the prompt reads usr $</td></tr><tr><td><kbd>cd ~/Pictures</kbd></td><td>Enter     home, then Pictures, in one step</td></tr><tr><td><kbd>ls ..</kbd></td><td>Enter             the folder above Pictures: your home&#x27;s folders</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>share $ pwd
+<p>Look at the top of the tree, then walk down and back up:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ ls /
+bin   dev  home  lib32  lost+found  mnt  proc  run   sys  usr
+boot  etc  lib   lib64  media       opt  root  sbin  tmp  var
+~ $ cd /usr/share
+share $ pwd
 /usr/share
 share $ cd ..
-usr $ cd ~/Pictures
-Pictures $</pre></figure>
+usr $ ls Pictures
+&quot;Pictures&quot;: No such file or directory (os error 2)
+usr $ ls ~/Pictures
+Screenshots  Wallpapers
+usr $ cd ~/Music
+Music $ ls ../Pictures
+Screenshots  Wallpapers</pre></figure>
+<p><code>ls /</code> listed the top folder; your home is inside <code>home</code>. <code>cd /usr/share</code> used an absolute path, and the prompt shows only its last name. <code>cd ..</code> went one folder up. From <code>/usr</code>, the relative path <code>Pictures</code> means <code>/usr/Pictures</code>, which does not exist. <code>~/Pictures</code> works there, because it never depended on where you were. In the last line, <code>..</code> from <code>Music</code> is your home, and <code>Pictures</code> is found in it.</p>
+<p>Now the case that surprises. <code>echo</code> prints back the words it is given, so it shows what bash made of a line:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ echo ~/Pictures
+/home/you/Pictures
+~ $ ls &quot;~/Pictures&quot;
+&quot;~/Pictures&quot;: No such file or directory (os error 2)</pre></figure>
+<p><code>echo</code> never saw a <code>~</code>. bash replaced it before <code>echo</code> started. Inside quotes bash replaces nothing, so <code>ls</code> was given the name <code>~</code> as it stands and looked for a folder really called <code>~</code> in the working folder. The short name <code>~</code> belongs to the shell, not to the tree.</p>
+<h2 id="deeper">deeper</h2>
+<p>A path is a list of steps, and the system takes them one at a time. A folder is a table of names. For each name in the path, the system looks it up in the folder it has reached, and goes on from what it finds:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> /home/you/Pictures/Screenshots
+
+  start at /          look up &quot;home&quot;         found, a folder
+  in /home            look up &quot;you&quot;          found, a folder
+  in /home/you        look up &quot;Pictures&quot;     found, a folder
+  in .../Pictures     look up &quot;Screenshots&quot;  found: this is the place
+
+ Pictures/Screenshots
+
+  start at the working folder of the program that asks</pre></figure>
+<p>The only difference between absolute and relative is the first line: where the walk starts.</p>
+<p>The walk stops at the first step that fails, and the message tells which kind of failure it was:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ ls /etc/nothing/x
+&quot;/etc/nothing/x&quot;: No such file or directory (os error 2)
+~ $ ls /etc/hostname/x
+&quot;/etc/hostname/x&quot;: Not a directory (os error 20)</pre></figure>
+<p>In the first, the name <code>nothing</code> is not in the table of <code>/etc</code>. In the second, <code>hostname</code> is there, but it is a file, and a walk cannot go through a file.</p>
+<p><code>.</code> and <code>..</code> are not tricks of the shell. They are real names in the table of every folder, and <code>ls</code> hides them unless you ask twice for all:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Pictures $ ls -aa
+.  ..  Screenshots  Wallpapers</pre></figure>
+<p><code>..</code> is an entry that leads to the folder above. At the top there is nothing above, so the <code>..</code> of <code>/</code> leads back to <code>/</code>.</p>
+<p>The working folder is not one setting for the whole PC. Every running program has its own, as you saw with two terminals in the last lesson. A relative path is short because it leans on that folder, and for the same reason it can mean two different places in two terminals. When a command that worked a minute ago says <code>No such file or directory</code>, check <code>pwd</code> first.</p>
 <h2 id="exercise">exercise</h2>
-<p>Start at home with <code>cd</code>. Using relative paths only, go into <code>Pictures</code>, then from there into <code>Music</code> in two steps or one. Print where you are. Then predict: from <code>/</code>, what does <code>cd ..</code> do? Try it and print where you are.</p>
-<details class="hint"><summary>show hint</summary><pre>From Pictures, Music is next door: one folder up, then down into Music.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cd
-cd Pictures
-cd ../Music        up to your home, then into Music
-pwd                /home/you/Music
-cd /
-cd ..
-pwd                /   (the top has nothing above it, so you stay there)</pre></details>
+<ol><li>Start at home with <code>cd</code>. Using relative paths only, go into <code>Pictures</code>, then from there into <code>Music</code> in one command. Print where you are.</li><li>Predict: you run <code>cd /</code> and then <code>cd ..</code>. What does <code>pwd</code> print? Try it.</li><li>Predict each, then try, staying in <code>/usr/share</code> the whole time: <code>ls .</code>, <code>ls ..</code>, <code>ls ~</code>.</li><li>Still in <code>/usr/share</code>, list your screenshots folder in three ways: with an absolute path, with <code>~</code>, and with a relative path that climbs up first.</li><li>Change one thing: put the <code>~</code> path of step 4 in double quotes. Predict what <code>ls</code> says.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>From Pictures, Music is next door: up one, then down. For the relative path in step 4, count the folders between /usr/share and the top: each one is a .. on the way up.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cd
+   cd Pictures
+   cd ../Music        up to your home, then into Music
+   pwd                /home/you/Music
+
+2. /
+   The top has nothing above it: its .. leads back to itself.
+
+3. ls .     what /usr/share holds: . is the folder itself
+   ls ..    what /usr holds: one step up
+   ls ~     your home: bash put /home/you in its place, so the
+            working folder played no part
+
+4. ls /home/you/Pictures/Screenshots      (with your own name)
+   ls ~/Pictures/Screenshots
+   ls ../../home/you/Pictures/Screenshots
+   Two steps up from /usr/share is /, and the walk goes down again
+   from there.
+
+5. &quot;~/Pictures/Screenshots&quot;: No such file or directory (os error 2)
+   Inside quotes bash does not replace ~, so ls looked for a folder
+   really named ~ inside /usr/share.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Is ~/Downloads an absolute or a relative path?</p><details><summary>show answer</summary><p>Absolute: bash turns ~ into /home/you first.</p></details></div>
-<div class="quiz"><p>Which two characters name the folder above?</p><details><summary>show answer</summary><p>..</p></details></div>
-<div class="quiz"><p>You are in /home/you/Music. Where does ls ../Pictures look?</p><details><summary>show answer</summary><p>In /home/you/Pictures.</p></details></div>
+<div class="quiz"><p>On this PC, is <code>~/Downloads</code> an absolute or a relative path, and what makes it so?</p><details><summary>show answer</summary><p>Absolute. Before the command runs, bash replaces <code>~</code> with <code>/home/</code> and your name, so the program receives a path that starts at <code>/</code> and works from any folder.</p></details></div>
+<div class="quiz"><p>Your working folder is /home/you/Music. Where does <code>ls ../Pictures</code> look, step by step?</p><details><summary>show answer</summary><p>In <code>/home/you/Pictures</code>. The path is relative, so the walk starts in <code>Music</code>. <code>..</code> leads up to <code>/home/you</code>, and <code>Pictures</code> is looked up there.</p></details></div>
+<div class="quiz"><p>In bash, <code>ls ~/Pictures</code> lists a folder, but <code>ls &quot;~/Pictures&quot;</code> says No such file or directory. Why?</p><details><summary>show answer</summary><p><code>~</code> is replaced by the shell, and inside quotes the shell replaces nothing. <code>ls</code> was given the name <code>~</code> itself and looked for a folder with that name in the working folder.</p></details></div>
+<div class="quiz"><p>The command <code>ls notes/plan.txt</code> works in one terminal and says No such file or directory in another. Nothing was deleted. What differs?</p><details><summary>show answer</summary><p>The working folder. A relative path starts in the working folder of the shell that runs the command, and each terminal&#x27;s shell has its own. <code>pwd</code> in both shows the difference.</p></details></div>
+<div class="quiz"><p><code>ls /etc/nothing/x</code> answers &quot;No such file or directory&quot;, and <code>ls /etc/hostname/x</code> answers &quot;Not a directory&quot;. What does the system do with a path that explains the two answers?</p><details><summary>show answer</summary><p>It walks the path one name at a time and stops at the first step that fails. <code>nothing</code> is not found in <code>/etc</code>. <code>hostname</code> is found, but it is a file, and the walk cannot continue through a file.</p></details></div>
+<div class="quiz"><p>In a path, what do the names <code>.</code> and <code>..</code> mean?</p><details><summary>show answer</summary><p><code>.</code> is the folder itself and <code>..</code> is the folder above it. Both are real entries in every folder.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing <code>cd..</code> with no space: bash looks for a program named <code>cd..</code> and finds none. Put a space: <code>cd ..</code>.</li><li>Mixing up <code>/</code> and <code>~</code>: <code>/</code> is the top of the whole tree, <code>~</code> is only your home.</li><li>Typing a name with a space bare, like <code>ls My Notes</code>: <code>ls</code> looks for two things, <code>My</code> and <code>Notes</code>. Quote it, <code>ls &quot;My Notes&quot;</code>, or use <code>Tab</code>.</li></ul>
+<ul><li>Typing <code>cd..</code> with no space. bash looks for a program named <code>cd..</code> and finds none. Put a space: <code>cd ..</code>.</li><li>Mixing up <code>/</code> and <code>~</code>. <code>/</code> is the top of the whole tree; <code>~</code> is only your home, which is <code>/home/</code> and your name.</li><li>Using a relative path from the wrong folder. It leans on the working folder, so the same words name another place. Run <code>pwd</code>, or use a path that starts with <code>/</code> or <code>~</code>.</li><li>Typing a name with a space bare, as in <code>ls My Notes</code>. The shell splits it, and <code>ls</code> looks for two things, <code>My</code> and <code>Notes</code>. Quote it: <code>ls &quot;My Notes&quot;</code>.</li><li>Putting <code>~</code> inside quotes. Then bash leaves it alone and the program looks for a folder named <code>~</code>. Keep the <code>~</code> outside: <code>~/&quot;My Notes&quot;</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Everything on this PC hangs in one tree whose top is <code>/</code>; a path is the list of names on the way to a place.</li><li>An absolute path starts at <code>/</code> and means the same place from anywhere; a relative path starts in the working folder.</li><li>The system follows a path one name at a time and stops at the first name it cannot follow.</li><li><code>..</code> is the folder above and <code>.</code> the folder itself; <code>~</code> is your home, put in by bash before the program runs.</li><li>Every running program has its own working folder, so check <code>pwd</code> when a relative path fails.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you see what your home folder holds, and which folders the desktop uses for screenshots, recordings and music.</p><button class="finish" data-id="files-and-paths" data-after="terminal-first-steps"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you look inside your home: which folders the desktop uses, and where programs keep their settings out of sight.</p><button class="finish" data-id="files-and-paths" data-after="terminal-first-steps"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

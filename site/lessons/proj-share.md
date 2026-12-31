@@ -88,7 +88,7 @@ Work in `~/code/python`, on the `share.py` from the example.
 1. Piece 3: swap the last `print` for the final wording. First `each pays 3`. Then, if something is left, `1 left over: the first one adds it`, and otherwise `nothing left over`. Run it with 10 and 3.
 2. Predict the output for 9 and 3, then run it. Now both blocks have been seen to run.
 3. Predict, then try: answer 10 and 0. Which line stops, and are both questions asked first?
-4. Guard it. If `people` is 0 or less, print `nobody to share with`. Otherwise do everything else. The lines of the old program become the `else` block: in Neovim, `>>` indents the line under the cursor by one step, and `7>>` indents seven lines at once.
+4. Guard it. If `people` is 0 or less, print `nobody to share with`. Otherwise do everything else. The lines of the old program become the `else` block: in Neovim, `>>` indents the line under the cursor by one step, and `7>>` indents seven lines, from the cursor down.
 5. Change one thing: make it fair. When coins are left, as many people as there are coins pay one coin more. For 11 and 3 the program prints `2 pay 4, 1 pay 3`. Predict its line for 10 and 3 before you run it.
 
 ```hint

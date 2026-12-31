@@ -7,7 +7,7 @@ minutes: 22
 needs: [variables]
 ---
 ## idea
-A program that keeps a shelf, a bill or a score has to calculate. Text cannot do that: `"7"` is a character, and Python will not add to it. Numbers are a second kind of value, written without quotes, and Python does arithmetic with them.
+A program that keeps a shelf, a bill or a score has to calculate. Text cannot do that: `"7"` in quotes is a character, not an amount. Numbers are a second kind of value, written without quotes, and Python does arithmetic with them.
 
 ```term type
 the kind of a value. The type decides what can be done with the value. `type(7)` tells you a value's type.

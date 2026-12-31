@@ -2,41 +2,95 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The terminal opens</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>The terminal opens</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the same green marks the focused window, the chosen menu row and a notice&#x27;s progress line. Why is there no single switch that changes this green everywhere? <span class="from">· The look, and the picture behind</span></p><details><summary>show answer</summary><p>Each of those is a separate program with its own settings file and its own way of writing a colour. The look is the same value written into every one of those files, so changing it means changing each file.</p></details></div><div class="quiz"><p>Does the screen ever lock by itself on this PC? <span class="from">· Locking the screen</span></p><details><summary>show answer</summary><p>Only when the PC starts. After that it locks when you press Super+Escape or choose Lock in the power menu.</p></details></div><h2 id="idea">idea</h2>
-<p><code>Super+Enter</code> opens a terminal. On this PC the terminal is foot: a plain black window, nearly opaque, with green text where the shell is ready for you.</p>
-<p class="term"><dfn>terminal</dfn> a window where you type orders for the computer, one line at a time</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>The terminal opens</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the same green marks the focused window, the chosen menu row and a notice&#x27;s progress line. Why is there no single switch that changes this green everywhere? <span class="from">· The look, and the picture behind</span></p><details><summary>show answer</summary><p>Each of those is a separate program with its own settings file and its own way of writing a colour. The look is the same value written into every one of those files, so changing it means changing each file.</p></details></div><div class="quiz"><p>The program that draws this PC&#x27;s lock screen stops by itself while the screen is locked. Is the desktop now open to whoever is there? Why? <span class="from">· Locking the screen</span></p><details><summary>show answer</summary><p>No. Locking is done by Sway at the lock program&#x27;s request, and Sway keeps the screen covered until a lock program reports the right password. The small program behind the lock key starts the lock screen again.</p></details></div><h2 id="idea">idea</h2>
+<p>So far every order went through a key that was bound in advance: <code>Super+D</code>, <code>Super+S</code>. A key can do only the one thing it was bound to. The terminal removes that limit. You write the order as a line of words, so you can ask for anything any program can do.</p>
+<p><code>Super+Enter</code> opens one. Two programs are at work in it, and the difference matters from the first day.</p>
+<p class="term"><dfn>terminal</dfn> a window that shows text and passes on what you type; on this PC it is foot. It runs no commands itself</p>
 <p class="term"><dfn>shell</dfn> the program inside the terminal that reads each line you type and runs it; here it is bash</p>
-<p class="term"><dfn>command</dfn> one line for the shell: a program&#x27;s name first, then the words it is given</p>
-<p class="term"><dfn>prompt</dfn> the text the shell prints when it waits for your next command</p>
-<p>The prompt here is short. First comes the name of the folder you are in, in green; your home folder shows as <code>~</code>. Inside a git project, the branch name follows in grey. Last comes <code>$</code>. It is green when all went well and turns red when the command before it failed. You type after the <code>$</code> and press <code>Enter</code> to send the line.</p>
+<p class="term"><dfn>prompt</dfn> the text the shell prints when it is ready for your next line</p>
+<p>The prompt here is short: the name of the folder you are in, in green, then <code>$</code>. Your home folder shows as <code>~</code>. The <code>$</code> is green when the last command went well and red when it failed. You type after it and press <code>Enter</code>.</p>
+<p class="term"><dfn>command</dfn> one line for the shell: the name of a program first, then the words it is given, with spaces between</p>
+<p class="term"><dfn>option</dfn> a word in a command that starts with - and changes how the program works, such as -a</p>
+<p>The shell works in a loop: it prints the prompt, reads your line, runs it, waits until the program ends, and prints the prompt again. While a program runs there is no prompt.</p>
 <p>Three commands find your way. <code>pwd</code> prints the folder you are in. <code>ls</code> lists what it holds, folders first. <code>cd</code> and a folder&#x27;s name moves into it; <code>cd</code> alone takes you home. Big and small letters differ: <code>LS</code> is not <code>ls</code>.</p>
-<p>A few keys belong to foot itself. <code>Ctrl+Shift+C</code> copies the text you marked with the mouse, and <code>Ctrl+Shift+V</code> pastes. <code>Shift+PageUp</code> and <code>Shift+PageDown</code> scroll back through what has gone past. <code>Ctrl+=</code> and <code>Ctrl+-</code> make the text bigger or smaller, and <code>Ctrl+0</code> resets it. <code>Ctrl+Shift+N</code> opens a second terminal. <code>Ctrl+C</code> does not copy here: it stops the program that is running.</p>
+<p>A few keys belong to foot, not to the shell:</p>
+<table class="keys"><tr><td><kbd>Ctrl+Shift+C</kbd></td><td>copy the text you marked with the mouse</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>paste</td></tr><tr><td><kbd>Ctrl+=</kbd></td><td>bigger text; Ctrl+- smaller; Ctrl+0 back to normal</td></tr><tr><td><kbd>Ctrl+Shift+N</kbd></td><td>a second terminal</td></tr></table>
+<p>The mouse wheel scrolls back through what has gone past. <code>Ctrl+C</code> does not copy here: it stops the program that is running.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal and look around.</p>
-<table class="keys"><tr><td><kbd>Super+Enter</kbd></td><td>a terminal opens; the prompt reads ~ $</td></tr><tr><td><kbd>pwd</kbd></td><td>Enter        /home/ and your name: the folder you are in</td></tr><tr><td><kbd>ls</kbd></td><td>Enter         your folders: Desktop, Documents, Downloads, Music, Pictures and more</td></tr><tr><td><kbd>cd Pictures</kbd></td><td>Enter   the prompt now reads Pictures $</td></tr><tr><td><kbd>cd</kbd></td><td>Enter         the prompt reads ~ $ again</td></tr></table>
+<p>Open a terminal with <code>Super+Enter</code> and type each line after the <code>$</code>, then <code>Enter</code>:</p>
 <figure class="code"><figcaption>output</figcaption><pre>~ $ pwd
 /home/you
+~ $ ls
+Documents  Downloads  Music  Pictures  Videos
 ~ $ cd Pictures
+Pictures $ ls
+Screenshots  Wallpapers
 Pictures $ cd
+~ $ LS
+bash: LS: command not found
 ~ $</pre></figure>
+<p><code>pwd</code> answered with the full name of your home. <code>ls</code> listed it. <code>cd Pictures</code> printed nothing, and that is normal: a command that has nothing to report stays silent. The proof that it worked is the prompt, which now starts with <code>Pictures</code>. <code>cd</code> alone went home. <code>LS</code> failed, because no program has that name, and the <code>$</code> after it is red.</p>
+<p>Notice who spoke in the last answer: <code>bash:</code>. The shell itself reported that it found nothing to run.</p>
+<p>Now the case that surprises. <code>sleep 5</code> is a program that waits five seconds and ends. Start it, and while it waits, type <code>pwd</code> and press <code>Enter</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ sleep 5
+pwd
+~ $ pwd
+/home/you</pre></figure>
+<p>Your letters showed at once, yet nothing answered. The shell was in the waiting step of its loop, so nobody was reading. The line was kept. When <code>sleep</code> ended, bash printed its prompt, found the line waiting, and ran it. A terminal that seems dead is usually a shell waiting for a program.</p>
+<h2 id="deeper">deeper</h2>
+<p>foot and bash are joined by a line that carries letters both ways:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> keyboard --&gt; Sway --&gt; foot  &lt;===== the line =====&gt;  bash
+                       draws the letters,            reads a line,
+                       scrolls, copies,              starts the program,
+                       changes the text size         waits, prompts again
+                                                       |
+                                                       +-- pwd, ls, sleep</pre></figure>
+<p>It is the same division as on the desktop. Sway receives every key first, keeps the <code>Super</code> chords for itself and passes the rest to the window in front. foot does that again one step down: it keeps its own chords, such as <code>Ctrl+Shift+C</code>, and sends every other key along the line. The shell never learns that you made the text bigger.</p>
+<p>The line has a name, and you can ask for it. <code>tty</code> prints it, and <code>ps</code> lists the programs that are using it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>tty
+ps</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/dev/pts/1
+  PID TTY          TIME CMD
+15003 pts/1    00:00:00 bash
+15037 pts/1    00:00:00 ps</pre></figure>
+<p>Your numbers will differ. Two programs were on the line at that moment: bash, and <code>ps</code> itself, which bash had started and was waiting for. foot is not in the list, because it sits at the other end. The first column is the number the system gives every running program.</p>
+<p>Open a second terminal and run <code>tty</code> there: it prints another name. Each terminal has its own line and its own bash. A <code>cd</code> in one moves only that shell.</p>
+<p><code>Ctrl+C</code> travels down the line like any key. The system, which keeps the line, does not hand that one to a program as a letter. It tells the program that is running in front to stop. bash is only waiting, so bash stays and prints a new prompt. This is why copy needs <code>Shift</code> in a terminal: <code>Ctrl+C</code> was already taken.</p>
+<p>One limit of the picture: a few commands, <code>cd</code> among them, are not programs that bash starts. bash does them itself. A later lesson shows how to tell which is which.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open a terminal. Go into <code>Downloads</code>, print where you are, then come home. Next type <code>sleep 30</code> and press <code>Enter</code>: the prompt goes away while <code>sleep</code> waits. Stop it before the 30 seconds are up. Then type <code>nothinghere</code> and press <code>Enter</code>, and watch the colour of the <code>$</code> that follows. Last, make the text one step bigger, then reset it.</p>
-<details class="hint"><summary>show hint</summary><pre>The key that stops a running program is the one that copies in other places, but here it does not copy.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+Enter, then:
-  cd Downloads     the prompt reads Downloads $
-  pwd              prints /home/you/Downloads
-  cd               the prompt reads ~ $
-  sleep 30         no prompt; press Ctrl+C and it comes back
-  nothinghere      bash: nothinghere: command not found, and the next $ is red
-Ctrl+=  makes the text bigger; Ctrl+0 resets it.</pre></details>
+<ol><li>Go into <code>Downloads</code>, print where you are, and come home.</li><li>Predict: you run <code>sleep 30</code> and press <code>Ctrl+C</code> after a few seconds. What comes back, and what colour is the <code>$</code>? Try it.</li><li>Type <code>nothinghere</code> and press <code>Enter</code>. Read who answers. Then run <code>pwd</code> and watch the <code>$</code>.</li><li>Predict, then try: open a second terminal with <code>Super+Enter</code>. In the first, run <code>cd Pictures</code>. In the second, run <code>pwd</code>. What does it print?</li><li>Change one thing: in the first terminal press <code>Ctrl+=</code> twice. Does the second terminal change? Press <code>Ctrl+0</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The key that stops a program is the one that copies in other places. For step 4, count the shells: how many are there, and which one did you tell to move?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cd Downloads     the prompt reads Downloads $
+   pwd              /home/you/Downloads
+   cd               the prompt reads ~ $
+
+2. The prompt comes back at once, with ^C printed where you pressed
+   the keys. The $ is red: sleep did not finish its job, it was
+   stopped, and a stopped program counts as failed.
+
+3. bash: nothinghere: command not found
+   bash answers, because it found no program of that name. The next
+   $ is red. After pwd it is green again: the colour tells only
+   about the last command.
+
+4. /home/you
+   There are two shells, one in each terminal, and each has its own
+   folder. cd moved the first one only.
+
+5. No. The text size belongs to that foot window; it is one of the
+   keys foot keeps for itself. Ctrl+0 puts it back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key opens a terminal?</p><details><summary>show answer</summary><p>Super+Enter</p></details></div>
-<div class="quiz"><p>The $ in the prompt is red. What does that tell you?</p><details><summary>show answer</summary><p>The command before it failed.</p></details></div>
-<div class="quiz"><p>How do you paste into foot?</p><details><summary>show answer</summary><p>Ctrl+Shift+V</p></details></div>
-<div class="quiz"><p>What does cd with nothing after it do?</p><details><summary>show answer</summary><p>It takes you back to your home folder.</p></details></div>
+<div class="quiz"><p>A terminal window on this PC involves two programs, foot and bash. What does each of them do?</p><details><summary>show answer</summary><p>foot is the terminal: it draws the text, scrolls, copies, and passes your keys on. bash is the shell inside it: it prints the prompt, reads the line you typed, runs it, waits, and prints the prompt again.</p></details></div>
+<div class="quiz"><p>The $ of the bash prompt on this PC is red. What does that tell you, and when does it turn green again?</p><details><summary>show answer</summary><p>The command before it failed, or was stopped. The colour speaks only about the last command, so it is green again after the next command that goes well.</p></details></div>
+<div class="quiz"><p>While <code>sleep 30</code> runs in a terminal, you type <code>pwd</code> and press Enter. Nothing answers until sleep ends, and then pwd runs. Why?</p><details><summary>show answer</summary><p>The shell runs one command at a time and waits for it to end before it reads again. The typed line is kept on the line between terminal and shell, and bash reads it as soon as it is back at the prompt.</p></details></div>
+<div class="quiz"><p>Why is copy Ctrl+Shift+C in the terminal and not Ctrl+C as in other programs?</p><details><summary>show answer</summary><p>In a terminal <code>Ctrl+C</code> already has a job: it stops the program that is running. The terminal keeps the chord with <code>Shift</code> for itself and passes plain <code>Ctrl+C</code> down to the shell&#x27;s side.</p></details></div>
+<div class="quiz"><p>Two terminals are open, both in the home folder. In the first you run <code>cd Pictures</code>. What does <code>pwd</code> print in the second, and why?</p><details><summary>show answer</summary><p>The home folder, such as <code>/home/you</code>. Each terminal has its own shell, and each shell has its own current folder. <code>cd</code> moved only the shell it was typed into.</p></details></div>
+<div class="quiz"><p>In bash, what does <code>cd</code> do with nothing after it?</p><details><summary>show answer</summary><p>It takes you back to your home folder, from anywhere.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Ctrl+C</code> to copy: it stops the running program instead. Mark the text and press <code>Ctrl+Shift+C</code>.</li><li>Typing the <code>$</code> you saw in an example: the shell reads it as part of the command. Type only what follows it.</li><li>Typing <code>Cd</code> or <code>LS</code>: big and small letters differ, and bash says <code>command not found</code>. Type them in small letters.</li></ul>
+<ul><li>Pressing <code>Ctrl+C</code> to copy. It stops the running program. Mark the text and press <code>Ctrl+Shift+C</code>.</li><li>Typing the <code>$</code> you saw in an example. The shell reads it as the name of a program and answers <code>bash: $: command not found</code>. Type only what follows it.</li><li>Typing <code>Cd</code> or <code>LS</code>. Big and small letters differ, and bash finds no such program. Commands are in small letters.</li><li>Typing into a terminal with no prompt and thinking it is broken. A program is still running, and the shell is waiting for it. Wait, or stop it with <code>Ctrl+C</code>.</li><li>Expecting an answer from every command. Many print nothing when all went well. Look at the prompt: its folder and the colour of the <code>$</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The terminal, foot, shows text and passes keys; the shell inside it, bash, reads your line and runs it.</li><li>A command is a program&#x27;s name followed by words; the shell runs it, waits, and prompts again.</li><li>The prompt shows the folder you are in, and a red <code>$</code> means the last command failed.</li><li><code>pwd</code> says where you are, <code>ls</code> lists it, <code>cd</code> moves, and <code>cd</code> alone goes home.</li><li><code>Ctrl+C</code> stops the running program; copy and paste are <code>Ctrl+Shift+C</code> and <code>Ctrl+Shift+V</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you learn how a path names any place on this PC, from the very top down to your own files.</p><button class="finish" data-id="terminal-first-steps" data-after="theme-and-wallpapers"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you learn how a path names any place on this PC, from the very top of the tree down to your own files.</p><button class="finish" data-id="terminal-first-steps" data-after="theme-and-wallpapers"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

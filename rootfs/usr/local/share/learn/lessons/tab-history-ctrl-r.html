@@ -2,34 +2,86 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Let the keys remember for you</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Let the keys remember for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash you type <code>name=value</code> and then start a program that looks for <code>name</code> in its environment. The program does not find it. What is missing, and why? <span class="from">· What every program is told: the environment</span></p><details><summary>show answer</summary><p><code>export name</code>. A plain variable lives only inside bash. Only exported variables are in the environment, the list a child process receives a copy of.</p></details></div><div class="quiz"><p>A disk is sold as 1 TB, and the command <code>lsblk</code> shows its size as 931.5G. Is part of the disk missing? <span class="from">· Everything is numbers: bits, bytes and hex</span></p><details><summary>show answer</summary><p>No. The maker counts in steps of 1000 (1 TB is 1000 x 1000 x 1000 x 1000 bytes), and <code>lsblk</code> counts in steps of 1024, so the same number of bytes makes fewer of the larger units.</p></details></div><div class="quiz"><p>A new program is installed on this PC and it comes with a desktop file. What must be done before it appears in the launcher? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>Nothing. The launcher reads the desktop files afresh each time it opens, so the new program is there at the next Super+D.</p></details></div><h2 id="idea">idea</h2>
-<p>Typing every name in full is slow and gives typos. Three keys do most of it for you.</p>
-<p class="term"><dfn>completion</dfn> bash finishing a name you started: a command, a file or a folder</p>
-<p><code>Tab</code> finishes a name as far as it can. With one match, the whole name appears, with a <code>/</code> after a folder. With several, it fills in the part they share and stops. Press <code>Tab</code> a second time and bash lists the choices under the line; type one more letter and press <code>Tab</code> again.</p>
-<p class="term"><dfn>history</dfn> the list of commands you ran before, kept in ~/.bash_history between sessions</p>
-<p><code>Up</code> and <code>Down</code> walk through your history, one command at a time. This PC keeps the last 50000 commands. Each one is saved the moment it ends, so a new terminal already knows what you typed in another. A command typed twice is kept once, and a command that starts with a space is not kept at all: useful for a line you do not want to see again.</p>
-<p><code>Ctrl+R</code> searches the history. On this PC it opens fzf: a list of your old commands under the prompt, newest and best matches first. Type a few letters from anywhere in the command, and the list narrows. <code>Up</code> and <code>Down</code> move the green mark. <code>Enter</code> puts the marked command on your line without running it, so you can read or change it first; <code>Enter</code> again runs it. <code>Esc</code> gives up and leaves the line as it was.</p>
-<p class="term"><dfn>fzf</dfn> a program that filters any list as you type; here it powers Ctrl+R</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>Let the keys remember for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash you type <code>name=value</code> and then start a program that looks for <code>name</code> in its environment. The program does not find it. What is missing, and why? <span class="from">· What every program is told: the environment</span></p><details><summary>show answer</summary><p><code>export name</code>. A plain variable lives only inside bash. Only exported variables are in the environment, the list a child process receives a copy of.</p></details></div><div class="quiz"><p>A disk is sold as 1 TB, and the command <code>lsblk</code> shows its size as 931.5G. Is part of the disk missing? <span class="from">· Everything is numbers: bits, bytes and hex</span></p><details><summary>show answer</summary><p>No. The maker counts in steps of 1000 (1 TB is 1000 x 1000 x 1000 x 1000 bytes), and <code>lsblk</code> counts in steps of 1024, so the same number of bytes makes fewer of the larger units.</p></details></div><div class="quiz"><p>A new program is installed on this PC and it comes with a desktop file. What must be done before it appears in the launcher? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>Nothing. The launcher reads the desktop files afresh each time it opens, so the new program is there at the next Super+D.</p></details></div><h2 id="idea">idea</h2>
+<p>Typing every name in full is slow, and one wrong letter gives <code>No such file or directory</code>. Yet most of what you type already exists somewhere: the name of a file is in a folder, the name of a program is in <code>PATH</code>, and the long command you need is one you ran yesterday. The problem is to make bash fetch what it already knows, so that you type only enough to say which one you mean.</p>
+<p class="term"><dfn>completion</dfn> bash finishing a word you started. <code>Tab</code> asks for it. bash looks for every name that starts with the letters you typed, and writes as much as all of them share.</p>
+<p>Which names it looks through depends on where the word stands. For the first word of a line, the candidates are commands: aliases, functions, builtins and every program in the folders of <code>PATH</code>, the four kinds you know. For a later word, they are the files and folders in your working folder, or under the path you have typed so far. After a <code>$</code>, they are variables.</p>
+<p>With one match, the whole name appears, followed by a space, or by a <code>/</code> for a folder. With several, bash fills in the part they share and stops; a second <code>Tab</code> lists them. With none, nothing happens.</p>
+<p class="term"><dfn>history</dfn> the list of commands you ran before. Each shell holds its list in memory, and a copy is kept in the file <code>~/.bash_history</code> so that it outlives the shell.</p>
+<p><code>Up</code> and <code>Down</code> walk through the list, one command at a time. <code>history 5</code> prints its last five lines. <code>Alt+.</code> writes the last word of the command before, which is often the file you want to use again.</p>
+<p>On this PC the list holds 50000 commands, the <code>HISTSIZE</code> in <code>~/.bashrc</code>. Each command is added to the file as soon as it ends. Two rules keep the list clean: a command that you repeat removes its older copy, and a line that starts with a space is not kept at all.</p>
+<p class="term"><dfn>fzf</dfn> a program that shows a list and narrows it as you type. On this PC it draws the history search.</p>
+<p><code>Ctrl+R</code> searches the history. A list of old commands opens under the prompt, the newest first. Type a few letters, from anywhere in the command, and the list narrows. <code>Up</code> and <code>Down</code> move the green line. <code>Enter</code> puts that command on your line without running it, so you can read or change it; a second <code>Enter</code> runs it. <code>Esc</code> gives up and leaves your line as it was.</p>
 <h2 id="example">example</h2>
-<p>Two files with names that start alike, and what <code>Tab</code> does.</p>
-<table class="keys"><tr><td><kbd>mkdir -p ~/tab-demo &amp;&amp; cd ~/tab-demo</kbd></td><td>Enter   a fresh folder</td></tr><tr><td><kbd>touch packing.txt packed.sh</kbd></td><td>Enter           two empty files</td></tr><tr><td><kbd>ls pack</kbd></td><td>Tab                                 nothing more: two names share &quot;pack&quot;</td></tr><tr><td><kbd>Tab</kbd></td><td>bash lists packed.sh and packing.txt</td></tr><tr><td><kbd>i</kbd></td><td>Tab                                       the line becomes ls packing.txt</td></tr><tr><td><kbd>Enter</kbd></td><td>prints packing.txt</td></tr></table>
+<p>Two files whose names start alike, and what <code>Tab</code> does. <code>&amp;&amp;</code> runs the second command only if the first worked.</p>
+<table class="keys"><tr><td><kbd>mkdir -p ~/tab-demo &amp;&amp; cd ~/tab-demo Enter</kbd></td><td>a fresh folder</td></tr><tr><td><kbd>touch packing.txt packed.sh Enter</kbd></td><td>two empty files</td></tr><tr><td><kbd>ls pack Tab</kbd></td><td>nothing more: both names share only &quot;pack&quot;</td></tr><tr><td><kbd>Tab</kbd></td><td>bash lists the two names</td></tr><tr><td><kbd>i Tab</kbd></td><td>the line becomes ls packing.txt</td></tr><tr><td><kbd>Enter</kbd></td><td>prints packing.txt</td></tr></table>
 <figure class="code"><figcaption>output</figcaption><pre>tab-demo $ ls pack
 packed.sh    packing.txt
 tab-demo $ ls packing.txt
 packing.txt</pre></figure>
+<p>The first <code>Tab</code> could add nothing, because after <code>pack</code> the names part ways. The letter <code>i</code> left one candidate, so the rest appeared.</p>
+<p>Now the history, and its two rules. The fourth line starts with a space.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo one
+echo two
+echo one
+ echo secret
+history 4</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>one
+two
+one
+secret
+    3  ls packing.txt
+    4  echo two
+    5  echo one
+    6  history 4</pre></figure>
+<p>Your numbers differ. <code>echo one</code> ran twice and stands once, at the place of its last run: the repeat removed the older copy. <code>echo secret</code> ran, and the list does not hold it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Completion is the search of an earlier lesson, run for you. For the first word bash walks the folders of <code>PATH</code>, as it does to run a program, and collects every name that fits. That is why <code>pfe</code> and <code>Tab</code> gives <code>pfetch</code> in any folder, and why <code>ls pfe</code> and <code>Tab</code> gives nothing: as a later word, <code>pfe</code> is looked for among the files where you stand.</p>
+<p>Its limit on this PC: bash completes commands, files and variables, and knows nothing about the options of programs. <code>Tab</code> after <code>ls --</code> does not list them. <code>--help</code> and <code>man</code> do.</p>
+<p>The history has two homes, and they are not always the same:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> terminal A   list in memory --+
+                               |  each command is added
+ terminal B   list in memory --+  to the end, as it finishes
+                               v
+                      ~/.bash_history   (one plain text file)
+                               |
+                               |  read once, when a shell starts
+                               v
+ new terminal C   list in memory</pre></figure>
+<p>Each shell adds its commands to the file at once, and reads the file only when it starts. So a command run in A is in the file, and a terminal opened afterwards knows it. Terminal B, already open, does not: its list in memory was filled before. It is the shape you met with the environment: a copy taken at the start, and no news afterwards.</p>
+<p>The rule about repeats works on the list in memory. The file is only ever added to, so it can hold one command many times. <code>Ctrl+R</code> shows each command once all the same.</p>
+<p>The search of <code>Ctrl+R</code> does not need the start of a command, or even neighbouring letters. The letters you type only have to appear in that order, so <code>mktab</code> finds <code>mkdir -p ~/tab-demo</code>. If something is already on your line when you press <code>Ctrl+R</code>, the search starts with it.</p>
+<p>One consequence of the file being plain text: whatever you type as part of a command stays readable in it. A password given as a word on a command line is stored there. Start such a line with a space.</p>
 <h2 id="exercise">exercise</h2>
-<p>Without typing it again, run the <code>touch</code> command from the example a second time, using a search. Then find the <code>mkdir</code> command from the example the same way, change <code>tab-demo</code> to <code>tab-demo-2</code> on the line, and run it.</p>
-<details class="hint"><summary>show hint</summary><pre>Ctrl+R puts the command on the line without running it. The arrow keys move along the line before you press Enter.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Ctrl+R, type touch, Enter    the touch line is on your prompt; Enter runs it
-Ctrl+R, type mkdir, Enter    mkdir -p ~/tab-demo &amp;&amp; cd ~/tab-demo is on the line
-                             move with Left to after tab-demo, type -2 in both places, Enter</pre></details>
+<ol><li>Predict what <code>pfe</code> and <code>Tab</code> gives at an empty prompt, and what <code>ls pfe</code> and <code>Tab</code> gives. Try both. Clear the line with <code>Ctrl+C</code> each time.</li><li>Without typing it again, run the <code>touch</code> command of the example a second time, using <code>Ctrl+R</code>.</li><li>Find the <code>mkdir</code> command of the example the same way, change <code>tab-demo</code> to <code>tab-demo-2</code> in both places on the line, and run it.</li><li>Change one thing: keep this terminal, A, open. Open a second one, B, and run <code>echo from B</code> in it. Predict what <code>Up</code> shows in A. Then open a third terminal, C, and press <code>Up</code> there.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask where the word stands on the line. Ctrl+R puts the command on the line without running it, and the arrow keys move along the line before you press Enter. For step 4, think about when a shell reads the history file.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. pfe Tab        the line becomes pfetch: as the first word, bash
+                  looked through commands and found one that fits.
+   ls pfe Tab     nothing. As a later word, pfe is looked for among
+                  the files of the working folder, and none starts so.
+
+2. Ctrl+R, type touch, Enter    the touch line is on your prompt
+   Enter                        runs it
+
+3. Ctrl+R, type mkdir, Enter    mkdir -p ~/tab-demo &amp;&amp; cd ~/tab-demo
+   Move with Left, type -2 after each tab-demo, then Enter.
+   The prompt reads tab-demo-2 $
+
+4. Up in A shows the last command of A, not echo from B. A filled its
+   list when it started and has heard nothing since.
+   Up in C shows echo from B: B added it to ~/.bash_history as it
+   finished, and C read the file when it started.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You press Tab and nothing appears. What does a second Tab do?</p><details><summary>show answer</summary><p>It lists every name that starts the same way.</p></details></div>
-<div class="quiz"><p>After Ctrl+R, does Enter run the marked command?</p><details><summary>show answer</summary><p>No. It puts it on the line; a second Enter runs it.</p></details></div>
-<div class="quiz"><p>How do you run a command without it being saved in the history?</p><details><summary>show answer</summary><p>Start the line with a space.</p></details></div>
+<div class="quiz"><p>In bash you type <code>ls pa</code> and press Tab. Nothing is added to the line. What are the two possible reasons, and how do you tell them apart?</p><details><summary>show answer</summary><p>Either no name in the folder starts with <code>pa</code>, or several do and they share nothing beyond <code>pa</code>. Press Tab a second time: bash lists the candidates if there are several, and shows nothing if there are none.</p></details></div>
+<div class="quiz"><p>In bash, a word completes with Tab when it is the first word of the line, but the same letters do not complete as the second word. Why?</p><details><summary>show answer</summary><p>The place decides where bash looks. For the first word it searches commands: aliases, functions, builtins and programs in PATH. For later words it searches the files and folders of the working folder.</p></details></div>
+<div class="quiz"><p>Two terminals are open. You run a command in the first. Pressing Up in the second does not show it, but a terminal opened afterwards does. Why?</p><details><summary>show answer</summary><p>Each shell keeps its history in memory and reads the history file only when it starts. The command was added to the file at once, so a new shell reads it; the shell that was already open never looks at the file again.</p></details></div>
+<div class="quiz"><p>On this PC, how do you run a command in bash so that it is not kept in the history, and when is that useful?</p><details><summary>show answer</summary><p>Start the line with a space. It is useful when the command holds something that should not stay readable in the plain text file <code>~/.bash_history</code>, such as a password.</p></details></div>
+<div class="quiz"><p>After pressing Ctrl+R on this PC and choosing an old command with Enter, the command does not run. Why is it built that way, and what runs it?</p><details><summary>show answer</summary><p>Enter only puts the command on the line, so that you can read it and change it first: an old command may no longer be what you want. A second Enter runs it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing a long file name by hand: one wrong letter gives <code>No such file or directory</code>. Type three letters and press <code>Tab</code>.</li><li>Pressing <code>Enter</code> twice on a <code>Ctrl+R</code> match you have not read: the second press runs it. Read the line first.</li><li>Pressing <code>Up</code> forty times to find an old command: <code>Ctrl+R</code> and two letters find it at once.</li></ul>
+<ul><li>Typing a long file name by hand. One wrong letter gives <code>No such file or directory</code>. Type three letters and press <code>Tab</code>; if <code>Tab</code> adds nothing, the name is not what you think, and that is worth knowing before you run the command.</li><li>Pressing <code>Enter</code> twice on a <code>Ctrl+R</code> match you have not read. The second press runs it, in the folder you are in now, not the one you were in then.</li><li>Pressing <code>Up</code> forty times to find an old command. <code>Ctrl+R</code> and a few letters find it at once.</li><li>Expecting <code>Tab</code> to complete a program&#x27;s options. bash here completes commands, files and variables only. Read <code>--help</code> for the options.</li><li>Typing a password as part of a command. It is saved in <code>~/.bash_history</code> as plain text. Start the line with a space, or let the program ask for it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>Tab</code> completes from names that exist: commands for the first word, files for later words; a second <code>Tab</code> lists the choices.</li><li>The history is a list in each shell&#x27;s memory, saved to <code>~/.bash_history</code> after every command and read when a shell starts.</li><li><code>Ctrl+R</code> searches the history with letters in order, and <code>Enter</code> puts the match on the line without running it.</li><li>A repeated command is kept once, and a line that starts with a space is not kept.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you edit the line itself with a few keys, faster than the arrows.</p><button class="finish" data-id="tab-history-ctrl-r" data-after="environment-variables"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the keys that move and cut inside the line itself, so that a command brought back from the history is quick to change.</p><button class="finish" data-id="tab-history-ctrl-r" data-after="environment-variables"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
