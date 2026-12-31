@@ -5,6 +5,8 @@
 # Lock the screen with gtklock. After 8 s without a key or the mouse the monitor and the lights
 # go off; either one brings them back.
 # The cooler display goes dark 3 s after its last temperature, so it is told 3 s early.
+# swayidle's own messages go nowhere: at every start it complains that it finds no login
+# manager to ask, which this system does not have and it does not need.
 set -eu
 # a second press while locked does nothing
 exec 9>"${XDG_RUNTIME_DIR:?}/lock"
@@ -17,7 +19,7 @@ fi
 
 swayidle -w timeout 5 'lights soon >/dev/null' resume 'lights on >/dev/null' \
             timeout 8 'swaymsg -q "output * power off"; lights off >/dev/null' \
-            resume 'swaymsg -q "output * power on"; lights on >/dev/null' 9>&- &
+            resume 'swaymsg -q "output * power on"; lights on >/dev/null' 9>&- 2>/dev/null &
 idle=$!
 trap 'kill "$idle" 2>/dev/null || true; swaymsg -q "output * power on"; lights on >/dev/null || true' EXIT
 

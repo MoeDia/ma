@@ -2,7 +2,7 @@
 Type=Application
 Name=Neovim
 Comment=Edit text files
-Exec=foot nvim %F
+Exec=foot --log-level=error nvim %F
 Icon=nvim
 Keywords=text;editor;
 Categories=Utility;TextEditor;

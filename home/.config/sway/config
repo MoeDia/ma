@@ -1,6 +1,7 @@
 # Sway
 set $mod Mod4
-set $term foot
+# warnings off: Sway lacks one optional protocol, and foot says so in the log at every start
+set $term foot --log-level=error
 set $left h
 set $down j
 set $up k

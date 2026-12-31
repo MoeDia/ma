@@ -10,7 +10,7 @@ mkdir -p "$run"
 exec 9>"$run/$name"
 flock -n 9 || exit 0
 if swaymsg "[app_id=\"^popup-$name\$\"] kill" >/dev/null 2>&1; then exit 0; fi
-foot -o colors-dark.alpha=1 --app-id "popup-$name" --title "$name" "$@" 9>&- &
+foot --log-level=error -o colors-dark.alpha=1 --app-id "popup-$name" --title "$name" "$@" 9>&- &
 # the pointer goes to it, so it keeps the focus and the close key means this window
 for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     at=$(swaymsg -t get_tree | jq -r --arg id "popup-$name" '[.. | objects | select(.app_id? == $id)][0]
