@@ -2,62 +2,135 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua modules and require</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua modules and require</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Lua function is defined with two parameters and called with one argument. What happens, and how does that differ from Python? <span class="from">· <a href="lua-functions-closures.html">Lua functions and closures</a></span></p><details><summary>show answer</summary><p>The call runs, and the second parameter holds <code>nil</code>. Lua never checks the number of arguments; extra ones are dropped. Python refuses the call with a TypeError.</p></details></div><div class="quiz"><p>Which mode is read-only for everyone? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>444</p></details></div><div class="quiz"><p>In Python, what is the difference between <code>os.environ[&quot;APP_KEY&quot;]</code> and <code>os.environ.get(&quot;APP_KEY&quot;)</code> when the variable is not set? <span class="from">· <a href="security-basics-1.html">Secrets stay out of the code</a></span></p><details><summary>show answer</summary><p>The square brackets raise a <code>KeyError</code>, which ends the program with a traceback unless it is caught. <code>.get</code> gives <code>None</code>, so the program can test for it and stop with a message of its own.</p></details></div><h2 id="idea">idea</h2>
-<p>Put related functions in one file. In it, make a local table <code>M</code>, hang the functions on it, and end the file with <code>return M</code>. That file is a module.</p>
-<p class="term"><dfn>Lua module</dfn> a file that builds a table of functions and returns it.</p>
-<p><code>require(&quot;shapes&quot;)</code> looks for <code>shapes.lua</code>, starting in the folder you ran <code>lua</code> from. The first time, it runs the file and keeps what the file returned. The second time, it hands back the same table without running the file again.</p>
-<p class="term"><dfn>require</dfn> the call that loads a Lua module once and returns its table.</p>
-<p><code>require</code> keeps each answer in the table <code>package.loaded</code>, under the module&#x27;s name. That is how it knows a module is already loaded.</p>
-<p>Keep helpers <code>local</code> inside the module file. Only what you put on <code>M</code> can be reached from outside. The rest stays private, so you can change it without breaking the files that use the module.</p>
-<p>Neovim&#x27;s own Lua settings are built the same way: a plugin is a module, and <code>require(&quot;name&quot;)</code> loads it. The details are in the <a href="https://www.lua.org/manual/5.4/manual.html#6.3">Lua 5.4 manual, modules</a>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Lua modules and require</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Lua function is defined with two parameters and called with one argument. What happens, and how does that differ from Python? <span class="from">· <a href="lua-functions-closures.html">Lua functions and closures</a></span></p><details><summary>show answer</summary><p>The call runs, and the second parameter holds <code>nil</code>. Lua never checks the number of arguments; extra ones are dropped. Python refuses the call with a TypeError.</p></details></div><div class="quiz"><p>What does the principle of least privilege promise: fewer mistakes, or something else? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>Something else: smaller damage. A fault in a process can do no more than the access of that process allows. Giving each job only what it needs sets a limit on what a mistake, a bug or a tricked program can harm.</p></details></div><div class="quiz"><p>A file with the bits <code>rw-------</code> belongs to you. A program you downloaded and started reads it without any error. Why did the permission bits not stop it? <span class="from">· <a href="security-basics-2.html">Keys need permissions</a></span></p><details><summary>show answer</summary><p>The kernel compares users, not programs. Every process you start carries your UID, so it is the owner and the owner&#x27;s <code>rw-</code> applies. The bits guard against other users only.</p></details></div><h2 id="idea">idea</h2>
+<p>A program that grows needs more than one file, and a file needs a way to offer its functions to another. Python&#x27;s answer was <code>import</code>: run the file once and reach its top-level names with a dot. Lua has no special machinery for this. It builds the same thing from two parts you already have, a function and a table.</p>
+<p>To Lua, a whole file is the body of one function. Running the file is calling that function. Its <code>local</code> names are the function&#x27;s locals, and like any function it can end with <code>return</code>.</p>
+<p class="term"><dfn>module</dfn> a Lua file that builds a table of functions and returns it. By habit the table is a local named <code>M</code>, and the file&#x27;s last line is <code>return M</code>.</p>
+<p class="term"><dfn>require</dfn> <code>require(&quot;shapes&quot;)</code> finds the file <code>shapes.lua</code>, runs it once, and returns what the file returned. Any later <code>require(&quot;shapes&quot;)</code> in the same run returns the same value without running the file again.</p>
+<p>So <code>local shapes = require(&quot;shapes&quot;)</code> gives you the module&#x27;s table, and <code>shapes.area(3, 4)</code> is a table lookup followed by a call. The name on the left is yours to choose.</p>
+<p>Three things differ from Python.</p>
+<p>Only what the file returns comes out. A <code>local</code> in the module stays inside its file: no other file can name it. In Python every top-level name of a module is reachable; in Lua, privacy is the default and the table <code>M</code> is the list of what is offered.</p>
+<p>A name the module assigns without <code>local</code> is a different matter. It goes into the one global table, and every file of the program sees it. This is the strongest reason for the rule &quot;always <code>local</code>&quot;.</p>
+<p>The search starts from the folder you stand in, not from the folder of the program. Python looks beside the program&#x27;s own file first. Lua tries a list of patterns, and the one that finds your files is <code>./?.lua</code>, where <code>.</code> is the current folder and <code>?</code> stands for the name.</p>
+<p>The name is written without <code>.lua</code>. A dot in it means a folder: <code>require(&quot;shelf.words&quot;)</code> looks for <code>shelf/words.lua</code>.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/lua</code>, open <code>nvim shapes_demo.lua</code>. This example keeps the module&#x27;s body in <code>package.preload</code>, so it fits in one file. <code>require</code> runs that body once and keeps the answer:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>package.preload[&quot;shapes&quot;] = function()
-  print(&quot;loading shapes&quot;)
-  local M = {}
-  function M.area(w, h)
-    return w * h
-  end
-  return M
-end
-local a = require(&quot;shapes&quot;)
-local b = require(&quot;shapes&quot;)
-print(a.area(3, 4))
-print(a == b)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua shapes_demo.lua</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>loading shapes
-12
-true</pre></figure>
-<p>&quot;loading shapes&quot; prints once, and <code>a</code> and <code>b</code> are the same table. Now look at what is loaded at start; Lua&#x27;s own <code>string</code> library is there too:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;print(type(package.loaded), package.loaded.string == string)&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>table	true</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>In <code>~/code/lua</code>, make two files. <code>mathx.lua</code> is a module with one function, <code>double(n)</code>, which returns <code>n * 2</code>. <code>main.lua</code> loads it with <code>require</code> and prints <code>mathx.double(21)</code>. Run <code>lua main.lua</code>.</p>
-<p>Then add a <code>local function secret()</code> to <code>mathx.lua</code> that returns 1, but do not put it on <code>M</code>. Before you try it, predict what <code>print(mathx.secret)</code> in <code>main.lua</code> shows.</p>
-<details class="hint"><summary>show hint</summary><pre>`mathx.lua` starts with `local M = {}` and ends with `return M`. The function goes on `M` between those lines.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>mathx.lua:
-
+<p>In <code>~/code/lua</code>, write the module <code>shapes.lua</code>:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>print(&quot;loading shapes&quot;)
 local M = {}
-function M.double(n)
-  return n * 2
+
+local function square(n)
+  return n * n
 end
-return M
 
-main.lua:
+function M.area(w, h)
+  return w * h
+end
 
-local mathx = require(&quot;mathx&quot;)
-print(mathx.double(21))
+function M.circle(r)
+  return 3.14 * square(r)
+end
 
-lua main.lua prints 42.
+return M</pre></figure>
+<p>Then write <code>use.lua</code> beside it. Predict how often &quot;loading shapes&quot; appears, and the last line:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local shapes = require(&quot;shapes&quot;)
+local again = require(&quot;shapes&quot;)
+print(shapes.area(3, 4), shapes.circle(2))
+print(shapes == again, package.loaded.shapes == shapes)
+print(shapes.square, square)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 use.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>loading shapes
+12	12.56
+true	true
+nil	nil</pre></figure>
+<p>The file ran once, though it was required twice. Both names point at one table, and the same table sits in <code>package.loaded</code> under the key <code>shapes</code>. <code>M.circle</code> could use <code>square</code>, because both were made in the same file. <code>use.lua</code> cannot: <code>square</code> is not a field of the table, and as a name it is a global nobody set.</p>
+<p>Now the case that surprises. Run the same program from your home folder:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~
+lua5.4 code/lua/use.lua</pre></figure>
+<p>The output begins with these lines, and lists a few more places:</p>
+<figure class="code"><figcaption>output</figcaption><pre>lua5.4: code/lua/use.lua:1: module &#x27;shapes&#x27; not found:
+	no field package.preload[&#x27;shapes&#x27;]
+	no file &#x27;/usr/share/lua/5.4/shapes.lua&#x27;
+	no file &#x27;/usr/share/lua/5.4/shapes/init.lua&#x27;
+	no file &#x27;/usr/lib/lua/5.4/shapes.lua&#x27;
+	no file &#x27;/usr/lib/lua/5.4/shapes/init.lua&#x27;
+	no file &#x27;./shapes.lua&#x27;
+	no file &#x27;./shapes/init.lua&#x27;</pre></figure>
+<p>Lua found <code>use.lua</code>, because you gave its path. The module was looked for in every place on the list, and <code>./shapes.lua</code> now meant a file in your home folder. Go back with <code>cd ~/code/lua</code> and it works again.</p>
+<h2 id="deeper">deeper</h2>
+<p>What <code>require(name)</code> does, in order:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> require(&quot;shapes&quot;)
+    |
+    v
+ 1. package.loaded[&quot;shapes&quot;] holds a value? --yes--&gt; return it
+    | no
+    v
+ 2. try each pattern of package.path, with ? replaced by the name:
+       /usr/share/lua/5.4/shapes.lua    ...    ./shapes.lua
+    none exists --&gt; error &quot;module &#x27;shapes&#x27; not found&quot;, with the list
+    |
+    v
+ 3. read the first file found as one function, and call it
+    |
+    v
+ 4. store what it returned in package.loaded[&quot;shapes&quot;]; return that</pre></figure>
+<p>Every part is an ordinary value. <code>package.path</code> is a string of patterns with <code>;</code> between them, and <code>lua5.4 -e &#x27;print(package.path)&#x27;</code> shows it. <code>package.loaded</code> is a table, and step 1 is a plain lookup in it. That is why a module is shared: every file that requires it is handed the one table from <code>package.loaded</code>, as every Python file that imports a module gets the one module. A change one file makes to a field is seen by all.</p>
+<p>Because these are ordinary values, you can act on them. <code>package.loaded.shapes = nil</code> removes the entry, so the next <code>require</code> runs the file again and builds a new table. A program can add a place to search by putting a pattern in front: <code>package.path = &quot;/home/you/code/lua/?.lua;&quot; .. package.path</code>.</p>
+<p>If the file returns nothing, step 4 stores <code>true</code>, since there must be something to find next time. The caller then holds <code>true</code> in place of a table, and the first use stops with &quot;attempt to index a boolean value&quot;.</p>
+<p>Lua&#x27;s own libraries are entries in the same table. <code>package.loaded.string</code> is the table <code>string</code>. They were put there before your first line ran.</p>
+<p>Neovim uses <code>require</code> unchanged and only searches elsewhere: in the <code>lua</code> folder inside each of its runtime folders. This PC&#x27;s config has the line <code>require(&quot;lazy&quot;).setup({ ... })</code>. Read it with what you know: find the module <code>lazy</code>, get its table, read the field <code>setup</code>, and call it with one table as the argument. A pattern ending in <code>?/init.lua</code> lets a module be a folder: its <code>init.lua</code> is the file that runs.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/lua</code>.</p>
+<ol><li>Write the module <code>mathx.lua</code> with one function on <code>M</code>: <code>double(n)</code> returns <code>n * 2</code>. Write <code>calc.lua</code>, which requires it and prints <code>mathx.double(21)</code>. Run <code>lua5.4 calc.lua</code>.</li><li>In <code>mathx.lua</code>, add a <code>local function secret()</code> that returns 1, and a line <code>total = 0</code> with no <code>local</code>. Predict what <code>print(mathx.secret, secret, total)</code> at the end of <code>calc.lua</code> shows.</li><li>Put <code>print(&quot;mathx runs&quot;)</code> on the first line of <code>mathx.lua</code>. At the end of <code>calc.lua</code> add <code>local again = require(&quot;mathx&quot;)</code> and <code>print(again == mathx)</code>. Predict how often &quot;mathx runs&quot; appears.</li><li>Predict, then change one thing: put <code>package.loaded.mathx = nil</code> on the line before <code>local again</code>. What changes, and why?</li><li>Take that line out again, and delete <code>return M</code> from <code>mathx.lua</code>. Predict what happens, then run it. Put the line back afterwards.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>mathx.lua starts with local M = {} and ends with return M. A local
+stays in its file. A name without local goes into the global table
+of the whole program. require looks in package.loaded first.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. mathx.lua:
 
-After adding local function secret() to mathx.lua, print(mathx.secret) prints nil. A local function is not on M, so nothing outside the file can reach it.</pre></details>
+   local M = {}
+   function M.double(n)
+     return n * 2
+   end
+   return M
+
+   calc.lua:
+
+   local mathx = require(&quot;mathx&quot;)
+   print(mathx.double(21))
+
+   42
+
+2. nil	nil	0
+   secret is a local of the module&#x27;s file: it is not a field of
+   the table, and in calc.lua the bare name is an unset global.
+   total was assigned without local, so it is a global, and
+   calc.lua sees it.
+
+3. Once, as the first line of the output, and the last line is
+   true. The second require found the table in package.loaded
+   and did not run the file.
+
+4. &quot;mathx runs&quot; appears twice, and the last line is false. With
+   the entry removed, require ran the file again, and the file
+   built a new table. mathx still points at the old one.
+
+5. mathx runs
+   lua5.4: calc.lua:2: attempt to index a boolean value (local
+   &#x27;mathx&#x27;)
+
+   The file ran but returned nothing, so require stored and
+   returned true. true has no field double.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does a Lua module return?</p><details><summary>show answer</summary><p>A table, usually called <code>M</code>, holding its public functions.</p></details></div>
-<div class="quiz"><p>What happens at the second <code>require</code> of the same name?</p><details><summary>show answer</summary><p>It returns the same table from <code>package.loaded</code> without running the file again.</p></details></div>
-<div class="quiz"><p>How do you load <code>mathx.lua</code>?</p><details><summary>show answer</summary><p><code>require(&quot;mathx&quot;)</code>, without the <code>.lua</code>.</p></details></div>
+<div class="quiz"><p>A Lua program calls <code>require(&quot;shapes&quot;)</code> in three different files. How many times does <code>shapes.lua</code> run, and how does Lua know?</p><details><summary>show answer</summary><p>Once. <code>require</code> first looks in the table <code>package.loaded</code> under the key &quot;shapes&quot;. After the first run the module&#x27;s value is stored there, and every later call returns it without running the file.</p></details></div>
+<div class="quiz"><p>A Lua module file has a helper written as <code>local function square(n)</code>. Why can a file that requires the module not call <code>square</code>, and how would the module offer it?</p><details><summary>show answer</summary><p>A file is run as one function, and its locals stay inside it. Only the returned table comes out. To offer the helper, store it in that table: <code>M.square = square</code>.</p></details></div>
+<div class="quiz"><p><code>lua5.4 use.lua</code> works in the program&#x27;s folder, but <code>lua5.4 code/lua/use.lua</code> from the home folder stops with &quot;module &#x27;shapes&#x27; not found&quot;. Why?</p><details><summary>show answer</summary><p><code>require</code> searches the patterns in <code>package.path</code>, and the one that finds your own files is <code>./?.lua</code>, which starts at the folder you stand in, not at the program&#x27;s folder. From home, <code>./shapes.lua</code> does not exist.</p></details></div>
+<div class="quiz"><p>A Lua module file ends without <code>return M</code>. What does <code>require</code> hand back, and what error follows?</p><details><summary>show answer</summary><p><code>true</code>. The file returned nothing, and <code>require</code> stores <code>true</code> so that the module counts as loaded. The first use, such as <code>mathx.double(21)</code>, stops with &quot;attempt to index a boolean value&quot;.</p></details></div>
+<div class="quiz"><p>Two Lua files both require the same module and one of them sets a field in the module&#x27;s table. Does the other file see the change, and why?</p><details><summary>show answer</summary><p>Yes. Both were handed the same table from <code>package.loaded</code>. There is one table with two names, and a change to it shows through both.</p></details></div>
+<div class="quiz"><p>A Lua module assigns <code>count = 0</code> at its top level with no <code>local</code>. What is wrong with that, when the module works?</p><details><summary>show answer</summary><p><code>count</code> becomes a global, a key in the one global table of the whole program. Any other file that uses a global <code>count</code> now reads or overwrites the same value. With <code>local</code> it stays inside the module.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>return M</code> at the end. <code>require</code> then gives back <code>true</code>, not your table, and the first call fails with &quot;attempt to index a boolean value&quot;.</li><li>Writing <code>require(&quot;mathx.lua&quot;)</code>. The name has no extension; Lua adds it.</li><li>Running <code>lua</code> from another folder. <code>require</code> looks in the folder you are in first, and does not find the file. <code>cd</code> into the project folder first.</li></ul>
+<ul><li>Forgetting <code>return M</code>. <code>require</code> gives back <code>true</code>, and the first call fails with &quot;attempt to index a boolean value&quot;.</li><li>Writing <code>require(&quot;mathx.lua&quot;)</code>. The dot means a folder, so Lua looks for <code>mathx/lua.lua</code>. Leave the ending out.</li><li>Running the program from another folder. <code>./?.lua</code> starts where you stand. <code>cd</code> into the project&#x27;s folder first.</li><li>Leaving <code>local</code> off a helper or a variable in a module. It lands in the global table, where every file sees it and can break it.</li><li>Editing a module and expecting a running program to notice. The table in <code>package.loaded</code> is from the first load. Start the program again.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A file is run as one function; a module is a file that returns a table of what it offers.</li><li><code>require(name)</code> returns <code>package.loaded[name]</code> if it is there; otherwise it finds the file through <code>package.path</code>, runs it once, and stores the result.</li><li>Locals of a module are private, its table is shared by all who require it, and its globals leak to everyone.</li><li>The search for your own files starts at the current folder, and the name has no <code>.lua</code>.</li><li><code>require(&quot;name&quot;).setup({ ... })</code> in Neovim&#x27;s config is a lookup, then a call with a table.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that counts the words in a text.</p><button class="finish" data-id="lua-modules-require" data-after="lua-functions-closures"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a project that puts strings, both kinds of table, a function and a module to work, counting the words of a text.</p><button class="finish" data-id="lua-modules-require" data-after="lua-functions-closures"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

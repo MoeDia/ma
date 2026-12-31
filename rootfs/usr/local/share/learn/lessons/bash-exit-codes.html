@@ -2,67 +2,117 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Every command answers with a number</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>Every command answers with a number</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which quotes let bash expand <code>$book</code>? <span class="from">· <a href="bash-variables-quotes.html">Names for values, quotes that keep them whole</a></span></p><details><summary>show answer</summary><p>Double quotes. Single quotes keep every character as typed.</p></details></div><div class="quiz"><p>On Linux a key file has the bits <code>rw-------</code> and lies in a folder with the bits <code>rwxrwxrwx</code>. What can another user do to it, and what not? <span class="from">· <a href="security-basics-2.html">Keys need permissions</a></span></p><details><summary>show answer</summary><p>They cannot read or change its content: the file&#x27;s bits give them nothing. They can remove it or replace it with a file of their own under the same name, because the folder&#x27;s <code>w</code> bit decides about names. The folder needs <code>700</code>.</p></details></div><div class="quiz"><p>Why does a breadth-first walk find the way with the fewest steps from the start to any node, when a depth-first walk does not? <span class="from">· <a href="trees-and-graphs.html">Things that point at things: trees and graphs</a></span></p><details><summary>show answer</summary><p>Its queue hands out nodes in order of distance: all nodes one step away leave before any node two steps away. So the first time a node is found, it is found by a way with the fewest steps. Depth-first reports whatever way it happened to follow first.</p></details></div><h2 id="idea">idea</h2>
-<p>Every command ends with a whole number, its answer to bash. 0 means it worked. Any other number means it did not.</p>
-<p class="term"><dfn>exit code</dfn> the number a command ends with: 0 when it worked, 1 to 255 when it did not.</p>
-<p><code>$?</code> holds the exit code of the command just before. Read it at once: the next command, even an <code>echo</code>, replaces it.</p>
-<p>Each program says what its numbers mean, in its <code>man</code> page under &quot;EXIT STATUS&quot;. <code>grep</code> gives 0 when it found a line, 1 when it found none, and 2 on an error, such as a missing file.</p>
-<p>Two signs act on the code. <code>A &amp;&amp; B</code> runs B only if A gave 0. <code>A || B</code> runs B only if A did not give 0.</p>
-<p>A script ends with the code of its last command. <code>exit 1</code> ends it at once, with the code 1.</p>
-<p>On this PC the prompt reads the code too: after a failed command, the <code>$</code> at the end of the prompt turns red. Scripts lean on codes all the time: they ask a program a question and act on its answer, without printing anything.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Every command answers with a number</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, <code>plan=&quot;summer plan.txt&quot;</code> is set. How many files does <code>touch $plan</code> make, how many does <code>touch &quot;$plan&quot;</code> make, and why? <span class="from">· <a href="bash-variables-quotes.html">Names for values, quotes that keep them whole</a></span></p><details><summary>show answer</summary><p>Two and one. Without quotes, bash replaces <code>$plan</code> and then splits the result at the space, so <code>touch</code> receives the words <code>summer</code> and <code>plan.txt</code>. In double quotes the value is not split and arrives as one word.</p></details></div><div class="quiz"><p>On Linux a key file has the bits <code>rw-------</code> and lies in a folder with the bits <code>rwxrwxrwx</code>. What can another user do to it, and what not? <span class="from">· <a href="security-basics-2.html">Keys need permissions</a></span></p><details><summary>show answer</summary><p>They cannot read or change its content: the file&#x27;s bits give them nothing. They can remove it or replace it with a file of their own under the same name, because the folder&#x27;s <code>w</code> bit decides about names. The folder needs <code>700</code>.</p></details></div><div class="quiz"><p>Why does a breadth-first walk find the way with the fewest steps from the start to any node, when a depth-first walk does not? <span class="from">· <a href="trees-and-graphs.html">Things that point at things: trees and graphs</a></span></p><details><summary>show answer</summary><p>Its queue hands out nodes in order of distance: all nodes one step away leave before any node two steps away. So the first time a node is found, it is found by a way with the fewest steps. Depth-first reports whatever way it happened to follow first.</p></details></div><h2 id="idea">idea</h2>
+<p>You know that every command leaves an exit code behind: 0 when it went well, another number when it did not. bash keeps the last one in <code>$?</code>, and the <code>$</code> of your prompt turns red from it. Until now that number was for you to look at. In a script nobody is looking. The problem is that a script must decide by itself what to do after each command: go on, do something else, or stop and report.</p>
+<p>A program reports in two ways. Its text is for people. Its exit code is for programs: one small number, the same in every language, with nothing to read and cut apart. So a script asks a command a question and looks only at the code. Many commands have an option for exactly this. <code>grep -q</code> prints nothing at all and only answers: 0 for &quot;a line was found&quot;, 1 for &quot;no line&quot;, 2 for &quot;something went wrong&quot;.</p>
+<p>Two signs act on a code.</p>
+<p class="term"><dfn>&amp;&amp;</dfn> <code>A &amp;&amp; B</code> runs B only if A ended with 0. Read it as &quot;and then&quot;.</p>
+<p class="term"><dfn>||</dfn> <code>A || B</code> runs B only if A ended with any other code. Read it as &quot;or else&quot;.</p>
+<p>Each sign looks at one thing: the code of the command that ran last. Every command replaces <code>$?</code>, even an <code>echo</code>, so a code you need later is saved at once: <code>code=$?</code>.</p>
+<p>A script is a command too, and it has a code of its own.</p>
+<p class="term"><dfn>exit</dfn> <code>exit N</code> ends the script at once, with the code N. Without it, a script ends with the code of the last command it ran.</p>
+<p>That second sentence is a trap. A script that ends with an <code>echo</code> reports 0, whatever went wrong above it, because the <code>echo</code> worked. A script that others can build on says <code>exit 1</code> when it failed.</p>
+<p>Which number means what is the choice of each program, written in its man page under EXIT STATUS. Only 0 is fixed. There is one way to succeed and there are many ways to fail, so success gets the one number and failure all the others.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and go into it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash &amp;&amp; cd ~/code/bash</pre></figure>
-<p><code>grep -q</code> looks for a word in a file. It prints nothing, as <code>-q</code> keeps it quiet, but it still answers:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>echo &quot;Kyoto Osaka Nara&quot; &gt; trip.txt
-grep -q Kyoto trip.txt
-echo &quot;Kyoto: $?&quot;
-grep -q Sapporo trip.txt
-echo &quot;Sapporo: $?&quot;
-grep -q Nara trip.txt &amp;&amp; echo &quot;Nara is in the plan&quot;
-grep -q Hakone trip.txt || echo &quot;Hakone is not&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Kyoto: 0
-Sapporo: 1
-Nara is in the plan
-Hakone is not</pre></figure>
-<p>Now three codes one after another. Before the third, <code>grep</code> says what is wrong:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>true; echo $?; false; echo $?; grep -q x /nothing-here; echo $?</pre></figure>
+<p>Make the practice folder if it is not there, and a packing list of two lines:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash &amp;&amp; cd ~/code/bash
+printf &#x27;passport\ncharger\n&#x27; &gt; packing.txt
+grep -q passport packing.txt
+echo $?
+grep -q umbrella packing.txt
+echo $?
+grep -q passport nothing.txt
+echo $?</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>0
 1
-grep: /nothing-here: No such file or directory
+grep: nothing.txt: No such file or directory
 2</pre></figure>
+<p><code>-q</code> kept <code>grep</code> quiet, and the code carried the whole answer. &quot;Not on the list&quot; and &quot;there is no list&quot; are different numbers, and a script can tell them apart. The complaint about the missing file still came, as it is meant for you.</p>
+<p>Now let bash act on the code. Predict which of these three lines print something:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -q passport packing.txt &amp;&amp; echo &quot;passport: packed&quot;
+grep -q umbrella packing.txt &amp;&amp; echo &quot;umbrella: packed&quot;
+grep -q umbrella packing.txt || echo &quot;umbrella: missing&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>passport: packed
+umbrella: missing</pre></figure>
+<p>The second line printed nothing: <code>grep</code> gave 1, so <code>&amp;&amp;</code> skipped the <code>echo</code>. The third printed for the same reason: <code>||</code> runs its right side when the left did not give 0.</p>
+<p>Now the case that surprises. It is tempting to join both signs into &quot;if found, do this, or else say that&quot;:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -q passport packing.txt &amp;&amp; cp packing.txt /nowhere/ || echo &quot;missing&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>cp: cannot create regular file &#x27;/nowhere/&#x27;: Not a directory
+missing</pre></figure>
+<p>The passport is on the list, and the line still said <code>missing</code>. <code>grep</code> gave 0, so <code>cp</code> ran. <code>cp</code> failed, and <code>||</code> saw the code of <code>cp</code>, the command that ran last. The line never meant &quot;else&quot;. The next lesson has the real thing, <code>if</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>bash reads such a chain from left to right and keeps one number in mind, the last code:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> grep -q passport packing.txt &amp;&amp; cp ... /nowhere/ || echo &quot;missing&quot;
+
+ run grep                              last code: 0
+ &amp;&amp;  is the last code 0?    yes  -&gt;    run cp       last code: 1
+ ||  is the last code 0?    no   -&gt;    run echo     last code: 0
+
+ the signs never ask which command gave the code</pre></figure>
+<p>Where does the number come from? It is the last thing a process does. A program ends by handing the kernel one small number, and the kernel keeps it in the record of the process until the parent collects it. That is the rule from the lesson on processes, and it explains three details.</p>
+<p>The number is one byte. Only 0 to 255 fit, and a larger one loses its upper part: <code>bash -c &#x27;exit 300&#x27;</code> leaves 44 in <code>$?</code>, which is 300 minus 256. <code>bash -c</code> runs the quoted text in a child bash.</p>
+<p>Some codes are not chosen by any program. bash itself reports 127 when it found no command of that name and 126 when it found a file that could not be run. A process ended by a signal has no chance to choose, and bash shows 128 plus the signal&#x27;s number, as you saw with 130 after <code>Ctrl+C</code>. Python showed you the same event as a negative return code.</p>
+<p>And <code>exit</code> ends the shell that reads it. In a script that is the script&#x27;s own bash. Typed at the prompt it ends your shell, and the terminal closes. In a file you load with <code>source</code> it also ends your shell, because your shell is the one reading. So <code>exit</code> belongs in scripts, not in files meant for <code>source</code>.</p>
+<p>Honest codes are what lets small scripts be joined into larger ones. This PC does it. The <code>update</code> function in <code>~/.bashrc</code> runs its package steps and then, after <code>&amp;&amp;</code>, the script <code>icons</code>, which rebuilds the icon theme: that second part runs only when the first worked. <code>type update</code> prints it.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/bash</code>, make a packing list and a script that checks one item on it.</p>
-<p>First, guess: type <code>false</code> and press Enter. What colour is the <code>$</code> now? Type <code>echo $?</code> twice. Why is the second answer 0?</p>
-<p>Then open <code>nvim packing.txt</code>, press <code>i</code>, and write two lines: <code>passport</code> and <code>charger</code>. Press Esc, type <code>:wq</code> and press Enter. Open <code>nvim packed.sh</code> and write a script of five lines: the shebang; <code>item=&quot;passport&quot;</code>; a <code>grep -q</code> line that prints <code>passport: packed</code> and ends with code 0 when the item is on the list; a line that prints <code>passport: missing</code>; and <code>exit 1</code>. Make it runnable, run it, and print its code.</p>
-<p>Last, change <code>passport</code> to <code>umbrella</code> in the script. Before you run it, say what it will print and what <code>echo $?</code> will show.</p>
-<details class="hint"><summary>show hint</summary><pre>`false` does nothing and fails. The first `echo $?` shows its code; the second shows the first echo&#x27;s code.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After false the $ is red. echo $? prints 1, then 0: the second one reads the code of the first echo, which worked.
+<p>Work in <code>~/code/bash</code>, with <code>packing.txt</code> from the example.</p>
+<ol><li>Predict first: type <code>false</code>, a command that does nothing and fails. Which colour is the <code>$</code> now? Then type <code>echo $?</code> twice. Why do the two answers differ?</li><li>Write <code>packed.sh</code> with five lines: the shebang; <code>item=&quot;passport&quot;</code>; a line that runs <code>grep -q</code> for the item in <code>packing.txt</code> and then, only if it was found, prints <code>passport: packed</code> and ends the script with code 0; a line that prints <code>passport: missing</code>; and <code>exit 1</code>. Use the variable in all three places. Make it runnable, run it, and print its code. Then run <code>./packed.sh &amp;&amp; echo &quot;ready to go&quot;</code>.</li><li>Change <code>passport</code> to <code>umbrella</code> in the script. Before you run it, say what it prints, what <code>echo $?</code> shows, and whether <code>ready to go</code> appears.</li><li>Change one thing: remove the last line, <code>exit 1</code>. Predict what <code>./packed.sh &amp;&amp; echo &quot;ready to go&quot;</code> prints now. Why? Put the line back.</li><li>Predict the three codes: <code>./packing.txt</code>, then <code>packd.sh</code> with the name mistyped like this, then <code>bash -c &#x27;exit 256&#x27;</code>. Print <code>$?</code> after each.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, a chain of two &amp;&amp; does it: A &amp;&amp; B &amp;&amp; C runs C only if
+A and B both gave 0. For step 4, ask which command is now the last
+one the script runs, and what its code is. For step 5: one file is
+found and cannot be run, one name is not found at all, and 256 does
+not fit into one byte.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The $ is red. The first echo $? prints 1, the code of false.
+   The second prints 0: it shows the code of the first echo, which
+   worked. Every command replaces $?.
 
-packed.sh:
+2. packed.sh:
 
-#!/usr/bin/env bash
-item=&quot;passport&quot;
-grep -q &quot;$item&quot; packing.txt &amp;&amp; echo &quot;$item: packed&quot; &amp;&amp; exit 0
-echo &quot;$item: missing&quot;
-exit 1
+   #!/usr/bin/env bash
+   item=&quot;passport&quot;
+   grep -q &quot;$item&quot; packing.txt &amp;&amp; echo &quot;$item: packed&quot; &amp;&amp; exit 0
+   echo &quot;$item: missing&quot;
+   exit 1
 
-Run it:
+   chmod +x packed.sh
+   ./packed.sh
+   echo $?
 
-chmod +x packed.sh
-./packed.sh
-echo $?
+   passport: packed
+   0
 
-It prints &quot;passport: packed&quot;, then 0.
+   ./packed.sh &amp;&amp; echo &quot;ready to go&quot; prints both lines.
 
-With umbrella, grep finds no line and gives 1, so &amp;&amp; skips the rest. The script prints &quot;umbrella: missing&quot; and echo $? shows 1.</pre></details>
+3. umbrella: missing, then echo $? shows 1. grep gave 1, so &amp;&amp; skipped
+   the echo and the exit 0, and the script went on to its last two
+   lines. ready to go does not appear: &amp;&amp; saw the 1.
+
+4. umbrella: missing
+   ready to go
+
+   The last command of the script is now the echo, and it worked,
+   so the script ends with 0. It says &quot;missing&quot; to you and &quot;all
+   well&quot; to every program that asks. The text and the code must
+   agree, and exit 1 is what makes them.
+
+5. ./packing.txt       bash: ./packing.txt: Permission denied
+                       126: found, but it has no x bit
+   packd.sh            bash: packd.sh: command not found
+                       127: no command of that name
+   bash -c &#x27;exit 256&#x27;  0: 256 minus 256. A code of 256 looks like
+                       success to the parent.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which exit code means a command worked?</p><details><summary>show answer</summary><p>0. Every other number means it did not.</p></details></div>
-<div class="quiz"><p>Which variable holds the last command&#x27;s exit code?</p><details><summary>show answer</summary><p><code>$?</code></p></details></div>
-<div class="quiz"><p>In <code>A || B</code>, when does B run?</p><details><summary>show answer</summary><p>Only when A fails, that is, when A&#x27;s code is not 0.</p></details></div>
+<div class="quiz"><p>In bash you run <code>false</code> and then <code>echo $?</code> twice. The first prints 1 and the second 0. Why?</p><details><summary>show answer</summary><p><code>$?</code> holds the exit code of the command that ran last. The first <code>echo</code> shows the code of <code>false</code>. The second shows the code of the first <code>echo</code>, which worked. A code that is needed later must be saved at once, as in <code>code=$?</code>.</p></details></div>
+<div class="quiz"><p>In bash, <code>grep -q passport list.txt &amp;&amp; cp list.txt /nowhere/ || echo &quot;missing&quot;</code> prints &quot;missing&quot; although the word is in the file. Why?</p><details><summary>show answer</summary><p><code>&amp;&amp;</code> and <code>||</code> look only at the code of the command that ran last. <code>grep</code> gave 0, so <code>cp</code> ran; <code>cp</code> failed, and <code>||</code> saw that failure and ran the <code>echo</code>. The chain is not an if-else: the right side of <code>||</code> also runs when the middle command fails.</p></details></div>
+<div class="quiz"><p>A bash script checks something, prints &quot;check failed&quot; with <code>echo</code> as its last line, and has no <code>exit</code>. Another script runs it as <code>./check.sh &amp;&amp; ./deploy.sh</code>. What happens after a failed check, and why?</p><details><summary>show answer</summary><p><code>deploy.sh</code> runs. A script without <code>exit</code> ends with the code of its last command, and the <code>echo</code> worked, so the script reports 0. It needs <code>exit 1</code> after the message.</p></details></div>
+<div class="quiz"><p>A program ends with <code>exit 300</code> (or <code>sys.exit(300)</code> in Python). What does <code>echo $?</code> show in bash, and why?</p><details><summary>show answer</summary><p>44. An exit code is one byte, so only 0 to 255 fit; 300 loses its upper part and 300 minus 256 is left. A code of 256 would even arrive as 0, which means success.</p></details></div>
+<div class="quiz"><p>Why do scripts use <code>grep -q word file</code> and the exit code, when they could read what grep prints?</p><details><summary>show answer</summary><p>The exit code is made for programs: one number with a fixed meaning (0 found, 1 not found, 2 error), with nothing to cut apart. Printed text is made for people and can change with options and versions. <code>-q</code> prints nothing, so the code is the whole answer.</p></details></div>
+<div class="quiz"><p>In bash, what do the exit codes 126, 127 and 130 tell you, and who chose them?</p><details><summary>show answer</summary><p>bash chose them, not the program. 127: no command of that name was found. 126: a file was found but could not be run, for example for lack of the x bit. 130: the program was ended by signal 2, INT, which Ctrl+C sends, since 130 is 128 plus 2.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading <code>$?</code> after another command. It now holds that command&#x27;s code, not the one you meant. Save it at once: <code>code=$?</code>.</li><li>Reading 0 as a failure. In bash, 0 is the one code that means it worked.</li><li>Leaving out <code>exit 1</code> at the end of a script. The script then ends with <code>echo</code>&#x27;s code, 0, even though the item is missing.</li></ul>
+<ul><li>Reading <code>$?</code> one command too late. It already holds the code of the command in between. Save it at once: <code>code=$?</code>.</li><li>Using <code>A &amp;&amp; B || C</code> as if-else. C also runs when B fails. Use <code>if</code> when both branches matter.</li><li>Ending a script with an <code>echo</code> after a failure. The script reports 0. Put <code>exit 1</code> after the message.</li><li>Taking 0 for &quot;false&quot; or &quot;nothing&quot;. In the shell, 0 is the one code that means it worked.</li><li>Putting <code>exit</code> into a file that is loaded with <code>source</code>. It ends the shell that reads the file, which is your own, and the terminal closes.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The exit code is a program&#x27;s answer for other programs: 0 for success, 1 to 255 for the kinds of failure it defines.</li><li><code>A &amp;&amp; B</code> runs B after a 0, <code>A || B</code> after anything else; both look only at the last code.</li><li><code>$?</code> is replaced by every command.</li><li>A script ends with its last command&#x27;s code unless <code>exit N</code> says otherwise, so a failed script must say <code>exit 1</code>.</li><li>The code is one byte, collected by the parent; 126, 127 and 128 plus a signal&#x27;s number come from bash itself.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, <code>test</code> and <code>if</code>, which read a code and choose what to do.</p><button class="finish" data-id="bash-exit-codes" data-after="bash-variables-quotes"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: <code>if</code>, which reads an exit code and chooses between two blocks, and the command <code>[</code>, which exists to give such a code.</p><button class="finish" data-id="bash-exit-codes" data-after="bash-variables-quotes"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

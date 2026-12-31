@@ -179,4 +179,4 @@ a: `head` reads three lines and ends. A pipe with no reader is closed, and the k
 - A pipe carries stdout only, the two programs run together, and when the reader leaves, the writer is stopped.
 
 ## next
-Next: a small project that builds a packing report with a script, where the pipe and the redirect do the joining.
+Next: the small programs made for the pipe, grep, sort, uniq and cut, which each do one thing to lines of text.

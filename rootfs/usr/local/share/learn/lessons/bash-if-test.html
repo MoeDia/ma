@@ -2,53 +2,133 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>If the test says yes</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>If the test says yes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which exit code means a command worked? <span class="from">· <a href="bash-exit-codes.html">Every command answers with a number</a></span></p><details><summary>show answer</summary><p>0. Every other number means it did not.</p></details></div><div class="quiz"><p>A Python tool imports a module that lies next to it. Copied alone into <code>~/.local/bin</code> it fails with ModuleNotFoundError, but a symbolic link there to the original file works. Why? <span class="from">· <a href="proj-dues.html">Project: a tool that guards its key</a></span></p><details><summary>show answer</summary><p>Python searches the folder of the program file first. For the copy that folder is <code>~/.local/bin</code>, where the module is not. For a link, Python follows it to the real file, whose folder holds the module.</p></details></div><div class="quiz"><p>Why is a bare <code>except:</code> in Python dangerous, compared with <code>except FileNotFoundError:</code>? <span class="from">· <a href="try-except.html">Try one step, and catch its failure</a></span></p><details><summary>show answer</summary><p>It catches every exception, so a mistake in the code, such as the NameError from a misspelt name, is treated like the failure you expected and never shows its traceback. It even catches the KeyboardInterrupt from Ctrl+C. Name the kind you expect and let the rest through.</p></details></div><h2 id="idea">idea</h2>
-<p><code>[</code> is a command. It asks a question and gives the code 0 for yes, 1 for no. <code>if</code> reads that code.</p>
-<p>An <code>if</code> runs its test. If the test gives 0, the part after <code>then</code> runs. If not, the part after <code>else</code> runs, when there is one. <code>fi</code> closes the <code>if</code>: it is <code>if</code> written backwards.</p>
-<p class="term"><dfn>test</dfn> a command with a yes or no answer: <code>[ -f name ]</code> is yes for a file, <code>[ -d name ]</code> for a folder, <code>[ a -gt b ]</code> when the number a is bigger.</p>
-<p><code>[ a = b ]</code> is yes when two texts match. <code>[ a -eq b ]</code> is yes when two numbers are equal. Numbers are compared with words such as <code>-gt</code> (greater than) and <code>-lt</code> (less than). <code>=</code> compares text, so <code>&quot;10&quot; = &quot;9&quot;</code> is simply false; a number test says 10 is bigger.</p>
-<p>Spaces are part of the syntax. <code>[</code> is a program, and it must end with a <code>]</code> word. So <code>[ -f trip.txt ]</code> works; <code>[-f trip.txt]</code> does not. Put <code>&quot;$n&quot;</code> in quotes, so an empty value or a name with a space does not break the test.</p>
-<p>All the tests are listed in <code>man test</code> and in <code>help test</code>.</p>
+<main><article><p class="label">programming · 22 min</p><h1>If the test says yes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash you run <code>false</code> and then <code>echo $?</code> twice. The first prints 1 and the second 0. Why? <span class="from">· <a href="bash-exit-codes.html">Every command answers with a number</a></span></p><details><summary>show answer</summary><p><code>$?</code> holds the exit code of the command that ran last. The first <code>echo</code> shows the code of <code>false</code>. The second shows the code of the first <code>echo</code>, which worked. A code that is needed later must be saved at once, as in <code>code=$?</code>.</p></details></div><div class="quiz"><p>A Python tool imports a module that lies next to it. Copied alone into <code>~/.local/bin</code> it fails with ModuleNotFoundError, but a symbolic link there to the original file works. Why? <span class="from">· <a href="proj-dues.html">Project: a tool that guards its key</a></span></p><details><summary>show answer</summary><p>Python searches the folder of the program file first. For the copy that folder is <code>~/.local/bin</code>, where the module is not. For a link, Python follows it to the real file, whose folder holds the module.</p></details></div><div class="quiz"><p>Why is a bare <code>except:</code> in Python dangerous, compared with <code>except FileNotFoundError:</code>? <span class="from">· <a href="try-except.html">Try one step, and catch its failure</a></span></p><details><summary>show answer</summary><p>It catches every exception, so a mistake in the code, such as the NameError from a misspelt name, is treated like the failure you expected and never shows its traceback. It even catches the KeyboardInterrupt from Ctrl+C. Name the kind you expect and let the rest through.</p></details></div><h2 id="idea">idea</h2>
+<p><code>&amp;&amp;</code> and <code>||</code> act on an exit code, but the last lesson ended with their limit: <code>A &amp;&amp; B || C</code> is not &quot;if A then B, else C&quot;, because C also runs when B fails. A script needs a real choice between two blocks of commands, where the second block depends on the question alone. The problem is how to write that in a language whose only yes and no are exit codes.</p>
+<p>bash answers with a keyword that runs a command and looks at its code.</p>
+<p class="term"><dfn>if</dfn> <code>if COMMAND; then ... else ... fi</code> runs the command. If its exit code is 0, the lines after <code>then</code> run. If not, the lines after <code>else</code> run, when there are any. <code>fi</code> closes it. <code>elif COMMAND; then</code> adds a further question in between.</p>
+<p>Any command can stand after <code>if</code>. <code>if grep -q passport packing.txt; then</code> is complete as it is. There is no special kind of value for true and false, as in Python. There is only: did this command give 0?</p>
+<p>Most questions are not about a word in a file, though. Is this name a file? Is this number larger than that one? For those, one small command exists whose only job is to answer with a code.</p>
+<p class="term"><dfn>[</dfn> a command, also called <code>test</code>. It reads its words as a question and gives 0 for yes and 1 for no. It prints nothing. Its last word must be <code>]</code>.</p>
+<p>The common questions:</p>
+<ul><li><code>[ -f NAME ]</code> is yes for an existing file, <code>[ -d NAME ]</code> for a folder, <code>[ -e NAME ]</code> for either.</li><li><code>[ -z &quot;$text&quot; ]</code> is yes for an empty text, <code>[ -n &quot;$text&quot; ]</code> for one that is not empty.</li><li><code>[ &quot;$a&quot; = &quot;$b&quot; ]</code> is yes when two texts are the same, <code>!=</code> when they differ.</li><li><code>[ &quot;$a&quot; -eq &quot;$b&quot; ]</code> compares two whole numbers; so do <code>-ne</code>, <code>-lt</code>, <code>-le</code>, <code>-gt</code> and <code>-ge</code>: not equal, less than, less or equal, greater than, greater or equal.</li><li><code>!</code> as the first word turns the answer round: <code>[ ! -f NAME ]</code>.</li></ul>
+<p>Because <code>[</code> is a command, the rules for commands apply to it. Its words are separated by spaces, so <code>[-f x]</code> is no test at all. And bash expands and splits its line before <code>[</code> starts, so every variable inside it stands in double quotes.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/bash</code>, type:</p>
+<p>In <code>~/code/bash</code>, with <code>packing.txt</code> from the last lesson:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
-echo &quot;Kyoto&quot; &gt; trip.txt
+if grep -q passport packing.txt; then echo &quot;packed&quot;; else echo &quot;missing&quot;; fi
+[ -f packing.txt ]
+echo $?
+[ -d packing.txt ]
+echo $?
 n=3
 if [ &quot;$n&quot; -gt 2 ]; then echo &quot;big&quot;; else echo &quot;small&quot;; fi
-if [ -f trip.txt ]; then echo &quot;trip.txt is a file&quot;; fi
-if [ -d trip.txt ]; then echo &quot;folder&quot;; else echo &quot;not a folder&quot;; fi
-[ -f trip.txt ]; echo &quot;code $?&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>big
-trip.txt is a file
-not a folder
-code 0</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, guess: type <code>[ 2 -gt 5 ]</code>, then <code>echo $?</code>. Why is the answer 1, and why does nothing else print?</p>
-<p>Then, in <code>~/code/bash</code>, write <code>packing-check.sh</code>. It prints <code>packing list found</code> when <code>packing.txt</code> is a file, and <code>no packing list</code> when it is not. Use one <code>if</code> with an <code>else</code>. Run it. (If you have no <code>packing.txt</code> yet, make one: <code>echo passport &gt; packing.txt</code>.)</p>
-<p>Last, guess before you try: change <code>-f</code> to <code>-d</code> and run it again. What does it print? Put <code>-f</code> back.</p>
-<details class="hint"><summary>show hint</summary><pre>`[ 2 -gt 5 ]` asks whether 2 is bigger than 5. A test prints nothing; it only answers with its code.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>2 is not bigger than 5, so the test gives 1, and echo $? shows it. A test prints nothing: its whole answer is the code.
+type [</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>packed
+0
+1
+big
+[ is a shell builtin</pre></figure>
+<p>The first line used <code>grep</code> itself as the question. The two bare tests printed nothing, and their codes say yes, it is a file, and no, it is not a folder. <code>if</code> did nothing new with <code>[</code>: it ran a command and read its code. <code>type</code> confirms that <code>[</code> is a command, one that bash carries inside itself for speed.</p>
+<p>Now the case that surprises. A variable that is empty, perhaps from a typing mistake, and a test without quotes. Predict both codes:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>file=&quot;&quot;
+[ -f $file ]
+echo $?
+[ -f &quot;$file&quot; ]
+echo $?</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>0
+1</pre></figure>
+<p>The first test says yes: a file with no name exists. It does not, of course. Without quotes the empty value vanished from the line, and <code>[</code> received only two words, <code>-f</code> and <code>]</code>. With one word to judge, <code>[</code> asks whether that word is an empty text, and <code>-f</code> is not empty. With quotes, <code>[</code> received an empty word after <code>-f</code>, looked for a file of that name, and said no.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>if</code> and <code>[</code> are two separate things that meet only in the exit code:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> if [ &quot;$n&quot; -gt 2 ]; then echo &quot;big&quot;; else echo &quot;small&quot;; fi
 
-packing-check.sh:
-
-#!/usr/bin/env bash
-if [ -f packing.txt ]; then
+ 1 bash expands the line          [ 3 -gt 2 ]
+ 2 bash runs the command [        with the words  3  -gt  2  ]
+ 3 [ compares and ends            exit code 0
+ 4 if reads the code              0: run the then block
+                                  not 0: run the else block</pre></figure>
+<p>Everything odd about <code>[</code> follows from step 2: it is an ordinary command that sees only finished words.</p>
+<p>That is why the spaces matter. <code>[-f packing.txt]</code> makes bash look for a command named <code>[-f</code>, and it answers &quot;command not found&quot;. Without the last word, <code>[</code> complains: &quot;missing `]&#x27;&quot;.</p>
+<p>It is why <code>[ 10 &gt; 9 ]</code> goes wrong without a sound. <code>&gt;</code> is a redirect, taken by bash before the command starts. <code>[</code> receives the one word <code>10</code>, says yes because it is not empty, and its empty output is sent into a new file named <code>9</code>. Numbers are compared with words, <code>-gt</code> and <code>-lt</code>, because the signs were taken.</p>
+<p>And it is why text and numbers have different words. <code>[ 07 = 7 ]</code> is no, since the two texts differ. <code>[ 07 -eq 7 ]</code> is yes, since the numbers are equal.</p>
+<p><code>[</code> has a third answer. When it cannot understand its words, as in <code>[ ten -gt 2 ]</code>, it prints a complaint and gives 2. To <code>if</code>, 2 is &quot;not 0&quot;, so the <code>else</code> block runs. A broken test looks like a no. Read the messages of a script, not only its result.</p>
+<p>bash has a second form, <code>[[ ... ]]</code>. It is part of the language, not a command, so bash does not split the variables inside it, and it can match patterns. Most scripts of this PC use <code>[</code>, which every shell understands, and a few use <code>[[</code> where they need its extras. This course writes <code>[</code>, since it shows how the pieces work.</p>
+<p>In a script an <code>if</code> is written over several lines. A line end can stand wherever a <code>;</code> stands:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>if [ -f packing.txt ]; then
   echo &quot;packing list found&quot;
 else
   echo &quot;no packing list&quot;
-fi
+fi</pre></figure>
+<p>The indent is for the reader. bash looks only at the words <code>then</code>, <code>else</code> and <code>fi</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash</code>. <code>packing.txt</code> holds the lines passport and charger.</p>
+<ol><li>Predict first: what do <code>[ 2 -gt 5 ]</code> and then <code>echo $?</code> show? Why does the test itself print nothing?</li><li>Write <code>packing-check.sh</code>. With one <code>if</code> and an <code>else</code>, it prints <code>packing list found</code> when <code>packing.txt</code> is a file. When it is not, it prints <code>no packing list</code> and ends with code 1. Run it and print its code.</li><li>Predict, then change it: with <code>-d</code> in place of <code>-f</code>, what does it print, and what is its code? Put <code>-f</code> back.</li><li>Make it answer a second question. Set <code>item=&quot;passport&quot;</code> at the top. If there is no packing list, the script says so and ends with code 2. Otherwise, if <code>grep -q</code> finds the item, it prints <code>passport: packed</code>. Otherwise it prints <code>passport: missing</code> and ends with code 1. Use <code>if</code>, <code>elif</code> and <code>else</code>. Try it with <code>passport</code> and with <code>umbrella</code>.</li><li>Change one thing, in an empty folder: <code>mkdir t &amp;&amp; cd t</code>. Predict the code of <code>[ 9 &gt; 10 ]</code>, then run it and look with <code>ls</code>. What happened? Then run the test as it was meant. Leave with <code>cd ..</code> and <code>rm -r t</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A test only answers with its code. In step 4, the first question is
+&quot;is the file missing&quot;, which is [ ! -f packing.txt ]; the second
+question is not a [ at all, since grep can answer by itself. In
+step 5, read the line as bash does: which sign does bash take for
+itself before [ starts?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Nothing, then 1. 2 is not greater than 5, so the code is 1.
+   A test never prints: its whole answer is the code.
 
-chmod +x packing-check.sh
-./packing-check.sh
+2. packing-check.sh:
 
-It prints &quot;packing list found&quot;. With -d the test asks whether packing.txt is a folder. It is not, so the else part runs: &quot;no packing list&quot;.</pre></details>
+   #!/usr/bin/env bash
+   if [ -f packing.txt ]; then
+     echo &quot;packing list found&quot;
+   else
+     echo &quot;no packing list&quot;
+     exit 1
+   fi
+
+   chmod +x packing-check.sh
+   ./packing-check.sh
+   echo $?
+
+   packing list found
+   0
+
+3. no packing list, and the code is 1. packing.txt exists, but -d
+   asks whether it is a folder.
+
+4. #!/usr/bin/env bash
+   item=&quot;passport&quot;
+   if [ ! -f packing.txt ]; then
+     echo &quot;no packing list&quot;
+     exit 2
+   elif grep -q &quot;$item&quot; packing.txt; then
+     echo &quot;$item: packed&quot;
+   else
+     echo &quot;$item: missing&quot;
+     exit 1
+   fi
+
+   With passport: passport: packed, code 0.
+   With umbrella: umbrella: missing, code 1.
+   The three ends have three codes, so a caller can tell &quot;missing&quot;
+   from &quot;there was no list to look in&quot;.
+
+5. The code is 0, and ls shows a new file named 10. bash took
+   &gt; 10 as a redirect. [ received the single word 9, which is not
+   empty, so it said yes, and its empty output went into the file.
+   The test as it was meant:
+
+   [ 9 -gt 10 ]
+   echo $?
+
+   1</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which test asks whether a name is a folder?</p><details><summary>show answer</summary><p><code>-d</code>, as in <code>[ -d name ]</code>.</p></details></div>
-<div class="quiz"><p>Which test asks whether the first number is bigger than the second?</p><details><summary>show answer</summary><p><code>-gt</code>, as in <code>[ &quot;$a&quot; -gt &quot;$b&quot; ]</code>.</p></details></div>
-<div class="quiz"><p>Which word closes an <code>if</code>?</p><details><summary>show answer</summary><p><code>fi</code></p></details></div>
+<div class="quiz"><p>In bash, what does <code>if</code> examine to decide between its <code>then</code> block and its <code>else</code> block?</p><details><summary>show answer</summary><p>The exit code of the command written after <code>if</code>. Code 0 runs the <code>then</code> block, any other code runs the <code>else</code> block. The command can be <code>[</code>, <code>grep -q</code> or any other program.</p></details></div>
+<div class="quiz"><p>In bash, the variable <code>file</code> is empty. Why does <code>[ -f $file ]</code> answer yes (code 0) while <code>[ -f &quot;$file&quot; ]</code> answers no?</p><details><summary>show answer</summary><p>Unquoted, the empty value disappears, and <code>[</code> receives only <code>-f</code> and <code>]</code>. With a single word it tests whether that word is non-empty, and <code>-f</code> is. Quoted, <code>[</code> receives an empty word after <code>-f</code> and looks for a file of that name, which does not exist.</p></details></div>
+<div class="quiz"><p>In bash, <code>[ 10 &gt; 9 ]</code> gives code 0 and <code>[ 9 &gt; 10 ]</code> also gives code 0. Why, and what else did the two commands do?</p><details><summary>show answer</summary><p><code>&gt;</code> is a redirect, which bash takes for itself before <code>[</code> starts. Each test received one non-empty word and said yes, and its empty output was sent into a new file, named <code>9</code> and <code>10</code>. Numbers are compared with <code>-gt</code> and <code>-lt</code>.</p></details></div>
+<div class="quiz"><p>Why does bash say &quot;command not found&quot; for <code>[-f notes.txt]</code>?</p><details><summary>show answer</summary><p><code>[</code> is a command, and commands are separated from their words by spaces. Without the space, bash reads <code>[-f</code> as the name of a command, and no such command exists. Write <code>[ -f notes.txt ]</code>, with a space after <code>[</code> and before <code>]</code>.</p></details></div>
+<div class="quiz"><p>In bash, <code>[ 07 = 7 ]</code> says no and <code>[ 07 -eq 7 ]</code> says yes. What is the difference?</p><details><summary>show answer</summary><p><code>=</code> compares two texts, and the texts <code>07</code> and <code>7</code> are not the same. <code>-eq</code> compares two numbers, and 07 and 7 are the same number.</p></details></div>
+<div class="quiz"><p>A bash script holds <code>if [ &quot;$count&quot; -gt 2 ]; then ... else ... fi</code>, and <code>count</code> holds the text <code>ten</code>. Which block runs, and what is the danger?</p><details><summary>show answer</summary><p>The <code>else</code> block. <code>[</code> cannot read <code>ten</code> as a number, prints &quot;integer expected&quot; and gives code 2, and to <code>if</code> every code other than 0 means no. A broken test looks like an honest no, so the message on the screen must be read.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>[-f file]</code>. Without the space after <code>[</code>, bash looks for a command named <code>[-f</code> and says &quot;command not found&quot;. Put a space inside both brackets.</li><li>Using <code>=</code> for numbers. <code>&quot;10&quot; = &quot;9&quot;</code> compares text, not size. Use <code>-gt</code>, <code>-lt</code> or <code>-eq</code> for numbers.</li><li>Forgetting <code>fi</code>. Bash waits for it and the prompt shows a <code>&gt;</code> sign. Type <code>fi</code> and Enter, or press Ctrl+C to start again.</li></ul>
+<ul><li>Writing <code>[-f file]</code> or <code>[ -f file]</code>. <code>[</code> is a command and <code>]</code> its last word, so each needs spaces around it.</li><li>Leaving a variable unquoted inside <code>[</code>. An empty value vanishes, or a value with a space becomes two words, and the test asks another question. Write <code>&quot;$name&quot;</code>.</li><li>Comparing numbers with <code>=</code>, <code>&lt;</code> or <code>&gt;</code>. <code>=</code> compares text, and <code>&lt;</code> and <code>&gt;</code> are redirects. Use <code>-eq</code>, <code>-lt</code>, <code>-gt</code>.</li><li>Forgetting <code>fi</code>. bash waits for it, and the prompt shows <code>&gt;</code>. Type <code>fi</code> and Enter, or press <code>Ctrl+C</code> to start again.</li><li>Using <code>A &amp;&amp; B || C</code> for a real choice. C also runs when B fails. <code>if</code> decides on A alone.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>if</code> runs a command and chooses by its exit code: 0 runs <code>then</code>, anything else runs <code>else</code>.</li><li><code>[</code> is an ordinary command that answers a question with its code; it needs spaces, a last word <code>]</code>, and quoted variables.</li><li><code>-f</code>, <code>-d</code>, <code>-e</code> ask about names, <code>-z</code> and <code>-n</code> about text, <code>=</code> compares text, <code>-eq</code>, <code>-lt</code>, <code>-gt</code> compare numbers.</li><li>bash expands the line and takes its redirects before <code>[</code> starts; that explains every odd result of a test.</li><li>A test that fails to understand its words gives 2, and <code>if</code> treats that as no.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, bash loops, which repeat a command for each item in a list.</p><button class="finish" data-id="bash-if-test" data-after="bash-exit-codes"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: loops, which run the same commands for each item of a list, with an <code>if</code> inside for the ones that differ.</p><button class="finish" data-id="bash-if-test" data-after="bash-exit-codes"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

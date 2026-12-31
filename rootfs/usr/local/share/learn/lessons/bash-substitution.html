@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A command inside a command</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 27 min</p><h1>A command inside a command</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, what does <code>n=$(rg -l red . | wc -l)</code> do, step by step? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p>bash first runs the pipe inside <code>$( )</code>: <code>rg -l</code> prints the names of the files that hold red, and <code>wc -l</code> counts those lines. bash takes the text that the pipe printed, the count, and writes it where the sign stood, so the assignment puts the number into <code>n</code>.</p></details></div><div class="quiz"><p><code>sed &#x27;2,4p&#x27; file</code> prints lines 2 to 4 twice and all other lines once. Why, and how do you print only lines 2 to 4? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p>sed prints every line by itself at the end of each round, and <code>p</code> prints the addressed lines once more. <code>-n</code> switches the automatic print off: <code>sed -n &#x27;2,4p&#x27; file</code>.</p></details></div><div class="quiz"><p>What does <code>git bisect</code> need from you to find the commit that broke a program? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>One commit where the program worked, marked with <code>git bisect good</code>, and one where it is broken, marked with <code>git bisect bad</code>. Git then puts the middle commit&#x27;s files in the folder, and you test and answer good or bad each time, until one commit is left.</p></details></div><h2 id="idea">idea</h2>
+<p>A pipe joins the output of one command to the stdin of another. Many joins have another shape. The answer of a command is needed as a word in the middle of a line. A number must be worked out. Several lines of text must go into a command from the script itself. A program wants two file names where you have two commands. The problem is that a line of bash is only words, and each of these needs something put where a word goes.</p>
+<p>bash solves all of them in the way it solved globs: it rewrites the line before the command starts. The lesson on stars and braces called that expansion. These are four more signs of the same kind:</p>
+<ul><li><code>$(command)</code>, command substitution. You used it in the last lesson. bash runs the command and writes its output into the line.</li><li><code>$((sum))</code>, arithmetic. bash works out the sum and writes the result: <code>$((7 * 6))</code> becomes <code>42</code>. Inside it, names are written without <code>$</code>, and only whole numbers exist.</li><li><code>&lt;(command)</code>, process substitution. bash runs the command and writes into the line the name of a file from which its output can be read.</li></ul>
+<p class="term"><dfn>here-document</dfn> lines of text in a script that are fed to a command&#x27;s stdin: <code>command &lt;&lt; END</code>, then the lines, then <code>END</code> alone on a line. bash expands <code>$name</code> and <code>$( )</code> in the lines, unless the first <code>END</code> is written in quotes.</p>
+<p>Three of the signs run a command, and that command needs a shell to run in. bash does not use itself for this.</p>
+<p class="term"><dfn>subshell</dfn> a copy of the running bash, made as a child process. It starts with all the names, functions and the current folder of the original. What it changes ends with it.</p>
+<p>You can ask for a subshell yourself with round brackets: <code>(cd /tmp; ls)</code> lists <code>/tmp</code>, and the shell that ran the line has not moved.</p>
+<p>One rule from the lesson on the environment covers every subshell: a child gets a copy, and nothing travels back up. The only way out of a subshell is what it prints and its exit code.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/bash</code>, make the two lists as they should be now:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+printf &#x27;passport\ncharger\n&#x27; &gt; packing.txt
+printf &#x27;passport\ncharger\numbrella\nsandwich\n&#x27; &gt; need.txt
+n=$(wc -l &lt; need.txt)
+echo &quot;$n needed, $((n - $(wc -l &lt; packing.txt))) missing&quot;
+(cd find; wc -l a.txt)
+pwd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>4 needed, 2 missing
+2 a.txt
+/home/you/code/bash</pre></figure>
+<p>In the second <code>echo</code>, a command substitution stands inside an arithmetic sign: bash worked from the inside out, 2 first, then 4 - 2. The round brackets ran <code>cd</code> and <code>wc</code> in a subshell, in the folder <code>find</code>, and <code>pwd</code> shows that your shell stayed where it was.</p>
+<p>A here-document, typed at the prompt. The <code>&gt;</code> appears until the line <code>END</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>city=Kyoto
+cat &lt;&lt; END
+Trip to $city
+packed: $(wc -l &lt; packing.txt) of $n
+END</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Trip to Kyoto
+packed: 2 of 4</pre></figure>
+<p>Process substitution. <code>diff</code> compares two files, and it wants two names. Here it gets two commands:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>diff &lt;(sort need.txt) &lt;(sort packing.txt)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3,4d2
+&lt; sandwich
+&lt; umbrella</pre></figure>
+<p><code>diff</code> marks with <code>&lt;</code> the lines that only the first file has: lines 3 to 4 of the sorted need list are missing from the packing list. No sorted copy was written to the disk.</p>
+<p>Now the case that surprises. Count the lines of <code>need.txt</code> in a loop:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>count=0
+cat need.txt | while read -r item
+do
+  count=$((count + 1))
+done
+echo &quot;$count&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>0</pre></figure>
+<p>The loop ran four times and counted to 4, in a subshell. Each side of a pipe runs in a subshell of its own, so the <code>count</code> that grew was a copy, and it ended with the loop. Your shell&#x27;s <code>count</code> was never touched. Feed the loop with <code>done &lt; need.txt</code> and no pipe, and the same lines print 4: a redirect makes no subshell.</p>
+<h2 id="deeper">deeper</h2>
+<p>What bash does for <code>n=$(rg -l red . | wc -l)</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> bash, running your script
+   │ 1 makes a pipe and a subshell whose place 1 is the pipe
+   ├── bash (subshell)
+   │     ├── rg -l red .
+   │     └── wc -l          writes &quot;2&quot; and a line end
+   │ 2 reads the pipe until the subshell has ended
+   │ 3 takes the line ends off the end of the text
+   │ 4 writes the text into the line:     n=2
+   v
+ goes on with the next line</pre></figure>
+<p>Step 3 is why <code>&quot;$(pwd)/notes&quot;</code> has no line end in its middle. Step 4 is an ordinary expansion, so the result is treated like the value of a name. Unquoted, it is split into words at spaces and line ends: <code>echo $(cat packing.txt)</code> prints <code>passport charger</code> on one line. In double quotes it stays whole, line ends and all. Quote <code>&quot;$( )&quot;</code> as you quote <code>&quot;$name&quot;</code>.</p>
+<p>Where subshells are made:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> runs in a subshell                runs in the shell itself
+
+ $( command )                      a line of the script
+ ( commands )                      a function
+ each side of  a | b               a loop fed by  done &lt; file
+ &lt;( command )                      { commands; }</pre></figure>
+<p>A subshell differs from a program you start. A program receives only the exported names, as the lesson on the environment showed. A subshell is bash copying itself, so it has every name and every function, exported or not. In both cases nothing comes back.</p>
+<p><code>&lt;(sort need.txt)</code> becomes a word such as <code>/dev/fd/63</code>; <code>echo &lt;(true)</code> shows it. That is a name in the folder of open places you looked at in the lesson on pipes. bash made a pipe, started <code>sort</code> in a subshell with its place 1 on the pipe, and gave <code>diff</code> the name under which the other end can be opened. <code>diff</code> reads it as a file. Such a name can be read once, from start to end, since a pipe keeps nothing.</p>
+<p>Arithmetic is whole numbers only, of 64 bits. <code>$((7 / 2))</code> is 3, like <code>//</code> in Python, <code>%</code> gives the rest, and <code>$((1.5 + 1))</code> is a syntax error. For sums with fractions, use <code>awk</code> or Python.</p>
+<p>A here-document is a redirect whose source is the script itself: bash hands the lines to the command&#x27;s place 0. With <code>&lt;&lt; &#x27;END&#x27;</code> in quotes, the lines go through as they are, which is the form for text that holds <code>$</code> signs.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/bash</code>, with the two lists of the example.</p>
+<ol><li>Predict both, then run: <code>echo &quot;$(echo one; echo two)&quot;</code> and the same without the double quotes.</li><li>Predict, then run: <code>n=3</code>, then <code>echo &quot;$((n + 1)) $((n * n)) $((17 / 5))&quot;</code>, then <code>echo &quot;$n&quot;</code>.</li><li>Write <code>count.sh</code>. It starts with the strict line. It puts the number of lines of <code>need.txt</code> into <code>total</code>, with <code>wc</code>. It counts in <code>packed</code> how many lines of <code>need.txt</code> are whole lines of <code>packing.txt</code>, with a <code>while read</code> loop and <code>grep -qxF</code>. Then one <code>cat</code> with a here-document prints three lines: <code>needed: 4</code>, <code>packed: 2</code>, <code>missing: 2</code>.</li><li>Change one thing and predict the three lines: feed the loop with <code>cat need.txt |</code> in front of <code>while</code>, in place of <code>&lt; need.txt</code> after <code>done</code>. Then put it back.</li><li>Predict, then run: <code>x=1; (x=2; echo &quot;in $x&quot;); echo &quot;out $x&quot;</code>.</li><li>Run <code>echo &lt;(sort need.txt)</code>. What is the word, and why can <code>diff</code> read from it?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>total=$(wc -l &lt; need.txt) gives the bare number. The running count
+is packed=$((packed + 1)), inside an if. For step 4, ask in which
+process the loop runs, and which process runs the cat with the
+here-document.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Quoted: two lines, one and two. Unquoted: one line, &quot;one
+   two&quot;. The line end between them was treated as a place to
+   split words, and echo joined its words with a space.
+
+2. 4 9 3, then 3. 17 / 5 is 3 because only whole numbers exist.
+   Working out a sum does not change n; only an assignment does.
+
+3. count.sh:
+
+#!/usr/bin/env bash
+set -euo pipefail
+
+total=$(wc -l &lt; need.txt)
+packed=0
+while read -r item
+do
+  if grep -qxF &quot;$item&quot; packing.txt; then
+    packed=$((packed + 1))
+  fi
+done &lt; need.txt
+
+cat &lt;&lt; END
+needed: $total
+packed: $packed
+missing: $((total - packed))
+END
+
+   The closing END stands at the very start of its line.
+
+4. needed: 4
+   packed: 0
+   missing: 4
+
+   The loop is now one side of a pipe, so it ran in a subshell.
+   Its packed reached 2 and ended with it. The script&#x27;s own
+   packed is still 0 when the here-document is expanded.
+
+5. in 2, then out 1. The brackets made a subshell with a copy
+   of x. The copy was changed and ended.
+
+6. /dev/fd/63, or a name like it. It is the name of an open
+   place that leads to a pipe; sort writes into the other end.
+   diff opens the name as it would open any file.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In bash, a variable is set to 0, then <code>cat list.txt | while read -r line; do count=$((count + 1)); done</code> runs over five lines. What does <code>echo &quot;$count&quot;</code> print afterwards, and why?</p><details><summary>show answer</summary><p>0. Each side of a pipe runs in a subshell, a copy of the shell. The loop counted to 5 in the copy&#x27;s <code>count</code>, and the copy ended with the pipe. Feeding the loop with <code>done &lt; list.txt</code> keeps it in the shell itself, and the count is 5.</p></details></div>
+<div class="quiz"><p>Why does <code>(cd /tmp; ls)</code> leave your shell in the folder it was in, while <code>cd /tmp; ls</code> moves it?</p><details><summary>show answer</summary><p>Round brackets run their commands in a subshell, a child process that starts as a copy of the shell. The <code>cd</code> changes the current folder of that child only, and the child ends at the closing bracket.</p></details></div>
+<div class="quiz"><p>A file holds three lines. What is the difference between <code>echo $(cat file)</code> and <code>echo &quot;$(cat file)&quot;</code>?</p><details><summary>show answer</summary><p>Unquoted, the output is split into words at spaces and line ends, and <code>echo</code> prints the words on one line with spaces between. In double quotes the text stays one word with its line ends inside, so three lines are printed.</p></details></div>
+<div class="quiz"><p>What does bash put on the command line in place of <code>&lt;(sort a.txt)</code>, and what kind of program needs that?</p><details><summary>show answer</summary><p>A file name such as <code>/dev/fd/63</code>, which leads to a pipe that <code>sort</code> writes into. It serves programs that want file names as arguments and cannot take two inputs from one stdin, such as <code>diff &lt;(sort a.txt) &lt;(sort b.txt)</code>.</p></details></div>
+<div class="quiz"><p>In bash, what do <code>$((7 / 2))</code> and <code>$((1.5 * 2))</code> give?</p><details><summary>show answer</summary><p>The first gives 3: bash arithmetic knows only whole numbers and drops the rest of a division. The second is a syntax error for the same reason. For fractions, use awk or Python.</p></details></div>
+<div class="quiz"><p>A script holds <code>cat &lt;&lt; &#x27;END&#x27;</code>, then the line <code>cost: $5</code>, then <code>END</code>. What is printed, and what would change without the quotes round the first END?</p><details><summary>show answer</summary><p><code>cost: $5</code>, exactly as written: a quoted end word switches expansion off in the lines. Without the quotes bash expands <code>$5</code>, the script&#x27;s fifth argument, which is usually empty, and prints <code>cost: </code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Setting a name inside a subshell and reading it outside: in <code>( )</code>, in <code>$( )</code>, or in a loop on the right of a pipe. The change is lost with the copy. Let the subshell print its result and catch it with <code>$( )</code>, or feed the loop with <code>&lt; file</code>.</li><li>Leaving <code>$( )</code> unquoted. Output with spaces or several lines is split into words. Write <code>&quot;$( )&quot;</code> unless you want the words.</li><li>Writing spaces as in <code>$ (date)</code> or <code>&lt; (sort f)</code>. The signs are <code>$(</code> and <code>&lt;(</code> with nothing between. With a space bash reports a syntax error near <code>(</code>.</li><li>Indenting the closing <code>END</code> of a here-document. bash looks for a line that holds the end word and nothing else; an indented one is taken as text, and the document runs on to the end of the file.</li><li>Doing sums with fractions in <code>$(( ))</code>. Only whole numbers exist there. Use <code>awk</code> or Python.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>$( )</code>, <code>$(( ))</code> and <code>&lt;( )</code> are expansions: bash replaces them with text, a number or a file name before the command starts.</li><li>A subshell is a copy of the shell in a child process: <code>$( )</code>, <code>( )</code>, <code>&lt;( )</code> and each side of a pipe run in one, and none of their changes come back.</li><li>Quote <code>&quot;$( )&quot;</code> to keep the output whole; the line ends at its end are always removed.</li><li>A here-document feeds lines of the script to a command&#x27;s stdin; quote the end word to switch expansion off.</li><li>Bash arithmetic is whole numbers only.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: least privilege, the habit of giving a script, a program or a key only the access its job needs.</p><button class="finish" data-id="bash-substitution" data-after="bash-small-script"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

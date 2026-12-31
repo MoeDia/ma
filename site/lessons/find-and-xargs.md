@@ -18,7 +18,7 @@ The shape is `find WHERE TESTS ACTION`. The tests you need most:
 - `-name '*.jpg'` fits the last part of the path against a glob. Quote it: the star is for find, not for bash.
 - `-type f` is true for a file, `-type d` for a folder.
 - `-size +1M` is true for more than one mebibyte; `-empty` for no bytes at all.
-- `-mtime -7` is true when the content changed less than 7 days ago; `+7` means more than 7 days.
+- `-mtime -7` is true when the content changed less than 7 days ago; `+7` means more than 7. find counts whole days and drops the rest, so `+7` starts at 8 days.
 
 Tests in a row are joined by "and", and the first one that says no ends the work on that name, like `&&` between commands.
 

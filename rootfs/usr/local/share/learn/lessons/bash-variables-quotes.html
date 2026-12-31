@@ -2,65 +2,114 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Names for values, quotes that keep them whole</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>Names for values, quotes that keep them whole</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program downloads 20 files, and each download mostly waits for the network. Another program computes 20 large sums. Which should use a pool of threads and which a pool of processes, and why? <span class="from">· <a href="concurrency-basics.html">Doing two things at once</a></span></p><details><summary>show answer</summary><p>The downloads suit threads: a waiting thread uses no core, so many waits overlap. The sums need processes: in Python only one thread runs Python code at a time, so computing threads take turns on one core, while separate processes each get a core.</p></details></div><div class="quiz"><p>You run <code>APP_KEY=abc123 python3 key.py</code> in bash and then <code>echo $APP_KEY</code>. What does the echo print, and why? <span class="from">· <a href="security-basics-1.html">Secrets stay out of the code</a></span></p><details><summary>show answer</summary><p>An empty line. <code>NAME=value command</code> puts the entry only into the environment of that one child. The shell itself never held the variable.</p></details></div><div class="quiz"><p>Sorting 1000 random values by insertion sort takes about 250 000 comparisons. About how many for 4000 values, and why? <span class="from">· <a href="sorting-algorithms.html">How sorting works</a></span></p><details><summary>show answer</summary><p>About 4 million. Insertion sort is quadratic: four times the input costs sixteen times the work.</p></details></div><h2 id="idea">idea</h2>
-<p>A variable in bash puts a value into a name: <code>book=&quot;Kokoro&quot;</code>. There is no space on either side of the <code>=</code>.</p>
-<p class="term"><dfn>expansion</dfn> bash putting a variable&#x27;s value where its name stands with a <code>$</code> in front: <code>$book</code> becomes Kokoro.</p>
-<p>Inside double quotes, bash still expands <code>$book</code>. Inside single quotes, nothing is expanded: every character stays as you typed it.</p>
-<p>Without quotes, bash expands <code>$title</code> and then cuts the result at every space. So <code>touch $title</code> gets two words, Norwegian and Wood, and makes two files.</p>
-<p class="term"><dfn>word splitting</dfn> bash cutting an unquoted value at each space, tab or new line, so it becomes several words.</p>
-<p>Inside double quotes, the value stays one word. <code>touch &quot;$title&quot;</code> makes one file, named <code>Norwegian Wood</code>. So the habit is simple: write <code>&quot;$name&quot;</code>, in double quotes, every time.</p>
-<p>Bash reads each line in steps. First it splits the line into words at the spaces, keeping quoted parts whole. Then it expands every <code>$name</code>. Then it splits the unquoted results again. Only then does it start the command. <code>touch</code> never sees your quotes: it only gets one word, or two.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Names for values, quotes that keep them whole</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program downloads 20 files, and each download mostly waits for the network. Another program computes 20 large sums. Which should use a pool of threads and which a pool of processes, and why? <span class="from">· <a href="concurrency-basics.html">Doing two things at once</a></span></p><details><summary>show answer</summary><p>The downloads suit threads: a waiting thread uses no core, so many waits overlap. The sums need processes: in Python only one thread runs Python code at a time, so computing threads take turns on one core, while separate processes each get a core.</p></details></div><div class="quiz"><p>You run <code>APP_KEY=abc123 python3 key.py</code> in bash and then <code>echo $APP_KEY</code>. What does the echo print, and why? <span class="from">· <a href="security-basics-1.html">Secrets stay out of the code</a></span></p><details><summary>show answer</summary><p>An empty line. <code>NAME=value command</code> puts the entry only into the environment of that one child. The shell itself never held the variable.</p></details></div><div class="quiz"><p>Sorting 1000 random values by insertion sort takes about 250 000 comparisons. About how many for 4000 values, and why? <span class="from">· <a href="sorting-algorithms.html">How sorting works</a></span></p><details><summary>show answer</summary><p>About 4 million. Insertion sort is quadratic: four times the input costs sixteen times the work.</p></details></div><h2 id="idea">idea</h2>
+<p>You have typed commands for months and written one script. A script of any use needs to keep values: a file&#x27;s name, a folder, a count. You know how bash keeps one. <code>city=Kyoto</code> puts a text into a name, with no space on either side of the <code>=</code>, and <code>$city</code> gives it back. Putting the value where the <code>$name</code> stands is an expansion, like the star that becomes file names.</p>
+<p>The problem starts when a value holds a space, as file names often do. bash does not hand the value over as it is. After it has replaced a <code>$name</code> that stands without quotes, it looks at the result again.</p>
+<p class="term"><dfn>word splitting</dfn> bash cutting the result of an unquoted expansion into separate words at every space, tab and newline. The command receives several words where you wrote one name.</p>
+<p>So with <code>plan=&quot;summer plan.txt&quot;</code>, the command <code>touch $plan</code> receives two words and makes two files. And the cutting is not the end: each of those words is then treated as a glob, so a star inside a value is replaced by file names.</p>
+<p>Quotes decide how much of this happens.</p>
+<p class="term"><dfn>double quotes</dfn> inside <code>&quot;...&quot;</code> a <code>$name</code> is still replaced by its value, but the result is not split and no glob is expanded. The whole quoted text stays one word.</p>
+<p class="term"><dfn>single quotes</dfn> inside <code>&#x27;...&#x27;</code> nothing at all is replaced. Every character, the <code>$</code> included, stays as typed.</p>
+<p>That gives the habit of this lesson: write <code>&quot;$name&quot;</code>, in double quotes, every time a variable is used. Then a value arrives as one word, whatever it holds.</p>
+<p>Three smaller rules complete the picture. Braces mark where a name ends: <code>${city}s</code> is the value followed by an s, while <code>$citys</code> is another name. A name that was never set is not an error: it expands to nothing. And a variable set in a script belongs to the bash that runs the script, so your prompt does not have it afterwards.</p>
 <h2 id="example">example</h2>
-<p>In a terminal, go to your practice folder, make an empty folder inside it and type these lines:</p>
+<p>Make an empty folder to work in, and type these lines:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash/quotes &amp;&amp; cd ~/code/bash/quotes
-book=&quot;Kokoro&quot;
-author=&#x27;Natsume Soseki&#x27;
-echo &quot;$author wrote $book&quot;
-echo &#x27;Single quotes keep $book as it is&#x27;
-title=&quot;Norwegian Wood&quot;
-touch $title
+city=&quot;Kyoto&quot;
+days=3
+echo &quot;$days days in $city&quot;
+echo &#x27;$days days in $city&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3 days in Kyoto
+$days days in $city</pre></figure>
+<p>Double quotes let both values in. Single quotes kept the line as typed. Now a value with a space. Predict how many files <code>touch</code> makes:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>plan=&quot;summer plan.txt&quot;
+touch $plan
 ls -1</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Natsume Soseki wrote Kokoro
-Single quotes keep $book as it is
-Norwegian
-Wood</pre></figure>
-<p><code>printf &#x27;[%s]\n&#x27;</code> prints each word it gets inside brackets, one per line. It shows what a command really receives:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;[%s]\n&#x27; $title &quot;$title&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>[Norwegian]
-[Wood]
-[Norwegian Wood]</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>plan.txt
+summer</pre></figure>
+<p>Two files, and neither has the name you meant. <code>echo</code> would not have shown the fault, as it prints its words with a space between them either way. <code>printf &#x27;[%s]\n&#x27;</code> prints each word it receives on a line of its own, in brackets, and so shows what a command really gets:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;[%s]\n&#x27; $plan &quot;$plan&quot; &#x27;$plan&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[summer]
+[plan.txt]
+[summer plan.txt]
+[$plan]</pre></figure>
+<p>Unquoted, the value arrived as two words. In double quotes it arrived as one. In single quotes it was never replaced.</p>
+<p>Now the case that surprises. A value with a star in it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sum=&quot;2 * 3&quot;
+echo $sum
+echo &quot;$sum&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2 plan.txt summer 3
+2 * 3</pre></figure>
+<p>The first <code>echo</code> printed your files. The value was replaced, then cut into <code>2</code>, <code>*</code> and <code>3</code>, and the lone <code>*</code> was then expanded as a glob. A value can change the meaning of a command when it stands without quotes. Remove the two stray files with <code>rm plan.txt summer</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>You saw the order in which bash treats a line in the lesson on globs. Word splitting has its place in it, between the <code>$</code> and the globs:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type        touch $plan              touch &quot;$plan&quot;
+
+ 1 cut the line  touch | $plan            touch | &quot;$plan&quot;
+ 2 replace $     touch | summer plan.txt  touch | summer plan.txt
+ 3 split         touch | summer | plan.txt   quoted: not split
+ 4 globs         a * or ? in an unquoted word is expanded here
+ 5 start         touch gets 2 names       touch gets 1 name</pre></figure>
+<p>Step 1 looks only at what you typed. The space inside the value does not exist yet, so <code>$plan</code> is one word there. The value comes in at step 2, and step 3 cuts again. Quotes are instructions for steps 3 and 4. They are used up on the way: <code>touch</code> never sees a quote. It receives finished words, as your Python programs did in <code>sys.argv</code>.</p>
+<p>Why does bash split at all? Sometimes a value is meant as several words, such as a set of options: with <code>opts=&quot;-l -a&quot;</code>, the unquoted <code>ls $opts</code> hands over two options. That is the rare case, and it is the reason the common case needs quotes.</p>
+<p>One place needs no quotes: the right side of an assignment. <code>copy=$plan</code> is not split, since an assignment takes one value by its nature. The quotes in <code>copy=&quot;$plan&quot;</code> do no harm.</p>
+<p><code>name = &quot;Nara&quot;</code> with spaces fails for a reason you can now give. Step 1 cuts the line at the spaces, and the first word of a line is the command. bash looks for a program named <code>name</code>.</p>
+<p>The empty expansion of an unset name is the dangerous one. With the name mistyped, <code>ls &quot;$fodler&quot;/*</code> becomes <code>ls /*</code> and lists the top of the whole file tree, without a word of warning. A command that removes files would aim at the same place. A later lesson shows the setting that turns an unset name into an error.</p>
+<p>Last, the tie to the environment. A variable lives in one bash process. A child receives it only if it was exported, and a parent never receives anything. A script is a child of your prompt, which is why its variables are gone when it ends.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: with <code>city=&quot;Kyoto&quot;</code>, what does <code>echo &#x27;I am in $city&#x27;</code> print? And <code>echo &quot;I am in $city&quot;</code>? Type <code>city=&quot;Kyoto&quot;</code>, then try both.</p>
-<p>Then, in <code>~/code/bash</code>, write <code>shelf.sh</code> with five lines: the shebang; <code>title</code> set to Norwegian Wood; <code>author</code> set to Haruki Murakami; a <code>touch</code> that makes one file named after the title with <code>.txt</code> at the end; and an <code>echo</code> that prints <code>Haruki Murakami wrote Norwegian Wood</code>. Run it, then <code>ls</code>.</p>
-<p>Last, find the bug. A friend wrote <code>title = &quot;Kafka on the Shore&quot;</code> and bash said <code>title: command not found</code>. Why? Fix the line and print the title.</p>
-<details class="hint"><summary>show hint</summary><pre>In single quotes the `$` is only a character. For the bug, look at both sides of the friend&#x27;s `=`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>&#x27;I am in $city&#x27; prints I am in $city. &quot;I am in $city&quot; prints I am in Kyoto.
+<p>Work in <code>~/code/bash/quotes</code>. Predict each result before you press Enter.</p>
+<ol><li>With <code>city=&quot;Kyoto&quot;</code> set, what do <code>echo &quot;Two $citys&quot;</code> and <code>echo &quot;Two ${city}s&quot;</code> print?</li><li>Write <code>plan.sh</code> with five lines: the shebang; <code>city</code> set to Kyoto; <code>file</code> set to the city followed by <code> trip.txt</code>, so that the value is <code>Kyoto trip.txt</code>; a <code>touch</code> that makes one file of that name; and an <code>echo</code> that prints <code>made Kyoto trip.txt</code>. Give it the x bit, run it, and look with <code>ls -1</code>.</li><li>At the prompt, type <code>echo &quot;[$file]&quot;</code>. What is between the brackets, and why?</li><li>Change one thing: take the quotes away from the <code>touch</code> line in the script, remove the file with <code>rm &quot;Kyoto trip.txt&quot;</code>, and run the script again. Which files does <code>ls -1</code> show? Put the quotes back and remove the stray files.</li><li>Find the bug. Someone wrote <code>city = &quot;Nara&quot;</code> in a script, and bash said <code>city: command not found</code>. Explain the message, and say what <code>city= &quot;Nara&quot;</code> would do.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 1, ask where each name ends: a letter after the name is
+part of the name unless braces say otherwise. In step 3, ask which
+bash process set the variable. In step 5, cut the line at its spaces
+as bash does, and ask which word is the command.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. echo &quot;Two $citys&quot;      Two
+   echo &quot;Two ${city}s&quot;    Two Kyotos
+   citys is another name, never set, so it expands to nothing and
+   bash says nothing about it.
 
-shelf.sh:
+2. plan.sh:
 
-#!/usr/bin/env bash
-title=&quot;Norwegian Wood&quot;
-author=&quot;Haruki Murakami&quot;
-touch &quot;$title.txt&quot;
-echo &quot;$author wrote $title&quot;
+   #!/usr/bin/env bash
+   city=&quot;Kyoto&quot;
+   file=&quot;$city trip.txt&quot;
+   touch &quot;$file&quot;
+   echo &quot;made $file&quot;
 
-chmod +x shelf.sh
-./shelf.sh
-ls
+   chmod +x plan.sh
+   ./plan.sh
 
-ls shows one new file, Norwegian Wood.txt. It may be shown in quotes, to make clear the space is part of one name.
+   made Kyoto trip.txt
 
-With spaces around the =, bash reads title as a command and = as its first word. The fix:
+   ls -1 shows &#x27;Kyoto trip.txt&#x27; among the names. The quotes around
+   it are drawn by ls, to show that the space is part of one name.
 
-title=&quot;Kafka on the Shore&quot;
-echo &quot;$title&quot;</pre></details>
+3. [] with nothing in it. The script ran in a child bash. Its
+   variables ended with it, and your prompt never had a file.
+
+4. The script still prints made Kyoto trip.txt, because the echo
+   only prints the value. ls -1 shows two new files, Kyoto and
+   trip.txt: the unquoted value was split at its space.
+
+   rm Kyoto trip.txt
+
+5. bash cut the line into three words: city, = and Nara. The first
+   word is the command, and no program is named city.
+   city= &quot;Nara&quot; is cut into two words. The first sets city to
+   nothing for one command, as TZ=UTC date did, and the command is
+   Nara: bash answers Nara: command not found.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which quotes let bash expand <code>$book</code>?</p><details><summary>show answer</summary><p>Double quotes. Single quotes keep every character as typed.</p></details></div>
-<div class="quiz"><p>How many files does <code>touch $title</code> make when <code>title=&quot;Norwegian Wood&quot;</code>?</p><details><summary>show answer</summary><p>Two: Norwegian and Wood. The unquoted value is split at the space.</p></details></div>
-<div class="quiz"><p>What does bash try to run when you type <code>name = &quot;Kokoro&quot;</code>?</p><details><summary>show answer</summary><p>A command called <code>name</code>, with <code>=</code> and Kokoro as its words.</p></details></div>
+<div class="quiz"><p>In bash, <code>plan=&quot;summer plan.txt&quot;</code> is set. How many files does <code>touch $plan</code> make, how many does <code>touch &quot;$plan&quot;</code> make, and why?</p><details><summary>show answer</summary><p>Two and one. Without quotes, bash replaces <code>$plan</code> and then splits the result at the space, so <code>touch</code> receives the words <code>summer</code> and <code>plan.txt</code>. In double quotes the value is not split and arrives as one word.</p></details></div>
+<div class="quiz"><p>In bash, what is the difference between <code>echo &quot;$city&quot;</code> and <code>echo &#x27;$city&#x27;</code>?</p><details><summary>show answer</summary><p>Double quotes still replace <code>$city</code> with its value. Single quotes replace nothing, so the second prints the five characters <code>$city</code>.</p></details></div>
+<div class="quiz"><p>In a folder with files, a bash variable holds the text <code>2 * 3</code>. Why does <code>echo $sum</code> print file names?</p><details><summary>show answer</summary><p>The unquoted value is split into the words <code>2</code>, <code>*</code> and <code>3</code>, and each word is then treated as a glob. The lone <code>*</code> matches every file name. <code>echo &quot;$sum&quot;</code> keeps the value as one word and expands no glob.</p></details></div>
+<div class="quiz"><p>A bash script is meant to list one folder with <code>ls &quot;$fodler&quot;/*</code>, but the variable&#x27;s name is mistyped. What does the line list, and why is there no error message about the name?</p><details><summary>show answer</summary><p>The top of the whole file tree: the line becomes <code>ls /*</code>. An unset name expands to nothing without any error, because bash treats an unknown name as an empty value unless it is told to treat it as an error.</p></details></div>
+<div class="quiz"><p>A bash script sets <code>file=&quot;notes.txt&quot;</code>. After the script has run, <code>echo &quot;$file&quot;</code> at the prompt prints an empty line. Why?</p><details><summary>show answer</summary><p>The script was run by a new bash process, a child of the prompt&#x27;s shell. Its variables lived in that process and ended with it. Nothing travels from a child back to its parent.</p></details></div>
+<div class="quiz"><p>Why does bash answer <code>city: command not found</code> to the line <code>city = &quot;Nara&quot;</code>?</p><details><summary>show answer</summary><p>bash first cuts the line into words at the spaces, and the first word of a line is the command. With spaces around the <code>=</code>, the first word is <code>city</code>, and no such program exists. An assignment has no spaces: <code>city=&quot;Nara&quot;</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Spaces around the <code>=</code>. Bash runs the name as a command and says &quot;command not found&quot;. Write <code>name=&quot;value&quot;</code> with no spaces.</li><li>Single quotes around a variable. <code>&#x27;$book&#x27;</code> prints <code>$book</code>, not its value. Use double quotes when you want the value.</li><li>A variable with no quotes. A space inside the value splits it into several words. Write <code>&quot;$name&quot;</code> every time.</li></ul>
+<ul><li>A variable used without quotes. A space in the value splits it into several words, and a star in it becomes file names. Write <code>&quot;$name&quot;</code> every time.</li><li>Single quotes around a variable. <code>&#x27;$city&#x27;</code> stays the text <code>$city</code>. Use double quotes when the value is wanted.</li><li>Spaces around the <code>=</code>. bash takes the name for a command and says &quot;command not found&quot;. Write <code>name=&quot;value&quot;</code>.</li><li>A letter straight after a name, as in <code>&quot;$citys&quot;</code>. bash reads a longer name, which is empty. Write <code>&quot;${city}s&quot;</code>.</li><li>Checking a value with <code>echo $name</code>. The unquoted echo hides double spaces and expands stars. Use <code>printf &#x27;[%s]\n&#x27; &quot;$name&quot;</code> to see the value as it is.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An unquoted <code>$name</code> is replaced, then split into words at spaces, then each word is expanded as a glob.</li><li>Double quotes keep the value in one word and still replace <code>$name</code>; single quotes replace nothing.</li><li>The habit: <code>&quot;$name&quot;</code>, in double quotes, wherever a variable is used.</li><li>An unset name is an empty text, not an error, and <code>${name}</code> marks where a name ends.</li><li>A variable lives in the bash that set it: a script&#x27;s variables end with the script.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, every command answers with an exit code, and bash can act on it.</p><button class="finish" data-id="bash-variables-quotes" data-after="concurrency-basics"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: every command answers with a number, its exit code, and a script can act on that answer.</p><button class="finish" data-id="bash-variables-quotes" data-after="concurrency-basics"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

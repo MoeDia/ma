@@ -2,39 +2,94 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The editor&#x27;s moves</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>The editor&#x27;s moves</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file does Neovim start from on this PC? <span class="from">· <a href="nvim-his-config.html">Your editor&#x27;s config, line by line</a></span></p><details><summary>show answer</summary><p>~/.config/nvim/init.lua</p></details></div><div class="quiz"><p>What happens at the second <code>require</code> of the same name? <span class="from">· <a href="lua-modules-require.html">Lua modules and require</a></span></p><details><summary>show answer</summary><p>It returns the same table from <code>package.loaded</code> without running the file again.</p></details></div><div class="quiz"><p>What does bash try to run when you type <code>name = &quot;Kokoro&quot;</code>? <span class="from">· <a href="bash-variables-quotes.html">Names for values, quotes that keep them whole</a></span></p><details><summary>show answer</summary><p>A command called <code>name</code>, with <code>=</code> and Kokoro as its words.</p></details></div><h2 id="idea">idea</h2>
-<p>In normal mode you move and change text with small sentences of keys.</p>
-<p class="term"><dfn>motion</dfn> a key that moves the cursor: h j k l, w and b, 0 and $, gg and G</p>
-<p>h j k l are left, down, up, right. w jumps a word forward, b one back. 0 goes to the start of the line, $ to its end. gg is the top of the file, G the bottom.</p>
-<p>A number before a key repeats it. This PC&#x27;s config turns on relative line numbers, so each line shows its distance from the cursor: <code>5j</code> lands on the line marked 5.</p>
-<p>The changing keys: x deletes a letter. dd deletes a whole line and keeps it. p puts it back: a line goes below the cursor, a letter after it. P puts it above, or before. yy copies a line; the config sets <code>clipboard=unnamedplus</code>, so it also lands on the desktop&#x27;s clipboard. u undoes, Ctrl+R redoes. <code>3dd</code> deletes three lines.</p>
-<p class="term"><dfn>register</dfn> a place Neovim keeps text you deleted or copied, for p to put back</p>
-<p>dd then p is how you move a line. Every line you delete with dd also goes into register 1; the one before moves to 2, and so on up to 9.</p>
-<p>Why h j k l? On the ADM-3A terminal that Vi was written on, those four keys carried the arrows. They sit under your right hand, so you move without leaving the letters. Go slowly; u is always there, and the config keeps undo even after you close the file.</p>
+<main><article><p class="label">programming · 25 min</p><h1>The editor&#x27;s moves</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Neovim&#x27;s settings file <code>init.lua</code> sets the leader key on its first line, before any key is defined. What would go wrong if that line were moved to the end of the file? <span class="from">· <a href="nvim-his-config.html">Your editor&#x27;s config, line by line</a></span></p><details><summary>show answer</summary><p>A key written with <code>&lt;leader&gt;</code> is built at the moment its line runs, with the leader that is set at that moment. With the leader line at the end, every key above it would be made with the default leader, a backslash, and Space followed by the letter would do nothing.</p></details></div><div class="quiz"><p>A Lua module file has a helper written as <code>local function square(n)</code>. Why can a file that requires the module not call <code>square</code>, and how would the module offer it? <span class="from">· <a href="lua-modules-require.html">Lua modules and require</a></span></p><details><summary>show answer</summary><p>A file is run as one function, and its locals stay inside it. Only the returned table comes out. To offer the helper, store it in that table: <code>M.square = square</code>.</p></details></div><div class="quiz"><p>A bash script checks something, prints &quot;check failed&quot; with <code>echo</code> as its last line, and has no <code>exit</code>. Another script runs it as <code>./check.sh &amp;&amp; ./deploy.sh</code>. What happens after a failed check, and why? <span class="from">· <a href="bash-exit-codes.html">Every command answers with a number</a></span></p><details><summary>show answer</summary><p><code>deploy.sh</code> runs. A script without <code>exit</code> ends with the code of its last command, and the <code>echo</code> worked, so the script reports 0. It needs <code>exit 1</code> after the message.</p></details></div><h2 id="idea">idea</h2>
+<p>Your eyes are on the place you want to change long before the cursor is. So far the cursor has got there by <code>G</code>, the arrow keys, or a held <code>j</code>. Holding a key is slow and hard to aim: you overshoot, come back, and lose the thought you had. The problem is to say where to go, not how far to walk.</p>
+<p>Normal mode solves it with a small set of keys that each answer the question &quot;where to?&quot; in a different unit of text: a character, a word, a line, a block, the file.</p>
+<p class="term"><dfn>motion</dfn> a key, or two, that moves the cursor to a place named by the text itself: the next word, the end of the line, the matching bracket, the last line.</p>
+<table class="keys"><tr><td><kbd>h j k l</kbd></td><td>left, down, up, right</td></tr><tr><td><kbd>w</kbd></td><td>b  e      next word, back a word, end of the word</td></tr><tr><td><kbd>0</kbd></td><td>^  $      line start, first character that is not a space, line end</td></tr><tr><td><kbd>f(</kbd></td><td>forward on this line to the next ( ; any character works</td></tr><tr><td><kbd>;</kbd></td><td>the same f again</td></tr><tr><td><kbd>gg</kbd></td><td>G        first line, last line</td></tr><tr><td><kbd>12G</kbd></td><td>line 12</td></tr><tr><td><kbd>{</kbd></td><td>}         back or forward to the next empty line</td></tr><tr><td><kbd>%</kbd></td><td>from a bracket to its partner</td></tr><tr><td><kbd>Ctrl+D</kbd></td><td>half a screen down; Ctrl+U goes up</td></tr><tr><td><kbd>Ctrl+O</kbd></td><td>back to where the last jump started</td></tr></table>
+<p class="term"><dfn>count</dfn> a number typed before a command. <code>3w</code> goes three words on, <code>5j</code> five lines down. Before <code>G</code> it is a line number.</p>
+<p>The settings you read in the last lesson help you aim. With <code>relativenumber</code>, every line shows its distance from the cursor, so the number you read at the left is the number you type before <code>j</code> or <code>k</code>.</p>
+<p>Whole lines have keys of their own, and you know one already. <code>dd</code> deletes a line, <code>yy</code> copies one without deleting, and <code>p</code> puts the line back below the cursor (<code>P</code> above it). A count works here too: <code>3dd</code> takes three lines.</p>
+<p class="term"><dfn>register</dfn> a named place where Neovim keeps text that was deleted or copied, so that <code>p</code> can put it back.</p>
+<p>A deleted line is not gone: <code>dd</code> moves it into a register. So <code>dd</code>, then a motion, then <code>p</code> is how a line travels.</p>
+<p>Why these letters? <code>h j k l</code> lie under the right hand where it rests, so moving never takes a hand off the letters.</p>
 <h2 id="example">example</h2>
-<p>Two small repairs, typed as normal-mode keys. On the first line, l steps onto the e, x cuts it, p puts it back after the h: teh becomes the. Then j goes down a line, and dd p swaps that line with the one below.</p>
+<p>Type this file. The next two lessons use it again:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/nvim
-printf &#x27;teh cat\nline two\nline one\n&#x27; &gt; t.txt
-nvim --clean -n --headless +&#x27;normal! lxp&#x27; +&#x27;normal! jddp&#x27; +&#x27;wq&#x27; t.txt 2&gt;/dev/null
-cat t.txt</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>the cat
-line one
-line two</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Put three lines in order using only moves, dd and p.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>cd ~/code/nvim</code> and press Enter. Type <code>nvim sort.txt</code> and press Enter. Press i. Type c, Enter, a, Enter, b, then press Esc. Now make the order a, b, c. Type <code>:wq</code> and press Enter, then <code>cat sort.txt</code>.</p>
-<p>Then predict before you try: a file has five lines, one to five, and the cursor is on one. You press <code>3dd</code>, then G, then p. What is the new order?</p>
-<details class="hint"><summary>show hint</summary><pre>After dd the cursor sits on the line that moved up. p puts a line below the cursor.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>gg goes to c. dd takes it; the cursor is now on a. j goes to b. p puts c below b. The file reads a, b, c.
+nvim trip.py</pre></figure>
+<figure class="code"><figcaption>python</figcaption><pre>def total(prices):
+    return sum(prices)
 
-The prediction: four, five, one, two, three. After 3dd the cursor sits on four, G goes to five, and p puts the three lines below it. Pressing u instead of p would have undone the 3dd and put one, two, three back on top.</pre></details>
+
+nights = [80, 95, 80]
+food = [30, 25, 40]
+print(&quot;hotel&quot;, total(nights))
+print(&quot;food&quot;, total(food))</pre></figure>
+<p>Save with <code>:w</code>, press <code>gg</code> and then <code>0</code>: the cursor is on the <code>d</code> of <code>def</code>. Follow the keys and check each landing place before the next:</p>
+<table class="keys"><tr><td><kbd>w</kbd></td><td>the t of total</td></tr><tr><td><kbd>w</kbd></td><td>the bracket (</td></tr><tr><td><kbd>w</kbd></td><td>the p of prices</td></tr><tr><td><kbd>3b</kbd></td><td>three words back: the d of def again</td></tr><tr><td><kbd>$</kbd></td><td>the end of the line, on the colon</td></tr><tr><td><kbd>j</kbd></td><td>one line down, and still at the end of the line</td></tr><tr><td><kbd>^</kbd></td><td>the r of return, past the four spaces</td></tr><tr><td><kbd>G</kbd></td><td>the last line</td></tr><tr><td><kbd>Ctrl+O</kbd></td><td>line 1 again, where the jump began</td></tr><tr><td><kbd>5G</kbd></td><td>line 5, the nights</td></tr><tr><td><kbd>f9</kbd></td><td>the 9 of 95</td></tr><tr><td><kbd>%</kbd></td><td>the [ that opens the list</td></tr><tr><td><kbd>%</kbd></td><td>its partner, the ]</td></tr></table>
+<p><code>w</code> stopped at the bracket, and <code>j</code> kept to the end of the line. The deeper part gives the rule for both. Now whole lines. Press <code>5G</code> and follow:</p>
+<table class="keys"><tr><td><kbd>dd</kbd></td><td>the nights line is gone; the cursor is on the food line</td></tr><tr><td><kbd>p</kbd></td><td>nights comes back below food: the two lines changed places</td></tr><tr><td><kbd>u</kbd></td><td>the p is undone</td></tr><tr><td><kbd>u</kbd></td><td>the dd is undone: the file is as you typed it</td></tr></table>
+<p>The case that surprises. The cursor is on line 5 again, the nights line. Copy it, then delete the line below, then put:</p>
+<table class="keys"><tr><td><kbd>yy</kbd></td><td>copies the nights line; nothing on the screen changes</td></tr><tr><td><kbd>j</kbd></td><td>down to the food line</td></tr><tr><td><kbd>dd</kbd></td><td>the food line is gone</td></tr><tr><td><kbd>p</kbd></td><td>predict first: which line appears?</td></tr></table>
+<p>The food line appears, not the nights line you copied. <code>p</code> puts back whatever was deleted or copied last, and the <code>dd</code> came after the <code>yy</code>. Your copy is not lost. Ask for it by name, then look at the registers:</p>
+<table class="keys"><tr><td><kbd>&quot;0p</kbd></td><td>the nights line appears: register 0 keeps the last copy</td></tr><tr><td><kbd>:reg &quot; 0 1</kbd></td><td>shows three registers and what each holds</td></tr><tr><td><kbd>Enter</kbd></td><td>the list goes away</td></tr><tr><td><kbd>:q!</kbd></td><td>leave without saving: the file stays as it was</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>Type Name Content
+  l  &quot;&quot;   food = [30, 25, 40]^J
+  l  &quot;0   nights = [80, 95, 80]^J
+  l  &quot;1   food = [30, 25, 40]^J</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>A word, to <code>w</code>, is a run of letters, digits and underscores, or a run of other signs. In <code>total(prices):</code> that makes four words: <code>total</code>, <code>(</code>, <code>prices</code> and <code>):</code>. That is why <code>w</code> stopped at the bracket. The capital forms <code>W</code>, <code>B</code> and <code>E</code> use a wider unit, everything between two spaces, so one <code>W</code> crosses <code>total(prices):</code> whole.</p>
+<p><code>j</code> and <code>k</code> remember the column you asked for, not the one you are in. After <code>$</code> the wish is &quot;the end&quot;, so each <code>j</code> lands at the end of the next line however long it is. After <code>0</code> or <code>w</code> the wish is a column number, and a shorter line shows the cursor as far right as it can.</p>
+<p>Motions are of two kinds. Small ones (<code>w</code>, <code>j</code>, <code>f</code>) are steps. Long ones (<code>G</code>, <code>gg</code>, a line number, <code>%</code>, <code>{</code> and <code>}</code>) are jumps, and Neovim writes the place you left into a list before each jump. <code>Ctrl+O</code> walks back through that list. So a long look elsewhere costs one key to return from.</p>
+<p>The registers after the surprise in the example:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you press      &quot;&quot;  (what p puts)    &quot;0  (last copy)    &quot;1  (last
+                                                         deleted line)
+ yy on nights   nights line          nights line        -
+ dd on food     food line            nights line        food line
+
+ p    puts &quot;&quot;        &quot;0p  puts register 0        &quot;1p  puts register 1</pre></figure>
+<p>Every copy and every delete writes the register <code>&quot;&quot;</code>, which is the one <code>p</code> reads. A copy also writes <code>&quot;0</code>. A deleted line also goes into <code>&quot;1</code>, and the older ones move on to <code>&quot;2</code> up to <code>&quot;9</code>, so the last nine deleted lines can be put back. A register&#x27;s name is typed before the command: a double quote, then the name.</p>
+<p>One line of the config ties <code>&quot;&quot;</code> to the desktop: <code>clipboard = &quot;unnamedplus&quot;</code>. With it, <code>yy</code> and <code>dd</code> also write the clipboard you know from the clipboard lesson, and <code>p</code> reads it. A line you copy in Neovim can be pasted into Firefox with <code>Ctrl+V</code>, and text copied in Firefox arrives with <code>p</code>.</p>
+<p>The option <code>scrolloff = 6</code> explains one more thing you may have seen: in the middle of a file the cursor never reaches the top or bottom edge of the window. Six lines stay visible beyond it, and the text scrolls instead.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>In <code>trip.py</code>, start from <code>gg</code>, then <code>0</code>. For each target, write down the fewest keys you can think of, then try them: the 25 on line 6; the last character of the file; the first empty line; and from there, back to where you were before.</li><li>Make <code>nvim sort.txt</code> with three lines: <code>c</code>, <code>a</code>, <code>b</code>. Put them in order using only motions, <code>dd</code> and <code>p</code>. Save with <code>:wq</code> and check with <code>cat sort.txt</code>.</li><li>Predict, then try in a new file <code>five.txt</code> with the lines <code>one</code> to <code>five</code>: the cursor is on <code>one</code> and you press <code>3dd</code>, then <code>G</code>, then <code>p</code>. What is the order now?</li><li>Change one thing and predict again: undo everything with <code>u</code>, go to <code>one</code>, and press <code>yy</code>, then <code>3dd</code>, then <code>G</code>, then <code>p</code>. Then press <code>&quot;0p</code>. Which lines are in the file, in which order? Leave with <code>:q!</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1: a count before j or G reaches the line, f and a
+character reaches a place on it. For steps 3 and 4: after dd the
+cursor is on the line that moved up, p puts lines below the
+cursor&#x27;s line, and p reads the register that the last copy or
+delete wrote.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One way each; yours may differ and be as good.
+   5j then f2, or 6G then f2: the 25. Six keys for a place that
+   takes twenty presses of the arrows.
+   G then $: the last character of the file.
+   } : the first empty line, line 3, if you start above it.
+   Ctrl+O: back to where the jump with } began.
+
+2. gg goes to c. dd takes it, and the cursor is on a. j goes to b.
+   p puts c below b. cat sort.txt shows a, b, c.
+
+3. four, five, one, two, three. 3dd takes one, two and three, and
+   the cursor is on four. G goes to five, and p puts the three
+   lines below it.
+
+4. After yy, 3dd, G and p the order is the same as in step 3:
+   four, five, one, two, three. The 3dd came after the yy, so p
+   put the three deleted lines. &quot;0p then puts the copied line
+   below the cursor&#x27;s line, which is the line one that p just
+   put: four, five, one, one, two, three. Register 0 still held
+   the copy, because a delete does not write it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which keys delete a whole line?</p><details><summary>show answer</summary><p>dd</p></details></div>
-<div class="quiz"><p>Which key goes to the bottom of the file?</p><details><summary>show answer</summary><p>G</p></details></div>
-<div class="quiz"><p>Which key undoes the last change, and which keys redo it?</p><details><summary>show answer</summary><p>u undoes; Ctrl+R redoes.</p></details></div>
+<div class="quiz"><p>In Neovim you copy a line with <code>yy</code>, delete another line with <code>dd</code>, and press <code>p</code>. The deleted line appears, not the copied one. Why, and how do you get the copy?</p><details><summary>show answer</summary><p><code>p</code> reads the unnamed register, and every copy and every delete writes it; the delete was the last to do so. A copy is also kept in register 0, which deletes do not touch, so <code>&quot;0p</code> puts the copied line.</p></details></div>
+<div class="quiz"><p>In Neovim&#x27;s normal mode the cursor is on the <code>t</code> of <code>total(prices):</code>. How many times must <code>w</code> be pressed to leave this text, and why not once?</p><details><summary>show answer</summary><p>Four times. To <code>w</code>, a word is a run of letters, digits and underscores, or a run of other signs, so the text holds four words: <code>total</code>, <code>(</code>, <code>prices</code> and <code>):</code>. The capital <code>W</code> uses everything between spaces as its unit and leaves in one press.</p></details></div>
+<div class="quiz"><p>In Neovim you press <code>$</code> on a long line and then <code>j</code> three times, over lines of different lengths. Where is the cursor on each line, and what rule decides it?</p><details><summary>show answer</summary><p>At the end of each line. <code>j</code> and <code>k</code> keep the column that was asked for, and <code>$</code> asks for &quot;the end&quot;, not for a column number. After a motion such as <code>0</code> or <code>w</code>, they keep that column instead.</p></details></div>
+<div class="quiz"><p>With relative line numbers on, a line shows 7 at the left. Which keys take the cursor there, and what is the number before a key called?</p><details><summary>show answer</summary><p><code>7j</code> if the line is below the cursor, <code>7k</code> if it is above. The number is a count: it is typed before a command and repeats it. The relative numbers show the distance, which is the count to type.</p></details></div>
+<div class="quiz"><p>In Neovim you press <code>G</code> to read the end of a long file. Which key takes you back to the line you came from, and why does it not work the same after <code>10j</code>?</p><details><summary>show answer</summary><p><code>Ctrl+O</code>. Before a jump such as <code>G</code>, <code>gg</code>, a line number or <code>%</code>, Neovim writes the place you left into its jump list, and <code>Ctrl+O</code> goes back through it. <code>10j</code> is a step, not a jump, so nothing was written; <code>10k</code> undoes it.</p></details></div>
+<div class="quiz"><p>On this PC a line copied in Neovim with <code>yy</code> can be pasted into Firefox with Ctrl+V. Which setting makes that happen?</p><details><summary>show answer</summary><p><code>clipboard = &quot;unnamedplus&quot;</code> in the config. It ties the register that <code>p</code> reads to the desktop&#x27;s clipboard, so every copy and delete in Neovim also writes the clipboard, and <code>p</code> puts what another program copied.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing dd in insert mode: it becomes text. Press Esc first.</li><li>Mixing up p and P: p puts a line below and a letter after; P puts it above and before. If it lands wrong, press u and try the other.</li><li>Many changes, then panic: u undoes one change at a time, as far back as you need.</li></ul>
+<ul><li>Typing motions in insert mode. They land in the text as letters. Look at the left end of the status line, press Esc, and remove them with <code>u</code>.</li><li>Holding <code>j</code> or <code>l</code> to travel. It is slow and overshoots. Read the relative number and type a count, or name the place with <code>f</code>, <code>w</code>, <code>G</code> or <code>}</code>.</li><li>Mixing up <code>p</code> and <code>P</code>. <code>p</code> puts a line below the cursor&#x27;s line, <code>P</code> above it. If it lands wrong, press <code>u</code> and use the other.</li><li>Copying a line, deleting something on the way, and then wondering why <code>p</code> puts the wrong text. The delete wrote the register too. Use <code>&quot;0p</code> for the last copy.</li><li>Pressing <code>u</code> many times in a panic. Each <code>u</code> undoes one change, and <code>Ctrl+R</code> does one again, so nothing is lost: go one step at a time and watch the text.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A motion names a place in units of the text: a word, a line end, a character on the line, a bracket&#x27;s partner, a line number, an empty line.</li><li>A count before a command repeats it, and the relative numbers at the left show the count to type.</li><li><code>dd</code>, <code>yy</code> and <code>p</code> move and copy whole lines through registers; <code>p</code> puts what was deleted or copied last, and <code>&quot;0p</code> the last copy.</li><li>Long motions are jumps, and <code>Ctrl+O</code> goes back to where a jump began.</li><li>The unnamed register is tied to the desktop&#x27;s clipboard on this PC.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that keeps a diary on a git branch.</p><button class="finish" data-id="nvim-moves" data-after="nvim-his-config"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the editor&#x27;s grammar, where each motion you now know becomes something a command such as delete or change can act on.</p><button class="finish" data-id="nvim-moves" data-after="nvim-his-config"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

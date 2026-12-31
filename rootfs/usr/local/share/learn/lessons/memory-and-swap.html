@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Memory: used, cached, free</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>Memory: used, cached, free</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On a PC with twelve CPUs, btop&#x27;s process list shows a program at 8.3 % while one CPU&#x27;s meter stands at 100 %. How can both be true? <span class="from">· <a href="btop.html">btop, what the PC is doing</a></span></p><details><summary>show answer</summary><p>The meter shows how busy one CPU is. The list, by default, counts a process against the time of all CPUs together. One CPU fully used is one twelfth of twelve, which is 8.3 %. The key c switches the list to count against a single CPU.</p></details></div><div class="quiz"><p>With mpv set to remember positions, you watch half a film, quit, rename the file and open it again. Where does it start, and why? <span class="from">· <a href="syncplay-and-mpv.html">Films with mpv, together with Syncplay</a></span></p><details><summary>show answer</summary><p>At the beginning. mpv files the remembered position under the file&#x27;s full path. The renamed file has a path it has never seen, so no note matches.</p></details></div><div class="quiz"><p>In a terminal, Ctrl+C at a bash prompt only clears the line, but Ctrl+C while <code>sleep 300</code> runs ends the program. Why are the results different? <span class="from">· <a href="bash-moves.html">Move around the line you type</a></span></p><details><summary>show answer</summary><p>Ctrl+C becomes the signal INT for whatever is in the foreground. <code>sleep</code> has no answer prepared, so the usual effect applies and it ends. bash at its prompt catches INT and answers by dropping the line.</p></details></div><h2 id="idea">idea</h2>
+<p>btop&#x27;s mem box shows four numbers: used, available, cached and free. Free is often the smallest, and that worries people for no reason. This lesson is about what the kernel does with memory nobody asked for.</p>
+<p>The problem is the gap between memory and the disk. Memory answers almost at once; even a fast disk is many times slower. Every file a program opens must come from the disk. So the kernel does something simple: when it has read a file, it keeps the bytes in memory that no program is using.</p>
+<p class="term"><dfn>page cache</dfn> copies of file contents that the kernel keeps in otherwise unused memory. A second read of the same file is served from the copy, and the disk is not asked.</p>
+<p>The cache costs nothing. Each page of it is a copy of something that is safe on the disk, so the moment a program needs memory, the kernel drops cache pages and hands the memory over. Memory that holds nothing does no work. A PC that has been on for a while has filled most of its spare memory with cache, and that is the healthy state.</p>
+<p>So &quot;free&quot; is the wrong number to watch. The right one is this:</p>
+<p class="term"><dfn>available</dfn> the memory that programs could still get: what is free, plus the cache that can be dropped at once.</p>
+<p><code>free -m</code> prints the kernel&#x27;s count in MiB; <code>free -h</code> picks units for you.</p>
+<ul><li><code>total</code>: all the memory the kernel has.</li><li><code>used</code>: total minus available, so what could not be handed out now.</li><li><code>free</code>: memory that holds nothing at all.</li><li><code>shared</code>: files that live only in memory, such as everything in <code>/tmp</code>.</li><li><code>buff/cache</code>: the page cache, the shared files included.</li><li><code>available</code>: what programs can still get.</li></ul>
+<p>Two more words belong here, for the day memory does run out.</p>
+<p class="term"><dfn>swap</dfn> space on a disk where a kernel can park memory pages that have not been used for a while. This PC has none: the installer sets up no swap.</p>
+<p class="term"><dfn>OOM killer</dfn> the part of the kernel that ends a process when memory is exhausted and nothing more can be freed. OOM stands for out of memory.</p>
+<h2 id="example">example</h2>
+<p>Look at the whole table once.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>free -m</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>           total        used        free      shared  buff/cache   available
+Mem:       30997        3137       18023         444       10410       27859
+Swap:          0           0           0</pre></figure>
+<p>Your numbers differ. Of 30997 MiB, 27859 are available, though only 18023 are free: the difference is cache. <code>used</code> is 30997 minus 27859. The Swap line is all zeros because there is no swap.</p>
+<p>Now make the cache grow. One of the font files on this PC is 474 MiB. Copy it to <code>/dev/null</code>, so that every byte must be read. <code>time</code> in front of a command reports how long it took; read the line <code>real</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>time cp /usr/share/fonts/TTF/IosevkaSlab.ttc /dev/null
+free -m | rg Mem</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>
+real    0m0.207s
+user    0m0.000s
+sys     0m0.028s
+Mem:       30997        3138       17549         444       10883       27859</pre></figure>
+<p><code>free</code> fell by 474 and <code>buff/cache</code> rose by 473: the file is now in the cache. <code>available</code> did not move at all, and <code>used</code> moved by 1. Nothing was taken from any program. Run the <code>time</code> line again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>
+real    0m0.013s
+user    0m0.001s
+sys     0m0.012s</pre></figure>
+<p>Sixteen times faster, because the disk was not asked. If your first run was already this fast and your numbers did not move, the file was in your cache before you started.</p>
+<p>Now the case that surprises. You know that <code>/tmp</code> is a filesystem in memory. Write 500 MiB of zero bytes there and guess which columns move.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>head -c 500M /dev/zero &gt; /tmp/big.bin
+free -m | rg Mem
+rm /tmp/big.bin
+free -m | rg Mem</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Mem:       30997        3648       17039         944       11383       27348
+Mem:       30997        3143       17544         444       10883       27853</pre></figure>
+<p>This time <code>available</code> fell by about 500, and <code>used</code> rose. The file is counted under <code>buff/cache</code> like the font, but it cannot be dropped: there is no copy on a disk to fall back on. Only <code>rm</code> gave the memory back.</p>
+<h2 id="deeper">deeper</h2>
+<p>The second <code>free</code> line of the example, drawn to show which numbers overlap:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> |&lt;---------------------- total: 30997 MiB ----------------------&gt;|
+ +----------+------+------------------------+---------------------+
+ | programs | /tmp | copies of disk files   | free                |
+ | and the  |      |                        |                     |
+ | kernel   | 444  | about 10440            | 17549               |
+ +----------+------+------------------------+---------------------+
+            |&lt;---- buff/cache: 10883 ------&gt;|
+ |&lt;-- used: 3138 -&gt;|&lt;----------- available: 27859 ---------------&gt;|</pre></figure>
+<p>Used plus available is the total, always. Used plus free plus buff/cache is more than the total, because the files in <code>/tmp</code> are counted twice: they are cache by kind, and used because they cannot be given up. The kernel also holds back a small reserve, so available is a little less than free plus the copies.</p>
+<p><code>free</code> reads its numbers from <code>/proc/meminfo</code>, in kB. The same facts, from the source:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rg &#x27;MemTotal|MemFree|MemAvailable|Shmem:|SwapTotal&#x27; /proc/meminfo</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>MemTotal:       31741300 kB
+MemFree:        17964848 kB
+MemAvailable:   28521720 kB
+SwapTotal:             0 kB
+Shmem:            454908 kB</pre></figure>
+<p>Now the day it runs out. Programs ask for more and more, the kernel drops cache until none is left to drop, and a request still cannot be met. A kernel with swap would move pages that have rested longest to the disk. That keeps everything alive, but each parked page must be fetched back when it is touched, and a PC that lives from its swap answers a key press after seconds.</p>
+<p>This PC has no swap, so the kernel takes the other road at once: the OOM killer picks one process and removes it with KILL, the signal no program can catch. It picks by a score, kept for every process in <code>/proc/PID/oom_score</code>, and the score is mostly the share of memory the process holds. The largest goes first, since ending it frees the most.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -eo rss,comm --sort=-rss | head -4</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  RSS COMMAND
+601796 firefox
+564664 firefox
+471764 Isolated Web Co</pre></figure>
+<p><code>rss</code> is the memory a process holds right now, in kB, and <code>--sort=-rss</code> puts the largest first. Firefox leads on most days. It also raises the score of the processes that hold its tabs, on purpose: if memory runs out, one tab is lost and shows a crash page, and the browser lives. What you would see is a program that vanishes without a word. The kernel writes the reason into its log.</p>
+<p>With 30 GiB this is rare. The usual cause is a single program that grows without end, or a huge file written into <code>/tmp</code>. That is also why <code>/tmp</code> is limited to half the memory: <code>df -h /tmp</code> shows the size.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in a terminal. Nothing here needs <code>sudo</code>.</p>
+<ol><li>Run <code>free -m</code> and check two sums with your own numbers: used plus available, and used plus free plus buff/cache. Predict first which one equals the total.</li><li>Predict what each of the six numbers on the Mem line does when you write a file of 1 GiB into <code>/tmp</code>. Then do it: <code>head -c 1G /dev/zero &gt; /tmp/one.bin</code>, and <code>free -m</code>.</li><li>Remove the file and check that everything came back.</li><li>Change one thing: write the same file into <code>~/try</code> on the disk. Predict which numbers behave differently from step 2, and why. Remove it afterwards.</li><li>List the three processes that hold most memory. Add their sizes in MiB. Is that more or less than <code>used</code>?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Ask of each file: does a copy of it exist on a disk? If so, the kernel may drop its pages from memory whenever it likes. 1 GiB is 1024 MiB, and 1 MiB is 1024 kB.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. used + available = total, to within one MiB of rounding.
+   used + free + buff/cache is larger than the total, by about the
+   shared column: memory-only files are counted in both used and
+   buff/cache.
+
+2. total stays. shared and buff/cache rise by 1024, free and
+   available fall by about 1024, used rises by about 1024. The file
+   exists only in memory, so it is cache that cannot be dropped.
+
+3. rm /tmp/one.bin
+   free -m
+   shared, buff/cache, free and available are back, give or take a
+   few MiB from other programs.
+
+4. mkdir -p ~/try
+   head -c 1G /dev/zero &gt; ~/try/one.bin
+   free -m
+   buff/cache rises by about 1024 and free falls, as before, because
+   written bytes pass through the page cache. But shared does not
+   move, and available and used stay about where they were: the
+   file is on the disk, so its pages can be dropped at any time.
+   rm ~/try/one.bin
+
+5. ps -eo rss,comm --sort=-rss | head -4
+   Divide each rss by 1024 for MiB. The three together are usually
+   well under used: hundreds of small processes, the kernel itself
+   and the files in /tmp make up the rest.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Linux PC with 32 GB of memory shows 1 GB free and 20 GB available. Is it about to run out of memory? Explain the two numbers.</p><details><summary>show answer</summary><p>No. Free is memory that holds nothing. Available adds the page cache that the kernel can drop the moment a program asks. Programs can still get about 20 GB; the small free number only shows that spare memory is being used as cache.</p></details></div>
+<div class="quiz"><p>Why does the Linux kernel fill unused memory with copies of files it has read, and why does that cost programs nothing?</p><details><summary>show answer</summary><p>Reading from memory is far faster than reading from the disk, so a second read of a cached file is served at once. The copies cost nothing because the originals are safe on the disk: when a program needs memory, the kernel drops cache pages immediately and hands them over.</p></details></div>
+<div class="quiz"><p>On this PC you write a 2 GiB file into /tmp and then read a 2 GiB file from your home folder. Both show up under buff/cache in free. After which of the two has &quot;available&quot; fallen by 2 GiB, and why?</p><details><summary>show answer</summary><p>After the file in /tmp. /tmp lives in memory only, so its pages have no copy on a disk and cannot be dropped: that memory is truly taken until the file is removed. The pages of the file from the home folder are copies of the disk and can be dropped at any time, so available stays.</p></details></div>
+<div class="quiz"><p>A PC has no swap and a program keeps asking for memory until none can be freed. What does the kernel do, and how does it choose?</p><details><summary>show answer</summary><p>The OOM killer ends one process with the KILL signal to free its memory. It chooses by a score kept for every process, which mostly reflects how much memory the process holds, so the largest is usually the one removed.</p></details></div>
+<div class="quiz"><p>What does swap change when memory fills up, and what is the price?</p><details><summary>show answer</summary><p>With swap the kernel can move memory pages that have not been used for a while to the disk, so no process has to die at first. The price is speed: each parked page must be read back from the disk when it is needed, and a PC that depends on swap becomes very slow.</p></details></div>
+<div class="quiz"><p>In the output of <code>free</code>, which two columns always add up to the total, and what does the column &quot;shared&quot; count?</p><details><summary>show answer</summary><p>used and available add up to the total. shared counts files that exist only in memory, such as those in /tmp.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading a small <code>free</code> as a problem and closing programs. Look at <code>available</code>; the cache gives memory back by itself.</li><li>Adding used, free and buff/cache and wondering why the sum is more than the total. Memory-only files are in two of the three. Use used plus available.</li><li>Parking large downloads or film files in <code>/tmp</code> &quot;because it is fast&quot;. Every byte there is memory that programs cannot have, until you delete the file or restart the PC.</li><li>Looking for a way to &quot;clean&quot; the cache to speed the PC up. An empty cache makes the next read of every file slow again. There is nothing to clean.</li><li>A program vanishes and you blame the program. If it was the largest one and memory was full, the kernel removed it. Find what grew, with <code>ps</code> sorted by <code>rss</code> or in btop sorted by memory.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The kernel keeps copies of files it has read in unused memory, the page cache, and drops them the moment a program needs room.</li><li><code>available</code>, not <code>free</code>, says how much memory programs can still get; used plus available is the total.</li><li>Files in <code>/tmp</code> live in memory with no copy on a disk: they show as shared, and take available memory until removed.</li><li>This PC has no swap. If memory runs out, the OOM killer ends the process with the highest score, usually the largest.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: why a PC feels slow. Memory is one of four limits; you learn to tell which of the four is the one that is full.</p><button class="finish" data-id="memory-and-swap" data-after="btop"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

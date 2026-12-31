@@ -2,54 +2,122 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Only the access the job needs</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Only the access the job needs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, what does <code>n=$(rg -l red . | wc -l)</code> do, step by step? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p>bash first runs the pipe inside <code>$( )</code>: <code>rg -l</code> prints the names of the files that hold red, and <code>wc -l</code> counts those lines. bash takes the text that the pipe printed, the count, and writes it where the sign stood, so the assignment puts the number into <code>n</code>.</p></details></div><div class="quiz"><p><code>sed &#x27;2,4p&#x27; file</code> prints lines 2 to 4 twice and all other lines once. Why, and how do you print only lines 2 to 4? <span class="from">· <a href="sed-and-awk.html">Change lines with sed, pick columns with awk</a></span></p><details><summary>show answer</summary><p>sed prints every line by itself at the end of each round, and <code>p</code> prints the addressed lines once more. <code>-n</code> switches the automatic print off: <code>sed -n &#x27;2,4p&#x27; file</code>.</p></details></div><div class="quiz"><p>What does <code>git bisect</code> need from you to find the commit that broke a program? <span class="from">· <a href="debugging-bisect.html">Cut the problem in halves</a></span></p><details><summary>show answer</summary><p>One commit where the program worked, marked with <code>git bisect good</code>, and one where it is broken, marked with <code>git bisect bad</code>. Git then puts the middle commit&#x27;s files in the folder, and you test and answer good or bad each time, until one commit is left.</p></details></div><h2 id="idea">idea</h2>
-<p>A file nobody should change can be made read-only. Taking away the write bit costs nothing, and a slip, a bug or a stranger&#x27;s program can no longer spoil it.</p>
-<p class="term"><dfn>least privilege</dfn> giving a person or program only the access its job needs, and nothing more.</p>
-<p class="term"><dfn>read-only</dfn> a file with no write bit: it can be read, and nothing can change it.</p>
-<p>Ask of every program and every key: what does the job need? A report only reads, so it gets read access. A copy job copies, so it never needs to delete. A command that needs the administrator once uses <code>sudo</code> once, such as <code>sudo xbps-install -Su</code>, not a root shell that stays administrator for every line after it.</p>
-<p>The gain is smaller damage. A mistake or a break-in can only do what the access allows. A program that cannot write cannot ruin the file.</p>
-<p>The kernel checks the bits on every open. It asks who is acting and what the bits give that person. A program you start can do exactly what you can do, no more and no less. <code>id</code> shows who you are and which groups you are in; the bits are read against that.</p>
-<p>Void follows the same rule for its own services. Each one is a runit service, and many of them, such as the database server, run as their own small user instead of root, so a fault in one cannot touch your files.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Only the access the job needs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, a variable is set to 0, then <code>cat list.txt | while read -r line; do count=$((count + 1)); done</code> runs over five lines. What does <code>echo &quot;$count&quot;</code> print afterwards, and why? <span class="from">· <a href="bash-substitution.html">A command inside a command</a></span></p><details><summary>show answer</summary><p>0. Each side of a pipe runs in a subshell, a copy of the shell. The loop counted to 5 in the copy&#x27;s <code>count</code>, and the copy ended with the pipe. Feeding the loop with <code>done &lt; list.txt</code> keeps it in the shell itself, and the count is 5.</p></details></div><div class="quiz"><p>Why does <code>find . -delete -name &#x27;*.tmp&#x27;</code> remove everything under the folder, when <code>find . -name &#x27;*.tmp&#x27; -delete</code> removes only the .tmp files? <span class="from">· <a href="find-and-xargs.html">Act on every file found</a></span></p><details><summary>show answer</summary><p>find works through its expression from left to right for every name, and stops at the first test that says no. With <code>-delete</code> first, the action runs for every name before <code>-name</code> is asked. With <code>-name</code> first, only names that pass reach <code>-delete</code>.</p></details></div><div class="quiz"><p>A Python file has <code>breakpoint()</code> as the last line inside a <code>for</code> loop over a list of three items. You type <code>c</code> at every stop. How many times does the program stop, and why? <span class="from">· <a href="debugging-tools.html">The debugger is a door into the program</a></span></p><details><summary>show answer</summary><p>Three times. The breakpoint is an ordinary line of the loop&#x27;s block, so it is reached once on every turn. <code>c</code> runs on only as far as the next time a breakpoint is reached.</p></details></div><h2 id="idea">idea</h2>
+<p>You can now write scripts that remove files, rewrite them in place and walk whole trees. Every one of them runs with all of your rights, because a process acts as the user who started it. A script that only counts lines is allowed to delete your home. The problem is the distance between what a job needs and what it is able to do. Inside that distance, a typing mistake, a bug or a program somebody tricked does its damage.</p>
+<p class="term"><dfn>least privilege</dfn> the habit of giving a person, a program or a key only the access its job needs, for only as long as it needs it. A fault can then harm no more than that access allows.</p>
+<p>It does not make faults less likely. It makes them smaller. You have met the idea in pieces: daily work as yourself and not as root, a key file with the bits 600, a home that other users cannot enter. This lesson is the question behind all of them, asked before the work starts: what does this job need?</p>
+<p>The question has three parts.</p>
+<ul><li>Who runs it? You, root, or a user made for this one job. Root passes every check, so root is the last choice.</li><li>What may it touch? To read is less than to write. One file is less than a folder, and a folder less than the tree.</li><li>How far does it reach, and for how long? A right or a secret given to one command ends with that command. One that is given to the whole terminal waits there for every later mistake.</li></ul>
+<p class="term"><dfn>read-only</dfn> said of a file that has no write bit set, such as one with the bits <code>r--r--r--</code>, 444. Opening it for reading works; opening it for writing is refused, for its owner too.</p>
+<p>Taking a right away costs one command, and you can give it back with another. So the practical rule is to start from little. Make the file read-only, run the script as yourself, and hand the key to one command. Add a right only when the job fails for lack of it. The refusal names what was missing.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and go into it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/security &amp;&amp; cd ~/code/security</pre></figure>
-<p>Make a ledger, take away its write bits, and try to change it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;paid\n&#x27; &gt; ledger.txt
+<p>In <code>~/code/security</code>, make a ledger and take away every write bit:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/security &amp;&amp; cd ~/code/security
+printf &#x27;paid\n&#x27; &gt; ledger.txt
 chmod 444 ledger.txt
-stat -c %a ledger.txt
-echo oops &gt;&gt; ledger.txt || echo refused
+echo oops &gt;&gt; ledger.txt
+wc -l &lt; ledger.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bash: ledger.txt: Permission denied
+1</pre></figure>
+<p>The slip was stopped, and the counting job never noticed: it asks only to read.</p>
+<p>Now the case that surprises. Guess what the file holds afterwards:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sed -i &#x27;s/paid/unpaid/&#x27; ledger.txt
 cat ledger.txt
-id -un</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>444
-bash: ledger.txt: Permission denied
-refused
-paid
-you</pre></figure>
-<p>The last line is your user name. The bits 444 give read and nothing else, to you, your group and everyone.</p>
+stat -c &#x27;%a %n&#x27; ledger.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>unpaid
+444 ledger.txt</pre></figure>
+<p>A read-only file was changed, and it is still read-only. You know both halves of the reason. <code>sed -i</code> does not write into the file: it makes a new file beside it and renames that over the old name. And putting a name into a folder asks the folder&#x27;s <code>w</code> bit, never the bits of the file that is replaced. The bits 444 guard the bytes of one file. The list of names belongs to the folder.</p>
+<p>The third part of the question, how far a secret reaches. <code>secrets.sh</code> and <code>key.py</code> are here from the lessons on keys. Guess the three lines:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 key.py
+(source secrets.sh; python3 key.py)
+python3 key.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>no key: set APP_KEY
+key of 6 characters
+no key: set APP_KEY</pre></figure>
+<p>The round brackets made a subshell. It read the key, started the one program that needs it, and ended. Your terminal never held the key, so nothing you start later can receive it.</p>
+<h2 id="deeper">deeper</h2>
+<p>The damage a fault can do is bounded by the access of the process it happens in:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a fault in ...                     can harm at most ...
+
+ a script you run                   your own files and your keys
+ the same script under sudo         every file on the PC
+ a job that opened one file         still all your files: the rights
+   only to read                     belong to the user, not the job
+ the service chronyd                what the user chrony may write
+ a program that holds a key         whatever the key opens, also on
+                                    other computers</pre></figure>
+<p>The third row is where the simple story ends. On this PC, rights are given to users. A program you start is you, as the lesson on keys said. You cannot hand <code>wc</code> your home &quot;for reading only&quot;. What you can set is narrower: the bits of single files and folders, what is in the environment, and whether root is involved at all.</p>
+<p>That is why the strong form of least privilege is a user of its own. Void uses it for its services. <code>ps -eo user=,comm=</code> lists each process with its user, and on this PC it shows <code>chronyd</code> running as <code>chrony</code> and the lights program as <code>_lights</code>. The file <code>/etc/sv/lights/run</code> shows how: root does a few lines of setup, and then <code>chpst -u _lights</code> starts the program as a user who may open four device files and nothing in your home. A fault in the lights program cannot read your key file, because the kernel answers <code>_lights</code> as it answers any stranger.</p>
+<p>The rules for sudo follow the same habit. One of the two rule files on this PC names three programs that may run without a password, <code>zzz</code>, <code>reboot</code> and <code>poweroff</code>, and not &quot;everything&quot;. And sudo forgets your password after five minutes, which is the &quot;how long&quot; part.</p>
+<p>For a script, the habit comes down to where the rights are asked for. A script that needs root for one of its ten lines puts <code>sudo</code> on that line. Run the whole script under sudo, and nine lines that needed nothing can now harm everything, and the files they make belong to root.</p>
+<p>Read-only bits do not stop root, and they do not stop you from giving the bit back. They are a guard against slips, not against intent. A copy on another disk is what guards against loss.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: a file has mode 444, and you type <code>echo x &gt;&gt; thatfile</code>. Is the line added or refused?</p>
-<p>Then, in <code>~/code/security</code>, check the ledger&#x27;s bits as letters with <code>stat -c %A ledger.txt</code>. Give yourself the write bit back with <code>chmod 644 ledger.txt</code>, add the line <code>more</code>, and print the file.</p>
-<p>Last, choose and say why. A script only counts the lines of a log: which access does it need, read, write or both? And a job needs to run one command as the administrator: why is <code>sudo</code> for that one command safer than a root shell?</p>
-<details class="hint"><summary>show hint</summary><pre>In 444, each 4 is the read bit and nothing else is set.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The guess: refused.
+<p>Work in <code>~/code/security</code>.</p>
+<ol><li>Close the gap the example showed. Run <code>mkdir archive</code>, <code>mv ledger.txt archive/</code> and <code>chmod a-w archive</code>. Predict the result of each, then try: <code>sed -i &#x27;s/unpaid/paid/&#x27; archive/ledger.txt</code>, then <code>rm archive/ledger.txt</code> (answer its question with <code>y</code>), then <code>cat archive/ledger.txt</code>.</li><li>Predict: can you still add a new file to <code>archive</code>? Try <code>touch archive/new.txt</code>. Then give yourself the folder&#x27;s write bit back with <code>chmod u+w archive</code>.</li><li>Run <code>ps -eo user=,comm= | grep -v -e root -e &quot;$USER&quot; | sort -u</code>. It lists the processes that run neither as root nor as you. Pick <code>chronyd</code>: what could a fault in it harm, compared with the same program run as root?</li><li>Decide, and say why. A script counts the lines of a log: which access to the log does it need? A script of ten lines needs root for one line that restarts a service: where does <code>sudo</code> go? A program needs <code>APP_KEY</code> once a day: <code>source secrets.sh</code> in <code>~/.bashrc.local</code>, or brackets round one command?</li><li>Change one thing and predict: run <code>source secrets.sh</code> without brackets, then <code>python3 key.py</code>, then <code>bash -c &#x27;echo ${#APP_KEY}&#x27;</code>, which prints the length of the key as a new bash sees it. Then <code>unset APP_KEY</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask of each command whether it changes the folder&#x27;s
+list of names, changes the file&#x27;s bytes, or only reads. In step 5,
+source runs the export in your own shell, and every child gets a
+copy of what is exported.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. sed: couldn&#x27;t open temporary file archive/sedXXXXXX:
+   Permission denied
+   rm: remove write-protected regular file
+   &#x27;archive/ledger.txt&#x27;? y
+   rm: cannot remove &#x27;archive/ledger.txt&#x27;: Permission denied
 
-stat -c %A ledger.txt
--r--r--r--
+   unpaid
 
-chmod 644 ledger.txt
-echo more &gt;&gt; ledger.txt
-cat ledger.txt
-paid
-more
+   sed -i and rm both change the folder&#x27;s list of names, and the
+   folder has no w bit now. (The six letters after &quot;sed&quot; are
+   random, and rm&#x27;s question is one line on the screen.) cat
+   only reads, which the folder&#x27;s r and x and the file&#x27;s r
+   allow. The file is now guarded twice: its own bits stop
+   writing into it, the folder&#x27;s bits stop replacing it.
 
-The last one: the script needs read only, since it counts and never changes the log. One sudo command gives the administrator&#x27;s access to that command alone; a root shell keeps it for every mistyped line after.</pre></details>
+2. touch: cannot touch &#x27;archive/new.txt&#x27;: Permission denied
+
+   No. That is the price: a folder that cannot lose a name
+   cannot gain one. It suits an archive, not a workplace.
+
+3. chrony   chronyd
+   dbus     dbus-daemon
+   _lights  lights
+   nobody   nanoklogd
+   nobody   socklog
+   polkitd  polkitd
+
+   Your list may differ by a line. As the user chrony, a faulty
+   chronyd can change only what chrony may write: its own few
+   files, and the clock. It cannot read your home, which is
+   drwx------ for you. As root it could read and change every
+   file on the PC.
+
+4. The log: read only. It counts and never changes, so a
+   read-only log costs it nothing and a bug in it cannot spoil
+   the log.
+   sudo goes on the one line. The other nine run as you, and a
+   slip in them stops at your own files.
+   The brackets. In ~/.bashrc.local, every terminal and every
+   program started from one would carry the key all day, for a
+   job that takes a second.
+
+5. key of 6 characters
+   6
+
+   Without the brackets your own shell holds the key, and the
+   new bash received a copy without asking for it. So would any
+   other program started from this terminal, until unset.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which bit does a read-only file lack?</p><details><summary>show answer</summary><p>The write bit.</p></details></div>
-<div class="quiz"><p>Which mode is read-only for everyone?</p><details><summary>show answer</summary><p>444</p></details></div>
-<div class="quiz"><p>A job needs the administrator once. One <code>sudo</code> command, or a root shell?</p><details><summary>show answer</summary><p>One <code>sudo</code> command.</p></details></div>
+<div class="quiz"><p>On Linux a file has the bits 444 and stands in a folder you may write. <code>sed -i &#x27;s/a/b/&#x27; file</code> changes its content without any error. How is that possible, and what would prevent it?</p><details><summary>show answer</summary><p><code>sed -i</code> writes a new file and renames it over the old name. That is a change to the folder&#x27;s list of names, which needs the folder&#x27;s write bit and never asks the file&#x27;s bits. Taking the write bit off the folder (<code>chmod a-w folder</code>) prevents it.</p></details></div>
+<div class="quiz"><p>What does the principle of least privilege promise: fewer mistakes, or something else?</p><details><summary>show answer</summary><p>Something else: smaller damage. A fault in a process can do no more than the access of that process allows. Giving each job only what it needs sets a limit on what a mistake, a bug or a tricked program can harm.</p></details></div>
+<div class="quiz"><p>A script of twenty lines needs root for one line. Why is <code>sudo</code> on that one line better than running the whole script with sudo?</p><details><summary>show answer</summary><p>Under sudo every line runs as root, which passes all permission checks: a slip in any of the twenty lines can harm any file on the PC, and files the script makes belong to root. With sudo on one line, the other nineteen run as you and stop at your own files.</p></details></div>
+<div class="quiz"><p>In bash, <code>(source secrets.sh; python3 app.py)</code> gives the program its key. Why does a program started from the same terminal afterwards not get the key?</p><details><summary>show answer</summary><p>The round brackets run a subshell, a copy of the shell. <code>source</code> exported the key into the copy&#x27;s environment, the program inherited it from there, and the copy ended. The terminal&#x27;s own shell never held the key, so its later children have nothing to inherit.</p></details></div>
+<div class="quiz"><p>On Void, why does a service such as the clock&#x27;s run as a user of its own and not as root or as you?</p><details><summary>show answer</summary><p>A process has the rights of its user. As its own user the service can touch only the few files that user may write, so a fault in it cannot read your home or change the system. As root it would pass every check; as you it could read all your files and keys.</p></details></div>
+<div class="quiz"><p>You start a program that should only read one file in your home. Which files can it really read, and why?</p><details><summary>show answer</summary><p>Every file you can read. The kernel checks the user of a process, not what the program was meant to do, and a program you start runs as you. To limit it further, the files&#x27; own bits, the environment, or a separate user must do the work.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Making a file read-only, then wondering why your own edit is refused. Give yourself the write bit back first: <code>chmod u+w FILE</code>.</li><li>Using a root shell for one job. Every later mistake then runs as the administrator. Put <code>sudo</code> in front of the one command instead.</li><li>Giving a key or a program more access than the job needs. A leak or a bug then costs more. Start from nothing and add only what fails.</li></ul>
+<ul><li>Trusting the bits 444 to keep a file as it is. In a folder you may write, the file can be replaced or removed. Take the write bit off the folder as well when the names must stay.</li><li>Putting <code>sudo</code> in front of a whole script because one line needs it. Every line then runs as root. Put <code>sudo</code> on that line, inside the script.</li><li>Exporting a key in <code>~/.bashrc.local</code> for one program&#x27;s sake. Every program in every terminal inherits it. Give it to the one command, in a subshell or as <code>NAME=value command</code>.</li><li>Making a file read-only and then being puzzled when your own edit is refused. The owner&#x27;s bits bind the owner too. Give the bit back for the edit with <code>chmod u+w FILE</code>, and take it away again.</li><li>Giving more access &quot;to be safe&quot; after a refusal. Read the message first: it names the file and the right that was missing. Give that one.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A process has all the rights of its user, so the damage of any fault is bounded by that user&#x27;s access.</li><li>Ask three things of a job: who runs it, what it may touch, and how far and how long a right or a secret reaches.</li><li>Read-only bits guard a file&#x27;s bytes; the folder&#x27;s write bit guards its name. A stable file needs both.</li><li>Keep root to single lines and secrets to single commands.</li><li>Services get users of their own, so that a fault in one stays in one.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: Lua values, <code>local</code> and <code>nil</code>.</p><button class="finish" data-id="least-privilege" data-after="bash-small-script"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a new language, Lua, starting with its values, the word <code>local</code>, and <code>nil</code>.</p><button class="finish" data-id="least-privilege" data-after="bash-substitution"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
