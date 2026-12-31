@@ -66,8 +66,13 @@ step is the reminder to discuss updating (checklist § 13).
   about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
   (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
-- Batches running at 17:15 on 31 Dec: 21, 22, 25, 27, 30, 31. Not started: 26 and 29 (after
-  25), 28 (after 27)
+- The Claude Code program itself stopped once on 31 Dec at about 16:37 with six helpers running
+  (the owner: "the bun issue, work around it"). All helpers stopped with it; their files and
+  scratch folders stayed. Work around: four helpers at a time, each told to write a lesson file
+  as soon as it is checked, a commit after every report. The scratchpad `course/` survived; the
+  copy in `/var/tmp/course/` is the spare.
+- Batches running since 16:40 on 31 Dec: 21, 22, 25 (1 lesson left), 27 (2 left). Interrupted
+  with nothing written, to continue next: 30, 31. Not started: 26 and 29 (after 25), 28 (after 27)
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
 - Batches done, reviewed and committed: 1-20, 23, 24.
 - The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
