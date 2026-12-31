@@ -51,7 +51,7 @@ a name on a Syncplay server. Everyone who gives the same server and the same roo
 When one of you pauses, a message of a few bytes says "paused at 12:31", and every player in the room pauses. The film never leaves anyone's PC.
 
 ## example
-You need any video. A screen recording from `~/Videos/Recordings` will do; record ten seconds with `Super+R` if the folder is empty. First ask which program opens a video:
+You need any video. A screen recording from `~/Videos/Recordings` will do; if the folder is empty, press `Super+R`, wait a minute, and press it again. First ask which program opens a video:
 
 ```bash
 xdg-mime query default video/mp4
@@ -74,7 +74,7 @@ Right          5 seconds forward
 q              mpv closes; press it while the picture still runs
 ```
 
-While mpv runs, the terminal shows the tracks it found in the file and a line with the time that counts up. Now press the Up arrow and `Enter` to run the same `play` line again. Before you do: where does the film start?
+While mpv runs, the terminal prints nothing and waits; the prompt comes back when mpv closes. Now press the Up arrow and `Enter` to run the same `play` line again. Before you do: where does the film start?
 
 It starts where you pressed `q`, not at the beginning. On quitting, mpv wrote the position into a small file under `~/.local/state/mpv/watch_later`.
 
@@ -103,7 +103,7 @@ Each Syncplay keeps asking its mpv for the position and reports it to the server
 
 It also explains the rule about files. The numbers are times, so both copies must show the same picture at the same time. Syncplay compares name, size and length and warns when they differ. Two releases of one film may be cut differently: the clocks agree and the scenes do not.
 
-The position that mpv remembers is filed under the full path of the film. Rename the file or move it to another folder, and mpv sees a film it has never played: it starts at the beginning. Nothing was lost; the old note just no longer matches.
+The position that mpv remembers is filed under the full path of the film. Rename the file or move it to another folder, and mpv sees a film it has never played: it starts at the beginning. Nothing was lost; the old note no longer matches.
 
 The other settings in `mpv.conf` are answers to how video works. A film is some 24 pictures a second, stored compressed, like an archive that must be unpacked while you watch. Unpacking is heavy arithmetic, and the graphics card has circuits for it; `hwdec=auto-safe` uses them and falls back to the processor for formats the card does not know. This screen shows 144 pictures a second, six for each picture of the film, and `video-sync=display-resample` nudges the film's speed by a fraction of a percent so that the two clocks never drift. The memory cache holds up to 1 GiB ahead and 512 MiB behind the place you are watching.
 

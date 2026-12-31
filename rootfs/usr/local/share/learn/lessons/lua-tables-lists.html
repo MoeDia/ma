@@ -26,7 +26,7 @@ end
 print(table.remove(books), #books)
 print(table.remove(books, 1), books[1])
 print(table.concat(books, &quot;, &quot;))</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 books.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua books.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro	nil	nil
 3	Walden
 1	Kokoro
@@ -62,7 +62,7 @@ true	false</pre></figure>
 <p>Because <code>==</code> compares identity, there is no built-in way to ask whether two lists hold the same values, and none to copy one. Both are a short loop: <code>for i, v in ipairs(a) do copy[i] = v end</code>.</p>
 <p>When you need the places but not <code>ipairs</code>, count: <code>for i = 1, #t do</code> runs <code>i</code> from 1 to the length, and <code>for i = #t, 1, -1 do</code> runs backwards.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Predict, then check with <code>lua5.4 -e</code>: <code>local t = { &quot;tea&quot;, &quot;milk&quot; }  print(t[0], t[1], t[3], #t)</code>.</li><li>Write <code>list.lua</code>. Make a local <code>shelf</code> holding Kokoro and Emma. Add Walden with <code>table.insert</code>. Walk it with <code>ipairs</code> and print each place and title with <code>string.format(&quot;%d %s&quot;, i, title)</code>. Then print the last title without writing its place as a number.</li><li>Predict, then change one thing: put <code>table.remove(shelf, 1)</code> before the loop. What does the loop print now?</li><li>Predict the three values:</li></ol>
+<ol><li>Predict, then check with <code>lua -e</code>: <code>local t = { &quot;tea&quot;, &quot;milk&quot; }  print(t[0], t[1], t[3], #t)</code>.</li><li>Write <code>list.lua</code>. Make a local <code>shelf</code> holding Kokoro and Emma. Add Walden with <code>table.insert</code>. Walk it with <code>ipairs</code> and print each place and title with <code>string.format(&quot;%d %s&quot;, i, title)</code>. Then print the last title without writing its place as a number.</li><li>Predict, then change one thing: put <code>table.remove(shelf, 1)</code> before the loop. What does the loop print now?</li><li>Predict the three values:</li></ol>
 <figure class="code"><figcaption>lua</figcaption><pre>local a = { &quot;x&quot;, &quot;y&quot; }
 local b = a
 table.insert(b, &quot;z&quot;)

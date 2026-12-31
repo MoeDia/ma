@@ -39,9 +39,12 @@ sleep 5; ps -C yes -o pid,ni,pcpu,comm</pre></figure>
   PID  NI %CPU COMMAND
  4258   0 99.8 yes
  4926  19 99.8 yes</pre></figure>
-<p>The nice one gets exactly as much. Being nice means giving way when someone else wants your CPU, and here nobody does: each loop has a CPU of its own. End both, and make them share. <code>taskset -c 5</code> ties a command to CPU number 5.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>kill %1 %2
-taskset -c 5 yes &gt; /dev/null &amp;
+<p>The nice one gets exactly as much. Being nice means giving way when someone else wants your CPU, and here nobody does: each loop has a CPU of its own. End both, and press <code>Enter</code> once more so that the shell reports them as ended and forgets their job numbers.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>kill %1 %2</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[1]-  Terminated                 yes &gt; /dev/null
+[2]+  Terminated                 nice -n 19 yes &gt; /dev/null</pre></figure>
+<p>Now make two loops share. <code>taskset -c 5</code> ties a command to CPU number 5.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>taskset -c 5 yes &gt; /dev/null &amp;
 taskset -c 5 nice -n 19 yes &gt; /dev/null &amp;
 sleep 8; ps -C yes -o pid,ni,pcpu,comm</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[1] 4960
@@ -49,7 +52,7 @@ sleep 8; ps -C yes -o pid,ni,pcpu,comm</pre></figure>
   PID  NI %CPU COMMAND
  4960   0 98.3 yes
  4961  19  1.3 yes</pre></figure>
-<p>On one shared CPU, nice decides: 98 to 1. End these two as well: <code>jobs</code> shows their numbers, and <code>kill %1 %2</code> takes them.</p>
+<p>On one shared CPU, nice decides: 98 to 1. End these two as well, with <code>kill %1 %2</code>. If the shell says there is no such job, <code>jobs</code> shows the right numbers.</p>
 <h2 id="deeper">deeper</h2>
 <p>Four things to wait for, and the sign of each:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> a process waits for   the sign                    where to look
@@ -92,7 +95,7 @@ sleep 8; ps -C yes -o pid,ni,pcpu,comm</pre></figure>
    NI reads 19 for each, and each still has close to 100 %: there
    is nobody to give way to.
 
-4. kill %1 %2 %3
+4. kill %1 %2 %3           or the numbers that jobs shows
    ps -C yes shows only its heading: the processes are gone at once.
    uptime still shows a raised load, a little lower than before. The
    average forgets slowly; after a few minutes it is back near zero.

@@ -51,7 +51,7 @@ print(counts.the, counts.tea, counts.milk)
 ```
 
 ```bash
-lua5.4 trace.lua
+lua trace.lua
 ```
 
 ```output
@@ -67,7 +67,7 @@ Each row is one turn. The comma, the spaces and the `!` are not letters, so they
 Now the case that surprises. Predict the pieces:
 
 ```bash
-lua5.4 -e 'for w in ("Do not stop: café, 2 cups"):gmatch("%a+") do
+lua -e 'for w in ("Do not stop: café, 2 cups"):gmatch("%a+") do
   io.write("[", w, "] ") end print()'
 ```
 
@@ -116,10 +116,10 @@ The boat leaves at six. The tea is hot and the bread is warm.
 Take the tea, take the bread, and do not miss the boat.
 ```
 
-1. Write `words.lua`, a module with `M.count(text)`. It makes the text lower case, walks its words with `gmatch("%a+")`, and returns the table of counts. Try it alone before going on: `lua5.4 -e 'local w = require("words") local c = w.count("The tea, the bread") print(c.the, c.tea, c.milk)'`. Predict the three values.
+1. Write `words.lua`, a module with `M.count(text)`. It makes the text lower case, walks its words with `gmatch("%a+")`, and returns the table of counts. Try it alone before going on: `lua -e 'local w = require("words") local c = w.count("The tea, the bread") print(c.the, c.tea, c.milk)'`. Predict the three values.
 2. Add `M.ranked(counts)`. It collects the names into a list, sorts the list with an order function (higher count first; for equal counts, the name that comes first in the alphabet), and returns the list.
-3. Write `main.lua`. It requires the module, counts `io.read("a")`, and prints the first 5 names with their counts, using `string.format("%-8s %3d", name, counts[name])`. Run `lua5.4 main.lua < note.txt`.
-4. Let the first word after the file name set how many lines are shown, with 5 when it is missing. Run `lua5.4 main.lua 3 < note.txt`.
+3. Write `main.lua`. It requires the module, counts `io.read("a")`, and prints the first 5 names with their counts, using `string.format("%-8s %3d", name, counts[name])`. Run `lua main.lua < note.txt`.
+4. Let the first word after the file name set how many lines are shown, with 5 when it is missing. Run `lua main.lua 3 < note.txt`.
 5. Predict, then change one thing: take `:lower()` out of `count`. What are the first two lines now? Put it back.
 6. Predict, then change one thing: replace the body of the order function with `return counts[a] >= counts[b]`. Run it twice. Put the right body back.
 
@@ -177,7 +177,7 @@ is the smaller of the two, so a short text does not print nil.
      print(string.format("%-8s %3d", name, counts[name]))
    end
 
-   lua5.4 main.lua < note.txt
+   lua main.lua < note.txt
 
    the        6
    and        2
@@ -197,7 +197,7 @@ is the smaller of the two, so a short text does not print nil.
    sorts before "and": in a comparison of strings, every capital
    letter comes before every small one.
 
-6. lua5.4: ./words.lua:16: invalid order function for sorting
+6. lua: ./words.lua:16: invalid order function for sorting
 
    For two words with equal counts, >= says "a before b" and also
    "b before a". No order can satisfy both, and the sort notices.
@@ -239,7 +239,7 @@ a: The function can be tried alone with any string, from the command line or a t
 - Writing `counts[w] + 1` with no `or 0`. The first time, the key is missing, and Lua stops with "attempt to perform arithmetic on a nil value (field '?')". Write `(counts[w] or 0) + 1`.
 - Sorting the map itself. `table.sort(counts)` sees no places 1, 2, 3 and does nothing. Collect the keys into a list and sort that.
 - Forgetting `:lower()`. `The` and `the` are counted apart. Lower the text before it is cut into words.
-- Running `lua5.4 main.lua note.txt` without the `<`. The program reads standard input, which is the keyboard, and waits. Ctrl+C stops it; then give it the file with `<`.
+- Running `lua main.lua note.txt` without the `<`. The program reads standard input, which is the keyboard, and waits. Ctrl+C stops it; then give it the file with `<`.
 - Comparing with `>=` or `<=` in an order function. Equal items must give false. Use `>` or `<`, and a second rule for ties.
 
 ## recap

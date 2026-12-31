@@ -28,7 +28,7 @@ The same one line, hi, in five languages:
 - C: `puts("hi")` in `hi.c`, built with gcc.
 - Rust: `println!("hi")` in `hi.rs`, built with rustc.
 - Python: `print("hi")` in `hi.py`, run by python3.
-- Lua: `print("hi")` in `hi.lua`, run by lua5.4.
+- Lua: `print("hi")` in `hi.lua`, run by lua.
 - Bash: `echo hi` in `hi.sh`, run by bash.
 
 Five spellings. Run strace on each, and the same line shows in every one: `write(1, "hi\n", 3)`. The languages differ in the work around it. C and Rust are compiled, so the work is in your own program, and they make few calls. Python, Lua and Bash text is run by a program, which loads its own libraries and reads your file first, so they make many more.
@@ -65,7 +65,7 @@ printf 'echo hi\n' > hi.sh
 rustc -o hi_rs hi.rs
 ```
 
-Predict which part of strace's lines will be the same. Then run `strace -e trace=write ./hi_rs > /dev/null`, and the same with `python3 hi.py`, `lua5.4 hi.lua` and `bash hi.sh` in place of `./hi_rs`.
+Predict which part of strace's lines will be the same. Then run `strace -e trace=write ./hi_rs > /dev/null`, and the same with `python3 hi.py`, `lua hi.lua` and `bash hi.sh` in place of `./hi_rs`.
 
 Last, `strace -c ./hi_c > /dev/null` prints a table whose last row is the total number of calls. Predict which of the five makes the most, then count them all.
 

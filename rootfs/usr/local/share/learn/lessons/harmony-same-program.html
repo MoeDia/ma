@@ -9,7 +9,7 @@
 <p class="term"><dfn>descriptor</dfn> a file descriptor: the small number the kernel gives an open file; 0 is input, 1 output, 2 errors</p>
 <p>strace shows each call as its name, the arguments in brackets, and the kernel&#x27;s answer after the equals sign. <code>write(1, &quot;hi\n&quot;, 3) = 3</code> says: write to file descriptor 1, the standard output, these 3 bytes (h, i and a newline). The kernel answers 3: all three written.</p>
 <p>The same one line, hi, in five languages:</p>
-<ul><li>C: <code>puts(&quot;hi&quot;)</code> in <code>hi.c</code>, built with gcc.</li><li>Rust: <code>println!(&quot;hi&quot;)</code> in <code>hi.rs</code>, built with rustc.</li><li>Python: <code>print(&quot;hi&quot;)</code> in <code>hi.py</code>, run by python3.</li><li>Lua: <code>print(&quot;hi&quot;)</code> in <code>hi.lua</code>, run by lua5.4.</li><li>Bash: <code>echo hi</code> in <code>hi.sh</code>, run by bash.</li></ul>
+<ul><li>C: <code>puts(&quot;hi&quot;)</code> in <code>hi.c</code>, built with gcc.</li><li>Rust: <code>println!(&quot;hi&quot;)</code> in <code>hi.rs</code>, built with rustc.</li><li>Python: <code>print(&quot;hi&quot;)</code> in <code>hi.py</code>, run by python3.</li><li>Lua: <code>print(&quot;hi&quot;)</code> in <code>hi.lua</code>, run by lua.</li><li>Bash: <code>echo hi</code> in <code>hi.sh</code>, run by bash.</li></ul>
 <p>Five spellings. Run strace on each, and the same line shows in every one: <code>write(1, &quot;hi\n&quot;, 3)</code>. The languages differ in the work around it. C and Rust are compiled, so the work is in your own program, and they make few calls. Python, Lua and Bash text is run by a program, which loads its own libraries and reads your file first, so they make many more.</p>
 <p>strace is not installed on this PC. <code>sudo xbps-install -S strace</code> adds it for this lesson, and <code>sudo xbps-remove strace</code> takes it away again.</p>
 <h2 id="example">example</h2>
@@ -29,7 +29,7 @@ printf &#x27;print(&quot;hi&quot;)\n&#x27; &gt; hi.py
 printf &#x27;print(&quot;hi&quot;)\n&#x27; &gt; hi.lua
 printf &#x27;echo hi\n&#x27; &gt; hi.sh
 rustc -o hi_rs hi.rs</pre></figure>
-<p>Predict which part of strace&#x27;s lines will be the same. Then run <code>strace -e trace=write ./hi_rs &gt; /dev/null</code>, and the same with <code>python3 hi.py</code>, <code>lua5.4 hi.lua</code> and <code>bash hi.sh</code> in place of <code>./hi_rs</code>.</p>
+<p>Predict which part of strace&#x27;s lines will be the same. Then run <code>strace -e trace=write ./hi_rs &gt; /dev/null</code>, and the same with <code>python3 hi.py</code>, <code>lua hi.lua</code> and <code>bash hi.sh</code> in place of <code>./hi_rs</code>.</p>
 <p>Last, <code>strace -c ./hi_c &gt; /dev/null</code> prints a table whose last row is the total number of calls. Predict which of the five makes the most, then count them all.</p>
 <details class="hint"><summary>show hint</summary><pre>gcc and rustc say nothing when all is well. &quot;No such file&quot; means a build line was skipped.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>All five show the same line, letter for letter: write(1, &quot;hi\n&quot;, 3) = 3.

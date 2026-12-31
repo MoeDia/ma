@@ -2,36 +2,110 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>pfetch, the system at a glance</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 7 min</p><h1>pfetch, the system at a glance</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Linux PC with 12 CPUs shows a load average of 6. A PC with 2 CPUs shows the same. Which one has processes waiting, and why does the same number mean different things? <span class="from">· <a href="why-slow.html">Why a PC feels slow: four things to look at</a></span></p><details><summary>show answer</summary><p>The one with 2 CPUs. Load average counts processes that are running or want to run. Six of them fit on twelve CPUs with room to spare, but on two CPUs four are always waiting. The number only has meaning next to the number of CPUs.</p></details></div><div class="quiz"><p>On this PC the volume pop-up shows 60 %, music is audible, but one program stays silent. Explain with the two volumes on the sound&#x27;s road, and say where to look. <span class="from">· <a href="sound-pipewire.html">Sound with PipeWire and wiremix</a></span></p><details><summary>show answer</summary><p>Each program&#x27;s stream has a volume of its own, before the sink&#x27;s volume that the keys change. The two are multiplied, so a stream at zero is silent whatever the keys do. Look at the playback tab of wiremix (Super+M) and raise or unmute that program.</p></details></div><div class="quiz"><p>On this PC <code>cat</code> is the program bat, which can print colours and frames. Why does <code>cat list.txt | wc -l</code> still count the lines correctly? <span class="from">· <a href="zoxide-eza-bat.html">cd, ls and cat, a little smarter</a></span></p><details><summary>show answer</summary><p>bat checks whether its output is a terminal. Into a pipe or a file it writes only the plain bytes of the file, with no colour codes and no frame.</p></details></div><h2 id="idea">idea</h2>
-<p>pfetch prints a small card about this PC: Void&#x27;s logo on the left, a few facts on the right. It is a quick way to see what you are running, for yourself or when someone asks.</p>
-<p>It is one short shell script, <code>/usr/bin/pfetch</code>, with no settings file. It reads its settings from environment variables, which this PC sets in <code>~/.bashrc</code>:</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>pfetch, the system at a glance</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Linux PC with 12 CPUs shows a load average of 6. A PC with 2 CPUs shows the same. Which one has processes waiting, and why does the same number mean different things? <span class="from">· <a href="why-slow.html">Why a PC feels slow: four things to look at</a></span></p><details><summary>show answer</summary><p>The one with 2 CPUs. Load average counts processes that are running or want to run. Six of them fit on twelve CPUs with room to spare, but on two CPUs four are always waiting. The number only has meaning next to the number of CPUs.</p></details></div><div class="quiz"><p>On this PC the volume pop-up shows 60 %, music is audible, but one program stays silent. Explain with the two volumes on the sound&#x27;s road, and say where to look. <span class="from">· <a href="sound-pipewire.html">Sound with PipeWire and wiremix</a></span></p><details><summary>show answer</summary><p>Each program&#x27;s stream has a volume of its own, before the sink&#x27;s volume that the keys change. The two are multiplied, so a stream at zero is silent whatever the keys do. Look at the playback tab of wiremix (Super+M) and raise or unmute that program.</p></details></div><div class="quiz"><p>On this PC <code>cat</code> is the program bat, which can print colours and frames. Why does <code>cat list.txt | wc -l</code> still count the lines correctly? <span class="from">· <a href="zoxide-eza-bat.html">cd, ls and cat, a little smarter</a></span></p><details><summary>show answer</summary><p>bat checks whether its output is a terminal. Into a pipe or a file it writes only the plain bytes of the file, with no colour codes and no frame.</p></details></div><h2 id="idea">idea</h2>
+<p>&quot;Which kernel are you on? How many packages? How long has it been running?&quot; Each answer exists on this PC, and each lives in a different place: one in a file under <code>/etc</code>, one in the kernel, one in a counter under <code>/proc</code>, one in the package database. Asking four places every time is tedious.</p>
+<p>pfetch asks them all and prints one card: Void&#x27;s logo on the left, a few facts on the right. It is useful for yourself, and it is what you paste when someone who helps you asks what you are running.</p>
+<p>Two things about it are worth more than the card.</p>
+<p>First, pfetch is not a compiled program. It is a shell script, a text file at <code>/usr/bin/pfetch</code> that <code>less</code> can show. Every fact on the card is fetched by a few lines you can read, and each one uses a file or a command you could use yourself. Nothing on the card is secret knowledge.</p>
+<p>Second, it has no settings file. It takes its settings from the environment, the list of variables every program receives from its parent. On this PC <code>~/.bashrc</code> exports three:</p>
 <figure class="code"><figcaption>text</figcaption><pre>export PF_INFO=&#x27;ascii os kernel uptime pkgs memory&#x27; PF_COL1=2 PF_COL2=7</pre></figure>
-<p class="term"><dfn>environment variable</dfn> a name with a value that a program receives from the shell that starts it, set with export</p>
-<ul><li><code>PF_INFO</code> lists what to print, in order: <code>ascii</code> is the logo, and each other word is one line. pfetch also knows <code>title</code> (your name and the computer&#x27;s), <code>host</code> (the machine&#x27;s model), <code>shell</code>, <code>editor</code>, <code>de</code> and <code>palette</code> (a strip of the terminal&#x27;s colours).</li><li><code>PF_COL1</code> is the colour of the names, <code>PF_COL2</code> the colour of the values: numbers 0 to 7 from the terminal&#x27;s palette. 2 is green, 7 is the plain text colour.</li></ul>
-<p>A word pfetch does not know is skipped without a message, so a typo just leaves a line out.</p>
+<p><code>PF_INFO</code> lists what to print, in order. <code>ascii</code> is the logo; each other word is one line. Besides the five used here, pfetch knows <code>title</code> (your user name and the PC&#x27;s name), <code>host</code> (the model of the main board), <code>shell</code>, <code>editor</code>, <code>de</code> (the desktop) and <code>palette</code> (a strip of the terminal&#x27;s colours).</p>
+<p><code>PF_COL1</code> is the colour of the names and <code>PF_COL2</code> the colour of the values: numbers 0 to 7 that pick from the terminal&#x27;s own eight colours. 2 is green here, and 7 is the plain text colour.</p>
+<p>Since the settings are variables, you can change them for a single run by writing them in front of the command, as with any program: <code>PF_COL1=4 pfetch</code>. The line in <code>~/.bashrc</code> is untouched, and the next plain <code>pfetch</code> looks as before.</p>
+<p class="term"><dfn>uptime</dfn> the time since the kernel was started. It counts on through sleep and ends at a restart or power off.</p>
 <h2 id="example">example</h2>
 <p>Print the card.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>pfetch</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>the Void logo, and beside it:
-os      Void Linux
-kernel  6.18.x
-uptime  1h 30m
-pkgs    948
-memory  902M / 3406M</pre></figure>
-<p>Your numbers will differ. <code>pkgs</code> counts the packages xbps has installed.</p>
+<figure class="code"><figcaption>output</figcaption><pre>    _______      os     Void Linux
+ _ \______ -     kernel 6.18.68_1
+| \  ___  \ |    uptime 8d 23h 32m
+| | /   \ | |    pkgs   930
+| | \___/ | |    memory 3175M / 30997M
+| \______ \_|
+ -_______\</pre></figure>
+<p>Your numbers differ. Now fetch four of the facts by hand, from the places pfetch reads.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rg PRETTY /etc/os-release
+uname -r
+cat /proc/uptime
+xbps-query -l | wc -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>PRETTY_NAME=&quot;Void Linux&quot;
+6.18.68_1
+775944.18 3231689.54
+930</pre></figure>
+<p>The system&#x27;s name is a line in a text file. The kernel reports its own version through <code>uname</code>. The first number in <code>/proc/uptime</code> is seconds since the start: 775,944 seconds are 8 days, 23 hours and 32 minutes. And <code>xbps-query -l</code> prints one line for each installed package, which <code>wc -l</code> counts.</p>
+<p>Now the case that surprises. The card is seven rows high. Ask how many lines pfetch printed.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>pfetch | wc -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>15</pre></figure>
+<p>Fifteen lines in seven rows. Look at the line that carries the first fact. <code>cat -A</code> shows the bytes a terminal would obey and not display: <code>␛</code> is the escape byte, <code>·</code> a space, <code>␊</code> the end of the line.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>pfetch | cat -A | rg Void</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>␛[m␛[7A␛[17C␛[32;1mos␛[m␛[2D␛[7C␛[37mVoid·Linux␛[m␊</pre></figure>
+<p>pfetch first prints the seven lines of the logo. Then <code>␛[7A</code> tells the terminal to move the cursor seven rows up, and <code>␛[17C</code> seventeen columns to the right. There it writes <code>os</code> in colour 2 (<code>␛[32;1m</code>) and <code>Void Linux</code> in colour 7 (<code>␛[37m</code>). Five facts go beside the logo that way, and three empty lines bring the cursor back below it: 7 + 5 + 3 = 15.</p>
+<h2 id="deeper">deeper</h2>
+<p>Where each line of the card comes from:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> /etc/os-release  --- PRETTY_NAME ----------+
+ the kernel  -------- uname -r -------------+
+ /proc/uptime  ------ seconds since start --+--&gt; pfetch --&gt; terminal
+ xbps  -------------- xbps-query -l, counted+     ^
+ /proc/meminfo  ----- six numbers, one sum -+     |
+                                                  |
+ the environment  --- PF_INFO  PF_COL1  PF_COL2 --+
+ (from ~/.bashrc)     what to print, in which colours</pre></figure>
+<p>The script is long because it knows many systems, but the part for each fact is short. Its sections are named after the words of <code>PF_INFO</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rg -n &#x27;^get_&#x27; /usr/bin/pfetch</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>101:get_title() {
+118:get_os() {
+285:get_kernel() {
+298:get_host() {
+367:get_uptime() {
+441:get_pkgs() {
+553:get_memory() {
+756:get_wm() {
+886:get_de() {
+896:get_shell() {
+901:get_editor() {
+907:get_palette() {
+922:get_ascii() {</pre></figure>
+<p><code>less +553 /usr/bin/pfetch</code> opens the script at the memory section. A comment there gives the sum it uses: the total, plus the memory-only files, minus what is free, minus the cache. That is a different sum from the one <code>free</code> uses, which is total minus available. The two programs read the same file, <code>/proc/meminfo</code>, at the same moment and print different numbers: above, pfetch said 3175M while <code>free -m</code> said 3307. Neither is wrong. &quot;Used memory&quot; has no single definition, and a number means something only when you know the sum behind it.</p>
+<p>Two more limits of the card. The <code>editor</code> and <code>shell</code> lines are not looked up anywhere: pfetch prints what the environment variables <code>VISUAL</code> or <code>EDITOR</code>, and <code>SHELL</code>, hold, so they show what is set, not what is installed. And a word in <code>PF_INFO</code> that pfetch does not know is skipped without any message. A typo does not give an error; it gives a card with a line missing.</p>
+<p>The environment explains one more thing. <code>~/.bashrc</code> is read when a terminal&#x27;s shell starts, and its exports are copied into every program started from that shell. Edit the export line, and the terminal you are in still holds the old values; a new terminal has the new ones.</p>
 <h2 id="exercise">exercise</h2>
-<p>Try a card with your name and the computer&#x27;s on top, without changing <code>~/.bashrc</code>: set <code>PF_INFO</code> for one run only.</p>
-<details class="hint"><summary>show hint</summary><pre>A variable written before a command, on the same line, applies to that command alone.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>PF_INFO=&#x27;ascii title os kernel uptime pkgs memory&#x27; pfetch
+<p>Use the one-run form, with the variables in front of the command, so that <code>~/.bashrc</code> stays as it is.</p>
+<ol><li>Predict first: what does <code>PF_INFO=&#x27;ascii os kernle uptime&#x27; pfetch</code> print? Look closely at the third word.</li><li>Print a card with the logo and three lines: the system, your shell and your editor.</li><li>Print the usual card with blue names. Blue is colour 4.</li><li>Change one thing: leave out the quotes, as in <code>PF_INFO=ascii os kernel pfetch</code>. Predict what happens before you press Enter.</li><li>Check the <code>pkgs</code> line by hand, and say what would make the two numbers differ for a moment.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>An unknown word is skipped. A variable in front of a command ends at the first space, unless quotes hold the value together; what follows the space is taken as the command.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The logo with two lines beside it, os and uptime. &quot;kernle&quot; is not
+   a word pfetch knows, so it is skipped. No error, exit code 0.
 
-The first line now reads your name @ the computer&#x27;s name. The next pfetch, without the variable in front, prints the usual card. To keep a change, edit the export line in ~/.bashrc with nvim and open a new terminal.</pre></details>
+2. PF_INFO=&#x27;ascii os shell editor&#x27; pfetch
+
+       _______      os     Void Linux
+    _ \______ -     shell  bash
+   | \  ___  \ |    editor nvim
+   ...
+
+3. PF_COL1=4 pfetch
+   The names os, kernel and the rest are blue; the values and the
+   next plain pfetch are as before.
+
+4. bash: os: command not found
+   The value of PF_INFO ended at the first space, so PF_INFO=ascii
+   was a variable for one command, and that command was &quot;os&quot;, with
+   the arguments kernel and pfetch. pfetch never ran.
+
+5. xbps-query -l | wc -l
+   It prints the same number as the pkgs line, because pfetch runs
+   the same command. They differ only if a package was installed or
+   removed between the two runs.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Where does pfetch get its settings from?</p><details><summary>show answer</summary><p>Environment variables, set on this PC by an export line in ~/.bashrc.</p></details></div>
-<div class="quiz"><p>Which variable chooses the lines pfetch prints?</p><details><summary>show answer</summary><p>PF_INFO</p></details></div>
-<div class="quiz"><p>What happens if PF_INFO holds a word pfetch does not know?</p><details><summary>show answer</summary><p>That word is skipped, silently.</p></details></div>
+<div class="quiz"><p>pfetch has no settings file. Where do its settings come from, and what does that make possible for a single run?</p><details><summary>show answer</summary><p>From environment variables such as PF_INFO, which it receives from the shell that starts it. On this PC they are exported in ~/.bashrc. Because they are ordinary variables, writing one in front of the command, as in <code>PF_COL1=4 pfetch</code>, changes it for that run only.</p></details></div>
+<div class="quiz"><p>pfetch&#x27;s card is seven rows high on the screen, yet <code>pfetch | wc -l</code> counts fifteen lines. How can a program put fifteen lines into seven rows?</p><details><summary>show answer</summary><p>It prints the seven lines of the logo, then sends the terminal an order to move the cursor seven rows up and some columns right, and writes the facts beside the logo. A terminal obeys such byte sequences without displaying them. The lines are all there; several share a row.</p></details></div>
+<div class="quiz"><p>pfetch and <code>free</code> both read /proc/meminfo on the same PC at the same moment and print different amounts of used memory. Is one of them wrong? Explain.</p><details><summary>show answer</summary><p>Neither. &quot;Used&quot; is not one number in the kernel&#x27;s file; each program works it out with its own sum. free takes total minus available. pfetch adds and subtracts six other entries. A memory number means something only together with the sum behind it.</p></details></div>
+<div class="quiz"><p>You change the PF_INFO line in ~/.bashrc, save, and run pfetch in the terminal you already had open. The card has not changed. Why, and what makes the change show?</p><details><summary>show answer</summary><p>The shell in that terminal read ~/.bashrc when it started and still holds the old value in its environment. A new terminal reads the file afresh. Running <code>. ~/.bashrc</code> in the old one also loads the new value.</p></details></div>
+<div class="quiz"><p>Name the place on a Void system where each of these comes from: the system&#x27;s name, the kernel version, the time since start, the number of packages.</p><details><summary>show answer</summary><p>The name is the PRETTY_NAME line in /etc/os-release. The kernel version comes from the kernel itself, through <code>uname -r</code>. The time since start is the first number in /proc/uptime, in seconds. The packages are the lines of <code>xbps-query -l</code>, counted.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Editing <code>~/.bashrc</code> and expecting the open terminal to change: it read the file when it started. Open a new terminal, or run <code>. ~/.bashrc</code>.</li><li>Forgetting the quotes around the list: <code>PF_INFO=ascii os</code> sets only <code>ascii</code> and then tries to run <code>os</code> as a command. Quote the whole list.</li><li>Looking for a settings file: pfetch has none. Everything is in the variables.</li></ul>
+<ul><li>Forgetting the quotes around the list. <code>PF_INFO=ascii os</code> sets only <code>ascii</code> and then tries to run <code>os</code> as a command. Quote the whole list.</li><li>A typo in <code>PF_INFO</code> and a search for the bug elsewhere. An unknown word is skipped in silence. Compare the words with the list in this lesson.</li><li>Editing <code>~/.bashrc</code> and expecting the open terminal to follow. It keeps the environment it was born with. Open a new one.</li><li>Taking the <code>memory</code> line for the number that matters when memory is short. It is one sum among several. Use <code>available</code> in <code>free -m</code> for that question.</li><li>Looking for a settings file under <code>~/.config</code>. There is none; the three variables are everything.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>pfetch is a shell script that gathers facts from <code>/etc/os-release</code>, <code>uname</code>, <code>/proc</code> and xbps and prints them beside Void&#x27;s logo.</li><li>Its settings are environment variables: <code>PF_INFO</code> for the lines, <code>PF_COL1</code> and <code>PF_COL2</code> for the colours, exported in <code>~/.bashrc</code>.</li><li>A variable in front of the command changes one run; an unknown word in <code>PF_INFO</code> is skipped without a message.</li><li>The card is drawn with cursor orders that the terminal obeys and does not show, which is how fifteen lines fit seven rows.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you learn how to update this PC with xbps.</p><button class="finish" data-id="pfetch" data-after="why-slow"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: updates. The pkgs line counts what is installed; you learn how all of it is brought up to date, and why that happens only when you ask.</p><button class="finish" data-id="pfetch" data-after="why-slow"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

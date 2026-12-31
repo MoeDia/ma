@@ -42,6 +42,10 @@ part 'lights'
 make -C "$src/src/lights" install PREFIX=/usr/local
 make -C "$src/src/lights" clean
 
+# the plain `lua` is Lua 5.4, the one the course teaches; Lua 5.1 only comes along with a
+# library of Neovim's and would otherwise take the name
+xbps-alternatives -g lua -s lua54
+
 # --- services -----------------------------------------------------------------
 for sv in dbus seatd turnstiled socklog-unix nanoklogd dhcpcd chronyd bluetoothd agetty-autologin-tty1 lights; do
     ln -sf "/etc/sv/$sv" /etc/runit/runsvdir/default/

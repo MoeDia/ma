@@ -23,7 +23,7 @@ print(title:upper(), title:sub(1, 3), title:sub(-2))
 print(string.format(&quot;%s has %d pages&quot;, title, 248))
 print(string.format(&quot;%-8s|%5d|%6.2f|&quot;, title, 248, 2 / 3))
 print(10 / 2, 10 // 3, 10 % 3)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 strings.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua strings.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro has 248 pages
 6	5
 KOKORO	Kok	ro
@@ -41,7 +41,7 @@ print(&quot;ten&quot; + 5)</pre></figure>
 105
 false
 249	nil
-lua5.4: plus.lua:5: attempt to add a &#x27;string&#x27; with a &#x27;number&#x27;</pre></figure>
+lua: plus.lua:5: attempt to add a &#x27;string&#x27; with a &#x27;number&#x27;</pre></figure>
 <p><code>+</code> means arithmetic, so <code>&quot;10&quot;</code> became the number 10. <code>..</code> means joining, so both numbers became text. <code>==</code> converts nothing. <code>&quot;ten&quot;</code> does not read as a number, so the last line stops the program. A few more lines follow on the screen and say where it stopped.</p>
 <h2 id="deeper">deeper</h2>
 <p>The string <code>&quot;café&quot;</code>, as Lua holds it:</p>
@@ -52,16 +52,16 @@ lua5.4: plus.lua:5: attempt to add a &#x27;string&#x27; with a &#x27;number&#x27
 <p>Every string function works on these bytes. <code>(&quot;café&quot;):sub(4, 4)</code> is one byte, the first half of <code>é</code>, which is no character at all. <code>(&quot;café&quot;):upper()</code> gives <code>CAFé</code>: it changes only the bytes of the letters a to z. For whole characters, Lua 5.4 has a small table of functions named <code>utf8</code>: <code>utf8.len(&quot;café&quot;)</code> is 4. This is the lesson on text as bytes again. Python hides the bytes behind characters, and Lua shows them.</p>
 <p>Integers and floats meet in three places where the simple story stops.</p>
 <p>An integer has 64 bits and no more. Python&#x27;s integers have no upper limit, but in Lua the largest is <code>math.maxinteger</code>, and one more wraps round to the smallest:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;print(math.maxinteger, math.maxinteger + 1)&#x27;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;print(math.maxinteger, math.maxinteger + 1)&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>9223372036854775807	-9223372036854775808</pre></figure>
 <p>A float has the same rounding errors as in Python, since it is the same 64 bits. But <code>print</code> shows only 14 digits, so the error is hidden:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;print(0.1 + 0.2, 0.1 + 0.2 == 0.3)&#x27;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;print(0.1 + 0.2, 0.1 + 0.2 == 0.3)&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>0.3	false</pre></figure>
 <p><code>string.format(&quot;%.17g&quot;, 0.1 + 0.2)</code> shows the stored value, <code>0.30000000000000004</code>.</p>
 <p><code>%d</code> takes a float only if it holds a whole value: <code>2.0</code> prints as 2, and <code>2.5</code> stops with &quot;number has no integer representation&quot;.</p>
 <p>Neovim runs another Lua, of the older 5.1 kind. There every number is a float, so <code>10 / 2</code> prints <code>5</code>, there is no <code>//</code> (write <code>math.floor(a / b)</code>), and no <code>utf8</code> table or <code>math.type</code>. <code>#</code>, <code>..</code> and <code>string.format</code> are the same in both.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Predict each value, then check with <code>lua5.4 -e &#x27;print(...)&#x27;</code>: <code>#&quot;Zürich&quot;</code>, <code>(&quot;Kokoro&quot;):sub(2, 4)</code>, <code>(&quot;Kokoro&quot;):sub(5, 99)</code>.</li><li>Write <code>card.lua</code>. Make a local <code>title</code> holding &quot;Ulysses&quot; and a local <code>pages</code> holding 730. With <code>string.format</code>, print <code>Ulysses has 730 pages</code>. Print the length of <code>title</code>. Then print the title padded to 10 places, followed by the number in 6 places.</li><li>The book is to be read in 30 days. Add one line that prints <code>pages / 30</code>, <code>pages // 30</code>, and the first of those again with one decimal. Predict all three.</li><li>Predict, then run: <code>print(&quot;7&quot; + 1, &quot;7&quot; .. 1, 7 .. &quot;&quot; == &quot;7&quot;, &quot;7&quot; == 7)</code>.</li><li>Run <code>lua5.4 -e &#x27;print(string.format(&quot;%d&quot;, 2.5))&#x27;</code> and read the error. Change <code>2.5</code> to <code>2.0</code> and predict the result.</li></ol>
+<ol><li>Predict each value, then check with <code>lua -e &#x27;print(...)&#x27;</code>: <code>#&quot;Zürich&quot;</code>, <code>(&quot;Kokoro&quot;):sub(2, 4)</code>, <code>(&quot;Kokoro&quot;):sub(5, 99)</code>.</li><li>Write <code>card.lua</code>. Make a local <code>title</code> holding &quot;Ulysses&quot; and a local <code>pages</code> holding 730. With <code>string.format</code>, print <code>Ulysses has 730 pages</code>. Print the length of <code>title</code>. Then print the title padded to 10 places, followed by the number in 6 places.</li><li>The book is to be read in 30 days. Add one line that prints <code>pages / 30</code>, <code>pages // 30</code>, and the first of those again with one decimal. Predict all three.</li><li>Predict, then run: <code>print(&quot;7&quot; + 1, &quot;7&quot; .. 1, 7 .. &quot;&quot; == &quot;7&quot;, &quot;7&quot; == 7)</code>.</li><li>Run <code>lua -e &#x27;print(string.format(&quot;%d&quot;, 2.5))&#x27;</code> and read the error. Change <code>2.5</code> to <code>2.0</code> and predict the result.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>Count bytes, not letters, and count from 1. For each sign ask what
 it means: + is arithmetic, .. is joining, == converts nothing. The
 widths in step 2 are %-10s and %6d.</pre></details>

@@ -16,13 +16,13 @@
 <p class="term"><dfn>room</dfn> a name on a Syncplay server. Everyone who gives the same server and the same room name is kept in step with each other.</p>
 <p>When one of you pauses, a message of a few bytes says &quot;paused at 12:31&quot;, and every player in the room pauses. The film never leaves anyone&#x27;s PC.</p>
 <h2 id="example">example</h2>
-<p>You need any video. A screen recording from <code>~/Videos/Recordings</code> will do; record ten seconds with <code>Super+R</code> if the folder is empty. First ask which program opens a video:</p>
+<p>You need any video. A screen recording from <code>~/Videos/Recordings</code> will do; if the folder is empty, press <code>Super+R</code>, wait a minute, and press it again. First ask which program opens a video:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>xdg-mime query default video/mp4</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>play.desktop</pre></figure>
 <p>Not mpv itself: <code>play</code>, a small script of this PC in <code>~/.local/bin</code>. It looks whether an mpv window is already open. If so, it hands the file to that window. If not, it starts mpv. Use it, with <code>Tab</code> to finish the file&#x27;s name:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>play ~/Videos/Recordings/</pre></figure>
 <table class="keys"><tr><td><kbd>Space</kbd></td><td>the picture stops; Space again and it runs</td></tr><tr><td><kbd>Right</kbd></td><td>5 seconds forward</td></tr><tr><td><kbd>9, 9, 0</kbd></td><td>a little quieter, then one step back up</td></tr><tr><td><kbd>q</kbd></td><td>mpv closes; press it while the picture still runs</td></tr></table>
-<p>While mpv runs, the terminal shows the tracks it found in the file and a line with the time that counts up. Now press the Up arrow and <code>Enter</code> to run the same <code>play</code> line again. Before you do: where does the film start?</p>
+<p>While mpv runs, the terminal prints nothing and waits; the prompt comes back when mpv closes. Now press the Up arrow and <code>Enter</code> to run the same <code>play</code> line again. Before you do: where does the film start?</p>
 <p>It starts where you pressed <code>q</code>, not at the beginning. On quitting, mpv wrote the position into a small file under <code>~/.local/state/mpv/watch_later</code>.</p>
 <p>Now the case that surprises. Leave the film playing, press <code>Super+Enter</code> for a second terminal, and run <code>play</code> there with another video, or the same one. Guess first: one mpv window, or two?</p>
 <p>One. The second <code>play</code> ended at once, and the window that was already open changed to the new file. Something told the running mpv what to do from outside. That is the mechanism Syncplay is built on.</p>
@@ -40,7 +40,7 @@
  never:    the film</pre></figure>
 <p>Each Syncplay keeps asking its mpv for the position and reports it to the server about once a second. The server passes the numbers round, and each Syncplay corrects its own player. If you are more than 1.5 seconds ahead of someone, your mpv is slowed to 95 % speed until you are level. More than 4 seconds ahead, it jumps back. More than 5 seconds behind, it jumps forward. That is why play and pause feel shared, though nothing but numbers is shared.</p>
 <p>It also explains the rule about files. The numbers are times, so both copies must show the same picture at the same time. Syncplay compares name, size and length and warns when they differ. Two releases of one film may be cut differently: the clocks agree and the scenes do not.</p>
-<p>The position that mpv remembers is filed under the full path of the film. Rename the file or move it to another folder, and mpv sees a film it has never played: it starts at the beginning. Nothing was lost; the old note just no longer matches.</p>
+<p>The position that mpv remembers is filed under the full path of the film. Rename the file or move it to another folder, and mpv sees a film it has never played: it starts at the beginning. Nothing was lost; the old note no longer matches.</p>
 <p>The other settings in <code>mpv.conf</code> are answers to how video works. A film is some 24 pictures a second, stored compressed, like an archive that must be unpacked while you watch. Unpacking is heavy arithmetic, and the graphics card has circuits for it; <code>hwdec=auto-safe</code> uses them and falls back to the processor for formats the card does not know. This screen shows 144 pictures a second, six for each picture of the film, and <code>video-sync=display-resample</code> nudges the film&#x27;s speed by a fraction of a percent so that the two clocks never drift. The memory cache holds up to 1 GiB ahead and 512 MiB behind the place you are watching.</p>
 <p>One limit of privacy: by default Syncplay tells the server, and the room, the name and size of your file. Its settings can send them scrambled or not at all.</p>
 <h2 id="exercise">exercise</h2>

@@ -49,7 +49,7 @@ rg -n 'Telemetry|HttpsOnly|PasswordManager' policies.json
 ```
 
 ```output
--rw-r--r-- 1 root root 5181 Dec 19 19:14 policies.json
+.rw-r--r-- 5.2k root 19 Dec 19:14 policies.json
 27:    "DisableTelemetry": true,
 34:    "PasswordManagerEnabled": false,
 70:    "HttpsOnlyMode": "enabled",
@@ -66,17 +66,14 @@ about:policies, Enter    the page of active rules
 
 It lists each rule under Policy Name with its value beside it, in the order of the file. A rule that Firefox could not apply would stand under Errors at the left.
 
-Last, the case that surprises: what uBlock Origin may do is written inside its own file. An extension is a zip archive, and the list of permissions is one small file in it. `-O` makes `bsdtar` print that file to the terminal, and `jq` picks one entry out of it.
+Last, the case that surprises: what uBlock Origin may do is written inside its own file. An extension is a zip archive, and the list of permissions is one small file in it. The folder holds one `.xpi` file for each extension, and the glob `uBlock0@*.xpi` fits the blocker's. `-O` makes `bsdtar` print the small file to the terminal, and `jq` picks one entry out of it.
 
 ```bash
 cd ~/.config/mozilla/firefox/*/extensions
-ls
-bsdtar -xOf uBlock0@raymondhill.net.xpi manifest.json | jq .permissions
+bsdtar -xOf uBlock0@*.xpi manifest.json | jq .permissions
 ```
 
 ```output
-78272b6fa58f4a1abaac99321d503a20@proton.me.xpi
-uBlock0@raymondhill.net.xpi
 [
   "alarms",
   "dns",

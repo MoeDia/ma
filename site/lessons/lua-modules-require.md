@@ -64,7 +64,7 @@ print(shapes.square, square)
 ```
 
 ```bash
-lua5.4 use.lua
+lua use.lua
 ```
 
 ```output
@@ -80,13 +80,13 @@ Now the case that surprises. Run the same program from your home folder:
 
 ```bash
 cd ~
-lua5.4 code/lua/use.lua
+lua code/lua/use.lua
 ```
 
 The output begins with these lines, and lists a few more places:
 
 ```output
-lua5.4: code/lua/use.lua:1: module 'shapes' not found:
+lua: code/lua/use.lua:1: module 'shapes' not found:
 	no field package.preload['shapes']
 	no file '/usr/share/lua/5.4/shapes.lua'
 	no file '/usr/share/lua/5.4/shapes/init.lua'
@@ -119,7 +119,7 @@ What `require(name)` does, in order:
  4. store what it returned in package.loaded["shapes"]; return that
 ```
 
-Every part is an ordinary value. `package.path` is a string of patterns with `;` between them, and `lua5.4 -e 'print(package.path)'` shows it. `package.loaded` is a table, and step 1 is a plain lookup in it. That is why a module is shared: every file that requires it is handed the one table from `package.loaded`, as every Python file that imports a module gets the one module. A change one file makes to a field is seen by all.
+Every part is an ordinary value. `package.path` is a string of patterns with `;` between them, and `lua -e 'print(package.path)'` shows it. `package.loaded` is a table, and step 1 is a plain lookup in it. That is why a module is shared: every file that requires it is handed the one table from `package.loaded`, as every Python file that imports a module gets the one module. A change one file makes to a field is seen by all.
 
 Because these are ordinary values, you can act on them. `package.loaded.shapes = nil` removes the entry, so the next `require` runs the file again and builds a new table. A program can add a place to search by putting a pattern in front: `package.path = "/home/you/code/lua/?.lua;" .. package.path`.
 
@@ -132,7 +132,7 @@ Neovim uses `require` unchanged and only searches elsewhere: in the `lua` folder
 ## exercise
 Work in `~/code/lua`.
 
-1. Write the module `mathx.lua` with one function on `M`: `double(n)` returns `n * 2`. Write `calc.lua`, which requires it and prints `mathx.double(21)`. Run `lua5.4 calc.lua`.
+1. Write the module `mathx.lua` with one function on `M`: `double(n)` returns `n * 2`. Write `calc.lua`, which requires it and prints `mathx.double(21)`. Run `lua calc.lua`.
 2. In `mathx.lua`, add a `local function secret()` that returns 1, and a line `total = 0` with no `local`. Predict what `print(mathx.secret, secret, total)` at the end of `calc.lua` shows.
 3. Put `print("mathx runs")` on the first line of `mathx.lua`. At the end of `calc.lua` add `local again = require("mathx")` and `print(again == mathx)`. Predict how often "mathx runs" appears.
 4. Predict, then change one thing: put `package.loaded.mathx = nil` on the line before `local again`. What changes, and why?
@@ -175,7 +175,7 @@ of the whole program. require looks in package.loaded first.
    built a new table. mathx still points at the old one.
 
 5. mathx runs
-   lua5.4: calc.lua:2: attempt to index a boolean value (local
+   lua: calc.lua:2: attempt to index a boolean value (local
    'mathx')
 
    The file ran but returned nothing, so require stored and
@@ -194,7 +194,7 @@ a: A file is run as one function, and its locals stay inside it. Only the return
 ```
 
 ```quiz
-q: `lua5.4 use.lua` works in the program's folder, but `lua5.4 code/lua/use.lua` from the home folder stops with "module 'shapes' not found". Why?
+q: `lua use.lua` works in the program's folder, but `lua code/lua/use.lua` from the home folder stops with "module 'shapes' not found". Why?
 a: `require` searches the patterns in `package.path`, and the one that finds your own files is `./?.lua`, which starts at the folder you stand in, not at the program's folder. From home, `./shapes.lua` does not exist.
 ```
 

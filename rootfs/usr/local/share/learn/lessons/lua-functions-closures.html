@@ -10,7 +10,7 @@
 <p>The third is an idea the Python lessons did not need. A function written inside another function may use the outer function&#x27;s locals, and it can go on using them after the outer function has returned.</p>
 <p class="term"><dfn>upvalue</dfn> a local variable of an outer function that an inner function uses. The inner function holds the variable itself, not a copy of the value it had at some moment.</p>
 <p class="term"><dfn>closure</dfn> a function value together with its upvalues. The variables stay alive as long as the function does, even when the call that made them has ended.</p>
-<p>This gives a function a memory of its own, with no global and no table. Each call of the outer function makes fresh locals, so each closure it returns has its own. Neovim&#x27;s config is full of this: a function is handed over now, to be called on a key press later, and it still sees the locals of the file that made it.</p>
+<p>This gives a function a memory of its own, with no global and no table. Each call of the outer function makes fresh locals, so each closure it returns has its own. Lua written for Neovim does this all the time: a function is handed over now, to be called later, on a key press or when a plugin loads, and it still sees the locals of the file that made it.</p>
 <p>Write <code>local function</code>, as you write <code>local</code> for every name. A bare <code>function name()</code> makes a global.</p>
 <h2 id="example">example</h2>
 <p>In <code>~/code/lua</code>, write <code>funcs.lua</code>. Predict the second and third lines of output:</p>
@@ -28,12 +28,12 @@ local function greet(name, greeting)
 end
 print(greet(&quot;you&quot;), greet(&quot;you&quot;, &quot;good night&quot;, &quot;extra&quot;))
 print(greet())</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 funcs.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua funcs.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>12	14
 12	end
 12
 hello, you	good night, you
-lua5.4: funcs.lua:11: attempt to concatenate a nil value (local &#x27;name&#x27;)</pre></figure>
+lua: funcs.lua:11: attempt to concatenate a nil value (local &#x27;name&#x27;)</pre></figure>
 <p>The first <code>print</code> shows both results. In the second, the call is not last in the list, so it gave one value. In the third, the extra brackets cut it to one. <code>greet(&quot;you&quot;)</code> left <code>greeting</code> as <code>nil</code>, and <code>or</code> put the default in. The argument <code>&quot;extra&quot;</code> was dropped without a word. <code>greet()</code> was allowed too: the call began, <code>name</code> held <code>nil</code>, and the error came from inside the function, at the join.</p>
 <p>Now a function that remembers. Write <code>counter.lua</code> and predict its first line:</p>
 <figure class="code"><figcaption>lua</figcaption><pre>local function counter()

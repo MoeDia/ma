@@ -2,66 +2,192 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Replaying a branch on newer work</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Replaying a branch on newer work</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, how does a loop written as <code>for k in f do</code> know when to stop? <span class="from">· <a href="lua-iterators-metatables.html">Lua iterators and metatables</a></span></p><details><summary>show answer</summary><p>It calls <code>f()</code> before each turn and puts the result in <code>k</code>. When the result is <code>nil</code>, or nothing is returned, the loop ends. No other value ends it, not <code>false</code> and not 0.</p></details></div><div class="quiz"><p>A Lua table holds <code>{ apples = 3, plums = 2 }</code>. Why does <code>#</code> give 0 for it, and how do you count its fields? <span class="from">· <a href="lua-tables-maps.html">Lua tables as maps</a></span></p><details><summary>show answer</summary><p><code>#</code> looks only for the places 1, 2, 3 of a list, and this table has none. Walk the table with <code>pairs</code> and add one to a counter each turn.</p></details></div><div class="quiz"><p>A function running in a <code>ProcessPoolExecutor</code> worker changes a global variable. What does the parent program see in that variable afterwards, and why? <span class="from">· <a href="concurrency-basics.html">Doing two things at once</a></span></p><details><summary>show answer</summary><p>Its old value. A worker is a separate process with its own memory; it changed its own copy. Only what the function returns is copied back to the parent.</p></details></div><h2 id="idea">idea</h2>
-<p>A branch <code>idea</code> began at commit <code>one</code>. Then <code>main</code> gained <code>two</code>. A merge would join the two lines with a commit of its own. A rebase instead lifts idea&#x27;s commits and sets them down again after <code>two</code>.</p>
-<p class="term"><dfn>rebase</dfn> replaying a branch&#x27;s commits on top of another commit, so the history is one straight line.</p>
-<p><code>git rebase main</code>, typed on <code>idea</code>, does it. Afterwards the log reads idea, two, one: a single line, and <code>main</code> can fast-forward to <code>idea</code> with <code>git merge idea</code>.</p>
-<p>The old <code>idea</code> commit is not edited. A commit&#x27;s name comes from its content and its parent, so on a new parent it must be a new commit. Git makes a copy on top of <code>two</code>, and the branch name moves to the copy. The old one lingers a while in the reflog, git&#x27;s list of where each branch stood, then goes.</p>
-<p class="term"><dfn>history rewrite</dfn> replacing commits with new ones that have new names, as a rebase does; never do it to commits others already have.</p>
-<p>Rebase only your own branch, before others take it. If a friend already has <code>idea</code>, the rebased copies and their commits no longer match. For a branch others have, bring <code>main</code> in with <code>git merge main</code> instead: it adds a commit and rewrites nothing.</p>
-<p>When both sides changed the same line, a rebase stops with a conflict. Fix the file, <code>git add</code> it, then <code>git rebase --continue</code>. <code>git rebase --abort</code> puts everything back as it was before.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Replaying a branch on newer work</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, how does a loop written as <code>for k in f do</code> know when to stop? <span class="from">· <a href="lua-iterators-metatables.html">Lua iterators and metatables</a></span></p><details><summary>show answer</summary><p>It calls <code>f()</code> before each turn and puts the result in <code>k</code>. When the result is <code>nil</code>, or nothing is returned, the loop ends. No other value ends it, not <code>false</code> and not 0.</p></details></div><div class="quiz"><p>A Lua table holds <code>{ apples = 3, plums = 2 }</code>. Why does <code>#</code> give 0 for it, and how do you count its fields? <span class="from">· <a href="lua-tables-maps.html">Lua tables as maps</a></span></p><details><summary>show answer</summary><p><code>#</code> looks only for the places 1, 2, 3 of a list, and this table has none. Walk the table with <code>pairs</code> and add one to a counter each turn.</p></details></div><div class="quiz"><p>A function running in a <code>ProcessPoolExecutor</code> worker changes a global variable. What does the parent program see in that variable afterwards, and why? <span class="from">· <a href="concurrency-basics.html">Doing two things at once</a></span></p><details><summary>show answer</summary><p>Its old value. A worker is a separate process with its own memory; it changed its own copy. Only what the function returns is copied back to the parent.</p></details></div><h2 id="idea">idea</h2>
+<p>A branch <code>idea</code> began at some commit of <code>main</code>. While you worked on it, <code>main</code> gained a commit of its own. You know one way to bring the two lines together: a merge, which makes a commit with two parents. The history then shows a fork and a join for every small branch, for ever. Often you would rather have the history you would have had if you had started the branch today: one straight line, your commits after main&#x27;s newest.</p>
+<p class="term"><dfn>replay</dfn> to take the change one commit made, the difference between it and its parent, and make the same change on top of another commit. The result is a new commit.</p>
+<p class="term"><dfn>rebase</dfn> <code>git rebase main</code>, typed on a branch: git finds the commit where the branch left <code>main</code>, replays each of the branch&#x27;s commits since then, in order, on top of main&#x27;s newest commit, and then moves the branch name to the last copy.</p>
+<p>A rebase does not move commits, because nothing can. A commit&#x27;s name is a hash of its content, and its parent&#x27;s name is part of that content. The same change on a new parent is therefore a new commit with a new name. The old commits stay in the store, unchanged, with no branch leading to them.</p>
+<p>Afterwards <code>main</code> can be fast-forwarded to the branch: <code>git switch main</code>, then <code>git merge idea</code>. No merge commit is needed, because the branch now starts at main&#x27;s newest commit.</p>
+<p>Each replayed commit is a small merge, so each can stop with a conflict. You settle it as in a merge: edit the file, <code>git add</code> it, then <code>git rebase --continue</code>. <code>git rebase --abort</code> puts everything back as it was before the rebase began.</p>
+<p class="term"><dfn>ORIG_HEAD</dfn> a name git sets just before a rebase, a merge or a reset moves a branch: the commit the branch stood on before. <code>git reset --hard ORIG_HEAD</code> undoes a finished rebase.</p>
+<p>One rule limits all this. Rebase only commits that nobody else has. The remote, and anyone who fetched from it, still hold the old commits. Your branch no longer leads to them, so the two histories part. For a branch others have, bring <code>main</code> in with <code>git merge main</code>: it adds a commit and replaces none.</p>
 <h2 id="example">example</h2>
-<p>A fresh repository where <code>main</code> moves on while <code>idea</code> is being written:</p>
+<p>A new repository in which <code>main</code> moves on while <code>idea</code> is being written:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git
-git init -q -b main replay
+git init -q replay
 cd replay
-echo one &gt; a.txt
-git add a.txt
-git commit -q -m &quot;one&quot;
+echo &quot;bread&quot; &gt; list.txt
+git add list.txt
+git commit -q -m &quot;start the list&quot;
 git switch -q -c idea
-echo idea &gt; b.txt
-git add b.txt
-git commit -q -m &quot;idea&quot;
+echo &quot;tea&quot; &gt; drinks.txt
+git add drinks.txt
+git commit -q -m &quot;add tea&quot;
+echo &quot;milk&quot; &gt;&gt; drinks.txt
+git commit -q -am &quot;add milk&quot;
 git switch -q main
-echo two &gt;&gt; a.txt
-git commit -q -am &quot;two&quot;
+echo &quot;butter&quot; &gt;&gt; list.txt
+git commit -q -am &quot;add butter&quot;
 git switch -q idea
-git rebase main
-git log --format=%s</pre></figure>
+git log --oneline --graph --all</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>* 9d217c7 (HEAD -&gt; idea) add milk
+* 1608d77 add tea
+| * c36eaf0 (main) add butter
+|/  
+* 257e171 start the list</pre></figure>
+<p>Your codes differ, here and below. Write down the code of your <code>add tea</code>. Now replay, and predict which lines of the graph keep their code:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git rebase main
+git log --oneline --graph --all
+git log --oneline ORIG_HEAD</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Successfully rebased and updated refs/heads/idea.
-idea
-two
-one</pre></figure>
-<p><code>git reflog -n 3</code> lists the last moves, the rebase among them.</p>
-<h2 id="exercise">exercise</h2>
-<p>First, guess: in the example, before <code>git rebase main</code>, which commit stood on top of <code>git log</code> on <code>idea</code>? And after?</p>
-<p>Then, in <code>~/code/git/proj</code>, make a branch <code>lamp</code> with one commit that adds <code>lamp.txt</code>. Go back to <code>main</code> and commit a new file <code>news.txt</code>. Go back to <code>lamp</code>, replay it on <code>main</code>, and look at the last two messages in the log. Then bring <code>lamp</code> into <code>main</code>.</p>
-<p>Last, say why: a friend pulled your branch yesterday. Today you rebase it and push. What goes wrong for the friend, and which command was the safer way to bring <code>main</code> in?</p>
-<details class="hint"><summary>show hint</summary><pre>The replayed commit goes after main&#x27;s newest one.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Before: idea on top, then one; two was not on that line. After: idea, two, one.
-
-git switch -c lamp
-echo lamp &gt; lamp.txt
-git add lamp.txt
-git commit -q -m &quot;lamp&quot;
-git switch main
-echo news &gt; news.txt
-git add news.txt
-git commit -q -m &quot;news&quot;
-git switch lamp
+* a615a17 (HEAD -&gt; idea) add milk
+* a28dc0d add tea
+* c36eaf0 (main) add butter
+* 257e171 start the list
+9d217c7 add milk
+1608d77 add tea
+257e171 start the list</pre></figure>
+<p>One straight line. The two commits of <code>main</code> kept their codes. <code>add tea</code> and <code>add milk</code> have new ones: they are copies, made on top of <code>add butter</code>. The last three lines show the old pair, reached through <code>ORIG_HEAD</code>. They still exist, and their line still starts at <code>start the list</code>. Finish as planned:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch -q main
+git merge idea
+git branch -d idea</pre></figure>
+<p>Git answers <code>Fast-forward</code>, and the branch name is deleted.</p>
+<p>Now a conflict. A branch changes the butter, and so does <code>main</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch -q -c evening
+echo &quot;salted butter&quot; &gt;&gt; list.txt
+git commit -q -am &quot;add salted butter&quot;
+git switch -q main
+echo &quot;olive oil&quot; &gt;&gt; list.txt
+git commit -q -am &quot;add olive oil&quot;
+git switch -q evening
 git rebase main
-git log --format=%s -n 2      lamp, then news
-git switch main
-git merge lamp                Fast-forward
+cat list.txt</pre></figure>
+<p>Among the lines git prints is <code>CONFLICT (content): Merge conflict in list.txt</code>, and the file reads:</p>
+<figure class="code"><figcaption>output</figcaption><pre>bread
+butter
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+olive oil
+||||||| parent of b9f502e (add salted butter)
+=======
+salted butter
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; b9f502e (add salted butter)</pre></figure>
+<p>Look at which side is called <code>HEAD</code>. You stand on <code>evening</code>, yet <code>HEAD</code> is main&#x27;s line, the olive oil. In a rebase git builds the new line starting from <code>main</code>, and your commit is the thing being brought in. The sides are the other way round from a merge. Both lines are wanted here, so open <code>list.txt</code> in Neovim, delete the four marker lines, and save. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add list.txt
+git rebase --continue</pre></figure>
+<p>Neovim opens with the commit&#x27;s message; <code>:wq</code> keeps it. Git ends with <code>Successfully rebased and updated refs/heads/evening.</code></p>
+<h2 id="deeper">deeper</h2>
+<p>The first rebase of the example, as commits:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> before:
+            1608d77 --- 9d217c7   &lt;-- idea
+           / add tea    add milk
+  257e171
+           \
+            c36eaf0   &lt;-- main
+            add butter
 
-The friend&#x27;s commits are the old copies, so their branch and yours no longer line up. git merge main would have added a commit and rewritten nothing.</pre></details>
+ after git rebase main, typed on idea:
+
+            1608d77 --- 9d217c7   no branch leads here now
+           /
+  257e171
+           \
+            c36eaf0 --- a28dc0d --- a615a17   &lt;-- idea
+            ^ main      add tea     add milk
+                        copies: new parent, so new names</pre></figure>
+<p><code>git cat-file -p</code> on the old and the new <code>add tea</code> shows what a copy is. The message and the author line are the same. The parent differs. The tree differs too: the new commit&#x27;s files include the butter, which the old one never had. The committer line carries a new time, since git records who made a commit and when, apart from who wrote the change.</p>
+<p>Each replay uses the three-version rule of a merge. The base is the old parent of the commit being replayed. One side is where the new line has got to. The other side is the commit itself. That is why the middle part of the markers says &quot;parent of&quot;, and why <code>HEAD</code> is the new line.</p>
+<p>While a rebase runs, <code>HEAD</code> points at no branch. Git builds the copies first and moves the branch name only at the very end. So an abort is safe: the branch name never moved, and the copies made so far are dropped. The unfinished state is kept in the folder <code>.git/rebase-merge</code>, as a waiting merge is kept in <code>MERGE_HEAD</code>.</p>
+<p>The old commits are what the lesson on undoing called commits left behind. The reflog leads to them for weeks. After that git may clear them away.</p>
+<p>Now the rule about sharing, from the mechanism. Suppose <code>idea</code> was pushed before the rebase. The remote&#x27;s <code>idea</code> points at the old commits. Yours points at the copies, which do not descend from them. Moving the remote&#x27;s name would not be a fast-forward, so <code>git push</code> is refused, as in the lesson on remotes.</p>
+<p>There is one case where a rebase is the right tool with a remote. You have commits you never pushed, and the remote has new ones. Plain <code>git pull</code> stops and asks how to join them. <code>git pull --rebase</code> fetches and then replays your unpushed commits on top of <code>origin/main</code>. Nobody else has those commits, so nothing shared is replaced, and the next <code>git push</code> is a fast-forward.</p>
+<p>A rebase that ends without a conflict proves as little as a clean merge. Every copy is a state of the files that never existed before and was never run. Run the program afterwards.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/git/replay</code>, on <code>main</code>, after the example.</p>
+<ol><li>Predict first: you rebased <code>idea</code> in the example. Which lines will differ between <code>git cat-file -p</code> of your old <code>add tea</code> and of the new one, and which will be the same? Check with the two codes from your screen.</li><li>Bring <code>evening</code> into <code>main</code> and delete the branch. Then make a branch <code>lamp</code> with one commit that adds a file <code>lamp.txt</code>. Go back to <code>main</code> and commit a new file <code>news.txt</code>. Switch to <code>lamp</code>. Predict the first two lines of <code>git log --oneline</code> now, and the first three after <code>git rebase main</code>. Then run both.</li><li>Undo the rebase with <code>git reset --hard ORIG_HEAD</code> and look at <code>git log --oneline --graph --all</code>. Then rebase again, fast-forward <code>main</code> to <code>lamp</code>, and delete <code>lamp</code>.</li><li>Give the repository a remote and a second user: <code>git init -q --bare ../replay.git</code>, then <code>git remote add origin ../replay.git</code>, <code>git push -q -u origin main</code>, and <code>git clone -q ../replay.git ../replay2</code>. In <code>replay2</code>, add the line <code>jam</code> to <code>list.txt</code>, commit and push. Back in <code>replay</code>, add the line <code>juice</code> to <code>drinks.txt</code> and commit. Predict what <code>git pull</code> does now. Run it.</li><li>Run <code>git pull --rebase</code>, then <code>git log --oneline -n 3</code>, then <code>git push</code>. Which commit has a new code, and why was it safe to replace?</li><li>Say why. You pushed a branch yesterday and a friend fetched it. Today you rebase it on <code>main</code>. What does <code>git push</code> answer, and what would you have typed to bring <code>main</code> in without that trouble?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A copy has the same change and message, on another parent. In step
+2, a branch&#x27;s log shows only commits it leads to. In step 4, each
+side has a commit the other lacks.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The tree and parent lines differ, and the time at the end of
+   the committer line. The author line and the message are the
+   same. The new commit has another parent, and its files include
+   main&#x27;s butter, so its tree is another object.
+
+2. git switch -q main
+   git merge -q evening
+   git branch -d evening
+   git switch -q -c lamp
+   echo &quot;lamp&quot; &gt; lamp.txt
+   git add lamp.txt
+   git commit -q -m &quot;add lamp&quot;
+   git switch -q main
+   echo &quot;news&quot; &gt; news.txt
+   git add news.txt
+   git commit -q -m &quot;add news&quot;
+   git switch -q lamp
+   git log --oneline -n 2      add lamp, add salted butter
+   git rebase main
+   git log --oneline -n 3      add lamp, add news, add salted butter
+
+   Before, lamp did not lead to &quot;add news&quot; at all. After, the
+   copy of &quot;add lamp&quot; sits on top of it, with a new code.
+
+3. git reset --hard ORIG_HEAD
+   git log --oneline --graph --all
+
+   * 2ea285c (HEAD -&gt; lamp) add lamp
+   | * 63bb3e7 (main) add news
+   |/  
+   * bd10239 add salted butter
+
+   The fork is back, with the old code of &quot;add lamp&quot;: the name
+   lamp points at the old commit again. Then:
+
+   git rebase main
+   git switch -q main
+   git merge lamp              Fast-forward
+   git branch -d lamp
+
+4. cd ../replay2
+   echo &quot;jam&quot; &gt;&gt; list.txt
+   git commit -q -am &quot;add jam&quot;
+   git push -q
+   cd ../replay
+   echo &quot;juice&quot; &gt;&gt; drinks.txt
+   git commit -q -am &quot;add juice&quot;
+   git pull
+
+   It fetches, then stops:
+   fatal: Need to specify how to reconcile divergent branches.
+
+   main has &quot;add juice&quot;, origin/main has &quot;add jam&quot;, and neither
+   can be slid onto the other. git status says the two have
+   diverged.
+
+5. git pull --rebase
+   git log --oneline -n 3      add juice, add jam, add lamp
+   git push
+
+   &quot;add juice&quot; has a new code: it was replayed on top of &quot;add
+   jam&quot;. It existed only in this repository, so no one holds the
+   old one. The push is a fast-forward and is accepted.
+
+6. ! [rejected]  idea -&gt; idea (non-fast-forward)
+   The remote and the friend hold the old commits, and your
+   copies do not descend from them. git merge main, typed on the
+   branch, would have added one commit on top of the old ones,
+   and the push would have been a fast-forward.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command replays the branch you stand on after main?</p><details><summary>show answer</summary><p><code>git rebase main</code></p></details></div>
-<div class="quiz"><p>Does a rebase edit the old commits or make new ones?</p><details><summary>show answer</summary><p>It makes new ones, with new names.</p></details></div>
-<div class="quiz"><p>Which command carries on after you fix a conflict mid-rebase?</p><details><summary>show answer</summary><p><code>git rebase --continue</code></p></details></div>
+<div class="quiz"><p>After <code>git rebase main</code> on a branch, the branch&#x27;s commits have new codes. Why can git not keep the old ones?</p><details><summary>show answer</summary><p>A commit&#x27;s name is a hash of its content, and the content includes its parent&#x27;s name. Replayed on a new parent, each commit is a new object with a new name. The old commits stay in the store, unchanged.</p></details></div>
+<div class="quiz"><p>In git, a branch <code>idea</code> has two commits and <code>main</code> has one that <code>idea</code> lacks. What does the history look like after <code>git merge idea</code> on main, and what after <code>git rebase main</code> on idea followed by a fast-forward of main?</p><details><summary>show answer</summary><p>The merge adds a commit with two parents, so the history shows a fork and a join. The rebase copies idea&#x27;s two commits onto main&#x27;s newest commit, so the history is one straight line with no merge commit.</p></details></div>
+<div class="quiz"><p>During <code>git rebase main</code> on your branch, a conflict shows <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> above one version. Whose version is that, and why?</p><details><summary>show answer</summary><p>main&#x27;s side, not yours. A rebase builds the new line starting at main&#x27;s newest commit and brings your commits in one at a time, so <code>HEAD</code> is the new line so far and the other side is your commit.</p></details></div>
+<div class="quiz"><p>You rebased a git branch and regret it. Is the old state lost, and how do you get it back?</p><details><summary>show answer</summary><p>It is not lost. The old commits are still in the store, and <code>ORIG_HEAD</code> and the reflog lead to them. <code>git reset --hard ORIG_HEAD</code> points the branch at its old commit again.</p></details></div>
+<div class="quiz"><p>Why is it safe to run <code>git pull --rebase</code> when you have unpushed commits, but harmful to rebase a branch you pushed yesterday?</p><details><summary>show answer</summary><p>A rebase replaces commits with copies. Unpushed commits exist only in your repository, so nobody is left holding the old ones. Pushed commits are in the remote and in other people&#x27;s clones, and your copies no longer descend from them.</p></details></div>
+<div class="quiz"><p>A git rebase stopped at a conflict and you would rather not settle it now. What do you type, and why does it lose nothing?</p><details><summary>show answer</summary><p><code>git rebase --abort</code>. Git moves the branch name only at the very end of a rebase, so the branch still points at its old commits; the abort only drops the copies made so far.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Rebasing a branch others already have. Their copies no longer match yours. Merge instead.</li><li>Typing <code>git rebase main</code> while standing on <code>main</code>. It has nothing to replay. Switch to your branch first.</li><li>Stopping at a conflict. Git says a rebase is in progress. Fix the file, <code>git add</code> it, then <code>git rebase --continue</code>, or <code>git rebase --abort</code> to undo.</li></ul>
+<ul><li>Rebasing a branch others already have. Their commits and your copies part ways, and your push is refused. Merge <code>main</code> into the branch.</li><li>Typing <code>git rebase main</code> while standing on <code>main</code>. Git answers that the branch is up to date, because there is nothing to replay. Switch to your branch first.</li><li>Reading the conflict markers as in a merge. In a rebase <code>HEAD</code> is the branch you replay onto, and the lower part is your own commit.</li><li>Leaving a rebase half done. <code>git status</code> says a rebase is in progress, and new commits land on no branch. Finish with <code>git rebase --continue</code>, or go back with <code>git rebase --abort</code>.</li><li>Trusting a clean rebase. The copies were never run. Test after it, as after a merge.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A rebase replays a branch&#x27;s commits on top of another commit and moves the branch name to the copies; the history becomes one line.</li><li>The copies are new commits with new names; the old ones stay in the store, and <code>ORIG_HEAD</code> and the reflog lead back to them.</li><li>Each replay is a small merge and can conflict; <code>HEAD</code> is then the new line and the other side is your commit.</li><li>Rebase only commits nobody else has; for a shared branch, merge.</li><li><code>git pull --rebase</code> replays your unpushed commits after the remote&#x27;s new ones.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: your own Neovim config, read line by line.</p><button class="finish" data-id="git-rebase" data-after="lua-iterators-metatables"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: your own Neovim config, read line by line, with the Lua you now know.</p><button class="finish" data-id="git-rebase" data-after="lua-iterators-metatables"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

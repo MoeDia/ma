@@ -2,15 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ORDER BY sorts, LIMIT keeps the first few</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>ORDER BY sorts, LIMIT keeps the first few</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word keeps only the rows that match a condition? <span class="from">· <a href="sql-where.html">WHERE keeps the rows that match</a></span></p><details><summary>show answer</summary><p>WHERE</p></details></div><div class="quiz"><p>Which key in Neovim searches the text of every file? <span class="from">· <a href="coding-session.html">A coding session, start to finish</a></span></p><details><summary>show answer</summary><p>Space g</p></details></div><div class="quiz"><p>A file holds three lines. What is the difference between <code>echo $(cat file)</code> and <code>echo &quot;$(cat file)&quot;</code>? <span class="from">· <a href="bash-substitution.html">A command inside a command</a></span></p><details><summary>show answer</summary><p>Unquoted, the output is split into words at spaces and line ends, and <code>echo</code> prints the words on one line with spaces between. In double quotes the text stays one word with its line ends inside, so three lines are printed.</p></details></div><h2 id="idea">idea</h2>
-<p>A table has no order of its own. Without ORDER BY the database hands rows back in whatever order is quickest, and that order can change. ORDER BY says which column decides. ASC, the default, is smallest first; DESC is largest first.</p>
-<p class="term"><dfn>ORDER BY</dfn> ORDER BY column [ASC | DESC]: sort the answer by that column</p>
-<p class="term"><dfn>LIMIT</dfn> LIMIT n: keep only the first n rows of the answer</p>
-<p>Text sorts by the language rules the database was made with. On this PC that is en_US.UTF-8, where capitals and small letters sort together: &#x27;apple&#x27; comes before &#x27;Zebra&#x27;. In psql, <code>\l</code> lists your databases, and its Collate column shows the rules each one uses.</p>
-<p>The parts are always written in this order: SELECT, FROM, WHERE, ORDER BY, LIMIT. <code>ORDER BY author, year</code> sorts by author, and by year among books by the same author. <code>OFFSET 3</code> skips the first three rows: <code>LIMIT 3 OFFSET 3</code> is the second page of three.</p>
-<p>The database runs the parts in a different order from the one you write. It reads FROM, then WHERE, then SELECT, then ORDER BY, and LIMIT last. So LIMIT always cuts the sorted answer, never the table. NULL counts as larger than any value: last with ASC, first with DESC.</p>
+<main><article><p class="label">programming · 26 min</p><h1>ORDER BY sorts, LIMIT keeps the first few</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A SQL table of books has six rows. <code>WHERE year &lt; 1920</code> keeps four of them and <code>WHERE NOT year &lt; 1920</code> keeps one. What is true of the sixth row, and why is it in neither answer? <span class="from">· <a href="sql-where.html">WHERE keeps the rows that pass a test</a></span></p><details><summary>show answer</summary><p>Its year is NULL. A comparison with NULL is unknown, and NOT unknown is still unknown. WHERE keeps a row only when the condition is true, so the row fails both.</p></details></div><div class="quiz"><p>Which key in Neovim searches the text of every file? <span class="from">· <a href="coding-session.html">A coding session, start to finish</a></span></p><details><summary>show answer</summary><p>Space g</p></details></div><div class="quiz"><p>A script of twenty lines needs root for one line. Why is <code>sudo</code> on that one line better than running the whole script with sudo? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>Under sudo every line runs as root, which passes all permission checks: a slip in any of the twenty lines can harm any file on the PC, and files the script makes belong to root. With sudo on one line, the other nineteen run as you and stop at your own files.</p></details></div><h2 id="idea">idea</h2>
+<p>A Python list has an order: the order in which the values went in. A table has none. It is a set of rows, and with no instruction the server hands them back in the order it comes upon them. That often looks like the order of the INSERT, which is the trap: the example shows it change. When the order matters, the query must say so.</p>
+<p class="term"><dfn>ORDER BY</dfn> <code>ORDER BY column</code>: sort the answer by that column, smallest first. <code>DESC</code> after the column turns it round, largest first. <code>ORDER BY author, year</code> sorts by author, and by year among rows with the same author.</p>
+<p class="term"><dfn>LIMIT</dfn> <code>LIMIT n</code>: keep only the first n rows of the answer. <code>OFFSET m</code> before the count skips m rows: <code>LIMIT 3 OFFSET 3</code> is the second page of three.</p>
+<p>The parts are written in one order and worked out in another:</p>
+<figure class="code"><figcaption>text</figcaption><pre>written:      SELECT list  FROM  WHERE  ORDER BY  LIMIT
+worked out:   FROM  WHERE  list  ORDER BY  LIMIT</pre></figure>
+<p>Three things follow from the second line. ORDER BY comes after the list, so it may use a name that <code>AS</code> made there, which WHERE may not. LIMIT comes last, so it cuts the sorted answer and never the table: &quot;the three newest&quot; means sort all, then keep three. And a LIMIT with no ORDER BY cuts an answer whose order nobody promised: you get some three rows.</p>
+<p>Two rules of sorting differ from Python&#x27;s. A NULL has no place among the values, so PostgreSQL puts it as if it were larger than all of them: last when the smallest comes first, and first with DESC. <code>NULLS LAST</code> or <code>NULLS FIRST</code> after a column says otherwise. And text is sorted by the rules of a language, not by the numbers of its characters. On this PC that is en_US.UTF-8, where capitals and small letters sort together: <code>apple</code> comes before <code>Zebra</code>. Python&#x27;s <code>sorted</code> puts <code>Zebra</code> first.</p>
 <h2 id="example">example</h2>
-<p>The same five books, newest first, and only the top three. Save this as <code>~/code/sql/newest.sql</code>:</p>
+<p>The six books again, and a question: the three newest. In <code>~/code/sql</code>, copy <code>before.sql</code> to <code>newest.sql</code> with <code>cp before.sql newest.sql</code>, and change its last line:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS books;
 CREATE TABLE books (title text, author text, year int);
 INSERT INTO books VALUES
@@ -18,34 +20,112 @@ INSERT INTO books VALUES
   (&#x27;The Book of Five Rings&#x27;, &#x27;Miyamoto Musashi&#x27;, 1645),
   (&#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;, 1914),
   (&#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;, 1906),
-  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915);
+  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915),
+  (&#x27;The Tale of the Bamboo Cutter&#x27;, NULL, NULL);
 SELECT title, year FROM books ORDER BY year DESC LIMIT 3;</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
-psql -q -f newest.sql</pre></figure>
+<p>Guess the three titles before you run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>psql -q -f newest.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>             title             | year
+-------------------------------+------
+ The Tale of the Bamboo Cutter |
+ No Longer Human               | 1948
+ Rashomon                      | 1915
+(3 rows)</pre></figure>
+<p>The tale is no newer than the others: its year is NULL, and with DESC the NULLs come first. LIMIT then cut after three rows and pushed Kokoro out. Type <code>psql</code>, and say in the query where the missing values belong:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title, year FROM books
+ORDER BY year DESC NULLS LAST LIMIT 3;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>      title      | year
 -----------------+------
  No Longer Human | 1948
  Rashomon        | 1915
  Kokoro          | 1914
 (3 rows)</pre></figure>
+<p>Now the second surprise: the table itself has no order. Stay in psql and type three statements. The first is a LIMIT with no ORDER BY. The second is an <code>UPDATE</code>, the next lesson&#x27;s subject; this one sets the year of one book to the value it already has. The third asks the first question again:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title FROM books LIMIT 2;
+UPDATE books SET year = 1948 WHERE title = &#x27;No Longer Human&#x27;;
+SELECT title FROM books LIMIT 2;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>         title
+------------------------
+ No Longer Human
+ The Book of Five Rings
+(2 rows)
+
+UPDATE 1
+         title
+------------------------
+ The Book of Five Rings
+ Kokoro
+(2 rows)</pre></figure>
+<p>No value changed, and the same query gives another answer. <code>SELECT title FROM books;</code> now shows No Longer Human last.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why did the row move? The server never changes a row where it lies. An UPDATE writes a new copy of the row into the next free place of the table&#x27;s file, and marks the old copy as dead. A query with no ORDER BY reads the file from the top, so it now meets that book last. Other things move rows too, and with a big table the server may read in another way altogether. The order of an unsorted answer is an accident of the moment.</p>
+<p>Here is a query with all five parts, and the number of rows after each:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> SELECT title, year FROM books
+ WHERE year &gt; 1900 ORDER BY year DESC LIMIT 2;
+
+ FROM books           6 rows, in no promised order
+   |
+ WHERE year &gt; 1900    4 rows: each row tested, the tale is unknown
+   |
+ SELECT title, year   4 rows: the list worked out for each
+   |
+ ORDER BY year DESC   4 rows, now in order
+   |
+ LIMIT 2              2 rows: No Longer Human, Rashomon</pre></figure>
+<p>Each part receives rows from the part above and passes rows on, as the stages of a pipe do. That is why the same LIMIT can mean different things: after a WHERE it cuts what the WHERE kept.</p>
+<p>One place bends the picture. ORDER BY may name a column that the list does not show, as in <code>SELECT title FROM books ORDER BY year</code>. The server carries the year along for the sort and drops it afterwards.</p>
+<p>Python&#x27;s sort is stable: values with equal keys keep the order they had. The server promises nothing of the kind, because the rows had no order to keep. Sorted by author, Soseki&#x27;s two books may come either way round. For an order that is the same every time, name columns until no two rows are equal: <code>ORDER BY author, title</code>. Pages made with OFFSET need this. Without it, a row can show on two pages, or on none.</p>
+<p>The picture says what the answer must be, not what the server does. For <code>ORDER BY year LIMIT 2</code> it does not sort six rows and throw four away. It reads the table once and keeps only the best two rows seen so far. For n rows that is about n steps, where a full sort takes n log n. You asked for the first two in order, and the server found the cheaper way to the same answer.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/sql</code>, make <code>oldest.sql</code>. Start with the example&#x27;s DROP, CREATE TABLE and INSERT lines. Last, write a SELECT for the titles of the two oldest books, the oldest first. Run it with <code>psql -q -f oldest.sql</code>.</p>
-<p>Then predict, and try: take LIMIT 2 out, and sort by author, then by year. Where do Soseki&#x27;s two books land, and which of them comes first?</p>
-<details class="hint"><summary>show hint</summary><pre>Oldest first is the smallest year first: ASC, which ORDER BY does when you say nothing. ORDER BY comes before LIMIT.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The last line of oldest.sql:
+<p>Work in <code>~/code/sql</code>. Start by running <code>psql -q -f newest.sql</code>, so that the table is fresh.</p>
+<ol><li>Copy the file with <code>cp newest.sql oldest.sql</code>. Change the last line so that it shows the titles of the two oldest books, the oldest first. Predict: do you need <code>NULLS LAST</code> this time? Run it.</li><li>Predict, then change one thing: take LIMIT out, show title, author and year, and sort by author, then by year. Where do Soseki&#x27;s two books land, and where is the tale?</li><li>Predict whether this works, when the same name failed in a WHERE: <code>SELECT title, 2026 - year AS age FROM books ORDER BY age LIMIT 2;</code></li><li>Predict the two titles: <code>SELECT title FROM books ORDER BY year LIMIT 2 OFFSET 2;</code></li><li>Predict the one row, and whether the tale can be it: <code>SELECT title, year FROM books WHERE year &lt; 1920 ORDER BY year DESC LIMIT 1;</code></li></ol>
+<details class="hint"><summary>show hint</summary><pre>Smallest first is what ORDER BY does when you say nothing, and
+then the NULLs are last. Work each query out in the order FROM,
+WHERE, list, ORDER BY, LIMIT, and write down the rows that are
+left after each part.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. SELECT title FROM books ORDER BY year LIMIT 2;
 
-SELECT title FROM books ORDER BY year LIMIT 2;
+   The Book of Five Rings, then Botchan. No NULLS LAST is
+   needed: with the smallest first, NULL is already last.
 
-It prints The Book of Five Rings, then Botchan.
+2. SELECT title, author, year FROM books ORDER BY author, year;
 
-With ORDER BY author, year and no LIMIT, the titles come in this order: The Book of Five Rings, Botchan, Kokoro, No Longer Human, Rashomon. Miyamoto comes first by letter, Natsume second; among Soseki&#x27;s two books, Botchan (1906) comes before Kokoro (1914).</pre></details>
+   The Book of Five Rings (Miyamoto), Botchan 1906, Kokoro 1914,
+   No Longer Human, Rashomon, The Tale of the Bamboo Cutter.
+   Soseki&#x27;s books are together, the older first, because year
+   decides among rows with the same author. The tale is last:
+   its author is NULL.
+
+3. It works:
+
+         title      | age
+   -----------------+-----
+    No Longer Human |  78
+    Rashomon        | 111
+   (2 rows)
+
+   ORDER BY is worked out after the list, so the name age
+   exists by then. WHERE comes before the list.
+
+4. Kokoro and Rashomon. Sorted by year the order is 1645, 1906,
+   1914, 1915, 1948, NULL. OFFSET 2 skips two rows, and LIMIT 2
+   keeps the next two.
+
+5. Rashomon, 1915. WHERE runs first and drops the tale, whose
+   test is unknown, and No Longer Human. Of the four rows left,
+   the largest year is 1915. The NULL never reached the sort.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word sorts from largest to smallest?</p><details><summary>show answer</summary><p>DESC</p></details></div>
-<div class="quiz"><p>Which word keeps only the first few rows?</p><details><summary>show answer</summary><p>LIMIT</p></details></div>
-<div class="quiz"><p>Which word skips rows before LIMIT counts?</p><details><summary>show answer</summary><p>OFFSET</p></details></div>
+<div class="quiz"><p>A PostgreSQL query has no ORDER BY, and its rows have so far come back in the order they were inserted. Why must a program not count on that?</p><details><summary>show answer</summary><p>A table is a set of rows with no order of its own. The server returns them as it comes upon them in its files, and that changes: an UPDATE writes a new copy of a row in another place. Only ORDER BY fixes the order of an answer.</p></details></div>
+<div class="quiz"><p>A SELECT has the parts FROM, WHERE, the list after SELECT, ORDER BY and LIMIT. In which order are they worked out, and what does that say about LIMIT?</p><details><summary>show answer</summary><p>FROM, WHERE, the list, ORDER BY, LIMIT. LIMIT is last, so it cuts the answer after it was filtered and sorted, never the table. With no ORDER BY it cuts an answer in no promised order.</p></details></div>
+<div class="quiz"><p>In PostgreSQL, <code>SELECT title FROM books ORDER BY year DESC LIMIT 1;</code> should show the newest book, but shows one whose year is NULL. Why, and how do you repair it?</p><details><summary>show answer</summary><p>PostgreSQL sorts NULL as if it were larger than every value, so with DESC it comes first. Write <code>ORDER BY year DESC NULLS LAST</code>, or drop those rows with <code>WHERE year IS NOT NULL</code>.</p></details></div>
+<div class="quiz"><p>In SQL, <code>ORDER BY age</code> may use a name made by <code>2026 - year AS age</code> in the list, but <code>WHERE age &lt; 100</code> fails. What explains the difference?</p><details><summary>show answer</summary><p>The order of working out. WHERE comes before the list, when the name does not exist yet. ORDER BY comes after the list, when it does.</p></details></div>
+<div class="quiz"><p>A page of results is made with <code>ORDER BY author LIMIT 3 OFFSET 3</code>. Now and then a book of page one shows again on page two. What is missing?</p><details><summary>show answer</summary><p>Rows with the same author are equal for the sort, and the server may put equal rows in any order, differently each time. Add columns until no two rows are equal, such as <code>ORDER BY author, title</code>.</p></details></div>
+<div class="quiz"><p>For <code>ORDER BY year LIMIT 2</code> on a table of a million rows, must the server sort the whole million? Why does the query not care?</p><details><summary>show answer</summary><p>No. It can read the table once and keep only the best two rows seen so far. A query describes the answer, the first two rows in order of year, and the server is free to choose any way that gives it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>LIMIT with no ORDER BY: some rows come back, but which ones is up to the database. Always sort before you cut.</li><li>LIMIT written before ORDER BY: psql answers with a syntax error. ORDER BY comes first.</li><li>DESC on the wrong column: <code>ORDER BY author, year DESC</code> sorts only the year from largest. Put DESC after each column it should turn around.</li></ul>
+<ul><li>LIMIT with no ORDER BY. Some rows come back, and which ones can change from one day to the next. Sort before you cut.</li><li>LIMIT written before ORDER BY. The server answers with a syntax error at ORDER. The written order is fixed: WHERE, ORDER BY, LIMIT.</li><li>One DESC for two columns. <code>ORDER BY author, year DESC</code> turns round only the year. Put DESC after each column that needs it.</li><li>Forgetting the NULLs with DESC. They come first and fill the top of the list. Add <code>NULLS LAST</code>, or leave them out with WHERE.</li><li>Expecting capitals before small letters, as Python&#x27;s <code>sorted</code> gives. The server sorts text by language rules; in psql, <code>\l</code> shows them for each database in the column Collate.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A table has no order. Only ORDER BY gives the answer one; without it the order is an accident.</li><li>The parts are worked out as FROM, WHERE, the list, ORDER BY, LIMIT, each passing its rows to the next.</li><li>LIMIT cuts the finished, sorted answer; with no ORDER BY it cuts at random.</li><li>NULL sorts as the largest value: last by default, first with DESC, unless <code>NULLS LAST</code> or <code>NULLS FIRST</code> says otherwise.</li><li>Rows that are equal for the sort come in any order: name enough columns to tell every row apart.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: making tables with types of your own, and changing rows with INSERT, UPDATE and DELETE.</p><button class="finish" data-id="sql-order-limit" data-after="sql-where"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: making tables with types of your own, and the three statements that change rows: INSERT, UPDATE and DELETE.</p><button class="finish" data-id="sql-order-limit" data-after="sql-where"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

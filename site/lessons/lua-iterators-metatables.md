@@ -58,7 +58,7 @@ print(a, b, c)
 ```
 
 ```bash
-lua5.4 upto.lua
+lua upto.lua
 ```
 
 ```output
@@ -143,7 +143,7 @@ Two limits. `#` and `pairs` see only what the table itself holds, never what sta
 The loop has a fuller form, which saves a closure. `ipairs(t)` returns three values: a function, the table, and 0. Each turn the loop calls the function with the table and the last place, and gets back the next place and its value, or `nil` after the last.
 
 ## exercise
-1. Predict, then check with `lua5.4 -e`: with `local t = setmetatable({}, { __index = { a = 1 } })`, what does `print(t.a, t.b, #t)` show?
+1. Predict, then check with `lua -e`: with `local t = setmetatable({}, { __index = { a = 1 } })`, what does `print(t.a, t.b, #t)` show?
 2. Write `iter.lua`. `evens(n)` returns an iterator that gives 2, 4, 6 and so on up to `n`. Loop over `evens(6)` and print each number.
 3. In the same file make `local opts = setmetatable({}, { __index = { tabs = 4 } })`. Print `opts.tabs`. Set `opts.tabs = 2` and print it. Then set `opts.tabs = nil` and predict the third print.
 4. Predict what this iterator gives for the lists `{ "a", "b", "c" }` and `{ "a", false, "c" }`, and for a list of three whose second place was set to `nil`. Then try it.
@@ -209,7 +209,7 @@ __newindex, and level 2 blames the line that made the assignment.
    local pages = 248
    pagse = pages + 10
 
-   lua5.4: strict.lua:7: no local for pagse
+   lua: strict.lua:7: no local for pagse
 
    and a traceback. Globals are keys of _G, and pagse was a new
    key, so the assignment called the hook. The silent mistake of

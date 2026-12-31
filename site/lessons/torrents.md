@@ -135,8 +135,8 @@ The checks form a chain, from forty characters down to every byte:
  +-------+-------+-------+-------+-------+-------+----+
  |piece 1|piece 2|piece 3|piece 4|piece 5|piece 6| 7  |
  +-------+-------+-------+-------+-------+-------+----+
-  \______________ numbers.txt ____________________/\_/
-                                              plan.txt
+  \________________ numbers.txt ____________________/|
+                             plan.txt, the last 19 bytes
 ```
 
 With a magnet link, Transmission first asks peers for the description and hashes it. Only a description with the right hash is believed. Then it asks for pieces, from many peers at once and in any order, and believes only pieces that match the description. This is why a magnet link sometimes sits for a long time and shows no files: no peer that has the description is online.

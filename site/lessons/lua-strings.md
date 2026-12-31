@@ -50,7 +50,7 @@ print(10 / 2, 10 // 3, 10 % 3)
 ```
 
 ```bash
-lua5.4 strings.lua
+lua strings.lua
 ```
 
 ```output
@@ -79,7 +79,7 @@ print("ten" + 5)
 105
 false
 249	nil
-lua5.4: plus.lua:5: attempt to add a 'string' with a 'number'
+lua: plus.lua:5: attempt to add a 'string' with a 'number'
 ```
 
 `+` means arithmetic, so `"10"` became the number 10. `..` means joining, so both numbers became text. `==` converts nothing. `"ten"` does not read as a number, so the last line stops the program. A few more lines follow on the screen and say where it stopped.
@@ -101,7 +101,7 @@ Integers and floats meet in three places where the simple story stops.
 An integer has 64 bits and no more. Python's integers have no upper limit, but in Lua the largest is `math.maxinteger`, and one more wraps round to the smallest:
 
 ```bash
-lua5.4 -e 'print(math.maxinteger, math.maxinteger + 1)'
+lua -e 'print(math.maxinteger, math.maxinteger + 1)'
 ```
 
 ```output
@@ -111,7 +111,7 @@ lua5.4 -e 'print(math.maxinteger, math.maxinteger + 1)'
 A float has the same rounding errors as in Python, since it is the same 64 bits. But `print` shows only 14 digits, so the error is hidden:
 
 ```bash
-lua5.4 -e 'print(0.1 + 0.2, 0.1 + 0.2 == 0.3)'
+lua -e 'print(0.1 + 0.2, 0.1 + 0.2 == 0.3)'
 ```
 
 ```output
@@ -125,11 +125,11 @@ lua5.4 -e 'print(0.1 + 0.2, 0.1 + 0.2 == 0.3)'
 Neovim runs another Lua, of the older 5.1 kind. There every number is a float, so `10 / 2` prints `5`, there is no `//` (write `math.floor(a / b)`), and no `utf8` table or `math.type`. `#`, `..` and `string.format` are the same in both.
 
 ## exercise
-1. Predict each value, then check with `lua5.4 -e 'print(...)'`: `#"Zürich"`, `("Kokoro"):sub(2, 4)`, `("Kokoro"):sub(5, 99)`.
+1. Predict each value, then check with `lua -e 'print(...)'`: `#"Zürich"`, `("Kokoro"):sub(2, 4)`, `("Kokoro"):sub(5, 99)`.
 2. Write `card.lua`. Make a local `title` holding "Ulysses" and a local `pages` holding 730. With `string.format`, print `Ulysses has 730 pages`. Print the length of `title`. Then print the title padded to 10 places, followed by the number in 6 places.
 3. The book is to be read in 30 days. Add one line that prints `pages / 30`, `pages // 30`, and the first of those again with one decimal. Predict all three.
 4. Predict, then run: `print("7" + 1, "7" .. 1, 7 .. "" == "7", "7" == 7)`.
-5. Run `lua5.4 -e 'print(string.format("%d", 2.5))'` and read the error. Change `2.5` to `2.0` and predict the result.
+5. Run `lua -e 'print(string.format("%d", 2.5))'` and read the error. Change `2.5` to `2.0` and predict the result.
 
 ```hint
 Count bytes, not letters, and count from 1. For each sign ask what

@@ -2,15 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Tables with types; rows that change</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Tables with types; rows that change</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word sorts from largest to smallest? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>DESC</p></details></div><div class="quiz"><p>Which call binds a key? <span class="from">· <a href="lua-nvim-options-keymaps.html">Lua in Neovim: options and keymaps</a></span></p><details><summary>show answer</summary><p><code>vim.keymap.set(mode, key, action, options)</code></p></details></div><div class="quiz"><p>A script of twenty lines needs root for one line. Why is <code>sudo</code> on that one line better than running the whole script with sudo? <span class="from">· <a href="least-privilege.html">Only the access the job needs</a></span></p><details><summary>show answer</summary><p>Under sudo every line runs as root, which passes all permission checks: a slip in any of the twenty lines can harm any file on the PC, and files the script makes belong to root. With sudo on one line, the other nineteen run as you and stop at your own files.</p></details></div><h2 id="idea">idea</h2>
-<p>CREATE TABLE gives every column a name and a type. The type decides what the column accepts and how it sorts. DEFAULT is the value a column takes when an INSERT leaves it out.</p>
-<p class="term"><dfn>column type</dfn> text words, int whole numbers, numeric exact decimals, boolean true or false, date one day</p>
-<p class="term"><dfn>UPDATE / DELETE</dfn> UPDATE table SET column = value WHERE condition · DELETE FROM table WHERE condition</p>
-<p>A type is a promise the database keeps for you. It checks every value on its way in. &#x27;soon&#x27; is not a date, so it is refused. 2.5 pages is quietly rounded to 3, because int holds only whole numbers. Sums that must be exact, like money, take numeric; real and double precision are approximate.</p>
-<p>INSERT can name its columns. The values fill those columns in that order; the rest take their DEFAULT, or NULL when there is none. UPDATE and DELETE take a WHERE, the same one SELECT uses. Write the WHERE as a SELECT first and look at the rows it finds. Then use that same WHERE in your UPDATE or DELETE.</p>
-<p><code>&#x27;2026-11-01&#x27;::date</code> turns the text into a date: <code>::</code> names the type you want. Adding a whole number to a date adds days.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Tables with types; rows that change</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL query has no ORDER BY, and its rows have so far come back in the order they were inserted. Why must a program not count on that? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>A table is a set of rows with no order of its own. The server returns them as it comes upon them in its files, and that changes: an UPDATE writes a new copy of a row in another place. Only ORDER BY fixes the order of an answer.</p></details></div><div class="quiz"><p>Which call binds a key? <span class="from">· <a href="lua-nvim-options-keymaps.html">Lua in Neovim: options and keymaps</a></span></p><details><summary>show answer</summary><p><code>vim.keymap.set(mode, key, action, options)</code></p></details></div><div class="quiz"><p>In Lua, <code>local long = true</code> is written inside an <code>if</code> block. What does <code>print(long)</code> show after the block&#x27;s <code>end</code>, and why? <span class="from">· <a href="lua-values-nil.html">Lua values, local, and nil</a></span></p><details><summary>show answer</summary><p>nil. A local exists only up to the <code>end</code> of its block. After it, the name <code>long</code> is looked up as a global, and a global nobody set gives <code>nil</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>A Python dictionary accepts anything. <code>{&quot;year&quot;: &quot;nineteen&quot;}</code> goes in without complaint, and the program stops much later, on the line that tries to add 1 to it. A CSV file is worse: every cell is text. The mistake goes in quietly and shows itself far from where it was made.</p>
+<p>A table turns that round. <code>CREATE TABLE</code> gives every column a type, and the server checks each value on its way in. A value that does not fit is refused at once, at the statement that brought it. So whoever reads the table later can rely on what is there. A type is a promise, and the server keeps it.</p>
+<p class="term"><dfn>column type</dfn> the kind of value a column holds, fixed when the table is made: <code>text</code> for words, <code>int</code> for whole numbers up to about two thousand million, <code>numeric</code> for exact decimals, <code>boolean</code> for true or false, <code>date</code> for one day of the calendar.</p>
+<p>The type decides three things: what is accepted, how two values compare and sort, and what can be worked out. As numbers, 9 comes before 10. As text, <code>&#x27;10&#x27;</code> comes before <code>&#x27;9&#x27;</code>. A date plus a whole number is the date that many days later.</p>
+<p class="term"><dfn>DEFAULT</dfn> the value a column takes when an INSERT leaves that column out. A column with no default takes NULL.</p>
+<p>Three statements change the rows of a table.</p>
+<p class="term"><dfn>INSERT</dfn> <code>INSERT INTO table (columns) VALUES (...), (...);</code> adds rows. The values fill the named columns in that order. With no column names, they fill the table&#x27;s columns in the order of CREATE TABLE.</p>
+<p class="term"><dfn>UPDATE</dfn> <code>UPDATE table SET column = value WHERE condition;</code> changes that column in every row where the condition is true.</p>
+<p class="term"><dfn>DELETE</dfn> <code>DELETE FROM table WHERE condition;</code> removes every row where the condition is true.</p>
+<p>UPDATE and DELETE take the very WHERE you know from SELECT, and one danger with it. With no WHERE every row passes, so every row is changed or removed, and the server does not ask first. The habit that protects you: write the WHERE in a SELECT, look at the rows it finds, then use the same WHERE in the UPDATE or DELETE.</p>
+<p>Each statement is all or nothing. If one row of an INSERT is refused, none of its rows go in.</p>
 <h2 id="example">example</h2>
-<p>A reading list: a table with four types, two rows, one finished, one given up. Save this as <code>~/code/sql/list.sql</code>:</p>
+<p>A reading list with four types. Two books go in, one is marked finished, one is given up. In <code>~/code/sql</code>, save this as <code>list.sql</code>:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS reading;
 CREATE TABLE reading (
   title    text,
@@ -24,43 +29,143 @@ INSERT INTO reading (title, pages, started) VALUES
 UPDATE reading SET finished = true WHERE title = &#x27;Kokoro&#x27;;
 DELETE FROM reading WHERE title = &#x27;Botchan&#x27;;
 SELECT * FROM reading;</pre></figure>
+<p>Run it without <code>-q</code> this time, to hear the server after each statement:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
-psql -q -f list.sql</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre> title  | pages |  started   | finished
+psql -f list.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>DROP TABLE
+CREATE TABLE
+INSERT 0 2
+UPDATE 1
+DELETE 1
+ title  | pages |  started   | finished
 --------+-------+------------+----------
  Kokoro |   248 | 2026-11-01 | t
 (1 row)</pre></figure>
-<p>psql shows true as <code>t</code> and false as <code>f</code>.</p>
+<p>After each change the server says how many rows it touched: two inserted (the 0 before it is a leftover that is always 0), one updated, one deleted. Read that number every time. It is the first sign of a WHERE that caught too much, or nothing. The INSERT named three columns, so <code>finished</code> took its default, false, until the UPDATE.</p>
+<p>Now the case that surprises. Type <code>psql</code>, and put in two rows whose page counts are not whole numbers written plainly. Guess what is stored:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO reading (title, pages, started) VALUES
+  (&#x27;Rashomon&#x27;, 31.5, &#x27;2026-11-07&#x27;),
+  (&#x27;I Am a Cat&#x27;, &#x27;470&#x27;, &#x27;2026-11-09&#x27;);
+SELECT title, pages FROM reading;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>INSERT 0 2
+   title    | pages
+------------+-------
+ Kokoro     |   248
+ Rashomon   |    32
+ I Am a Cat |   470
+(3 rows)</pre></figure>
+<p>Both were accepted. 31.5 was rounded to a whole number without a word, and <code>&#x27;470&#x27;</code> in quotes became the number 470. A word in the same place is refused:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO reading (title, pages, started) VALUES
+  (&#x27;Sanshiro&#x27;, &#x27;many&#x27;, &#x27;2026-11-12&#x27;);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  invalid input syntax for type integer: &quot;many&quot;
+LINE 2:   (&#x27;Sanshiro&#x27;, &#x27;many&#x27;, &#x27;2026-11-12&#x27;);
+                       ^</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>Why was <code>&#x27;470&#x27;</code> accepted and <code>&#x27;many&#x27;</code> refused, when both stand in quotes? Quotes do not make text. They hand the server some characters and let it decide the type from the place where they are used. Going into an <code>int</code> column, the characters are read as a whole number: <code>470</code> can be, <code>many</code> cannot. Going into a <code>date</code> column, they are read as a day. That is how <code>&#x27;2026-11-01&#x27;</code> became a date, and why <code>&#x27;2026-02-30&#x27;</code> is refused: the type knows the calendar.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> INSERT INTO reading (title, pages, started) VALUES ...
+
+  &#x27;Rashomon&#x27;     31.5         &#x27;2026-11-07&#x27;    (left out)
+      |            |               |               |
+   as text      as int          as date         DEFAULT
+      |         rounded            |               |
+      v            v               v               v
+ +----------+-----------+---------------+------------+
+ | title    | pages     | started       | finished   |
+ | Rashomon | 32        | 2026-11-07    | false      |
+ +----------+-----------+---------------+------------+
+
+  &#x27;Sanshiro&#x27;    &#x27;many&#x27;  --&gt;  as int: cannot be read
+                             ERROR, the whole statement is undone</pre></figure>
+<p>Where no column says the type, the server has to guess, and you can say it yourself with <code>::</code>, which turns a value into the type named after it:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT &#x27;2026-11-01&#x27; + 30;
+SELECT &#x27;2026-11-01&#x27;::date + 30 AS later;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  invalid input syntax for type integer: &quot;2026-11-01&quot;
+LINE 1: SELECT &#x27;2026-11-01&#x27; + 30;
+               ^
+   later
+------------
+ 2026-12-01
+(1 row)</pre></figure>
+<p>In the first line the server saw a whole number on the right and tried to read the characters as one too.</p>
+<p>The types also work things out differently from Python, in three places:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT 7 / 2 AS whole, 7 / 2.0 AS part, 0.1 + 0.2 AS exact;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> whole |        part        | exact
+-------+--------------------+-------
+     3 | 3.5000000000000000 |   0.3
+(1 row)</pre></figure>
+<p>Two whole numbers divide to a whole number, as Python&#x27;s <code>//</code> does. A number with a point is <code>numeric</code>, which is exact: 0.1 + 0.2 is 0.3, where Python&#x27;s floats gave 0.30000000000000004. Money belongs in <code>numeric</code>. The types <code>real</code> and <code>double precision</code> are floats, with the errors you know.</p>
+<p>An <code>int</code> is four bytes, so it ends at 2147483647. Python&#x27;s whole numbers grow without end; here <code>3000000000</code> in an <code>int</code> column is refused with <code>integer out of range</code>. The type <code>bigint</code> takes eight bytes and goes far further.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/sql</code>, make <code>reading.sql</code>. Start with the example&#x27;s DROP and CREATE TABLE. Insert three books: Kokoro, 248 pages, started 2026-11-01; Botchan, 176 pages, started 2026-11-05; Rashomon, 32 pages, started 2026-11-07. Mark Rashomon finished with an UPDATE. Last, <code>SELECT title, finished FROM reading ORDER BY title;</code>. Run it with <code>psql -q -f reading.sql</code>.</p>
-<p>Then predict, and try: add <code>UPDATE reading SET pages = pages + 10;</code> with no WHERE, and run the file without <code>-q</code>. What does psql say about that UPDATE?</p>
-<details class="hint"><summary>show hint</summary><pre>INSERT INTO reading (title, pages, started) VALUES, then each row in brackets, a comma between rows and a semicolon after the last.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>reading.sql:
+<p>Work in <code>~/code/sql</code>.</p>
+<ol><li>Make <code>reading.sql</code>. Start with the example&#x27;s DROP and CREATE TABLE. Insert three books: Kokoro, 248 pages, started 2026-11-01; Botchan, 176 pages, started 2026-11-05; Rashomon, 32 pages, started 2026-11-07. Mark Rashomon finished with an UPDATE. Last, <code>SELECT title, finished FROM reading ORDER BY title;</code>. Predict the column <code>finished</code>, then run <code>psql -q -f reading.sql</code>.</li><li>Predict, then change one thing: add <code>UPDATE reading SET pages = pages + 10;</code> before the SELECT and run the file without <code>-q</code>. What does the server say about that line? Take the line out again and run the file once more.</li><li>In psql: at twenty pages a day, on which day is each book done? Predict the three dates of <code>SELECT title, started + pages / 20 AS done FROM reading ORDER BY title;</code></li><li>Predict which of these four statements are accepted, then try them in psql:</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO reading (title, pages) VALUES (&#x27;A&#x27;, &#x27;176&#x27;);
+INSERT INTO reading (title, pages) VALUES (&#x27;B&#x27;, 176.4);
+INSERT INTO reading (title, pages) VALUES (&#x27;C&#x27;, 3000000000);
+INSERT INTO reading (title, pages) VALUES (&#x27;D&#x27;, &#x27;x&#x27;);</pre></figure>
+<ol start="5"><li>Predict how many rows this one statement adds: <code>INSERT INTO reading (title, pages) VALUES (&#x27;E&#x27;, 10), (&#x27;F&#x27;, &#x27;x&#x27;);</code></li></ol>
+<details class="hint"><summary>show hint</summary><pre>A column the INSERT leaves out takes its DEFAULT, or NULL. An
+UPDATE with no WHERE is like a SELECT with no WHERE: every row.
+pages / 20 divides two whole numbers. For step 4, ask of each
+value: can it be read as a whole number that fits in four bytes?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. reading.sql:
 
-DROP TABLE IF EXISTS reading;
-CREATE TABLE reading (
-  title    text,
-  pages    int,
-  started  date,
-  finished boolean DEFAULT false
-);
-INSERT INTO reading (title, pages, started) VALUES
-  (&#x27;Kokoro&#x27;, 248, &#x27;2026-11-01&#x27;),
-  (&#x27;Botchan&#x27;, 176, &#x27;2026-11-05&#x27;),
-  (&#x27;Rashomon&#x27;, 32, &#x27;2026-11-07&#x27;);
-UPDATE reading SET finished = true WHERE title = &#x27;Rashomon&#x27;;
-SELECT title, finished FROM reading ORDER BY title;
+   DROP TABLE IF EXISTS reading;
+   CREATE TABLE reading (
+     title    text,
+     pages    int,
+     started  date,
+     finished boolean DEFAULT false
+   );
+   INSERT INTO reading (title, pages, started) VALUES
+     (&#x27;Kokoro&#x27;, 248, &#x27;2026-11-01&#x27;),
+     (&#x27;Botchan&#x27;, 176, &#x27;2026-11-05&#x27;),
+     (&#x27;Rashomon&#x27;, 32, &#x27;2026-11-07&#x27;);
+   UPDATE reading SET finished = true WHERE title = &#x27;Rashomon&#x27;;
+   SELECT title, finished FROM reading ORDER BY title;
 
-The answer: Botchan f, Kokoro f, Rashomon t. The two not named in the UPDATE kept their DEFAULT, false.
+     title   | finished
+   ----------+----------
+    Botchan  | f
+    Kokoro   | f
+    Rashomon | t
+   (3 rows)
 
-With no WHERE, psql says UPDATE 3: every row changed. Take that line out again.</pre></details>
+   The two books the UPDATE did not name kept the default.
+
+2. UPDATE 3: with no WHERE, every row passed and every book grew
+   by ten pages. The right side, pages + 10, is worked out for
+   each row from that row&#x27;s old value.
+
+3.   title   |    done
+   ----------+------------
+    Botchan  | 2026-11-13
+    Kokoro   | 2026-11-13
+    Rashomon | 2026-11-08
+   (3 rows)
+
+   248 / 20 is 12, not 12.4: two whole numbers. A date plus 12
+   is the day twelve days later.
+
+4. A goes in: &#x27;176&#x27; is read as 176. B goes in, rounded to 176.
+   C is refused: integer out of range. D is refused: invalid
+   input syntax for type integer. Books A and B have no start
+   date: the column was left out and has no default, so it is
+   NULL. Their finished is false, the default.
+
+5. None. The second row is refused, and a statement is all or
+   nothing, so book E does not go in either.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which statement changes values in rows that are already there?</p><details><summary>show answer</summary><p>UPDATE</p></details></div>
-<div class="quiz"><p>Which word gives a column its value when an INSERT leaves it out?</p><details><summary>show answer</summary><p>DEFAULT</p></details></div>
-<div class="quiz"><p>What does SELECT &#x27;2026-11-01&#x27;::date + 30; answer?</p><details><summary>show answer</summary><p>2026-12-01</p></details></div>
+<div class="quiz"><p>A PostgreSQL column <code>pages</code> has the type int. An INSERT brings &#x27;many&#x27;, another brings &#x27;248&#x27;, a third brings 31.5. What happens to each?</p><details><summary>show answer</summary><p>&#x27;many&#x27; is refused with an error, because the characters cannot be read as a whole number. &#x27;248&#x27; is read as the number 248. 31.5 is rounded to 32 and stored, with no warning.</p></details></div>
+<div class="quiz"><p>In SQL you run <code>DELETE FROM reading;</code> with no WHERE. What happens, and which habit protects you from doing it by mistake?</p><details><summary>show answer</summary><p>Every row is removed, and the server does not ask first: with no WHERE every row passes. Write the WHERE in a SELECT first, look at the rows it finds, and only then use that same WHERE in the DELETE.</p></details></div>
+<div class="quiz"><p>In PostgreSQL, <code>SELECT &#x27;10&#x27; &lt; &#x27;9&#x27;;</code> answers true and <code>SELECT 10 &lt; 9;</code> answers false. Why?</p><details><summary>show answer</summary><p>The type decides how values compare. With nothing else to go by, the quoted values are compared as text, character by character, and 1 comes before 9. As whole numbers, 10 is larger than 9. This is why numbers and dates get their own column types.</p></details></div>
+<div class="quiz"><p>One INSERT statement carries three rows, and the third has a word where a whole number belongs. How many rows are stored, and why is that useful?</p><details><summary>show answer</summary><p>None. A statement is all or nothing: one refused row undoes the whole statement. So a table is never left holding half of a change, and you can repair the statement and run it again.</p></details></div>
+<div class="quiz"><p>Why does a sum of money belong in a <code>numeric</code> column and not in <code>real</code> or <code>double precision</code>?</p><details><summary>show answer</summary><p>numeric holds decimal numbers exactly: 0.1 + 0.2 is 0.3. real and double precision are floats, which hold most decimal fractions only nearly, so sums drift by tiny amounts.</p></details></div>
+<div class="quiz"><p>A SQL table was made with <code>finished boolean DEFAULT false, started date</code>. An INSERT names neither column. What does the new row hold in each?</p><details><summary>show answer</summary><p>finished holds false, its default. started holds NULL: a column that is left out and has no default gets NULL, the mark for a value that is not known.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>UPDATE or DELETE with no WHERE: every row changes, or every row is gone, and psql does not ask first. Run the WHERE as a SELECT first.</li><li>Values in the wrong order: INSERT fills the columns in the order you name them, or the table&#x27;s own order when you name none. Name the columns.</li><li>A date written 01/11/2026: PostgreSQL here reads it as 11 January. Write &#x27;2026-11-01&#x27;, year first.</li></ul>
+<ul><li>UPDATE or DELETE with no WHERE. Every row is changed, or every row is gone, and the server does not ask. Run the WHERE as a SELECT first, and read the count the server prints afterwards.</li><li>Leaving the column names out of an INSERT. The values then fill the columns in the table&#x27;s own order, and a value in the wrong place is either refused or, worse, fits and is stored. Name the columns.</li><li>A date written <code>01/11/2026</code>. PostgreSQL on this PC reads it month first, as 11 January. Write <code>&#x27;2026-11-01&#x27;</code>, year first.</li><li>Keeping numbers or dates in a <code>text</code> column. Anything is accepted, and they sort as text: <code>&#x27;10&#x27;</code> before <code>&#x27;9&#x27;</code>. Give the column the type of what it holds.</li><li>Expecting <code>7 / 2</code> to be 3.5. Two whole numbers divide to a whole number. Write <code>7 / 2.0</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every column has a type, and the server checks each value on its way in: it is made to fit, or the statement is refused.</li><li>The type decides what is accepted, how values compare and sort, and what can be worked out with them.</li><li>INSERT adds rows, UPDATE changes them, DELETE removes them. The last two act on every row their WHERE finds, and on all rows when there is none.</li><li>A statement is all or nothing, and the server reports how many rows it touched.</li><li>Quotes hand over characters; the place they go to, or <code>::type</code>, decides what they become.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: keys, and the rules a table enforces: NOT NULL, UNIQUE and CHECK.</p><button class="finish" data-id="sql-tables-types" data-after="sql-order-limit"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: keys and constraints, the rules you add to a table so that the server also refuses a row that is of the right type but makes no sense.</p><button class="finish" data-id="sql-tables-types" data-after="sql-order-limit"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

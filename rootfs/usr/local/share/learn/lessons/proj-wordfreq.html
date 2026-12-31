@@ -23,7 +23,7 @@ for word in (&quot;the tea, the bread!&quot;):gmatch(&quot;%a+&quot;) do
   print(word, counts[word])
 end
 print(counts.the, counts.tea, counts.milk)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 trace.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua trace.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>the	1
 tea	1
 the	2
@@ -31,7 +31,7 @@ bread	1
 2	1	nil</pre></figure>
 <p>Each row is one turn. The comma, the spaces and the <code>!</code> are not letters, so they end a piece and belong to none. On rows 1, 2 and 4 the word was a new key, and <code>or 0</code> supplied the start. On row 3 the key was there and held 1. The table was never told the words in advance, and a word that never came, <code>milk</code>, reads as <code>nil</code>.</p>
 <p>Now the case that surprises. Predict the pieces:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;for w in (&quot;Do not stop: café, 2 cups&quot;):gmatch(&quot;%a+&quot;) do
+<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;for w in (&quot;Do not stop: café, 2 cups&quot;):gmatch(&quot;%a+&quot;) do
   io.write(&quot;[&quot;, w, &quot;] &quot;) end print()&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[Do] [not] [stop] [caf] [cups] </pre></figure>
 <p><code>io.write</code> writes its values with nothing between and no new line. The digit is gone, as the pattern asked for letters. But <code>café</code> lost its last letter. <code>%a</code> tests one byte at a time, and it knows only the letters a to z and A to Z. The two bytes of <code>é</code> are not among them, so they ended the word. The program you build counts English words, and now you know where it stops being right.</p>
@@ -60,7 +60,7 @@ bread	1
 <p>Work in <code>~/code/lua/wordfreq</code>. First make the text, a file <code>note.txt</code> with these two lines:</p>
 <figure class="code"><figcaption>text</figcaption><pre>The boat leaves at six. The tea is hot and the bread is warm.
 Take the tea, take the bread, and do not miss the boat.</pre></figure>
-<ol><li>Write <code>words.lua</code>, a module with <code>M.count(text)</code>. It makes the text lower case, walks its words with <code>gmatch(&quot;%a+&quot;)</code>, and returns the table of counts. Try it alone before going on: <code>lua5.4 -e &#x27;local w = require(&quot;words&quot;) local c = w.count(&quot;The tea, the bread&quot;) print(c.the, c.tea, c.milk)&#x27;</code>. Predict the three values.</li><li>Add <code>M.ranked(counts)</code>. It collects the names into a list, sorts the list with an order function (higher count first; for equal counts, the name that comes first in the alphabet), and returns the list.</li><li>Write <code>main.lua</code>. It requires the module, counts <code>io.read(&quot;a&quot;)</code>, and prints the first 5 names with their counts, using <code>string.format(&quot;%-8s %3d&quot;, name, counts[name])</code>. Run <code>lua5.4 main.lua &lt; note.txt</code>.</li><li>Let the first word after the file name set how many lines are shown, with 5 when it is missing. Run <code>lua5.4 main.lua 3 &lt; note.txt</code>.</li><li>Predict, then change one thing: take <code>:lower()</code> out of <code>count</code>. What are the first two lines now? Put it back.</li><li>Predict, then change one thing: replace the body of the order function with <code>return counts[a] &gt;= counts[b]</code>. Run it twice. Put the right body back.</li></ol>
+<ol><li>Write <code>words.lua</code>, a module with <code>M.count(text)</code>. It makes the text lower case, walks its words with <code>gmatch(&quot;%a+&quot;)</code>, and returns the table of counts. Try it alone before going on: <code>lua -e &#x27;local w = require(&quot;words&quot;) local c = w.count(&quot;The tea, the bread&quot;) print(c.the, c.tea, c.milk)&#x27;</code>. Predict the three values.</li><li>Add <code>M.ranked(counts)</code>. It collects the names into a list, sorts the list with an order function (higher count first; for equal counts, the name that comes first in the alphabet), and returns the list.</li><li>Write <code>main.lua</code>. It requires the module, counts <code>io.read(&quot;a&quot;)</code>, and prints the first 5 names with their counts, using <code>string.format(&quot;%-8s %3d&quot;, name, counts[name])</code>. Run <code>lua main.lua &lt; note.txt</code>.</li><li>Let the first word after the file name set how many lines are shown, with 5 when it is missing. Run <code>lua main.lua 3 &lt; note.txt</code>.</li><li>Predict, then change one thing: take <code>:lower()</code> out of <code>count</code>. What are the first two lines now? Put it back.</li><li>Predict, then change one thing: replace the body of the order function with <code>return counts[a] &gt;= counts[b]</code>. Run it twice. Put the right body back.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>The order function: if counts[a] ~= counts[b] then return
 counts[a] &gt; counts[b] end, and after that return a &lt; b. In main.lua,
 tonumber(arg[1]) or 5 gives the limit, and math.min(limit, #names)
@@ -111,7 +111,7 @@ is the smaller of the two, so a short text does not print nil.</pre></details>
      print(string.format(&quot;%-8s %3d&quot;, name, counts[name]))
    end
 
-   lua5.4 main.lua &lt; note.txt
+   lua main.lua &lt; note.txt
 
    the        6
    and        2
@@ -131,7 +131,7 @@ is the smaller of the two, so a short text does not print nil.</pre></details>
    sorts before &quot;and&quot;: in a comparison of strings, every capital
    letter comes before every small one.
 
-6. lua5.4: ./words.lua:16: invalid order function for sorting
+6. lua: ./words.lua:16: invalid order function for sorting
 
    For two words with equal counts, &gt;= says &quot;a before b&quot; and also
    &quot;b before a&quot;. No order can satisfy both, and the sort notices.
@@ -144,7 +144,7 @@ is the smaller of the two, so a short text does not print nil.</pre></details>
 <div class="quiz"><p>An order function for Lua&#x27;s <code>table.sort</code> is written as <code>return a &gt;= b</code>. What is wrong with it?</p><details><summary>show answer</summary><p>For two equal items it answers true both ways round, which no order can satisfy. The sort may stop with &quot;invalid order function for sorting&quot; or give a wrong result. Use <code>&gt;</code> so that equal items give false.</p></details></div>
 <div class="quiz"><p>A word-counting module in Lua has a function that takes a string and returns a table, and it never reads a file or prints. What is gained by that?</p><details><summary>show answer</summary><p>The function can be tried alone with any string, from the command line or a test, and any program can require it: one that reads a file, one that reads a pipe, or an editor plugin. Reading and printing stay in the small file that starts the program.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>counts[w] + 1</code> with no <code>or 0</code>. The first time, the key is missing, and Lua stops with &quot;attempt to perform arithmetic on a nil value (field &#x27;?&#x27;)&quot;. Write <code>(counts[w] or 0) + 1</code>.</li><li>Sorting the map itself. <code>table.sort(counts)</code> sees no places 1, 2, 3 and does nothing. Collect the keys into a list and sort that.</li><li>Forgetting <code>:lower()</code>. <code>The</code> and <code>the</code> are counted apart. Lower the text before it is cut into words.</li><li>Running <code>lua5.4 main.lua note.txt</code> without the <code>&lt;</code>. The program reads standard input, which is the keyboard, and waits. Ctrl+C stops it; then give it the file with <code>&lt;</code>.</li><li>Comparing with <code>&gt;=</code> or <code>&lt;=</code> in an order function. Equal items must give false. Use <code>&gt;</code> or <code>&lt;</code>, and a second rule for ties.</li></ul>
+<ul><li>Writing <code>counts[w] + 1</code> with no <code>or 0</code>. The first time, the key is missing, and Lua stops with &quot;attempt to perform arithmetic on a nil value (field &#x27;?&#x27;)&quot;. Write <code>(counts[w] or 0) + 1</code>.</li><li>Sorting the map itself. <code>table.sort(counts)</code> sees no places 1, 2, 3 and does nothing. Collect the keys into a list and sort that.</li><li>Forgetting <code>:lower()</code>. <code>The</code> and <code>the</code> are counted apart. Lower the text before it is cut into words.</li><li>Running <code>lua main.lua note.txt</code> without the <code>&lt;</code>. The program reads standard input, which is the keyboard, and waits. Ctrl+C stops it; then give it the file with <code>&lt;</code>.</li><li>Comparing with <code>&gt;=</code> or <code>&lt;=</code> in an order function. Equal items must give false. Use <code>&gt;</code> or <code>&lt;</code>, and a second rule for ties.</li></ul>
 <h2 id="recap">recap</h2>
 <ul><li>Plan a program by the shapes of its data: here a string, a map from word to count, and a sorted list of names.</li><li><code>text:gmatch(pattern)</code> gives each matching piece in turn; <code>%a+</code> is a run of the letters a to z, in either case.</li><li><code>(t[k] or 0) + 1</code> counts, because a missing key reads as <code>nil</code>.</li><li><code>table.sort(list, f)</code> asks <code>f</code> whether a comes before b; <code>f</code> must be false for equal items, and ties need their own rule because the sort is not stable.</li><li>A module that only computes can be tested alone and used by any program.</li></ul>
 <h2 id="next">next</h2>

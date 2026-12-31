@@ -185,7 +185,7 @@ a: `s` starts and stops scanning. Super+Shift+B opens bluetui, and the same key,
 
 ## mistakes
 - Scanning while the headphones are merely switched on. Only a device in pairing mode announces itself to strangers. Start pairing mode first, then press `s`.
-- Pairing again each time. A paired device only needs connecting, and a trusted one connects by itself. Pairing twice just replaces the key.
+- Pairing again each time. A paired device only needs connecting, and a trusted one connects by itself. Pairing twice only replaces the key.
 - Headphones connected, but sound still comes from the speakers. They are a new sink, not yet the default. Use `wpctl set-default`, or `d` in wiremix.
 - Confirming a six-digit number without looking at the device. The number is the only check that you are pairing with the thing in your hand. Compare first.
 - Unpairing on the PC to "reset" a device and then waiting for it to connect. Its half of the key is now useless. Pair again from pairing mode.

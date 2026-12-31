@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>WHERE keeps the rows that match</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>WHERE keeps the rows that pass a test</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>WHERE keeps the rows that match</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word names the table a SELECT reads from? <span class="from">· <a href="sql-first-select.html">A table, and the question you ask it</a></span></p><details><summary>show answer</summary><p>FROM</p></details></div><div class="quiz"><p>Which keys split the window to the right? <span class="from">· <a href="nvim-daily-keys.html">The daily keys, Space and a letter</a></span></p><details><summary>show answer</summary><p>Ctrl+W v</p></details></div><div class="quiz"><p>A strict bash script (<code>set -e</code>) holds <code>n=$(rg -c word notes.txt)</code>, and the word is not in the file. What happens, and how do you get the number 0 in that case? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p>The script stops at that line. With no match <code>rg -c</code> prints nothing and answers 1; the assignment takes that code and <code>set -e</code> ends the script. <code>n=$(rg -c word notes.txt || echo 0)</code> prints 0 when rg fails, and the assignment succeeds.</p></details></div><h2 id="idea">idea</h2>
-<p>WHERE comes after FROM and holds a condition. The database tests it on every row and keeps only the rows where it is true. A row where it is false stays out of the answer.</p>
-<p class="term"><dfn>WHERE</dfn> WHERE condition: keep only the rows where the condition is true</p>
-<p class="term"><dfn>AND / OR</dfn> AND: both conditions true; OR: at least one; NOT turns a condition around</p>
-<p>Comparisons are <code>=</code> for equal, <code>&lt;&gt;</code> for not equal (PostgreSQL also takes <code>!=</code>), and <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>. One <code>=</code> sign, not two. Text is compared exactly, capitals too: &#x27;Kokoro&#x27; and &#x27;kokoro&#x27; are different. <code>BETWEEN 1900 AND 1920</code> is a short way to write <code>year &gt;= 1900 AND year &lt;= 1920</code>; both ends count.</p>
-<p>A missing value in SQL is NULL: not zero, not empty, but unknown. Any comparison with NULL is unknown too, so <code>WHERE year = NULL</code> keeps no row at all, not even the rows with no year. To find them, write <code>WHERE year IS NULL</code>, and <code>IS NOT NULL</code> for the rest.</p>
-<p class="term"><dfn>NULL</dfn> SQL&#x27;s mark for a missing value: unknown, not zero and not empty text</p>
+<main><article><p class="label">programming · 26 min</p><h1>WHERE keeps the rows that pass a test</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL table <code>books</code> holds three rows. How many rows does <code>SELECT &#x27;hello&#x27; FROM books;</code> answer with, and why? <span class="from">· <a href="sql-first-select.html">A table, and the question you ask it</a></span></p><details><summary>show answer</summary><p>Three, each holding hello. FROM is worked out first and gives the three rows of the table; the list after SELECT is then worked out once for every row, whether or not it uses a column.</p></details></div><div class="quiz"><p>Which keys split the window to the right? <span class="from">· <a href="nvim-daily-keys.html">The daily keys, Space and a letter</a></span></p><details><summary>show answer</summary><p>Ctrl+W v</p></details></div><div class="quiz"><p>A file holds three lines. What is the difference between <code>echo $(cat file)</code> and <code>echo &quot;$(cat file)&quot;</code>? <span class="from">· <a href="bash-substitution.html">A command inside a command</a></span></p><details><summary>show answer</summary><p>Unquoted, the output is split into words at spaces and line ends, and <code>echo</code> prints the words on one line with spaces between. In double quotes the text stays one word with its line ends inside, so three lines are printed.</p></details></div><h2 id="idea">idea</h2>
+<p>So far a query answered with every row of the table. In Python you keep some rows with an <code>if</code> in the loop: <code>[b for b in books if b[&quot;year&quot;] &lt; 1920]</code>. In SQL the <code>if</code> is called WHERE, and the server runs the loop.</p>
+<p class="term"><dfn>WHERE</dfn> <code>SELECT list FROM table WHERE condition</code>: the server works the condition out for every row that FROM gives, and keeps the rows where it is true.</p>
+<p>The order is FROM, then WHERE, then the list. Two things follow. The condition may use any column of the table, also one that the list does not show. And it cannot use a name that <code>AS</code> makes in the list, because the list is not worked out yet.</p>
+<p>The comparisons are <code>=</code> (one sign, not two), <code>&lt;&gt;</code> for not equal (PostgreSQL also takes <code>!=</code>), and <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. Text is compared exactly, capitals too. <code>AND</code>, <code>OR</code> and <code>NOT</code> join conditions as in Python, and AND is worked out before OR, so use brackets when you mix them. Three short forms: <code>year BETWEEN 1900 AND 1920</code> counts both ends, <code>year IN (1906, 1948)</code> is true for any value of the list, and <code>title LIKE &#x27;The %&#x27;</code> is true for text that starts with <code>The </code>, because <code>%</code> stands for any run of characters.</p>
+<p>One thing is new. Some values are missing: nobody knows the year of an old tale. In Python the missing year would be <code>None</code>, and <code>None &lt; 1920</code> stops the program with a TypeError. SQL does not stop.</p>
+<p class="term"><dfn>NULL</dfn> SQL&#x27;s mark for a value that is not known. It is not zero and not empty text. psql shows it as an empty cell.</p>
+<p class="term"><dfn>three-valued logic</dfn> the rule that a condition in SQL has three possible results: true, false and unknown. A comparison with NULL is unknown. WHERE keeps a row only when the result is true, so unknown is left out, as false is.</p>
+<p>Even <code>NULL = NULL</code> is unknown: two values that nobody knows may well differ. To ask whether a value is missing, write <code>year IS NULL</code> or <code>year IS NOT NULL</code>. These two always answer true or false.</p>
 <h2 id="example">example</h2>
-<p>Five books, and one question: which were written before 1920? Save this as <code>~/code/sql/before.sql</code>:</p>
+<p>Six books this time. Nobody knows who wrote the last one, or in which year, so both cells are NULL. In <code>~/code/sql</code>, save this as <code>before.sql</code>:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS books;
 CREATE TABLE books (title text, author text, year int);
 INSERT INTO books VALUES
@@ -18,7 +20,8 @@ INSERT INTO books VALUES
   (&#x27;The Book of Five Rings&#x27;, &#x27;Miyamoto Musashi&#x27;, 1645),
   (&#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;, 1914),
   (&#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;, 1906),
-  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915);
+  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915),
+  (&#x27;The Tale of the Bamboo Cutter&#x27;, NULL, NULL);
 SELECT title, year FROM books WHERE year &lt; 1920;</pre></figure>
 <p>Run it. If psql cannot connect, start the server first with <code>sudo sv up postgresql18</code>.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
@@ -30,25 +33,101 @@ psql -q -f before.sql</pre></figure>
  Botchan                | 1906
  Rashomon               | 1915
 (4 rows)</pre></figure>
-<p>No Longer Human, from 1948, fails the test and stays out.</p>
+<p>No Longer Human, from 1948, fails the test. Now the case that surprises. Type <code>psql</code> and ask the opposite question. The table has six rows and four passed, so guess how many pass this one:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title, year FROM books WHERE NOT year &lt; 1920;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      title      | year
+-----------------+------
+ No Longer Human | 1948
+(1 row)</pre></figure>
+<p>One, not two. The tale is in neither answer. To see why, put the condition into the list, where it becomes a column:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title, year &lt; 1920 AS old FROM books;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>             title             | old
+-------------------------------+-----
+ No Longer Human               | f
+ The Book of Five Rings        | t
+ Kokoro                        | t
+ Botchan                       | t
+ Rashomon                      | t
+ The Tale of the Bamboo Cutter |
+(6 rows)</pre></figure>
+<p>psql shows true as <code>t</code> and false as <code>f</code>. For the tale the result is neither: it is unknown, shown as an empty cell. <code>NOT</code> turns true into false and false into true, but the opposite of unknown is still unknown. WHERE kept the rows marked <code>t</code> in the first query and the row marked <code>f</code> in the second. Nothing ever kept the tale.</p>
+<h2 id="deeper">deeper</h2>
+<p>With three results, AND and OR need a rule for unknown. Read unknown as &quot;could be true, could be false&quot;. If the result is the same either way, that is the result. If it would differ, the result is unknown.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> AND     | true    false   unknown    OR      | true    false   unknown
+ --------+------------------------    --------+------------------------
+ true    | true    false   unknown    true    | true    true    true
+ false   | false   false   false      false   | true    false   unknown
+ unknown | unknown false   unknown    unknown | true    unknown unknown
+
+ NOT true = false    NOT false = true    NOT unknown = unknown</pre></figure>
+<p><code>false AND unknown</code> is false: with one side false, the other side cannot save it. <code>true OR unknown</code> is true for the same reason. You can ask the server, because a query needs no table:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT true AND NULL AS a, false AND NULL AS b,
+       true OR NULL AS c, false OR NULL AS d;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> a | b | c | d
+---+---+---+---
+   | f | t |
+(1 row)</pre></figure>
+<p>The order of the parts explains an error that looks unfair:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title, year + 100 AS later FROM books WHERE later &gt; 2040;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  column &quot;later&quot; does not exist
+LINE 1: ...ELECT title, year + 100 AS later FROM books WHERE later &gt; 20...
+                                                             ^</pre></figure>
+<p>The name is in the statement, a few words earlier. But WHERE is worked out before the list, on the rows as FROM gives them, and those rows have no column <code>later</code>. Write the calculation again: <code>WHERE year + 100 &gt; 2040</code>.</p>
+<p>How does the server find the rows? Here it does what your Python loop did: it reads every row and tests it, which is O(n). The difference is that the choice is the server&#x27;s. A later lesson gives it a sorted helper, an index, and it then jumps to the rows as binary search does, while your query stays word for word the same.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/sql</code>, make <code>soseki.sql</code>. Start with the example&#x27;s DROP, CREATE TABLE and INSERT lines. Last, write a SELECT for the titles by Natsume Soseki written after 1910. Run it with <code>psql -q -f soseki.sql</code>: one row comes back.</p>
-<p>Then predict, and try: change AND to OR and run it again. Which books come back now, and why is No Longer Human one of them?</p>
-<details class="hint"><summary>show hint</summary><pre>One condition on each side of AND. The name goes in single quotes.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The last line of soseki.sql:
+<p>Work in <code>~/code/sql</code>, with the six books of <code>before.sql</code>.</p>
+<ol><li>Copy the file with <code>cp before.sql soseki.sql</code>. Change the last line so that it shows the titles by Natsume Soseki written after 1910. Predict the number of rows, then run <code>psql -q -f soseki.sql</code>.</li><li>Predict, then change one thing: AND becomes OR. Which titles come back? Say why No Longer Human is one of them and the tale is not.</li><li>Predict the number of rows for <code>WHERE year = NULL</code>. Run it in psql, then write the condition that finds the book with no year.</li><li>Predict: how many rows does <code>SELECT title FROM books WHERE author &lt;&gt; &#x27;Natsume Soseki&#x27;;</code> give? Two books are by Soseki, and the table has six rows.</li><li>Predict the titles for this condition, then add brackets so that it means &quot;by Dazai or Soseki, and before 1910&quot;:</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title FROM books
+WHERE author = &#x27;Osamu Dazai&#x27; OR author = &#x27;Natsume Soseki&#x27;
+  AND year &lt; 1910;</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>For each row, work out each comparison to true, false or unknown,
+then join them with the tables in the lesson. A row with a NULL
+gives unknown for every comparison that uses that cell. AND is
+worked out before OR.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. SELECT title FROM books
+   WHERE author = &#x27;Natsume Soseki&#x27; AND year &gt; 1910;
 
-SELECT title FROM books WHERE author = &#x27;Natsume Soseki&#x27; AND year &gt; 1910;
+   One row: Kokoro. Botchan is by Soseki but from 1906.
 
-It prints one row: Kokoro. Botchan is by Soseki but from 1906.
+2. Four titles: No Longer Human, Kokoro, Botchan, Rashomon.
+   No Longer Human: its author test is false, but 1948 &gt; 1910 is
+   true, and false OR true is true. The tale: both tests use a
+   NULL, and unknown OR unknown is unknown, so it is left out.
+   The Book of Five Rings fails both tests: false OR false.
 
-With OR, four books come back: Kokoro, Botchan, No Longer Human and Rashomon. No Longer Human is from 1948, so its second condition is true, and with OR one true condition is enough. Only The Book of Five Rings fails both.</pre></details>
+3. No rows, and no error. year = NULL is unknown for every row,
+   also for the row whose year is NULL. The right condition:
+
+   SELECT title FROM books WHERE year IS NULL;
+
+   One row: The Tale of the Bamboo Cutter.
+
+4. Three: No Longer Human, The Book of Five Rings, Rashomon.
+   The tale&#x27;s author is NULL, so NULL &lt;&gt; &#x27;Natsume Soseki&#x27; is
+   unknown. To get the tale too, say so:
+
+   WHERE author &lt;&gt; &#x27;Natsume Soseki&#x27; OR author IS NULL
+
+5. Two rows: No Longer Human and Botchan. AND is worked out
+   first, so the condition means &quot;by Dazai, or (by Soseki and
+   before 1910)&quot;. With brackets:
+
+   WHERE (author = &#x27;Osamu Dazai&#x27; OR author = &#x27;Natsume Soseki&#x27;)
+     AND year &lt; 1910;
+
+   One row: Botchan.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word keeps only the rows that match a condition?</p><details><summary>show answer</summary><p>WHERE</p></details></div>
-<div class="quiz"><p>Which two signs does standard SQL use for &quot;not equal&quot;?</p><details><summary>show answer</summary><p>&lt;&gt;</p></details></div>
-<div class="quiz"><p>Which words find the rows with no value in a column?</p><details><summary>show answer</summary><p>IS NULL</p></details></div>
+<div class="quiz"><p>A SQL table of books has six rows. <code>WHERE year &lt; 1920</code> keeps four of them and <code>WHERE NOT year &lt; 1920</code> keeps one. What is true of the sixth row, and why is it in neither answer?</p><details><summary>show answer</summary><p>Its year is NULL. A comparison with NULL is unknown, and NOT unknown is still unknown. WHERE keeps a row only when the condition is true, so the row fails both.</p></details></div>
+<div class="quiz"><p>In SQL, why does <code>WHERE year = NULL</code> keep no row at all, and what do you write to find the rows with no year?</p><details><summary>show answer</summary><p>Any comparison with NULL is unknown, even NULL = NULL, because two values that are not known may differ. WHERE drops unknown. <code>WHERE year IS NULL</code> asks whether the value is missing, and answers true or false.</p></details></div>
+<div class="quiz"><p><code>SELECT title, year + 100 AS later FROM books WHERE later &gt; 2040;</code> fails with: column &quot;later&quot; does not exist. Why, when the name is made in the same statement?</p><details><summary>show answer</summary><p>The parts are worked out in the order FROM, WHERE, then the list after SELECT. When WHERE runs, the list has not been worked out, so the name does not exist yet. Repeat the calculation: <code>WHERE year + 100 &gt; 2040</code>.</p></details></div>
+<div class="quiz"><p>In SQL, what are <code>false AND NULL</code> and <code>true AND NULL</code>, and which one rule gives both results?</p><details><summary>show answer</summary><p>false, and unknown. Read NULL as &quot;could be true or false&quot;. If the result is the same either way, that is the result: false AND anything is false. If it would differ, as with true AND, the result is unknown.</p></details></div>
+<div class="quiz"><p>A query shows only titles: <code>SELECT title FROM books WHERE year &gt; 1900;</code>. The answer has no year column. Why may WHERE use <code>year</code>?</p><details><summary>show answer</summary><p>WHERE is worked out before the list, on the rows of the table as FROM gives them, and those rows have every column. The list then decides what to show of the rows that were kept.</p></details></div>
+<div class="quiz"><p>In Python, <code>None &lt; 1920</code> stops the program with a TypeError. What does SQL do with <code>NULL &lt; 1920</code> in a WHERE, and what is the danger?</p><details><summary>show answer</summary><p>It gives unknown, and the row is left out with no error and no warning. The danger is an answer that is quietly short: rows with a missing value appear neither for a condition nor for its opposite.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Two equal signs: <code>==</code> is not SQL, and psql answers with an error. One <code>=</code> compares.</li><li>Text without quotes: <code>WHERE author = Soseki</code> looks for a column called soseki and fails. Put text in single quotes.</li><li><code>year = NULL</code>: it keeps nothing, with no error. Write <code>year IS NULL</code>.</li></ul>
+<ul><li>Two equal signs. <code>==</code> is not SQL, and the server answers <code>operator does not exist</code>. One <code>=</code> compares.</li><li>Text without quotes. <code>WHERE author = Soseki</code> looks for a column called soseki and fails. Text takes single quotes.</li><li><code>year = NULL</code>. It keeps nothing and gives no error. Write <code>year IS NULL</code>.</li><li>Expecting a condition and its NOT to share out the whole table. Rows where the condition is unknown are in neither part. Add <code>OR year IS NULL</code> when you want them.</li><li>Mixing AND and OR without brackets. AND is worked out first, so <code>a OR b AND c</code> means <code>a OR (b AND c)</code>. Write the brackets you mean.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>WHERE is worked out after FROM and before the list: the server tests every row and keeps those where the condition is true.</li><li>A condition has three results: true, false and unknown. Any comparison with NULL is unknown, and unknown is not kept.</li><li><code>IS NULL</code> and <code>IS NOT NULL</code> are the only tests that see a missing value.</li><li>WHERE can use every column of the table, but no name made by <code>AS</code> in the list.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: ORDER BY puts the rows in order, and LIMIT keeps the first few.</p><button class="finish" data-id="sql-where" data-after="sql-first-select"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: ORDER BY and LIMIT, the two parts that are worked out after the list: one sorts the answer, the other cuts it.</p><button class="finish" data-id="sql-where" data-after="sql-first-select"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

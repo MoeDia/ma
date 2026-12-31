@@ -19,7 +19,7 @@
 <figure class="code"><figcaption>bash</figcaption><pre>cd /etc/firefox/policies
 ls -l policies.json
 rg -n &#x27;Telemetry|HttpsOnly|PasswordManager&#x27; policies.json</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>-rw-r--r-- 1 root root 5181 Dec 19 19:14 policies.json
+<figure class="code"><figcaption>output</figcaption><pre>.rw-r--r-- 5.2k root 19 Dec 19:14 policies.json
 27:    &quot;DisableTelemetry&quot;: true,
 34:    &quot;PasswordManagerEnabled&quot;: false,
 70:    &quot;HttpsOnlyMode&quot;: &quot;enabled&quot;,</pre></figure>
@@ -27,13 +27,10 @@ rg -n &#x27;Telemetry|HttpsOnly|PasswordManager&#x27; policies.json</pre></figur
 <p>Now the same rules as Firefox understood them:</p>
 <table class="keys"><tr><td><kbd>Ctrl+T</kbd></td><td>a new tab</td></tr><tr><td><kbd>about:policies, Enter</kbd></td><td>the page of active rules</td></tr></table>
 <p>It lists each rule under Policy Name with its value beside it, in the order of the file. A rule that Firefox could not apply would stand under Errors at the left.</p>
-<p>Last, the case that surprises: what uBlock Origin may do is written inside its own file. An extension is a zip archive, and the list of permissions is one small file in it. <code>-O</code> makes <code>bsdtar</code> print that file to the terminal, and <code>jq</code> picks one entry out of it.</p>
+<p>Last, the case that surprises: what uBlock Origin may do is written inside its own file. An extension is a zip archive, and the list of permissions is one small file in it. The folder holds one <code>.xpi</code> file for each extension, and the glob <code>uBlock0@*.xpi</code> fits the blocker&#x27;s. <code>-O</code> makes <code>bsdtar</code> print the small file to the terminal, and <code>jq</code> picks one entry out of it.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/.config/mozilla/firefox/*/extensions
-ls
-bsdtar -xOf uBlock0@raymondhill.net.xpi manifest.json | jq .permissions</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>78272b6fa58f4a1abaac99321d503a20@proton.me.xpi
-uBlock0@raymondhill.net.xpi
-[
+bsdtar -xOf uBlock0@*.xpi manifest.json | jq .permissions</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[
   &quot;alarms&quot;,
   &quot;dns&quot;,
   &quot;menus&quot;,

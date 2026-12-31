@@ -76,8 +76,8 @@ magnet:?xt=urn:btih:88578bd6d3109a9f7a25fb8d14227a513863f4b1&amp;dn=trip</pre></
  +-------+-------+-------+-------+-------+-------+----+
  |piece 1|piece 2|piece 3|piece 4|piece 5|piece 6| 7  |
  +-------+-------+-------+-------+-------+-------+----+
-  \______________ numbers.txt ____________________/\_/
-                                              plan.txt</pre></figure>
+  \________________ numbers.txt ____________________/|
+                             plan.txt, the last 19 bytes</pre></figure>
 <p>With a magnet link, Transmission first asks peers for the description and hashes it. Only a description with the right hash is believed. Then it asks for pieces, from many peers at once and in any order, and believes only pieces that match the description. This is why a magnet link sometimes sits for a long time and shows no files: no peer that has the description is online.</p>
 <p>You can do one link of the chain by hand. The first piece is the first 16,384 bytes of <code>numbers.txt</code>. <code>sha1sum</code> works out the kind of hash that torrents use. <code>od</code>, which you met with bits and bytes, dumps the torrent file; here eight bytes a line, in hexadecimal, with the letters beside them:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>echo &quot;Kyoto, Osaka, Kobe&quot; &gt; trip/plan.txt

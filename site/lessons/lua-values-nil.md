@@ -29,7 +29,7 @@ The third is about truth. In an `if`, only `nil` and `false` count as false. Eve
 
 `a or b` gives `a` unless `a` is `nil` or `false`; then it gives `b`. That makes `or` the usual way to write a default: `owner or "nobody"`.
 
-Run a file with `lua5.4 first.lua`. Type the number: the plain name `lua` starts an older Lua, 5.1, which is on this PC because a part of Neovim needs it.
+Run a file with `lua first.lua`. On this PC `lua` is Lua 5.4; `lua -v` prints the version. An older Lua, 5.1, is also on the disk as `lua5.1`, because a part of Neovim needs it.
 
 ## example
 Make a folder for Lua, and in it write `first.lua`. Guess each line of output before you run it:
@@ -52,7 +52,7 @@ print(owner or "nobody", pages or 100)
 ```
 
 ```bash
-lua5.4 first.lua
+lua first.lua
 ```
 
 ```output
@@ -104,7 +104,7 @@ Both surprises come from one mechanism. Lua keeps every global name as a key in 
 A name is looked for among the locals of the block, then of the blocks around it, and last in the global table. Assigning to a global stores a key there. Reading a global looks the key up, and a table answers `nil` for a key it does not hold. That is the whole reason a misspelt name is silent: to Lua it is a question about a key, and "not there" is a fair answer.
 
 ```bash
-lua5.4 -e 'x = 5  print(_G.x, _G.y, _G.print == print)'
+lua -e 'x = 5  print(_G.x, _G.y, _G.print == print)'
 ```
 
 ```output
@@ -229,7 +229,7 @@ a: The name `pritn` was never set, so reading it gave `nil`, and `nil` cannot be
 - Treating `0` or `""` as false, as in Python. The `if` runs. Compare with the value you mean: `if stock == 0 then`.
 - Writing `!=`. Lua's sign for "not equal" is `~=`; `!=` stops the file with a syntax error before any line runs.
 - Using `x or default` for a value that may rightly be `false`. `or` replaces `false` as well as `nil`. Test `x == nil`.
-- Typing `lua file.lua`. On this PC that starts Lua 5.1, where parts of these lessons fail. Type `lua5.4`.
+- Trying these lessons' code inside Neovim and reading the differences as mistakes. Neovim runs its own Lua of the older 5.1 kind, where a few things from these lessons are missing; a later lesson lists them.
 
 ## recap
 - A name is global unless it is declared with `local`; a local lives to the `end` of its block.

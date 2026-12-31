@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Keys and the rules a table keeps</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Keys and the rules a table keeps</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which statement changes values in rows that are already there? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>UPDATE</p></details></div><div class="quiz"><p>What is passed to an autocommand&#x27;s callback? <span class="from">· <a href="lua-nvim-autocmds-commands.html">Lua in Neovim: autocommands and commands</a></span></p><details><summary>show answer</summary><p>One table about the event, with fields such as <code>match</code>, <code>file</code> and <code>buf</code>.</p></details></div><div class="quiz"><p>In Lua, <code>local long = true</code> is written inside an <code>if</code> block. What does <code>print(long)</code> show after the block&#x27;s <code>end</code>, and why? <span class="from">· <a href="lua-values-nil.html">Lua values, local, and nil</a></span></p><details><summary>show answer</summary><p>nil. A local exists only up to the <code>end</code> of its block. After it, the name <code>long</code> is looked up as a global, and a global nobody set gives <code>nil</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>A rule on a column is a constraint. The table checks it on every change and refuses the change that breaks it, with an ERROR that names the rule.</p>
-<p class="term"><dfn>PRIMARY KEY</dfn> the column that names each row: never NULL, never twice</p>
-<p class="term"><dfn>REFERENCES</dfn> a foreign key: the value must be a key in the other table</p>
-<p>NOT NULL refuses a missing value. UNIQUE refuses a value the column already has. <code>CHECK (year &gt; 0)</code> refuses a row where the test is false. A NULL year is unknown, not false, so it passes.</p>
-<p>Why two tables? With the author&#x27;s name in every book&#x27;s row, one fact is kept many times. Misspell it once, and there are two Sosekis. Here the name is written once, in authors; each book carries only the author&#x27;s number. One UPDATE corrects it for every book. That is normalisation.</p>
-<p class="term"><dfn>normalisation</dfn> designing tables so each fact is written once; other tables point to it by its key</p>
-<p>Two questions find the repeats. Does a cell hold two values? Give each its own row. Does a column tell about something other than its row&#x27;s key? A publisher&#x27;s city is about the publisher, not the book: it goes in a table of publishers.</p>
-<p>A foreign key works both ways. A book cannot point at an author who is not there, and an author cannot be deleted while a book still points at them. psql runs the rest of a file after an ERROR; the refused statement simply did nothing, so read every ERROR line.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Keys and the rules a table keeps</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL column <code>pages</code> has the type int. An INSERT brings &#x27;many&#x27;, another brings &#x27;248&#x27;, a third brings 31.5. What happens to each? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>&#x27;many&#x27; is refused with an error, because the characters cannot be read as a whole number. &#x27;248&#x27; is read as the number 248. 31.5 is rounded to 32 and stored, with no warning.</p></details></div><div class="quiz"><p>What is passed to an autocommand&#x27;s callback? <span class="from">· <a href="lua-nvim-autocmds-commands.html">Lua in Neovim: autocommands and commands</a></span></p><details><summary>show answer</summary><p>One table about the event, with fields such as <code>match</code>, <code>file</code> and <code>buf</code>.</p></details></div><div class="quiz"><p>In Lua 5.4, what do <code>10 / 2</code> and <code>10 // 2</code> print, and why do they differ? <span class="from">· <a href="lua-strings.html">Lua strings and string.format</a></span></p><details><summary>show answer</summary><p><code>5.0</code> and <code>5</code>. <code>/</code> always gives a float, even when the answer is whole. <code>//</code> divides and rounds down, and with two integers it gives an integer.</p></details></div><h2 id="idea">idea</h2>
+<p>A type refuses <code>&#x27;many&#x27;</code> as a number of pages. It does not refuse a book from the year -5, a book with no title, or the same book entered twice. Those rows have the right types and still make no sense. And once a row is in a table twice, nothing can tell the two apart: an UPDATE meant for one changes both.</p>
+<p>You could test for all that in the Python program that writes the rows. But then every program that ever writes to the table must repeat the tests, and psql skips them. The rule belongs where the data is.</p>
+<p class="term"><dfn>constraint</dfn> a rule written in CREATE TABLE. The server checks it on every INSERT and UPDATE, for every program, and refuses the change that breaks it with an ERROR that names the rule.</p>
+<p>Three simple ones stand after a column&#x27;s type. <code>NOT NULL</code> refuses a missing value. <code>UNIQUE</code> refuses a value the column already holds. <code>CHECK (year &gt; 0)</code> refuses a row for which the test is false.</p>
+<p class="term"><dfn>primary key</dfn> the column that names each row of a table: <code>id int PRIMARY KEY</code>. It is NOT NULL and UNIQUE together, so every row has a name and no two rows share one. It does for a table what a key does for a dictionary.</p>
+<p>A good key is a number that means nothing. A title or a name can change or repeat; a number that only names the row never needs to.</p>
+<p class="term"><dfn>foreign key</dfn> a column whose value must be a key that is present in another table: <code>author_id int REFERENCES authors (id)</code>. The row points at a row of the other table.</p>
+<p>A foreign key binds both tables. A book cannot point at an author who is not there, and an author cannot be removed while a book still points at them.</p>
+<p>Three-valued logic decides the edge cases. A constraint refuses only what is known to be wrong. A NULL year makes <code>year &gt; 0</code> unknown, not false, so CHECK lets it pass. A NULL foreign key points nowhere and breaks nothing. Where a missing value is not acceptable, say <code>NOT NULL</code> as well.</p>
 <h2 id="example">example</h2>
-<p>Two tables: authors, and books that point at their author by number. Save this as <code>~/code/sql/authors.sql</code>:</p>
+<p>Two tables: authors, and books that point at their author by number. In <code>~/code/sql</code>, save this as <code>authors.sql</code>:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS books, authors;
 CREATE TABLE authors (
   id   int PRIMARY KEY,
@@ -38,25 +39,107 @@ psql -q -f authors.sql</pre></figure>
   2 | Botchan         | 1906 |         1
   3 | No Longer Human | 1948 |         2
 (3 rows)</pre></figure>
+<p>The author&#x27;s name is not in <code>books</code>. Each book carries the number of its author, and the name is written once, in <code>authors</code>. <code>authors</code> is made first, because <code>books</code> refers to it, and dropped last: one <code>DROP TABLE</code> that names both takes care of the order.</p>
+<p>Now try to break the rules. Type <code>psql</code>, and guess before each statement whether it is accepted:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO books VALUES (3, &#x27;Rashomon&#x27;, 1915, 2);
+INSERT INTO books VALUES (4, &#x27;Ghost&#x27;, 1950, 9);</pre></figure>
+<p>Both are refused. The long lines are folded here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  duplicate key value violates unique constraint &quot;books_pkey&quot;
+DETAIL:  Key (id)=(3) already exists.
+ERROR:  insert or update on table &quot;books&quot; violates foreign key
+        constraint &quot;books_author_id_fkey&quot;
+DETAIL:  Key (author_id)=(9) is not present in table &quot;authors&quot;.</pre></figure>
+<p>Every ERROR names the constraint, and the DETAIL names the value. The server gave the constraints their names: the table, the column, and <code>pkey</code>, <code>fkey</code>, <code>check</code> or <code>key</code> for the kind.</p>
+<p>The case that surprises is one that goes in:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO books VALUES (4, &#x27;Undated&#x27;, NULL, NULL);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>INSERT 0 1</pre></figure>
+<p>No year and no author, and both rules let it pass. <code>NULL &gt; 0</code> is unknown, and CHECK refuses only false. A NULL <code>author_id</code> claims no author, so there is nothing to look up in <code>authors</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>A UNIQUE rule sounds expensive. Before every INSERT the server must know whether the value is already there, and a table may hold a million rows. It does not read them. In psql, <code>\d books</code> shows what it built when the table was made:</p>
+<figure class="code"><figcaption>output</figcaption><pre>                 Table &quot;public.books&quot;
+  Column   |  Type   | Collation | Nullable | Default
+-----------+---------+-----------+----------+---------
+ id        | integer |           | not null |
+ title     | text    |           | not null |
+ year      | integer |           |          |
+ author_id | integer |           |          |
+Indexes:
+    &quot;books_pkey&quot; PRIMARY KEY, btree (id)
+Check constraints:
+    &quot;books_year_check&quot; CHECK (year &gt; 0)
+Foreign-key constraints:
+    &quot;books_author_id_fkey&quot; FOREIGN KEY (author_id) REFERENCES authors(id)</pre></figure>
+<p>An index is a second structure beside the table: the values of one column kept in order, each with the place of its row. <code>btree</code> says it is a tree. Looking a value up in it takes about log n steps, as binary search does in a sorted list, so the check costs almost nothing at any size. Every PRIMARY KEY and every UNIQUE column gets such an index.</p>
+<p>The foreign key uses the same index from the other side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> books                                   authors
+ id  title            author_id          id  name
+ 1   Kokoro               1 ------+----&gt; 1   Natsume Soseki
+ 2   Botchan              1 ------+
+ 3   No Longer Human      2 -----------&gt; 2   Osamu Dazai
+ 4   Ghost                9 -----&gt; ?     no row 9: INSERT refused
+
+ DELETE FROM authors WHERE id = 1;       two arrows end here: refused</pre></figure>
+<p>To accept a book, the server looks its <code>author_id</code> up in the index of <code>authors</code>. That is why REFERENCES must name a PRIMARY KEY or UNIQUE column: only there is a value certain to mean one row, with an index to find it. To remove an author, the server asks the opposite question: does any row of <code>books</code> still hold this number?</p>
+<p>So the arrows can never dangle. Whatever a program does, and in whatever order, each <code>author_id</code> in <code>books</code> is NULL or leads to exactly one author. You can build on that without testing for it.</p>
+<p>Typing the id numbers yourself is for learning. A later lesson lets the server hand out the next number.</p>
 <h2 id="exercise">exercise</h2>
-<p>Copy <code>authors.sql</code> to <code>keys.sql</code> (<code>cp authors.sql keys.sql</code>) and open it in nvim. Before the SELECT, insert a fourth book whose author does not exist: <code>(4, &#x27;Ghost&#x27;, 1950, 9)</code>. Change the last line to <code>SELECT count(*) FROM books;</code> (count(*) counts the rows). Predict the count, then run <code>psql -q -f keys.sql</code>. Read the ERROR: which rule refused Ghost?</p>
-<p>Then add <code>DELETE FROM authors WHERE id = 1;</code> before the count and run it again. Is Soseki gone?</p>
-<details class="hint"><summary>show hint</summary><pre>Look at the line in the ERROR that says what the insert violates.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The new lines in keys.sql:
+<p>Work in <code>~/code/sql</code>.</p>
+<ol><li>Copy the file with <code>cp authors.sql keys.sql</code>. Above the SELECT, insert a book whose author does not exist: <code>(4, &#x27;Ghost&#x27;, 1950, 9)</code>. Change the last line to <code>SELECT count(*) FROM books;</code>, which counts the rows. Predict the count, then run <code>psql -q -f keys.sql</code>. Which rule refused Ghost?</li><li>Predict, then change one thing: add <code>DELETE FROM authors WHERE id = 1;</code> above the count and run it again. Is Soseki gone? Is the count different?</li><li>In psql, predict for each statement whether it is accepted, and which constraint speaks if not:</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO books VALUES (5, &#x27;Early&#x27;, -5, 1);
+INSERT INTO books VALUES (5, &#x27;Early&#x27;, NULL, 1);
+INSERT INTO authors VALUES (3, &#x27;Osamu Dazai&#x27;);
+UPDATE books SET id = 1 WHERE id = 2;</pre></figure>
+<ol start="4"><li>Which two words, added to one line of <code>authors.sql</code>, make a book without an author impossible?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The name of a constraint ends in the kind of rule: pkey, key,
+check, fkey. A CHECK refuses only when its test is false. The
+rules are checked on UPDATE as well as on INSERT.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The new lines of keys.sql:
 
-INSERT INTO books VALUES (4, &#x27;Ghost&#x27;, 1950, 9);
-SELECT count(*) FROM books;
+   INSERT INTO books VALUES (4, &#x27;Ghost&#x27;, 1950, 9);
+   SELECT count(*) FROM books;
 
-psql prints an ERROR: the insert violates a foreign key constraint on books, and a DETAIL saying key (author_id)=(9) is not present in table &quot;authors&quot;. The count is 3: the refused row never went in.
+   psql:keys.sql:17: ERROR:  insert or update on table &quot;books&quot;
+       violates foreign key constraint &quot;books_author_id_fkey&quot;
+   DETAIL:  Key (author_id)=(9) is not present in table &quot;authors&quot;.
+    count
+   -------
+        3
+   (1 row)
 
-The DELETE is refused too, with an ERROR that the key is still referenced from table &quot;books&quot;. Soseki stays, because two books point at him.</pre></details>
+   The foreign key refused it: there is no author 9. The count
+   is 3, because a refused row never goes in.
+
+2. Soseki stays, and the count is still 3:
+
+   psql:keys.sql:18: ERROR:  update or delete on table &quot;authors&quot;
+       violates foreign key constraint &quot;books_author_id_fkey&quot;
+       on table &quot;books&quot;
+   DETAIL:  Key (id)=(1) is still referenced from table &quot;books&quot;.
+
+   Two books point at author 1. Remove or change them first.
+
+3. The first is refused by books_year_check: -5 &gt; 0 is false.
+   The second goes in: with a NULL year the test is unknown.
+   The third is refused by authors_name_key, the UNIQUE rule on
+   name; the new id 3 does not help. The fourth is refused by
+   books_pkey: id 1 already exists, and an UPDATE is checked
+   like an INSERT.
+
+4. NOT NULL:
+
+   author_id int NOT NULL REFERENCES authors (id)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which constraint names each row, never empty and never twice?</p><details><summary>show answer</summary><p>PRIMARY KEY</p></details></div>
-<div class="quiz"><p>Which word makes a column point at a key in another table?</p><details><summary>show answer</summary><p>REFERENCES</p></details></div>
-<div class="quiz"><p>A table holds title, author and the author&#x27;s birth year. Which two tables would you make instead?</p><details><summary>show answer</summary><p>authors (id, name, born) and books (id, title, author_id), with author_id REFERENCES authors (id)</p></details></div>
+<div class="quiz"><p>A PostgreSQL column is declared <code>year int CHECK (year &gt; 0)</code>. Is a row with a NULL year refused? Why?</p><details><summary>show answer</summary><p>No, it goes in. With a NULL year the test <code>year &gt; 0</code> is unknown, and a CHECK refuses a row only when its test is false. To refuse a missing year as well, add NOT NULL.</p></details></div>
+<div class="quiz"><p>In SQL, which two rules does PRIMARY KEY combine, and what would go wrong in a table without one?</p><details><summary>show answer</summary><p>NOT NULL and UNIQUE: every row has a key, and no two rows share it. Without one, the same row can be stored twice, and then no WHERE can pick one of the two: an UPDATE or DELETE meant for one hits both.</p></details></div>
+<div class="quiz"><p>A table books has <code>author_id int REFERENCES authors (id)</code>. Name the two different changes that the server now refuses.</p><details><summary>show answer</summary><p>In books: an INSERT or UPDATE that sets author_id to a number that is no id in authors. In authors: a DELETE, or a change of id, for an author that a row of books still points at.</p></details></div>
+<div class="quiz"><p>A table holds a million rows and has a PRIMARY KEY. How does PostgreSQL check a new key against all of them without reading them?</p><details><summary>show answer</summary><p>For a primary key it keeps an index: the key values in a sorted tree, each with the place of its row. A lookup there takes about log n steps, like binary search, so the check is fast at any size.</p></details></div>
+<div class="quiz"><p>A Python program tests <code>if year &gt; 0</code> before it inserts a row. Why is <code>CHECK (year &gt; 0)</code> in the table the better place for the rule?</p><details><summary>show answer</summary><p>The table&#x27;s rule is checked by the server for every INSERT and UPDATE, whoever sends it: any program, or a person in psql. A test in one program protects only what goes through that program, and can be forgotten in the next.</p></details></div>
+<div class="quiz"><p>Why is a number that means nothing a better primary key for a table of authors than the author&#x27;s name?</p><details><summary>show answer</summary><p>A key must never change and never repeat, because other tables point at it. A name can be corrected, and two people can share one. A number that only names the row has no reason to change.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>DROP TABLE authors</code> while books points at it: refused. Drop books first, or both in one DROP: <code>DROP TABLE books, authors;</code>.</li><li>REFERENCES to a column that is not a key: refused. It needs a PRIMARY KEY or UNIQUE column.</li><li>No NOT NULL on the foreign key: a book with no author is allowed, because NULL points nowhere and breaks no rule. Add NOT NULL when every book must have one.</li><li>Two authors in one cell, &#x27;Soseki, Dazai&#x27;: <code>=</code> finds neither. One value per cell; use another table for the pairs.</li></ul>
+<ul><li><code>DROP TABLE authors</code> while <code>books</code> points at it. The server refuses, because a constraint depends on that table. Drop <code>books</code> first, or both in one statement: <code>DROP TABLE books, authors;</code>.</li><li>Making the tables in the wrong order. <code>books</code> with REFERENCES before <code>authors</code> exists fails with <code>relation &quot;authors&quot; does not exist</code>. Make the table that is pointed at first.</li><li>REFERENCES to a column that is no key. It is refused with <code>there is no unique constraint matching given keys</code>. Point at a PRIMARY KEY or UNIQUE column.</li><li>No NOT NULL on a foreign key. A book with no author is allowed, because NULL points nowhere and breaks no rule. Add NOT NULL when every row must point at something.</li><li>Reading only the last answer of a file. psql goes on after an ERROR, so the table may lack the rows that were refused. Read every ERROR line first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A constraint is a rule in the table, checked by the server on every INSERT and UPDATE from any program.</li><li>A primary key names each row: never NULL, never twice. The server keeps a sorted index to check it fast.</li><li>A foreign key must match a key in the other table, and that key cannot be removed while rows point at it.</li><li>Constraints refuse what is false. NULL makes a test unknown and passes, unless NOT NULL forbids it.</li><li>The ERROR names the constraint and the DETAIL names the value: read both.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that puts keys, WHERE, ORDER BY and LIMIT to work: who has my book.</p><button class="finish" data-id="sql-keys" data-after="sql-tables-types"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: how to decide which tables to make at all, so that each fact is written in one place.</p><button class="finish" data-id="sql-keys" data-after="sql-tables-types"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

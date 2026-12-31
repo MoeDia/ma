@@ -33,7 +33,7 @@ print()
 local step = upto(2)
 local a, b, c = step(), step(), step()
 print(a, b, c)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 upto.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua upto.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>1 2 3 
 1	2	nil</pre></figure>
 <p><code>upto(3)</code> ran once and returned a closure. The loop called that closure four times. Three calls returned a number. In the fourth, <code>i</code> was 4, the <code>if</code> was false, and the function returned nothing, which the loop reads as <code>nil</code>. The last lines do the loop&#x27;s work by hand: the third call gives <code>nil</code>.</p>
@@ -88,7 +88,7 @@ print(a:left(), rawget(a, &quot;left&quot;))</pre></figure>
 <p>Two limits. <code>#</code> and <code>pairs</code> see only what the table itself holds, never what stands behind it. And <code>__newindex</code> is called only for a key that is not yet there; assigning to a present key stores as usual.</p>
 <p>The loop has a fuller form, which saves a closure. <code>ipairs(t)</code> returns three values: a function, the table, and 0. Each turn the loop calls the function with the table and the last place, and gets back the next place and its value, or <code>nil</code> after the last.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Predict, then check with <code>lua5.4 -e</code>: with <code>local t = setmetatable({}, { __index = { a = 1 } })</code>, what does <code>print(t.a, t.b, #t)</code> show?</li><li>Write <code>iter.lua</code>. <code>evens(n)</code> returns an iterator that gives 2, 4, 6 and so on up to <code>n</code>. Loop over <code>evens(6)</code> and print each number.</li><li>In the same file make <code>local opts = setmetatable({}, { __index = { tabs = 4 } })</code>. Print <code>opts.tabs</code>. Set <code>opts.tabs = 2</code> and print it. Then set <code>opts.tabs = nil</code> and predict the third print.</li><li>Predict what this iterator gives for the lists <code>{ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }</code> and <code>{ &quot;a&quot;, false, &quot;c&quot; }</code>, and for a list of three whose second place was set to <code>nil</code>. Then try it.</li></ol>
+<ol><li>Predict, then check with <code>lua -e</code>: with <code>local t = setmetatable({}, { __index = { a = 1 } })</code>, what does <code>print(t.a, t.b, #t)</code> show?</li><li>Write <code>iter.lua</code>. <code>evens(n)</code> returns an iterator that gives 2, 4, 6 and so on up to <code>n</code>. Loop over <code>evens(6)</code> and print each number.</li><li>In the same file make <code>local opts = setmetatable({}, { __index = { tabs = 4 } })</code>. Print <code>opts.tabs</code>. Set <code>opts.tabs = 2</code> and print it. Then set <code>opts.tabs = nil</code> and predict the third print.</li><li>Predict what this iterator gives for the lists <code>{ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }</code> and <code>{ &quot;a&quot;, false, &quot;c&quot; }</code>, and for a list of three whose second place was set to <code>nil</code>. Then try it.</li></ol>
 <figure class="code"><figcaption>lua</figcaption><pre>local function each(t)
   local i = 0
   return function()
@@ -142,7 +142,7 @@ __newindex, and level 2 blames the line that made the assignment.</pre></details
    local pages = 248
    pagse = pages + 10
 
-   lua5.4: strict.lua:7: no local for pagse
+   lua: strict.lua:7: no local for pagse
 
    and a traceback. Globals are keys of _G, and pagse was a new
    key, so the assignment called the hook. The silent mistake of

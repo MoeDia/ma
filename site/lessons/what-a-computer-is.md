@@ -70,7 +70,7 @@ Swap:         0B          0B          0B
 
 `total` is the memory the kernel has to share out. `used` is held by running programs. `free` is held by nothing. The numbers change from minute to minute, and from PC to PC.
 
-Here is the part that surprises: `used` and `free` do not add up to `total`. The rest is `buff/cache`. When a file is read from the disk, the kernel keeps a copy in memory that nothing else needs, so the next read of that file is fast. It gives the copy up the moment a program asks for space. That is why `available`, what programs could still get, is larger than `free`. The `Swap` line is all zeros because this PC has no swap; a later lesson explains it.
+Here is the part that surprises: `used` and `free` do not add up to `total`. Most of what is missing is under `buff/cache`. When a file is read from the disk, the kernel keeps a copy in memory that nothing else needs, so the next read of that file is fast. It gives the copy up the moment a program asks for space. That is why `available`, what programs could still get, is larger than `free`. The `Swap` line is all zeros because this PC has no swap; a later lesson explains it.
 
 Last, the disks.
 

@@ -25,7 +25,7 @@ a local variable of an outer function that an inner function uses. The inner fun
 a function value together with its upvalues. The variables stay alive as long as the function does, even when the call that made them has ended.
 ```
 
-This gives a function a memory of its own, with no global and no table. Each call of the outer function makes fresh locals, so each closure it returns has its own. Neovim's config is full of this: a function is handed over now, to be called on a key press later, and it still sees the locals of the file that made it.
+This gives a function a memory of its own, with no global and no table. Each call of the outer function makes fresh locals, so each closure it returns has its own. Lua written for Neovim does this all the time: a function is handed over now, to be called later, on a key press or when a plugin loads, and it still sees the locals of the file that made it.
 
 Write `local function`, as you write `local` for every name. A bare `function name()` makes a global.
 
@@ -50,7 +50,7 @@ print(greet())
 ```
 
 ```bash
-lua5.4 funcs.lua
+lua funcs.lua
 ```
 
 ```output
@@ -58,7 +58,7 @@ lua5.4 funcs.lua
 12	end
 12
 hello, you	good night, you
-lua5.4: funcs.lua:11: attempt to concatenate a nil value (local 'name')
+lua: funcs.lua:11: attempt to concatenate a nil value (local 'name')
 ```
 
 The first `print` shows both results. In the second, the call is not last in the list, so it gave one value. In the third, the extra brackets cut it to one. `greet("you")` left `greeting` as `nil`, and `or` put the default in. The argument `"extra"` was dropped without a word. `greet()` was allowed too: the call began, `name` held `nil`, and the error came from inside the function, at the join.

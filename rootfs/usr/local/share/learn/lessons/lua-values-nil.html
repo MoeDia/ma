@@ -12,7 +12,7 @@
 <p class="term"><dfn>nil</dfn> Lua&#x27;s value for &quot;nothing here&quot;, and the only value of its type. A name that was never given a value holds nil. So does a <code>local</code> declared without a value.</p>
 <p>The third is about truth. In an <code>if</code>, only <code>nil</code> and <code>false</code> count as false. Every other value counts as true, and that includes <code>0</code> and the empty string <code>&quot;&quot;</code>, which Python treats as false. Lua asks one question, &quot;is there a value here?&quot;, and zero is a value.</p>
 <p><code>a or b</code> gives <code>a</code> unless <code>a</code> is <code>nil</code> or <code>false</code>; then it gives <code>b</code>. That makes <code>or</code> the usual way to write a default: <code>owner or &quot;nobody&quot;</code>.</p>
-<p>Run a file with <code>lua5.4 first.lua</code>. Type the number: the plain name <code>lua</code> starts an older Lua, 5.1, which is on this PC because a part of Neovim needs it.</p>
+<p>Run a file with <code>lua first.lua</code>. On this PC <code>lua</code> is Lua 5.4; <code>lua -v</code> prints the version. An older Lua, 5.1, is also on the disk as <code>lua5.1</code>, because a part of Neovim needs it.</p>
 <h2 id="example">example</h2>
 <p>Make a folder for Lua, and in it write <code>first.lua</code>. Guess each line of output before you run it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/lua &amp;&amp; cd ~/code/lua
@@ -26,7 +26,7 @@ if 0 then print(&quot;0 counts as true&quot;) end
 if &quot;&quot; then print(&quot;the empty string counts as true&quot;) end
 if owner then print(&quot;yes&quot;) else print(&quot;nil counts as false&quot;) end
 print(owner or &quot;nobody&quot;, pages or 100)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 first.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua first.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>string	number	nil	function
 nil
 0 counts as true
@@ -58,7 +58,7 @@ nil</pre></figure>
    &quot;pagees&quot;  no such key: nil      | long  | true  |
    &quot;long&quot;    no such key: nil      +-------+-------+</pre></figure>
 <p>A name is looked for among the locals of the block, then of the blocks around it, and last in the global table. Assigning to a global stores a key there. Reading a global looks the key up, and a table answers <code>nil</code> for a key it does not hold. That is the whole reason a misspelt name is silent: to Lua it is a question about a key, and &quot;not there&quot; is a fair answer.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 -e &#x27;x = 5  print(_G.x, _G.y, _G.print == print)&#x27;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;x = 5  print(_G.x, _G.y, _G.print == print)&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>5	nil	true</pre></figure>
 <p>Even <code>print</code> is only a key in that table. A local is not in any table. When Lua reads the file, it gives each local a numbered slot and turns every use of the name into that number. So a local is faster than a global, nothing outside its block can reach it, and two files can each have a local <code>count</code> without meeting.</p>
 <p>The lesson on scope said that every Python name belongs to one table. Lua has the same idea with a different default: Python makes a name local to its function unless you say otherwise, and Lua makes it global unless you say <code>local</code>.</p>
@@ -129,7 +129,7 @@ head: which value does or hand back?</pre></details>
 <div class="quiz"><p>Why is reading a misspelt global name in Lua not an error, when the same mistake in Python is a NameError?</p><details><summary>show answer</summary><p>Lua&#x27;s globals are keys in one table, and a table answers <code>nil</code> for a key it does not hold. The error comes only later, when the <code>nil</code> is used in arithmetic, indexed or called.</p></details></div>
 <div class="quiz"><p>A Lua run stops with &quot;attempt to call a nil value (global &#x27;pritn&#x27;)&quot;. What does the message tell you?</p><details><summary>show answer</summary><p>The name <code>pritn</code> was never set, so reading it gave <code>nil</code>, and <code>nil</code> cannot be called. It is almost always a spelling mistake, here for <code>print</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving out <code>local</code>. The name becomes a global that any function or file can overwrite, and a misspelt assignment makes a second variable without a word. Write <code>local</code> every time you make a name.</li><li>Treating <code>0</code> or <code>&quot;&quot;</code> as false, as in Python. The <code>if</code> runs. Compare with the value you mean: <code>if stock == 0 then</code>.</li><li>Writing <code>!=</code>. Lua&#x27;s sign for &quot;not equal&quot; is <code>~=</code>; <code>!=</code> stops the file with a syntax error before any line runs.</li><li>Using <code>x or default</code> for a value that may rightly be <code>false</code>. <code>or</code> replaces <code>false</code> as well as <code>nil</code>. Test <code>x == nil</code>.</li><li>Typing <code>lua file.lua</code>. On this PC that starts Lua 5.1, where parts of these lessons fail. Type <code>lua5.4</code>.</li></ul>
+<ul><li>Leaving out <code>local</code>. The name becomes a global that any function or file can overwrite, and a misspelt assignment makes a second variable without a word. Write <code>local</code> every time you make a name.</li><li>Treating <code>0</code> or <code>&quot;&quot;</code> as false, as in Python. The <code>if</code> runs. Compare with the value you mean: <code>if stock == 0 then</code>.</li><li>Writing <code>!=</code>. Lua&#x27;s sign for &quot;not equal&quot; is <code>~=</code>; <code>!=</code> stops the file with a syntax error before any line runs.</li><li>Using <code>x or default</code> for a value that may rightly be <code>false</code>. <code>or</code> replaces <code>false</code> as well as <code>nil</code>. Test <code>x == nil</code>.</li><li>Trying these lessons&#x27; code inside Neovim and reading the differences as mistakes. Neovim runs its own Lua of the older 5.1 kind, where a few things from these lessons are missing; a later lesson lists them.</li></ul>
 <h2 id="recap">recap</h2>
 <ul><li>A name is global unless it is declared with <code>local</code>; a local lives to the <code>end</code> of its block.</li><li>Globals are keys in one table, so a name nobody set reads as <code>nil</code> and a misspelt assignment makes a new global.</li><li>Only <code>nil</code> and <code>false</code> are false; <code>0</code> and <code>&quot;&quot;</code> are true.</li><li><code>a or b</code> gives <code>a</code> unless it is <code>nil</code> or <code>false</code>, which is how defaults are written.</li><li>A message with &quot;a nil value&quot; in it means a name or a key was never set.</li></ul>
 <h2 id="next">next</h2>

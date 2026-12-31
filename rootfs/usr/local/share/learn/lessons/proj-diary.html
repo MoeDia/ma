@@ -2,55 +2,154 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: a diary on a branch</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: a diary on a branch</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Neovim&#x27;s normal mode the cursor is on the <code>r</code> of <code>price</code> in the text <code>price = 40</code>. What is left after <code>dw</code>, and what after <code>diw</code>? Why do they differ? <span class="from">· <a href="nvim-grammar.html">Verbs and things: the editor&#x27;s grammar</a></span></p><details><summary>show answer</summary><p>After <code>dw</code> the line is <code>p= 40</code>: <code>d</code> with a motion deletes from the cursor to where the motion lands, here the start of the next word. After <code>diw</code> it is <code> = 40</code>: <code>iw</code> is a text object, the whole word under the cursor wherever the cursor is in it.</p></details></div><div class="quiz"><p>A Lua program has <code>print(pcall(half(7)))</code>, and <code>half(7)</code> raises an error. Why does the program stop, though <code>pcall</code> is there? <span class="from">· <a href="lua-errors-pcall.html">Lua errors and pcall</a></span></p><details><summary>show answer</summary><p>Arguments are worked out before a call starts. <code>half(7)</code> runs first, outside any protection, and its error is raised before <code>pcall</code> begins. Write <code>pcall(half, 7)</code>: the function and its argument, handed over apart.</p></details></div><div class="quiz"><p>A bash loop <code>for f in *.txt</code> meets a file named <code>summer plan.txt</code>. The loop gets the name as one word, yet <code>wc -c $f</code> in the body complains about two missing files. Why? <span class="from">· <a href="bash-loops.html">Do it for each one</a></span></p><details><summary>show answer</summary><p>The names a glob produces are not split, so the loop variable holds the whole name. But the body is expanded anew in each round, and the unquoted <code>$f</code> is split there at its space. <code>&quot;$f&quot;</code> keeps it whole.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new today. You build one small thing from what you know: a diary kept in git. Each day goes in on a branch of its own, comes into main, and main is sent to a second copy.</p>
-<p>Build it in four pieces and look after each one.</p>
-<ul><li>The first day on main, saved as a commit.</li><li>A branch for the second day, with a diff read before the commit.</li><li>The merge: main takes the day in.</li><li>A remote: a second copy that holds the whole history.</li></ul>
-<p>The pieces fit in one line. A commit keeps a step. <code>git diff</code> shows what changed before you save it. A branch keeps an experiment away from main, and a merge takes it in. Because main had nothing new of its own, the merge only moves main forward: git calls that a fast-forward.</p>
-<p class="term"><dfn>fast-forward</dfn> a merge where main had no new commits, so git only moves main up to the branch</p>
-<p>On this PC <code>git diff</code> goes through delta: new lines are green, with their line numbers. <code>git --no-pager diff</code> shows git&#x27;s own plain form, where a new line starts with <code>+</code>.</p>
-<p>In the editor, o and dd are the same habit as the commits: small steps, one at a time.</p>
+<main><article><p class="label">programming · 35 min</p><h1>Project: a diary on a branch</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Neovim, <code>:%s/in/on/g</code> is meant to change the word <code>in</code> to <code>on</code>, but afterwards <code>print</code> reads <code>pront</code>. Why, and how is the command written so that only the word changes? <span class="from">· <a href="nvim-search-replace.html">Find and change across a file</a></span></p><details><summary>show answer</summary><p>The pattern is the two letters <code>in</code>, and they also occur inside other words; a pattern matches a shape, not a meaning. <code>:%s/\&lt;in\&gt;/on/g</code> matches only where a word begins and ends around them. The flag <code>c</code> would ask at each match instead.</p></details></div><div class="quiz"><p>A Lua table <code>cfg</code> has a metatable whose <code>__index</code> is a table of defaults holding <code>colour = &quot;red&quot;</code>. After <code>cfg.colour = &quot;blue&quot;</code>, what do <code>cfg.colour</code> and the default hold, and why? <span class="from">· <a href="lua-iterators-metatables.html">Lua iterators and metatables</a></span></p><details><summary>show answer</summary><p>&quot;blue&quot; and &quot;red&quot;. An assignment stores the key in <code>cfg</code> itself. <code>__index</code> is used only for reading a key that <code>cfg</code> does not hold, so the default is untouched and is now hidden.</p></details></div><div class="quiz"><p>A command&#x27;s output is sent to a file with <code>&gt;</code>, but an error message still shows on the screen. Why? <span class="from">· <a href="bash-pipes-redirects.html">Pass the answer along</a></span></p><details><summary>show answer</summary><p><code>&gt;</code> moves only standard output, place 1. Errors are written to standard error, place 2, which still points at the terminal. <code>2&gt;</code> moves that one.</p></details></div><h2 id="idea">idea</h2>
+<p>There is no new command in this lesson. You build one small thing with the git you know and the editor you have learnt in the last lessons: a diary, one line a day, kept in a repository.</p>
+<p>The rule of the diary is that <code>main</code> holds only finished days. Each day is written on a branch of its own and joins <code>main</code> when it is done. That sounds like more ceremony than a diary needs, and it is. The diary is chosen because it is the hardest file there is for branches. Every day adds its line at the same place, the end. The lesson on conflicts gave the rule: two branches that each add a line after the same last line conflict, although neither changed a line that was there. So this small file meets the same trouble as every shared list, changelog and notes file, and you settle it here where it is easy to see.</p>
+<p>Three things can happen when a day joins <code>main</code>, and the project brings out each one:</p>
+<ul><li><code>main</code> did not move since the day&#x27;s branch began. The merge is a fast-forward.</li><li><code>main</code> gained another day in the meantime. Both branches added a line at the end: a conflict, and you decide.</li><li><code>main</code> changed somewhere else in the meantime. The two changes do not touch, and git joins them alone.</li></ul>
+<p>Before each merge you predict which of the three it will be. That prediction is the skill: reading where two branches changed a file, and knowing from the rule what git will do.</p>
+<p>The editor has its part. A conflict leaves marker lines in the file, and one command of the last lesson removes them all. A wrong word is found with a search and changed with a verb and a thing. After every edit, <code>git diff</code> shows what you changed before you commit it.</p>
+<p>The pieces, in the order you build them:</p>
+<ol><li>The first day on <code>main</code>.</li><li>A day on a branch, joined by a fast-forward.</li><li>Two days written at the same time, joined with a conflict.</li><li>A correction on <code>main</code> while a day is being written, and a rebase.</li><li>A second copy of the whole history, as a remote.</li></ol>
 <h2 id="example">example</h2>
-<p>A branch holds a day that main has not seen yet. The merge brings it in, and the log lists both days.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/git &amp;&amp; cd ~/code/git
-git init -q -b main d
+<p>The third piece is the one with something to see, so here it is alone, in a throwaway repository. Two branches start from the same commit and each adds a day:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git
+git init -q d
 cd d
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;
 echo &quot;monday: quiet&quot; &gt; diary.txt
 git add diary.txt
-git commit -q -m &quot;add diary&quot;
+git commit -q -m &quot;add monday&quot;
 git switch -q -c tuesday
 echo &quot;tuesday: rain&quot; &gt;&gt; diary.txt
 git commit -q -am &quot;add tuesday&quot;
 git switch -q main
-git merge -q tuesday
-git log --format=%s</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>add tuesday
-add diary</pre></figure>
+git switch -q -c wednesday
+echo &quot;wednesday: sun&quot; &gt;&gt; diary.txt
+git commit -q -am &quot;add wednesday&quot;
+git switch -q main
+git merge tuesday</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Updating 172fae9..2eb2f52
+Fast-forward
+ diary.txt | 1 +
+ 1 file changed, 1 insertion(+)</pre></figure>
+<p><code>main</code> had not moved, so its name slid forward to <code>tuesday</code>. The codes differ on your PC. Now <code>main</code> has moved, and <code>wednesday</code> still starts from Monday. Predict what the second merge prints, then run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git merge wednesday
+cat diary.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Auto-merging diary.txt
+CONFLICT (content): Merge conflict in diary.txt
+Automatic merge failed; fix conflicts and then commit the result.
+monday: quiet
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+tuesday: rain
+||||||| 172fae9
+=======
+wednesday: sun
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; wednesday</pre></figure>
+<p>Both sides put a line after <code>monday: quiet</code>. Between <code>|||||||</code> and <code>=======</code> stands what the base had at that place: nothing. For a diary the answer is plain: keep both days, in order. They are in order already, so only the four marker lines must go. Each starts with seven of the same sign. Open the file and delete every such line with one global command:</p>
+<table class="keys"><tr><td><kbd>nvim diary.txt</kbd></td><td>the seven lines, markers and all</td></tr><tr><td><kbd>:g/^[&lt;|=&gt;]\{7}/d Enter</kbd></td><td>the four marker lines are gone</td></tr><tr><td><kbd>:wq</kbd></td><td>save and leave</td></tr></table>
+<p>The pattern reads: at the start of a line, one of the four signs, seven times. Then tell git the place is settled, and look at the history:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add diary.txt
+git commit -q -m &quot;merge wednesday&quot;
+cat diary.txt
+git log --oneline --graph</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>monday: quiet
+tuesday: rain
+wednesday: sun
+*   f85fd06 merge wednesday
+|\  
+| * ec8c1e0 add wednesday
+* | 2eb2f52 add tuesday
+|/  
+* 172fae9 add monday</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>Why the same act, adding a day, gave a fast-forward once and a conflict once. Git compares each side with the merge base:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> merge tuesday into main          merge wednesday into main
+
+ base    monday                   base    monday
+ main    monday        (same)     main    monday, tuesday
+ theirs  monday, tuesday          theirs  monday, wednesday
+
+ only one side moved:             both sides added a line after
+ slide the name forward           monday: the same place, differently</pre></figure>
+<p>Nothing about Wednesday&#x27;s commit was different from Tuesday&#x27;s. What differed was <code>main</code>: by the second merge it had moved. A conflict is a fact about two branches, never about one.</p>
+<p>The fourth piece of the project shows the other case. While Friday is written on its branch, a word in Monday&#x27;s line is corrected on <code>main</code>. Both branches changed the file, but the changes lie four lines apart, and lines that do not touch merge by themselves. There you use <code>git rebase main</code> on the day&#x27;s branch first: Friday&#x27;s commit is copied onto the corrected <code>main</code>, and the merge that follows is a fast-forward. The history stays one line, which suits a diary: the days in the order they happened.</p>
+<p>A rebase can stop with a conflict as a merge can, for the same reason. Had the correction been made in the last line of the file, next to the new day, it would have stopped. The repair is the same edit, followed by <code>git add</code> and <code>git rebase --continue</code>.</p>
+<p>The global command is sharper than it looks. <code>:g/^[&lt;|=&gt;]\{7}/d</code> keeps what is between the markers, so it is right only when both sides should stay, in the order git wrote them. When one side must go, or a third text is the answer, you edit by hand, as in the lesson on conflicts. The command saves typing. It does not make the decision.</p>
+<p>One more thing follows from the rule, and it is how real projects avoid this trouble. If each day were a file of its own, <code>tuesday.txt</code> and <code>wednesday.txt</code>, no two branches would touch the same place, and every merge would be clean. Files that many branches add to at the end conflict; many small files do not.</p>
 <h2 id="exercise">exercise</h2>
-<p>Build the diary in the four pieces.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/git/diary &amp;&amp; cd ~/code/git/diary</code> and press Enter, then <code>git init</code>. If git later asks who you are, run <code>git config user.name &quot;Ada&quot;</code> and <code>git config user.email &quot;ada@example.org&quot;</code> here.</p>
-<p>Piece 1: <code>nvim diary.txt</code>, press i, type <code>monday: quiet</code>, press Esc, type <code>:wq</code>. Then <code>git add diary.txt</code> and <code>git commit -m &quot;add diary&quot;</code>.</p>
-<p>Piece 2: <code>git switch -c tuesday</code>. Open diary.txt in nvim, press G, then o, type <code>tuesday: rain</code>, Esc, <code>:wq</code>. Run <code>git diff</code> and read it; press q if it waits. Then <code>git commit -a -m &quot;add tuesday&quot;</code>.</p>
-<p>Piece 3: <code>git switch main</code>, then <code>cat diary.txt</code>: one line. <code>git merge tuesday</code>, then <code>cat diary.txt</code> again.</p>
-<p>Piece 4: <code>git init --bare ../diary.git</code>, then <code>git remote add origin ../diary.git</code>, then <code>git push -u origin main</code>.</p>
-<p>Last, check the copy: <code>git -C ../diary.git log --oneline main</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Always `git switch main` before the merge: a merge brings the other branch into the one you stand on.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Piece 2: the diff shows tuesday: rain as a new line (green in delta, with + in front in git&#x27;s plain form); monday: quiet is shown unchanged, without a sign.
+<p>Build the diary in <code>~/code/git/diary</code>. Write every line in Neovim. Before each <code>git merge</code> and the <code>git rebase</code>, say which of the three cases it will be, then run it.</p>
+<ol><li>Piece 1. <code>mkdir -p ~/code/git/diary &amp;&amp; cd ~/code/git/diary</code>, then <code>git init</code>. Write <code>diary.txt</code> with the one line <code>monday: quiet, read forty pages</code>. Add and commit it with the message <code>add monday</code>.</li><li>Piece 2. Make the branch <code>tuesday</code>. With <code>G</code> and <code>o</code>, add the line <code>tuesday: rain, wrote the plan</code>. Read <code>git diff</code> before you commit with <code>add tuesday</code>. Switch to <code>main</code>, look at the file with <code>cat</code>, merge <code>tuesday</code>, and delete the branch.</li><li>Piece 3. From <code>main</code>, make <code>wednesday</code> and add <code>wednesday: sun, long walk</code>. Commit. Go back to <code>main</code>, make <code>thursday</code> from there, and add <code>thursday: rain again, museum</code>. Commit. On <code>main</code>, merge <code>wednesday</code>, then merge <code>thursday</code>. Settle the file in Neovim, <code>git add</code> it, and commit with <code>merge thursday</code>. Delete both branches.</li><li>Piece 4. Make <code>friday</code> and add <code>friday: packed, train at nine</code>. Commit. On <code>main</code>, it was fifty pages, not forty: find the word with <code>/forty</code>, change it with <code>ciw</code>, read <code>git diff</code>, and commit with <code>it was fifty pages</code>. Switch to <code>friday</code>, run <code>git rebase main</code>, then merge <code>friday</code> into <code>main</code> and delete the branch.</li><li>Piece 5. <code>git init --bare ../diary.git</code>, <code>git remote add origin ../diary.git</code>, <code>git push -u origin main</code>. Check the copy with <code>git -C ../diary.git log --oneline main</code>.</li><li>Look at <code>git log --oneline --graph</code>. Which commit has two parents, and why is there only one such commit although three days were merged after Tuesday?</li><li>Change one thing, in your head: suppose every day had been a file of its own. Which of the merges in pieces 2 to 4 would have gone differently?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The three cases: main did not move (fast-forward), both added at
+the end (conflict), the changes do not touch (git joins them).
+In piece 3 the file holds four marker lines after the failed
+merge; the example removes them with one :g command. In piece 4,
+compare where the two branches changed the file: line 1, and
+after line 4.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. git diff shows the new line with a + in front and monday&#x27;s
+   line unchanged. On main, cat shows one line before the merge.
+   The merge says Fast-forward: main had not moved.
 
-Piece 3: before the merge, main&#x27;s diary.txt has one line. git merge tuesday says Fast-forward, and then the file has two: monday: quiet and tuesday: rain.
+3. git merge wednesday is a fast-forward. git merge thursday
+   stops: CONFLICT (content): Merge conflict in diary.txt. Both
+   branches added a line after tuesday&#x27;s. The file holds:
 
-Piece 4: the push sends main to ../diary.git. git -C ../diary.git log --oneline main lists two commits: add tuesday on top, add diary below.
+   monday: quiet, read forty pages
+   tuesday: rain, wrote the plan
+   &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+   wednesday: sun, long walk
+   ||||||| 508e819
+   =======
+   thursday: rain again, museum
+   &gt;&gt;&gt;&gt;&gt;&gt;&gt; thursday
 
-To put tuesday&#x27;s line above monday&#x27;s in nvim: with the cursor on tuesday&#x27;s line, dd then P.</pre></details>
+   The code after ||||||| differs on your PC. In Neovim, :g/^[&lt;|=&gt;]\{7}/d and :wq leave the four days in
+   order. Then git add diary.txt and
+   git commit -m &quot;merge thursday&quot;.
+
+4. /forty and Enter put the cursor on the word; ciw, fifty, Esc
+   change it; :wq. The rebase prints
+
+   Successfully rebased and updated refs/heads/friday.
+
+   with no conflict: main changed line 1, friday added after
+   line 4, and the two do not touch. git merge friday is then a
+   fast-forward, because friday now starts from the newest main.
+
+5. The push ends with: branch &#x27;main&#x27; set up to track
+   &#x27;origin/main&#x27;. The log of the copy starts with add friday.
+
+6. The graph, with other codes on your PC:
+
+   * d561b24 add friday
+   * 033eddb it was fifty pages
+   *   23f011d merge thursday
+   |\
+   | * ed527ae add thursday
+   * | 4e66c83 add wednesday
+   |/
+   * 16d72c4 add tuesday
+   * c0cbed0 add monday
+
+   Only merge thursday has two parents. Tuesday, Wednesday and
+   Friday joined by fast-forward, which makes no commit: the
+   name main only moved. Friday could do so because the rebase
+   had put it on top of main first.
+
+7. Only the merge of thursday. With wednesday.txt and
+   thursday.txt no place is changed by both sides, so git makes
+   the merge commit alone, with no conflict. The fast-forwards
+   and the rebase would be the same.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does git merge say when main has nothing new of its own?</p><details><summary>show answer</summary><p>Fast-forward</p></details></div>
-<div class="quiz"><p>Which command shows what you changed and have not yet added?</p><details><summary>show answer</summary><p>git diff</p></details></div>
-<div class="quiz"><p>What does the -u in git push -u origin main remember?</p><details><summary>show answer</summary><p>That main goes to origin&#x27;s main, so a plain git push works from then on.</p></details></div>
+<div class="quiz"><p>Two git branches start from the same commit, and each adds one new line at the end of the same file. Neither changes an existing line. What happens when the second is merged after the first, and why?</p><details><summary>show answer</summary><p>A conflict. After the first merge, both sides have put a different line after the same last line of the base. For git that is the same place changed in two ways, and it cannot know which line comes first or whether both should stay.</p></details></div>
+<div class="quiz"><p>After a failed <code>git merge</code>, a file holds lines that begin with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>|||||||</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. In Neovim, <code>:g/^[&lt;|=&gt;]\{7}/d</code> removes them. When is that the right repair, and when is it not?</p><details><summary>show answer</summary><p>It is right when the text of both sides should stay, in the order git wrote it, as with two diary entries. It only deletes the marker lines. When one side must go or the answer is a new text, the lines between the markers must be edited by hand.</p></details></div>
+<div class="quiz"><p>A branch adds a line at the end of a file. Meanwhile <code>main</code> changes a word in the first line of the same file, five lines higher. Does <code>git rebase main</code> on the branch stop with a conflict? Give the rule.</p><details><summary>show answer</summary><p>No. Git compares each side with the base, and a place conflicts only when both sides changed it, or changed lines that touch. Line 1 and the end of the file are apart, so the branch&#x27;s commit is copied onto the new <code>main</code> without a question.</p></details></div>
+<div class="quiz"><p>A git history shows five commits that each added a day to a diary from its own branch, but only one merge commit. How can four branches have been merged without leaving a merge commit?</p><details><summary>show answer</summary><p>They were fast-forwards. When <code>main</code> has not moved since the branch began, or the branch was rebased onto <code>main</code> first, the merge only slides the name <code>main</code> forward to the branch&#x27;s commit. A merge commit is made only when both lines have commits the other lacks.</p></details></div>
+<div class="quiz"><p>A team keeps its notes in one file, and every branch adds its notes at the end. Merges conflict all the time. What change to how the notes are kept stops the conflicts, and why does it work?</p><details><summary>show answer</summary><p>One file for each entry. Git finds conflicts by place: the same lines of the same file changed on both sides. Branches that each add a new file of their own never change the same place, so every merge is clean.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Merging while still on the branch: git says Already up to date and nothing changes. <code>git switch main</code> first.</li><li>Writing the line in nvim and leaving with <code>:q!</code>: the line is thrown away and the diff is empty. Leave with <code>:wq</code>.</li><li>A plain <code>git push</code> before the first <code>-u</code> push: git does not know where to send main. Push once with <code>-u origin main</code>.</li></ul>
+<ul><li>Merging while still on the day&#x27;s branch. Git says <code>Already up to date</code>, because a merge brings the named branch into the one you stand on. <code>git switch main</code> first.</li><li>Committing a file that still holds marker lines. Git does not check: <code>git add</code> only records that you call the place settled. Search for <code>/^&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> before you add, and read the file.</li><li>Deleting the markers with the global command when one side should have gone. Both texts stay, and the file says two things. Decide first, then choose the tool.</li><li>Leaving Neovim with <code>:q!</code> after writing the day. The line is thrown away, <code>git diff</code> is empty, and the commit has nothing to record. Leave with <code>:wq</code>, and read the diff before every commit.</li><li>Rebasing <code>main</code> onto the day&#x27;s branch. That rewrites commits which the remote already has. Rebase the day&#x27;s own branch, the one nobody else has yet.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Whether a merge is a fast-forward, a clean merge or a conflict depends on what both branches did since their base, not on the branch alone.</li><li>Lines added at the same end of a file by two branches conflict; changes that do not touch merge by themselves.</li><li>In the editor, a search finds the place, a verb and a thing change it, and <code>:g</code> removes marker lines when both sides stay.</li><li>Rebasing your own branch onto <code>main</code> first turns the merge into a fast-forward and keeps the history one line.</li><li><code>git diff</code> before every commit shows what you are about to record.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: editing real files in Neovim, from opening one to saving it.</p><button class="finish" data-id="proj-diary" data-after="nvim-grammar"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: editing real files in Neovim, where there are many of them and the first job is to find the right one.</p><button class="finish" data-id="proj-diary" data-after="nvim-search-replace"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

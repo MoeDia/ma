@@ -52,7 +52,7 @@ print(n, #book)
 ```
 
 ```bash
-lua5.4 book.lua
+lua book.lua
 ```
 
 ```output
@@ -82,7 +82,7 @@ print(trip.flight.city)
 1914	nil
 2	Kokoro	a string key	you
 Kyoto	nil
-lua5.4: keys.lua:9: attempt to index a nil value (field 'flight')
+lua: keys.lua:9: attempt to index a nil value (field 'flight')
 ```
 
 `book[field]` used the value of the variable, the string "year". `book.field` asked for a key spelt f-i-e-l-d, and there is none. The table `t` is a list and a map at once: two places and two named keys. The number 1 and the string `"1"` are different keys, so both are kept. The last line is the error to remember. It names the field that was `nil`, which tells you where in the chain to look.
@@ -109,7 +109,7 @@ A Python key must be a value that cannot change, so a list cannot be a key. Lua 
 Now look back. `string.format` is the field `format` of a table named `string`. `_G`, where globals live, is a table whose fields are the global names, so `_G.string.format` is that same function. In Lua nearly every dot is a table lookup, and a library is a table of functions.
 
 ```bash
-lua5.4 -e 'print(type(string), string["format"]("%d", 7))'
+lua -e 'print(type(string), string["format"]("%d", 7))'
 ```
 
 ```output
@@ -121,7 +121,7 @@ Two limits. A key cannot be `nil`: `t[nil] = 1` stops with "table index is nil".
 A map from a value to `true` is Lua's set. `seen[word] = true` records a word, and `if seen[word] then` asks whether it was recorded, because a missing key is `nil` and `nil` counts as false.
 
 ## exercise
-1. Predict, then check with `lua5.4 -e`: `local t = { a = 1 }  t.b = t.a + 1  t.a = nil  print(t.a, t.b, #t)`.
+1. Predict, then check with `lua -e`: `local t = { a = 1 }  t.b = t.a + 1  t.a = nil  print(t.a, t.b, #t)`.
 2. Write `stock.lua`. Make a local `stock` with `apples = 3` and `pears = 5`. Add `plums = 2`. Remove `pears`. Print `stock.apples`, `stock.plums` and `stock.pears` on one line. Then count the fields that are left and print the count.
 3. Print every fruit with its number in alphabetical order: collect the keys into a list, sort it with `table.sort`, and walk the list. Will this output ever change between runs?
 4. Predict, then add: `local key = "apples"` and `print(stock.key, stock[key], stock["key"])`.
@@ -216,7 +216,7 @@ a: Assign `nil` to it: `t.key = nil`. A missing key reads as `nil`, so presence 
 
 ```quiz
 q: A Python list cannot be a dictionary key, yet a Lua table can be a key in another table. What makes that safe?
-a: Lua hashes which table it is, not what it holds. Changing the content cannot move the key, and two tables with equal content are simply two different keys.
+a: Lua hashes which table it is, not what it holds. Changing the content cannot move the key, and two tables with equal content are two different keys.
 ```
 
 ## mistakes

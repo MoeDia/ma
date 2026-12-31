@@ -29,7 +29,7 @@ CPU max MHz:                             5486.4409</pre></figure>
 Mem:        30Gi       2.3Gi        25Gi       116Mi       3.1Gi        27Gi
 Swap:         0B          0B          0B</pre></figure>
 <p><code>total</code> is the memory the kernel has to share out. <code>used</code> is held by running programs. <code>free</code> is held by nothing. The numbers change from minute to minute, and from PC to PC.</p>
-<p>Here is the part that surprises: <code>used</code> and <code>free</code> do not add up to <code>total</code>. The rest is <code>buff/cache</code>. When a file is read from the disk, the kernel keeps a copy in memory that nothing else needs, so the next read of that file is fast. It gives the copy up the moment a program asks for space. That is why <code>available</code>, what programs could still get, is larger than <code>free</code>. The <code>Swap</code> line is all zeros because this PC has no swap; a later lesson explains it.</p>
+<p>Here is the part that surprises: <code>used</code> and <code>free</code> do not add up to <code>total</code>. Most of what is missing is under <code>buff/cache</code>. When a file is read from the disk, the kernel keeps a copy in memory that nothing else needs, so the next read of that file is fast. It gives the copy up the moment a program asks for space. That is why <code>available</code>, what programs could still get, is larger than <code>free</code>. The <code>Swap</code> line is all zeros because this PC has no swap; a later lesson explains it.</p>
 <p>Last, the disks.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>lsblk</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS

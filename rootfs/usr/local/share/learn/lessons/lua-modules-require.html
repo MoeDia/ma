@@ -37,7 +37,7 @@ local again = require(&quot;shapes&quot;)
 print(shapes.area(3, 4), shapes.circle(2))
 print(shapes == again, package.loaded.shapes == shapes)
 print(shapes.square, square)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 use.lua</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua use.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>loading shapes
 12	12.56
 true	true
@@ -45,9 +45,9 @@ nil	nil</pre></figure>
 <p>The file ran once, though it was required twice. Both names point at one table, and the same table sits in <code>package.loaded</code> under the key <code>shapes</code>. <code>M.circle</code> could use <code>square</code>, because both were made in the same file. <code>use.lua</code> cannot: <code>square</code> is not a field of the table, and as a name it is a global nobody set.</p>
 <p>Now the case that surprises. Run the same program from your home folder:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~
-lua5.4 code/lua/use.lua</pre></figure>
+lua code/lua/use.lua</pre></figure>
 <p>The output begins with these lines, and lists a few more places:</p>
-<figure class="code"><figcaption>output</figcaption><pre>lua5.4: code/lua/use.lua:1: module &#x27;shapes&#x27; not found:
+<figure class="code"><figcaption>output</figcaption><pre>lua: code/lua/use.lua:1: module &#x27;shapes&#x27; not found:
 	no field package.preload[&#x27;shapes&#x27;]
 	no file &#x27;/usr/share/lua/5.4/shapes.lua&#x27;
 	no file &#x27;/usr/share/lua/5.4/shapes/init.lua&#x27;
@@ -73,14 +73,14 @@ lua5.4 code/lua/use.lua</pre></figure>
     |
     v
  4. store what it returned in package.loaded[&quot;shapes&quot;]; return that</pre></figure>
-<p>Every part is an ordinary value. <code>package.path</code> is a string of patterns with <code>;</code> between them, and <code>lua5.4 -e &#x27;print(package.path)&#x27;</code> shows it. <code>package.loaded</code> is a table, and step 1 is a plain lookup in it. That is why a module is shared: every file that requires it is handed the one table from <code>package.loaded</code>, as every Python file that imports a module gets the one module. A change one file makes to a field is seen by all.</p>
+<p>Every part is an ordinary value. <code>package.path</code> is a string of patterns with <code>;</code> between them, and <code>lua -e &#x27;print(package.path)&#x27;</code> shows it. <code>package.loaded</code> is a table, and step 1 is a plain lookup in it. That is why a module is shared: every file that requires it is handed the one table from <code>package.loaded</code>, as every Python file that imports a module gets the one module. A change one file makes to a field is seen by all.</p>
 <p>Because these are ordinary values, you can act on them. <code>package.loaded.shapes = nil</code> removes the entry, so the next <code>require</code> runs the file again and builds a new table. A program can add a place to search by putting a pattern in front: <code>package.path = &quot;/home/you/code/lua/?.lua;&quot; .. package.path</code>.</p>
 <p>If the file returns nothing, step 4 stores <code>true</code>, since there must be something to find next time. The caller then holds <code>true</code> in place of a table, and the first use stops with &quot;attempt to index a boolean value&quot;.</p>
 <p>Lua&#x27;s own libraries are entries in the same table. <code>package.loaded.string</code> is the table <code>string</code>. They were put there before your first line ran.</p>
 <p>Neovim uses <code>require</code> unchanged and only searches elsewhere: in the <code>lua</code> folder inside each of its runtime folders. This PC&#x27;s config has the line <code>require(&quot;lazy&quot;).setup({ ... })</code>. Read it with what you know: find the module <code>lazy</code>, get its table, read the field <code>setup</code>, and call it with one table as the argument. A pattern ending in <code>?/init.lua</code> lets a module be a folder: its <code>init.lua</code> is the file that runs.</p>
 <h2 id="exercise">exercise</h2>
 <p>Work in <code>~/code/lua</code>.</p>
-<ol><li>Write the module <code>mathx.lua</code> with one function on <code>M</code>: <code>double(n)</code> returns <code>n * 2</code>. Write <code>calc.lua</code>, which requires it and prints <code>mathx.double(21)</code>. Run <code>lua5.4 calc.lua</code>.</li><li>In <code>mathx.lua</code>, add a <code>local function secret()</code> that returns 1, and a line <code>total = 0</code> with no <code>local</code>. Predict what <code>print(mathx.secret, secret, total)</code> at the end of <code>calc.lua</code> shows.</li><li>Put <code>print(&quot;mathx runs&quot;)</code> on the first line of <code>mathx.lua</code>. At the end of <code>calc.lua</code> add <code>local again = require(&quot;mathx&quot;)</code> and <code>print(again == mathx)</code>. Predict how often &quot;mathx runs&quot; appears.</li><li>Predict, then change one thing: put <code>package.loaded.mathx = nil</code> on the line before <code>local again</code>. What changes, and why?</li><li>Take that line out again, and delete <code>return M</code> from <code>mathx.lua</code>. Predict what happens, then run it. Put the line back afterwards.</li></ol>
+<ol><li>Write the module <code>mathx.lua</code> with one function on <code>M</code>: <code>double(n)</code> returns <code>n * 2</code>. Write <code>calc.lua</code>, which requires it and prints <code>mathx.double(21)</code>. Run <code>lua calc.lua</code>.</li><li>In <code>mathx.lua</code>, add a <code>local function secret()</code> that returns 1, and a line <code>total = 0</code> with no <code>local</code>. Predict what <code>print(mathx.secret, secret, total)</code> at the end of <code>calc.lua</code> shows.</li><li>Put <code>print(&quot;mathx runs&quot;)</code> on the first line of <code>mathx.lua</code>. At the end of <code>calc.lua</code> add <code>local again = require(&quot;mathx&quot;)</code> and <code>print(again == mathx)</code>. Predict how often &quot;mathx runs&quot; appears.</li><li>Predict, then change one thing: put <code>package.loaded.mathx = nil</code> on the line before <code>local again</code>. What changes, and why?</li><li>Take that line out again, and delete <code>return M</code> from <code>mathx.lua</code>. Predict what happens, then run it. Put the line back afterwards.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>mathx.lua starts with local M = {} and ends with return M. A local
 stays in its file. A name without local goes into the global table
 of the whole program. require looks in package.loaded first.</pre></details>
@@ -114,7 +114,7 @@ of the whole program. require looks in package.loaded first.</pre></details>
    built a new table. mathx still points at the old one.
 
 5. mathx runs
-   lua5.4: calc.lua:2: attempt to index a boolean value (local
+   lua: calc.lua:2: attempt to index a boolean value (local
    &#x27;mathx&#x27;)
 
    The file ran but returned nothing, so require stored and
@@ -122,7 +122,7 @@ of the whole program. require looks in package.loaded first.</pre></details>
 <h2 id="quiz">quiz</h2>
 <div class="quiz"><p>A Lua program calls <code>require(&quot;shapes&quot;)</code> in three different files. How many times does <code>shapes.lua</code> run, and how does Lua know?</p><details><summary>show answer</summary><p>Once. <code>require</code> first looks in the table <code>package.loaded</code> under the key &quot;shapes&quot;. After the first run the module&#x27;s value is stored there, and every later call returns it without running the file.</p></details></div>
 <div class="quiz"><p>A Lua module file has a helper written as <code>local function square(n)</code>. Why can a file that requires the module not call <code>square</code>, and how would the module offer it?</p><details><summary>show answer</summary><p>A file is run as one function, and its locals stay inside it. Only the returned table comes out. To offer the helper, store it in that table: <code>M.square = square</code>.</p></details></div>
-<div class="quiz"><p><code>lua5.4 use.lua</code> works in the program&#x27;s folder, but <code>lua5.4 code/lua/use.lua</code> from the home folder stops with &quot;module &#x27;shapes&#x27; not found&quot;. Why?</p><details><summary>show answer</summary><p><code>require</code> searches the patterns in <code>package.path</code>, and the one that finds your own files is <code>./?.lua</code>, which starts at the folder you stand in, not at the program&#x27;s folder. From home, <code>./shapes.lua</code> does not exist.</p></details></div>
+<div class="quiz"><p><code>lua use.lua</code> works in the program&#x27;s folder, but <code>lua code/lua/use.lua</code> from the home folder stops with &quot;module &#x27;shapes&#x27; not found&quot;. Why?</p><details><summary>show answer</summary><p><code>require</code> searches the patterns in <code>package.path</code>, and the one that finds your own files is <code>./?.lua</code>, which starts at the folder you stand in, not at the program&#x27;s folder. From home, <code>./shapes.lua</code> does not exist.</p></details></div>
 <div class="quiz"><p>A Lua module file ends without <code>return M</code>. What does <code>require</code> hand back, and what error follows?</p><details><summary>show answer</summary><p><code>true</code>. The file returned nothing, and <code>require</code> stores <code>true</code> so that the module counts as loaded. The first use, such as <code>mathx.double(21)</code>, stops with &quot;attempt to index a boolean value&quot;.</p></details></div>
 <div class="quiz"><p>Two Lua files both require the same module and one of them sets a field in the module&#x27;s table. Does the other file see the change, and why?</p><details><summary>show answer</summary><p>Yes. Both were handed the same table from <code>package.loaded</code>. There is one table with two names, and a change to it shows through both.</p></details></div>
 <div class="quiz"><p>A Lua module assigns <code>count = 0</code> at its top level with no <code>local</code>. What is wrong with that, when the module works?</p><details><summary>show answer</summary><p><code>count</code> becomes a global, a key in the one global table of the whole program. Any other file that uses a global <code>count</code> now reads or overwrites the same value. With <code>local</code> it stays inside the module.</p></details></div>

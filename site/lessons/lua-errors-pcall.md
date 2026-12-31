@@ -31,7 +31,7 @@ The second difference is a habit of the language. A failure that a correct progr
 
 `assert` joins the two styles. `local f = assert(io.open(name))` says: this file must open, and if it does not, stop here with the reason. The `nil` and its message become the two arguments of `assert`.
 
-An error nobody catches ends the program. `lua5.4` writes the message and a traceback to standard error and exits with code 1.
+An error nobody catches ends the program. `lua` writes the message and a traceback to standard error and exits with code 1.
 
 ## example
 In `~/code/lua`, write `half.lua`. Predict every line, and where the program ends:
@@ -56,7 +56,7 @@ print("never reached")
 ```
 
 ```bash
-lua5.4 half.lua
+lua half.lua
 ```
 
 ```output
@@ -64,7 +64,7 @@ true	4
 false	half.lua:3: odd number: 7
 could not halve:	half.lua:3: odd number: 7
 still running
-lua5.4: half.lua:3: odd number: 7
+lua: half.lua:3: odd number: 7
 stack traceback:
 	[C]: in function 'error'
 	half.lua:3: in local 'half'
@@ -91,7 +91,7 @@ nil	nothing.txt: No such file or directory	2
 true	nil
 false	table	404
 false	values.lua:5: attempt to index a nil value (local 't')
-lua5.4: values.lua:6: nothing.txt: No such file or directory
+lua: values.lua:6: nothing.txt: No such file or directory
 ```
 
 A missing file raised nothing: `io.open` returned `nil`, a message, and the system's number for the failure. `pcall(tonumber, "lots")` says `true`, because no error happened. The `nil` after it is tonumber's answer. An error value can be a table, and it arrives unchanged, so it can carry a code. The errors Lua raises itself are caught like your own. And `assert` turned the `nil` and message of the first line into an error, which ended the program, with a traceback after the line shown.
@@ -109,13 +109,13 @@ The stack at the moment of an error, in a program where `main` calls `pcall(load
  main chunk                       main chunk goes on
 ```
 
-`pcall` leaves a mark on the stack. `error` drops every call above the nearest mark and makes that `pcall` return. The dropped functions do not finish and return nothing. With no mark at all, the stack is dropped down to `lua5.4` itself, which prints and exits.
+`pcall` leaves a mark on the stack. `error` drops every call above the nearest mark and makes that `pcall` return. The dropped functions do not finish and return nothing. With no mark at all, the stack is dropped down to `lua` itself, which prints and exits.
 
 This explains the commonest mistake. `pcall(half(7))` calls `half(7)` first, to work out the argument, as every call works out its arguments. The error is raised before `pcall` has started, so there is no mark. Hand over the function and its arguments apart: `pcall(half, 7)`.
 
 The position in front of a string comes from a second argument, the level. `error(msg)` and `error(msg, 1)` name the line where `error` was called. `error(msg, 2)` names the line that called your function, which is right when the caller passed something bad: the mistake is theirs. `error(msg, 0)` adds nothing. A value that is not a string is never changed.
 
-When `pcall` returns, the calls that led to the error are gone, so the traceback is lost. `xpcall(f, debug.traceback)` is `pcall` with one thing more: a function that is called at the place of the error, before anything is dropped. `debug.traceback` builds the same text `lua5.4` prints, and it comes back as the second value.
+When `pcall` returns, the calls that led to the error are gone, so the traceback is lost. `xpcall(f, debug.traceback)` is `pcall` with one thing more: a function that is called at the place of the error, before anything is dropped. `debug.traceback` builds the same text `lua` prints, and it comes back as the second value.
 
 Lua has no `finally`. Code after the `pcall` runs on both paths, so put the cleanup there.
 
@@ -124,7 +124,7 @@ Because `pcall` is a function, any function can go into it, `require` included. 
 Catch little, as in Python. A `pcall` around a whole program hides spelling mistakes: a misspelt name is `nil`, calling it is an error, and the error is swallowed with the rest.
 
 ## exercise
-1. Predict, then check with `lua5.4 -e`: `print(pcall(tonumber, "lots"))`. Did anything fail?
+1. Predict, then check with `lua -e`: `print(pcall(tonumber, "lots"))`. Did anything fail?
 2. Write `safe.lua`. `check(n)` raises `error("too small")` when `n` is below 10, and returns `n` otherwise. Print `pcall(check, 50)` and `pcall(check, 3)`. Predict both lines, with the position.
 3. Change one thing and predict: `error("too small", 0)`. Then change it to `error({ code = 7 })`, take both results of `pcall(check, 3)` into names, and print the `ok` and the code.
 4. Predict what `print(pcall(check(3)))` does when added at the end, and why. Run it, then take the line out.
@@ -182,7 +182,7 @@ the answer is useful. In step 4, ask which call runs first. In step
 
    248
    nil	not a number: lots
-   lua5.4: number.lua:10: not a number: lots
+   lua: number.lua:10: not a number: lots
 
    and a traceback. echo $? shows 1. The function left the choice
    to its caller; assert was the caller's way of saying "stop".

@@ -51,7 +51,7 @@ print(table.concat(books, ", "))
 ```
 
 ```bash
-lua5.4 books.lua
+lua books.lua
 ```
 
 ```output
@@ -110,7 +110,7 @@ Because `==` compares identity, there is no built-in way to ask whether two list
 When you need the places but not `ipairs`, count: `for i = 1, #t do` runs `i` from 1 to the length, and `for i = #t, 1, -1 do` runs backwards.
 
 ## exercise
-1. Predict, then check with `lua5.4 -e`: `local t = { "tea", "milk" }  print(t[0], t[1], t[3], #t)`.
+1. Predict, then check with `lua -e`: `local t = { "tea", "milk" }  print(t[0], t[1], t[3], #t)`.
 2. Write `list.lua`. Make a local `shelf` holding Kokoro and Emma. Add Walden with `table.insert`. Walk it with `ipairs` and print each place and title with `string.format("%d %s", i, title)`. Then print the last title without writing its place as a number.
 3. Predict, then change one thing: put `table.remove(shelf, 1)` before the loop. What does the loop print now?
 4. Predict the three values:

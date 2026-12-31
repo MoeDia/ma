@@ -89,10 +89,20 @@ sleep 5; ps -C yes -o pid,ni,pcpu,comm
  4926  19 99.8 yes
 ```
 
-The nice one gets exactly as much. Being nice means giving way when someone else wants your CPU, and here nobody does: each loop has a CPU of its own. End both, and make them share. `taskset -c 5` ties a command to CPU number 5.
+The nice one gets exactly as much. Being nice means giving way when someone else wants your CPU, and here nobody does: each loop has a CPU of its own. End both, and press `Enter` once more so that the shell reports them as ended and forgets their job numbers.
 
 ```bash
 kill %1 %2
+```
+
+```output
+[1]-  Terminated                 yes > /dev/null
+[2]+  Terminated                 nice -n 19 yes > /dev/null
+```
+
+Now make two loops share. `taskset -c 5` ties a command to CPU number 5.
+
+```bash
 taskset -c 5 yes > /dev/null &
 taskset -c 5 nice -n 19 yes > /dev/null &
 sleep 8; ps -C yes -o pid,ni,pcpu,comm
@@ -106,7 +116,7 @@ sleep 8; ps -C yes -o pid,ni,pcpu,comm
  4961  19  1.3 yes
 ```
 
-On one shared CPU, nice decides: 98 to 1. End these two as well: `jobs` shows their numbers, and `kill %1 %2` takes them.
+On one shared CPU, nice decides: 98 to 1. End these two as well, with `kill %1 %2`. If the shell says there is no such job, `jobs` shows the right numbers.
 
 ## deeper
 Four things to wait for, and the sign of each:
@@ -176,7 +186,7 @@ Load counts processes that want a CPU; pressure counts time in which one had to 
    NI reads 19 for each, and each still has close to 100 %: there
    is nobody to give way to.
 
-4. kill %1 %2 %3
+4. kill %1 %2 %3           or the numbers that jobs shows
    ps -C yes shows only its heading: the processes are gone at once.
    uptime still shows a raised load, a little lower than before. The
    average forgets slowly; after a few minutes it is back near zero.
