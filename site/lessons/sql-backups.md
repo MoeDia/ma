@@ -135,7 +135,7 @@ A dump of a whole database is written in an order, and each part of the order ha
 
 The keys come after the rows because of what an index costs. Putting each row into the tree as it arrives is the slow way. Building the whole tree once, from all the rows, is far cheaper. The foreign keys come last so that the order of the tables does not matter: you had to make `authors` before `books`, and the dump would have to sort every table that way. With the rule added at the end, all rows are there when it is first checked.
 
-pg_dump does its reading inside one transaction, and asks the server to keep showing it the database as it was at the moment it began. Other connections go on working meanwhile, and nothing they commit reaches the file. So the file shows one moment, and a book in it never points at an author who came later. pg_dump only reads, and a reader never waits and holds nobody up.
+pg_dump does its reading inside one transaction, and asks the server to keep showing it the database as it was at the moment it began. Other connections go on working meanwhile, and nothing they commit reaches the file. So the file shows one moment, and a book in it never points at an author who came later. pg_dump only reads, and a reader neither waits for writers nor makes them wait.
 
 The second restore went wrong halfway. A transaction prevents that: `psql -1 -d restored -f backup.sql` runs the whole file as one transaction. The first error then undoes everything, and the database is left as it was.
 

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Forms: the page sends something back</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Forms: the page sends something back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>An HTML page at <code>http://127.0.0.1:8000/notes/one.html</code> has a link with <code>href=&quot;two.html&quot;</code> and another with <code>href=&quot;/two.html&quot;</code>. Which address does each lead to, and why? <span class="from">· <a href="html-links-images.html">Links and pictures</a></span></p><details><summary>show answer</summary><p>The first leads to <code>http://127.0.0.1:8000/notes/two.html</code>: a bare name is completed with the page&#x27;s own folder. The second leads to <code>http://127.0.0.1:8000/two.html</code>: a leading <code>/</code> keeps only scheme and host and starts at the top of the site.</p></details></div><div class="quiz"><p>A day&#x27;s reading is entered as three INSERT statements, and the third breaks a CHECK. How do you make sure that nothing of the day is kept, and why can a constraint not do it? <span class="from">· <a href="proj-minutes.html">&quot;Project: minutes by author&quot;</a></span></p><details><summary>show answer</summary><p>Put the three between BEGIN and COMMIT. After the error the transaction is lost, and COMMIT is answered with ROLLBACK, so the two rows that worked are undone. A constraint judges one row, and those two rows are fine alone; only a transaction makes several statements one change.</p></details></div><div class="quiz"><p>In Neovim&#x27;s Lua, <code>vim.bo.shiftwidth = 4</code> is run while one file is shown. A second file is opened and still indents by 2. Why did the setting not carry over? <span class="from">· <a href="lua-nvim-options-keymaps.html">Lua in Neovim: options and keymaps</a></span></p><details><summary>show answer</summary><p><code>shiftwidth</code> is an option that exists once for each buffer, and <code>vim.bo</code> sets it for the current buffer only. The second buffer started from the global value. <code>vim.o.shiftwidth = 4</code> would set the global value as well, as <code>:set</code> does.</p></details></div><h2 id="idea">idea</h2>
+<p>Every request so far only asked: give me this path. A link can do no more. But a search needs your words, a shop needs your address, and your shelf needs the title of a new book. The problem: how does the person in front of a page hand data to the server, in a shape the server can take apart again?</p>
+<p class="term"><dfn>form</dfn> an element that holds fields to fill in. When it is submitted, the browser makes a request that carries the fields&#x27; values to the address in the form&#x27;s <code>action</code> attribute.</p>
+<p class="term"><dfn>input</dfn> one field of a form. Its <code>type</code> says what it takes (text when left out, <code>number</code>, <code>password</code> and more), and its <code>name</code> is the key under which its value is sent.</p>
+<p class="term"><dfn>label</dfn> the words that belong to one field. <code>&lt;label for=&quot;title&quot;&gt;</code> is tied to the field with <code>id=&quot;title&quot;</code>: a click on the words puts the cursor in the field, and a screen reader speaks them when the field is reached.</p>
+<p>A <code>&lt;button&gt;</code> inside the form submits it. The browser then walks the tree under the form, takes every field that has a <code>name</code>, and writes the pairs in one line: <code>title=Kokoro&amp;pages=248</code>. Signs that would break this shape are swapped for safe ones, so a space becomes <code>+</code>.</p>
+<p>The form&#x27;s <code>method</code> says where the line goes. With <code>get</code> it is put behind a <code>?</code> at the end of the path, in the first line of the request, and so it shows in the address bar. With <code>post</code> it goes into the body of the request, the place where a response carries its file, and the address stays bare.</p>
+<p class="term"><dfn>POST</dfn> the HTTP method that sends a body to the server: &quot;take this&quot;, where GET says &quot;give me&quot;.</p>
+<p>A field can carry rules, such as <code>required</code> or <code>min=&quot;1&quot;</code>. The browser checks them before it sends and refuses to submit when one fails. Keep the limit of that in mind from the start: the check runs in the sender&#x27;s own program, and a server never knows which program wrote the bytes it receives.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/web</code>, save this page as <code>add.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Add a book&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Add a book&lt;/h1&gt;
+  &lt;form action=&quot;add.html&quot; method=&quot;get&quot;&gt;
+    &lt;p&gt;&lt;label for=&quot;title&quot;&gt;Title&lt;/label&gt;
+       &lt;input id=&quot;title&quot; name=&quot;title&quot; required&gt;&lt;/p&gt;
+    &lt;p&gt;&lt;label for=&quot;pages&quot;&gt;Pages&lt;/label&gt;
+       &lt;input id=&quot;pages&quot; name=&quot;pages&quot; type=&quot;number&quot; min=&quot;1&quot;&gt;&lt;/p&gt;
+    &lt;p&gt;&lt;button&gt;Add&lt;/button&gt;&lt;/p&gt;
+  &lt;/form&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>Serve the folder, and open <code>http://127.0.0.1:8000/add.html</code> in Firefox:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m http.server 8000 --bind 127.0.0.1</pre></figure>
+<p>The page shows the heading, the word Title with a box to type in, the word Pages with a box that has two small arrows, and a button. Type <code>Kokoro</code> and <code>248</code>, and press the button. The page seems to load again, and the address bar now ends with <code>add.html?title=Kokoro&amp;pages=248</code>. The server&#x27;s terminal shows the request:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;GET /add.html?title=Kokoro&amp;pages=248 HTTP/1.1&quot; 200 -</pre></figure>
+<p>The form was told to send to <code>add.html</code> with <code>get</code>, so the browser asked for that page with the pairs behind a <code>?</code>. This small server ignores them and hands out the file. Now submit <code>The Tale of Genji</code> with <code>970</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;GET /add.html?title=The+Tale+of+Genji&amp;pages=970 HTTP/1.1&quot; 200 -</pre></figure>
+<p>Each space became a <code>+</code>, because a space would end the path in the request line.</p>
+<p>Now the case that surprises. In the file, change <code>method=&quot;get&quot;</code> to <code>method=&quot;post&quot;</code>, reload the page, and submit Kokoro again.</p>
+<figure class="code"><figcaption>output</figcaption><pre>code 501, message Unsupported method (&#x27;POST&#x27;)
+&quot;POST /add.html HTTP/1.1&quot; 501 -</pre></figure>
+<p>Firefox shows an error page from the server. The request arrived and was understood, and the class 5 says that the server cannot do it: <code>http.server</code> only hands out files and has no idea what to do with a body. The address bar shows <code>add.html</code> and nothing more. The pairs travelled all the same. Press <code>Ctrl+Shift+E</code> for the Network panel, submit again, click the line of the POST and open the Request tab: there are <code>title</code> and <code>pages</code>. Put <code>method=&quot;get&quot;</code> back.</p>
+<h2 id="deeper">deeper</h2>
+<p>This is the request that Firefox wrote for the POST, with most of its header lines left out:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> POST /add.html HTTP/1.1
+ Host: 127.0.0.1:8000
+ Content-Type: application/x-www-form-urlencoded
+ Content-Length: 22
+ Origin: http://127.0.0.1:8000
+                                    &lt;- the empty line
+ title=Kokoro&amp;pages=248             &lt;- the body, 22 bytes</pre></figure>
+<p>It has the shape of a response: a first line, headers, an empty line, a body. <code>Content-Type</code> names the format of the body, pairs joined by <code>&amp;</code>, and <code>Content-Length</code> says where it ends, for the same reason as before: the stream has no borders.</p>
+<p>The encoding follows from that format. <code>&amp;</code> and <code>=</code> are its own signs, and a line of the head may hold only plain ASCII. So every byte that could be misread is written as <code>%</code> and two hex digits. A title <code>Tea &amp; rice, café</code> is sent as <code>Tea+%26+rice%2C+caf%C3%A9</code>: 26 is the byte of <code>&amp;</code>, and C3 A9 are the two bytes of é in UTF-8. Python&#x27;s <code>urllib.parse.parse_qs</code> takes such a line apart again and gives a dictionary from each name to a list of values, a list because a name may come more than once.</p>
+<p>Which method, then? GET is for asking. Its pairs are part of the URL, so they can be kept as a bookmark and sent as a link, and they end up in the history and in the server&#x27;s log. POST is for handing over: something to store, or something secret. A reload of a page that came from a POST makes Firefox ask first, because sending twice might store twice. Neither is hidden on the way. Only HTTPS encrypts the request, and <code>type=&quot;password&quot;</code> only shows dots on your own screen.</p>
+<p>Everything that arrives is text, and it comes from a stranger. <code>required</code>, <code>type=&quot;number&quot;</code> and <code>min</code> are a help for an honest person, checked by that person&#x27;s browser. Anybody can write the same request with another program and put anything in it: no title, minus five pages, a field your form never had. So the server checks every value again and trusts none.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/web</code> and <code>~/code/python</code>, with the server of the example running on port 8000.</p>
+<ol><li>Predict the end of the address, then submit the title <code>Tea &amp; rice</code> with 12 pages.</li><li>Press the button with an empty title. What does Firefox do, and does the server&#x27;s terminal gain a line? Then type <code>abc</code> into Pages.</li><li>Change one thing and predict. Delete <code>name=&quot;pages&quot;</code> from the second field, reload, and submit Kokoro with 248. What is sent? Put it back.</li><li>In <code>~/code/python</code>, copy <code>tiny.py</code> to <code>form_server.py</code> and change it by the plan below. Run it. In <code>add.html</code>, set <code>action=&quot;http://127.0.0.1:8001/add&quot;</code> and <code>method=&quot;post&quot;</code>, reload, and submit The Tale of Genji with 970. Read the server&#x27;s terminal.</li><li>Now send what the form would never let through, with another client. <code>curl -d</code> makes a POST with the text as its body: <code>curl -d &quot;title=&amp;pages=-5&quot; http://127.0.0.1:8001/add</code>. Predict what the server prints for <code>pairs</code>.</li><li>Make the server distrust. Write a function <code>complaint(pairs)</code> that returns a sentence when the title is missing or empty, or when pages is not a whole number of 1 or more, and <code>&quot;&quot;</code> when all is well. Answer a complaint with the status <code>400 Bad Request</code> and the sentence as the body. Try both curl lines again.</li></ol>
+<p>The plan for step 4: import <code>parse_qs</code> from <code>urllib.parse</code>. In the loop over the head, decode each line and print it, and when its name is <code>content-length</code> in any mix of capitals, keep the number as <code>size</code>. After the empty line, read exactly <code>size</code> bytes with <code>reader.read(size)</code>, decode them, and print them, then print what <code>parse_qs</code> makes of them. Answer <code>got it</code>.</p>
+<details class="hint"><summary>show hint</summary><pre>&amp; has a meaning in the pairs, so it cannot travel as itself. A field without a name has no key to be sent under. In the server, line.partition(&quot;:&quot;) splits a header into its name and its value. For step 6, pairs.get(&quot;title&quot;, [&quot;&quot;])[0] is the first title, or &quot;&quot; when there is none.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. add.html?title=Tea+%26+rice&amp;pages=12
+   The &amp; became %26, its byte in hex, so that it cannot be taken
+   for the &amp; between two pairs.
+
+2. A small note at the field says &quot;Please fill out this field.&quot;
+   No line appears in the terminal: the browser did not send
+   anything. Pages takes no letters: Firefox ignores them, or
+   refuses to submit with a note at the field. Either way
+   nothing is sent.
+
+3. Only title=Kokoro. A field without a name is left out, though
+   it is on the page and filled in.
+
+4. form_server.py:
+
+   import socket
+   from urllib.parse import parse_qs
+
+   door = socket.create_server((&quot;127.0.0.1&quot;, 8001))
+   while True:
+       talk, caller = door.accept()
+       reader = talk.makefile(&quot;rb&quot;)
+       size = 0
+       while True:
+           line = reader.readline().decode()
+           if line in (&quot;\r\n&quot;, &quot;&quot;):
+               break
+           print(line, end=&quot;&quot;)
+           name, colon, value = line.partition(&quot;:&quot;)
+           if name.lower() == &quot;content-length&quot;:
+               size = int(value)
+       sent = reader.read(size).decode()
+       print(&quot;body:&quot;, sent)
+       print(&quot;pairs:&quot;, parse_qs(sent))
+       body = &quot;got it\n&quot;.encode()
+       head = &quot;HTTP/1.0 200 OK\r\n&quot;
+       head += &quot;Content-Type: text/plain\r\n&quot;
+       head += f&quot;Content-Length: {len(body)}\r\n\r\n&quot;
+       talk.sendall(head.encode() + body)
+       talk.close()
+
+   Firefox shows got it, and the terminal shows the request line
+   POST /add HTTP/1.1, about fifteen headers, and then:
+
+   body: title=The+Tale+of+Genji&amp;pages=970
+   pairs: {&#x27;title&#x27;: [&#x27;The Tale of Genji&#x27;], &#x27;pages&#x27;: [&#x27;970&#x27;]}
+
+   The page came from port 8000 and its form sent to port 8001.
+   A form may send to any address. 970 arrived as the string
+   &#x27;970&#x27;: everything in a request is text.
+
+5. curl prints got it, and the server prints:
+
+   body: title=&amp;pages=-5
+   pairs: {&#x27;pages&#x27;: [&#x27;-5&#x27;]}
+
+   No browser check ran, because no browser was there. parse_qs
+   drops a pair with an empty value, so title is missing.
+
+6. Above the line that makes the door:
+
+   def complaint(pairs):
+       title = pairs.get(&quot;title&quot;, [&quot;&quot;])[0].strip()
+       pages = pairs.get(&quot;pages&quot;, [&quot;&quot;])[0]
+       if title == &quot;&quot;:
+           return &quot;a book needs a title&quot;
+       if not pages.isdigit() or int(pages) &lt; 1:
+           return &quot;pages must be a whole number, 1 or more&quot;
+       return &quot;&quot;
+
+   And in place of the lines that set body and start head:
+
+       wrong = complaint(parse_qs(sent))
+       if wrong:
+           status, body = &quot;400 Bad Request&quot;, (wrong + &quot;\n&quot;).encode()
+       else:
+           status, body = &quot;200 OK&quot;, &quot;got it\n&quot;.encode()
+       head = f&quot;HTTP/1.0 {status}\r\n&quot;
+
+   The bad line now gets  a book needs a title  and the good one
+   got it. The check in the page stays: it tells an honest
+   person at once what is missing. The check in the server is
+   the one that counts.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>An HTML form has <code>method=&quot;get&quot;</code> and another has <code>method=&quot;post&quot;</code>. Where in the HTTP request do the form&#x27;s values travel in each case?</p><details><summary>show answer</summary><p>With GET they are added to the path behind a <code>?</code>, in the first line of the request, so they show in the address bar. With POST they travel in the body of the request, after the empty line, and the address shows only the path.</p></details></div>
+<div class="quiz"><p>A web form has a field with <code>required</code> and a number field with <code>min=&quot;1&quot;</code>. Why must the server still check that the title is present and the number is at least 1?</p><details><summary>show answer</summary><p>Those rules are checked by the sender&#x27;s browser before it sends. The server receives only bytes and cannot know which program wrote them. Anybody can write the same request with another program, such as curl, and put any values in it.</p></details></div>
+<div class="quiz"><p>A form field is filled in on the page, but its value never reaches the server. The field has an <code>id</code> and no <code>name</code>. Why is the value missing?</p><details><summary>show answer</summary><p>The browser sends pairs of name and value, and the key of each pair is the field&#x27;s <code>name</code> attribute. A field without a name has no key and is left out. The <code>id</code> is only for the page itself: for a label, a link or a stylesheet.</p></details></div>
+<div class="quiz"><p>A user types <code>Salt &amp; pepper</code> into a form field named <code>title</code>. The request carries <code>title=Salt+%26+pepper</code>. Why were the space and the <code>&amp;</code> changed?</p><details><summary>show answer</summary><p>In the format of form data <code>&amp;</code> separates two pairs and a space cannot stand in a request line. So a space is sent as <code>+</code>, and any byte that could be misread is sent as <code>%</code> with its two hex digits: <code>%26</code> is the byte of <code>&amp;</code>. The server decodes them back.</p></details></div>
+<div class="quiz"><p>A login form sends the password with <code>method=&quot;post&quot;</code> over plain HTTP, and the field has <code>type=&quot;password&quot;</code>. Who can read the password on the way, and what would hide it?</p><details><summary>show answer</summary><p>Anyone who can see the packets. POST only moves the value from the address into the body, and <code>type=&quot;password&quot;</code> only shows dots on the user&#x27;s own screen. The request is still plain text. Only HTTPS, which encrypts the whole request, hides it.</p></details></div>
+<div class="quiz"><p>A server reads the value of a form&#x27;s number field and gets <code>&#x27;970&#x27;</code>. Why is it a string, and what follows for the program?</p><details><summary>show answer</summary><p>An HTTP request is text, and form data is pairs of text. The type of the field only limits what the browser lets a person type. The program must turn the text into a number itself, and must expect that the text is not a number at all.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Trusting the page&#x27;s checks. <code>required</code> and <code>min</code> stop honest mistakes only. Check every value again in the server.</li><li>A field without <code>name</code>. It looks right on the page and nothing is sent for it. Give every field that matters a name.</li><li>A label that is only text beside the field. Without <code>for</code> and a matching <code>id</code> a click on the words does nothing, and a screen reader reaches a field with no words. Tie them together.</li><li>A secret in a GET form. The pairs are in the URL, so they land in the history and in the server&#x27;s log. Use POST, and HTTPS.</li><li>Calling <code>int()</code> on what arrived without a test. Text such as <code>lots</code> raises a ValueError, and a stranger has stopped your server. Test first, and answer 400.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A form sends its fields as pairs of name and value, joined by <code>&amp;</code>, to the address in <code>action</code>.</li><li>With GET the pairs travel in the URL behind a <code>?</code>; with POST they travel in the body of the request.</li><li>Signs with a meaning in that format travel as <code>+</code> or as <code>%</code> and two hex digits.</li><li>Everything arrives as text, from a sender the server cannot see.</li><li>Checks in the page help the honest; only checks in the server protect.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a first stylesheet, the rules that say how the elements of the tree look.</p><button class="finish" data-id="html-forms" data-after="html-links-images"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

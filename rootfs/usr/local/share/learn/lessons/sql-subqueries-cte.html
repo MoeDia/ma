@@ -40,6 +40,14 @@ WHERE NOT EXISTS (SELECT 1 FROM books b WHERE b.author_id = a.id);</pre></figure
  Yukio Mishima
 (1 row)</pre></figure>
 <p>The subquery names <code>a.id</code>, a column of the outer row: it is correlated. For each author it asks &quot;is there a book with this author&#x27;s id?&quot;, and a row is there or it is not. The tale&#x27;s NULL matches no author and does no harm.</p>
+<p>A subquery in FROM is a table for the outer query to read. How many books has an author on average? <code>avg(count(*))</code> is refused, because one aggregate cannot stand inside another. Count first, in brackets, and take the mean of the counts:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT avg(n) FROM
+  (SELECT count(*) AS n FROM books GROUP BY author_id) AS per_author;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>        avg
+--------------------
+ 1.5000000000000000
+(1 row)</pre></figure>
+<p>The inner query answers with four rows, the counts 3, 1, 1 and 1 of the four groups. The outer query reads them as a table called <code>per_author</code> with one column, <code>n</code>.</p>
 <p>Last, a question GROUP BY alone cannot answer: the longest book of each author. <code>max(pages)</code> gives the number for each group, but the title beside it is refused, as you saw. Two steps do it: first the largest number for each author, then the books that have that number. Leave psql with <code>\q</code> and save this as <code>longest.sql</code>:</p>
 <figure class="code"><figcaption>sql</figcaption><pre>WITH longest AS (
   SELECT author_id, max(pages) AS pages

@@ -1,72 +1,174 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Ownership, Rust&#x27;s one big idea</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Ownership: one name frees each value</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 19 min</p><h1>Ownership, Rust&#x27;s one big idea</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>let x = 4; x = 5; What makes it build? <span class="from">· <a href="rust-variables.html">Variables and types in Rust</a></span></p><details><summary>show answer</summary><p>let mut x = 4;</p></details></div><div class="quiz"><p>strace shows the line <code>openat(AT_FDCWD, &quot;notes.txt&quot;, O_RDONLY) = -1 ENOENT (No such file or directory)</code>. Read it: what was asked, what was the answer, and what does the C program see? <span class="from">· <a href="c-syscalls.html">Asking the kernel: system calls</a></span></p><details><summary>show answer</summary><p>The program asked the kernel to open notes.txt for reading. The kernel refused: -1, with the reason ENOENT, no such file. In C, <code>fopen</code> then returns nullptr and <code>errno</code> holds the number for ENOENT, which <code>perror</code> prints as the same words.</p></details></div><div class="quiz"><p>Which method of the app calls check? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>compose</p></details></div><h2 id="idea">idea</h2>
-<p>Every value in Rust has exactly one owner. The owner is the name that holds it.</p>
-<p class="term"><dfn>String</dfn> Rust text that can grow, its letters on the heap; made with String::from(&quot;Emma&quot;)</p>
-<p class="term"><dfn>owner</dfn> the one name that holds a value in Rust; when it goes away, the value is freed</p>
-<p class="term"><dfn>scope</dfn> the part of a program where a name can be used; in Rust, from its let to the closing }</p>
-<p><code>let shelf = book;</code> gives the book away. Now <code>shelf</code> owns it, and Rust no longer lets you use <code>book</code>. That is a move.</p>
-<p class="term"><dfn>move</dfn> handing a value to a new owner; the old name can no longer be used</p>
-<p>To let someone only look, lend it with <code>&amp;</code>. <code>show(&amp;book)</code> is a borrow: <code>show</code> reads the book, and <code>main</code> still owns it afterwards.</p>
-<p class="term"><dfn>borrow</dfn> lending a value with &amp;: the borrower may look at it, the owner keeps it</p>
-<p>When the owner&#x27;s scope ends, at its closing <code>}</code>, Rust frees the value. Nobody runs behind you to clean up. The compiler checks every move before the program ever runs. It checks every borrow too: a borrow may not outlive its owner.</p>
-<p>Why the rule? A String keeps three numbers on the stack (where the letters are, how many, how much room) and the letters on the heap. A move copies only the three numbers. If both names stayed usable, both would free the same letters. So the old name is forbidden.</p>
-<p>Small numbers such as <code>i32</code> are copied, not moved. Copying four bytes costs almost nothing.</p>
-<p class="term"><dfn>clone</dfn> a full second copy of a value, letters and all, with its own owner; written word.clone()</p>
+<main><article><p class="label">programming · 28 min</p><h1>Ownership: one name frees each value</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Rust, <code>let cups = 3;</code> is followed by <code>cups = cups - 1;</code>. What happens, and what does the repair look like? <span class="from">· <a href="rust-variables.html">Variables and types in Rust</a></span></p><details><summary>show answer</summary><p>The build stops with E0384, &quot;cannot assign twice to immutable variable&quot;. A variable can only be written again if it was made with <code>let mut cups = 3;</code>. Change is allowed only where the text says so.</p></details></div><div class="quiz"><p>strace shows the line <code>openat(AT_FDCWD, &quot;notes.txt&quot;, O_RDONLY) = -1 ENOENT (No such file or directory)</code>. Read it: what was asked, what was the answer, and what does the C program see? <span class="from">· <a href="c-syscalls.html">Asking the kernel: system calls</a></span></p><details><summary>show answer</summary><p>The program asked the kernel to open notes.txt for reading. The kernel refused: -1, with the reason ENOENT, no such file. In C, <code>fopen</code> then returns nullptr and <code>errno</code> holds the number for ENOENT, which <code>perror</code> prints as the same words.</p></details></div><div class="quiz"><p>Which method of the app calls check? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>compose</p></details></div><h2 id="idea">idea</h2>
+<p>The lesson on malloc ended with a rule that C could not check: every heap block has exactly one owner, who frees it once, after its last use. The memory bugs were that rule broken. No owner is a leak. Two owners is a double free. A block used after its owner freed it is a use after free. Python avoids the rule: it frees an object by itself when the last name pointing at it is gone, and pays for finding that out while the program runs. Rust keeps the rule and makes the compiler enforce it.</p>
+<p class="term"><dfn>owner</dfn> in Rust, the one variable that holds a value. When the owner&#x27;s scope ends, at its closing <code>}</code>, the value is freed. rustc writes that step into the program: there is no <code>free</code> to call, and none to forget.</p>
+<p class="term"><dfn>String</dfn> text that can grow, with its bytes in a heap block. The variable itself is three numbers on the stack: the block&#x27;s address, the length in use, and the room the block has. <code>String::from(&quot;Kokoro&quot;)</code> makes one from a text in quotes.</p>
+<p>Those three numbers are the <code>scores</code>, <code>count</code> and <code>room</code> of your growing list in C, made into one type.</p>
+<p class="term"><dfn>move</dfn> handing a value to a new owner. <code>let shelf = book;</code> copies the three numbers into <code>shelf</code>, and from that line on <code>book</code> may not be used. Passing a value to a function moves it into the function&#x27;s parameter in the same way.</p>
+<p>The old name is forbidden for a reason. After the copy, two variables hold the same address. If both stayed usable, both would free the block at the end: a double free. With a move there is always exactly one name responsible.</p>
+<p>Numbers, <code>bool</code>, <code>char</code> and <code>&amp;str</code> own no heap block. Copying their bytes gives two independent values, so both names stay usable. rustc calls such types <code>Copy</code>.</p>
+<p class="term"><dfn>clone</dfn> <code>book.clone()</code> asks for a second heap block, copies the bytes into it, and gives the copy an owner of its own. It costs an allocation, so it is always written out.</p>
+<p>A function that takes a <code>String</code> becomes its owner, and the block is freed when the function returns. A function that only needs to look takes <code>&amp;String</code>, and the caller writes <code>&amp;word</code>: the function is handed the address and the caller stays the owner. That is a borrow, and it has a lesson of its own soon.</p>
 <h2 id="example">example</h2>
-<p>A book, lent to a function to read, then given to the shelf:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn show(title: &amp;String) {
-    println!(&quot;reading {title}&quot;);
-}
+<p>In <code>~/code/rust</code>, make <code>move.rs</code>. <code>as_ptr()</code> gives the address of the heap block, <code>len()</code> the length, <code>capacity()</code> the room. Predict which of the three variables share a block:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    let book = String::from(&quot;Kokoro&quot;);
+    println!(&quot;book:  box {:p}, letters {:p}&quot;, &amp;book, book.as_ptr());
+    println!(&quot;       length {}, room {}&quot;, book.len(), book.capacity());
 
-fn main() {
-    let book = String::from(&quot;Emma&quot;);
-    show(&amp;book);
     let shelf = book;
-    println!(&quot;on the shelf: {shelf}&quot;);
+    println!(&quot;shelf: box {:p}, letters {:p}&quot;, &amp;shelf, shelf.as_ptr());
+
+    let copy = shelf.clone();
+    println!(&quot;copy:  box {:p}, letters {:p}&quot;, &amp;copy, copy.as_ptr());
 }</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>reading Emma
-on the shelf: Emma</pre></figure>
-<p><code>show</code> only looked at the book. Then <code>shelf</code> took it for good. Add <code>println!(&quot;{book}&quot;);</code> as the last line and <code>rustc</code> refuses with <code>error[E0382]: borrow of moved value</code>, naming <code>book</code>.</p>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code> and press Enter. Type <code>nvim own.rs</code>, press Enter, then <code>i</code>.</p>
-<p>Write a function <code>shout(s: &amp;String)</code> that prints <code>s.to_uppercase()</code>. In <code>main</code>, let <code>word</code> be <code>String::from(&quot;ember&quot;)</code>. Call <code>shout(&amp;word)</code>. Then let <code>other</code> be <code>word.clone()</code>. Print <code>other</code> and <code>word</code> on one line, a space between. Press Esc, type <code>:wq</code> and press Enter. Run:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>rustc own.rs &amp;&amp; ./own</pre></figure>
-<p>You should see <code>EMBER</code>, then <code>ember ember</code>.</p>
-<p>Then predict: this version does not build. Which two <code>&amp;</code> signs make it print 5, then ember?</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn letters(s: String) -&gt; usize {
-    s.len()
+<figure class="code"><figcaption>bash</figcaption><pre>rustc move.rs &amp;&amp; ./move</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>book:  box 0x7ffd4d7ecee8, letters 0x55cc538e8d60
+       length 6, room 6
+shelf: box 0x7ffd4d7ecfa0, letters 0x55cc538e8d60
+copy:  box 0x7ffd4d7ed018, letters 0x55cc538e8d80</pre></figure>
+<p>Read the right-hand column. <code>book</code> and <code>shelf</code> name the same heap block: the move copied three numbers from one place in the frame to another and touched no letter. <code>copy</code> has a block of its own, 32 bytes further on, the step you measured between two small blocks in C. The boxes on the left lie on the stack, and each is a different variable. Your addresses differ.</p>
+<p>The file has no <code>free</code>. Ask the tool from the lesson on memory bugs whether anything was left behind:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>valgrind -q --leak-check=full ./move</pre></figure>
+<p>It prints the four lines of the program and nothing else. Both blocks were freed at the closing <code>}</code> of <code>main</code>, by code that rustc added: one for <code>shelf</code>, one for <code>copy</code>, and none for <code>book</code>, which owned nothing by then.</p>
+<p>Now use the old name. Add <code>println!(&quot;in the hand: {book}&quot;);</code> as the last line of <code>main</code> and build (the long line is folded here):</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0382]: borrow of moved value: `book`
+  --&gt; move.rs:11:29
+   |
+ 2 |     let book = String::from(&quot;Kokoro&quot;);
+   |         ---- move occurs because `book` has type `String`,
+   |              which does not implement the `Copy` trait
+...
+ 6 |     let shelf = book;
+   |                 ---- value moved here
+...
+11 |     println!(&quot;in the hand: {book}&quot;);
+   |                             ^^^^ value borrowed here after move</pre></figure>
+<p>The message names three places: where the value was made and why it moves, where it moved, and where it was used afterwards. A report from the address checker about a use after free named three places too: made, freed, used. This is the same story, told during the build, before a wrong program exists. &quot;Borrowed&quot; is the word for what <code>println!</code> does: it only looks. Take the line out again.</p>
+<p>Now the case that surprises. Make <code>give.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn letters(text: String) -&gt; usize {
+    text.len()
 }
 
 fn main() {
     let word = String::from(&quot;ember&quot;);
-    println!(&quot;{}&quot;, letters(word));
+    println!(&quot;{} letters&quot;, letters(word));
     println!(&quot;{word}&quot;);
 }</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>letters only needs to look at word. In the example, &amp; appears twice: in show&#x27;s fn line and in the call.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>fn shout(s: &amp;String) {
-    println!(&quot;{}&quot;, s.to_uppercase());
-}
+<p>In C and in Python a function that counts letters leaves the caller&#x27;s text alone. Predict what rustc says, then build:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0382]: borrow of moved value: `word`
+ --&gt; give.rs:8:16
+  |
+7 |     println!(&quot;{} letters&quot;, letters(word));
+  |                                    ---- value moved here
+8 |     println!(&quot;{word}&quot;);
+  |                ^^^^ value borrowed here after move
+  |
+note: consider changing this parameter type in function `letters` to
+      borrow instead if owning the value isn&#x27;t necessary
+ --&gt; give.rs:1:18
+  |
+1 | fn letters(text: String) -&gt; usize {
+  |    -------       ^^^^^^ this parameter takes ownership of the value</pre></figure>
+<p>The call moved <code>word</code> into the parameter <code>text</code>. <code>text</code> was the owner, <code>letters</code> returned, and the block was freed at its closing <code>}</code>. Line 8 would read freed memory, the exact bug of <code>after.c</code>, where a function freed a block its caller still used. The note says what to do: let the function borrow. Write <code>text: &amp;String</code> in line 1 and <code>letters(&amp;word)</code> in line 7, and it prints <code>5 letters</code> and <code>ember</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is <code>move.rs</code> before and after line 6:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> let book = String::from(&quot;Kokoro&quot;);
 
-fn main() {
-    let word = String::from(&quot;ember&quot;);
-    shout(&amp;word);
-    let other = word.clone();
-    println!(&quot;{} {}&quot;, other, word);
-}
+ stack: main&#x27;s frame               heap
+ +------------------------+
+ | book   address   o------------&gt; +---+---+---+---+---+---+
+ |        length    6     |        | K | o | k | o | r | o |
+ |        room      6     |        +---+---+---+---+---+---+
+ +------------------------+
 
-shout only borrows word, so main still owns it; the clone is a second, separate copy.
+ let shelf = book;
 
-The fix for letters: fn letters(s: &amp;String) -&gt; usize, and letters(&amp;word) in the call. letters(word.clone()) also builds, but it copies all the letters only to count them, so &amp; is the better fix.</pre></details>
+ +------------------------+
+ | book   (not usable)    |        +---+---+---+---+---+---+
+ +------------------------+   +--&gt; | K | o | k | o | r | o |
+ | shelf  address   o---------+    +---+---+---+---+---+---+
+ |        length    6     |
+ |        room      6     |        one block, one owner, and
+ +------------------------+        one free, at shelf&#x27;s }</pre></figure>
+<p>Nothing happens to <code>book</code> at run time. Its 24 bytes still lie in the frame, unchanged. &quot;Not usable&quot; exists only in the compiler: it refuses every line that names <code>book</code> after the move. So a move costs one copy of 24 bytes and no bookkeeping at all.</p>
+<p>The same line, <code>b = a</code>, means three things in the three languages:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> C       char *b = a;   the address is copied. Both names work, and
+                        nothing records who frees: a rule you keep.
+
+ Python  b = a          the arrow is copied, and the object counts
+                        its arrows while the program runs. It is
+                        freed when the count reaches 0.
+
+ Rust    let b = a;     the three numbers are copied, and a is
+                        struck out during the build. The owner
+                        frees at its closing brace.</pre></figure>
+<p>Python&#x27;s way is safe and costs a little at every assignment. C&#x27;s way costs nothing and is safe only if you never slip. Rust&#x27;s way costs nothing at run time and is checked, and the price is paid by you, at build time: some programs that would work are refused until you say who owns what.</p>
+<p>A scope can be smaller than a function. Any pair of braces is one, and a value made inside is freed at the inner <code>}</code>. Values are freed in the reverse of the order they were made, as frames are given back on the stack.</p>
+<p>Where the simple story ends: some data truly needs several owners, and the library has a type for it that counts its owners while the program runs, as Python does. You pay for the counting only where you ask for it. And Rust promises no double free and no use after free. It does not promise that no block is ever kept too long.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>own.rs</code>. A function <code>shout(text: &amp;String)</code> prints <code>text.to_uppercase()</code>. In <code>main</code>, let <code>word</code> be <code>String::from(&quot;ember&quot;)</code>, call <code>shout(&amp;word)</code>, let <code>other</code> be <code>word.clone()</code>, and print <code>other</code> and <code>word</code> on one line. Before you run it: how many heap blocks exist at the end of <code>main</code>, and who owns each?</li><li>Predict first: does <code>let n = 3; let m = n; println!(&quot;{n} {m}&quot;);</code> build? Add it and see.</li><li>Add a function <code>label(text: String)</code> that prints the text between square brackets. At the end of <code>main</code>, call it twice with a loop: <code>for round in 0..2 { label(word); }</code>. The loop runs its body with <code>round</code> as 0 and then 1, like <code>range(2)</code> in Python. Predict what rustc says about the second round, then build.</li><li>Repair it in two ways and say what each costs: once with <code>clone</code>, once by changing <code>label</code> to borrow.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 3, ask who owns the letters after the first call of label
+has returned. For step 4, one repair makes a new block in every
+round, and the other changes two places: the fn line and the call.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. own.rs:
+
+   fn shout(text: &amp;String) {
+       println!(&quot;{}&quot;, text.to_uppercase());
+   }
+
+   fn main() {
+       let word = String::from(&quot;ember&quot;);
+       shout(&amp;word);
+       let other = word.clone();
+       println!(&quot;{other} {word}&quot;);
+   }
+
+   EMBER
+   ember ember
+
+   Two blocks at the end: word owns the first and other owns the
+   clone. (to_uppercase made a third, a new String that println!
+   used and that was freed at the end of that line.) shout only
+   borrowed, so main still owned word afterwards.
+
+2. Yes, it prints 3 3. An i32 owns no heap block, so it is copied,
+   and both names stay usable.
+
+3. error[E0382]: use of moved value: `word`
+      |
+   14 |     for round in 0..2 {
+      |     ----------------- inside of this loop
+   15 |         label(word);
+      |               ^^^^ value moved here, in previous
+      |                    iteration of loop
+
+   Your line numbers may differ. The first round moves word into
+   label, which frees it on return. The second round would hand
+   over a freed block. rustc sees this without running the loop.
+
+4. With clone: label(word.clone()); builds and prints [ember]
+   twice. Each round asks for a new block, copies five bytes, and
+   frees the block inside label. With a borrow: fn label(text:
+   &amp;String) and label(&amp;word). No block is made or freed in the
+   loop; label reads the caller&#x27;s letters through an address. The
+   borrow is the better repair when the function only looks.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>let x = String::from(&quot;a&quot;); let y = x; Who owns the String now?</p><details><summary>show answer</summary><p>y</p></details></div>
-<div class="quiz"><p>What does the &amp; in f(&amp;s) do?</p><details><summary>show answer</summary><p>It lends s to f; the caller keeps it.</p></details></div>
-<div class="quiz"><p>let n = 3; let m = n; println!(&quot;{n}&quot;); Does it compile, and why?</p><details><summary>show answer</summary><p>Yes: an i32 is copied, not moved.</p></details></div>
+<div class="quiz"><p>In Rust, <code>let book = String::from(&quot;Kokoro&quot;);</code> is followed by <code>let shelf = book;</code>. What is copied, how many heap blocks exist, and which name may still be used?</p><details><summary>show answer</summary><p>Three numbers are copied: the block&#x27;s address, the length and the room. There is still one heap block. Only <code>shelf</code> may be used: the value moved, and rustc refuses any later use of <code>book</code>.</p></details></div>
+<div class="quiz"><p>Why does Rust forbid the old name after a <code>String</code> is moved, when C lets both pointers be used after <code>char *b = a;</code>?</p><details><summary>show answer</summary><p>Both variables would hold the same address, and both would free the block when their scope ends: a double free. By allowing one name only, there is always exactly one owner responsible for the one free. C leaves that to a rule the programmer must keep.</p></details></div>
+<div class="quiz"><p>A Rust function is declared <code>fn letters(text: String) -&gt; usize</code>. After <code>letters(word)</code>, the caller prints <code>word</code> and the build fails. What happened to the text, and how is the function changed so the caller keeps it?</p><details><summary>show answer</summary><p>The call moved the String into the parameter <code>text</code>, and it was freed when the function returned. Declare the parameter as <code>&amp;String</code> and call <code>letters(&amp;word)</code>: the function then borrows, reading through an address, and the caller stays the owner.</p></details></div>
+<div class="quiz"><p>In Rust, <code>let n = 3; let m = n;</code> leaves both names usable, but the same two lines with a <code>String</code> do not. What is the difference between the two types?</p><details><summary>show answer</summary><p>An <code>i32</code> is four bytes with nothing behind them, so a copy is a complete, independent value. A <code>String</code> holds the address of a heap block. Copying it would give two owners of one block, so it moves instead.</p></details></div>
+<div class="quiz"><p>A Rust program makes two Strings on the heap and contains no call that frees them, yet valgrind reports no leak. Where is the memory given back?</p><details><summary>show answer</summary><p>At the closing brace of each owner&#x27;s scope. rustc adds the freeing code there during the build, once for each value that still has an owner, and nothing for a variable whose value was moved away.</p></details></div>
+<div class="quiz"><p>Python, C and Rust each decide differently when a heap value is freed. Name the three ways and what each costs.</p><details><summary>show answer</summary><p>Python counts the names that point at an object while the program runs and frees at zero: safe, with a small cost at run time. C frees when the programmer calls <code>free</code>: no cost, and unchecked. Rust frees when the single owner&#x27;s scope ends, decided during the build: no cost at run time, and the compiler refuses programs where ownership is unclear.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using a name after it moved: rustc stops with E0382. Lend it with <code>&amp;word</code> instead, or clone on purpose.</li><li>Writing <code>&amp;</code> in the call but not in the function&#x27;s line, or the other way round: the types do not match. Both need it.</li><li>Keeping a borrow after its owner&#x27;s closing <code>}</code>: rustc says the owner &quot;does not live long enough&quot;. Keep the owner alive as long as the borrow is used.</li><li>Cloning everything to quiet the compiler: it builds, but each clone copies all the letters. Borrow when you only need to look.</li></ul>
+<ul><li>Using a name after its value moved. rustc stops with E0382 and marks the move. Lend the value with <code>&amp;</code> when the other side only needs to look.</li><li>Cloning everything to quiet the compiler. It builds, and each clone asks for a block and copies every byte. Clone when you really need a second, separate value.</li><li>Writing <code>&amp;</code> in the call and not in the function&#x27;s line, or the other way round. A <code>String</code> and a <code>&amp;String</code> are different types, and rustc reports mismatched types. Both places need it.</li><li>Expecting a moved value to be freed at the move. Nothing is freed there. The block lives on under its new owner and is freed at that owner&#x27;s closing brace.</li><li>Passing a value into a function &quot;to be safe&quot; and then needing it again. A parameter of type <code>String</code> takes the value for good. Give it back with a return, or borrow.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every value has exactly one owner, a variable. When the owner&#x27;s scope ends, rustc frees the value: no <code>free</code> is written.</li><li>An assignment or a call moves a <code>String</code>: three numbers are copied, the heap block stays, and the old name may not be used again.</li><li>Types with no heap block behind them, such as numbers, are copied instead, and both names stay usable.</li><li><code>clone</code> makes a real second block and is always written out.</li><li>A move costs nothing at run time. The checking is done during the build, and the message names where the value was made, moved and used.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: errors in Rust, and how <code>Result</code> makes you handle a step that can fail.</p><button class="finish" data-id="rust-ownership" data-after="rust-variables"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, shapes for your data: structs with methods, and enums whose every case the compiler makes you handle.</p><button class="finish" data-id="rust-ownership" data-after="rust-variables"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

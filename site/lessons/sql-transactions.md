@@ -147,31 +147,31 @@ How can one row show 70 to one connection and 100 to another? You met the mechan
 
  BEGIN;                 100   committed
  UPDATE ... - 30        100   committed      -->  SELECT sees 100
-                         70   by 868, open
+                         70   by 1298, open
  SELECT sees 70                                   UPDATE ... - 50
-                                                  waits for 868
+                                                  waits for 1298
  COMMIT;                100   dead
-                         70   by 868, committed   wakes: 70 - 50
-                         20   by 869, committed   SELECT sees 20
+                         70   by 1298, committed  wakes: 70 - 50
+                         20   by 1299, committed  SELECT sees 20
 ```
 
-COMMIT copies nothing. It records one fact, "transaction 868 committed", and from then on every statement accepts that transaction's copies. That is why all its changes appear at one moment. ROLLBACK is as cheap: the copies stay unaccepted for ever. The number is a hidden column of every row:
+COMMIT copies nothing. It records one fact, "transaction 1298 committed", and from then on every statement accepts that transaction's copies. That is why all its changes appear at one moment. ROLLBACK is as cheap: the copies stay unaccepted for ever. The number is a hidden column of every row:
 
 ```sql
-SELECT xmin, name, coins FROM wallets;
+SELECT xmin, name, coins FROM wallets ORDER BY name;
 ```
 
 ```output
  xmin | name | coins
 ------+------+-------
-  868 | Aiko |    70
-  868 | Ken  |    50
+ 1299 | Aiko |    20
+ 1298 | Ken  |    50
 (2 rows)
 ```
 
-This was asked after one transfer of 30. Both copies were written by one transaction. Your numbers differ.
+This was asked after the example. Ken's copy was written by the transfer of the first terminal. Aiko's last copy was written by the UPDATE of the second, a transaction of its own. Your numbers differ.
 
-A reader never waits, since an accepted copy is always there. A writer waits only for a row that an open transaction has changed, until that transaction ends. So an open transaction should be short: a `BEGIN` left open in a forgotten terminal holds up every program that needs those rows.
+A reader never waits, since an accepted copy is always there. A writer waits only for a row that an open transaction has changed, until that transaction ends. So an open transaction should be short: a `BEGIN` left open in a forgotten terminal holds up every program that wants to change those rows.
 
 Lasting is the promise that costs most. You know that written text first waits in a buffer in memory, and that the kernel keeps written pages in memory for a while. A power cut loses both. So the server keeps a second file, the write-ahead log, to which it only adds at the end. At COMMIT it adds a record of the transaction's changes there, asks the kernel to put it on the disk itself, and answers only when that is done. The table's own files are brought up to date later. After a power cut the server reads the log at its next start and repeats whatever the table files lack. Changes with no commit record in the log stay unaccepted.
 

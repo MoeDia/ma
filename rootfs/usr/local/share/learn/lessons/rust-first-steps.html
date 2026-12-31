@@ -2,49 +2,149 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Rust, from the first print</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 18 min</p><h1>Rust, from the first print</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A patch made with <code>diff -u</code> says its change is at line 23. Since it was made, two lines were added at the top of the target file. What does the <code>patch</code> program do, and what makes that possible? <span class="from">· <a href="c-diff-patch.html">A change kept as a file: diff and patch</a></span></p><details><summary>show answer</summary><p>It applies the change at line 25 and reports an offset of 2 lines. A hunk carries unchanged context lines around the change; when they are not at the stated line, patch searches nearby for them and applies the change where they are.</p></details></div><div class="quiz"><p>In C, why must the return value of <code>fclose</code> be checked, even when every <code>fprintf</code> before it reported success? <span class="from">· <a href="c-files-io.html">Files from C: open, read, write, close</a></span></p><details><summary>show answer</summary><p><code>fprintf</code> succeeds as soon as the bytes are in the buffer. The last real write to the kernel happens inside <code>fclose</code>, so an error such as a full disk can show up only there.</p></details></div><div class="quiz"><p>Which keys leave a Textual app? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p>Ctrl+Q</p></details></div><h2 id="idea">idea</h2>
-<p>Rust is compiled, like C. <code>rustc hello.rs</code> reads the whole file and writes a program called <code>hello</code> next to it. You run that with <code>./hello</code>. Two steps, where Python had one. Then rustc is out of the way: <code>./hello</code> runs alone.</p>
-<p>There is no long flag line this time. rustc checks hard by default, and its messages explain themselves.</p>
-<p><code>fn</code> makes a function. Every program starts in <code>main</code>, as in C. Its body sits between <code>{</code> and <code>}</code>, and each step in it ends with <code>;</code>.</p>
-<p><code>println!</code> prints a line. The <code>!</code> says it is a macro, not a plain function.</p>
-<p class="term"><dfn>Rust macro</dfn> code called with a !, such as println!; rustc expands it before compiling, and checks it</p>
-<p>Inside the quotes, <code>{}</code> is a hole. The next value after the comma fills it. <code>{name}</code> names the variable to put there instead.</p>
-<p class="term"><dfn>hole</dfn> a {} inside println!&#x27;s text: rustc puts the next value there, or the one named, as in {name}</p>
-<p>In C, only <code>-Werror</code> stopped a <code>printf</code> with a missing value. rustc stops it with no flag: holes and values must match. To print a brace as it is, double it: <code>{{}}</code> prints <code>{}</code>.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Rust, from the first print</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A patch made with <code>diff -u</code> says its change is at line 23. Since it was made, two lines were added at the top of the target file. What does the <code>patch</code> program do, and what makes that possible? <span class="from">· <a href="c-diff-patch.html">A change kept as a file: diff and patch</a></span></p><details><summary>show answer</summary><p>It applies the change at line 25 and reports an offset of 2 lines. A hunk carries unchanged context lines around the change; when they are not at the stated line, patch searches nearby for them and applies the change where they are.</p></details></div><div class="quiz"><p>In C, why must the return value of <code>fclose</code> be checked, even when every <code>fprintf</code> before it reported success? <span class="from">· <a href="c-files-io.html">Files from C: open, read, write, close</a></span></p><details><summary>show answer</summary><p><code>fprintf</code> succeeds as soon as the bytes are in the buffer. The last real write to the kernel happens inside <code>fclose</code>, so an error such as a full disk can show up only there.</p></details></div><div class="quiz"><p>Which keys leave a Textual app? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p>Ctrl+Q</p></details></div><h2 id="idea">idea</h2>
+<p>C gave you speed and a clear view of the machine, and it left every promise about memory to you. A plain build printed 7 from a block that had been freed, and it took a long flag line and two checkers to see the mistake. Python makes the opposite trade: it checks every step while the program runs, and pays for the checks each time. Rust is a third way. It is compiled to machine code as C is, with nothing running underneath, and its compiler refuses the programs that C would build with a bug inside. The checks happen once, at build time, so the finished program pays nothing for them.</p>
+<p>The next lessons build that idea one piece at a time. This one is about the first program and about the compiler, because in Rust the compiler&#x27;s messages do much of the teaching.</p>
+<p class="term"><dfn>rustc</dfn> the Rust compiler. <code>rustc first.rs</code> reads the file and writes the executable <code>first</code> beside it. Running <code>./first</code> afterwards needs neither rustc nor the <code>.rs</code> file.</p>
+<p>There is no flag line to remember. What <code>-Wall -Wextra -Werror</code> and the checkers found in C, rustc looks for by default.</p>
+<p>The shape is close to C. <code>fn</code> makes a function, the program starts in <code>main</code>, a body sits between <code>{</code> and <code>}</code>, and a statement ends with <code>;</code>. <code>let</code> makes a variable. No type is written: rustc works it out from the value.</p>
+<p><code>println!</code> prints a line, and the <code>!</code> is part of its name.</p>
+<p class="term"><dfn>macro</dfn> code that writes code. A name that ends in <code>!</code>, such as <code>println!</code>, is replaced by rustc with ordinary Rust before the program is compiled, and the result is checked like everything else.</p>
+<p class="term"><dfn>hole</dfn> a <code>{}</code> in the text of <code>println!</code>. The next value after the comma fills it. <code>{name}</code> is filled by the variable called <code>name</code>. To print a real brace, double it: <code>{{</code> and <code>}}</code>.</p>
+<p>There is no <code>%d</code> to choose. rustc knows the type of each value and prints it the right way. And because the macro is worked out during the build, rustc counts the holes and the values. In C a <code>printf</code> with a missing value was legal, and only a warning flag stood in the way. In Python a wrong name inside an f-string fails when that line runs. In Rust neither mistake produces a program.</p>
 <h2 id="example">example</h2>
-<p>A first C program, now in Rust:</p>
+<p>Make the folder for this track and a first file:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/rust
+cd ~/code/rust
+nvim first.rs</pre></figure>
 <figure class="code"><figcaption>rust</figcaption><pre>fn main() {
-    let name = &quot;Ada&quot;;
-    println!(&quot;{name}: hello from Rust&quot;);
+    let tea = &quot;green tea&quot;;
+    let minutes = 3;
+    println!(&quot;{tea}: {minutes} minutes&quot;);
     println!(&quot;2 plus 3 is {}&quot;, 2 + 3);
+    println!(&quot;{} cups, {} minutes each&quot;, 2, minutes);
+    println!(&quot;an empty hole looks like {{}}&quot;);
 }</pre></figure>
-<p>Saved as <code>first.rs</code>, built and run with <code>rustc first.rs &amp;&amp; ./first</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>Ada: hello from Rust
-2 plus 3 is 5</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>hello.rs</code>, build it and run it.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code> and press Enter. Type <code>nvim hello.rs</code>, press <code>i</code>, and write a <code>main</code> that prints <code>Hello from Rust</code>. Under it, print <code>2 plus 3 is 5</code>, with <code>2 + 3</code> in a hole. Press Esc and type <code>:wq</code>. Type <code>rustc hello.rs &amp;&amp; ./hello</code>. Type <code>ls</code>: <code>hello</code> sits next to <code>hello.rs</code>.</p>
-<p>Then predict, and try: change the second line to <code>println!(&quot;2 plus 3 is {}&quot;);</code>, with no value, and run <code>rustc hello.rs</code> again. Does rustc build it?</p>
-<details class="hint"><summary>show hint</summary><pre>rustc reads {} as a hole that wants a value. Count the holes and the values.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>hello.rs:
-
-fn main() {
-    println!(&quot;Hello from Rust&quot;);
-    println!(&quot;2 plus 3 is {}&quot;, 2 + 3);
-}
-
-It prints:
-Hello from Rust
+<p>Build it, then run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc first.rs
+./first</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>green tea: 3 minutes
 2 plus 3 is 5
+2 cups, 3 minutes each
+an empty hole looks like {}</pre></figure>
+<p><code>rustc</code> printed nothing, which means it found nothing to say. The fourth line of the file filled two holes by name. The fifth worked out <code>2 + 3</code> and put the 5 into the empty hole. The sixth filled two empty holes in order, from the two values after the text. The last printed a pair of braces because they were doubled.</p>
+<p>Now break it in two places, to see how rustc speaks. In line 5 delete <code>, 2 + 3</code>, and in line 7 delete the <code>!</code>. Predict what <code>rustc first.rs</code> does, then run it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error: 1 positional argument in format string, but no arguments were
+given
+ --&gt; first.rs:5:27
+  |
+5 |     println!(&quot;2 plus 3 is {}&quot;);
+  |                           ^^
 
-With the value gone, rustc refuses: error: 1 positional argument in format string, but no arguments were given. Below it, --&gt; hello.rs:3 and a column, and ^^ under the hole. No new program is made; the old hello stays as it was.</pre></details>
+error[E0423]: cannot find function `println` in this scope
+ --&gt; first.rs:7:5
+  |
+7 |     println(&quot;an empty hole looks like {{}}&quot;);
+  |     ^^^^^^^ not found in this scope
+  |
+  = note: a macro named `println` exists in another namespace
+help: use `!` to invoke the macro
+  |
+7 |     println!(&quot;an empty hole looks like {{}}&quot;);
+  |            +
+
+error: aborting due to 2 previous errors</pre></figure>
+<p>Every message has the same parts, and you read them from the top:</p>
+<ol><li>The first line says what is wrong. <code>error</code> stops the build. A code in brackets, such as <code>E0423</code>, is the name of this kind of mistake.</li><li>The <code>--&gt;</code> line is the place: file, line, column, as gcc wrote it.</li><li>Below it is your own line, with <code>^</code> under the exact characters meant. Here the two <code>^^</code> sit under the hole that got no value.</li><li><code>help:</code> shows a repair as rustc would write it: your line again, with <code>+</code> under what to add.</li></ol>
+<p>Both mistakes are reported in one run, and no program was written: <code>./first</code> is still the old one, as with gcc. Put the two pieces back and build again.</p>
+<p>The case that surprises is the size of what you built:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>wc -c first
+ldd first | grep libc</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>446832 first
+	libc.so.6 =&gt; /usr/lib/libc.so.6 (0x00007fde87099000)</pre></figure>
+<p>About 450 KB, where a C program that prints one line takes about 20 KB. The lesson on compiling and linking showed why the C program is small: <code>printf</code> is not in it, only a note that it lives in the shared file <code>libc.so.6</code>. Rust&#x27;s own library, the code behind <code>println!</code> and much more, is copied into every program instead. <code>ldd</code> shows that the program still leans on the C library underneath, for the system calls. The address differs on every run, and the size may differ by a little.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>rustc</code> does in one command what <code>gcc</code> did in the steps you took apart, and it adds one stage that gcc does not have:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> first.rs
+    |
+    |  1. expand the macros: println!(...) becomes plain Rust
+    v
+    |  2. check: every name, every type, and who owns each value
+    |     (an error here stops everything; nothing is written)
+    v
+    |  3. translate to machine code, as gcc -c does
+    v
+    |  4. link: rustc starts cc, which starts the linker ld,
+    |     and Rust&#x27;s library is copied in
+    v
+  first      an ELF executable, started like any other program</pre></figure>
+<p>Stage 2 is where Rust differs from C. gcc checks types and little else: whether an address still leads to a living box is left to you and to the checkers at run time. rustc checks that too, from the text alone, and the lesson on ownership shows how. Stage 4 is the linker of the C lessons. You can watch it being started with the tool from the lesson on system calls:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>strace -f -e trace=execve rustc first.rs 2&gt;&amp;1 | grep -c /usr/bin/</pre></figure>
+<p>It prints 3: <code>rustc</code> itself, then <code>/usr/bin/cc</code> and <code>/usr/bin/ld</code>.</p>
+<p>A macro is not the <code>#define</code> of C. The preprocessor pasted text before the C compiler saw it, and checked nothing. A Rust macro receives the parsed pieces of your line and must hand back valid Rust, which then goes through stage 2. That is how <code>println!</code> can do what no Rust function may: take any number of values, of any type that can be printed, and compare them with the text during the build. It is the answer to the <code>printf</code> problem of your first C program, where the text and the values could disagree and the function could not know.</p>
+<p>Where the simple story ends: <code>rustc first.rs</code> builds as <code>gcc</code> does at <code>-O0</code>, plainly and with extra checks left in. <code>rustc -O</code> is the counterpart of <code>-O2</code>. And one command for one file only goes so far. Real projects are built with a tool called cargo, which has a lesson of its own.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>hello.rs</code>. Its <code>main</code> prints <code>Hello from Rust</code>, then <code>2 plus 3 is 5</code> with <code>2 + 3</code> in a hole, then <code>tea and 1.5</code> with the text <code>&quot;tea&quot;</code> and the number <code>1.5</code> in two holes. Build and run it. Run <code>ls</code>: which files are there now?</li><li>Predict first: change <code>Hello from Rust</code> to <code>Hello again</code>, save, and run <code>./hello</code> without building. What prints, and why?</li><li>Change one thing and predict again: give the last line a third value, <code>println!(&quot;{} and {}&quot;, &quot;tea&quot;, 1.5, 3);</code>. Does it build? Read the message: what does the <code>^</code> point at?</li><li>Take the third value out, and delete the <code>;</code> at the end of the first <code>println!</code> line. Read the message and find the repair in it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A hole and a value belong together, one for one. rustc counts both
+during the build. For step 2: which file does ./hello run, and when
+was it last written?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. hello.rs:
+
+   fn main() {
+       println!(&quot;Hello from Rust&quot;);
+       println!(&quot;2 plus 3 is {}&quot;, 2 + 3);
+       println!(&quot;{} and {}&quot;, &quot;tea&quot;, 1.5);
+   }
+
+   rustc hello.rs
+   ./hello
+
+   Hello from Rust
+   2 plus 3 is 5
+   tea and 1.5
+
+   ls shows hello beside hello.rs (and first, first.rs). One pair
+   of holes took a text and a number: no %s or %f was needed.
+
+2. Hello from Rust. ./hello is the executable from the last build.
+   Saving the .rs file changes nothing until rustc runs again, as
+   with gcc. In Python the next run would show the change, because
+   python3 reads the text every time.
+
+3. No:
+
+   error: argument never used
+    --&gt; hello.rs:4:39
+     |
+   4 |     println!(&quot;{} and {}&quot;, &quot;tea&quot;, 1.5, 3);
+     |              -----------              ^ argument never used
+     |              |
+     |              formatting specifier missing
+
+   The ^ sits under the 3, the value with no hole, and the line of
+   dashes marks the text that should have had one more.
+
+4. error: expected `;`, found `println`
+    --&gt; hello.rs:2:32
+     |
+   2 |     println!(&quot;Hello from Rust&quot;)
+     |                                ^ help: add `;` here
+
+   The ^ marks the gap after the closing bracket, and the help says
+   what goes there.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does the ! in println! tell you?</p><details><summary>show answer</summary><p>It is a macro, not a plain function.</p></details></div>
-<div class="quiz"><p>println!(&quot;{} and {}&quot;, 1); Does it build?</p><details><summary>show answer</summary><p>No: two holes, one value.</p></details></div>
-<div class="quiz"><p>You changed hello.rs. What comes before ./hello shows the change?</p><details><summary>show answer</summary><p>rustc hello.rs again</p></details></div>
+<div class="quiz"><p>Rust&#x27;s <code>println!(&quot;{} and {}&quot;, 1);</code> has two holes and one value. What happens, and when? What did C do with a <code>printf</code> in the same state?</p><details><summary>show answer</summary><p>rustc refuses to build it: the macro is worked out during the build, so holes and values are counted then. In C the call was legal; <code>printf</code> read whatever bytes lay where the second value should have been, and only a warning flag reported it.</p></details></div>
+<div class="quiz"><p>You edit a Rust file <code>hello.rs</code>, save it, and run <code>./hello</code>. The old output appears. Why, and what is missing?</p><details><summary>show answer</summary><p><code>./hello</code> is the executable written by the last <code>rustc hello.rs</code>. It is machine code in a file of its own and does not read the <code>.rs</code> file. Build again with <code>rustc hello.rs</code>, then run.</p></details></div>
+<div class="quiz"><p>A message from rustc has a first line, a line that starts with <code>--&gt;</code>, your source line with <code>^</code> marks, and often a <code>help:</code> part. What does each of the four tell you?</p><details><summary>show answer</summary><p>The first line names the mistake, sometimes with a code such as E0423. The <code>--&gt;</code> line gives the file, line and column. The <code>^</code> marks sit under the exact characters meant. <code>help:</code> shows the repaired line, with <code>+</code> under what to add.</p></details></div>
+<div class="quiz"><p>Why is <code>println!</code> in Rust a macro and not a function?</p><details><summary>show answer</summary><p>A Rust function takes a fixed number of arguments of fixed types. <code>println!</code> takes any number of values of any printable type, and it must compare them with the holes in the text during the build. A macro is expanded by the compiler into ordinary code, so it can do both.</p></details></div>
+<div class="quiz"><p>A Rust program that prints one line is about 450 KB on this PC, and the same program in C about 20 KB. Where does the difference come from?</p><details><summary>show answer</summary><p>The C program holds only a note that <code>printf</code> lives in the shared C library, which is loaded when the program starts. Rust&#x27;s own library is copied into each executable by the linker, so the file carries that code with it.</p></details></div>
+<div class="quiz"><p>Python, C and Rust each find a misspelt variable name at a different moment or not at all. When does each one report it?</p><details><summary>show answer</summary><p>Python reports it when the line runs, as a NameError, so a line that is never reached is never checked. gcc and rustc report it during the build, for every line, and write no program. All of Rust&#x27;s checks are of that kind: done once, before anything runs.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>println(&quot;hi&quot;)</code> without the <code>!</code>: rustc cannot find a function named println, and shows where the <code>!</code> goes. Add it.</li><li>Running <code>./hello</code> after an edit without rustc: the old program runs, as in C. Build again first: <code>rustc hello.rs &amp;&amp; ./hello</code>.</li><li>A line without its <code>;</code> while another follows: rustc points at the gap. Add the semicolon it shows.</li></ul>
+<ul><li>Writing <code>println(&quot;hi&quot;)</code> without the <code>!</code>. rustc looks for a function of that name, finds none, and its help line shows where the <code>!</code> goes.</li><li>Running the program after an edit without building. The old executable runs. Use <code>rustc hello.rs &amp;&amp; ./hello</code>: the <code>&amp;&amp;</code> runs the program only if the build worked.</li><li>Reading only the last line of a long message. <code>aborting due to 2 previous errors</code> is the summary. Start at the top: the first error is often the cause of the ones after it.</li><li>Looking for a format letter such as <code>%d</code>. A hole is <code>{}</code> for every type, and rustc picks how to print the value.</li><li>Writing a single <code>{</code> in the text to print a brace. rustc reads it as the start of a hole and stops. Double it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Rust is compiled to machine code like C, and its compiler does the checking that C left to you and that Python does while running.</li><li><code>rustc file.rs</code> writes an executable beside the file. An error means no program is written and the old one stays.</li><li><code>println!</code> is a macro: <code>{}</code> and <code>{name}</code> are holes, and holes and values are matched during the build.</li><li>Read a message from the top: what, where (<code>--&gt;</code>), the marked line, and the <code>help:</code> that shows the fix.</li></ul>
 <h2 id="next">next</h2>
-<p>Next in Rust: variables, and why a value cannot change unless you say so.</p><button class="finish" data-id="rust-first-steps" data-after="c-diff-patch"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, variables and types in Rust: why a variable cannot change unless you say so, and what Rust does with the sums that were undefined in C.</p><button class="finish" data-id="rust-first-steps" data-after="c-diff-patch"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

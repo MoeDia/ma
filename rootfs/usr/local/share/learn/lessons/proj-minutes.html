@@ -2,74 +2,247 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>&quot;Project: minutes by author&quot;</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>&quot;Project: minutes by author&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which statement makes a folder of tables? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>CREATE SCHEMA</p></details></div><div class="quiz"><p><code>SELECT name FROM authors WHERE id NOT IN (SELECT author_id FROM books);</code> answers with no rows, though one author has no book. One book has NULL in author_id. Why is the answer empty, and what should be written? <span class="from">· <a href="sql-subqueries-cte.html">A question inside a question</a></span></p><details><summary>show answer</summary><p>NOT IN is true only if the id differs from every value of the list. Compared with the NULL the result is unknown, so the whole test is unknown for every author, and WHERE keeps only true. Write <code>WHERE NOT EXISTS (SELECT 1 FROM books b WHERE b.author_id = a.id)</code>.</p></details></div><div class="quiz"><p>In Neovim you search with <code>/day</code>, change the word with <code>ciw</code> and new text, and want the same change at some of the other matches but not all. Which two keys do the rest, and why does that work? <span class="from">· <a href="nvim-search-replace.html">Find and change across a file</a></span></p><details><summary>show answer</summary><p><code>n</code> and <code>.</code>. <code>n</code> jumps to the next match of the pattern, which stays set. The dot repeats the last change, the <code>ciw</code> with its text, where the cursor is. Pressing <code>n</code> without the dot skips a match.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build one small reading log from what you know: tables and keys, a <code>CHECK</code>, transactions, <code>GROUP BY</code> and <code>HAVING</code>. Each sitting is a book and its minutes. Each day goes in whole, or not at all.</p>
-<p class="term"><dfn>sitting</dfn> one time you sat down with one book, and how many minutes it lasted</p>
-<p>Build it in four pieces, and run the file after each one:</p>
-<ol><li>The tables: <code>books</code>, and <code>sittings</code> that point at a book.</li><li>The rule: a sitting has more than zero minutes.</li><li>The days: three days, each its own transaction. One day holds a mistake.</li><li>The question: minutes by author, largest first, only the authors read for 30 minutes or more.</li></ol>
-<p>The question runs in a fixed order. <code>FROM</code> and <code>JOIN</code> make the pairs of book and sitting first. <code>GROUP BY</code> gathers the pairs of each author. <code>HAVING</code> drops the small groups, and <code>ORDER BY</code> sorts what is left.</p>
-<p>The transactions protect the days. A day with a mistake leaves no half day behind it: when one statement inside <code>BEGIN</code> fails, PostgreSQL refuses the rest, and the <code>COMMIT</code> becomes a <code>ROLLBACK</code>.</p>
+<main><article><p class="label">programming · 35 min</p><h1>&quot;Project: minutes by author&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL database holds a table <code>books</code> in the schema public and another <code>books</code> in a schema shelf. Which one does <code>SELECT * FROM books;</code> read, and how do you read the other? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>public.books. A name with no schema is looked up along the search path, which on this PC is a schema with your own name, then public. The other table is read by its full name, <code>shelf.books</code>.</p></details></div><div class="quiz"><p><code>SELECT name FROM authors WHERE id NOT IN (SELECT author_id FROM books);</code> answers with no rows, though one author has no book. One book has NULL in author_id. Why is the answer empty, and what should be written? <span class="from">· <a href="sql-subqueries-cte.html">A question inside a question</a></span></p><details><summary>show answer</summary><p>NOT IN is true only if the id differs from every value of the list. Compared with the NULL the result is unknown, so the whole test is unknown for every author, and WHERE keeps only true. Write <code>WHERE NOT EXISTS (SELECT 1 FROM books b WHERE b.author_id = a.id)</code>.</p></details></div><div class="quiz"><p>In Neovim you search with <code>/day</code>, change the word with <code>ciw</code> and new text, and want the same change at some of the other matches but not all. Which two keys do the rest, and why does that work? <span class="from">· <a href="nvim-search-replace.html">Find and change across a file</a></span></p><details><summary>show answer</summary><p><code>n</code> and <code>.</code>. <code>n</code> jumps to the next match of the pattern, which stays set. The dot repeats the last change, the <code>ciw</code> with its text, where the cursor is. Pressing <code>n</code> without the dot skips a match.</p></details></div><h2 id="idea">idea</h2>
+<p>You keep a reading log: each time you sit down with a book, you note the book and the minutes. At the end of the month you want to know which author had most of your time. Nothing in this project is new. What it practises is the choice of tool: which of the things you learned guards which part of the data.</p>
+<p class="term"><dfn>sitting</dfn> one time you sat down with one book: which book, on which day, and for how many minutes.</p>
+<p>Design first, with the usual question: what is each fact about?</p>
+<ul><li>A name is a fact about an author. Authors get a table, so that a name is written once.</li><li>A title is a fact about a book, and a book has one author. Books get a table that points at authors.</li><li>The day and the minutes are facts about one sitting. Sittings get a table that points at books.</li></ul>
+<p>A sitting needs a key. The pair of book and day will not do, because you may pick the same book up twice in one day. Nothing about a sitting is a name, so the server numbers them with an identity column.</p>
+<p>Then the guards, each for a different thing:</p>
+<ul><li>One row is guarded by constraints. A sitting with no book, no day or no minutes: NOT NULL. A book that does not exist: REFERENCES. Zero or fewer minutes: CHECK.</li><li>One day is guarded by a transaction. You enter a day in the evening, one INSERT for each sitting. A day that went in half gives a total that is wrong and looks right. No constraint can say &quot;the day is complete&quot;, because each of its rows is fine alone. BEGIN and COMMIT around the day can.</li><li>The question is answered by a join and a fold. The minutes are in <code>sittings</code> and the names in <code>authors</code>, with <code>books</code> between them. Two JOINs build one wide row for each sitting, GROUP BY makes one group for each author, <code>sum</code> adds, HAVING drops the small groups, and ORDER BY sorts what is left.</li></ul>
+<p>Build the file in pieces and run it after each. It begins by dropping its tables, so it can be run again and again.</p>
 <h2 id="example">example</h2>
-<p>Two tables, one day&#x27;s reading put in as one transaction, and the minutes added up by author:</p>
-<figure class="code"><figcaption>sql</figcaption><pre>CREATE TABLE books (id int PRIMARY KEY, author text NOT NULL);
-CREATE TABLE sittings (book_id int REFERENCES books (id), minutes int);
+<p>The start of it: three tables, one day entered as a transaction, and the first total. In <code>~/code/sql</code>, save this as <code>minutes-start.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS sittings, books, authors;
+CREATE TABLE authors (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE books (
+  id        int PRIMARY KEY,
+  title     text NOT NULL,
+  author_id int NOT NULL REFERENCES authors (id)
+);
+CREATE TABLE sittings (
+  id      int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  book_id int NOT NULL REFERENCES books (id),
+  minutes int
+);
+INSERT INTO authors VALUES
+  (1, &#x27;Natsume Soseki&#x27;), (2, &#x27;Murasaki Shikibu&#x27;);
+INSERT INTO books VALUES
+  (1, &#x27;Kokoro&#x27;, 1), (2, &#x27;Botchan&#x27;, 1), (3, &#x27;The Tale of Genji&#x27;, 2);
 BEGIN;
-INSERT INTO books VALUES (1, &#x27;Natsume Soseki&#x27;), (2, &#x27;Murasaki Shikibu&#x27;);
-INSERT INTO sittings VALUES (1, 40), (1, 35), (2, 25);
+INSERT INTO sittings (book_id, minutes) VALUES (1, 40);
+INSERT INTO sittings (book_id, minutes) VALUES (2, 35);
+INSERT INTO sittings (book_id, minutes) VALUES (3, 25);
 COMMIT;
-SELECT b.author, sum(s.minutes) AS minutes
-FROM books b JOIN sittings s ON s.book_id = b.id
-GROUP BY b.author
+SELECT a.name, sum(s.minutes) AS minutes
+FROM authors a
+JOIN books b ON b.author_id = a.id
+JOIN sittings s ON s.book_id = b.id
+GROUP BY a.id
 ORDER BY minutes DESC;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>      author      | minutes
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f minutes-start.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>       name       | minutes
 ------------------+---------
  Natsume Soseki   |      75
  Murasaki Shikibu |      25
 (2 rows)</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Build <code>minutes.sql</code> in the four pieces. Predict first: on the second day you read Botchan for 30 minutes, then typed 0 minutes for The Tale of Genji. Do the 30 minutes count?</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter, then <code>nvim minutes.sql</code> and Enter, then <code>i</code>.</p>
-<ol><li>and 2. Start with <code>DROP TABLE IF EXISTS sittings, books;</code> then copy the example&#x27;s tables. Give <code>books</code> a <code>title text NOT NULL</code> column after <code>id</code>. Give <code>sittings</code> a <code>day date NOT NULL</code> column before <code>minutes</code>. Make it <code>minutes int NOT NULL CHECK (minutes &gt; 0)</code>.</li><li>Insert four books: 1 Kokoro and 2 Botchan by Natsume Soseki, 3 The Tale of Genji by Murasaki Shikibu, 4 Rashomon by Ryunosuke Akutagawa. Day one, 2026-12-01: Kokoro 40, The Tale of Genji 25. Day two, 2026-12-02: Botchan 30, then The Tale of Genji 0, as two <code>INSERT</code>s. Day three, 2026-12-03: Botchan 35, The Tale of Genji 20, Rashomon 15. Put each day between <code>BEGIN;</code> and <code>COMMIT;</code>.</li><li>Write the example&#x27;s <code>SELECT</code>, and add <code>HAVING sum(s.minutes) &gt;= 30</code> after <code>GROUP BY</code>.</li></ol>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run <code>psql -X -q -f minutes.sql</code>. Read the ERROR, then the two rows. Akutagawa read for 15 minutes and is not in the answer: which clause dropped him?</p>
-<details class="hint"><summary>show hint</summary><pre>After an error inside BEGIN, the rest of that day is refused, and its COMMIT becomes a ROLLBACK.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>minutes.sql:
+<p>The file drops <code>books</code> and <code>authors</code> of the practice lessons and makes its own. To get the old ones back later, first run <code>psql -c &quot;DROP TABLE sittings, books, authors&quot;</code> and then <code>psql -q -f group.sql</code>. While <code>sittings</code> points at <code>books</code>, the practice file&#x27;s own DROP is refused. The tables are named in the DROP from the one that points to the one pointed at.</p>
+<p>A grouped answer hides its rows. When a total looks wrong, look at the rows before they are folded: the same FROM, with no GROUP BY. In psql:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT a.name, b.title, s.minutes
+FROM authors a
+JOIN books b ON b.author_id = a.id
+JOIN sittings s ON s.book_id = b.id
+ORDER BY a.name, b.title;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>       name       |       title       | minutes
+------------------+-------------------+---------
+ Murasaki Shikibu | The Tale of Genji |      25
+ Natsume Soseki   | Botchan           |      35
+ Natsume Soseki   | Kokoro            |      40
+(3 rows)</pre></figure>
+<p>One wide row for each sitting. Soseki&#x27;s 75 is the 35 and the 40 of his two rows. Now a small trap. Guess what this shows for his 75 minutes:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT a.name, sum(s.minutes) / 60 AS hours,
+       sum(s.minutes) % 60 AS rest
+FROM authors a
+JOIN books b ON b.author_id = a.id
+JOIN sittings s ON s.book_id = b.id
+GROUP BY a.id
+ORDER BY a.name;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>       name       | hours | rest
+------------------+-------+------
+ Murasaki Shikibu |     0 |   25
+ Natsume Soseki   |     1 |   15
+(2 rows)</pre></figure>
+<p>One hour, not 1.25: two whole numbers divide to a whole number. Here that is what you want, since <code>%</code> gives the minutes left over, and 75 minutes are 1 hour and 15.</p>
+<h2 id="deeper">deeper</h2>
+<p>The finished tables, after the three days of the exercise, and the way the question passes through them:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> authors              books                     sittings
+ id  name             id  title      author_id  id  book_id  minutes
+ 1   Soseki    &lt;----  1   Kokoro         1 &lt;--  1   1        40
+               &lt;----  2   Botchan        1 &lt;--  5   2        35
+ 2   Shikibu   &lt;----  3   Genji          2 &lt;--  2   3        25
+                                           &lt;--  6   3        20
+ 3   Akutagawa &lt;----  4   Rashomon       3 &lt;--  7   4        15
+ 4   Dazai     &lt;----  5   No Longer      4      (no sitting)
+                          Human
 
-DROP TABLE IF EXISTS sittings, books;
-CREATE TABLE books (id int PRIMARY KEY, title text NOT NULL, author text NOT NULL);
+ FROM authors JOIN books JOIN sittings   5 wide rows
+ GROUP BY a.id                           3 groups: 75, 45, 15
+ HAVING sum(s.minutes) &gt;= 30             2 groups
+ ORDER BY minutes DESC                   Soseki 75, Shikibu 45</pre></figure>
+<p>Two authors are missing from the answer, for two different reasons. Akutagawa had a group, and HAVING removed it. Dazai never had one: his book found no partner in <code>sittings</code>, and a plain JOIN drops a row without a partner before any group is made. If the answer should also list who was not read at all, the last JOIN becomes a LEFT JOIN and the HAVING goes. Dazai then shows with an empty sum.</p>
+<p>The ids of the sittings are 1, 2, 5, 6 and 7. Numbers 3 and 4 were drawn by the second day, whose transaction failed. The rows were rolled back and the counter was not, as the last lesson said. A gap in the ids is the mark a lost day leaves behind.</p>
+<p>Why one INSERT for each sitting? One INSERT with three rows would already be all or nothing, because every statement is. The transaction earns its place when a day arrives as several statements, which is how a program sends it: one sitting at a time, as you type them in.</p>
+<p>The server built an index for each primary key and one for the UNIQUE name, and the foreign key columns have none. With a handful of rows that is right: every table fits on one page, and the plan is three Seq Scans joined by hash tables. With a year of sittings, the question &quot;all sittings of this book&quot; would read the whole table each time, and <code>CREATE INDEX</code> on <code>sittings (book_id)</code> would be worth its cost.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/sql</code>. Predict first: on the second day you read Botchan for 30 minutes, and then typed 0 minutes for The Tale of Genji. Do the 30 minutes count?</p>
+<ol><li>Piece 1, the tables. Copy the start with <code>cp minutes-start.sql minutes.sql</code>. Make the author&#x27;s name UNIQUE. Give <code>sittings</code> a column <code>day</code>, a date that must be there, after <code>book_id</code>. Make <code>minutes</code> NOT NULL with a CHECK that it is over 0. Insert four authors: 1 Natsume Soseki, 2 Murasaki Shikibu, 3 Ryunosuke Akutagawa, 4 Osamu Dazai. Insert five books: 1 Kokoro and 2 Botchan by author 1, 3 The Tale of Genji by 2, 4 Rashomon by 3, 5 No Longer Human by 4. Take out the old day and the old query, end with <code>SELECT count(*) FROM books;</code>, and run <code>psql -q -f minutes.sql</code>.</li><li>Piece 2, the days. Each day goes between BEGIN and COMMIT, with one INSERT for each sitting. Day one, 2026-12-01: Kokoro 40, The Tale of Genji 25. Day two, 2026-12-02: Botchan 30, then The Tale of Genji 0. Day three, 2026-12-03: Botchan 35, The Tale of Genji 20, Rashomon 15. Change the last line to <code>SELECT id, book_id, day, minutes FROM sittings ORDER BY id;</code>. Run <code>psql -f minutes.sql</code>, without <code>-q</code>, and read every line. Which ids are missing?</li><li>Piece 3, the question. Replace the last line with the query: each author&#x27;s name and minutes, the most first, only authors with 30 minutes or more. Predict the rows, then run the file.</li><li>Piece 4, the repair. The 0 should have been 10. Correct it, predict the new totals, and run the file.</li><li>In psql, predict what <code>SELECT avg(minutes) FROM sittings;</code> answers. Is that your average day? Write a query with WITH that shows the days on which you read more than on your average day.</li><li>From Python. Write <code>day.py</code>: it holds a day, <code>&quot;2026-12-04&quot;</code>, and a list of sittings, <code>[(&quot;Kokoro&quot;, 20), (&quot;Rashomon&quot;, 10)]</code>. Inside one <code>with</code> block it inserts each sitting, finding the book&#x27;s id from its title with a subquery, then prints the day&#x27;s total. Run it with <code>uv run --with &quot;psycopg[binary]&quot; day.py</code>. Then predict, and change two things: the day becomes <code>&quot;2026-12-05&quot;</code> and Rashomon is misspelt as Rashoman. How many sittings of 5 December are stored?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>After an error inside a transaction, the rest of it is refused
+and its COMMIT is answered with ROLLBACK. A test on a sum goes
+in HAVING. An average of days needs the sum of each day first:
+that is a step to name with WITH. A subquery that finds no row
+gives NULL.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The 30 minutes do not count. The 0 breaks the CHECK, and the
+whole of day two is rolled back, Botchan&#x27;s sitting with it.
+
+minutes.sql after piece 3:
+
+DROP TABLE IF EXISTS sittings, books, authors;
+CREATE TABLE authors (
+  id   int PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
+CREATE TABLE books (
+  id        int PRIMARY KEY,
+  title     text NOT NULL,
+  author_id int NOT NULL REFERENCES authors (id)
+);
 CREATE TABLE sittings (
+  id      int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   book_id int NOT NULL REFERENCES books (id),
-  day date NOT NULL,
+  day     date NOT NULL,
   minutes int NOT NULL CHECK (minutes &gt; 0)
 );
+INSERT INTO authors VALUES
+  (1, &#x27;Natsume Soseki&#x27;), (2, &#x27;Murasaki Shikibu&#x27;),
+  (3, &#x27;Ryunosuke Akutagawa&#x27;), (4, &#x27;Osamu Dazai&#x27;);
 INSERT INTO books VALUES
-  (1, &#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;), (2, &#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;),
-  (3, &#x27;The Tale of Genji&#x27;, &#x27;Murasaki Shikibu&#x27;), (4, &#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;);
+  (1, &#x27;Kokoro&#x27;, 1), (2, &#x27;Botchan&#x27;, 1),
+  (3, &#x27;The Tale of Genji&#x27;, 2), (4, &#x27;Rashomon&#x27;, 3),
+  (5, &#x27;No Longer Human&#x27;, 4);
 BEGIN;
-INSERT INTO sittings VALUES (1, &#x27;2026-12-01&#x27;, 40), (3, &#x27;2026-12-01&#x27;, 25);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (1, &#x27;2026-12-01&#x27;, 40);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (3, &#x27;2026-12-01&#x27;, 25);
 COMMIT;
 BEGIN;
-INSERT INTO sittings VALUES (2, &#x27;2026-12-02&#x27;, 30);
-INSERT INTO sittings VALUES (3, &#x27;2026-12-02&#x27;, 0);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (2, &#x27;2026-12-02&#x27;, 30);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (3, &#x27;2026-12-02&#x27;, 0);
 COMMIT;
 BEGIN;
-INSERT INTO sittings VALUES (2, &#x27;2026-12-03&#x27;, 35), (3, &#x27;2026-12-03&#x27;, 20), (4, &#x27;2026-12-03&#x27;, 15);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (2, &#x27;2026-12-03&#x27;, 35);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (3, &#x27;2026-12-03&#x27;, 20);
+INSERT INTO sittings (book_id, day, minutes)
+  VALUES (4, &#x27;2026-12-03&#x27;, 15);
 COMMIT;
-SELECT b.author, sum(s.minutes)
-FROM books b JOIN sittings s ON s.book_id = b.id
-GROUP BY b.author
+SELECT a.name, sum(s.minutes) AS minutes
+FROM authors a
+JOIN books b ON b.author_id = a.id
+JOIN sittings s ON s.book_id = b.id
+GROUP BY a.id
 HAVING sum(s.minutes) &gt;= 30
-ORDER BY sum(s.minutes) DESC;
+ORDER BY minutes DESC;
 
-The CHECK refuses the 0, so day two is rolled back whole: the 30 minutes of Botchan are lost with it. The answer is Natsume Soseki 75 and Murasaki Shikibu 45.
+2. For day two the screen shows BEGIN, INSERT 0 1, then
 
-HAVING dropped Akutagawa. With HAVING sum(s.minutes) &gt;= 10 he comes back with 15.</pre></details>
+   ERROR:  new row for relation &quot;sittings&quot; violates check
+           constraint &quot;sittings_minutes_check&quot;
+   DETAIL:  Failing row contains (4, 3, 2026-12-02, 0).
+   ROLLBACK
+
+   Five sittings are stored, with the ids 1, 2, 5, 6 and 7.
+   Day two drew 3 and 4 and was rolled back.
+
+3.        name       | minutes
+   ------------------+---------
+    Natsume Soseki   |      75
+    Murasaki Shikibu |      45
+   (2 rows)
+
+   Soseki: Kokoro 40 and Botchan 35. Akutagawa has 15 minutes
+   and fails the HAVING. Dazai has no sitting, so the JOIN
+   gave him no row.
+
+4. Soseki 105 and Shikibu 55: day two is now kept whole, with
+   Botchan&#x27;s 30 and the 10. The ids run from 1 to 7.
+
+5. 25. It is the average sitting: 175 minutes in 7 sittings.
+   The average day needs each day&#x27;s sum first:
+
+   WITH per_day AS (
+     SELECT day, sum(minutes) AS minutes
+     FROM sittings GROUP BY day
+   )
+   SELECT day, minutes FROM per_day
+   WHERE minutes &gt; (SELECT avg(minutes) FROM per_day)
+   ORDER BY day;
+
+       day     | minutes
+   ------------+---------
+    2026-12-01 |      65
+    2026-12-03 |      70
+   (2 rows)
+
+   The days hold 65, 40 and 70 minutes, and their mean is
+   58.3.
+
+6. day.py:
+
+   import psycopg
+
+   day = &quot;2026-12-04&quot;
+   sittings = [(&quot;Kokoro&quot;, 20), (&quot;Rashomon&quot;, 10)]
+
+   add = &quot;&quot;&quot;
+   INSERT INTO sittings (book_id, day, minutes)
+   VALUES ((SELECT id FROM books WHERE title = %s), %s, %s)
+   &quot;&quot;&quot;
+
+   with psycopg.connect(&quot;host=/tmp&quot;) as conn:
+       for title, minutes in sittings:
+           conn.execute(add, (title, day, minutes))
+       total = conn.execute(
+           &quot;SELECT sum(minutes) FROM sittings WHERE day = %s&quot;,
+           (day,),
+       ).fetchone()[0]
+       print(day, total, &quot;minutes&quot;)
+
+   It prints: 2026-12-04 30 minutes
+
+   With Rashoman, the program ends in
+   psycopg.errors.NotNullViolation: null value in column
+   &quot;book_id&quot; of relation &quot;sittings&quot; violates not-null
+   constraint. No book has that title, so the subquery gave no
+   row, which is NULL, and NOT NULL refused it. No sitting of
+   5 December is stored: the exception left the with block,
+   and Kokoro&#x27;s 20 minutes were rolled back with the rest.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What happens to a whole transaction when one of its statements fails?</p><details><summary>show answer</summary><p>It is rolled back: none of its changes are kept.</p></details></div>
-<div class="quiz"><p>Which clause drops the groups with too few minutes?</p><details><summary>show answer</summary><p>HAVING</p></details></div>
-<div class="quiz"><p>Which clause makes one answer row for each author?</p><details><summary>show answer</summary><p>GROUP BY</p></details></div>
+<div class="quiz"><p>A SQL table of reading sittings holds a book, a day and a number of minutes. Why does it get an id of its own as primary key, and not the pair of book and day?</p><details><summary>show answer</summary><p>A primary key may never repeat, and the same book can be read twice on one day. That would be the same pair twice. A number the server hands out names the sitting itself and never repeats.</p></details></div>
+<div class="quiz"><p>A day&#x27;s reading is entered as three INSERT statements, and the third breaks a CHECK. How do you make sure that nothing of the day is kept, and why can a constraint not do it?</p><details><summary>show answer</summary><p>Put the three between BEGIN and COMMIT. After the error the transaction is lost, and COMMIT is answered with ROLLBACK, so the two rows that worked are undone. A constraint judges one row, and those two rows are fine alone; only a transaction makes several statements one change.</p></details></div>
+<div class="quiz"><p>Minutes are in a table sittings, names in a table authors, and a table books links the two. Describe how one SQL query gives the minutes of each author.</p><details><summary>show answer</summary><p>FROM joins the three tables, the foreign keys to the keys they point at, which gives one wide row for each sitting with its author&#x27;s name. GROUP BY the author makes one group for each author, and <code>sum(minutes)</code> adds up each group. HAVING can then drop groups with a small sum.</p></details></div>
+<div class="quiz"><p>A query joins authors, books and sittings, groups by author, and keeps groups with <code>HAVING sum(minutes) &gt;= 30</code>. An author with 15 minutes is missing from the answer, and so is an author who was never read. Is the cause the same?</p><details><summary>show answer</summary><p>No. The author with 15 minutes had a group, and HAVING removed it. The author who was never read had no row to group: a plain JOIN drops a row with no partner. A LEFT JOIN to sittings would keep that author, with a NULL sum.</p></details></div>
+<div class="quiz"><p>A table holds one row for each reading sitting, with its day and minutes. Why is <code>avg(minutes)</code> not the average number of minutes read in a day, and how is that found?</p><details><summary>show answer</summary><p>avg takes the mean over the rows, and a row is one sitting; a day with three sittings counts three times. First sum the minutes of each day in a subquery or WITH, which gives one row for each day, then take the avg of those sums.</p></details></div>
+<div class="quiz"><p>A file of SQL enters three days, each between BEGIN and COMMIT. Afterwards the identity ids in the table are 1, 2, 5, 6 and 7. What happened?</p><details><summary>show answer</summary><p>The second day&#x27;s transaction failed and was rolled back. Its statements had drawn the numbers 3 and 4 from the counter, and a drawn number is never given back, so the rows are gone and the gap stays.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Putting the 0 in a transaction of its own: then Botchan&#x27;s 30 minutes stay, and day two is half kept. Keep each whole day between one <code>BEGIN</code> and one <code>COMMIT</code>.</li><li>Writing <code>HAVING</code> before <code>GROUP BY</code>: a syntax error. The order is <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>.</li><li>Writing <code>WHERE sum(s.minutes) &gt;= 30</code>: <code>WHERE</code> sees single rows, never a group&#x27;s sum, so PostgreSQL refuses it. Use <code>HAVING</code>.</li></ul>
+<ul><li>A day spread over several transactions, or entered with none. The sittings before the mistake are then kept, and the day is half there. One BEGIN and one COMMIT around each whole day.</li><li><code>WHERE sum(s.minutes) &gt;= 30</code>. WHERE tests single rows, before anything is added up, and the server refuses it. A test on a group&#x27;s sum goes in HAVING, after GROUP BY.</li><li>Reading the last answer and missing the ERROR above it. The totals look reasonable with a day lacking. Run the file without <code>-q</code> and check that every COMMIT was answered with COMMIT.</li><li>Taking <code>avg(minutes)</code> for the average day. It is the average sitting. Fold to days first, then take the average.</li><li>Running an older practice file, such as <code>group.sql</code>, while this project&#x27;s tables exist. Its <code>DROP TABLE books</code> is refused, because <code>sittings</code> points at <code>books</code>, and the rest of the file then fails on tables that are still there. Drop <code>sittings</code> first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Ask what each fact is about: that gives the tables, and each table gets a key, here a number from the server for the sittings.</li><li>Constraints guard a row; a transaction guards a set of rows that belong together, such as a day.</li><li>A question over several tables is a join that builds wide rows and a GROUP BY that folds them; look at the wide rows when a total looks wrong.</li><li>HAVING removes groups after the sums are made; a plain JOIN removes rows that have no partner before any group exists.</li><li>An aggregate of an aggregate takes two steps: name the first with WITH.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: HTTP, how a browser and a server talk.</p><button class="finish" data-id="proj-minutes" data-after="sql-bookshelf"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: sockets, the two-way channel that psql and psycopg have been using to reach the server, built by hand between two small Python programs.</p><button class="finish" data-id="proj-minutes" data-after="sql-bookshelf"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

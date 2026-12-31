@@ -2,57 +2,200 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Variables and types in Rust</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 18 min</p><h1>Variables and types in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does the ! in println! tell you? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p>It is a macro, not a plain function.</p></details></div><div class="quiz"><p>In C, why is <code>p = realloc(p, size);</code> a bug, and what is written in its place? <span class="from">· <a href="proj-growlog.html">Project: a log that grows</a></span></p><details><summary>show answer</summary><p>When realloc fails it returns nullptr and leaves the old block untouched. Assigning that to <code>p</code> loses the only address of the old block, which can then never be used or freed. Store the result in a second pointer, check it, and only then copy it into <code>p</code>.</p></details></div><div class="quiz"><p>Which selector picks a button only while it has the keys? <span class="from">· <a href="textual-widgets.html">Textual widgets in the desktop&#x27;s colours</a></span></p><details><summary>show answer</summary><p>Button:focus</p></details></div><h2 id="idea">idea</h2>
-<p><code>let</code> makes a variable. In Rust it cannot change once made. To let it change, say so: <code>let mut</code>.</p>
-<p class="term"><dfn>mutable</dfn> able to change after it is made; in Rust, only a name made with let mut</p>
-<p>Every value has a type, fixed for good. rustc mostly works it out alone. A whole number is <code>i32</code>, a number with a point is <code>f64</code>. Text in quotes is <code>&amp;str</code>. You write the type yourself when you want another one, after a colon: <code>let level: u8 = 7;</code>.</p>
-<p class="term"><dfn>i32</dfn> Rust&#x27;s usual whole number: 4 bytes, from about minus 2.1 billion to 2.1 billion</p>
-<p class="term"><dfn>f64</dfn> a number with a decimal point, in 8 bytes, such as 1.5</p>
-<p class="term"><dfn>&amp;str</dfn> a piece of text that is only looked at, such as &quot;Ada&quot; in quotes; it cannot grow</p>
-<p class="term"><dfn>u8</dfn> a whole number in one byte: 0 to 255, never negative</p>
-<p>In Python one name can hold 3, then &quot;three&quot;. A mix-up such as <code>&quot;three&quot; + 1</code> shows only when that line runs. rustc checks the types of every line first, as gcc does, and a mix-up builds no program. It even refuses <code>2 + 1.5</code>: an <code>i32</code> and an <code>f64</code> do not add. Write <code>2.0 + 1.5</code>.</p>
-<p class="term"><dfn>static typing</dfn> every name&#x27;s type is settled before the program runs, as in C and Rust: the compiler checks each use</p>
-<p>A type tells rustc how many bytes a value takes and what they mean. Most errors rustc gives have a code, such as E0384; <code>rustc --explain E0384</code> explains it, with an example and the fix.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Variables and types in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Rust&#x27;s <code>println!(&quot;{} and {}&quot;, 1);</code> has two holes and one value. What happens, and when? What did C do with a <code>printf</code> in the same state? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p>rustc refuses to build it: the macro is worked out during the build, so holes and values are counted then. In C the call was legal; <code>printf</code> read whatever bytes lay where the second value should have been, and only a warning flag reported it.</p></details></div><div class="quiz"><p>In C, why is <code>p = realloc(p, size);</code> a bug, and what is written in its place? <span class="from">· <a href="proj-growlog.html">Project: a log that grows</a></span></p><details><summary>show answer</summary><p>When realloc fails it returns nullptr and leaves the old block untouched. Assigning that to <code>p</code> loses the only address of the old block, which can then never be used or freed. Store the result in a second pointer, check it, and only then copy it into <code>p</code>.</p></details></div><div class="quiz"><p>Which selector picks a button only while it has the keys? <span class="from">· <a href="textual-widgets.html">Textual widgets in the desktop&#x27;s colours</a></span></p><details><summary>show answer</summary><p>Button:focus</p></details></div><h2 id="idea">idea</h2>
+<p>In Python a name is a label, and you may move it to any object at any time. In C a variable is a box with a fixed type, and three things about the box were left open: it holds leftover bytes until you write it, the size of an <code>int</code> is the system&#x27;s choice, and a sum too large for the box is undefined. Rust keeps the box and closes all three gaps.</p>
+<p><code>let</code> makes a variable, and a variable made this way can never be given a second value. To allow change, say so.</p>
+<p class="term"><dfn>mut</dfn> the word that lets a variable be written again: <code>let mut cups = 3;</code>. Without it, a second assignment stops the build.</p>
+<p>Most variables are written once, so this costs little. In return, every place where something changes is marked in the text, and the later lessons on lending rest on rustc knowing exactly who may write.</p>
+<p>Every value has a type that is fixed during the build. You seldom write it, because rustc works it out. When you want another one, it goes after a colon: <code>let level: u8 = 7;</code>.</p>
+<p class="term"><dfn>i32</dfn> Rust&#x27;s usual whole number: 4 bytes with a sign, about minus 2.1 billion to 2.1 billion. The name is the size: <code>i64</code> has 8 bytes, <code>u8</code> is one byte without a sign, 0 to 255. These sizes are the same on every PC.</p>
+<p class="term"><dfn>usize</dfn> a whole number without a sign that is as wide as an address: 8 bytes on this PC. Lengths, counts and indexes have this type. It is the <code>size_t</code> of C.</p>
+<p>A number with a point is an <code>f64</code>, 8 bytes. <code>true</code> and <code>false</code> are a <code>bool</code>. One character in single quotes is a <code>char</code>, which takes 4 bytes because it can hold any character of any script. Text in double quotes is a <code>&amp;str</code>.</p>
+<p>Types never mix by themselves. An <code>i32</code> times an <code>f64</code> does not build: you convert with <code>as</code>, as in <code>cups as f64</code>, and the text shows that it happens.</p>
+<p class="term"><dfn>shadowing</dfn> a second <code>let</code> with a name that exists already. It makes a new variable, which may have another type, and the old one can no longer be reached by that name.</p>
+<p>Two rules replace the gaps of C. A variable cannot be read before it is written: rustc follows every path through the function and refuses if one of them reads too early. And overflow is never undefined, as the second example shows.</p>
 <h2 id="example">example</h2>
-<p>A player with a name, lives that change, and a speed:</p>
+<p>In <code>~/code/rust</code>, make <code>tea.rs</code>:</p>
 <figure class="code"><figcaption>rust</figcaption><pre>fn main() {
-    let name = &quot;Ada&quot;;
-    let mut lives = 3;
-    lives = lives - 1;
-    let speed: f64 = 1.5;
-    println!(&quot;{name} has {lives} lives at speed {speed}&quot;);
-}</pre></figure>
-<p>Saved as <code>player.rs</code> in <code>~/code/rust</code>, then <code>rustc player.rs &amp;&amp; ./player</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>Ada has 2 lives at speed 1.5</pre></figure>
-<p>Take the <code>mut</code> away and rustc refuses: error[E0384]: cannot assign twice to immutable variable <code>lives</code>, with a help line that shows where <code>mut</code> goes.</p>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>vars.rs</code>.</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code>, then <code>nvim vars.rs</code>. In <code>main</code>, make a mutable <code>lives</code> at 3 and a <code>name</code> &quot;Ada&quot;. Subtract 1 from <code>lives</code>. Print <code>Ada has 2 lives</code> with two holes. Then make <code>level</code> a <code>u8</code> of 7 and print <code>level 7</code>. Save, then run <code>rustc vars.rs &amp;&amp; ./vars</code>.</p>
-<p>Then predict, and try: change the level to <code>let level: u8 = 300;</code> and run <code>rustc vars.rs</code> again. Does rustc build it?</p>
-<details class="hint"><summary>show hint</summary><pre>Look at the term box for u8: how far does it reach?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>vars.rs:
-
-fn main() {
-    let mut lives = 3;
-    let name = &quot;Ada&quot;;
-    lives = lives - 1;
-    println!(&quot;{} has {} lives&quot;, name, lives);
+    let tea = &quot;green tea&quot;;
+    let mut cups = 3;
+    cups = cups - 1;
+    let price: f64 = 1.25;
+    let hot = true;
+    let grade = &#x27;A&#x27;;
     let level: u8 = 7;
-    println!(&quot;level {}&quot;, level);
+    println!(&quot;{tea}: {cups} cups at {price} each&quot;);
+    println!(&quot;hot {hot}, grade {grade}, level {level}&quot;);
+    println!(&quot;total {}&quot;, price * cups as f64);
+
+    let pages = &quot;248&quot;;
+    let pages = pages.len();
+    println!(&quot;pages is now the number {pages}&quot;);
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc tea.rs &amp;&amp; ./tea</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>green tea: 2 cups at 1.25 each
+hot true, grade A, level 7
+total 2.5
+pages is now the number 3</pre></figure>
+<p><code>cups</code> changed because of its <code>mut</code>. <code>cups as f64</code> made an <code>f64</code> from the <code>i32</code> before the multiplication. <code>pages</code> was first a text, and the second <code>let</code> made a new <code>pages</code> that holds its length, 3, a <code>usize</code>. That is shadowing: two variables, one after the other, not one variable that changed its type.</p>
+<p>Now take the <code>mut</code> away and build. Predict which line rustc marks:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0384]: cannot assign twice to immutable variable `cups`
+ --&gt; tea.rs:4:5
+  |
+3 |     let cups = 3;
+  |         ---- first assignment to `cups`
+4 |     cups = cups - 1;
+  |     ^^^^^^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+3 |     let mut cups = 3;
+  |         +++</pre></figure>
+<p>This message has two marks. The <code>^</code> marks are the place of the mistake, and the <code>-</code> marks show an earlier place that explains it. Most of rustc&#x27;s longer messages work this way: read the dashes as &quot;because of this&quot;, and the carets as &quot;this is not allowed&quot;. Put the <code>mut</code> back.</p>
+<p>The second example is two C programs you know. <code>uninit.c</code> read a variable that one path never wrote, and neither gcc nor the address checker noticed. <code>more.c</code> added 1 to the largest <code>int</code>, and printed one answer plainly built and another with <code>-O2</code>. Here are both in Rust. Make <code>pick.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn pick(day: i32) -&gt; i32 {
+    let minutes;
+    if day &lt; 5 {
+        minutes = 25;
+    }
+    minutes
 }
 
-It prints:
-Ada has 2 lives
-level 7
+fn main() {
+    println!(&quot;day 2: {} minutes&quot;, pick(2));
+    println!(&quot;day 6: {} minutes&quot;, pick(6));
+}</pre></figure>
+<p>A function says what it gives back after <code>-&gt;</code>, and its last line, written without a <code>;</code>, is the value it returns. <code>rustc pick.rs</code> answers (long lines are folded here to fit the page):</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0381]: used binding `minutes` is possibly-uninitialized
+ --&gt; pick.rs:6:5
+  |
+2 |     let minutes;
+  |         ------- binding declared here but left uninitialized
+3 |     if day &lt; 5 {
+  |        ------- if this `if` condition is `false`, `minutes` is
+  |                not initialized
+4 |         minutes = 25;
+5 |     }
+  |      - an `else` arm might be missing here, initializing `minutes`
+6 |     minutes
+  |     ^^^^^^^ `minutes` used here but it is possibly-uninitialized</pre></figure>
+<p>rustc walked both paths, found the one where nothing is written, and named the missing <code>else</code>. In C that needed valgrind and a run that happened to take the path.</p>
+<p>Now <code>more.rs</code>. Predict what each build prints for the largest <code>i32</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn can_grow(n: i32) -&gt; bool {
+    let next = n + 1;
+    next &gt; n
+}
 
-With 300, rustc refuses: error: literal out of range for `u8`, and a note that the range of u8 is 0..=255. No new program is made. Put 7 back.</pre></details>
+fn main() {
+    println!(&quot;can 5 grow? {}&quot;, can_grow(5));
+    println!(&quot;can the top grow? {}&quot;, can_grow(i32::MAX));
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc more.rs &amp;&amp; ./more
+rustc -O more.rs &amp;&amp; ./more</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>can 5 grow? true
+
+thread &#x27;main&#x27; (10167) panicked at more.rs:2:16:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a
+backtrace
+can 5 grow? true
+can the top grow? false</pre></figure>
+<p>The plain build stopped at the sum itself and named line 2, column 16. That stop is called a panic: the program ends on purpose with a message and exit code 101. The build with <code>-O</code> leaves the test out, and the sum wraps round to the lowest <code>i32</code>, so the comparison says <code>false</code>. Neither build said <code>true</code>, the answer gcc produced with <code>-O2</code>. Wrapping is a rule in Rust, so rustc may not reason &quot;this sum never overflows&quot; and delete the comparison. The number in brackets is a thread ID and differs on each run.</p>
+<h2 id="deeper">deeper</h2>
+<p>The frame of <code>main</code> in <code>tea.rs</code> is the frame you drew for C. Print four addresses with <code>println!(&quot;{:p}&quot;, &amp;cups);</code> and the like, and you get a picture such as this one:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> address          box                      type   bytes
+                 +----------------------+
+ 0x7ffde7c0fecc  |          2           |  cups   i32    4
+                 +----------------------+
+ 0x7ffde7c0fed0  |         1.25         |  price  f64    8
+                 +----------------------+
+ 0x7ffde7c0fedf  |         true         |  hot    bool   1
+                 +----------------------+
+ 0x7ffde7c0fee7  |          7           |  level  u8     1
+                 +----------------------+</pre></figure>
+<p>A type is the same thing as in C: a number of bytes and a way to read them. <code>{:p}</code> in a hole prints an address, and <code>&amp;cups</code> gives one, as in C. Your addresses differ, and rustc may lay the boxes out in another order.</p>
+<p>The lesson on undefined behaviour sorted every C operation into three kinds: defined, the system&#x27;s choice, and undefined. Rust empties the last two rows. Sizes are in the names, so an <code>i32</code> is never the system&#x27;s choice. And each undefined case of C has a defined answer here:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the case                 C                  Rust
+
+ a variable never         leftover bytes     the build stops (E0381)
+ written is read
+
+ a sum too large          undefined: the     plain build: panic
+ for the type             compiler assumes   with -O: wraps, by rule
+                          it cannot happen
+
+ an int that holds 300    cut to 44, in      the build stops; `as`
+ is stored in one byte    silence            cuts, and shows it</pre></figure>
+<p>The plain build and the <code>-O</code> build still differ in one thing, and it is deliberate. Overflow is treated as a mistake you want to hear about while you work, so the plain build tests every sum. The fast build drops the tests to save time. When wrapping is what you mean, say so and both builds agree: <code>n.wrapping_add(1)</code>. When you want to know whether it fits, ask before the step, <code>n &lt; i32::MAX</code>, exactly as in C.</p>
+<p><code>mut</code> belongs to the name, not to the value. That is new against both languages you know. In Python, whether a thing can change depends on its type: a list can, a string cannot. In C, everything can change unless marked <code>const</code>. In Rust nothing can change unless marked <code>mut</code>.</p>
+<p>Where the simple story ends: Rust has a word, <code>unsafe</code>, that marks a block in which a few of C&#x27;s promises are yours again. The library uses it inside, for the things only raw addresses can do. Nothing in this course needs it.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>vars.rs</code>. In <code>main</code>: a <code>cups</code> that starts at 3 and loses 1, a <code>tea</code> holding <code>&quot;mint tea&quot;</code>, and a <code>level</code> that is a <code>u8</code> of 7. Print <code>mint tea: 2 cups</code> and <code>level 7</code>.</li><li>Predict first, then try: set the level with <code>let level: u8 = 300;</code>. Does it build? Put 7 back.</li><li>Add <code>fn add_ten(n: u8) -&gt; u8 { n + 10 }</code> above <code>main</code>, and print <code>add_ten(level)</code> and then <code>add_ten(250)</code>. Predict what <code>rustc vars.rs &amp;&amp; ./vars</code> prints for each.</li><li>Change one thing and predict again: build with <code>rustc -O vars.rs</code> and run. What is the last line now, and where does that number come from?</li><li>Does <code>let wide: i64 = 5; let small: i32 = wide;</code> build? Read the message, then repair it with <code>as</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A u8 has one byte: 0 to 255. 250 + 10 is 260, which is 256 + 4.
+Think of more.rs: what does a plain build do with a sum that does
+not fit, and what does a build with -O do?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 3. vars.rs:
+
+   fn add_ten(n: u8) -&gt; u8 {
+       n + 10
+   }
+
+   fn main() {
+       let mut cups = 3;
+       let tea = &quot;mint tea&quot;;
+       cups = cups - 1;
+       println!(&quot;{tea}: {cups} cups&quot;);
+       let level: u8 = 7;
+       println!(&quot;level {level}&quot;);
+       println!(&quot;level {}&quot;, add_ten(level));
+       println!(&quot;level {}&quot;, add_ten(250));
+   }
+
+2. No:
+
+   error: literal out of range for `u8`
+    --&gt; vars.rs:6:21
+     |
+   6 |     let level: u8 = 300;
+     |                     ^^^
+     |
+     = note: the literal `300` does not fit into the type `u8`
+             whose range is `0..=255`
+
+   In C, an int that holds 300 goes into a one-byte variable
+   without a word, and 44 is stored: the low byte.
+
+3. mint tea: 2 cups
+   level 7
+   level 17
+
+   thread &#x27;main&#x27; (16944) panicked at vars.rs:2:5:
+   attempt to add with overflow
+
+   260 does not fit in a u8. The plain build tests the sum and
+   panics at line 2, inside add_ten. echo $? prints 101.
+
+4. The last line is level 4. With -O the test is left out and the
+   sum wraps: 260 - 256 = 4. It is the same answer on every PC and
+   with every compiler version, because wrapping is the rule.
+
+5. No: error[E0308]: mismatched types, expected `i32`, found `i64`.
+   An i64 may hold a number that an i32 cannot, so rustc will not
+   convert in silence. let small: i32 = wide as i32; builds, and
+   the `as` tells the reader that bytes may be cut off.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>let x = 4; x = 5; What makes it build?</p><details><summary>show answer</summary><p>let mut x = 4;</p></details></div>
-<div class="quiz"><p>What type does rustc give to let n = 7;?</p><details><summary>show answer</summary><p>i32</p></details></div>
-<div class="quiz"><p>Can a u8 hold 300?</p><details><summary>show answer</summary><p>No: a u8 holds 0 to 255.</p></details></div>
+<div class="quiz"><p>In Rust, <code>let cups = 3;</code> is followed by <code>cups = cups - 1;</code>. What happens, and what does the repair look like?</p><details><summary>show answer</summary><p>The build stops with E0384, &quot;cannot assign twice to immutable variable&quot;. A variable can only be written again if it was made with <code>let mut cups = 3;</code>. Change is allowed only where the text says so.</p></details></div>
+<div class="quiz"><p>A Rust function declares <code>let minutes;</code>, sets it inside an <code>if</code> with no <code>else</code>, and then returns it. Why does this not build, when the same code in C builds and runs?</p><details><summary>show answer</summary><p>rustc follows every path through the function, and on the path where the <code>if</code> is false nothing was written to <code>minutes</code>. Reading a variable before it is written is a build error in Rust. C allows it and the read gives leftover bytes, which is undefined behaviour.</p></details></div>
+<div class="quiz"><p>The Rust function <code>fn next(n: i32) -&gt; i32 { n + 1 }</code> is called with the largest <code>i32</code>. What happens in a plain build, and what in a build with <code>-O</code>? How does that differ from C?</p><details><summary>show answer</summary><p>The plain build panics with &quot;attempt to add with overflow&quot;. The <code>-O</code> build wraps round to the lowest <code>i32</code>. Both are defined rules. In C the sum is undefined, so the compiler may assume it never happens and remove tests that depend on it.</p></details></div>
+<div class="quiz"><p>In Rust, <code>let pages = &quot;248&quot;;</code> is followed by <code>let pages = pages.len();</code>. Is one variable changing its type? What is this called?</p><details><summary>show answer</summary><p>No. The second <code>let</code> makes a new variable with the same name, here a <code>usize</code>, and the old text can no longer be reached by that name. It is called shadowing. A variable&#x27;s own type never changes.</p></details></div>
+<div class="quiz"><p>Rust refuses <code>price * cups</code> when <code>price</code> is an <code>f64</code> and <code>cups</code> an <code>i32</code>, although C would compute it. What does Rust want, and what is gained?</p><details><summary>show answer</summary><p>A conversion written in the text: <code>price * cups as f64</code>. Types never mix by themselves, so every place where a value is converted, and may lose something, can be seen by the reader.</p></details></div>
+<div class="quiz"><p>Python decides by type whether a value can change, and C lets everything change unless it is marked <code>const</code>. What does Rust do?</p><details><summary>show answer</summary><p>Nothing can change unless its name was made with <code>mut</code>. The mark belongs to the variable, not to the type: the same kind of value can be fixed under one name and changeable under another.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Changing a name made without <code>mut</code>: rustc stops with E0384. Add <code>mut</code> where its help line shows.</li><li>Adding an <code>i32</code> to an <code>f64</code>, such as <code>2 + 1.5</code>: rustc refuses. Write both with a point, <code>2.0 + 1.5</code>.</li><li>A <code>u8</code> that goes below 0 or above 255: built without <code>-O</code>, the running program stops with overflow. Pick a type wide enough, or check before you subtract.</li></ul>
+<ul><li>Changing a variable that was made without <code>mut</code>. The build stops with E0384, and the help line shows where <code>mut</code> goes. Add it only when the value really has to change.</li><li>Mixing number types, as in <code>2 + 1.5</code> or an <code>i32</code> with an <code>i64</code>. rustc refuses. Convert one side with <code>as</code>, or write both the same way: <code>2.0 + 1.5</code>.</li><li>Trusting a sum because the <code>-O</code> build printed a number. The plain build would have panicked. Run the plain build while you work, and use <code>wrapping_add</code> only where wrapping is what you mean.</li><li>Using <code>as</code> to make a number fit a smaller type without thinking. An <code>i32</code> that holds 300 becomes 44 with <code>as u8</code>: <code>as</code> cuts the high bytes off and says nothing more.</li><li>Reading a shadowed name as a change of type. The old variable still exists until its scope ends; only the name moved on.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>let</code> makes a variable that cannot change; <code>let mut</code> makes one that can.</li><li>A type is a number of bytes and a way to read them, fixed during the build. The size is in the name: <code>i32</code>, <code>u8</code>, <code>f64</code>, <code>usize</code>.</li><li>Types never mix in silence: convert with <code>as</code>.</li><li>A variable cannot be read before it is written; rustc checks every path.</li><li>Overflow is never undefined: the plain build panics, the <code>-O</code> build wraps, and <code>wrapping_add</code> says which you mean.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, ownership: the one idea Rust adds to all you know.</p><button class="finish" data-id="rust-variables" data-after="rust-first-steps"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, ownership: who frees a block of the heap, decided by the compiler and not by a rule people keep.</p><button class="finish" data-id="rust-variables" data-after="rust-first-steps"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

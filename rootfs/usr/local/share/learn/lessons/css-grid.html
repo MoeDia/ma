@@ -2,51 +2,84 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The whole page on a grid</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The whole page on a grid</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which property puts the same space between flex items? <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p><code>gap</code></p></details></div><div class="quiz"><p>A browser asks for a page and the server answers with status 404. Did the HTTP conversation fail? Explain. <span class="from">· <a href="http-basics.html">HTTP, how a browser and a server talk</a></span></p><details><summary>show answer</summary><p>No. The connection was made, the request was understood, and a complete response came back, with headers and usually a body that explains the error. The status code 404 is the server&#x27;s answer: nothing exists at that path.</p></details></div><div class="quiz"><p>Why do Neovim plugins written in Lua offer a <code>setup(options)</code> function, when they could do their work as soon as the module is loaded? <span class="from">· <a href="lua-project-plugin.html">Project: a small Neovim plugin</a></span></p><details><summary>show answer</summary><p>So that loading is harmless and switching on is a choice. <code>require</code> then only defines functions, which lets a test load the module with no editor at all, and the user&#x27;s config decides whether to call <code>setup</code> and with which options.</p></details></div><h2 id="idea">idea</h2>
-<p>Flexbox lays out one direction: a row, or rows that wrap. Grid lines up rows and columns at once, so it suits a whole page.</p>
-<p class="term"><dfn>grid container</dfn> an element with <code>display: grid</code>; its children are placed in its rows and columns.</p>
-<p><code>grid-template-areas</code> draws the page in words. Each quoted string is one row, each word in it one cell. A child joins a cell by name with <code>grid-area</code>, so <code>footer { grid-area: bottom; }</code> puts the footer in the bottom row.</p>
-<p class="term"><dfn>grid area</dfn> a named cell or block of cells, like &quot;bottom&quot;; a child joins it with <code>grid-area</code>.</p>
-<p><code>grid-template-rows</code> gives each row its height. <code>auto</code> fits the content. <code>1fr</code> is one share of the space left over: the main row takes it all, and pushes the footer down.</p>
-<p class="term"><dfn>fr</dfn> one share of a grid&#x27;s free space; <code>1fr 2fr</code> splits it into a third and two thirds.</p>
-<p><code>min-height: 100dvh</code> makes the page at least as tall as the window. dvh is a hundredth of the window&#x27;s height, and it follows a phone&#x27;s bar as it hides.</p>
-<p class="term"><dfn>dvh</dfn> a hundredth of the window&#x27;s height, as it is now: <code>100dvh</code> is the whole window.</p>
-<p>Padding normally adds to an element&#x27;s height, so a page of <code>100dvh</code> plus padding scrolls a little. <code>box-sizing: border-box</code> counts the padding inside the height.</p>
-<p>Grid places the boxes; the words keep their HTML order. A screen reader reads that order, so write the HTML in the order it makes sense.</p>
+<main><article><p class="label">programming · 30 min</p><h1>The whole page on a grid</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A flex container is 500 pixels wide with a gap of 10. Its three items start at 100 pixels each, and the middle one has <code>flex-grow: 1</code>. How wide is the middle item, and why? <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p>280 pixels. The free space is 500 minus 300 for the items minus 20 for the two gaps, which is 180. The only item with <code>flex-grow</code> takes all of it: 100 + 180.</p></details></div><div class="quiz"><p>An HTML file holds only the text <code>&lt;p&gt;hello</code>, with no other tags. Which elements does the browser&#x27;s tree have, and why? <span class="from">· <a href="html-first-page.html">A first page, by hand</a></span></p><details><summary>show answer</summary><p><code>html</code>, <code>head</code>, <code>body</code> and <code>p</code>. HTML is never refused: the parser has a fixed repair for everything that is missing. It makes the three frame elements itself and closes the paragraph at the end of the file.</p></details></div><div class="quiz"><p>On this PC psql says: connection to server on socket &quot;/tmp/.s.PGSQL.5432&quot; failed. What is wrong, and how do you repair it? <span class="from">· <a href="sql-first-select.html">A table, and the question you ask it</a></span></p><details><summary>show answer</summary><p>The PostgreSQL server is not running. psql is only a client and holds no data; it needs the service. <code>sudo sv status postgresql18</code> shows the state, and <code>sudo sv up postgresql18</code> starts it.</p></details></div><h2 id="idea">idea</h2>
+<p>Flexbox shares out one direction: the width of a row. A whole page has two. The footer should sit at the bottom of the window even when the page is short, and a side column should keep its width from the top of the page to the bottom. In a flex row each line shares its own room and knows nothing of the next. The problem: lay boxes out in rows and columns at once, where every row has one height and every column one width.</p>
+<p class="term"><dfn>grid container</dfn> an element with <code>display: grid</code>. You describe its rows and columns, and its children are placed in the cells.</p>
+<p class="term"><dfn>track</dfn> one row or one column of a grid. <code>grid-template-columns: 150px 1fr</code> makes two column tracks; <code>grid-template-rows</code> makes the rows.</p>
+<p>A track&#x27;s size can be given in three ways. A length such as <code>150px</code> is fixed. <code>auto</code> fits the content of the track. <code>fr</code> is a share of what is left.</p>
+<p class="term"><dfn>fr</dfn> one share of a grid&#x27;s free space. The fixed and <code>auto</code> tracks and the gaps are taken off first; the rest is divided among the <code>fr</code> tracks by their numbers, so <code>1fr 3fr</code> gives a quarter and three quarters.</p>
+<p><code>grid-template-areas</code> draws the page as a map in words. Each quoted string is one row and each word in it one cell. The same word in neighbouring cells makes one bigger area.</p>
+<p class="term"><dfn>grid area</dfn> a named block of cells in the map, like <code>top</code>. A child is put there with <code>grid-area: top</code>.</p>
+<p>For the rows to have room to share, the container needs a height. <code>min-height: 100dvh</code> makes it at least as tall as the window.</p>
+<p class="term"><dfn>dvh</dfn> a hundredth of the height of the window as it is now. <code>100dvh</code> is the whole window.</p>
+<p>A grid places boxes by name, not by their order in the file. The tree keeps its order, and a screen reader reads the tree. So write the HTML in the order in which it makes sense, and let the map decide where things stand.</p>
 <h2 id="example">example</h2>
-<p>A page cut into three named rows: top, middle, bottom.</p>
+<p>A page of three rows and two columns. Save it as <code>grid.html</code> in <code>~/code/web</code> and open it with <code>firefox grid.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;title&gt;My shelf&lt;/title&gt;
+  &lt;title&gt;A grid&lt;/title&gt;
   &lt;style&gt;
     body {
       margin: 0;
       display: grid;
-      grid-template-areas: &quot;top&quot; &quot;middle&quot; &quot;bottom&quot;;
-      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        &quot;top    top&quot;
+        &quot;side   middle&quot;
+        &quot;bottom bottom&quot;;
+      grid-template-columns: 150px 1fr;
+      grid-template-rows: 50px 1fr auto;
       min-height: 100dvh;
     }
-    header { grid-area: top; }
+    header { grid-area: top; background: #478061; }
+    nav { grid-area: side; background: #cccccc; }
     main { grid-area: middle; }
-    footer { grid-area: bottom; }
+    footer { grid-area: bottom; background: #cccccc; }
   &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-  &lt;header&gt;&lt;h1&gt;My shelf&lt;/h1&gt;&lt;/header&gt;
-  &lt;main&gt;&lt;p&gt;Read slowly, one exercise a night.&lt;/p&gt;&lt;/main&gt;
-  &lt;footer&gt;&lt;p&gt;Written by hand.&lt;/p&gt;&lt;/footer&gt;
+  &lt;header&gt;My shelf&lt;/header&gt;
+  &lt;nav&gt;Books&lt;/nav&gt;
+  &lt;main&gt;Read slowly, one chapter a night.&lt;/main&gt;
+  &lt;footer&gt;Written by hand.&lt;/footer&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>&quot;My shelf&quot; at the top, the paragraph under it, and &quot;Written by hand.&quot; on the window&#x27;s last line, however tall the window is.</pre></figure>
+<p>A green band lies across the top and a grey one across the bottom of the window, with a grey column on the left between them. In a window that is 800 wide and 400 high inside, the boxes measure:</p>
+<figure class="code"><figcaption>output</figcaption><pre>header   800 wide   50 high
+nav      150 wide  328 high
+main     650 wide  328 high
+footer   800 wide   22 high</pre></figure>
+<p>The rows first: 50 is fixed, and <code>auto</code> gives the footer the height of its one line, 22. The window is 400 high, so the <code>1fr</code> row gets 400 - 50 - 22 = 328. The columns: 150 is fixed, and <code>1fr</code> gets the other 650. Your window has other sizes; the Inspector shows a box&#x27;s size when you point at its element.</p>
+<p>Predict each change, then reload:</p>
+<ol><li><code>grid-template-columns: 1fr 3fr;</code></li><li>The same, and <code>gap: 20px;</code> in the body rule.</li></ol>
+<figure class="code"><figcaption>output</figcaption><pre>1.  nav 200 wide   main 600 wide
+2.  nav 195 wide   main 585 wide   both 288 high</pre></figure>
+<p>With a gap, 20 comes off the width before it is shared: 780 in four shares. Two gaps of 20 come off the height: 400 - 50 - 22 - 40 = 288.</p>
+<p>Now the case that surprises. Take the gap out again, and in the map swap the first string with the last, so that <code>&quot;bottom bottom&quot;</code> is the first row. Do not touch the HTML.</p>
+<figure class="code"><figcaption>output</figcaption><pre>footer   at the top      800 wide   50 high
+header   at the bottom   800 wide   22 high</pre></figure>
+<p>&quot;Written by hand.&quot; now stands at the top of the page, though the footer is the last element in the file. The map decides the place. The row sizes stayed with their positions, so the first row is still the one of 50. And the tree did not change: a screen reader still reads the header first.</p>
+<h2 id="deeper">deeper</h2>
+<p>The method for the tracks of one direction:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> height of the container                      400
+   - fixed tracks                             - 50
+   - auto tracks (what their content needs)   - 22
+   - gaps                                     -  0
+                                              ----
+ free space                                    328
+   shared among the fr tracks by their numbers</pre></figure>
+<p>It is the free space of flexbox again, with one difference: the result holds for a whole track. Every cell in a row has that row&#x27;s height, and every cell in a column that column&#x27;s width.</p>
+<p><code>min-height</code> is a least, not a limit. If the content of the <code>auto</code> and <code>fr</code> rows needs more than the window has, the container grows and the page scrolls. <code>height: 100dvh</code> would fix the box at the window&#x27;s height, and longer content would spill out below it.</p>
+<p>The height has a catch, which comes from the box model. <code>min-height</code> measures the content, and padding is added outside it. A body with <code>min-height: 100dvh</code> and <code>padding: 1rem</code> is 32 pixels taller than the window, and a page with three lines on it scrolls. <code>box-sizing: border-box</code> changes what the size properties measure: the box up to its border, padding included. It changes every size property of that element, so a <code>max-width</code> of <code>66ch</code> then includes the padding too, and the text column gets 32 pixels narrower.</p>
+<p>Inside a grid container the margins of the children stay inside their cells. In a plain stack of blocks, the margin above a first paragraph pokes out through the top of its parent; in a cell it counts as part of the cell&#x27;s content. That is why your footer is taller in the grid than it was before.</p>
+<p>A child whose <code>grid-area</code> names a word that the map does not have is not an error. The browser adds a row and a column outside your map and puts the child there, which squeezes everything else.</p>
+<p>Grid and flexbox work together. The page is a grid; the header, one of its cells, is a flex row.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web/style.css</code>:</p>
-<ul><li>In the body rule, add <code>display: grid</code> and <code>grid-template-areas</code> with three rows: <code>&quot;head&quot;</code>, <code>&quot;main&quot;</code> and <code>&quot;foot&quot;</code>.</li><li>Still in body, add <code>grid-template-rows: auto 1fr auto</code>, <code>min-height: 100dvh</code> and <code>box-sizing: border-box</code>.</li><li>At the end, write three rules: <code>header</code> with <code>grid-area: head</code>, <code>main</code> with <code>grid-area: main</code>, <code>footer</code> with <code>grid-area: foot</code>.</li></ul>
-<p>Before you reload, guess: where does the footer sit on <code>index.html</code>, which is short?</p>
-<p>Then press <code>Ctrl+Shift+M</code> and set the height, the second number, to 200: the text no longer fits. What does the page do?</p>
-<details class="hint"><summary>show hint</summary><pre>`min-height` is a least, not a limit.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The body rule grows:
+<p>Work in <code>~/code/web/style.css</code>.</p>
+<ol><li>In the <code>body</code> rule, add <code>display: grid</code> and <code>grid-template-areas</code> with three rows of one column: <code>&quot;head&quot;</code>, <code>&quot;main&quot;</code> and <code>&quot;foot&quot;</code>. Add <code>grid-template-rows: auto 1fr auto</code> and <code>min-height: 100dvh</code>.</li><li>At the end of the file, write three rules: <code>header</code> with <code>grid-area: head</code>, <code>main</code> with <code>grid-area: main</code>, <code>footer</code> with <code>grid-area: foot</code>.</li><li>Predict before you reload <code>index.html</code>, which is short: where does the footer sit, and can the page be scrolled?</li><li>Add <code>box-sizing: border-box</code> to the body rule. Predict two things: the scrolling, and the width of the text.</li><li>Press <code>Ctrl+Shift+M</code> and set the size to 1000 by 500. The header is 94.1 high and the footer 57.6. Work out the height of main, then check it in the Inspector.</li><li>Change one thing and predict. Set the height to 200: the text no longer fits. What does the page do? Leave with <code>Ctrl+Shift+M</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The body&#x27;s padding is 16 on every side. For step 5, take the padding off the 500 first, then the two auto rows. For step 6: min-height is a least.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The body rule at the end:
 
 body {
   background: var(--bg);
@@ -62,7 +95,7 @@ body {
   box-sizing: border-box;
 }
 
-And at the end:
+And at the end of the file:
 
 header {
   grid-area: head;
@@ -76,16 +109,34 @@ footer {
   grid-area: foot;
 }
 
-On a short page the footer sits on the window&#x27;s last line: the main row takes all the space between. At a height of 200 the page grows past the window and scrolls: min-height is a least, not a limit.
+(The file now has two header rules, one for the row and one for
+the area. Both apply: they set different properties.)
 
-(The header rule from the last lesson can hold grid-area too; two header rules also work.)</pre></details>
+3. The footer sits at the bottom, and the page scrolls a little:
+   it is the window&#x27;s height plus 32 pixels of padding.
+
+4. The scrolling stops: the padding now counts inside the 100dvh.
+   The text column gets narrower, from 590.7 pixels to 558.7,
+   because max-width includes the padding now as well.
+
+5. 500 - 32 = 468 for the three rows.
+   468 - 94.1 - 57.6 = 316.3 for main, the 1fr row.
+
+6. The body grows to 282.9 pixels, as much as the content needs,
+   and the page scrolls. The 1fr row cannot be smaller than its
+   content, and min-height does not stop the body from growing.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which unit is one share of a grid&#x27;s free space?</p><details><summary>show answer</summary><p><code>fr</code></p></details></div>
-<div class="quiz"><p>Which property puts a child into a named cell?</p><details><summary>show answer</summary><p><code>grid-area</code></p></details></div>
-<div class="quiz"><p><code>grid-template-rows: auto ___ auto;</code> makes the middle row take the space left over. What goes in the gap?</p><details><summary>show answer</summary><p><code>1fr</code></p></details></div>
+<div class="quiz"><p>A CSS grid container is 600 pixels high and has <code>grid-template-rows: 80px 1fr auto</code>. The content of the last row is 40 pixels high. How high is the middle row, and how is that worked out?</p><details><summary>show answer</summary><p>480 pixels. The fixed track takes 80 and the <code>auto</code> track the 40 its content needs. No gap is set, so 600 - 80 - 40 = 480 is free, and the single <code>fr</code> track gets all of it.</p></details></div>
+<div class="quiz"><p>A grid has <code>grid-template-columns: 1fr 2fr</code> and <code>gap: 30px</code>, and it is 630 pixels wide. How wide are the two columns?</p><details><summary>show answer</summary><p>200 and 400. The gap comes off first: 630 - 30 = 600. That is three shares of 200; the first column gets one and the second two.</p></details></div>
+<div class="quiz"><p>In a page laid out with <code>grid-template-areas</code>, the footer element comes last in the HTML but is drawn at the top of the page. How can that be, and in which order does a screen reader meet the parts?</p><details><summary>show answer</summary><p>A grid places each child in the area its <code>grid-area</code> names, wherever that area is in the map; the order in the file plays no part. The tree is unchanged, and a screen reader follows the tree, so it still reads the footer last.</p></details></div>
+<div class="quiz"><p>A page&#x27;s body has <code>min-height: 100dvh</code> and <code>padding: 1rem</code>. The page holds three short lines, yet it scrolls a little. Why, and which declaration stops it?</p><details><summary>show answer</summary><p><code>min-height</code> measures the content of the box, and the padding is added around it, so the body is the window&#x27;s height plus the padding above and below. <code>box-sizing: border-box</code> makes the size include the padding, and the body is exactly as tall as the window.</p></details></div>
+<div class="quiz"><p>What is the difference between <code>min-height: 100dvh</code> and <code>height: 100dvh</code> on a page&#x27;s grid container when the content is taller than the window?</p><details><summary>show answer</summary><p><code>min-height</code> is a least: the container grows with its content and the page scrolls. <code>height</code> fixes the size: the content that does not fit spills out past the container&#x27;s edge.</p></details></div>
+<div class="quiz"><p>In CSS grid, a child has <code>grid-area: sidebar</code>, but the map in <code>grid-template-areas</code> only has the words <code>top</code>, <code>side</code> and <code>bottom</code>. What does the browser do?</p><details><summary>show answer</summary><p>It reports nothing. It makes an extra row and an extra column outside the map and places the child there, and the other tracks get less room. The page looks squeezed, and the cure is to make the two names match.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A name in <code>grid-area</code> that <code>grid-template-areas</code> never draws: the browser adds a row and a column outside your map, and the page squeezes into two columns. Check the names match.</li><li><code>grid-template-areas: &quot;head main foot&quot;</code> as one string: that is one row of three columns, side by side. Each row needs its own quotes.</li><li><code>min-height: 100dvh</code> without <code>box-sizing: border-box</code>: the padding makes the page scroll by 2rem.</li></ul>
+<ul><li>A name in <code>grid-area</code> that the map never draws. The browser adds a row and a column for it, and the page is squeezed. Check that the names match.</li><li><code>grid-template-areas: &quot;head main foot&quot;</code> as one string. That is one row of three columns, side by side. Each row needs its own quotes.</li><li><code>1fr</code> rows in a container with no height. With nothing to share, the row is as high as its content. Give the container <code>min-height</code>.</li><li><code>min-height: 100dvh</code> with padding and without <code>box-sizing: border-box</code>. The page scrolls by the padding.</li><li>Changing the order of things with the map while the HTML stays in an order that makes no sense when read aloud. Order the HTML for the listener, then place the boxes.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A grid has row and column tracks; every cell of a track shares its size.</li><li>Fixed and <code>auto</code> tracks and gaps are taken off first; <code>fr</code> tracks share the rest by their numbers.</li><li><code>grid-template-areas</code> is a map in words, and <code>grid-area</code> puts a child into a named area, whatever its place in the file.</li><li><code>min-height: 100dvh</code> gives the rows a window&#x27;s height to share and still lets the page grow.</li><li><code>box-sizing: border-box</code> makes sizes include the padding.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a project that builds a shelf page by hand.</p><button class="finish" data-id="css-grid" data-after="css-flexbox"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a project, a page of book cards on a grid that works out its own number of columns.</p><button class="finish" data-id="css-grid" data-after="css-flexbox"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

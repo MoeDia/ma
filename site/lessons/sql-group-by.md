@@ -14,7 +14,7 @@ a function that takes one value from each of many rows and gives a single value 
 ```
 
 ```term GROUP BY
-`GROUP BY column`: the rows are sorted into groups, one group for each different value of the column, and each group becomes exactly one row of the answer.
+`GROUP BY column`: the rows are put into groups, one group for each different value of the column, and each group becomes exactly one row of the answer.
 ```
 
 "Each group becomes one row" is the whole rule, and it explains what the list may hold. Every item of the list needs one value for the whole group. Two kinds of item have that. A column you grouped by has it, because every row of the group holds the same value there. An aggregate has it, because it folds the group's many values into one. A bare `title` has neither: a group of three books has three titles, and the answer row has one cell. The server does not pick one for you. It refuses the query.
