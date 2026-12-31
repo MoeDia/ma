@@ -66,10 +66,10 @@ step is the reminder to discuss updating (checklist § 13).
   about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
   (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
-- Batches running at 16:45 on 31 Dec: 20, 25, 27, 30. Started, nothing written yet: 31.
-  Not started: 21 and 22 (after 20), 26, 28, 29
+- Batches running at 17:15 on 31 Dec: 21, 22, 25, 27, 30, 31. Not started: 26 and 29 (after
+  25), 28 (after 27)
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-19, 23, 24.
+- Batches done, reviewed and committed: 1-20, 23, 24.
 - The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
   bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
   by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
