@@ -45,7 +45,7 @@ grep -n 'execve\|libc.so\|write' map.txt | cut -c 1-64
 ```output
 5
 65
-1:execve("/usr/bin/python3", ["python3", "-c", "print(2 + 3)"], 0
+1:execve("/usr/bin/python3", ["python3", "-c", "print(2 + 3)"],
 5:openat(AT_FDCWD, "/usr/lib/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
 64:write(1, "5\n", 2)                      = 2
 ```

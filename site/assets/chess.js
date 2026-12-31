@@ -3,7 +3,7 @@
 "use strict";
 (function () {
     if (!inTurn("chess")) return;
-    const { fromFen, legal, play, san, uci, parse, colour, sq, fileOf, rankOf } = window.ChessRules;
+    const { fromFen, legal, play, san, uci, parse, inCheck, colour, sq, fileOf, rankOf } = window.ChessRules;
     const N = 8;
     const ART = {
         k: [" _+_ ", " )_( ", " | | ", "/___\\"],
@@ -93,7 +93,9 @@
         mode = {
             promo: o => (solution[step] && uci(solution[step]).slice(0, 4) === uci(o).slice(0, 4)) ? solution[step].promo : "q",
             after(m) {
-                if (uci(m) !== uci(solution[step])) {
+                // a last move that mates is right, whichever mate the puzzle stored
+                const mates = step === solution.length - 1 && inCheck(pos, pos.turn) && !legal(pos).length;
+                if (uci(m) !== uci(solution[step]) && !mates) {
                     history.pop(); pos = before; last = []; draw();
                     misses++;
                     const right = legal(pos).find(o => uci(o) === uci(solution[step]));

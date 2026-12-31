@@ -2,32 +2,116 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>How to use the puzzles</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 15 min</p><h1>How to use the puzzles</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>After a lost chess game, why look for the first turning point and not the last blunder? <span class="from">· <a href="chess-analyse-games.html">Analyse your own games</a></span></p><details><summary>show answer</summary><p>The last blunder is usually made in a position that was already worse, where good moves were hard to find. The first turning point is where the position went from fine to worse, and it shows the mistake in thinking that caused everything after it. Fixing the last blunder leaves the cause in place.</p></details></div><div class="quiz"><p>Why do chess players bring knights and bishops out before rooks? <span class="from">· <a href="chess-opening-principles.html">Opening principles</a></span></p><details><summary>show answer</summary><p>A knight reaches up to eight squares in the centre and only two to four on the edge, and a bishop needs its diagonal opened by a pawn move, so both gain from the first moves. A rook reaches the same 14 squares from anywhere but only along lines with no pawns, and open files appear later, after pawns are exchanged.</p></details></div><div class="quiz"><p>A Rust program that calls a C function builds with <code>rustc -L . -l add</code>, but running it fails with &quot;cannot open shared object file&quot;. What is missing, and why did the build work? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>At build time rustc found <code>libadd.so</code> in the folder given with <code>-L</code>. The executable records only the library&#x27;s name, and at every start the loader looks for it in the system&#x27;s folders. Run it with <code>LD_LIBRARY_PATH=.</code> to add the folder, or put the library where the loader looks.</p></details></div><h2 id="idea">idea</h2>
-<p>A puzzle is a position from a real game where one side has a winning idea: a mate, a fork, a pin, a won piece. Solving many of them trains your eyes to see these patterns in your own games.</p>
-<p>The site holds 600 puzzles from a public collection of positions taken from online games. Each has:</p>
-<ul><li>a <strong>rating</strong>, its difficulty: 100 puzzles in each band from 600 to 2400 (600-899, 900-1199, and so on up to 2100-2399);</li><li><strong>themes</strong>, the ideas inside it, such as <code>fork</code>, <code>pin</code>, <code>mateIn2</code> or <code>endgame</code>.</li></ul>
-<p>How a puzzle runs: the puzzle begins with your opponent&#x27;s move, which is played for you. Then it is your turn, and you play the side that has the winning idea. If the solution is several moves long, the opponent&#x27;s replies are played for you in between. Every move of yours must be the right one, except that in a mate in one, any move that mates counts.</p>
-<p>How to solve:</p>
-<ol><li><strong>Look before you touch.</strong> Find every check, capture and threat for both sides.</li><li><strong>Look at the opponent&#x27;s last move.</strong> What did it attack? What did it leave undefended?</li><li><strong>Calculate the whole line</strong> to the end in your head, then play it.</li><li><strong>When you miss one,</strong> play through the solution slowly and name the theme. That is where the learning happens.</li></ol>
-<p>Start in the lowest band. Move up a band when most puzzles in yours feel clear within a few minutes. Ten puzzles solved carefully teach more than fifty guessed.</p>
+<main><article><p class="label">chess · 25 min</p><h1>How to use the puzzles</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>After a lost chess game, why look for the first turning point and not the last blunder? <span class="from">· <a href="chess-analyse-games.html">Analyse your own games</a></span></p><details><summary>show answer</summary><p>The last blunder is usually made in a position that was already worse, where good moves were hard to find. The first turning point is where the position went from fine to worse, and it shows the mistake in thinking that caused everything after it. Fixing the last blunder leaves the cause in place.</p></details></div><div class="quiz"><p>Why do chess players bring knights and bishops out before rooks? <span class="from">· <a href="chess-opening-principles.html">Opening principles</a></span></p><details><summary>show answer</summary><p>A knight reaches up to eight squares in the centre and only two to four on the edge, and a bishop needs its diagonal opened by a pawn move, so both gain from the first moves. A rook reaches the same 14 squares from anywhere but only along lines with no pawns, and open files appear later, after pawns are exchanged.</p></details></div><div class="quiz"><p>A Rust program that calls a C function builds with <code>rustc -L . -l add</code>, but running it fails with &quot;cannot open shared object file&quot;. What is missing, and why did the build work? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>At build time rustc found <code>libadd.so</code> in the folder given with <code>-L</code>. The executable records only the library&#x27;s name, and at every start the loader looks for it in the system&#x27;s folders. Run it with <code>LD_LIBRARY_PATH=.</code> to add the folder, or put the library where the loader looks.</p></details></div><h2 id="idea">idea</h2>
+<p>Every day on this site has ended with one chess puzzle, long before these lessons explained what was in them. A puzzle is a position from a real game in which one side can win something by force. The lessons since the fork have given the names for what is won and the method for finding it. This last lesson opens the puzzle page itself, because knowing how it works changes how to use it.</p>
+<p>The site holds 600 puzzles, taken from a public collection of positions from games people played. Each one is stored as four things.</p>
+<p class="term"><dfn>rating</dfn> a number that says how hard a puzzle is. It comes from the collection, where it was worked out from how many solvers found the answer. On this site the lowest is 643 and the highest 2354.</p>
+<ul><li>A starting position, as FEN.</li><li>A line of moves. The first move belongs to your opponent, and the page plays it for you. The second is yours, the third theirs, and so on.</li><li>The rating.</li><li>Themes: the collection&#x27;s names for the ideas in the line, such as <code>fork</code>, <code>pin</code>, <code>deflection</code> or <code>mateIn2</code>.</li></ul>
+<p>The 600 are sorted from easiest to hardest, 100 in each band of 300 rating points, and you get them in that order, one a day. The page shows only the number of the puzzle. It keeps the rating and the themes to itself, so that you look at the board and not at a label.</p>
+<p>The page checks one thing: is your move the stored move? One exception is made for the last move of a puzzle, where any move that gives checkmate counts. If yes, it says <code>Good.</code> and plays the reply. If no, the move is taken back and it says <code>Not this move. Try again.</code> From your third miss in a puzzle onwards it names the move: <code>Not this move. Play</code> and the move in notation. After the last move it says <code>Solved.</code> and the finish button appears. Nothing is scored and no time is kept.</p>
+<p>That design has a consequence. The page cannot tell a move you worked out from a move you guessed. Only you can make the puzzle train looking ahead: by finishing the whole line in your head before the first click.</p>
 <h2 id="example">example</h2>
-<p>A puzzle rated 643, themes <code>mateIn1</code>, <code>pin</code> and <code>smotheredMate</code>. The position before the opponent&#x27;s move:</p>
-<figure class="code"><figcaption>text</figcaption><pre>rnb1k2r/ppppqppp/8/4n3/1bP5/1P4P1/P2NPP1P/R1BQKBNR w KQkq - 3 7</pre></figure>
-<p>The opponent (White) plays <code>7. Nf3</code>, attacking your knight on e5. You play Black. The solution is <code>7... Nxf3#</code>.</p>
-<p>Why it is mate: the knight on f3 checks the king on e1. Every square around the king is filled by White&#x27;s own pieces. Two White pieces attack f3, but both are pinned to the king: the knight on d2 by your bishop on b4, and the pawn on e2 by your queen on e7. Neither may capture.</p>
+<p>Puzzle 1. The stored start is a position with White to move, and the first stored move is White&#x27;s <code>7. Nf3</code>. The page plays it, turns the board so your side is at the bottom, and draws your pieces in green. You are Black. The board is drawn here from White&#x27;s side, as in every lesson.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n b . k . . r
+7  p p p p q p p p
+6  . . . . . . . .
+5  . . . . n . . .
+4  . b P . . . . .
+3  . P . . . N P .
+2  P . . N P P . P
+1  R . B Q K B . R
+   a b c d e f g h
+
+rnb1k2r/ppppqppp/8/4n3/1bP5/1P3NP1/P2NPP1P/R1BQKB1R b KQkq - 4 7</pre></figure>
+<p>Do it by the method. First the opponent&#x27;s move: what did <code>7. Nf3</code> change? It attacks your knight on e5, and it left g1.</p>
+<p>Your checks: <code>7... Bxd2+</code>, <code>7... Nd3</code> and <code>7... Nxf3</code>. Look at the two knight moves. White&#x27;s king on e1 has no free square: d1, f1, d2, e2 and f2 all hold White&#x27;s own pieces. So any knight check that cannot be captured is mate. Who could capture on f3? The knight on d2 and the pawn on e2. The knight is pinned to the king by your bishop on b4, and the pawn is pinned by your queen on e7. Neither capture is legal. <code>7... Nxf3#</code>.</p>
+<p>Click the knight and the page marks the squares it can go to. Click f3. The page says <code>Solved.</code></p>
+<p>Now the surprise. Run the same count for d3. Only the pawn on e2 attacks d3, and it is pinned. <code>7... Nd3</code> is mate as well, and it is not the stored move. Play it and the page still says <code>Solved.</code> This is the one place where the page looks at the board and not at its list: on the last move of a puzzle it asks whether the king is mated, and any mate counts. Of the 600 puzzles, 306 end in mate, and in 23 of those a second move mates on the last turn. Everywhere else, on an earlier move of a line or on a last move that wins without mating, only the stored move is taken.</p>
+<h2 id="deeper">deeper</h2>
+<p>The page is a few lines of logic on top of the rules of chess, and reading them as a programmer explains everything it does.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>start position ── opponent&#x27;s move is played ── your turn
+                                                  │
+        ┌─────────────────────────────────────────┤
+        │                                         │
+  move = stored move, or                   any other move
+  a mate on the last move                         │
+        │                                         │
+  last one? ── yes ── &quot;Solved.&quot;            taken back, misses + 1
+        │                                  misses &lt; 3: &quot;Try again.&quot;
+        no                                 misses ≥ 3: &quot;Play ...&quot;
+        │
+  &quot;Good.&quot;, the reply is played, your turn again</pre></figure>
+<p>The comparison is exact equality of two moves, the same test as <code>==</code> on two strings. It knows nothing about chess worth. The one thing the page can judge by the rules alone is mate, a king in check with no legal move, and that is why a mate on the last move is accepted whichever mate it is. Anything short of mate would need a judgement of the position, and the page has none. So a different move that also wins a queen, or a different order of the same moves, is refused. When the page refuses a move you believe in, do not assume you were wrong. Follow your line to a quiet position, as the lesson on looking ahead taught, and decide for yourself. Then find the stored move as a second answer.</p>
+<p>The misses are counted over the whole puzzle and never reset. So a long puzzle gives you three free misses in total, not three per move.</p>
+<p>One rule is special. When your pawn reaches the last rank, the page makes a queen, unless the stored move asks for another piece, and then it makes that piece without asking. In 12 of the 41 puzzles where the solver promotes, the stored piece is not a queen. If a rook or a knight appears where you expected a queen, stop and work out why a queen would have been worse. The usual reasons are stalemate and a knight check.</p>
+<p>The puzzles are data in a file, like the settings in the system part of this course. The file is <code>/usr/local/share/learn/chess/puzzles.js</code>. It is one line of JavaScript that gives a list a name, and the list itself is JSON. A few lines of Python read it. In <code>~/code/python</code>, write <code>puzzle.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import json
+import sys
+
+text = open(&quot;/usr/local/share/learn/chess/puzzles.js&quot;).read()
+puzzles = json.loads(text[text.index(&quot;[&quot;):text.rindex(&quot;]&quot;) + 1])
+p = puzzles[int(sys.argv[1]) - 1]
+print(&quot;rating&quot;, p[&quot;rating&quot;])
+print(&quot;themes&quot;, &quot; &quot;.join(p[&quot;themes&quot;]))
+print(&quot;start &quot;, p[&quot;fen&quot;])
+print(&quot;moves &quot;, &quot; &quot;.join(p[&quot;moves&quot;]))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 puzzle.py 1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>rating 643
+themes mate mateIn1 oneMove opening pin smotheredMate
+start  rnb1k2r/ppppqppp/8/4n3/1bP5/1P4P1/P2NPP1P/R1BQKBNR w KQkq - 3 7
+moves  g1f3 e5f3</pre></figure>
+<p>Each move is written as the square it leaves and the square it reaches. Use this after a puzzle, never before: it is how you learn the theme the page did not show, and how you get a missed position back to study it by the method of the last lesson.</p>
 <h2 id="exercise">exercise</h2>
-<p>A puzzle rated 702, from the same band. The opponent (Black) has just played <code>15... a5</code>. You play White. Find the mate in one.</p>
-<figure class="code"><figcaption>text</figcaption><pre>r3k2r/1p1qpp1p/6p1/p2P4/1b1QP3/8/P4PPP/2R2KNR w kq - 0 16</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>Look along the long diagonal from your queen.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>16. Qxh8#. The queen takes the rook on h8 along the diagonal d4-h8 and checks the king on e8 along the 8th rank. The king cannot go to f8 or d8 (both on the queen&#x27;s line), d7, e7 and f7 hold Black&#x27;s own pieces, and nothing can block f8 or g8 or take the queen.
-Black&#x27;s last move, 15... a5, ignored the threat to h8: the rook there was undefended.</pre></details>
+<p>Puzzle 8, rating 702. The opponent has just played <code>15... a5</code>, and you are White. Work on paper or in your head.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r . . . k . . r
+7  . p . q p p . p
+6  . . . . . . p .
+5  p . . P . . . .
+4  . b . Q P . . .
+3  . . . . . . . .
+2  P . . . . P P P
+1  . . R . . K N R
+   a b c d e f g h
+
+r3k2r/1p1qpp1p/6p1/p2P4/1b1QP3/8/P4PPP/2R2KNR w kq a6 0 16</pre></figure>
+<ol><li>Before any move: what did <code>15... a5</code> do, and what did it fail to do? Count the attackers and guards of each black piece your queen looks at.</li><li>List your checks and captures. Predict which one the page has stored.</li><li>Give the reason it is mate, square by square.</li><li>Change one thing: suppose Black had played <code>15... f6</code> in place of <code>15... a5</code>. Does your move still work?</li><li>Run <code>python3 puzzle.py 8</code> and read the themes. Which of them had you named yourself?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Your queen on d4 looks along the long diagonal to h8. The rook
+there has one possible guard, and it stands on the far side of
+its own king.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. It moved a pawn on the edge and guarded nothing. The rook on
+   h8 is attacked by the queen along d4, e5, f6, g7 and has no
+   guard: the rook on a8 would guard it along the eighth rank,
+   but the king on e8 stands between them.
+
+2. Checks: 16. Rc8+ and 16. Qxh8+. Captures: 16. Qxh8 and
+   16. Qxb4. The stored move is 16. Qxh8#.
+
+3. The queen on h8 checks along the eighth rank. f8 is on that
+   rank, and so is d8, behind the king. d7, e7 and f7 hold
+   Black&#x27;s own pieces. No black piece attacks h8, and nothing
+   can step onto f8 or g8 to block. No way out of the three:
+   mate.
+
+4. No. With a pawn on f6 the diagonal is blocked and the queen
+   does not attack h8 at all. One pawn move would have been a
+   real defence. 15... a5 lost because it answered no threat,
+   which is the first question of every move: what does the
+   opponent&#x27;s last move attack?
+
+5. backRankMate hangingPiece mate mateIn1 middlegame oneMove.
+   &quot;hangingPiece&quot; is the collection&#x27;s word for a piece with no
+   guard, the rook you counted in step 1.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Whose move is the first move of a puzzle?</p><details><summary>show answer</summary><p>The opponent&#x27;s. Your solution starts with the second move.</p></details></div>
-<div class="quiz"><p>You keep missing puzzles in your band. What do you do?</p><details><summary>show answer</summary><p>Go back a band, and play through every missed solution slowly, naming its theme.</p></details></div>
-<div class="quiz"><p>What three things do you look for before moving in a puzzle?</p><details><summary>show answer</summary><p>Checks, captures and threats, for both sides.</p></details></div>
+<div class="quiz"><p>On this site&#x27;s puzzle page you play a move that wins the queen by force, and the page answers &quot;Not this move. Try again.&quot; Does that prove the move was bad?</p><details><summary>show answer</summary><p>No. The page does not judge moves. It compares your move with the one move stored for the puzzle, and the only other thing it accepts is a checkmate on the last move, which it can test by the rules. A different winning move that is not mate is refused. Check your own line to a quiet position and trust it if it holds.</p></details></div>
+<div class="quiz"><p>Whose move is the first move stored with a puzzle on this site, and why does that matter for solving?</p><details><summary>show answer</summary><p>The opponent&#x27;s. The page plays it, and your first move is the second in the line. It matters because that move is the newest fact in the position: asking what it attacked and what it stopped guarding is the fastest way to the idea of the puzzle.</p></details></div>
+<div class="quiz"><p>The puzzle page names the right move after three misses. Why is clicking likely moves until that happens a poor way to use it?</p><details><summary>show answer</summary><p>The page cannot tell a guessed move from a calculated one, so the only training is the looking ahead you do before the first click. Guessing practises guessing, and in a game nobody takes a wrong move back or names the right one.</p></details></div>
+<div class="quiz"><p>In a puzzle your pawn reaches the last rank and the page makes a knight, not a queen. What should you conclude?</p><details><summary>show answer</summary><p>The stored line needs that piece. The page promotes to a queen unless the stored move names another piece. So a queen would have been worse there, usually because it gives stalemate or because only a knight gives check on that square. Work out which before going on.</p></details></div>
+<div class="quiz"><p>The site&#x27;s 600 puzzles are sorted by rating and given one a day in order. What does that mean for a puzzle that suddenly feels much harder than last week&#x27;s?</p><details><summary>show answer</summary><p>It probably is harder: the ratings rise steadily, with 100 puzzles in each band of 300 points. The answer is more time on the method, checks, captures and threats for both sides and the whole line before moving, not faster guessing.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Moving the first piece that looks good.</strong> You often miss a stronger move or the opponent&#x27;s defence. Calculate the whole line before you play.</li><li><strong>Rushing through many puzzles.</strong> Guessing trains guessing. Solve fewer, carefully.</li><li><strong>Skipping missed puzzles.</strong> The miss is the lesson. Replay the solution and name the theme before moving on.</li></ul>
+<ul><li>Clicking the first move that looks right. Every later move of the line then has to be found one at a time with the page correcting you. See the whole line first, including the opponent&#x27;s best replies.</li><li>Ignoring the opponent&#x27;s first move. It is played for you, and it is the clue. Ask what it attacked and what it left without a guard.</li><li>Leaving a missed puzzle as soon as it says <code>Solved.</code> The miss is the part worth keeping. Look the puzzle up, name the theme, and write one line as after a lost game.</li><li>Believing the page over your own line. A refused move is not always a bad move. Follow it to a quiet position and count.</li><li>Looking up the answer first. The file is there to study a puzzle afterwards. Read before solving and nothing is trained.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A puzzle is a start position, a stored line that begins with the opponent&#x27;s move, a rating and themes; the page shows only the board.</li><li>The page accepts the stored move, or any mate on the last move, takes back anything else, and names the move from the third miss on.</li><li>Because the page cannot see how you chose, the training is to finish the line in your head before the first click.</li><li>The 600 puzzles rise in difficulty, one a day, and after the last the first comes round again.</li><li>The data is a file on this PC, and looking a puzzle up afterwards gives the theme and the position to study.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the puzzle at the end of each day, and the habit of naming its theme before you move.</p><button class="finish" data-id="chess-puzzles" data-after="chess-analyse-games"><kbd>enter</kbd>finish</button></article></main>
+<p>This is the last lesson: from tomorrow a day is five minutes of typing and one puzzle, and each puzzle is a small game to look ahead in, play, and afterwards examine.</p><button class="finish" data-id="chess-puzzles" data-after="chess-analyse-games"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

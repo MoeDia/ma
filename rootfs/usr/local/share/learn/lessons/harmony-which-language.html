@@ -2,47 +2,140 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, which language for which job</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 15 min</p><h1>Harmony, which language for which job</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does runit run to start a service? <span class="from">· <a href="harmony-services.html">Harmony, programs as services</a></span></p><details><summary>show answer</summary><p>The executable file run in the service&#x27;s folder.</p></details></div><div class="quiz"><p>Two programs run on one PC, a Bash script and a Python program. Why can neither read the other&#x27;s variables, and how do they pass data all the same? <span class="from">· <a href="harmony-stack-map.html">Harmony, one map of the whole stack</a></span></p><details><summary>show answer</summary><p>Each process has its own memory, and the processor refuses a program any memory that is not its own. They pass bytes through something the kernel keeps for both: a file, a pipe or a socket.</p></details></div><div class="quiz"><p>A program is made a hundred times faster by a clever shortcut, and its benchmark confirms the speed. Why must a test of its answers run before anyone trusts the number? <span class="from">· <a href="proj-dupefind.html">The duplicate finder and its benchmark</a></span></p><details><summary>show answer</summary><p>A benchmark measures time and says nothing about answers. The shortcut may have made the program wrong, and the benchmark&#x27;s data may be data on which the wrong program happens to answer correctly. Only a test with a known result shows that the fast program is still right.</p></details></div><h2 id="idea">idea</h2>
-<p>Nobody picks a language for its looks. You pick it for the job.</p>
-<p class="term"><dfn>glue</dfn> a small script that starts other programs and passes data between them</p>
-<p class="term"><dfn>hot path</dfn> the code that runs so often, or must be so fast, that its speed is what you feel</p>
-<p>Look at this PC, one job at a time:</p>
-<ul><li><strong>Sway and foot are C.</strong> They draw every frame and answer every key: a hot path, so they must be fast.</li><li><strong>Neovim is C, and its settings are Lua.</strong> Lua is small and made to be embedded.</li><li><strong>Bash is the glue.</strong> A script that runs programs in order and passes their text on is Bash&#x27;s job.</li><li><strong>Python is for tools that hold data,</strong> and for anything that outgrows a short script.</li><li><strong>Rust is for tools that must be fast and safe.</strong> ripgrep, fd, eza, bat and delta are Rust.</li><li><strong>SQL is for data that many programs share.</strong> PostgreSQL keeps it.</li><li><strong>HTML, CSS and JavaScript are for pages:</strong> they are what a browser reads.</li></ul>
-<p>A rule: start with the simplest language that does the job. Move to a stronger one only when you can say why: too slow, too fragile, too big to hold in your head.</p>
-<p>Three questions choose. Does it run once, or all day? Does it hold data of its own? Must it be fast? If the whole job is &quot;run these programs in this order&quot;, it is glue.</p>
-<p>When you run a file, the kernel reads its first bytes to know what it is. <code>177 E L F</code> means machine code, run as it is. <code>#!</code> means a script: start the program named on that line, and give it this file.</p>
+<main><article><p class="label">projects · 24 min</p><h1>Harmony, which language for which job</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program prints a line for every request. Run in a terminal, each line shows at once. Run as a runit service with a logger, the log file stays empty for a long time. Why, and what fixes it? <span class="from">· <a href="harmony-services.html">Harmony, programs as services</a></span></p><details><summary>show answer</summary><p>To a terminal, standard output is written at each newline; to a pipe, only when a buffer of several thousand bytes is full. Under runit place 1 is a pipe to the logger, so the lines wait in the program&#x27;s memory. Start it with <code>python3 -u</code>, or print with <code>flush=True</code>.</p></details></div><div class="quiz"><p>Two programs run on one PC, a Bash script and a Python program. Why can neither read the other&#x27;s variables, and how do they pass data all the same? <span class="from">· <a href="harmony-stack-map.html">Harmony, one map of the whole stack</a></span></p><details><summary>show answer</summary><p>Each process has its own memory, and the processor refuses a program any memory that is not its own. They pass bytes through something the kernel keeps for both: a file, a pipe or a socket.</p></details></div><div class="quiz"><p>A program is made a hundred times faster by a clever shortcut, and its benchmark confirms the speed. Why must a test of its answers run before anyone trusts the number? <span class="from">· <a href="proj-dupefind.html">The duplicate finder and its benchmark</a></span></p><details><summary>show answer</summary><p>A benchmark measures time and says nothing about answers. The shortcut may have made the program wrong, and the benchmark&#x27;s data may be data on which the wrong program happens to answer correctly. Only a test with a known result shows that the fast program is still right.</p></details></div><h2 id="idea">idea</h2>
+<p>You can now write the same program in five languages, and you have measured what each does with it. That leaves the question a real job starts with: which one? The usual answers are tastes. This lesson makes it a reckoning, from numbers you took yourself on this PC.</p>
+<p>No language won every column of your measurements. C started fastest and its rounds were the cheapest, but it let you leak and gave wrong answers without a word. Python caught mistakes with a traceback that names the line, and paid a hundred times more per round. Bash needed one line where C needed twenty, and took six seconds for a loop. A choice is a trade, and a trade needs to know what the job spends.</p>
+<p class="term"><dfn>trade-off</dfn> a choice where gaining one thing costs another. Naming both sides, what you get and what you give up, is what separates a reason from a taste.</p>
+<p>Ask five questions of the job, in this order.</p>
+<ul><li><strong>Does the place decide?</strong> A page in Firefox runs JavaScript and nothing else. Neovim&#x27;s settings are Lua. Data that several programs share is asked for in SQL. Where the host has chosen, there is no choice left.</li><li><strong>Is the work already written?</strong> If the job is &quot;run these programs and pass their output on&quot;, the work is done in those programs. The language around them only starts them, and Bash is made for that.</li><li><strong>Where will the time go?</strong> A program that starts often pays start-up cost each time. A program that loops millions of times in its own code pays cost per step. A program that waits for the disk, the network or a person pays neither, and any language is fast enough.</li><li><strong>What does a mistake cost?</strong> In a script you run once and watch, little. In a service that runs for a month, or code that handles memory, a lot.</li><li><strong>How long will it live?</strong> Ten lines for today are not worth a build step. A tool used every day for years is.</li></ul>
+<p class="term"><dfn>hot path</dfn> the small part of a program where most of its time is spent, usually the inside of a loop. Only this part needs a fast language.</p>
+<p>The last term holds the way out of most hard choices. A program does not have to be in one language. The C ABI and the pipe exist so that the hot path can be C or Rust and the rest can be something easier.</p>
 <h2 id="example">example</h2>
-<p>Your own PC shows which commands are machine code and which are scripts.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>for p in wc ldd; do printf &#x27;%s &#x27; $p; head -c 2 /usr/bin/$p | od -An -c; done</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>wc  177   E
-ldd    #   !</pre></figure>
-<p><code>wc</code> starts with the mark of machine code; <code>ldd</code> with <code>#!</code>, the mark of a script.</p>
+<p>One job, three ways. How many of the numbers from 1 to a million end in 7? <code>seq</code> writes the numbers, one to a line:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/harmony
+seq 1000000 &gt; nums.txt
+time grep -c &#x27;7$&#x27; nums.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>100000
+
+real    0m0.009s
+user    0m0.009s
+sys     0m0.000s</pre></figure>
+<p>The same in Python, as <code>sevens.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>count = 0
+with open(&quot;nums.txt&quot;) as f:
+    for line in f:
+        if line.endswith(&quot;7\n&quot;):
+            count += 1
+print(count)</pre></figure>
+<p>And with a loop in Bash, as <code>sevens.sh</code>. <code>read -r line</code> reads one line of place 0 into a variable, and <code>[[ $line == *7 ]]</code> tests it against a pattern:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>count=0
+while read -r line; do
+    if [[ $line == *7 ]]; then
+        count=$((count + 1))
+    fi
+done &lt; nums.txt
+echo &quot;$count&quot;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>time python3 sevens.py
+time bash sevens.sh</pre></figure>
+<p>The answers and the <code>real</code> lines, on the PC this was written on:</p>
+<figure class="code"><figcaption>output</figcaption><pre>100000
+real    0m0.053s
+100000
+real    0m1.568s</pre></figure>
+<p>Now the case that surprises: the fastest and the slowest of the three are both Bash. The first was one line of Bash that started <code>grep</code>, a C program, and the million rounds ran inside it. The third made Bash itself do the million rounds. Python sits between: its loop is Python, and <code>endswith</code> inside the loop is C.</p>
+<p>So &quot;Bash is slow&quot; and &quot;Bash is fast&quot; are both wrong. The work was done in three different places, and the place decided the time. The first line was also the shortest to write. When the work is already written, the question of the fast language has been answered by someone else.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is everything you measured in this series, in one table. The numbers are from the PC this was written on; yours differ, and the order should not.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                     C        Rust     Lua      Python   Bash
+ lines to print hi   7        3        1        1        1
+ build step          gcc      rustc    none     none     none
+ 100 starts          0.015 s  0.020 s  0.035 s  0.61 s   0.089 s
+ 3 million rounds    0.002 s  0.002 s  0.011 s  0.15 s   6.1 s
+ a million numbers   9.1 MB   9.4 MB   18 MB    48 MB    -
+ who frees           you      compiler collector counts  -
+ a wrong type shows  at build at build at run   at run   seldom
+ memory mistakes     silent   refused  none     none     none</pre></figure>
+<p>Read it by columns and each language&#x27;s place on the map follows.</p>
+<p><strong>C</strong> is cheapest in every measured row and worst in the last one. It suits small programs that sit close to the kernel and must start in no time: the tools of the shell, and on this PC the program that drives the lights. <strong>Rust</strong> buys back the last row at the price of the argument with the compiler; <code>rg</code>, <code>fd</code>, <code>eza</code> and <code>bat</code> are Rust. <strong>Lua</strong> starts fast and is small, which is why another program can carry it inside. <strong>Python</strong> is the dearest to start and to loop, and the quickest to write and to read a failure in: the right trade when a person&#x27;s time is the cost. <strong>Bash</strong> has no numbers and no data structures worth the name, and nothing starts programs and joins them with less text.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the job is mostly ...                     reach for
+ starting programs, moving files           Bash
+ text and data, a few thousand items       Python
+ settings and small logic inside a host    Lua (or the host&#x27;s own)
+ questions about shared, lasting data      SQL
+ something a browser shows                 HTML, CSS, JavaScript
+ a long loop over much data, a service     Rust, or C
+ one slow function in an easy program      C or Rust behind the ABI</pre></figure>
+<p>This PC made the same choices. Of the small tools in <code>~/.local/bin</code>, most are shell scripts, because each mostly starts other programs. Two are Python, because they draw pictures and work out positions. The lights service is C: it runs from start-up to shutdown and talks to devices.</p>
+<p>Where the simple story ends: the table measures small programs, and a large one adds costs it does not show. What you know well beats what is best on paper, because a program you can read is one you can repair. And measure before you move anything: the last three lessons each held a number that a guess would have got wrong.</p>
 <h2 id="exercise">exercise</h2>
-<p>Choose a language for a real job of yours, and write down why.</p>
-<p>First type <code>head -n 1 /usr/bin/ldd</code>: which program reads that script?</p>
-<p>Then think of a job you have, such as giving 200 photos better names. In <code>~/code/harmony</code>, type <code>nvim choice.txt</code> and write four lines, each finished in your own words:</p>
-<figure class="code"><figcaption>text</figcaption><pre>job:
-language:
-reason:
-switch if:</pre></figure>
-<p>The last line names the sign that would make you take another language. Save and quit.</p>
-<details class="hint"><summary>show hint</summary><pre>Ask the three questions: once or all day, data or none, fast or not.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>head prints a #! line naming bash: ldd is a Bash script.
+<p>Work in <code>~/code/harmony</code>. Steps 1 and 2 ask for a guess before the run.</p>
+<ol><li>Predict where Lua lands among the three times of the example. Write <code>sevens.lua</code>: <code>for line in io.lines(&quot;nums.txt&quot;) do</code> loops over the lines, and <code>line:sub(-1)</code> is a line&#x27;s last character. Time it.</li><li>See what this PC chose. <code>file -b</code> names a file&#x27;s kind without its name. Predict which kind is most common, then run <code>file -b ~/.local/bin/* | cut -d, -f1 | sort | uniq -c</code>.</li><li>For each job, choose a language and write one line: what you gain and what you give up. Put the five lines in <code>choice.txt</code>. a. Rename 200 photos by the date in their names. b. A button on a page that shows a hidden paragraph. c. A program that reads a 2 GB log and counts lines per hour, every night. d. A report of which books were lent most often last year, from the lending tables. e. A Python tool that is fast enough except for one function, which is called ten million times.</li><li>Change one thing in job c and decide again: the log is 2 MB, and the program runs once.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, ask the five questions in order. Does the place
+decide? Is the work already written? For job c, which measured
+row matters when a loop runs tens of millions of times? For job
+e, remember that a program need not be in one language.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. sevens.lua:
 
-One good choice.txt:
-job: give 200 photos better names
-language: Python
-reason: loops, names and dates are easy to write and read
-switch if: it takes minutes instead of seconds
+   local count = 0
+   for line in io.lines(&quot;nums.txt&quot;) do
+       if line:sub(-1) == &quot;7&quot; then
+           count = count + 1
+       end
+   end
+   print(count)
 
-Yours can differ. What matters is that the reason names the job, and the last line names a sign you could see.</pre></details>
+   time lua sevens.lua
+   100000
+   real    0m0.077s
+
+   Near Python, though Lua&#x27;s plain loop was much faster than
+   Python&#x27;s in the earlier lesson. Here each round makes a new
+   string for the line, and that work is the same in both.
+
+2.  6 Bourne-Again shell script
+   18 POSIX shell script
+    2 Python script
+
+   Your list may hold more kinds if you added programs of your
+   own. Twenty-four shell scripts: tools that start other
+   programs. &quot;POSIX shell script&quot; is one that begins with
+   #!/bin/sh, &quot;Bourne-Again&quot; one that names bash.
+
+3. One good set of answers; yours may differ if the reason holds.
+
+   a. Python. Gain: dates and names are easy to take apart and to
+      test on a copy first. Give up: nothing that matters, 200
+      files take no time in any language.
+   b. JavaScript. The place decides: it is the only language a
+      page runs. Nothing to weigh.
+   c. Rust. Gain: tens of millions of rounds at a few
+      instructions each, and no memory mistakes in a program
+      nobody watches. Give up: more time to write, and a build.
+   d. SQL. The data is in the database and the question is a
+      GROUP BY. Gain: the server does the work beside the data.
+      Give up: nothing; fetching the rows to count them in a
+      loop would be slower and longer.
+   e. Keep the Python, and write the one function in C or Rust as
+      a shared library, called through ctypes. Gain: the hot
+      path at machine speed. Give up: a build step, and types
+      that must match by hand on both sides.
+
+4. Python, or one line of awk or grep. At 2 MB every language
+   finishes at once, so run time has left the reckoning, and
+   what remains is your time to write it. The same job got a
+   different answer because the amount changed, not the task.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which language is the glue on a Linux desktop?</p><details><summary>show answer</summary><p>Bash.</p></details></div>
-<div class="quiz"><p>Why are Sway and foot written in C?</p><details><summary>show answer</summary><p>They draw every frame and answer every key, so they must be fast.</p></details></div>
-<div class="quiz"><p>A Bash script starts to hold data of its own. Where do you move it?</p><details><summary>show answer</summary><p>To Python.</p></details></div>
+<div class="quiz"><p>A Bash one-liner that calls <code>grep -c</code> on a million lines finishes in a hundredth of a second. A Bash <code>while read</code> loop that tests each of the same lines takes over a second. Both are Bash. What explains the difference?</p><details><summary>show answer</summary><p>Where the work is done. In the first, Bash only starts <code>grep</code>, and the million rounds run inside a C program. In the second, Bash itself acts out every round, handling its variables as text. A language is slow only for the work done in it.</p></details></div>
+<div class="quiz"><p>A Python tool is fast enough except for one function that is called ten million times. Name a way to make it fast without rewriting the tool, and say what the way costs.</p><details><summary>show answer</summary><p>Write that one function in C or Rust, build it as a shared library, and call it from Python through the C ABI with <code>ctypes</code>. Only the hot path changes language. The cost is a build step and a border where argument and return types must be matched by hand, with nothing checking them.</p></details></div>
+<div class="quiz"><p>Someone says a small script that runs once a day and takes two seconds should be rewritten in C &quot;because C is faster&quot;. What is wrong with the reasoning?</p><details><summary>show answer</summary><p>It names a gain without the price or the need. Two seconds once a day costs nothing worth saving, while the C version costs more lines, a build step, and the risk of memory mistakes that the script&#x27;s language cannot make. Speed is a reason only where the time is actually felt.</p></details></div>
+<div class="quiz"><p>Why is the choice of language for a button on a web page, or for a setting in Neovim, not really a choice?</p><details><summary>show answer</summary><p>The host program decides. Firefox runs only JavaScript in a page, and Neovim reads its settings as Lua. The code is text for that program, one layer above it on the stack, so it has to be in the language the program reads.</p></details></div>
+<div class="quiz"><p>Python takes about forty times longer to start than a C program and about a hundred times longer per round of a loop. Give a kind of job where neither cost matters.</p><details><summary>show answer</summary><p>A job that starts once and spends its time waiting: for the disk, the network, a database or a person. A script that asks a server for data and writes a file is limited by the answers arriving, not by its own steps, so the easier language is the better trade.</p></details></div>
+<div class="quiz"><p>For a program that will run unattended as a service for months, which of the measured differences between C and Rust matters most, and why?</p><details><summary>show answer</summary><p>The one about memory mistakes. Speed, start-up and size are nearly equal. But a leak or a use of freed memory in C is silent and, in a process that never ends, grows or corrupts over time. Rust refuses most such code at build time, at the price of satisfying the compiler first.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Choosing a language because it is new or loved, not because of the job: the tool fits you, not the problem. Ask the three questions first.</li><li>Writing a long program in Bash: once it holds data, it breaks in quiet ways. Move it to Python.</li><li>Rewriting something that works in a faster language before measuring that it is slow: the work buys nothing. Time it first.</li></ul>
+<ul><li>Choosing by speed without asking whether the time is felt. Most scripts wait on the disk or on other programs. Time the thing first, and find where the time goes.</li><li>Writing a long program with data in Bash. Its variables are text, and it carries on after errors unless told otherwise. Once a script needs lists of records, move it to Python.</li><li>Looping in Bash over lines that <code>grep</code>, <code>sort</code> or <code>awk</code> could handle. The loop is thousands of times slower than the tool. Let the tool do the rounds.</li><li>Rewriting the whole program when one function is slow. Measure, find the hot path, and move only that, behind the C ABI or into a separate program at the end of a pipe.</li><li>Starting an interpreter inside a loop. A thousand starts of <code>python3</code> are six seconds of start-up. Start it once and loop inside.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A choice of language is a trade: name what you gain and what you give up, from numbers and not from taste.</li><li>First ask whether the place decides and whether the work is already written; often it is, and the rest is glue.</li><li>Time goes to start-up, to steps in your own loops, or to waiting; only the second needs a fast language.</li><li>C and Rust are cheapest to run, Python is cheapest to write and to find faults in, Bash is cheapest for joining programs, and SQL and the web&#x27;s languages belong to their hosts.</li><li>A program can be several languages: the hot path fast, the rest easy, joined by a pipe or the C ABI.</li></ul>
 <h2 id="next">next</h2>
-<p>This ends the harmony series; the daily review keeps what you learnt, and every project from here can use any layer of the map.</p><button class="finish" data-id="harmony-which-language" data-after="harmony-services"><kbd>enter</kbd>finish</button></article></main>
+<p>This ends the Harmony series and the programming part. Next comes a different kind of skill, learnt by the hands: touch typing, which begins with how to sit and where the fingers rest.</p><button class="finish" data-id="harmony-which-language" data-after="harmony-services"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

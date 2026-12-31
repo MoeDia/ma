@@ -59,7 +59,7 @@ rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5
 
 Is this already bad? List Black's captures, as the lesson on looking ahead did. `5... Bxd1` is mated. `5... dxe5 6. Qxg4` leaves White a pawn ahead. There is no third way to keep the pawn. So the position was already worse before `5... Bxd1`, and that move only turned worse into lost. Two turning points, and the first is one move earlier: `4... g6`.
 
-Change one thing to prove it. Replace `4... g6` with the developing move `4... Nf6` and try White's trick again: `5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5+ Nxd5`. The knight on f6 guards d5, the check is answered by a capture, and White has given the queen for nothing. With `4... Nf6` on the board the trick fails, so `4... g6` was the move that let it in.
+Change one thing to prove it. Replace `4... g6` with the developing move `4... Nf6` and try White's trick again: `5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5+ Nxd5`. The knight on f6 guards d5, the check is answered by a capture, and White has given the queen and has no mate. With `4... Nf6` on the board the trick fails, so `4... g6` was the move that let it in.
 
 Name the causes. On move 4 you followed your own plan and did not ask what White's last move changed. `4. Nc3` added a piece that can jump to d5. On move 5 you took the largest thing on offer and stopped looking in the middle of a forcing line, with checks still to come.
 
@@ -118,8 +118,8 @@ rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 2 5
 ```hint
 White's queen and Black's king stand on the same file, with only
 White's own knight between them. For step 3, the knight on e4 is
-attacked by the queen and guarded by nothing, and it cannot move
-away for the same reason.
+attacked by the queen and guarded by nothing, and moving it away
+opens the same file again.
 ```
 
 ```answer
@@ -133,12 +133,12 @@ away for the same reason.
    5... Qe7 6. Nxe7, or 5... Be7 6. Nxd8. Black has lost a
    queen for a knight.
 
-3. Yes, it is already worse. The knight on e4 is attacked and
-   cannot leave the file. 4... Qe7 5. Qxe4 d6 6. d4 dxe5
+3. Yes, it is already worse. The knight on e4 is attacked, and
+   if it moves away White's knight gives a discovered check as
+   in the game. 4... Qe7 5. Qxe4 d6 6. d4 dxe5
    7. dxe5 leaves White a pawn ahead. 4... d5 guards the knight,
-   and 5. d3 then attacks it with a pawn: it is still pinned
-   against a discovered check, and Black again ends at least a
-   pawn down. So 3... Nxe4 was the first turning point, from
+   and 5. d3 then attacks it with a pawn. It still cannot move
+   away, and Black again ends at least a pawn down. So 3... Nxe4 was the first turning point, from
    equal to a pawn down, and 4... Nf6 the second, from a pawn
    down to lost.
 

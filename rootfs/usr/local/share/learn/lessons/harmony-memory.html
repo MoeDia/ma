@@ -2,59 +2,265 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, memory side by side</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 20 min</p><h1>Harmony, memory side by side</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Python code calls a function in a C shared library through <code>ctypes</code>, with no second process and no pipe. What makes that possible, given that Python and C are different languages? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>A compiled function is machine code that expects its arguments in fixed registers and leaves its answer in one. That agreement is the C ABI. <code>ctypes</code> maps the library into <code>python3</code>&#x27;s own memory, puts the values where the ABI says, and calls the address. The machine code holds no trace of C.</p></details></div><div class="quiz"><p>An agent added a function and a test for it. The test passes. What quick experiment shows whether the test is worth anything, and what result should worry you? <span class="from">· <a href="agents-verify.html">Reading an agent&#x27;s work: the summary is a claim</a></span></p><details><summary>show answer</summary><p>Break the function on purpose, for example make it return a fixed value, and run the test again. It should fail. If it still passes, the test does not check the function&#x27;s result, and its passing said nothing. Undo the break afterwards.</p></details></div><div class="quiz"><p>A password was committed to a git repository by mistake. The owner deletes the file, adds its name to <code>.gitignore</code> and commits. Is the password safe now? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No. The earlier commit is a whole snapshot that still holds the file, and every clone has that commit. Ignoring a name only keeps new versions out. The password must be changed.</p></details></div><h2 id="idea">idea</h2>
-<p>Every program asks the system for memory. The question in every language is the same: who gives it back, and when?</p>
-<p class="term"><dfn>free</dfn> to hand memory back so it can be used again; freeing the same memory twice is a bug</p>
-<p class="term"><dfn>leak</dfn> memory nobody can reach and nobody freed: it stays taken until the program ends</p>
-<p class="term"><dfn>owner</dfn> the one name that holds a value in Rust; when the owner goes away, the value is freed</p>
-<p class="term"><dfn>collector</dfn> a garbage collector: a part of a language&#x27;s runtime that finds memory nobody can reach and frees it</p>
-<p>Four answers:</p>
-<ul><li><strong>C: you.</strong> <code>malloc</code> takes, <code>free</code> gives back, and nothing keeps count. Forget <code>free</code> and you leak. Free twice, or use the memory after, and anything may happen.</li><li><strong>Rust: the compiler.</strong> Each value has one owner. When the owner goes away, the value is freed, at a place decided while compiling. Hand the value on, and the old name is dead: a move.</li><li><strong>Python: the runtime, by counting.</strong> Every object knows how many names hold it. At zero it is freed at once. A collector also runs now and then, for circles of objects that hold each other.</li><li><strong>Lua: the runtime, by tracing.</strong> Its collector starts from the names still in use and frees what it cannot reach.</li></ul>
-<p>The price: C is fast and trusts you. Rust is as fast, and its compiler argues with you first. Python and Lua never argue, but spend time and memory on the bookkeeping.</p>
-<p>When memory crosses the C ABI, say the rule out loud: whoever made it frees it, with that same library&#x27;s free.</p>
+<main><article><p class="label">projects · 30 min</p><h1>Harmony, memory side by side</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Python code calls a function in a C shared library through <code>ctypes</code>, with no second process and no pipe. What makes that possible, given that Python and C are different languages? <span class="from">· <a href="harmony-c-abi.html">Harmony, the C ABI</a></span></p><details><summary>show answer</summary><p>A compiled function is machine code that expects its arguments in fixed registers and leaves its answer in one. That agreement is the C ABI. <code>ctypes</code> maps the library into <code>python3</code>&#x27;s own memory, puts the values where the ABI says, and calls the address. The machine code holds no trace of C.</p></details></div><div class="quiz"><p>An agent added a function and a test for it. The test passes. What quick experiment shows whether the test is worth anything, and what result should worry you? <span class="from">· <a href="agents-verify.html">Reading an agent&#x27;s work: the summary is a claim</a></span></p><details><summary>show answer</summary><p>Break the function on purpose, for example make it return a fixed value, and run the test again. It should fail. If it still passes, the test does not check the function&#x27;s result, and its passing said nothing. Undo the break afterwards.</p></details></div><div class="quiz"><p>A password was committed to a git repository by mistake. The owner deletes the file, adds its name to <code>.gitignore</code> and commits. Is the password safe now? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No. The earlier commit is a whole snapshot that still holds the file, and every clone has that commit. Ignoring a name only keeps new versions out. The password must be changed.</p></details></div><h2 id="idea">idea</h2>
+<p>Every program takes memory from the heap while it runs: for a list that grows, a line it read, a struct it builds. The heap is finite, so each block must be given back when nothing needs it any more. Give it back too late and the program grows. Give it back too early and some name still points at memory that now holds something else. The problem is the same in every language: who decides that a block is no longer needed, and when?</p>
+<p>You have met four answers without setting them side by side.</p>
+<ul><li><strong>C: you decide.</strong> <code>malloc</code> takes a block and <code>free</code> gives it back. Nothing connects the two. A pointer is only an address, and copying it or setting it to <code>nullptr</code> frees nothing.</li><li><strong>Rust: the compiler decides, during the build.</strong> Every value has one owner. Where the owner&#x27;s scope ends, rustc has already placed the call that frees. Giving the value to another name moves it, and the old name is dead.</li><li><strong>Python: the program decides while it runs, by counting.</strong></li></ul>
+<p class="term"><dfn>reference count</dfn> a number kept inside every Python object: how many names, list slots and other objects point at it right now. Python adds one when a new name is bound to the object and takes one off when a name goes. At zero the object is freed at once.</p>
+<ul><li><strong>Lua: the program decides while it runs, by searching.</strong></li></ul>
+<p class="term"><dfn>garbage collector</dfn> a part of a language&#x27;s runtime that looks for memory the program can no longer reach and frees it. Lua&#x27;s starts from the names still in use, follows every table they lead to, and frees whatever it did not find. It runs from time to time, not at the moment a name goes.</p>
+<p>So &quot;freed&quot; has a different meaning of &quot;when&quot; in each. In C it is the line where you wrote <code>free</code>. In Rust it is a closing brace known before the run. In Python it is the instant the last name lets go. In Lua it is some later moment.</p>
+<p>Each answer has a price. C costs nothing while running and catches no mistake. Rust costs nothing while running and makes you prove ownership to the compiler. Python and Lua never ask you anything, and pay with time and memory for the bookkeeping. This lesson measures that price.</p>
 <h2 id="example">example</h2>
-<p>Python frees an object the moment the last name lets go. Save this as <code>~/code/harmony/pet.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>class Pet:
+<p>The same four steps in each language: make a value, give it a second name, drop the first name, drop the second. Each program prints <code>freed</code> at the moment the value is given back.</p>
+<p>In <code>~/code/harmony</code>, save <code>gone.py</code>. Python calls <code>__del__</code> just before it frees an object:</p>
+<figure class="code"><figcaption>python</figcaption><pre>class Stop:
     def __del__(self):
         print(&quot;freed&quot;)
 
-a = Pet()
+
+a = Stop()
 b = a
 del a
 print(&quot;one name left&quot;)
 del b
-print(&quot;end&quot;)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 ~/code/harmony/pet.py</pre></figure>
+print(&quot;no name left&quot;)</pre></figure>
+<p><code>gone.lua</code>. Lua calls the <code>__gc</code> function of a table&#x27;s metatable just before it frees the table, and <code>collectgarbage()</code> asks the collector to run now:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local a = setmetatable({}, { __gc = function() print(&quot;freed&quot;) end })
+local b = a
+a = nil
+print(&quot;one name left&quot;)
+b = nil
+print(&quot;no name left&quot;)
+collectgarbage()
+print(&quot;collector ran&quot;)</pre></figure>
+<p><code>gone.rs</code>. <code>struct Stop;</code> is a struct with no fields. <code>drop(b)</code> is a function of the standard library that takes <code>b</code> by value and does nothing with it, so the value&#x27;s scope ends there:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>struct Stop;
+
+impl Drop for Stop {
+    fn drop(&amp;mut self) {
+        println!(&quot;freed&quot;);
+    }
+}
+
+fn main() {
+    let a = Stop;
+    let b = a;
+    println!(&quot;one name left&quot;);
+    drop(b);
+    println!(&quot;no name left&quot;);
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/harmony
+python3 gone.py
+lua gone.lua
+rustc -O -o gone_rs gone.rs &amp;&amp; ./gone_rs</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>one name left
 freed
-end</pre></figure>
-<p><code>__del__</code> runs when Python frees the object: after the second <code>del</code>, not the first.</p>
-<h2 id="exercise">exercise</h2>
-<p>Write C that gives back what it took, then a copy that leaks, and let valgrind find the leak.</p>
-<p>In <code>~/code/harmony</code>, type <code>nvim own.c</code> and write:</p>
+no name left
+one name left
+no name left
+freed
+collector ran
+one name left
+freed
+no name left</pre></figure>
+<p>Python freed the object on the line <code>del b</code>, when its count fell from 1 to 0; <code>del a</code> only took the count from 2 to 1. Rust freed it at <code>drop(b)</code>: after <code>let b = a</code> there was only ever one owner, and <code>a</code> could not be used again. Lua is the one that differs. After <code>b = nil</code> nothing could reach the table, yet it stayed in memory until the collector ran.</p>
+<p>Now C, the case that surprises by doing nothing. Save <code>gone.c</code>:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-#include &lt;string.h&gt;
 
 int main(void)
 {
-    char *s = strdup(&quot;hi&quot;);
-    puts(s);
-    free(s);
+    int *a = malloc(sizeof(int));
+    int *b = a;
+    *b = 3;
+    a = nullptr;
+    printf(&quot;one name left\n&quot;);
+    b = nullptr;
+    printf(&quot;no name left\n&quot;);
     return 0;
 }</pre></figure>
-<p><code>strdup</code> allocates a copy of a string with <code>malloc</code>. Build and check it: <code>gcc -g -o own own.c</code> and <code>valgrind --leak-check=full ./own</code>. Then type <code>cp own.c leak.c</code>, delete the <code>free(s);</code> line in <code>leak.c</code>, and build and check it the same way as <code>leak</code>. Which function took the bytes nobody freed, and on which line was it called? Who would have caught the same slip in Rust, or in Python?</p>
-<details class="hint"><summary>show hint</summary><pre>Read valgrind&#x27;s lines under &quot;definitely lost&quot;. -g is what lets it name the line.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>For own, valgrind prints hi and says all heap blocks were freed: no leaks are possible.
-For leak, it reports 3 bytes in 1 blocks definitely lost, taken by malloc inside strdup, called from main at leak.c:7.
-Rust has no free to forget: the compiler frees the string when its owner goes away. Python frees it when its count reaches zero, while the program runs.</pre></details>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o gone_c gone.c
+valgrind -q --leak-check=full ./gone_c</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>one name left
+no name left
+==8514== 4 bytes in 1 blocks are definitely lost in loss record 1 of 1
+==8514==    at 0x48487C4: malloc (vg_replace_malloc.c:446)
+==8514==    by 0x400115A: main (gone.c:6)</pre></figure>
+<p>Dropping the last name freed nothing. In C a name going away means nothing to the heap: the block is lost. The exact step that frees in Python and in Rust is a leak here. The number between the <code>==</code> signs is the PID and differs on every run.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> step              C            Rust          Python       Lua
+ make the value    malloc       owner a       count 1      reachable
+ second name       two          moved to b,   count 2      reachable
+                   addresses    a is dead
+ first name goes   nothing      (already      count 1      reachable
+                                dead)
+ last name goes    nothing:     freed here    count 0:     unreachable,
+                   a leak                     freed here   still there
+ later             freed only   -             -            collector
+                   by free()                               runs: freed
+
+ decided by        you          the compiler  a counter    a search
+ decided when      as written   at build      while        from time
+                                time          running      to time</pre></figure>
+<p>The bookkeeping costs memory. The exercise builds a list of a million whole numbers in each language and measures the most memory each process held. On the PC this was written on:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>               prints hi     a million numbers    each number costs
+ C               1.2 MB           9.1 MB           8 bytes
+ Rust            1.9 MB           9.4 MB           8 bytes
+ Lua             2.4 MB          18.3 MB          16 bytes
+ Python          9.6 MB          48.0 MB          about 38 bytes</pre></figure>
+<p>In C and Rust a number is 8 bytes in a row of 8-byte places. A Lua value is 16 bytes: the number and a mark that says what kind of value it is. A Python list holds 8-byte pointers to objects, and each number is an object of about 30 bytes with its own count and kind.</p>
+<p>Counting has a hole. Two objects that point at each other each keep the other&#x27;s count at 1, even when no name reaches either. Python therefore also has a collector that searches, as Lua&#x27;s does, only for such circles. Lua&#x27;s search needs no counts and has no such hole.</p>
+<p>Rust&#x27;s limit is on the other side: one owner fits a tree of values, and a shape where two things must own a third needs extra types that count at run time, as Python does.</p>
+<p>At the border of the C ABI all four rules stop. A C function that returns a <code>malloc</code>ed block hands over an address, and no counter, collector or owner on the caller&#x27;s side knows about it. One rule serves in every language: whoever made the block frees it, with a function from the same library.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/harmony</code>. Each step asks for a guess before the run.</p>
+<ol><li>Make a circle. Write <code>cycle.py</code>: the class <code>Stop</code> from <code>gone.py</code>, then <code>a = Stop()</code>, <code>b = Stop()</code>, <code>a.next = b</code>, <code>b.next = a</code>, <code>del a</code>, <code>del b</code>, <code>print(&quot;no name left&quot;)</code>, then <code>gc.collect()</code> and <code>print(&quot;collector ran&quot;)</code>, with <code>import gc</code> at the top. Predict where the two <code>freed</code> lines appear.</li><li>Build a measuring tool in C. <code>peak.c</code> forks, runs the program named by its arguments, waits, and asks the kernel for the most memory its child held. The code is in the answer; type it and build it with <code>gcc -std=c23 -Wall -Wextra -Werror -O2 -o peak peak.c</code>.</li><li>Write <code>million.py</code> and <code>million.c</code>. Each makes a list or block of a million numbers, sets number <code>i</code> to <code>i * 1000</code>, and prints the count. Use <code>long</code> in C, and free the block. Predict the two results of <code>./peak python3 million.py</code> and <code>./peak ./million_c</code>.</li><li>The border. The answer holds <code>shout.c</code>, a library whose <code>shout</code> returns a <code>malloc</code>ed copy of a text in capitals, and <code>shout.py</code>, which calls it a million times. Build the library with the <code>gcc -shared -fPIC</code> line of the last lesson, as <code>libshout.so</code>. Predict what <code>./peak python3 shout.py</code> shows.</li><li>Change one thing and predict again: add <code>lib.shout_free(p)</code> as the last line inside the loop.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, what is each object&#x27;s count after both del lines?
+For step 3, count bytes: a long is 8, and a Python list holds a
+pointer of 8 for each number, which is an object of its own.
+For step 4, Python frees its own bytes object each round. Who
+frees the block that C made?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. no name left
+   freed
+   freed
+   collector ran
+
+   After both del lines each object still has count 1, held by
+   the other&#x27;s next. Counting alone would keep them for ever.
+   gc.collect() runs the collector that searches for circles.
+
+2. peak.c:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;sys/resource.h&gt;
+   #include &lt;sys/wait.h&gt;
+   #include &lt;unistd.h&gt;
+
+   int main(int argc, char *argv[])
+   {
+       if (argc &lt; 2) {
+           fprintf(stderr, &quot;usage: peak program [arguments]\n&quot;);
+           return 2;
+       }
+       pid_t child = fork();
+       if (child == 0) {
+           execvp(argv[1], &amp;argv[1]);
+           perror(argv[1]);
+           _exit(127);
+       }
+       waitpid(child, nullptr, 0);
+       struct rusage used;
+       getrusage(RUSAGE_CHILDREN, &amp;used);
+       fprintf(stderr, &quot;%5.1f MB at most: %s\n&quot;,
+               used.ru_maxrss / 1024.0, argv[argc - 1]);
+       return 0;
+   }
+
+   It is the fork, exec and wait of the lesson on processes in C.
+   getrusage fills a struct with what the kernel counted for the
+   children that ended; ru_maxrss is the most memory, in KB.
+
+3. million.py:
+
+   nums = []
+   for i in range(1_000_000):
+       nums.append(i * 1000)
+   print(len(nums))
+
+   million.c:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;stdlib.h&gt;
+
+   int main(void)
+   {
+       long count = 1000000;
+       long *nums = malloc(count * sizeof(long));
+       if (nums == nullptr) {
+           return 1;
+       }
+       for (long i = 0; i &lt; count; i++) {
+           nums[i] = i * 1000;
+       }
+       printf(&quot;%ld\n&quot;, count);
+       free(nums);
+       return 0;
+   }
+
+   Built like peak, as million_c. On the PC this was written on:
+
+   1000000
+    48.0 MB at most: million.py
+   1000000
+     9.1 MB at most: ./million_c
+
+   C: 8 MB of numbers on top of the 1.2 MB any small C program
+   holds. Python: about 38 MB on top of its 9.6 MB.
+
+4. shout.c:
+
+   #include &lt;ctype.h&gt;
+   #include &lt;stdlib.h&gt;
+   #include &lt;string.h&gt;
+
+   char *shout(const char *text)
+   {
+       char *copy = malloc(strlen(text) + 1);
+       if (copy == nullptr) {
+           return nullptr;
+       }
+       size_t i = 0;
+       for (; text[i] != &#x27;\0&#x27;; i++) {
+           copy[i] = (char)toupper((unsigned char)text[i]);
+       }
+       copy[i] = &#x27;\0&#x27;;
+       return copy;
+   }
+
+   void shout_free(char *copy)
+   {
+       free(copy);
+   }
+
+   shout.py:
+
+   import ctypes
+
+   lib = ctypes.CDLL(&quot;./libshout.so&quot;)
+   lib.shout.argtypes = [ctypes.c_char_p]
+   lib.shout.restype = ctypes.c_void_p
+   lib.shout_free.argtypes = [ctypes.c_void_p]
+
+   for n in range(1_000_000):
+       p = lib.shout(b&quot;a stop on the way to the old capital&quot;)
+       word = ctypes.string_at(p)
+   print(word)
+
+   b&#x27;A STOP ON THE WAY TO THE OLD CAPITAL&#x27;
+    56.0 MB at most: shout.py
+
+   A leak of about 46 MB in a Python program. string_at copies
+   the bytes at address p into a Python object, and Python frees
+   each old copy by its count. The million blocks that C made
+   have no count: to Python, p is only a number.
+
+5.  10.4 MB at most: shout.py
+
+   The memory stays flat. The library made each block, and the
+   library&#x27;s own function gave it back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Who frees memory in Rust?</p><details><summary>show answer</summary><p>The compiler arranges it: the value is freed when its owner goes away.</p></details></div>
-<div class="quiz"><p>How does Python know an object can be freed?</p><details><summary>show answer</summary><p>Its count of names reaches zero.</p></details></div>
-<div class="quiz"><p>What finds unreachable memory in Lua?</p><details><summary>show answer</summary><p>The garbage collector.</p></details></div>
+<div class="quiz"><p>In Python, <code>a = Stop()</code> then <code>b = a</code> then <code>del a</code>. Is the object freed at <code>del a</code>? Explain with the mechanism Python uses.</p><details><summary>show answer</summary><p>No. Every object carries a reference count. <code>b = a</code> raised it to 2, and <code>del a</code> removes a name and lowers it to 1. The object is freed at the instant the count reaches 0, which happens when <code>b</code> goes too.</p></details></div>
+<div class="quiz"><p>A Lua program sets the last variable that held a large table to <code>nil</code>. Is the table&#x27;s memory given back at that line, as it would be in Python?</p><details><summary>show answer</summary><p>Not at that line. Lua keeps no count. Its garbage collector runs from time to time, starts from the names still in use, and frees every table it cannot reach. The table is unreachable at once but is freed only when the collector next runs.</p></details></div>
+<div class="quiz"><p>Two Python objects each hold the other in an attribute, and every name for both is deleted. Reference counting alone never frees them. Why, and what does?</p><details><summary>show answer</summary><p>Each object is still pointed at by the other, so both counts stay at 1 though the program can reach neither. Python has a second mechanism for this, a collector that searches for such circles from time to time, or when <code>gc.collect()</code> is called.</p></details></div>
+<div class="quiz"><p>In C, <code>int *a = malloc(sizeof(int));</code> is followed later by <code>a = nullptr;</code> with no <code>free</code>. In Rust, a <code>String</code> goes out of scope with no call that frees it. One of these leaks. Which, and why not the other?</p><details><summary>show answer</summary><p>The C one leaks: a pointer is only an address, and changing it tells the heap nothing, so the block is lost. In Rust the compiler knows the value&#x27;s one owner and has placed the freeing at the end of that owner&#x27;s scope during the build.</p></details></div>
+<div class="quiz"><p>A list of a million whole numbers takes about 8 MB in C and about 38 MB in Python. Where do the extra 30 MB go?</p><details><summary>show answer</summary><p>In C the numbers lie side by side, 8 bytes each. A Python list holds 8-byte pointers, and each number is a separate object of about 30 bytes, because every object carries its reference count and its kind beside the value.</p></details></div>
+<div class="quiz"><p>Python calls a C function through <code>ctypes</code> that returns a pointer to a block the C code made with <code>malloc</code>. Python frees its own objects without being asked. Why does this block leak unless the program does something, and what should it do?</p><details><summary>show answer</summary><p>Python&#x27;s counting covers only Python objects. The pointer arrives as a plain number, and nothing on Python&#x27;s side knows a block is behind it. The program must hand the pointer back to a freeing function of the same library, because whoever made a block is the one who knows how to free it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>free</code> in C: the program grows as long as it runs. Pair every <code>malloc</code> with one <code>free</code>, and check with valgrind.</li><li>Freeing twice, or using a pointer after <code>free</code>: the program may crash, or worse, seem to work. Set the pointer to <code>NULL</code> after freeing.</li><li>Giving C&#x27;s <code>free</code> memory that another library made: it frees the wrong way. Use that library&#x27;s own free function.</li></ul>
+<ul><li>Expecting Lua to free at the line where a name goes, as Python does. A file or a large table stays until the collector runs. Close files yourself with <code>f:close()</code>.</li><li>Relying on <code>__del__</code> to run at a known time. It does for a simple object, but an object in a circle is freed only when the collector finds it, and that may be much later.</li><li>Thinking a language with a collector cannot leak. A list that only grows, or a table used as a cache with no limit, keeps everything reachable, and reachable memory is never freed.</li><li>Freeing memory from a C library with a different <code>free</code> than the library&#x27;s own, or not at all. Call the freeing function the library offers.</li><li>Measuring memory with <code>sys.getsizeof</code> on a list alone. It counts the list&#x27;s pointers, not the objects behind them. Measure the process.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every language must answer who frees a block and when: C leaves it to you, Rust settles it during the build, Python counts names, Lua searches for what is still reachable.</li><li>Python frees at the instant a count reaches zero; Lua frees later, when its collector runs; in C a name going away frees nothing.</li><li>Counting cannot free a circle of objects, so Python also has a collector that searches.</li><li>The bookkeeping costs memory: a number is 8 bytes in C and Rust, 16 in Lua and about 38 in a Python list.</li><li>Across the C ABI no rule of either language holds: whoever made the memory frees it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, programs as services: a program that stays up and answers others.</p><button class="finish" data-id="harmony-memory" data-after="harmony-c-abi"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, programs as services: a program that does not end, kept running by runit, and what it must do differently from a tool that prints and stops.</p><button class="finish" data-id="harmony-memory" data-after="harmony-c-abi"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

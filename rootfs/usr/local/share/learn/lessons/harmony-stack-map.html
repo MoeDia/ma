@@ -20,7 +20,7 @@ wc -l &lt; map.txt
 grep -n &#x27;execve\|libc.so\|write&#x27; map.txt | cut -c 1-64</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>5
 65
-1:execve(&quot;/usr/bin/python3&quot;, [&quot;python3&quot;, &quot;-c&quot;, &quot;print(2 + 3)&quot;], 0
+1:execve(&quot;/usr/bin/python3&quot;, [&quot;python3&quot;, &quot;-c&quot;, &quot;print(2 + 3)&quot;],
 5:openat(AT_FDCWD, &quot;/usr/lib/libc.so.6&quot;, O_RDONLY|O_CLOEXEC) = 3
 64:write(1, &quot;5\n&quot;, 2)                      = 2</pre></figure>
 <p>Three lines, three layers. Line 1 is bash&#x27;s child asking the kernel to become the program <code>/usr/bin/python3</code>: machine code, built from C. Line 5 is the loader opening libc for it. Line 64 is the end of your <code>print</code>: Python worked out 5 in its own memory, handed two bytes to libc, and libc went through the door. The other 62 lines are <code>python3</code> finding and reading its own files before your text runs. The count may differ a little on your PC.</p>

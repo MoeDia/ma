@@ -87,15 +87,15 @@ Black's second move guarded e5 with a developing move. White's third made a real
 The centre is worth what it adds to reach. The lesson on the pieces counted a knight's squares from a1 and d4. Here is every square:
 
 ```picture
-8   2  3  4  4  4  4  3  2
-7   3  4  6  6  6  6  4  3
-6   4  6  8  8  8  8  6  4
-5   4  6  8  8  8  8  6  4
-4   4  6  8  8  8  8  6  4
-3   4  6  8  8  8  8  6  4
-2   3  4  6  6  6  6  4  3
-1   2  3  4  4  4  4  3  2
-    a  b  c  d  e  f  g  h
+ 8   2  3  4  4  4  4  3  2
+ 7   3  4  6  6  6  6  4  3
+ 6   4  6  8  8  8  8  6  4
+ 5   4  6  8  8  8  8  6  4
+ 4   4  6  8  8  8  8  6  4
+ 3   4  6  8  8  8  8  6  4
+ 2   3  4  6  6  6  6  4  3
+ 1   2  3  4  4  4  4  3  2
+     a  b  c  d  e  f  g  h
 ```
 
 A knight on the edge has half the reach of a knight in the middle, which is the whole content of the saying that knights belong in the centre. A rook reaches 14 squares from anywhere on an empty board, so a rook has no need of the centre. It needs a file with no pawns on it, and those appear later. That is why knights and bishops come out first and rooks last.

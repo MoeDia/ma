@@ -135,7 +135,8 @@ What the system is and why, as it stands, with the design's measurements.
 - **Order:** Linux and the system, then programming, then typing, then chess.
 - **Programming:** Python, Bash, Lua, git, Neovim, SQL, the web, Textual, C and Rust, plus an agents track and weekly projects.
 - **Lessons:** read, then exercises with the answer hidden until revealed. Nothing grades the work.
-- **One day at a time (owner, 18 Dec 2026):** the home page shows `day N / 233` and start; a day is the next lesson, five minutes of typing and one chess puzzle, each ended by finish; then "finished" until tomorrow. No choices, no ratings. Progress stays on this PC.
+- **Deeper lessons, and more of them (owner, 31 Dec 2026: "take the learning experience, information wise and understanding, to the next"):** 318 lessons, 85 of them new. Every lesson has the same eight parts (idea, example, deeper, exercise, quiz, mistakes, recap, next; `docs/lesson-format.md`), aims at understanding why, and shows real output from this PC. Each page opens with questions from the lessons 1, 6 and 24 places back, each with a link to its lesson. The typing practice has 32 stages.
+- **One day at a time (owner, 18 Dec 2026):** the home page shows `day N / 318` and start; a day is the next lesson, five minutes of typing and one chess puzzle, each ended by finish; then "finished" until tomorrow. No choices, no ratings. Progress stays on this PC.
 - **Scores:** none, except typing (speed, accuracy, time).
 - **Typing:** lessons by stage.
 - **Chess:** lessons and the daily puzzle, offline (no engine: 18 Dec 2026). The board and pieces are drawn in ASCII, your side in Void green (owner, 18 Dec 2026).

@@ -167,7 +167,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] Screenshots and recordings land in the right folders with sensible names and paste into Firefox.
 
 ## 11. The learning site (launcher → learn)
-- [ ] Home shows `day 1 / 233` and start. Enter starts; the lesson reads well; answers open with a click or Enter.
+- [ ] Home shows `day 1 / 318` and start. Enter starts; the lesson reads well; answers open with a click or Enter.
 - [ ] Finish → typing (5 minutes, the clock survives a reload) → finish → chess puzzle → finish → "finished. come back tomorrow."
 - [ ] With ع active, typing shows "switch to EN: Alt+Shift" once.
 - [ ] The next day it shows day 2 and the next lesson. Left open overnight, it wakes up to the new day.
@@ -231,6 +231,6 @@ Nothing that checks or tests may ship. The repo's own test tools stay in the rep
 
 ## 17. Open decisions (each stays as it is unless you say otherwise)
 - A Caps Lock warning on the lock screen (off now).
-- After day 233 the site stays at 233/233 (could restart, or review from the start).
+- After day 318 the site stays at 318/318 (could restart, or review from the start).
 - Adaptive sync (VRR) for the 144 Hz screen (off now; can help games, can flicker on some monitors).
 - uBlock's start-up wait in Firefox, if § 7 shows it is slow.

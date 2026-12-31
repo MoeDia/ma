@@ -88,4 +88,4 @@ rules learned from corrections; `PROGRESS.md` holds where the work stands.
   slow, uBlock's "suspend network activity until lists are loaded" can be turned off by
   policy; the cost is that a few ads may get through in the first second.
 - Owner decisions still open: a Caps Lock warning on the lock screen (off now); what the
-  site does after day 233 (the count stays at 233/233); adaptive sync (VRR) at 144 Hz (off).
+  site does after day 318 (the count stays at 318/318); adaptive sync (VRR) at 144 Hz (off).

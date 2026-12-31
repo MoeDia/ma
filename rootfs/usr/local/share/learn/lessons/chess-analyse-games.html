@@ -28,7 +28,7 @@
 
 rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5</pre></figure>
 <p>Is this already bad? List Black&#x27;s captures, as the lesson on looking ahead did. <code>5... Bxd1</code> is mated. <code>5... dxe5 6. Qxg4</code> leaves White a pawn ahead. There is no third way to keep the pawn. So the position was already worse before <code>5... Bxd1</code>, and that move only turned worse into lost. Two turning points, and the first is one move earlier: <code>4... g6</code>.</p>
-<p>Change one thing to prove it. Replace <code>4... g6</code> with the developing move <code>4... Nf6</code> and try White&#x27;s trick again: <code>5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5+ Nxd5</code>. The knight on f6 guards d5, the check is answered by a capture, and White has given the queen for nothing. With <code>4... Nf6</code> on the board the trick fails, so <code>4... g6</code> was the move that let it in.</p>
+<p>Change one thing to prove it. Replace <code>4... g6</code> with the developing move <code>4... Nf6</code> and try White&#x27;s trick again: <code>5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5+ Nxd5</code>. The knight on f6 guards d5, the check is answered by a capture, and White has given the queen and has no mate. With <code>4... Nf6</code> on the board the trick fails, so <code>4... g6</code> was the move that let it in.</p>
 <p>Name the causes. On move 4 you followed your own plan and did not ask what White&#x27;s last move changed. <code>4. Nc3</code> added a piece that can jump to d5. On move 5 you took the largest thing on offer and stopped looking in the middle of a forcing line, with checks still to come.</p>
 <p>The line to keep: &quot;When a piece is offered, find the opponent&#x27;s checks before taking it.&quot;</p>
 <h2 id="deeper">deeper</h2>
@@ -60,8 +60,8 @@ rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 2 5</pre></figure>
 <ol><li>Predict before analysing: which move lost the game?</li><li>The board shows the position before White&#x27;s fifth move. Why is <code>5. Nc6+</code> check, when the knight does not attack the king? What does Black lose?</li><li>Halve: go back to the position after <code>4. Qe2</code>. Is it already bad for Black? Try <code>4... Qe7</code> and <code>4... d5</code> and count.</li><li>Name the cause of each turning point as a skipped step of the method.</li><li>Change one thing: replace <code>3... Nxe4</code> with <code>3... d6</code>. What happens to White&#x27;s knight, and can Black take on e4 afterwards?</li></ol>
 <details class="hint"><summary>show hint</summary><pre>White&#x27;s queen and Black&#x27;s king stand on the same file, with only
 White&#x27;s own knight between them. For step 3, the knight on e4 is
-attacked by the queen and guarded by nothing, and it cannot move
-away for the same reason.</pre></details>
+attacked by the queen and guarded by nothing, and moving it away
+opens the same file again.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>1. Most people say 4... Nf6. It is the second turning point,
    not the first.
 
@@ -72,12 +72,12 @@ away for the same reason.</pre></details>
    5... Qe7 6. Nxe7, or 5... Be7 6. Nxd8. Black has lost a
    queen for a knight.
 
-3. Yes, it is already worse. The knight on e4 is attacked and
-   cannot leave the file. 4... Qe7 5. Qxe4 d6 6. d4 dxe5
+3. Yes, it is already worse. The knight on e4 is attacked, and
+   if it moves away White&#x27;s knight gives a discovered check as
+   in the game. 4... Qe7 5. Qxe4 d6 6. d4 dxe5
    7. dxe5 leaves White a pawn ahead. 4... d5 guards the knight,
-   and 5. d3 then attacks it with a pawn: it is still pinned
-   against a discovered check, and Black again ends at least a
-   pawn down. So 3... Nxe4 was the first turning point, from
+   and 5. d3 then attacks it with a pawn. It still cannot move
+   away, and Black again ends at least a pawn down. So 3... Nxe4 was the first turning point, from
    equal to a pawn down, and 4... Nf6 the second, from a pawn
    down to lost.
 

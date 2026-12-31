@@ -2,41 +2,128 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, programs as services</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 20 min</p><h1>Harmony, programs as services</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Who frees memory in Rust? <span class="from">· <a href="harmony-memory.html">Harmony, memory side by side</a></span></p><details><summary>show answer</summary><p>The compiler arranges it: the value is freed when its owner goes away.</p></details></div><div class="quiz"><p>A project&#x27;s standing check passes after an agent added a new option to a program. Why does that say little about the new option, and what is needed? <span class="from">· <a href="agents-task.html">One real task, done well and done badly</a></span></p><details><summary>show answer</summary><p>A check guards only the paths it runs. The standing check was written before the option existed and never uses it, so it passes even when the new code is wrong. The new behaviour needs a new case in the proof, and that case should be seen to fail when the new code is broken on purpose.</p></details></div><div class="quiz"><p>A Makefile&#x27;s <code>test</code> target first runs a program of asserts on single functions, then pipes keys into the whole game and checks its last line. A wall check is off by one. Why might only the first of the two tests notice? <span class="from">· <a href="proj-snake.html">The snake game and make test</a></span></p><details><summary>show answer</summary><p>The unit test puts the snake beside the wall on purpose and checks that one rule. The integration test follows a single path of keys, and if that path never reaches a wall, it passes. A test of the whole proves only the path it walks.</p></details></div><h2 id="idea">idea</h2>
-<p>So far your programs ran, printed and ended. A service stays up and answers others.</p>
-<p class="term"><dfn>service</dfn> a program that keeps running in the background and waits for requests</p>
-<p class="term"><dfn>socket</dfn> an address, or a special file, where a program listens and others connect</p>
-<p class="term"><dfn>client</dfn> a program that connects to a service and asks it something</p>
-<p>On this PC, runit keeps services running. A runit service is a folder with one executable file in it, <code>run</code>, which starts the program with <code>exec</code>. If the program dies, runit starts it again, until you say <code>sv down</code>.</p>
-<p>System services live in <code>/var/service</code>. Your own live in <code>~/.config/service</code>, where a runit of your own, started at login, watches for new folders; PipeWire and mpd already run there. <code>sv status</code>, <code>sv up</code> and <code>sv down</code> take the service&#x27;s path.</p>
-<p>A web server listens on a socket: here the address 127.0.0.1, which only this PC can reach, and port 8765. HTTP is only text over that socket. curl, Firefox and a Python script are all clients of it.</p>
-<p>PostgreSQL is a service too. A table belongs to the database, and each client borrows rows by asking.</p>
-<p>Your desktop works the same way. Sway is a service for windows: foot and Firefox are its clients, and each talks to it over a socket, a file in <code>$XDG_RUNTIME_DIR</code>. Sway runs one loop: take what happens next, deal with it quickly, wait again. A program in such a loop must never wait long for one thing, or everything else waits too.</p>
+<main><article><p class="label">projects · 30 min</p><h1>Harmony, programs as services</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>a = Stop()</code> then <code>b = a</code> then <code>del a</code>. Is the object freed at <code>del a</code>? Explain with the mechanism Python uses. <span class="from">· <a href="harmony-memory.html">Harmony, memory side by side</a></span></p><details><summary>show answer</summary><p>No. Every object carries a reference count. <code>b = a</code> raised it to 2, and <code>del a</code> removes a name and lowers it to 1. The object is freed at the instant the count reaches 0, which happens when <code>b</code> goes too.</p></details></div><div class="quiz"><p>A project&#x27;s standing check passes after an agent added a new option to a program. Why does that say little about the new option, and what is needed? <span class="from">· <a href="agents-task.html">One real task, done well and done badly</a></span></p><details><summary>show answer</summary><p>A check guards only the paths it runs. The standing check was written before the option existed and never uses it, so it passes even when the new code is wrong. The new behaviour needs a new case in the proof, and that case should be seen to fail when the new code is broken on purpose.</p></details></div><div class="quiz"><p>A Makefile&#x27;s <code>test</code> target first runs a program of asserts on single functions, then pipes keys into the whole game and checks its last line. A wall check is off by one. Why might only the first of the two tests notice? <span class="from">· <a href="proj-snake.html">The snake game and make test</a></span></p><details><summary>show answer</summary><p>The unit test puts the snake beside the wall on purpose and checks that one rule. The integration test follows a single path of keys, and if that path never reaches a wall, it passes. A test of the whole proves only the path it walks.</p></details></div><h2 id="idea">idea</h2>
+<p>Nearly every program you wrote in this course is a tool: you start it, it reads, it prints, it ends. Its mistakes end with it. A leak is given back at exit, a wrong guess about its output shows on your screen, and what it knew is gone, which is fine because it was done. The other kind of program does not end. The database server, mpd and Sway wait for others to ask, for days. The problem of this lesson: what changes when a program of yours has to be that kind?</p>
+<p>You know the pieces. runit keeps a service running: <code>runsv</code> is the parent, it starts the file <code>run</code> in the service&#x27;s folder, waits, and starts it again when it ends. Other programs find the service at a socket. This lesson joins them around one small program and looks at what the program itself must do.</p>
+<p class="term"><dfn>service</dfn> a program that does not end by itself: it waits for requests, answers each, and waits again. A supervisor starts it without you and starts it again if it stops.</p>
+<p>Five things are different for a service.</p>
+<ul><li><strong>It has no terminal.</strong> Nobody reads its place 1 on a screen. Under runit its output goes into a pipe to a second program, a logger, which writes it to a file.</li><li><strong>It may be started again at any moment.</strong> Whatever it kept only in its memory is gone after a restart. What must survive belongs in a file or a database.</li><li><strong>It is found, not started.</strong> Its callers need a fixed address and port. <code>127.0.0.1</code> keeps it reachable from this PC only.</li><li><strong>It runs long.</strong> A leak of a few bytes per request, harmless in a tool, grows without end.</li><li><strong>It is stopped by a signal.</strong> <code>sv down</code> sends TERM, and the process ends wherever it happens to be.</li></ul>
+<p>Under runit two more rules hold, from the lesson on services: the program stays in the foreground, and <code>run</code> starts it with <code>exec</code>, so that the supervisor&#x27;s child is the program itself.</p>
+<p>You have a second <code>runsvdir</code> of your own that watches <code>~/.config/service</code>. A folder or a link placed there becomes a service within five seconds, with no <code>sudo</code>.</p>
 <h2 id="example">example</h2>
-<p>A service folder holds one small script.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/harmony/hi/www
-printf &#x27;hi\n&#x27; &gt; ~/code/harmony/hi/www/index.html
-printf &#x27;#!/bin/sh\nexec /usr/bin/python3 -m http.server 8765 --bind 127.0.0.1 --directory www\n&#x27; &gt; ~/code/harmony/hi/run
-chmod +x ~/code/harmony/hi/run
-cat ~/code/harmony/hi/run</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>#!/bin/sh
-exec /usr/bin/python3 -m http.server 8765 --bind 127.0.0.1 --directory www</pre></figure>
-<p>runit starts <code>run</code> inside the service&#x27;s folder, so <code>www</code> means <code>~/code/harmony/hi/www</code>.</p>
+<p>A service that counts its visitors. Make its folder with a place for the logger:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/harmony/visits/log
+cd ~/code/harmony/visits</pre></figure>
+<p>Save <code>visits.py</code> there. It is the server of the lesson on sockets, with an answer in the form a web client understands: a status line, an empty line, then the text:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import socket
+
+count = 0
+door = socket.create_server((&quot;127.0.0.1&quot;, 8765))
+print(&quot;listening on port 8765&quot;)
+while True:
+    talk, caller = door.accept()
+    talk.recv(1024)
+    count += 1
+    answer = f&quot;HTTP/1.0 200 OK\r\n\r\nvisit {count}\n&quot;
+    talk.sendall(answer.encode())
+    talk.close()
+    print(&quot;visit&quot;, count)</pre></figure>
+<p>Save <code>run</code>. The first <code>exec</code> sends place 2 where place 1 goes, so errors reach the log too. The second turns the shell into the program:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/bin/sh
+exec 2&gt;&amp;1
+exec python3 visits.py</pre></figure>
+<p>And <code>log/run</code>, the logger. <code>svlogd -tt .</code> reads lines from its place 0, stamps each with the time in UTC, and writes them to the file <code>current</code> in its folder:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/bin/sh
+exec svlogd -tt .</pre></figure>
+<p>Make both files executable, hand the folder to your <code>runsvdir</code> with a link, wait, and ask:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>chmod +x run log/run
+ln -s ~/code/harmony/visits ~/.config/service/visits
+sleep 7
+sv status .
+curl -s http://127.0.0.1:8765/
+curl -s http://127.0.0.1:8765/
+curl -s http://127.0.0.1:8765/</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>run: .: (pid 2047) 6s; run: log: (pid 2046) 6s
+visit 1
+visit 2
+visit 3</pre></figure>
+<p>You started nothing, and a program of yours answers. <code>sv</code> takes the path of a service&#x27;s folder, and <code>.</code> is this folder: the link in <code>~/.config/service</code> leads here. It shows two processes, the service and its logger. Your PIDs differ.</p>
+<p>Now the case that surprises. The program printed four lines. Read the log:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat log/current</pre></figure>
+<p>The file is empty. Run by hand in a terminal, the same program shows each line at once. The reason is the buffer from the lesson on system calls, and Python follows the same rule as C: to a terminal a line is written when it ends, to a pipe only when the buffer is full. Place 1 is a pipe now. The four lines sit in the memory of <code>python3</code>, and if the service is stopped they are lost.</p>
+<p><code>python3 -u</code> turns the buffer off. Change the last line of <code>run</code> to <code>exec python3 -u visits.py</code>, then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sv restart .
+curl -s http://127.0.0.1:8765/
+cat log/current</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok: run: .: (pid 2163) 0s
+visit 1
+2026-12-31_17:07:57.33693 listening on port 8765
+2026-12-31_17:07:58.75212 visit 1</pre></figure>
+<p>The log works. And the count began at 1 again: the old process is gone, and its 3 went with it.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> runsvdir ~/.config/service           looks every 5 s, runs as you
+   |
+   +- runsv visits                    fork, exec, wait, again
+        |
+        +- python3 -u visits.py       started by visits/run
+        |    1, 2 --&gt; pipe ====+      print() and errors
+        |    3   the door      |      127.0.0.1:8765
+        |    4   one caller &lt;--|----- curl, Firefox, any client
+        |                      v
+        +- svlogd -tt .        0      started by visits/log/run
+             writes log/current</pre></figure>
+<p>Every part of this drawing is from an earlier track. <code>runsv</code> does what <code>tiny.c</code> did in the lesson on fork and exec: fork, exec, wait, in a loop. It made the pipe before it forked, as bash does for <code>|</code>, so neither child knows about the other. The door and the caller are the two sockets of the lesson on sockets. <code>curl</code> is a separate process, started much later by someone else, and the only thing it shares with the service is an address and a port.</p>
+<p>The restart is why the count fell back to 1. A process&#x27;s memory belongs to that process. When it ends, for any reason, the kernel takes all of it back, and the next process starts from the text of the program. This is the other side of what made leaks harmless in tools. A service that must remember writes each change to a file or sends it to a database, which is itself a service that solved this problem once for everyone.</p>
+<p>It is also why the logger is a second process and not a few lines inside the program. If the service crashes, the logger is still running, has already received everything that was written, and is ready for the next start.</p>
+<p>Where the simple story ends. This server handles one caller at a time: while it serves one, the next waits in the door&#x27;s queue. That is enough here, and not for a caller that stays connected. TERM ends this program in the middle of whatever it does; a service that writes files should catch the signal and finish its write first. And a <code>run</code> file is started with few environment variables and none of your aliases: it gets what <code>runsvdir</code> had, not what your <code>.bashrc</code> sets.</p>
 <h2 id="exercise">exercise</h2>
-<p>Run the folder as one of your services, ask it something, stop it, and take it away.</p>
-<p>Type <code>ln -s ~/code/harmony/hi ~/.config/service/hi</code> and wait five seconds. Type <code>sv status ~/.config/service/hi</code>. Type <code>curl -s http://127.0.0.1:8765/</code>. Then type <code>sv down ~/.config/service/hi</code>, run the same <code>curl</code> line again, and type <code>echo $?</code>. Predict what is left before you run it. Last, type <code>rm ~/.config/service/hi</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>After sv down, nobody listens at the port.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>sv status prints a line starting with run:, the service&#x27;s path, its process number and how many seconds it has run.
-curl prints hi: the service handed out www/index.html.
-After sv down, curl prints nothing and echo $? prints 7: curl could not connect, because nothing listens there now.
-rm takes the link away, so runit stops watching it. Your folder in ~/code/harmony/hi stays.</pre></details>
+<p>Work in <code>~/code/harmony/visits</code>, with the service running and <code>-u</code> in <code>run</code>.</p>
+<ol><li>Look at the service&#x27;s places. Take the first PID from <code>sv status .</code> and run <code>ls -l /proc/PID/fd | grep -o &#x27;[123] -&gt; .*&#x27;</code>. Predict the three lines.</li><li>Stop the program behind the supervisor&#x27;s back with <code>kill PID</code>. Predict what <code>sv status .</code> shows two seconds later, and what the next <code>curl</code> prints.</li><li>Make the count survive. With <code>from pathlib import Path</code> at the top, replace <code>count = 0</code> by two lines: <code>store = Path(&quot;count.txt&quot;)</code> and <code>count = int(store.read_text()) if store.exists() else 0</code>. After <code>count += 1</code> add <code>store.write_text(str(count))</code>. Run <code>sv restart .</code>, visit twice, <code>kill</code> the new PID, wait two seconds and visit again. Predict the number.</li><li>Change the tool and predict: <code>sv down .</code>, then <code>curl -s http://127.0.0.1:8765/</code> and <code>echo $?</code>. Then <code>sv up .</code> and visit once more.</li><li>Take the service away: <code>rm ~/.config/service/visits</code>. Wait ten seconds and run the <code>curl</code> line again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, the door is the first thing the program opened. For
+step 3, a relative path is relative to the folder the program
+runs in, and runsv starts run inside the service&#x27;s folder. For
+step 4, nobody listens at the port: what can curl still do?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 1 -&gt; pipe:[1921261]
+   2 -&gt; pipe:[1921261]
+   3 -&gt; socket:[1921262]
+
+   Places 1 and 2 are the same pipe, because of exec 2&gt;&amp;1. Its
+   other end is place 0 of svlogd. 3 is the door. The numbers in
+   brackets differ on your PC.
+
+2. run: .: (pid 2091) 2s; run: log: (pid 2046) 8s
+
+   A new PID with a small age, and the logger kept running. runsv saw its child end and started run again. curl
+   prints visit 1.
+
+3. visit 3. The two visits wrote 1 and then 2 into
+   ~/code/harmony/visits/count.txt. The restarted process read 2
+   from the file before it opened its door. The count now lives
+   outside the process, so it outlives it.
+
+4. curl prints nothing and echo $? prints 7: curl could not
+   connect, because no process listens at the port. sv status .
+   starts with  down: .: 1s, normally up  and the logger still
+   runs. After sv up, curl prints visit 4:
+   even a wanted stop did not lose the count.
+
+5. curl ends with code 7 again. runsvdir saw the link go and
+   stopped the supervisor, which stopped the service and its
+   logger. The folder ~/code/harmony/visits is untouched, with
+   your program, the log and count.txt. Its supervise folders
+   are what runsv left behind; they can stay.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does runit run to start a service?</p><details><summary>show answer</summary><p>The executable file run in the service&#x27;s folder.</p></details></div>
-<div class="quiz"><p>What do you call a program that asks a service something?</p><details><summary>show answer</summary><p>A client.</p></details></div>
-<div class="quiz"><p>Which program puts every window on your screen, with foot and Firefox as its clients?</p><details><summary>show answer</summary><p>Sway.</p></details></div>
+<div class="quiz"><p>A Python program prints a line for every request. Run in a terminal, each line shows at once. Run as a runit service with a logger, the log file stays empty for a long time. Why, and what fixes it?</p><details><summary>show answer</summary><p>To a terminal, standard output is written at each newline; to a pipe, only when a buffer of several thousand bytes is full. Under runit place 1 is a pipe to the logger, so the lines wait in the program&#x27;s memory. Start it with <code>python3 -u</code>, or print with <code>flush=True</code>.</p></details></div>
+<div class="quiz"><p>A service counts requests in a variable. Its supervisor restarts it after a crash, and the count is 0 again. Why can the new process not have the old value, and where must a value live to survive?</p><details><summary>show answer</summary><p>A process&#x27;s memory belongs to that process, and the kernel takes it all back when the process ends. The new process starts from the program&#x27;s text with fresh memory. A value that must survive has to be written outside the process: to a file or to a database.</p></details></div>
+<div class="quiz"><p>Under runit, why does a service&#x27;s <code>run</code> file start the program with <code>exec</code>, as in <code>exec python3 -u visits.py</code>?</p><details><summary>show answer</summary><p><code>exec</code> replaces the shell that reads <code>run</code> with the program, keeping the PID. The supervisor&#x27;s child is then the program itself, so the signal that <code>sv down</code> sends reaches it. Without <code>exec</code> the child is a shell, and stopping the shell leaves the real program running unwatched.</p></details></div>
+<div class="quiz"><p><code>curl http://127.0.0.1:8765/</code> ends with exit code 7 and prints nothing. What does that say about the service, as opposed to an answer with an error in it?</p><details><summary>show answer</summary><p>Code 7 means curl could not connect: no process is listening at that address and port, so the service is down or listens elsewhere. An error answer would mean the opposite: a process accepted the connection and replied, and the fault is inside the program.</p></details></div>
+<div class="quiz"><p>A tool that runs for one second and a service that runs for a month both lose 100 bytes per request to a leak. Why does it matter for only one of them?</p><details><summary>show answer</summary><p>When a process ends, the kernel takes back all its memory, leaked or not, so the tool&#x27;s leak lasts a second. The service never ends: every request adds 100 bytes that are never returned, and over a month and millions of requests the process grows until memory runs short.</p></details></div>
+<div class="quiz"><p>Under runit, a service&#x27;s output is written to a file by a second process, a logger, joined to it by a pipe. What is gained by not writing the log file from inside the service itself?</p><details><summary>show answer</summary><p>The service only prints, as any program does, and knows nothing about files or rotation. And the logger survives a crash of the service: it has already received every line that was written, and it is still there when the supervisor starts the service again.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Binding to <code>0.0.0.0</code> when <code>127.0.0.1</code> is enough: the service then answers the whole network. Bind to <code>127.0.0.1</code> for anything only you use.</li><li>A web server without <code>--directory</code>: it hands out the folder it started in. Always name the folder to share.</li><li>Forgetting to stop a test service: next time the port is taken and you read &quot;Address already in use&quot;. <code>sv down</code> it, and remove the link.</li></ul>
+<ul><li>Letting a service print through a buffer. The log is empty when you need it, and the last lines are lost when the service is stopped. Use <code>python3 -u</code>, or flush each line.</li><li>Keeping state only in variables. A restart, a crash or the next login starts the program from nothing. Write what matters to a file or a database when it changes.</li><li>Binding to <code>0.0.0.0</code> when <code>127.0.0.1</code> is enough. The service then answers every device on the network. Bind to <code>127.0.0.1</code> for anything only this PC uses.</li><li>Forgetting <code>exec</code> in <code>run</code>, or starting the program with <code>&amp;</code>. The supervisor then watches a shell that ends at once or is not the program, and starts copy after copy.</li><li>Leaving a trial service linked. It starts again at every login and holds its port, and the next program that wants the port reads &quot;Address already in use&quot;. Remove the link when you are done.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A service is an ordinary program in a loop that never ends: accept a request, answer it, wait again.</li><li>runit supplies what a terminal and you supplied before: <code>runsv</code> starts it and starts it again, and a logger on the other end of a pipe keeps its output.</li><li>Its memory does not survive a restart, so lasting state goes to a file or a database.</li><li>Its place 1 is a pipe, so output is buffered unless you turn that off.</li><li>Clients find it by address and port, and exit code 7 from curl means nobody is listening.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, which language for which job, read from your own PC.</p><button class="finish" data-id="harmony-services" data-after="harmony-memory"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the last lesson of the series: which language for which job, argued from the numbers you measured.</p><button class="finish" data-id="harmony-services" data-after="harmony-memory"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

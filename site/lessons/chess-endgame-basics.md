@@ -24,7 +24,7 @@ a position where the side to move would be fine if it could pass, and every move
 The opposition is a means. The end is a square.
 
 ```term key square
-a square for the attacking king from which the pawn promotes whatever the defender does and whoever is to move, as long as the pawn cannot simply be captured first. For a pawn on its second, third or fourth rank, and not on the a- or h-file, the key squares are the three squares two ranks in front of it.
+a square for the attacking king from which the pawn promotes whatever the defender does and whoever is to move, as long as the pawn cannot be captured first. For a pawn on its second, third or fourth rank, and not on the a- or h-file, the key squares are the three squares two ranks in front of it.
 ```
 
 A white pawn on e4 has the key squares d6, e6 and f6. So the play has a clear shape. The attacker's king walks in front of its pawn towards a key square. The defender's king stands in the way, and uses the opposition to keep the attacker out of all three. The pawn stays behind until the king has done its work.
@@ -80,11 +80,11 @@ One move in that line is the only one. After `3. e6` Black has four king moves, 
 The pawn alone. White's king is too far away to matter.
 
 ```picture
-  8  . . + + + + + .      the square of the pawn on g4:
-  7  . . + + + + + .      from g4 up to g8, and as many
-  6  . . + + + + + .      files to the side, c to g
-  5  . k + + + + + .
-  4  . . + + + + P .
+  8  . . * * * * * .      the square of the pawn on g4:
+  7  . . * * * * * .      from g4 up to g8, and as many
+  6  . . * * * * * .      files to the side, c to g
+  5  . k * * * * * .
+  4  . . * * * * P .
   3  . . . . . . . .
   2  . . . . . . . .
   1  K . . . . . . .
