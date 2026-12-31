@@ -2,109 +2,419 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The snake game and make test</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The snake game and make test</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file is committed to a git repository, and afterwards its name is written into <code>.gitignore</code>. Does git stop reporting changes to it? Why? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No. The patterns are asked only about files git does not track. This file is in the index, so git compares it at every status and never consults the list. <code>git rm --cached FILE</code> takes it out of the index and keeps it in the folder; after the next commit the pattern works.</p></details></div><div class="quiz"><p>A Rust program reads lines typed by people. A line with a mistyped number should be reported and skipped. Why is a <code>Result</code> with an error enum the right tool here, and a panic the wrong one? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>Bad input is an expected event, not a bug in the program. A <code>Result</code> lets the caller print the reason and go on with the next line, and an enum lets it tell the kinds of mistake apart. A panic would end the whole program at the first bad line.</p></details></div><div class="quiz"><p>A C program reads through a null pointer and the shell prints <code>Segmentation fault</code>. What happened at the level of the processor and the kernel? <span class="from">· <a href="c-assembly.html">What the processor is told: a look at assembly</a></span></p><details><summary>show answer</summary><p>An instruction tried to read memory at address 0, which does not belong to the program. The processor could not carry it out and handed control to the kernel, and the kernel ended the process.</p></details></div><h2 id="idea">idea</h2>
-<p>A project has one command that proves it works. In C that is often <code>make test</code>, which builds and runs the tests. Nobody has to remember the steps, so everybody runs them.</p>
-<p>C&#x27;s <code>assert</code> is the twin of Python&#x27;s. True: nothing happens. False: the program stops and says which line.</p>
-<p>A test can be small or big.</p>
-<p class="term"><dfn>unit test</dfn> a test of one small piece alone, such as one function</p>
-<p><code>assert(hits_wall(-1, 5))</code> belongs to a unit test. When it fails, you know which function is wrong. But every piece can be right, and the pieces still not fit.</p>
-<p class="term"><dfn>integration test</dfn> a test of the pieces together, such as the whole program run the way a user runs it</p>
-<p>Running <code>./snake</code> and looking at what it prints is an integration test. It says less about where a fault is, and more about whether the game works. So a project has many unit tests, which are quick, and a few integration tests.</p>
-<p><code>make</code> stops at the first command whose exit code is not 0. A failed <code>assert</code> ends that way, and so does a <code>grep</code> that finds nothing. <code>.PHONY: test</code> tells make that <code>test</code> is not a file; without it, a file named <code>test</code> would make <code>make test</code> say it is up to date, and test nothing.</p>
+<main><article><p class="label">programming · 45 min</p><h1>The snake game and make test</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A file is committed to a git repository, and afterwards its name is written into <code>.gitignore</code>. Does git stop reporting changes to it? Why? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No. The patterns are asked only about files git does not track. This file is in the index, so git compares it at every status and never consults the list. <code>git rm --cached FILE</code> takes it out of the index and keeps it in the folder; after the next commit the pattern works.</p></details></div><div class="quiz"><p>A Rust program reads lines typed by people. A line with a mistyped number should be reported and skipped. Why is a <code>Result</code> with an error enum the right tool here, and a panic the wrong one? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>Bad input is an expected event, not a bug in the program. A <code>Result</code> lets the caller print the reason and go on with the next line, and an enum lets it tell the kinds of mistake apart. A panic would end the whole program at the first bad line.</p></details></div><div class="quiz"><p>A C program reads through a null pointer and the shell prints <code>Segmentation fault</code>. What happened at the level of the processor and the kernel? <span class="from">· <a href="c-assembly.html">What the processor is told: a look at assembly</a></span></p><details><summary>show answer</summary><p>An instruction tried to read memory at address 0, which does not belong to the program. The processor could not carry it out and handed control to the kernel, and the kernel ended the process.</p></details></div><h2 id="idea">idea</h2>
+<p>Every program you wrote so far ran once: it read, worked, printed and ended. A game does not end after one answer. It goes round: it takes a key, changes its world, shows the world, and waits for the next key. The problem is that such a program tangles easily. When the code that reads a key also moves the snake and prints the board, nothing in it can be checked without playing the game by hand.</p>
+<p>The way out has two parts. The first is the shape of the loop.</p>
+<p class="term"><dfn>game loop</dfn> the loop at the centre of an interactive program. Each round has three steps, always in this order: input (read what the player did), update (change the game by its rules), draw (show the result).</p>
+<p>The second is where the game lives.</p>
+<p class="term"><dfn>state</dfn> everything a program must remember to go on from here. In this game: where the snake is, which way it moves, where the food is, the score, and whether the game is over.</p>
+<p>The whole state goes into one struct, and the three steps differ in what they may do with it. Input and update write to it. Draw only reads it: its parameter is a <code>const struct game *</code>, so the compiler refuses a draw that changes the game. Update prints nothing, so a test can call it with no screen at all.</p>
+<p>That makes testing plain. C has the twin of Python&#x27;s <code>assert</code>: after <code>#include &lt;assert.h&gt;</code>, the line <code>assert(g.len == 5);</code> does nothing when the condition is true. When it is false, it prints the file, the line and the condition, and ends the program with a failure.</p>
+<p class="term"><dfn>unit test</dfn> a test of one small piece alone, such as one function. When it fails, you know where to look.</p>
+<p class="term"><dfn>integration test</dfn> a test of the pieces together: the whole program, run the way a player runs it. It says less about where a fault is and more about whether the thing works.</p>
+<p>One command runs both kinds: <code>make test</code>. make stops at the first command that fails, so nobody has to remember the steps, and everybody runs them.</p>
+<p>This snake moves one cell for each line you type: <code>w</code>, <code>a</code>, <code>s</code> or <code>d</code> and Enter, or Enter alone to go straight on.</p>
 <h2 id="example">example</h2>
-<p>One rule of the snake game, a test for it, and a Makefile that builds and runs the test at one command. Save this as <code>game.c</code>:</p>
-<figure class="code"><figcaption>c</figcaption><pre>bool hits_wall(int x, int y)
-{
-    return x &lt; 0 || x &gt;= 40 || y &lt; 0 || y &gt;= 20;
-}</pre></figure>
-<p>And this as <code>test.c</code>:</p>
-<figure class="code"><figcaption>c</figcaption><pre>#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
+<p>The loop first, on the smallest game there is: one <code>O</code> that walks along a row of ten places. In <code>~/code/c</code>, write <code>walk.c</code>. <code>putchar</code> writes one character.</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
-bool hits_wall(int x, int y);
+struct game {
+    int x;
+    bool over;
+};
+
+static void update(struct game *g, char key)
+{
+    if (key == &#x27;a&#x27;) {
+        g-&gt;x--;
+    } else if (key == &#x27;d&#x27;) {
+        g-&gt;x++;
+    }
+    if (g-&gt;x &lt; 0 || g-&gt;x &gt; 9) {
+        g-&gt;over = true;
+    }
+}
+
+static void draw(const struct game *g)
+{
+    for (int x = 0; x &lt; 10; x++) {
+        putchar(x == g-&gt;x ? &#x27;O&#x27; : &#x27;.&#x27;);
+    }
+    putchar(&#x27;\n&#x27;);
+}
 
 int main(void)
 {
-    assert(hits_wall(-1, 5));
-    assert(!hits_wall(39, 19));
-    puts(&quot;ok&quot;);
+    struct game g = {4, false};
+    char line[16];
+    draw(&amp;g);
+    while (!g.over &amp;&amp; fgets(line, sizeof line, stdin) != nullptr) {
+        update(&amp;g, line[0]);
+        draw(&amp;g);
+    }
+    puts(g.over ? &quot;over&quot; : &quot;bye&quot;);
     return 0;
 }</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;test: test.c game.c\n\tgcc -std=c23 -o test-run test.c game.c\n\t./test-run\n&#x27; &gt; Makefile
-make test</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>gcc -std=c23 -o test-run test.c game.c
-./test-run
-ok</pre></figure>
+<p>Build it and let a pipe play: three keys, each with its line end.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -o walk walk.c
+printf &#x27;d\nd\na\n&#x27; | ./walk</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>....O.....
+.....O....
+......O...
+.....O....
+bye</pre></figure>
+<p>The first row is the start, drawn before the loop. Then each round took a key, changed <code>x</code>, and drew. When the pipe had no more lines, <code>fgets</code> gave <code>nullptr</code> and the loop ended. The program read standard input, so the same game is played by your hands or by <code>printf</code>: that is what will let <code>make</code> play the snake.</p>
+<p>Now the case that surprises. In the loop, swap the two lines, so that <code>draw(&amp;g);</code> comes before <code>update(&amp;g, line[0]);</code>. Build and run the same keys. Predict the four rows.</p>
+<figure class="code"><figcaption>output</figcaption><pre>....O.....
+....O.....
+.....O....
+......O...
+bye</pre></figure>
+<p>The game is the same as before: <code>x</code> ends at 5, and a test of <code>update</code> would pass. The screen is wrong. It shows each move one key late, and the last move never appears. Because draw only reads the state, a mistake in the order can spoil what you see and can never spoil the game itself. Put the two lines back.</p>
+<h2 id="deeper">deeper</h2>
+<p>The snake has the same loop around a larger struct:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>       +--&gt; input ------&gt; update ------&gt; draw ----+
+       |    fgets         game_turn      game_draw
+       |    one line      game_step        |      |
+       |                     |             |      |
+       |                   writes        reads    |
+       |                     v             v      |
+       |               +-----------------------+  |
+       |               | struct game           |  |
+       |               | body len dx dy food   |  |
+       |               | score over            |  |
+       |               +-----------------------+  |
+       +------------------------------------------+
+              while not over and a line arrives</pre></figure>
+<p>Keeping the state in one place buys three things.</p>
+<p>A test can build any situation. To check the wall, the test writes the head&#x27;s <code>x</code> into the struct by hand, calls one step, and reads <code>over</code>. No keys are needed to steer there, and no screen.</p>
+<p>The screen cannot disagree with the game. Draw has no memory: the same struct always gives the same picture. If <code>main</code> kept a score of its own beside the one in the struct, the two would be the same only as long as every line of code remembered to change both. The log project made the same point about its struct: a copy is a second owner with its own idea of the numbers.</p>
+<p>The game can be repeated. Update uses no clock and no chance. The food moves by a fixed rule, so the same keys always give the same game, and the integration test can name the score in advance. A game with random food would keep the seed of its random numbers in the struct for the same reason.</p>
+<p>In the Makefile the unit tests run first. They are fast and name the line that is wrong. If one fails, make stops, and the slower, vaguer test never runs. The second recipe line is a pipe, and the exit code of a pipe is that of its last command, here <code>grep -x</code>, which succeeds only when a whole line equals <code>score 1</code>.</p>
+<p>Where this simple game stops. You must press Enter, because a terminal hands a program its input line by line. Each board is printed under the last one, so the game scrolls. A game that moves by itself needs each key at once, a clock, and a way to draw over the old picture. The terminal can do all three, with modes and with codes like the colour codes of the lesson on headers. The lesson after next uses them. The loop and the struct stay as they are here.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make the project, with a <code>.gitignore</code> for the two programs it builds:</p>
+<p>Make the project. The <code>.gitignore</code> comes first, with the files that make builds again:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/snake &amp;&amp; cd ~/code/projects/snake
-git init -b main
-git config user.name &quot;Ada&quot;
-git config user.email &quot;ada@example.org&quot;
-printf &#x27;snake\ntest-run\n&#x27; &gt; .gitignore
-git add .gitignore &amp;&amp; git commit -m &quot;add .gitignore&quot;</pre></figure>
-<p>The tests first. Save this as <code>game.h</code>:</p>
+git init -q
+printf &#x27;snake\ntest-run\n*.o\n&#x27; &gt; .gitignore
+git add .gitignore &amp;&amp; git commit -q -m &quot;keep built files out of git&quot;</pre></figure>
+<p>Two files are given. <code>game.h</code> is the design: the state, and the four functions that may touch it.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#ifndef GAME_H
 #define GAME_H
 
-bool hits_wall(int x, int y);
+#define WIDTH 12
+#define HEIGHT 6
+#define MAX_LEN (WIDTH * HEIGHT)
+
+struct cell {
+    int x;
+    int y;
+};
+
+struct game {
+    struct cell body[MAX_LEN];
+    int len;
+    int dx;
+    int dy;
+    struct cell food;
+    int score;
+    bool over;
+};
+
+void game_init(struct game *g);
+void game_turn(struct game *g, char key);
+void game_step(struct game *g);
+void game_draw(const struct game *g);
 
 #endif</pre></figure>
-<p>And this as <code>test.c</code>:</p>
-<figure class="code"><figcaption>c</figcaption><pre>#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &quot;game.h&quot;
+<p><code>body[0]</code> is the head. And the <code>Makefile</code>, each recipe line starting with a Tab:</p>
+<figure class="code"><figcaption>text</figcaption><pre>CC = gcc
+CFLAGS = -std=c23 -Wall -Wextra -Werror -g
 
-int main(void)
-{
-    assert(hits_wall(-1, 5));
-    assert(hits_wall(40, 19));
-    assert(!hits_wall(39, 19));
-    puts(&quot;ok&quot;);
-    return 0;
-}</pre></figure>
-<p>Save this as <code>Makefile</code>. Each recipe line starts with a Tab, not spaces:</p>
-<figure class="code"><figcaption>text</figcaption><pre>CFLAGS = -std=c23 -Wall -Wextra -Werror
+snake: main.o game.o
+	$(CC) $(CFLAGS) -o snake main.o game.o
 
-snake: main.c game.c game.h
-	gcc $(CFLAGS) -o snake main.c game.c
+test-run: test.o game.o
+	$(CC) $(CFLAGS) -o test-run test.o game.o
 
-test: test.c game.c game.h snake
-	gcc $(CFLAGS) -o test-run test.c game.c
+main.o: main.c game.h
+	$(CC) $(CFLAGS) -c main.c
+
+game.o: game.c game.h
+	$(CC) $(CFLAGS) -c game.c
+
+test.o: test.c game.h
+	$(CC) $(CFLAGS) -c test.c
+
+test: snake test-run
 	./test-run
-	./snake | grep -x &quot;board 40 by 20&quot;
+	printf &#x27;\n\n\n\ns\na\n&#x27; | ./snake | tail -n 1 | grep -x &quot;score 1&quot;
 
-.PHONY: test</pre></figure>
-<p>Commit the three as <code>add tests</code>. Run <code>make test</code>: <code>No rule to make target</code>, as <code>game.c</code> is missing. Write <code>game.c</code>: the example&#x27;s lines, with <code>#include &quot;game.h&quot;</code> above them. Write <code>main.c</code>, a program that prints <code>board 40 by 20</code> and a newline. Run <code>make test</code> again. Commit both as <code>add code</code>. Write a <code>README.md</code> with <code>make &amp;&amp; ./snake</code> under Run and <code>make test</code> under Tests, and commit it as <code>add README</code>.</p>
-<p>Then predict: in <code>game.c</code>, change <code>&gt;= 40</code> to <code>&gt; 40</code>. Which test fails: the unit test, the integration test, or both? Run <code>make test</code>, then change it back.</p>
-<details class="hint"><summary>show hint</summary><pre>grep -x wants the whole line to match, letter for letter. Compare main.c&#x27;s text with the Makefile&#x27;s.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>game.c:
-#include &quot;game.h&quot;
+clean:
+	rm -f snake test-run *.o
 
-bool hits_wall(int x, int y)
-{
-    return x &lt; 0 || x &gt;= 40 || y &lt; 0 || y &gt;= 20;
-}
+.PHONY: test clean</pre></figure>
+<ol><li>Predict from the header alone: which of the four functions can change the game, and how does the compiler know?</li><li>Piece 1, a snake that moves. In <code>game.c</code>, write <code>game_init</code>: a snake of 5 cells in row 2, its head at x 4 and the rest to the left of it, moving right (<code>dx</code> 1, <code>dy</code> 0); the food at x 8, y 2; score 0, not over. Write <code>game_step</code> so that every cell takes the place of the one before it, from the tail forwards, and the head moves one cell on. Write <code>game_draw</code>: a top line, the rows between two <code>|</code>, a bottom line, with <code>O</code> for the head, <code>o</code> for the body and <code>*</code> for the food. For now <code>game_turn</code> only ends the game when the key is <code>q</code>. In <code>main.c</code>, write the loop of <code>walk.c</code> with turn, step and draw, and print <code>score</code> and the number after it. Run <code>make</code>, then <code>./snake &lt; /dev/null</code>.</li><li>Piece 2, the tests, before the rules. In <code>test.c</code>, write a helper <code>press(g, key)</code> that calls <code>game_turn</code> and <code>game_step</code>: one round with no input and no screen. Claim, each after a fresh <code>game_init</code>: the start is as step 2 says, and one press of <code>&#x27;\n&#x27;</code> moves the head to x 5 and the tail to x 1; with the head put at x <code>WIDTH - 1</code>, one press ends the game; the presses <code>s</code>, <code>a</code>, <code>w</code> end it, and not before the third; a press of <code>a</code> leaves <code>dx</code> at 1; four presses of <code>&#x27;\n&#x27;</code> give score 1, length 6, and the food at x 1, y 5. End with <code>puts(&quot;ok&quot;);</code>. Run <code>make test</code> and read which claim fails first.</li><li>Piece 3, the rules, one at a time until <code>./test-run</code> prints <code>ok</code>. A step that would leave the board, or land on a cell of the snake, sets <code>over</code> and moves nothing. A step onto the food adds one to <code>len</code> and to the score, then moves the food: 5 to the right and 3 down, wrapping round at the edges, again until it is not on the snake. <code>game_turn</code> sets the direction for <code>w</code>, <code>a</code>, <code>s</code>, <code>d</code>, ends the game for <code>q</code>, and refuses a turn straight back.</li><li>Run <code>make test</code> again. Before you do, work out the score for the keys in the Makefile&#x27;s last test line. Then play: <code>./snake</code>. Commit.</li><li>Predict, then break it. In the wall rule, change <code>&gt;= WIDTH</code> to <code>&gt; WIDTH</code>. Which test fails: the unit tests, the integration test, or both? Run <code>make test</code>, then change it back.</li><li>Change one thing and predict again. Take the refusal out of <code>game_turn</code>, so that every turn is accepted. What happens to a snake moving right when the player presses <code>a</code>? Which line of <code>make test</code> tells you? Put the refusal back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The loop that moves the body runs from i = len - 1 down to 1 and
+copies body[i - 1] into body[i]; then the head is written into
+body[0]. Work out the new head first and test it before anything
+moves. A helper on_snake(g, cell) serves the hit test, the food
+rule and the drawing; static in front of a function keeps it
+private to its file, as it does for a variable outside every
+function. A turn straight back has dx equal to -g-&gt;dx and dy
+equal to -g-&gt;dy. x % WIDTH wraps a number round to the range 0
+to WIDTH - 1.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Three: game_init, game_turn and game_step take a
+   struct game *. game_draw takes a const struct game *, and the
+   compiler refuses any line in it that writes through g.
 
-main.c:
-#include &lt;stdio.h&gt;
+2. ./snake &lt; /dev/null prints the first board and the score:
 
-int main(void)
-{
-    printf(&quot;board 40 by 20\n&quot;);
-    return 0;
-}
+   +------------+
+   |            |
+   |            |
+   |ooooO   *   |
+   |            |
+   |            |
+   |            |
+   +------------+
+   score 0
 
-make test then prints each command, and under them ok and board 40 by 20.
+3. test.c:
 
-With &gt; 40, the unit test fails: Assertion `hits_wall(40, 19)&#x27; failed, and make stops there. The integration test never runs. It would pass: the board is still 40 by 20.</pre></details>
+   #include &lt;assert.h&gt;
+   #include &lt;stdio.h&gt;
+   #include &quot;game.h&quot;
+
+   static void press(struct game *g, char key)
+   {
+       game_turn(g, key);
+       game_step(g);
+   }
+
+   int main(void)
+   {
+       struct game g;
+
+       game_init(&amp;g);
+       assert(g.len == 5);
+       assert(g.body[0].x == 4 &amp;&amp; g.body[0].y == 2);
+       press(&amp;g, &#x27;\n&#x27;);
+       assert(g.body[0].x == 5 &amp;&amp; g.body[0].y == 2);
+       assert(g.body[4].x == 1);
+
+       game_init(&amp;g);
+       g.body[0].x = WIDTH - 1;
+       press(&amp;g, &#x27;\n&#x27;);
+       assert(g.over);
+
+       game_init(&amp;g);
+       press(&amp;g, &#x27;s&#x27;);
+       press(&amp;g, &#x27;a&#x27;);
+       assert(!g.over);
+       press(&amp;g, &#x27;w&#x27;);
+       assert(g.over);
+
+       game_init(&amp;g);
+       press(&amp;g, &#x27;a&#x27;);
+       assert(g.dx == 1 &amp;&amp; !g.over);
+
+       game_init(&amp;g);
+       for (int i = 0; i &lt; 4; i++) {
+           press(&amp;g, &#x27;\n&#x27;);
+       }
+       assert(g.score == 1 &amp;&amp; g.len == 6);
+       assert(g.food.x == 1 &amp;&amp; g.food.y == 5);
+
+       puts(&quot;ok&quot;);
+       return 0;
+   }
+
+   With piece 1 alone, the first claim to fail is the wall:
+
+   test-run: test.c:25: main: Assertion `g.over&#x27; failed.
+   make: *** [Makefile:20: test] Aborted
+
+4. game.c:
+
+   #include &lt;stdio.h&gt;
+   #include &quot;game.h&quot;
+
+   static bool on_snake(const struct game *g, struct cell c)
+   {
+       for (int i = 0; i &lt; g-&gt;len; i++) {
+           if (g-&gt;body[i].x == c.x &amp;&amp; g-&gt;body[i].y == c.y) {
+               return true;
+           }
+       }
+       return false;
+   }
+
+   static bool outside(struct cell c)
+   {
+       return c.x &lt; 0 || c.x &gt;= WIDTH || c.y &lt; 0 || c.y &gt;= HEIGHT;
+   }
+
+   void game_init(struct game *g)
+   {
+       g-&gt;len = 5;
+       for (int i = 0; i &lt; g-&gt;len; i++) {
+           g-&gt;body[i].x = 4 - i;
+           g-&gt;body[i].y = 2;
+       }
+       g-&gt;dx = 1;
+       g-&gt;dy = 0;
+       g-&gt;food.x = 8;
+       g-&gt;food.y = 2;
+       g-&gt;score = 0;
+       g-&gt;over = false;
+   }
+
+   void game_turn(struct game *g, char key)
+   {
+       int dx = g-&gt;dx;
+       int dy = g-&gt;dy;
+       if (key == &#x27;w&#x27;) {
+           dx = 0;
+           dy = -1;
+       } else if (key == &#x27;s&#x27;) {
+           dx = 0;
+           dy = 1;
+       } else if (key == &#x27;a&#x27;) {
+           dx = -1;
+           dy = 0;
+       } else if (key == &#x27;d&#x27;) {
+           dx = 1;
+           dy = 0;
+       } else if (key == &#x27;q&#x27;) {
+           g-&gt;over = true;
+       }
+       if (dx != -g-&gt;dx || dy != -g-&gt;dy) {
+           g-&gt;dx = dx;
+           g-&gt;dy = dy;
+       }
+   }
+
+   void game_step(struct game *g)
+   {
+       if (g-&gt;over) {
+           return;
+       }
+       struct cell head = g-&gt;body[0];
+       head.x += g-&gt;dx;
+       head.y += g-&gt;dy;
+       if (outside(head) || on_snake(g, head)) {
+           g-&gt;over = true;
+           return;
+       }
+       bool eats = head.x == g-&gt;food.x &amp;&amp; head.y == g-&gt;food.y;
+       if (eats &amp;&amp; g-&gt;len &lt; MAX_LEN) {
+           g-&gt;len++;
+       }
+       for (int i = g-&gt;len - 1; i &gt; 0; i--) {
+           g-&gt;body[i] = g-&gt;body[i - 1];
+       }
+       g-&gt;body[0] = head;
+       if (eats) {
+           g-&gt;score++;
+           while (on_snake(g, g-&gt;food) &amp;&amp; g-&gt;len &lt; MAX_LEN) {
+               g-&gt;food.x = (g-&gt;food.x + 5) % WIDTH;
+               g-&gt;food.y = (g-&gt;food.y + 3) % HEIGHT;
+           }
+       }
+   }
+
+   void game_draw(const struct game *g)
+   {
+       puts(&quot;+------------+&quot;);
+       for (int y = 0; y &lt; HEIGHT; y++) {
+           putchar(&#x27;|&#x27;);
+           for (int x = 0; x &lt; WIDTH; x++) {
+               struct cell c = {x, y};
+               if (g-&gt;body[0].x == x &amp;&amp; g-&gt;body[0].y == y) {
+                   putchar(&#x27;O&#x27;);
+               } else if (on_snake(g, c)) {
+                   putchar(&#x27;o&#x27;);
+               } else if (g-&gt;food.x == x &amp;&amp; g-&gt;food.y == y) {
+                   putchar(&#x27;*&#x27;);
+               } else {
+                   putchar(&#x27; &#x27;);
+               }
+           }
+           puts(&quot;|&quot;);
+       }
+       puts(&quot;+------------+&quot;);
+   }
+
+   main.c:
+
+   #include &lt;stdio.h&gt;
+   #include &quot;game.h&quot;
+
+   int main(void)
+   {
+       struct game g;
+       game_init(&amp;g);
+       game_draw(&amp;g);
+       char line[16];
+       while (!g.over &amp;&amp; fgets(line, sizeof line, stdin) != nullptr) {
+           game_turn(&amp;g, line[0]);
+           game_step(&amp;g);
+           game_draw(&amp;g);
+       }
+       printf(&quot;score %d\n&quot;, g.score);
+       return 0;
+   }
+
+5. Four times Enter take the head from x 4 to x 8, the food:
+   score 1. Then s and a turn the snake down and back to the
+   left, and the pipe ends. make test prints the build, then:
+
+   ./test-run
+   ok
+   printf &#x27;\n\n\n\ns\na\n&#x27; | ./snake | tail -n 1 | grep -x &quot;score 1&quot;
+   score 1
+
+   The last board of that game:
+
+   +------------+
+   |            |
+   |            |
+   |     oooo   |
+   |       Oo   |
+   |            |
+   | *          |
+   +------------+
+
+6. Only the unit tests fail, at the wall claim, and make stops
+   there:
+
+   test-run: test.c:25: main: Assertion `g.over&#x27; failed.
+   make: *** [Makefile:20: test] Aborted
+
+   The integration test never runs. It would have passed: its
+   six keys never come near a wall. A test of the whole proves
+   only the path it walks.
+
+7. The head turns round into its own neck, and the game is over
+   at once. The unit test says so, and names the claim:
+
+   test-run: test.c:36: main: Assertion `g.dx == 1 &amp;&amp; !g.over&#x27;
+   failed.
+
+   printf &#x27;a\n&#x27; | ./snake ends with score 0 after one key.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command builds and runs a C project&#x27;s tests?</p><details><summary>show answer</summary><p>make test</p></details></div>
-<div class="quiz"><p>What do you call a test of one function alone?</p><details><summary>show answer</summary><p>A unit test.</p></details></div>
-<div class="quiz"><p>What do you call a test of the whole program, run as a user runs it?</p><details><summary>show answer</summary><p>An integration test.</p></details></div>
+<div class="quiz"><p>A game loop has three steps in each round: input, update, draw. A programmer puts draw before update by mistake. What does the player see, and is the state of the game wrong?</p><details><summary>show answer</summary><p>The screen shows every move one key late, and the last move is never shown. The state is right: draw only reads it, so the order of drawing can spoil the picture and cannot change the game.</p></details></div>
+<div class="quiz"><p>In a C game, the function that draws the board takes a <code>const struct game *</code>, and the functions that apply the rules take a <code>struct game *</code>. What does that difference buy?</p><details><summary>show answer</summary><p>The compiler refuses any line in the drawing function that writes to the game, so drawing can never change what happens. All changes come from the rule functions, which print nothing and can therefore be called by a test with no screen.</p></details></div>
+<div class="quiz"><p>A Makefile&#x27;s <code>test</code> target first runs a program of asserts on single functions, then pipes keys into the whole game and checks its last line. A wall check is off by one. Why might only the first of the two tests notice?</p><details><summary>show answer</summary><p>The unit test puts the snake beside the wall on purpose and checks that one rule. The integration test follows a single path of keys, and if that path never reaches a wall, it passes. A test of the whole proves only the path it walks.</p></details></div>
+<div class="quiz"><p>Why does a snake game that places its food by a fixed rule, with no random numbers, suit an automatic test better than one with random food?</p><details><summary>show answer</summary><p>With no chance and no clock, the same keys always produce the same game, so a test can state the final score in advance and compare. With random food the outcome differs from run to run, unless the seed of the random numbers is kept in the state and set by the test.</p></details></div>
+<div class="quiz"><p>In C, what does <code>assert(count == 3);</code> do when <code>count</code> is 4, and why does a <code>make test</code> that runs this program stop there?</p><details><summary>show answer</summary><p>It prints the file, the line number and the failed condition, and ends the program with a failure instead of exit code 0. make stops a recipe at the first command whose exit code is not 0, so the commands after it are not run.</p></details></div>
+<div class="quiz"><p>A program keeps the player&#x27;s score in a struct that its rules update, and also in a separate variable that the drawing code adds to. What can go wrong, and what is the cure?</p><details><summary>show answer</summary><p>The two can drift apart: any line that changes one and forgets the other makes the screen show a score the game does not have. Keep each fact in one place, the struct, and let the drawing code read it from there.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Spaces in front of a recipe line: make says <code>missing separator</code>. Start each recipe line with a Tab.</li><li>Only integration tests: one fails, and you search the whole program for the fault. Add a unit test for each piece.</li><li>A test that prints FAIL and ends with exit code 0: make goes on as if all were well. Let a failed test end with an exit code that is not 0, as <code>assert</code> does.</li></ul>
+<ul><li>Moving the snake inside the code that reads the key. The rule can then be tested only by typing. Let input set a direction, and let one update function apply the rules.</li><li>Printing from the update function. A test that calls it fills the screen, and the rules can no longer be used without a terminal. Update changes the struct, and draw prints.</li><li>Keeping a second copy of a fact, such as a score in <code>main</code> beside the one in the struct. The copies drift apart. One struct holds everything.</li><li>Only an integration test. It fails, and you search the whole program for the fault; or it passes, because its path never met the bug. Add a unit test for each rule.</li><li>A test program that prints <code>FAIL</code> and returns 0. make reads only the exit code and goes on as if all were well. Let a failed test end the way <code>assert</code> does.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A game is a loop of three steps in a fixed order: input, update, draw.</li><li>The whole state lives in one struct; input and update write it, and draw only reads it.</li><li>Because update needs no keys and no screen, a test can set up any situation in the struct, call one step and check the result.</li><li><code>make test</code> runs the fast, exact unit tests first and the test of the whole program after them, and stops at the first failure.</li><li>A program that reads standard input can be played by a pipe, which is how a whole game becomes a test.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the duplicate finder and its benchmark.</p><button class="finish" data-id="proj-snake" data-after="proj-habits"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the duplicate finder, where the question is not whether the program is right but where its time goes, and you measure before you change anything.</p><button class="finish" data-id="proj-snake" data-after="proj-habits"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,54 +2,99 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Your server answers htmx</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 30 min</p><h1>Your server answers htmx</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A button has the attributes <code>hx-get=&quot;today.html&quot;</code> and <code>hx-target=&quot;#day&quot;</code>, and the page loads the htmx script. Describe what happens from the click to the changed page. <span class="from">· <a href="htmx-first.html">htmx swaps a part</a></span></p><details><summary>show answer</summary><p>A click listener that htmx added runs. It sends a GET for <code>today.html</code> with the header <code>HX-Request: true</code>, parses the answer as HTML, finds the element with the id <code>day</code>, and replaces what is inside it with the answer. No page is loaded and the address stays.</p></details></div><div class="quiz"><p>In JavaScript, <code>1 == &quot;1&quot;</code> is true and <code>1 === &quot;1&quot;</code> is false. What is the difference between the two signs? <span class="from">· <a href="js-values-functions.html">JavaScript, the language: values and functions</a></span></p><details><summary>show answer</summary><p><code>==</code> converts one side to the type of the other before it compares, so the string becomes the number 1. <code>===</code> converts nothing: the values must have the same type and the same value. That is why <code>===</code> is the one to write.</p></details></div><div class="quiz"><p>Connection A has changed a row inside a transaction and has not committed. What does connection B get when it reads that row, and what when it tries to UPDATE it? <span class="from">· <a href="sql-transactions.html">BEGIN, COMMIT, ROLLBACK: all or nothing</a></span></p><details><summary>show answer</summary><p>Reading, B sees the row as it was at the last commit, at once: the new copy is not accepted until A commits. Its UPDATE waits until A&#x27;s transaction ends, then works from whatever was committed.</p></details></div><h2 id="idea">idea</h2>
-<p>FastAPI turns Python functions into a web server&#x27;s answers. <code>app = FastAPI()</code> makes the app. <code>@app.get(&quot;/books&quot;)</code> above a function says: a GET for <code>/books</code> runs it, and what it returns is the answer.</p>
-<p class="term"><dfn>FastAPI</dfn> a Python library: each function marked with <code>@app.get</code> or <code>@app.post</code> answers one path.</p>
-<p class="term"><dfn>decorator</dfn> a line starting with @ above a def; it hands the function to something, here to the app.</p>
-<p>uvicorn is the server that runs the app: <code>uvicorn app:app</code> means the file <code>app.py</code>, the name <code>app</code> in it. It listens on port 8000 until you press <code>Ctrl+C</code>.</p>
-<p><code>response_class=HTMLResponse</code> sends the string as HTML, not as JSON. The answer is a part of a page, made for htmx to swap in. <code>escape</code> from Python&#x27;s <code>html</code> module turns <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> and quotes into text, as textContent does in the browser: no title can become an element, so no XSS.</p>
-<p><code>StaticFiles</code> makes the app serve a folder&#x27;s files too: your pages, <code>style.css</code>, <code>htmx.min.js</code>. Mounted at <code>/</code>, it answers whatever no function does, so put it last:</p>
-<figure class="code"><figcaption>python</figcaption><pre>app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;, html=True))</pre></figure>
-<p class="term"><dfn>StaticFiles</dfn> serves a folder&#x27;s files as they are; <code>html=True</code> answers <code>/</code> with index.html.</p>
-<p>The app lives in its own folder, beside the site, not in it. StaticFiles hands out every file in its folder, and your code should not be one of them.</p>
-<p>A request that changes something on the server is a POST, and htmx sends one with <code>hx-post</code>. A GET only reads; a browser may send it again by itself.</p>
+<main><article><p class="label">programming · 32 min</p><h1>Your server answers htmx</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A button has the attributes <code>hx-get=&quot;today.html&quot;</code> and <code>hx-target=&quot;#day&quot;</code>, and the page loads the htmx script. Describe what happens from the click to the changed page. <span class="from">· <a href="htmx-first.html">htmx swaps a part</a></span></p><details><summary>show answer</summary><p>A click listener that htmx added runs. It sends a GET for <code>today.html</code> with the header <code>HX-Request: true</code>, parses the answer as HTML, finds the element with the id <code>day</code>, and replaces what is inside it with the answer. No page is loaded and the address stays.</p></details></div><div class="quiz"><p>In JavaScript, <code>1 == &quot;1&quot;</code> is true and <code>1 === &quot;1&quot;</code> is false. What is the difference between the two signs? <span class="from">· <a href="js-values-functions.html">JavaScript, the language: values and functions</a></span></p><details><summary>show answer</summary><p><code>==</code> converts one side to the type of the other before it compares, so the string becomes the number 1. <code>===</code> converts nothing: the values must have the same type and the same value. That is why <code>===</code> is the one to write.</p></details></div><div class="quiz"><p>Connection A has changed a row inside a transaction and has not committed. What does connection B get when it reads that row, and what when it tries to UPDATE it? <span class="from">· <a href="sql-transactions.html">BEGIN, COMMIT, ROLLBACK: all or nothing</a></span></p><details><summary>show answer</summary><p>Reading, B sees the row as it was at the last commit, at once: the new copy is not accepted until A commits. Its UPDATE waits until A&#x27;s transaction ends, then works from whatever was committed.</p></details></div><h2 id="idea">idea</h2>
+<p><code>http.server</code> hands out files. It ignored the <code>HX-Request</code> header and refused a POST. Your books are not in a file: they are rows in PostgreSQL, and a list of them has to be made at the moment someone asks. The problem: a server that runs your code for a path, and answers htmx with a piece of HTML made from the database.</p>
+<p>You wrote such a server by hand. <code>tiny.py</code> read a request from a socket and wrote a status line, headers and a body. Two programs take that work over now.</p>
+<p class="term"><dfn>uvicorn</dfn> a web server for Python programs. It listens on a port, reads each HTTP request from the socket, hands it to your app, and writes the app&#x27;s answer back with a correct head. <code>uvicorn app:app</code> means: the file <code>app.py</code>, and the name <code>app</code> in it.</p>
+<p class="term"><dfn>FastAPI</dfn> a Python library for the app itself. <code>app = FastAPI()</code> makes the app, and a decorator ties a function to a method and a path: <code>@app.get(&quot;/books&quot;)</code> above a function says that a GET for <code>/books</code> is answered with what the function returns.</p>
+<p>The function returns a string, and <code>response_class=HTMLResponse</code> sends it with <code>Content-Type: text/html</code>. Left out, FastAPI would send the value as JSON. The string is a piece of a page, made for htmx to swap in.</p>
+<p>That string is built from data, and an old danger returns in a third form: a title pasted into HTML is parsed as HTML.</p>
+<p class="term"><dfn>escape</dfn> <code>escape</code> from Python&#x27;s <code>html</code> module replaces the signs that mean something in HTML: <code>&lt;</code> becomes <code>&amp;lt;</code> and <code>&amp;</code> becomes <code>&amp;amp;</code>. The browser then shows the sign and builds no element.</p>
+<p>The same app hands out the files of your site. <code>app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;, html=True))</code> answers every path that no function took with the file of that name, and <code>/</code> with <code>index.html</code>. Pages and pieces then come from one origin. The app lives in a folder of its own beside the site, because a folder that is handed out file by file is no place for code.</p>
+<p>A request that changes something is a POST, and htmx sends one with <code>hx-post</code>. A GET only reads, and a browser may repeat it without asking.</p>
+<p>Both libraries come with uv, as a project. <code>uv add</code> fetches a package and notes it in the folder&#x27;s <code>pyproject.toml</code>, and <code>uv run</code> starts a program with those packages at hand.</p>
 <h2 id="example">example</h2>
-<p>The bookshelf database from the SQL lessons must be running. Find the service&#x27;s name and its state:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>/bin/ls /etc/sv | grep postgres
-sudo sv status postgresql18</pre></figure>
-<p>If it says <code>down</code> or <code>fail</code>, or the name differs, follow the SQL lessons to start it. Then make a project for the server and add its packages with uv:</p>
+<p>Make the project. The last command needs the internet once:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/shelf-server &amp;&amp; cd ~/code/shelf-server
 uv init --bare
 uv add fastapi uvicorn &quot;psycopg[binary]&quot;</pre></figure>
-<p>Write <code>app.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>from html import escape
-
-import psycopg
-from fastapi import FastAPI
+<p>A first app, with no database yet. It keeps one number. Save it as <code>stamps.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
+state = {&quot;stamps&quot;: 0}
 
 
-@app.get(&quot;/books&quot;, response_class=HTMLResponse)
-def books():
-    items = []
-    with psycopg.connect() as conn:
-        for (title,) in conn.execute(&quot;SELECT title FROM shelf.books ORDER BY title&quot;):
-            items.append(f&quot;&lt;li&gt;{escape(title)}&lt;/li&gt;&quot;)
-    return &quot;\n&quot;.join(items)</pre></figure>
-<p>Stop any <code>python3 -m http.server</code> still on port 8000 with <code>Ctrl+C</code>. Run the app in one terminal, and ask it from another:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>uv run uvicorn app:app
-python3 -c &quot;import urllib.request as u; print(u.urlopen(&#x27;http://localhost:8000/books&#x27;).read().decode())&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>&lt;li&gt;Kokoro&lt;/li&gt;
-&lt;li&gt;Musashi&lt;/li&gt;
-&lt;li&gt;Snow Country&lt;/li&gt;</pre></figure>
+@app.get(&quot;/stamps&quot;, response_class=HTMLResponse)
+def show():
+    return f&quot;Stamps: {state[&#x27;stamps&#x27;]}&quot;
+
+
+@app.post(&quot;/stamps&quot;, response_class=HTMLResponse)
+def stamp():
+    state[&quot;stamps&quot;] += 1
+    return f&quot;Stamps: {state[&#x27;stamps&#x27;]}&quot;
+
+
+app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;, html=True))</pre></figure>
+<p>One path, two functions: the method decides. In <code>~/code/web</code>, save the page that uses them as <code>stamps.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Stamps&lt;/title&gt;
+  &lt;script src=&quot;htmx.min.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Stamps&lt;/h1&gt;
+  &lt;p&gt;&lt;button hx-post=&quot;/stamps&quot; hx-target=&quot;#total&quot;&gt;Stamp&lt;/button&gt;
+     &lt;output id=&quot;total&quot; hx-get=&quot;/stamps&quot; hx-trigger=&quot;load&quot;&gt;&lt;/output&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>Stop any <code>http.server</code> that still holds port 8000 with <code>Ctrl+C</code>. Start the app in one terminal, and ask it from a second:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/shelf-server
+uv run uvicorn stamps:app</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -i http://127.0.0.1:8000/stamps
+curl -X POST http://127.0.0.1:8000/stamps</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>HTTP/1.1 200 OK
+date: Thu, 31 Dec 2026 12:59:14 GMT
+server: uvicorn
+content-length: 9
+content-type: text/html; charset=utf-8
+
+Stamps: 0
+Stamps: 1</pre></figure>
+<p><code>curl -i</code> shows the head of the answer. Your function returned nine characters, with no newline at the end, so your prompt follows them on the same line. Everything above them was written by uvicorn and FastAPI: the status line, the length, the type. The POST ran the other function, and the number went up.</p>
+<p>Now the case that surprises. Open <code>http://127.0.0.1:8000/stamps.html</code> in Firefox. Predict what the page says before you touch it. It says <code>Stamps: 1</code>: the stamp that curl made. Press the button three times, and reload: <code>Stamps: 4</code>. In the lesson on modules a reload set the count to zero, because the number lived in a variable of the page. This number lives in a variable of the server, one for everybody. Firefox, curl and a second tab all see and change the same count. Stop the server with <code>Ctrl+C</code> and start it again: <code>Stamps: 0</code>. A variable of the server lives as long as the server&#x27;s process, and no longer.</p>
+<h2 id="deeper">deeper</h2>
+<p>One press of the button, through the three layers:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Firefox                    uvicorn               stamps.py
+
+ POST /stamps HTTP/1.1  -&gt;  reads the request -&gt;  POST and /stamps:
+ HX-Request: true           from the socket       stamp() is called
+                                                  and returns
+                                                  &quot;Stamps: 2&quot;
+ HTTP/1.1 200 OK        &lt;-  writes the head   &lt;-  HTMLResponse sets
+ content-type: text/html    and the body          type and length
+ content-length: 9
+
+ Stamps: 2
+ htmx puts it inside #total</pre></figure>
+<p>The app is a list of entries, each a method, a path and a function, in the order the file made them. For a request the list is walked from the top, and the first entry that fits answers. A path that no function has falls through to the mount, which fits everything. That is why the mount stands last: a function written under it is never reached. A path with a function but the wrong method gets <code>405 Method Not Allowed</code>, and a path that is neither a function nor a file gets a 404.</p>
+<p>Where does state belong? You have now seen three places. A variable of the page dies with a reload. A variable of the server is shared by everyone and dies with a restart. A row in the database survives both, which is why <code>app.py</code> in the exercise keeps nothing in memory and asks PostgreSQL at every request.</p>
+<p>The variable has a second fault. uvicorn can take a new request while an older one is still being answered, and FastAPI runs each plain <code>def</code> in a thread of a pool. Two requests then run <code>state[&quot;stamps&quot;] += 1</code> side by side: the race of the lesson on threads. A database was built for many writers at once, with transactions.</p>
+<p><code>escape</code> is to HTML what the placeholder is to SQL and <code>textContent</code> to the DOM. In all three, text from outside is about to be put into a language that would parse it. A title of <code>&lt;b&gt;Kokoro</code> shows what happens without it: the parser opens a <code>b</code>, never finds its end, and by the repair rule you know it opens the <code>b</code> again for every item that follows.</p>
+<p>A path can hold a value. <code>@app.get(&quot;/books/{book_id}&quot;)</code> above <code>def one(book_id: int)</code> hands the function that part of the path as an int. For <code>/books/abc</code> the function is not called at all, and FastAPI answers <code>422</code> with a note that says which value was wrong. The type hint is checked here, by the library.</p>
+<p>When a function raises an exception, the answer is <code>500 Internal Server Error</code> and the traceback is in uvicorn&#x27;s terminal. htmx swaps nothing for a 4 or a 5, so the page shows an empty list and the terminal shows why.</p>
 <h2 id="exercise">exercise</h2>
-<p>Make the server send your reading list, and the site ask for it.</p>
-<ul><li>In <code>app.py</code>, put the query from <code>progress.py</code> (the SQL lessons) in a string in three quotes: each book&#x27;s id, title, author and percent, with a LEFT JOIN to <code>shelf.reads</code> so a book with no reads stays.</li><li>Make <code>books()</code> return an li per book, like <code>&lt;li&gt;Kokoro, Natsume Soseki: 50 %&lt;/li&gt;</code>, or <code>not started</code> when the percent is None. Escape the title and the author.</li><li>Import <code>StaticFiles</code> from <code>fastapi.staticfiles</code> and add the mount line from the idea at the end.</li><li>In <code>~/code/web/index.html</code>, give the list <code>hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;</code>.</li><li>In <code>~/code/web/main.js</code>, delete from the line <code>const response = await fetch</code> to the end. Delete <code>books.json</code>: the database is the truth now.</li></ul>
-<p>Stop uvicorn with <code>Ctrl+C</code>, start it again, and open <code>http://localhost:8000</code>. Guess first: what does Snow Country say?</p>
-<details class="hint"><summary>show hint</summary><pre>A book with no reads has no max(page), so its percent is NULL in SQL and None in Python.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>app.py:
+<p>Work in <code>~/code/shelf-server</code>. If psql cannot connect, start the database first with <code>sudo sv up postgresql18</code>.</p>
+<ol><li>Write <code>app.py</code>. Import <code>escape</code>, <code>psycopg</code>, <code>FastAPI</code>, <code>HTMLResponse</code> and <code>StaticFiles</code>, and make the app. Put the query of <code>progress.py</code> from <code>~/code/sql</code> into a string named <code>query</code>. Write <code>books()</code> for a GET of <code>/books</code>: it connects with <code>psycopg.connect(&quot;host=/tmp&quot;)</code>, and returns one line for each row, like <code>&lt;li&gt;Kokoro, Natsume Soseki: 50 %&lt;/li&gt;</code>, or <code>not started</code> when the percent is None, joined by <code>&quot;\n&quot;</code>. Escape the title and the author. End with the mount line of the example.</li><li>Stop the stamps server and start yours: <code>uv run uvicorn app:app</code>. Predict the three lines, then run <code>curl -s http://127.0.0.1:8000/books</code>.</li><li>Make the site ask. In <code>~/code/web/index.html</code>, give the list two attributes: <code>&lt;ul id=&quot;books&quot; hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;</code>. In <code>main.js</code>, delete everything from the line <code>function line(book) {</code> to the end, and delete the file <code>books.json</code>: the database is the one place of truth now. Open <code>http://127.0.0.1:8000</code> and read the server&#x27;s terminal. Which request came last?</li><li>Change the data and predict. In psql, run the statement below, and reload the page. What does Kokoro&#x27;s line say? Did the server need a restart?</li><li>Attack your page. In psql: <code>UPDATE shelf.books SET title = &#x27;&lt;b&gt;Kokoro&#x27; WHERE title = &#x27;Kokoro&#x27;;</code>. Predict, then reload. Then take both <code>escape</code> calls out of <code>app.py</code>, restart the server, and reload. What is bold? Put them back and restart.</li><li>Predict the status, then run <code>curl -si -X POST http://127.0.0.1:8000/books | head -n 1</code>.</li><li>Run <code>psql -q -f ~/code/sql/bookshelf.sql</code>: the shelf is back to its three books.</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>INSERT INTO shelf.reads (book_id, page)
+VALUES ((SELECT id FROM shelf.books WHERE title = &#x27;Kokoro&#x27;), 150);</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>The loop of progress.py is the loop you need, with append in place of print. For step 3, the page has to arrive and be parsed before htmx can see the attribute. For step 5, the b is never closed: think of the repair rule for an em that is still open when its paragraph ends.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. app.py:
 
 from html import escape
 
@@ -61,11 +106,11 @@ from fastapi.staticfiles import StaticFiles
 app = FastAPI()
 
 query = &quot;&quot;&quot;
-SELECT b.id, b.title, a.name, max(r.page) * 100 / b.pages
+SELECT b.title, a.name, max(r.page) * 100 / b.pages
 FROM shelf.books b
 JOIN shelf.authors a ON a.id = b.author_id
 LEFT JOIN shelf.reads r ON r.book_id = b.id
-GROUP BY b.id, b.title, a.name, b.pages
+GROUP BY b.id, a.id
 ORDER BY b.title
 &quot;&quot;&quot;
 
@@ -73,27 +118,57 @@ ORDER BY b.title
 @app.get(&quot;/books&quot;, response_class=HTMLResponse)
 def books():
     items = []
-    with psycopg.connect() as conn:
-        for book_id, title, author, percent in conn.execute(query):
-            done = &quot;not started&quot; if percent is None else f&quot;{percent} %&quot;
-            items.append(f&quot;&lt;li&gt;{escape(title)}, {escape(author)}: {done}&lt;/li&gt;&quot;)
+    with psycopg.connect(&quot;host=/tmp&quot;) as conn:
+        for title, author, percent in conn.execute(query):
+            if percent is None:
+                done = &quot;not started&quot;
+            else:
+                done = f&quot;{percent} %&quot;
+            line = f&quot;{escape(title)}, {escape(author)}: {done}&quot;
+            items.append(f&quot;&lt;li&gt;{line}&lt;/li&gt;&quot;)
     return &quot;\n&quot;.join(items)
 
 
 app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;, html=True))
 
-In index.html:
+2. &lt;li&gt;Kokoro, Natsume Soseki: 50 %&lt;/li&gt;
+   &lt;li&gt;The Sound of Waves, Yukio Mishima: not started&lt;/li&gt;
+   &lt;li&gt;The Tale of Genji, Murasaki Shikibu: 10 %&lt;/li&gt;
 
-    &lt;ul id=&quot;books&quot; hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;
+3. main.js is back to its first eight lines, the stamp. On a
+   first load the terminal shows GET / and then the stylesheet,
+   htmx.min.js, main.js and the seal. Later loads show fewer of
+   these, some with a 304, because Firefox keeps copies. GET
+   /books comes after them every time, with a 200: it is never
+   kept, and the page had to be parsed and htmx had to run
+   before anything could ask for the list. The files fell
+   through to the mount, and one request reached your function.
 
-Snow Country says &quot;not started&quot;. The page came from FastAPI, the list from your database.</pre></details>
+4. Kokoro, Natsume Soseki: 60 %. No restart: books() asks the
+   database at every request. A change to app.py is different:
+   uvicorn read the file once, when it started.
+
+5. With escape the line reads &lt;b&gt;Kokoro, Natsume Soseki: 60 %
+   with the signs shown, and nothing is bold: the server sent
+   &amp;lt;b&amp;gt;Kokoro. Without escape the whole list is bold. The
+   parser opened a b in the first item and, since it was never
+   closed, opened it again for the two items after it. A title
+   could as well hold a script.
+
+6. HTTP/1.1 405 Method Not Allowed. The path has a function,
+   but only for GET.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Fill the gap: <code>@app.___(&quot;/books&quot;)</code> answers a GET for <code>/books</code>.</p><details><summary>show answer</summary><p><code>get</code></p></details></div>
-<div class="quiz"><p>Which htmx attribute sends a request that changes something?</p><details><summary>show answer</summary><p><code>hx-post</code></p></details></div>
-<div class="quiz"><p>Which function turns <code>&lt;</code> into text before it goes into HTML?</p><details><summary>show answer</summary><p><code>escape</code>, from Python&#x27;s <code>html</code> module.</p></details></div>
+<div class="quiz"><p>A FastAPI function for <code>/books</code> returns a string of <code>li</code> lines, and the page&#x27;s list has <code>hx-get=&quot;/books&quot; hx-trigger=&quot;load&quot;</code>. Follow one opening of the page: which requests are made, in which order, and who answers each?</p><details><summary>show answer</summary><p>First the browser asks for the page and then for its stylesheet, scripts and pictures. No function has those paths, so the mounted static files answer them. When htmx has loaded it finds the attribute and sends a GET for <code>/books</code>. That path has a function, which asks the database and returns the lines, and htmx puts them inside the list.</p></details></div>
+<div class="quiz"><p>A server keeps a counter in a Python variable and a page shows it. A reload of the page keeps the count, but a restart of the server resets it. Explain both, and name the place for a count that must survive.</p><details><summary>show answer</summary><p>The variable belongs to the server&#x27;s process, not to the page: a reload builds a new page and asks the same process again. A restart starts a new process with fresh variables. A value that must survive goes into the database, which keeps it on the disk.</p></details></div>
+<div class="quiz"><p>A Python web function builds <code>f&quot;&lt;li&gt;{title}&lt;/li&gt;&quot;</code> from a database row, and one title is <code>&lt;b&gt;Kokoro</code>. What does the browser do with the list, and which function prevents it?</p><details><summary>show answer</summary><p>It parses the title as HTML: a <code>b</code> element opens and is never closed, so that item and the items after it are bold. A title could hold a script in the same way. <code>html.escape(title)</code> turns <code>&lt;</code> into <code>&amp;lt;</code>, and the browser shows the signs as text.</p></details></div>
+<div class="quiz"><p>In a FastAPI app, why does the line <code>app.mount(&quot;/&quot;, StaticFiles(...))</code> stand at the end of the file, after every function with a path of its own?</p><details><summary>show answer</summary><p>The app tries its entries in the order they were made and stops at the first that fits. A mount at <code>/</code> fits every path. Placed first, it would answer every request by looking for a file, and no function below it would ever be called.</p></details></div>
+<div class="quiz"><p>A page should let a visitor change something on the server, such as adding a stamp. Why is that request a POST and not a GET?</p><details><summary>show answer</summary><p>A GET means &quot;give me&quot; and must change nothing, because browsers repeat GETs freely: on a reload, from the history, or to fetch a page ahead of time. A POST means &quot;take this&quot;. The browser does not repeat it without asking, and a server ties the changing function to that method only.</p></details></div>
+<div class="quiz"><p>A server function that worked yesterday now gives an empty list on the page, and nothing on the page says why. Where do you look, and why does the page stay silent?</p><details><summary>show answer</summary><p>In the terminal of the server and with <code>curl -i</code> on the path. An exception in the function gives a 500, and the traceback is printed where the server runs. htmx swaps nothing into the page for a status of class 4 or 5, so the list stays as it was: empty.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>The mount line above <code>@app.get</code>: StaticFiles answers <code>/books</code> first, with a 404. Mount last.</li><li>&quot;address already in use&quot;: another server still runs on port 8000, often <code>python3 -m http.server</code>. Stop it with <code>Ctrl+C</code> in its terminal.</li><li>A title put into the li without <code>escape</code>: a book named <code>&lt;b&gt;</code> turns the rest of the list bold, and a worse title could run a script.</li><li>Running <code>uvicorn</code> without <code>uv run</code>: the shell may not find it, or finds one without your packages. Run it inside the project with <code>uv run</code>.</li></ul>
+<ul><li>The mount line above a function. The static files answer first, with a 404, and the function is never called. The mount is the last line.</li><li>&quot;address already in use&quot; at the start. Another server still holds port 8000, often <code>python3 -m http.server</code>. Stop it with <code>Ctrl+C</code> in its terminal.</li><li>Changing <code>app.py</code> and reloading the page. uvicorn read the file when it started. Stop it and start it again.</li><li>Running <code>uvicorn</code> without <code>uv run</code>. The shell does not find it, because uv keeps it inside the project. Start it with <code>uv run</code>, in the project&#x27;s folder.</li><li>A value put into HTML without <code>escape</code>. Every value that comes from outside is escaped, the ones you typed yourself included.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>uvicorn speaks HTTP on the socket, and FastAPI calls the function that fits the method and the path. Your function only returns the body.</li><li>For htmx the body is a piece of HTML, built on the server and escaped value by value.</li><li>Paths with no function fall through to the mounted folder, so the mount comes last.</li><li>State lives in the page, in the server&#x27;s process or in the database, and only the database survives a reload and a restart.</li><li>A GET reads and may be repeated. A POST changes.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a project where the authors on the page are counted live by the database.</p><button class="finish" data-id="htmx-fastapi" data-after="htmx-first"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the server&#x27;s counter was one for everybody, so cookies show how a server tells one browser from the next.</p><button class="finish" data-id="htmx-fastapi" data-after="htmx-first"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

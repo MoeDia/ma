@@ -2,32 +2,133 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Check, checkmate and stalemate</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 15 min</p><h1>Check, checkmate and stalemate</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Your king has moved once and returned to its square. May you castle later? <span class="from">· <a href="chess-pieces.html">How the pieces move</a></span></p><details><summary>show answer</summary><p>No. Castling needs a king and a rook that have never moved in the game.</p></details></div><div class="quiz"><p>Why are Sway and foot written in C? <span class="from">· <a href="harmony-which-language.html">Harmony, which language for which job</a></span></p><details><summary>show answer</summary><p>They draw every frame and answer every key, so they must be fast.</p></details></div><div class="quiz"><p>Someone wants to put the day&#x27;s task, &quot;fix the login bug&quot;, into the project&#x27;s <code>CLAUDE.md</code>. Why is that the wrong place, and where does it belong? <span class="from">· <a href="agents-claude-md.html">CLAUDE.md, the page Claude reads first</a></span></p><details><summary>show answer</summary><p>The file is read in every session from then on. Tomorrow the line is out of date, and it steers every later session towards a bug that is gone. A task is true once, so it belongs in the request that starts the session.</p></details></div><h2 id="idea">idea</h2>
-<p>A king is in <strong>check</strong> when an enemy piece attacks it. You must get out of check at once; no other move is legal. There are exactly three ways:</p>
-<ol><li><strong>Move the king</strong> to a square that is not attacked.</li><li><strong>Block</strong> the attack by putting a piece between (impossible against a knight or a pawn, or an attacker right next to the king).</li><li><strong>Capture</strong> the checking piece.</li></ol>
-<p>If none of the three works, it is <strong>checkmate</strong> and the game is over: the side that gave mate wins. The king is never actually captured.</p>
-<p><strong>Stalemate</strong> is different: the side to move is *not* in check but has no legal move. Stalemate is a draw. It matters most when you are winning: with a big material advantage, a careless move that leaves the opponent no legal move throws the win away.</p>
-<p>Other draws: both players agree; the same position appears three times with the same player to move; fifty moves by each side pass with no capture and no pawn move; or neither side has enough pieces left to give mate (for example king against king, or king and bishop against king).</p>
-<p>When the opponent checks you, check all three ways out before you choose. The best answer is often a capture or a block, not a king move.</p>
+<main><article><p class="label">chess · 25 min</p><h1>Check, checkmate and stalemate</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In chess, a rook and a bishop both slide as far as their line is free. Why is the rook counted as 5 points and the bishop as 3? <span class="from">· <a href="chess-pieces.html">How the pieces move</a></span></p><details><summary>show answer</summary><p>Reach. A rook attacks 14 squares from any square of an empty board and can get to all 64. A bishop attacks between 7 and 13 depending on how near the edge it stands, and it can never leave the 32 squares of its own colour.</p></details></div><div class="quiz"><p>Why are Sway and foot written in C? <span class="from">· <a href="harmony-which-language.html">Harmony, which language for which job</a></span></p><details><summary>show answer</summary><p>They draw every frame and answer every key, so they must be fast.</p></details></div><div class="quiz"><p>You finished fixing a bug in a Claude Code session and now want help with an unrelated feature. Should you type <code>/compact</code> or <code>/clear</code>, and why? <span class="from">· <a href="agents-context.html">Context: what Claude knows right now</a></span></p><details><summary>show answer</summary><p><code>/clear</code>. A summary of the bug hunt is of no use to the new job, and it would still take room and pull the model&#x27;s answers towards the old topic. <code>/compact</code> is for going on with the same job when its context is too full.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson ended with attacks: the squares a piece could capture on. One rule turns attacks into a game.</p>
+<p class="term"><dfn>legal move</dfn> a move the rules allow: the piece moves as its kind moves, and after the move the mover&#x27;s own king is not attacked. A move that leaves your own king under attack, or puts it there, does not exist.</p>
+<p class="term"><dfn>check</dfn> a king is in check when an enemy piece attacks it. The side in check has to end the attack with its very next move, because any other move would not be legal.</p>
+<p>An attack has three parts: the piece that attacks, the line it attacks along, and the square it aims at. So there are exactly three ways out of a check, one for each part:</p>
+<ol><li><strong>Capture</strong> the checking piece.</li><li><strong>Block</strong> the line, by putting a piece between the checker and the king.</li><li><strong>Move</strong> the king to a square that is not attacked.</li></ol>
+<p>A knight, a pawn, and any piece that stands right next to the king have no square between themselves and the king, so their checks cannot be blocked. When two pieces give check at once, one capture or one block ends only one of the two attacks, so only a king move is left.</p>
+<p>Now ask two questions about the side whose turn it is. Is its king attacked? Does it have any legal move? The second question has a special name for each answer to the first.</p>
+<p class="term"><dfn>checkmate</dfn> the side to move is in check and has no legal move. The game is over and that side has lost. The king is never really captured: the game stops one move before.</p>
+<p class="term"><dfn>stalemate</dfn> the side to move is not in check and has no legal move. The game is over and it is a draw.</p>
+<p>The two differ in one fact only: whether the king is attacked at this moment. That is why the player who is far ahead has to be the careful one. Taking the last free square from a king that is not in check ends the game as a draw.</p>
 <h2 id="example">example</h2>
-<p>The back rank mate. Black&#x27;s king is walled in by its own pawns:</p>
-<figure class="code"><figcaption>text</figcaption><pre>6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1</pre></figure>
-<p>White plays <code>1. Ra8#</code>. The rook attacks g8 along the 8th rank. The king cannot move (f7, g7 and h7 hold its own pawns, f8 and h8 are on the rook&#x27;s rank), nothing can block, and nothing can capture the rook. Checkmate.</p>
+<p>Black&#x27;s king stands behind its own three pawns. It is White&#x27;s move.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . k .
+7  . . . . . p p p
+6  . . . . . . . .
+5  . . . . . . . .
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . . . . . .
+1  R . . . . . K .
+   a b c d e f g h
+
+6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1</pre></figure>
+<p>White plays <code>1. Ra8</code>. The rook now attacks every square of the 8th rank up to the king, so it is check. Go through the three ways out. Capture: no black piece attacks a8. Block: Black has nothing that can reach a square between a8 and g8. Move: f8 and h8 are on the rook&#x27;s rank, and f7, g7 and h7 hold Black&#x27;s own pawns. Nothing works, so the move is written <code>1. Ra8#</code>: checkmate.</p>
+<p>Now three boards, each with one thing changed. Before you read on, say for each whether <code>1. Ra8</code> is still mate, and which of the three ways has opened.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . k .       8  . . . . . . k .       8  . . . . . . k .
+7  . . . . . p p .       7  . . . . b p p p       7  . . . . . p p p
+6  . . . . . . . p       6  . . . . . . . .       6  . . . . . . . .
+5  . . . . . . . .       5  . . . . . . . .       5  . . . . . . . .
+4  . . . . . . . .       4  . . . . . . . .       4  . . . . b . . .
+3  . . . . . . . .       3  . . . . . . . .       3  . . . . . . . .
+2  . . . . . . . .       2  . . . . . . . .       2  . . . . . . . .
+1  R . . . . . K .       1  R . . . . . K .       1  R . . . . . K .
+   a b c d e f g h          a b c d e f g h          a b c d e f g h
+
+6k1/5pp1/7p/8/8/8/8/R5K1 w - - 0 1
+6k1/4bppp/8/8/8/8/8/R5K1 w - - 0 1
+6k1/5ppp/8/8/4b3/8/8/R5K1 w - - 0 1</pre></figure>
+<p>Left: the pawn stands on h6, so h7 is empty and not attacked. <code>1. Ra8+ Kh7</code> is Black&#x27;s one legal move, and the king has moved out. Middle: a bishop on e7 can step between, <code>1... Bf8</code> or <code>1... Bd8</code>. Those two blocks are Black&#x27;s only legal moves. Right: the bishop on e4 looks along the diagonal d5, c6, b7 to a8, and <code>1... Bxa8</code> captures the checker. In each board exactly one of the three ways exists, and one is enough.</p>
+<p>The case that surprises is a king with no move and no check. It is Black&#x27;s move:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . . k
+7  . . . . . Q . .
+6  . . . . . . K .
+5  . . . . . . . .
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . . . . . .
+1  . . . . . . . .
+   a b c d e f g h
+
+7k/5Q2/6K1/8/8/8/8/8 b - - 0 1</pre></figure>
+<p>The queen attacks g8 and g7, the queen and the king both attack h7, and nothing attacks h8 itself. Black is not in check and has no legal move: stalemate, a draw, with White a whole queen ahead.</p>
+<h2 id="deeper">deeper</h2>
+<p>The rules of a chess program decide all of this in a few lines, and the board in the daily puzzle works this way. It first lists every move the pieces of the side to move could make by their kind. Then it tries each one on a copy of the board and asks one question: is the mover&#x27;s own king attacked now? If so, the move is thrown away. What is left is the list of legal moves. That is a filter over a list, the same shape as a comprehension with a condition. The four cases are then a table of two yes-or-no questions:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                        a legal move exists     no legal move
+king attacked           check: answer it        checkmate: lost
+king not attacked       an ordinary turn        stalemate: draw</pre></figure>
+<p>Two things follow from the fact that an attack is about squares, not about what a piece is allowed to do.</p>
+<p>A king can never capture a defended piece, and the two kings can never stand next to each other: in both cases the king would step onto an attacked square.</p>
+<p>A piece that may not move still attacks. Below, White&#x27;s rook shields its king from the bishop on b7, so it has no legal move at all. Black&#x27;s king still may not step to g8 or g7. The rule asks whether the square is attacked, and the rook attacks its file whatever else holds it.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . k . .
+7  . b . . . . . .
+6  . . . . . . . .
+5  . . . . . . . .
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . . . . R .
+1  . . . . . . . K
+   a b c d e f g h
+
+5k2/1b6/8/8/8/8/6R1/7K b - - 0 1</pre></figure>
+<p>Stalemate is not the only draw. A game is also drawn when both players agree, when the same position comes up three times with the same side to move, when fifty moves by each side pass with no capture and no pawn move, and when neither side has the pieces to give mate at all, as with king against king, or king and one bishop or one knight against king.</p>
 <h2 id="exercise">exercise</h2>
-<p>The shortest possible game. After <code>1. f3 e5 2. g4</code>, Black to move has mate in one. Find it.</p>
-<figure class="code"><figcaption>text</figcaption><pre>rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2</pre></figure>
-<details class="answer"><summary>show answer</summary><pre>1... Qh4#. The queen checks along the diagonal h4-g3-f2-e1.
-Move the king? d1, f1, d2 and e2 hold White&#x27;s own pieces, and f2 is attacked by the queen.
-Block? No White piece can reach g3 or f2.
-Capture? Nothing attacks h4.
-So it is checkmate after only two moves by White.</pre></details>
+<p>Work on paper or in your head. Predict before each hint and answer.</p>
+<ol><li>After <code>1. f3 e5 2. g4</code> it is Black&#x27;s move (left board). Find a move that gives check. Then go through capture, block and move for White.</li><li>Change one thing: White played <code>2. Nc3</code> and not <code>2. g4</code> (right board). Black plays the same checking move. Predict how many legal moves White has, and name them.</li><li>Take the stalemate board of the example and give White the move: <code>7k/5Q2/6K1/8/8/8/8/8 w - - 0 1</code>. Find the four moves that mate. Then find a queen move that gives check without mate, and a move that would stalemate.</li></ol>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n b q k b n r       8  r n b q k b n r
+7  p p p p . p p p       7  p p p p . p p p
+6  . . . . . . . .       6  . . . . . . . .
+5  . . . . p . . .       5  . . . . p . . .
+4  . . . . . . P .       4  . . . . . . . .
+3  . . . . . P . .       3  . . N . . P . .
+2  P P P P P . . P       2  P P P P P . P P
+1  R N B Q K B N R       1  R . B Q K B N R
+   a b c d e f g h          a b c d e f g h
+
+rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2
+rnbqkbnr/pppp1ppp/8/4p3/8/2N2P2/PPPPP1PP/R1BQKBNR b KQkq - 1 2</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>Black&#x27;s e-pawn has moved, so the queen on d8 has a diagonal. Follow
+it to the edge of the board, then look from that square towards the
+white king. For step 3, the king on g6 already attacks g7 and h7:
+a queen that lands there cannot be captured.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2... Qh4. The queen attacks along h4, g3, f2 to the king on e1.
+   Capture: no white piece attacks h4. Block: the squares between
+   are g3 and f2, and no white piece can move to either (the g-pawn
+   has passed g3, and a pawn does not move sideways). Move: d1, d2,
+   e2 and f1 hold White&#x27;s own pieces, and f2 is on the queen&#x27;s line.
+   No way out: 2... Qh4# is checkmate, the shortest game there is.
+
+2. One legal move: 3. g3. The g-pawn still stands on g2 and can
+   step onto the line. One changed move left one of the three ways
+   open, so 2... Qh4+ is only a check, and after 3. g3 the queen is
+   attacked by the pawn and has to leave.
+
+3. Mates: Qg7#, Qh7#, Qf8# and Qe8#. On g7 and h7 the queen stands
+   next to the king, guarded by her own king, and attacks every
+   square it has. On f8 and e8 she checks along the 8th rank while
+   the white king attacks g7 and h7.
+   Check without mate: Qg8+ loses the queen to Kxg8, because nothing
+   guards g8. Qf6+ lets the king out to g8, which the queen has
+   stopped attacking.
+   Stalemate: any king move, and Qe6, Qd5, Qc4, Qb3 or Qa2. After
+   each of them g8, g7 and h7 are still attacked and h8 still is
+   not. Ten of White&#x27;s 26 moves throw the win away, four end the
+   game at once.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Name the three ways to get out of check.</p><details><summary>show answer</summary><p>Move the king, block the check, or capture the checking piece.</p></details></div>
-<div class="quiz"><p>Black to move: king h8; White: queen f7, king g6. Black is not in check. What is the result? FEN 7k/5Q2/6K1/8/8/8/8/8 b - - 0 1</p><details><summary>show answer</summary><p>Stalemate, a draw. Black is not in check but every king move (g8, g7, h7) is attacked.</p></details></div>
-<div class="quiz"><p>Can you block a check from a knight?</p><details><summary>show answer</summary><p>No. A knight jumps, so there is no square between. Move the king or capture the knight.</p></details></div>
+<div class="quiz"><p>In chess, what are the three ways out of a check, and why does a check from a knight leave only two of them?</p><details><summary>show answer</summary><p>Capture the checking piece, block its line, or move the king. A block needs a square between the checker and the king. A knight lands directly on its target and has no squares between, so only capturing the knight or moving the king remains.</p></details></div>
+<div class="quiz"><p>Black to move: king on h8. White: queen on f7, king on g6. Black is not in check. What is the result of this chess game, and why?</p><details><summary>show answer</summary><p>A draw by stalemate. g8 and g7 are attacked by the queen and h7 by the queen and the king, so the black king has no square, and Black has no other piece to move. No legal move without check is stalemate, however far ahead White is.</p></details></div>
+<div class="quiz"><p>A chess king is in check from a bishop that stands right next to it, and a pawn defends that bishop. May the king capture the bishop?</p><details><summary>show answer</summary><p>No. After the capture the king would stand on a square the pawn attacks, and a move that leaves your own king attacked is not legal. A king can only capture a piece nothing defends.</p></details></div>
+<div class="quiz"><p>In a chess position, two enemy pieces give check to the same king at once. Which of the three ways out of check can still work, and why?</p><details><summary>show answer</summary><p>Only a king move. A capture removes one checker and a block closes one line, and the other piece still attacks the king. Moving the king off both lines is the one move that ends both attacks.</p></details></div>
+<div class="quiz"><p>A white rook stands between its own king and an enemy bishop, so the rook may not move. The black king stands on the rook&#x27;s file with nothing between. Is the black king in check?</p><details><summary>show answer</summary><p>Yes. Check means the king&#x27;s square is attacked, and a piece attacks along its lines whether or not it is allowed to move. The rook could not legally go anywhere, and it still gives check.</p></details></div>
+<div class="quiz"><p>What single fact separates checkmate from stalemate in chess, and which player has to watch for it?</p><details><summary>show answer</summary><p>In both, the side to move has no legal move. In checkmate its king is attacked, in stalemate it is not. The side that is winning has to watch: taking a king&#x27;s last square without giving check turns a won game into a draw.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Only looking at king moves when in check.</strong> You miss a block or a capture that keeps your position together. Check all three answers.</li><li><strong>Stalemating when winning.</strong> With a queen against a bare king it is easy to take every square without giving check. Before each move, ask: will the opponent have a legal move?</li><li><strong>Forgetting your back rank.</strong> With all three pawns in front of the castled king unmoved, a rook or queen on the back rank can mate. Give the king an escape square, for example with h3, when there is time.</li></ul>
+<ul><li>Looking only at king moves when in check. A block or a capture is often the better answer, and sometimes the only one. Go through all three ways every time.</li><li>Giving check because it is possible. A check that can be blocked or captured gains nothing and may lose the piece that gave it, as <code>Qg8+</code> does in the exercise. Ask what the three answers are before you check.</li><li>Taking the last square from a bare king. With a queen against a king alone, many natural moves are stalemate. Before each move ask: after this, does the other side have a legal move?</li><li>Capturing a defended piece with the king, or stepping next to the enemy king. Both put the king on an attacked square, so neither is legal.</li><li>Leaving the king behind three unmoved pawns with no piece guarding the last rank. One check there has no answer.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A legal move never leaves the mover&#x27;s own king attacked. Check is an attack on the king, and it has to be ended at once.</li><li>A check has three answers, one for each part of an attack: capture the checker, block the line, move the king. A knight&#x27;s check cannot be blocked, and a double check needs a king move.</li><li>No legal move with the king attacked is checkmate and a loss. No legal move with the king not attacked is stalemate and a draw.</li><li>An attack is about squares: a piece that may not move still attacks, and a king can never capture a defended piece.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn to force checkmate with a king and queen, or a king and rook, against a lone king.</p><button class="finish" data-id="chess-check-mate" data-after="chess-pieces"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the two mates every game can come down to: king and queen, and king and rook, against a king alone, each as a method with a reason for every step.</p><button class="finish" data-id="chess-check-mate" data-after="chess-pieces"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

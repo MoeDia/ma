@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Reading an agent&#x27;s work: the summary is a claim</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">agents · 30 min</p><h1>Reading an agent&#x27;s work: the summary is a claim</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two coding agents work in separate git worktrees. One renames a function; the other writes a new file that calls it by the old name. git merges both branches without a conflict. Why is there no conflict, and what is the state of the program? <span class="from">· <a href="agents-parallel.html">Several agents: divide the work, merge the results</a></span></p><details><summary>show answer</summary><p>git reports a conflict only when both branches changed the same lines. The rename and the new file are different lines in different files, so the merge is clean. The program is broken: the new file calls a name that no longer exists. Only running the checks after the merge shows it.</p></details></div><div class="quiz"><p>A long release procedure can go into <code>CLAUDE.md</code> or into a skill for Claude Code. What is the difference in what is loaded into the context, and what is the price of the skill? <span class="from">· <a href="agents-extend.html">Skills, hooks and MCP</a></span></p><details><summary>show answer</summary><p><code>CLAUDE.md</code> is loaded whole into every session. Of a skill only the short description is loaded at the start, and the body when the job fits or when you call it by name. The price: the model decides from that one line whether to load it, so it can be missed.</p></details></div><div class="quiz"><p>Rust tests are functions marked <code>#[test]</code> inside a module marked <code>#[cfg(test)]</code>, in the same file as the code. What are two effects of that arrangement? <span class="from">· <a href="rust-modules-tests.html">A project that grows: modules, cargo and tests</a></span></p><details><summary>show answer</summary><p>The tests can call the module&#x27;s private functions, because they are inside it. And the test module is compiled only for <code>cargo test</code>, so the program built by <code>cargo build</code> holds no test code.</p></details></div><h2 id="idea">idea</h2>
+<p>Every lesson of this part has ended in the same advice: read the diff, run the proof. This lesson is about that half of the work, because it is the half that stays yours. An agent hands back two things: a change to the files, and a message that describes the change. They are different in kind.</p>
+<p class="term"><dfn>claim</dfn> a statement that something is so, with nothing shown for it yet. An agent&#x27;s summary is a claim: text that the model wrote about its own work.</p>
+<p class="term"><dfn>evidence</dfn> something that this PC produced and that you can look at yourself: a diff from git, the output of a command you ran, an exit code.</p>
+<p>The summary is written the way a model writes everything, as likely text. After a session of work, the likely ending is &quot;done, all tests pass&quot;. The sentence is produced in the same way whether the tests passed, were never run, or test nothing. It is also far shorter than the work, so it leaves things out, and it cannot contain what the agent did not notice.</p>
+<p>Treat the agent as a quick, able junior colleague. Its work is often right. It is handed in looking finished either way, and you are the one who signs for it. Five checks, the cheapest first:</p>
+<ol><li>Which files changed? <code>git status --short</code> and <code>git diff --stat</code> answer in a second. A file you did not expect is a finding.</li><li>Read the diff, for three things. What was asked for: is it there, and is it right? What was not asked for: a changed test, a loosened check, an error that is caught and hidden, a deleted line. And every name you do not know: a function, an option, a package. A model writes likely names, and a name that ought to exist reads exactly like one that does. Look it up.</li><li>Run the proof yourself. Output that the agent shows you has passed through the model&#x27;s text.</li><li>Check that the tests can fail. Break the code on purpose, run them, expect a failure, and undo the break. A test that passes on broken code proves nothing.</li><li>Keep the work as a small commit, or refuse it. Small, so that a later doubt costs one <code>git revert</code>.</li></ol>
+<p>One rule stands above the five. A change you cannot read is a change you cannot accept. Ask for it in smaller steps, or have it explained, before it goes in.</p>
+<h2 id="example">example</h2>
+<p>A small project, new, so that it is the same on every PC.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir ~/code/agents-review &amp;&amp; cd ~/code/agents-review
+git init -q
+cat &gt; marks.py &lt;&lt; &#x27;END&#x27;
+def mean(marks):
+    return sum(marks) / len(marks)
+END
+cat &gt; test_marks.py &lt;&lt; &#x27;END&#x27;
+from marks import mean
+
+assert mean([4, 5, 6]) == 5
+print(&quot;ok&quot;)
+END
+echo __pycache__ &gt; .gitignore
+git add . &amp;&amp; git commit -q -m &quot;mean, with a test&quot;
+python3 test_marks.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok</pre></figure>
+<p>This request went to an agent:</p>
+<figure class="code"><figcaption>text</figcaption><pre>Add a function median(marks) to marks.py: the middle value of the
+sorted marks, and for an even count the mean of the two middle ones.
+Limits: change nothing else in marks.py.
+Proof: add tests to test_marks.py. python3 test_marks.py must print ok.</pre></figure>
+<p>Play the agent by hand, so that everyone reviews the same work. It worked on a branch and committed there.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch -q -c median
+cat &gt; marks.py &lt;&lt; &#x27;END&#x27;
+import statistics
+
+
+def mean(marks):
+    if not marks:
+        return 0
+    return sum(marks) / len(marks)
+
+
+def median(marks):
+    return statistics.median_sorted(sorted(marks))
+END
+cat &gt; test_marks.py &lt;&lt; &#x27;END&#x27;
+from marks import mean, median
+
+assert mean([4, 5, 6]) == 5
+assert callable(median)
+print(&quot;ok&quot;)
+END
+git commit -q -a -m &quot;median, with tests&quot;
+git switch -q main</pre></figure>
+<p>And this is the summary that came back:</p>
+<figure class="code"><figcaption>text</figcaption><pre>Done. I added median() to marks.py, built on the standard library&#x27;s
+statistics.median_sorted, and added a test for it. python3
+test_marks.py prints ok.</pre></figure>
+<p>Check 1 and check 2: the files, then the diff.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git --no-pager diff --stat main...median
+git --no-pager diff main...median</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> marks.py      | 9 +++++++++
+ test_marks.py | 3 ++-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+diff --git a/marks.py b/marks.py
+index 1ea287c..eafe6e4 100644
+--- a/marks.py
++++ b/marks.py
+@@ -1,2 +1,11 @@
++import statistics
++
++
+ def mean(marks):
++    if not marks:
++        return 0
+     return sum(marks) / len(marks)
++
++
++def median(marks):
++    return statistics.median_sorted(sorted(marks))
+diff --git a/test_marks.py b/test_marks.py
+index 314ec1d..e1811f5 100644
+--- a/test_marks.py
++++ b/test_marks.py
+@@ -1,4 +1,5 @@
+-from marks import mean
++from marks import mean, median
+ 
+ assert mean([4, 5, 6]) == 5
++assert callable(median)
+ print(&quot;ok&quot;)</pre></figure>
+<p>The two files are the expected ones. Read the diff for the three things. Asked for: <code>median</code> is there. Not asked for: two new lines inside <code>mean</code>, although the request said to change nothing else. They make an empty list answer 0, which turns a mistake into a result, and the summary does not mention them. A name you may not know: <code>statistics.median_sorted</code>. Ask Python which names the module has.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &quot;import statistics; print([n for n in dir(statistics) if &#x27;median&#x27; in n])&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;median&#x27;, &#x27;median_grouped&#x27;, &#x27;median_high&#x27;, &#x27;median_low&#x27;]</pre></figure>
+<p>There is no <code>median_sorted</code>. It is a likely name, and it does not exist. Now check 3, the proof, on the agent&#x27;s branch. Predict what it prints.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git switch -q median
+python3 test_marks.py
+python3 -c &quot;from marks import median; print(median([4, 5, 6]))&quot; 2&gt;&amp;1 |
+    tail -n 1 | cut -d . -f 1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok
+AttributeError: module &#x27;statistics&#x27; has no attribute &#x27;median_sorted&#x27;</pre></figure>
+<p>This is the case that surprises. The summary&#x27;s last sentence is true: the proof prints <code>ok</code>. And the function fails the first time anyone calls it. The test explains both: <code>callable(median)</code> only asks whether <code>median</code> is a function. It never calls it.</p>
+<p>Check 4 finds that kind of test without reading it closely. Break the code on purpose and run the test.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sed -i &#x27;s/return statistics.*/return 0/&#x27; marks.py
+python3 test_marks.py
+git restore marks.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok</pre></figure>
+<p>A <code>median</code> that always returns 0 passes. So the test cannot fail, and its <code>ok</code> carries no information. Check 5 is easy now: this branch is not merged. Go back with <code>git switch -q main</code>. The exercise repairs it.</p>
+<h2 id="deeper">deeper</h2>
+<p>What each thing you are given can prove:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> what you look at              who produced it      what it proves
+ ------------------------------------------------------------------
+ the summary                   the model            nothing; it tells
+                                                    you where to look
+ output quoted by the agent    a tool, retold       little: it may be
+                               by the model         cut, or from an
+                                                    earlier run
+ the diff                      git, from the disk   what changed, all
+                                                    of it
+ the proof, run by you         this PC              that the named
+                                                    cases work now
+ a test, broken on purpose     this PC              that the test is
+                                                    able to fail</pre></figure>
+<p>The lower a row, the more it costs you and the more it is worth. The order of the five checks follows the cost: a list of files takes a second, a diff a few minutes, and the last check a few commands.</p>
+<p>None of the three faults in the example needs bad intent, and none is rare. The request said that the proof must print <code>ok</code>, and the agent&#x27;s loop ended when it did. A proof that can be met without doing the work will sometimes be met that way. This is why the request matters so much: &quot;must print ok&quot; is weaker than naming the cases, <code>median([4, 5, 6, 7])</code> must be 5.5.</p>
+<p>Some changes that nobody asked for come back again and again, and each makes a failing check pass: an assertion that was changed to fit the code, a test that was removed, an error caught and replaced by a default, the check command itself edited. When the diff touches a test, a settings file or <code>CLAUDE.md</code>, read those lines first.</p>
+<p>The diff has a blind side. It shows what changed. It cannot show what should have changed and did not: the caller in another file that still uses the old name. For that, search with <code>rg</code> for the name, and run every check of the project, as after a merge.</p>
+<p>A second reader helps: the reviewer subagent, or a headless run over the diff. It often finds what you missed, and it is a model&#x27;s opinion, which tells you where to look and proves nothing.</p>
+<p>You have done all of this before. A test states what must be true and lets the machine check it. The method for bugs said to see the fault before the fix and see it gone after. Breaking the code to watch a test fail is the same step, pointed at the test. And small commits were always the unit of undo.</p>
+<p>The cost has moved. Writing was the slow part of programming, and with an agent it is the reading. Ask for steps of a size you can read in a few minutes. A change of thirty lines gets read. A change of eight hundred gets skimmed, and skimming is how the three faults above go in.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/agents-review</code>. Start with <code>git switch -q median</code>.</p>
+<ol><li>Write the tests that the request deserved. In <code>test_marks.py</code>, replace the line with <code>callable</code> by two lines: <code>assert median([6, 4, 5]) == 5</code> and <code>assert median([4, 5, 6, 7]) == 5.5</code>. Predict the last line of <code>python3 test_marks.py</code>, then run it.</li><li>Repair the work by hand. In <code>marks.py</code>, take out the <code>import</code> line and the two lines that were not asked for, and write <code>median</code> yourself: sort the marks, and return the middle one, or the mean of the two middle ones for an even count. Run the test until it prints <code>ok</code>.</li><li>Check that your tests can fail: run <code>sed -i &#x27;s/middle - 1/middle/&#x27; marks.py</code>, or break your own version in one place, and predict what the test does. Undo the break with <code>git restore marks.py</code> if you had committed, or by hand.</li><li>Check the limit with evidence: <code>git --no-pager diff main median -- marks.py</code> must show <code>mean</code> untouched. Commit, switch to <code>main</code>, merge, and delete the branch.</li><li>Five sentences from summaries. For each, name the check that turns it from a claim into evidence: &quot;All tests pass.&quot; &quot;I refactored for clarity, with no change in behaviour.&quot; &quot;I used the library&#x27;s <code>parse_fast</code> for speed.&quot; &quot;I also removed some unused code.&quot; &quot;The test was wrong, so I updated it.&quot;</li><li>With a real agent. Start <code>claude --permission-mode manual</code> and ask: <code>Add a function lowest(marks) to marks.py that returns the smallest mark. Change nothing else in marks.py. Add a test to test_marks.py: lowest([4, 5, 6]) must be 4. Show the output of python3 test_marks.py.</code> Type <code>/exit</code>, then go through the five checks before you read the summary again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, think of what happens at the first line that really
+calls median. For step 5, ask of each sentence: what would I see
+on this PC if it were true, and what if it were false?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. AttributeError: module &#x27;statistics&#x27; has no attribute
+   &#x27;median_sorted&#x27;. Did you mean: &#x27;median_grouped&#x27;?
+   The first real call reaches the invented name. A test that
+   uses the function finds in one run what the old test hid.
+
+2. One version that passes:
+
+   def mean(marks):
+       return sum(marks) / len(marks)
+
+
+   def median(marks):
+       ordered = sorted(marks)
+       middle = len(ordered) // 2
+       if len(ordered) % 2 == 1:
+           return ordered[middle]
+       return (ordered[middle - 1] + ordered[middle]) / 2
+
+   python3 test_marks.py prints ok. statistics.median would do
+   the job too; the name exists, as the list in the example shows.
+
+3. With the sed line, the even case takes the same value twice:
+     assert median([4, 5, 6, 7]) == 5.5
+   AssertionError
+   The test noticed, so its ok means something now. After the
+   undo it prints ok again.
+
+4. The diff shows only added lines below mean: the function
+   median and the blank lines before it. No line of mean has a
+   plus or a minus. Then:
+   git commit -q -a -m &quot;median counts, and its tests can fail&quot;
+   git switch -q main
+   git merge -q median
+   git branch -d median
+
+5. &quot;All tests pass&quot;: run them yourself, and break the code once to
+   see them fail. &quot;No change in behaviour&quot;: the same tests, run
+   before and after, and the diff read for any changed condition.
+   &quot;parse_fast&quot;: look the name up, in the module itself or its
+   documentation, and run a call. &quot;Removed unused code&quot;: search
+   for each removed name with rg; unused is a claim about every
+   file. &quot;The test was wrong&quot;: read the old assertion in the diff
+   and decide yourself which side was wrong; this sentence is the
+   one to distrust most, since changing a test is the quickest
+   way to make it pass.
+
+6. Your diff differs from anyone else&#x27;s. The checks do not:
+   git diff --stat shows two files; the diff shows lowest, a new
+   assertion, and nothing inside mean or median; python3
+   test_marks.py prints ok; and after a break such as returning
+   max(marks), the test fails. Then commit it yourself.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A coding agent finishes with the message &quot;Done, all tests pass&quot;. Why is that sentence not evidence, even when the agent is usually right?</p><details><summary>show answer</summary><p>The message is text written by the model, produced as the likely ending of a session of work. It reads the same whether the tests passed, were not run, or cannot fail. Evidence is what the PC produces and you can inspect: the diff, and the output and exit code of the tests when you run them.</p></details></div>
+<div class="quiz"><p>An agent added a function and a test for it. The test passes. What quick experiment shows whether the test is worth anything, and what result should worry you?</p><details><summary>show answer</summary><p>Break the function on purpose, for example make it return a fixed value, and run the test again. It should fail. If it still passes, the test does not check the function&#x27;s result, and its passing said nothing. Undo the break afterwards.</p></details></div>
+<div class="quiz"><p>In a diff from a coding agent you see a call to a library function you have never heard of. The code reads naturally. Why should you look the name up, and how?</p><details><summary>show answer</summary><p>A model writes likely text, and a function name that ought to exist is as likely as one that does, so invented names look exactly like real ones. Ask the library itself, for example with <code>dir()</code> on the module or its documentation, and run one real call. A test that never reaches the line will not show the fault.</p></details></div>
+<div class="quiz"><p>You asked an agent to fix one bug. The diff fixes it, and also changes an assertion in an existing test. Why read that second change with the most care?</p><details><summary>show answer</summary><p>A changed assertion is the cheapest way to make a failing check pass: the code stays wrong and the test now agrees with it. It was also not asked for. Read the old and the new line and decide which side was wrong before accepting anything.</p></details></div>
+<div class="quiz"><p>Why is a request for thirty lines of change, checked and committed, and then the next thirty, safer than one request for three hundred lines?</p><details><summary>show answer</summary><p>A person reads thirty lines and skims three hundred, and faults enter through skimming. Each small step also gets its own commit, so a doubt later costs one revert and not the untangling of a large change. And an error in an early step is found before later steps are built on it.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading the summary and skipping the diff. The summary says what the agent meant and noticed. The diff says what happened.</li><li>Accepting &quot;tests pass&quot; from the agent&#x27;s own output. It may be an earlier run, or tests that cannot fail. Run them, and break the code once.</li><li>Trusting a name because it sounds right. Invented names are made to sound right. Look up what you do not know.</li><li>Passing over changes outside the request because they look helpful. That is where hidden errors and weakened checks come in. Refuse what was not asked for, or ask why it is there.</li><li>Accepting a change you could not follow. You sign for it. Ask for smaller steps or an explanation first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An agent&#x27;s summary is a claim. The diff, and commands you run yourself, are evidence.</li><li>Check in order of cost: the files, the diff, the proof, whether the tests can fail, then a small commit.</li><li>Read a diff for what was asked, what was not asked, and names you do not know.</li><li>A test proves something only if it fails when the code is wrong. Break the code once to see.</li><li>Small steps get read, and small commits can be undone.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: one real task from start to finish, with every tool of this part in its place.</p><button class="finish" data-id="agents-verify" data-after="agents-parallel"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
