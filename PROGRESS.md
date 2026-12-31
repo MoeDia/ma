@@ -66,10 +66,12 @@ step is the reminder to discuss updating (checklist § 13).
   about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
   (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
-- Batches running at 16:30 on 31 Dec: 19, 20 (9 left at 15:50), 25. Started, nothing written
-  yet: 30, 31. Not started: 21 and 22 (after 20), 26-29
+- Batches running at 16:45 on 31 Dec: 20, 25, 27, 30. Started, nothing written yet: 31.
+  Not started: 21 and 22 (after 20), 26, 28, 29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-18, 23, 24.
+- Batches done, reviewed and committed: 1-19, 23, 24.
+- The owner (31 Dec): keep going until all 31 are done, then report the overall improvement as a
+  percentage and the level of skill the whole course leads to.
 - The editor's settings are being matched to the course (the batch 17 helper tests in its scratch
   copy): Lua re-indented to 4 spaces on save while the lessons print 2; the Lua server warns
   "Undefined global vim" in the editor's own Lua files. Done already: C (home/.clang-format,
