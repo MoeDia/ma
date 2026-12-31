@@ -2,71 +2,212 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A small tool in Rust</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>A small tool in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust struct <code>Book</code> has private fields <code>pages</code> and <code>read</code>, and the only public function that builds one refuses a line where <code>read</code> is larger than <code>pages</code>. Why can the method <code>left</code>, which works out <code>pages - read</code> in a <code>u32</code>, do without a test? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>No code outside the module can build or change a <code>Book</code>, so every <code>Book</code> that exists came through the checking function and has <code>read</code> no larger than <code>pages</code>. The subtraction can never go below zero. The check was done once, and the type carries its result.</p></details></div><div class="quiz"><p>In Rust, <code>let word = &amp;text[0..5];</code> is followed by <code>text.push_str(&quot;...&quot;);</code> and then <code>println!(&quot;{word}&quot;);</code>. The build fails. It succeeds when the <code>println!</code> line is moved above the <code>push_str</code>. Why? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>A borrow lasts from where the reference is made to its last use. With the print last, the reader <code>word</code> is still alive when <code>push_str</code> needs to write, which breaks &quot;many readers or one writer&quot;. With the print first, the reader&#x27;s life is over before the writer starts.</p></details></div><div class="quiz"><p>In C, what decides how long a heap block from <code>malloc</code> exists, and how does that differ from a local variable? <span class="from">· <a href="c-stack-heap.html">Stack and heap: where values live, how long</a></span></p><details><summary>show answer</summary><p>A heap block exists from the <code>malloc</code> that made it until it is passed to <code>free</code>, no matter which functions start or return in between. A local variable exists only while its call runs, because it lies in that call&#x27;s frame.</p></details></div><h2 id="idea">idea</h2>
-<p>The word counter from the Python lessons, again in Rust. <code>std::fs::read_to_string(path)</code> reads a whole file. It gives a <code>Result</code>: a missing file is an <code>Err</code> you handle, not a crash. A <code>match</code> gives a value too, here kept in <code>text</code>:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>let text = match std::fs::read_to_string(path) {
-    Ok(t) =&gt; t,
-    Err(_) =&gt; return Vec::new(),
-};</pre></figure>
-<p>The <code>;</code> after its <code>}</code> ends the <code>let</code>. <code>return</code> ends the function early and hands back an empty list. <code>text.split_whitespace()</code> walks the words.</p>
-<p>The counts live in a <code>Vec</code> of pairs, such as <code>(&quot;red&quot;, 3)</code>. A <code>Vec</code> keeps the order you pushed, so red, blue, green print in the order first seen.</p>
-<p class="term"><dfn>Vec</dfn> a list of values of one type that can grow; Vec::new() is empty, .push(x) adds x at the end</p>
-<p><code>counts.iter_mut().find(|p| p.0 == word)</code> looks for the pair of <code>word</code>. It gives an <code>Option</code>. <code>iter_mut</code> lends each pair with <code>&amp;mut</code>. <code>Some(p)</code> is that pair, yours to change: <code>p.1 += 1</code>. <code>None</code> means a new word: push it with 1.</p>
-<p class="term"><dfn>mutable borrow</dfn> lending with &amp;mut: the borrower may change the value; only one such borrow at a time</p>
-<p class="term"><dfn>closure</dfn> a small function without a name, such as |p| p.0 == word: p goes in, the test comes out</p>
-<p>The pair keeps its word after the text is gone. So it must own it: <code>word.to_string()</code> makes a <code>String</code> of its own. A second <code>let</code> with the same name makes a new variable and hides the old one.</p>
+<main><article><p class="label">programming · 35 min</p><h1>A small tool in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust struct <code>Book</code> has private fields <code>pages</code> and <code>read</code>, and the only public function that builds one refuses a line where <code>read</code> is larger than <code>pages</code>. Why can the method <code>left</code>, which works out <code>pages - read</code> in a <code>u32</code>, do without a test? <span class="from">· <a href="proj-pagesleft.html">Project: pages left, in Rust</a></span></p><details><summary>show answer</summary><p>No code outside the module can build or change a <code>Book</code>, so every <code>Book</code> that exists came through the checking function and has <code>read</code> no larger than <code>pages</code>. The subtraction can never go below zero. The check was done once, and the type carries its result.</p></details></div><div class="quiz"><p>In Rust, <code>let word = &amp;text[0..5];</code> is followed by <code>text.push_str(&quot;...&quot;);</code> and then <code>println!(&quot;{word}&quot;);</code>. The build fails. It succeeds when the <code>println!</code> line is moved above the <code>push_str</code>. Why? <span class="from">· <a href="rust-borrowing.html">Lending without giving: references</a></span></p><details><summary>show answer</summary><p>A borrow lasts from where the reference is made to its last use. With the print last, the reader <code>word</code> is still alive when <code>push_str</code> needs to write, which breaks &quot;many readers or one writer&quot;. With the print first, the reader&#x27;s life is over before the writer starts.</p></details></div><div class="quiz"><p>In C, what decides how long a heap block from <code>malloc</code> exists, and how does that differ from a local variable? <span class="from">· <a href="c-stack-heap.html">Stack and heap: where values live, how long</a></span></p><details><summary>show answer</summary><p>A heap block exists from the <code>malloc</code> that made it until it is passed to <code>free</code>, no matter which functions start or return in between. A local variable exists only while its call runs, because it lies in that call&#x27;s frame.</p></details></div><h2 id="idea">idea</h2>
+<p>You wrote a word counter in Python: it took a file on the command line, printed the most frequent words first, and said something sensible about a missing file. This lesson builds the same tool in Rust. The pieces are the ones you know, a <code>HashMap</code>, a sort and a <code>Result</code>. What is new is the outside world, and one question Python never asked: who owns the text?</p>
+<p>A tool talks to the outside in four ways, and Rust has a plain name for each.</p>
+<p class="term"><dfn>env::args</dfn> <code>std::env::args()</code> is an iterator over the words of the command line. The first is the program&#x27;s own name, so a tool called with one file sees two. Collected into a <code>Vec&lt;String&gt;</code>, the file&#x27;s name is <code>args[1]</code>.</p>
+<p class="term"><dfn>read_to_string</dfn> <code>std::fs::read_to_string(path)</code> reads a whole file into one <code>String</code>. It returns a <code>Result</code>, because the file may be missing, may be a folder, or may hold bytes that are not text.</p>
+<p class="term"><dfn>eprintln!</dfn> <code>println!</code> for complaints: it writes to standard error, place 2, so that a pipe or a file full of answers stays clean.</p>
+<p class="term"><dfn>process::exit</dfn> <code>std::process::exit(code)</code> ends the program at once with that exit code. A tool ends with 0 when it worked, 1 when it failed, and 2 when it was called the wrong way.</p>
+<p>Now the question of ownership. The file&#x27;s text is one <code>String</code>, a single heap block. <code>text.split_whitespace()</code> is an iterator that hands out each word as a <code>&amp;str</code>: an address and a length inside that block. No letter is copied. A <code>HashMap&lt;&amp;str, usize&gt;</code> can use those slices as its keys, so counting three million words makes no new string at all.</p>
+<p>The price is the rule about references. The map borrows from the text, so the text must stay alive for as long as the map is used. That decides the shape of the program: <code>main</code> reads the text and owns it, and the functions that count and sort are lent it.</p>
+<p><code>{n:&gt;4}</code> in a hole prints <code>n</code> to the right in a field four wide, the same sign as in a Python f-string.</p>
 <h2 id="example">example</h2>
-<p>A file read, its words counted, and a missing file handled. Make <code>words.txt</code> with <code>printf &#x27;red blue red\n&#x27; &gt; words.txt</code>, then:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
-    for path in [&quot;words.txt&quot;, &quot;none.txt&quot;] {
-        match std::fs::read_to_string(path) {
-            Ok(text) =&gt; println!(&quot;{path}: {} words&quot;, text.split_whitespace().count()),
-            Err(e) =&gt; println!(&quot;{path}: {e}&quot;),
-        }
-    }
-}</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>words.txt: 3 words
-none.txt: No such file or directory (os error 2)</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code> and press Enter. Make the words:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;red blue red green blue red\n&#x27; &gt; words.txt</pre></figure>
-<p>Type <code>nvim count.rs</code>, press Enter, then <code>i</code>. Write <code>fn count(path: &amp;str) -&gt; Vec&lt;(String, usize)&gt;</code>. First the <code>let text = match</code> from the idea. Then a <code>mut counts</code>, empty. For each word, the <code>find</code> and its <code>match</code> from the idea. Last line: <code>counts</code>, without <code>;</code>. In <code>main</code>, for <code>p</code> in <code>count(&quot;words.txt&quot;)</code>, print <code>p.0</code> and <code>p.1</code> as <code>red 3</code>. Then print <code>count(&quot;none.txt&quot;).len()</code>. Save, then run <code>rustc count.rs &amp;&amp; ./count</code>. You should see <code>red 3</code>, <code>blue 2</code>, <code>green 1</code>, then <code>0</code>.</p>
-<p>Then predict: with <code>Red red</code> in <code>words.txt</code>, how many pairs print? Make <code>count</code> treat <code>Red</code> and <code>red</code> as one word.</p>
-<details class="hint"><summary>show hint</summary><pre>word.to_lowercase() gives a new String. Put it in a new let on the line before the find.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>fn count(path: &amp;str) -&gt; Vec&lt;(String, usize)&gt; {
-    let text = match std::fs::read_to_string(path) {
-        Ok(t) =&gt; t,
-        Err(_) =&gt; return Vec::new(),
-    };
-    let mut counts: Vec&lt;(String, usize)&gt; = Vec::new();
+<p>Make the project and a file of words:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/rust
+cargo new wordcount
+cd wordcount
+printf &#x27;red blue red green blue red\n&#x27; &gt; words.txt
+nvim src/main.rs</pre></figure>
+<figure class="code"><figcaption>rust</figcaption><pre>use std::collections::HashMap;
+use std::env;
+use std::fs;
+use std::process;
+
+fn count_words(text: &amp;str) -&gt; HashMap&lt;&amp;str, usize&gt; {
+    let mut counts = HashMap::new();
     for word in text.split_whitespace() {
-        match counts.iter_mut().find(|p| p.0 == word) {
-            Some(p) =&gt; p.1 += 1,
-            None =&gt; counts.push((word.to_string(), 1)),
-        }
+        *counts.entry(word).or_insert(0) += 1;
     }
     counts
 }
 
-fn main() {
-    for p in count(&quot;words.txt&quot;) {
-        println!(&quot;{} {}&quot;, p.0, p.1);
-    }
-    println!(&quot;{}&quot;, count(&quot;none.txt&quot;).len());
+fn ranked(counts: HashMap&lt;&amp;str, usize&gt;) -&gt; Vec&lt;(&amp;str, usize)&gt; {
+    let mut rows: Vec&lt;(&amp;str, usize)&gt; = counts.into_iter().collect();
+    rows.sort();
+    rows.sort_by(|a, b| b.1.cmp(&amp;a.1));
+    rows
 }
 
-The match on read_to_string is the Rust twin of Python&#x27;s try; the Err arm returns early with an empty Vec.
+fn main() {
+    let args: Vec&lt;String&gt; = env::args().collect();
+    if args.len() != 2 {
+        eprintln!(&quot;usage: wordcount FILE&quot;);
+        process::exit(2);
+    }
+    let text = match fs::read_to_string(&amp;args[1]) {
+        Ok(text) =&gt; text.to_lowercase(),
+        Err(why) =&gt; {
+            eprintln!(&quot;wordcount: {}: {why}&quot;, args[1]);
+            process::exit(1);
+        }
+    };
+    for (word, n) in ranked(count_words(&amp;text)) {
+        println!(&quot;{n:&gt;4} {word}&quot;);
+    }
+}</pre></figure>
+<p>What follows <code>--</code> on a <code>cargo run</code> line is handed to your program. Predict the output of each of the three runs:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cargo run -- words.txt
+cargo run -q -- none.txt; echo &quot;exit $?&quot;
+cargo run -q; echo &quot;exit $?&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>   Compiling wordcount v0.1.0 (/home/you/code/rust/wordcount)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running `target/debug/wordcount words.txt`
+   3 red
+   2 blue
+   1 green
+wordcount: none.txt: No such file or directory (os error 2)
+exit 1
+usage: wordcount FILE
+exit 2</pre></figure>
+<p><code>-q</code> keeps cargo&#x27;s own lines quiet. Read <code>main</code> from the top. The arguments are collected, and anything but one file name ends the program with a usage line and code 2. The <code>match</code> on <code>read_to_string</code> gives the text, made lower case once, or prints the reason and ends with code 1. <code>process::exit</code> never returns, so that arm needs no value. The error value came from the kernel and prints as the message you know from C&#x27;s <code>perror</code>.</p>
+<p><code>count_words</code> is the loop of the lesson on collections. <code>ranked</code> takes the map for good, moves its pairs into a <code>Vec</code>, and sorts twice. <code>rows.sort()</code> orders the pairs by word. <code>sort_by</code> takes a closure that compares two rows: <code>b.1.cmp(&amp;a.1)</code> compares the counts with <code>b</code> first, so the larger count comes first. This sort keeps rows that compare equal in their old order, so words with the same count stay alphabetical, as Python&#x27;s stable sort did.</p>
+<p>Now the case that surprises. <code>main</code> would look tidier if one function read the file and counted. Add this above <code>main</code> and run <code>cargo check</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn count_file(path: &amp;str) -&gt; HashMap&lt;&amp;str, usize&gt; {
+    let text = fs::read_to_string(path).unwrap().to_lowercase();
+    count_words(&amp;text)
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0515]: cannot return value referencing local variable `text`
+  --&gt; src/main.rs:23:5
+   |
+23 |     count_words(&amp;text)
+   |     ^^^^^^^^^^^^-----^
+   |     |           |
+   |     |           `text` is borrowed here
+   |     returns a value referencing data owned by the current
+   |     function</pre></figure>
+<p>The map&#x27;s keys are addresses inside <code>text</code>. <code>text</code> belongs to <code>count_file</code> and is freed at its closing brace, so the function would return a map full of pointers into a freed block. In C this builds: it is the address of a local returned to the caller, on the heap this time, and the first lookup reads freed memory. Rust makes you choose. Either the caller owns the text and lends it, as <code>main</code> does, or the map owns copies of its words, a <code>HashMap&lt;String, usize&gt;</code>, at the price of one small block for each different word. Delete <code>count_file</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the memory of the finished run:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> main&#x27;s frame            heap
 
-With &quot;Red red&quot;, two pairs print: Red 1 and red 1. To join them, add this line first inside the for loop:
-    let word = word.to_lowercase();
-Then it prints red 2.</pre></details>
+ text    o-------------&gt; r e d _ b l u e _ r e d _ g r e e n _ ...
+ (owner)                 ^       ^           ^
+                         |       |           |
+ rows    o---&gt; +---------|-------|-----------|------+
+ (owner)       | (&quot;red&quot;, 3)  (&quot;blue&quot;, 2)  (&quot;green&quot;, 1) |
+               +---------------------------------------+
+               each word: an address into text and a length</pre></figure>
+<p>Two heap blocks matter: the text, and the list of rows. Each row holds an address into the text, a length and a count: 24 bytes. The text is freed at the end of <code>main</code>, after the last row was printed, and rustc has checked that order. Nothing was copied but the one lower-case version of the whole file.</p>
+<p>Python does the same job with other means. <code>f.read().lower().split()</code> makes a new string object for every word, three million of them for a file of three million words, and each is counted and freed while the program runs. Measured on this PC with such a file of 14 MB:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> python3 count.py big.txt                 0.23 s
+ target/debug/wordcount big.txt           0.60 s
+ target/release/wordcount big.txt         0.04 s</pre></figure>
+<p>The debug build is slower than Python. Its iterator steps are real calls and its sums are tested, while Python&#x27;s <code>split</code> and dictionary are optimised C inside the interpreter. The release build is about six times faster than Python here. On the six words of <code>words.txt</code> the difference is all in the start: about 0.02 seconds for <code>python3</code> to load itself, against a thousandth of a second. Your numbers differ; measure the release build.</p>
+<p><code>read_to_string</code> does two things beyond reading. It asks for one block that holds the whole file, so a file larger than memory cannot be counted this way. And it checks that the bytes are valid UTF-8, the encoding from the lesson on text as bytes, because a <code>String</code> promises to hold nothing else. Run the tool on its own executable and it answers <code>stream did not contain valid UTF-8</code> with exit code 1.</p>
+<p>Where the simple story ends: a word here is whatever stands between spaces, so <code>blue.</code> and <code>blue</code> are two words, as they were in Python. And a real tool with many options would use a crate for the command line, as Python used <code>argparse</code>. Two arguments can be read by hand.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust/wordcount</code>.</p>
+<ol><li>Type the example and make it run. Then predict the output and the exit code of <code>cargo run -q -- .</code> and of <code>cargo run -q -- target/debug/wordcount</code>, and try both.</li><li>Predict, then change the data: run <code>printf &#x27;Red blue.\n&#x27; &gt;&gt; words.txt</code> and count again. How many lines print, and in which order? Put the first file back with the <code>printf</code> line of the example.</li><li>Add an optional second argument: <code>wordcount FILE 2</code> prints only the two most frequent words. A wrong number of arguments still gives the usage line, and a second argument that is no number gives <code>wordcount: two is not a number</code>, both with exit code 2. An iterator&#x27;s <code>take(n)</code> passes on at most <code>n</code> items.</li><li>Add a test module with two tests: <code>count_words(&quot;red blue red&quot;)</code> has 2 for <code>red</code> and nothing for <code>green</code>, and <code>ranked</code> puts the largest count first and equal counts in alphabetical order. Run <code>cargo test</code>.</li><li>Measure. Make a large file with <code>yes &quot;$(cat words.txt)&quot; | head -n 500000 &gt; big.txt</code>. Build with <code>cargo build --release</code>. Predict which is fastest, then time <code>target/debug/wordcount big.txt</code>, <code>target/release/wordcount big.txt</code> and, if you still have it, <code>python3 ~/code/python/count.py big.txt</code>.</li><li>Make it a command. <code>cp target/release/wordcount ~/.local/bin/</code> puts the program in a folder on your PATH. Go to another folder and run <code>wordcount ~/code/rust/wordcount/words.txt 1</code>. Remove it again with <code>rm ~/.local/bin/wordcount</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, keep the number in a variable that starts as
+usize::MAX, the largest usize, and replace it when args.len() is
+3. into_iter() on the Vec of rows gives an iterator you can call
+take on. For step 4, a HashMap&#x27;s get gives an Option of a
+reference: Some(&amp;2). A Vec can be compared with an array of the
+same items by assert_eq!.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cargo run -q -- . prints
+   wordcount: .: Is a directory (os error 21)
+   and the other prints
+   wordcount: target/debug/wordcount: stream did not contain
+   valid UTF-8
+   Both end with exit code 1. One match arm handles every reason
+   a read can fail, because the reason travels inside the Err.
+
+2. Four lines:
+
+      4 red
+      2 blue
+      1 blue.
+      1 green
+
+   Red joined red, because the text is made lower case before
+   counting. &quot;blue.&quot; is another key. It stands before green: the
+   two have the same count and are in alphabetical order.
+
+3 and 4. The new main, and the tests at the end of the file:
+
+   fn main() {
+       let args: Vec&lt;String&gt; = env::args().collect();
+       if args.len() &lt; 2 || args.len() &gt; 3 {
+           eprintln!(&quot;usage: wordcount FILE [HOW_MANY]&quot;);
+           process::exit(2);
+       }
+       let mut top = usize::MAX;
+       if args.len() == 3 {
+           top = match args[2].parse::&lt;usize&gt;() {
+               Ok(n) =&gt; n,
+               Err(_) =&gt; {
+                   eprintln!(&quot;wordcount: {} is not a number&quot;, args[2]);
+                   process::exit(2);
+               }
+           };
+       }
+       let text = match fs::read_to_string(&amp;args[1]) {
+           Ok(text) =&gt; text.to_lowercase(),
+           Err(why) =&gt; {
+               eprintln!(&quot;wordcount: {}: {why}&quot;, args[1]);
+               process::exit(1);
+           }
+       };
+       let rows = ranked(count_words(&amp;text));
+       for (word, n) in rows.into_iter().take(top) {
+           println!(&quot;{n:&gt;4} {word}&quot;);
+       }
+   }
+
+   #[cfg(test)]
+   mod tests {
+       use super::*;
+
+       #[test]
+       fn counts_each_word() {
+           let counts = count_words(&quot;red blue red&quot;);
+           assert_eq!(counts.get(&quot;red&quot;), Some(&amp;2));
+           assert_eq!(counts.get(&quot;green&quot;), None);
+       }
+
+       #[test]
+       fn largest_first_then_by_word() {
+           let rows = ranked(count_words(&quot;b a c b a d&quot;));
+           assert_eq!(rows, [(&quot;a&quot;, 2), (&quot;b&quot;, 2), (&quot;c&quot;, 1), (&quot;d&quot;, 1)]);
+       }
+   }
+
+   cargo run -q -- words.txt 2 prints the lines for red and blue.
+   cargo test reports 2 passed. The two functions could be tested
+   without any file because they take and return values; only
+   main touches the outside world.
+
+5. On this PC: debug 0.60 s, release 0.04 s, Python 0.23 s. The
+   debug build loses even to Python, and the release build is
+   about fifteen times faster than the debug build. All three
+   print 1500000 red, 1000000 blue and 500000 green.
+
+6. wordcount prints &quot;   3 red&quot; from any folder: the shell found
+   the program on the PATH, and the program needs nothing else,
+   neither cargo nor the source.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does std::fs::read_to_string give back?</p><details><summary>show answer</summary><p>A Result: Ok with the text, or Err with why.</p></details></div>
-<div class="quiz"><p>Why does the Vec keep word.to_string() and not word?</p><details><summary>show answer</summary><p>The pair must own its word; word only borrows from text.</p></details></div>
-<div class="quiz"><p>In |p| p.0 == word, what is p.0?</p><details><summary>show answer</summary><p>The first value of the pair: its word.</p></details></div>
+<div class="quiz"><p>A Rust word counter reads a file into one <code>String</code> and counts with a <code>HashMap&lt;&amp;str, usize&gt;</code>. What are the keys of the map made of, and what does that save compared with keys of type <code>String</code>?</p><details><summary>show answer</summary><p>Each key is a slice: the address of a word inside the text&#x27;s heap block, and its length. No word is copied, so counting makes no new heap block for any word. <code>String</code> keys would need one small block for each different word.</p></details></div>
+<div class="quiz"><p>A Rust function reads a file into a local <code>String</code>, builds a <code>HashMap&lt;&amp;str, usize&gt;</code> whose keys are slices of that text, and returns the map. The build fails. Why, and what are the two ways out?</p><details><summary>show answer</summary><p>The local text is freed when the function returns, and the map&#x27;s keys would point into the freed block. A reference must not outlive its value. Either the caller owns the text and lends it to the function, or the map owns copies of the words as <code>String</code> keys.</p></details></div>
+<div class="quiz"><p>A command-line tool in Rust prints its results with <code>println!</code> and its complaints with <code>eprintln!</code>, and ends with exit code 0, 1 or 2. Why two macros, and what are the codes for?</p><details><summary>show answer</summary><p><code>println!</code> writes to standard output and <code>eprintln!</code> to standard error, so a pipe or a file receives only the answers while the person still sees what went wrong. The exit code is for the shell and for scripts: 0 for success, 1 for a failure such as a missing file, 2 for a wrong call.</p></details></div>
+<div class="quiz"><p>Rust&#x27;s <code>std::fs::read_to_string</code> can fail for a missing file, for a folder, and for a file that is not text. A tool handles all three with one <code>match</code> arm. How can one arm be enough?</p><details><summary>show answer</summary><p>The function returns a <code>Result</code>, and the <code>Err</code> side carries a value that knows the reason and prints it. The arm does the same thing for every reason: print the message to standard error and end with exit code 1.</p></details></div>
+<div class="quiz"><p>A Rust tool is timed as a debug build, as a release build, and against the same tool in Python. The debug build is the slowest of the three. Why is that no surprise, and which build should be compared with Python?</p><details><summary>show answer</summary><p>A debug build is not optimised: every step of an iterator chain is a real call, and every sum is tested for overflow. Python&#x27;s string and dictionary operations run as optimised machine code inside the interpreter. The release build is the one people run, so it is the one to measure.</p></details></div>
+<div class="quiz"><p>A list of pairs of a word and a count is sorted in Rust first with <code>rows.sort()</code> and then with <code>rows.sort_by(|a, b| b.1.cmp(&amp;a.1))</code>. What is the final order, and why does the first sort still matter after the second?</p><details><summary>show answer</summary><p>The largest count comes first, and words with equal counts are in alphabetical order. The second sort is stable: rows that compare as equal keep the order they had, which is the alphabetical order from the first sort.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>read_to_string(path).unwrap()</code>: a missing file panics instead of giving an empty <code>Vec</code>. Match it.</li><li>Pushing <code>word</code> without <code>.to_string()</code>: rustc says mismatched types, expected <code>String</code>, found <code>&amp;str</code>. Make an owned copy.</li><li>A <code>;</code> after the last line <code>counts</code>: the function then gives back nothing, and rustc says mismatched types. Leave the <code>;</code> off.</li></ul>
+<ul><li>Using <code>args[1]</code> without testing <code>args.len()</code>. A call with no file panics with an index out of bounds. Test the length and print a usage line.</li><li>Printing errors with <code>println!</code>. In a pipe, the complaint is counted as data by the next program. Use <code>eprintln!</code>.</li><li>Calling <code>.unwrap()</code> on <code>read_to_string</code>. A missing file ends in a panic with exit code 101 and a line about <code>unwrap</code> that means nothing to the person. Match, print the reason, and exit with 1.</li><li>Returning slices of a text that the function itself owns. rustc stops with E0515. Let the caller own the text, or return owned <code>String</code> values.</li><li>Timing or installing the debug build. Use <code>cargo build --release</code> and the program in <code>target/release</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A tool reads <code>env::args()</code>, prints answers with <code>println!</code> and complaints with <code>eprintln!</code>, and ends with an exit code the shell can test.</li><li>Reading a file returns a <code>Result</code>; one <code>match</code> turns every failure into a message and exit code 1.</li><li>Words can be slices of the one text that was read: nothing is copied, and the text&#x27;s owner must outlive everything that borrows from it.</li><li>Who owns the data decides the shape of the program: <code>main</code> owns, the functions borrow.</li><li>The release build is a single file that runs without cargo, and it is the one to measure.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the captures project, told in commits.</p><button class="finish" data-id="rust-small-tool" data-after="proj-pagesleft"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the captures project, told in commits: a small project whose git history shows how it was made.</p><button class="finish" data-id="rust-small-tool" data-after="proj-pagesleft"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

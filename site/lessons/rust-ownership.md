@@ -234,8 +234,9 @@ round, and the other changes two places: the fn line and the call.
    over a freed block. rustc sees this without running the loop.
 
 4. With clone: label(word.clone()); builds and prints round 0,
-   [ember], round 1, [ember]. Each round asks for a new block, copies five bytes, and
-   frees the block inside label. With a borrow: fn label(text:
+   [ember], round 1, [ember]. Each round asks for a new block,
+   copies five bytes, and frees the block inside label. With a
+   borrow: fn label(text:
    &String) and label(&word). No block is made or freed in the
    loop; label reads the caller's letters through an address. The
    borrow is the better repair when the function only looks.

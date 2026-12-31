@@ -2,36 +2,104 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>herdr, a room for several agents</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>herdr, a room for several agents</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Claude Code, a project has the deny rule <code>Bash(git push *)</code>, and the session runs in the mode that skips nearly all permission questions. Claude proposes <code>git push</code>. Does it run, and why? <span class="from">· <a href="agents-modes.html">Permission modes and plan mode</a></span></p><details><summary>show answer</summary><p>No. For every tool call the deny rules are checked first, then ask rules, then allow rules, and only when none matches does the mode decide. A deny rule therefore wins in every mode, the widest included.</p></details></div><div class="quiz"><p>You explain your project to a language model for an hour, close the conversation, and open a new one. Why does it know nothing of what you said? <span class="from">· <a href="agents-how-models-work.html">What a language model is</a></span></p><details><summary>show answer</summary><p>The model&#x27;s weights were fixed when training ended, and a conversation changes none of them. Everything it knew of your project was text in its context window. A new conversation starts with a new context, so that text is gone unless something puts it back.</p></details></div><div class="quiz"><p>A message from rustc has a first line, a line that starts with <code>--&gt;</code>, your source line with <code>^</code> marks, and often a <code>help:</code> part. What does each of the four tell you? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p>The first line names the mistake, sometimes with a code such as E0423. The <code>--&gt;</code> line gives the file, line and column. The <code>^</code> marks sit under the exact characters meant. <code>help:</code> shows the repaired line, with <code>+</code> under what to add.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>herdr</dfn> a terminal program that holds several panes, one agent session in each, and shows which needs you</p>
-<p class="term"><dfn>pane</dfn> one rectangle of the terminal with its own program running in it</p>
-<p>You start it by typing <code>herdr</code> in foot. Each Claude Code session runs in a pane of its own, and a sidebar shows the state of each one:</p>
-<ul><li><strong>working</strong>: it is busy.</li><li><strong>blocked</strong>: it asks you something and waits.</li><li><strong>idle</strong>: it has finished and waits for words.</li><li><strong>done</strong>: idle, and you have not looked at it yet.</li></ul>
-<p>A blocked agent marks its pane, its tab and its workspace as blocked too, so you can see from afar where you are needed.</p>
-<p>The prefix key is <code>Ctrl+B</code>: press it, let go, then press one more key.</p>
-<table class="keys"><tr><td><kbd>Ctrl+B then ?</kbd></td><td>list every herdr key</td></tr><tr><td><kbd>Ctrl+B then v</kbd></td><td>split: a new pane to the right</td></tr><tr><td><kbd>Ctrl+B then c</kbd></td><td>a new tab</td></tr><tr><td><kbd>Ctrl+B then q</kbd></td><td>detach: herdr leaves, the agents keep working</td></tr></table>
-<p>After a detach, typing <code>herdr</code> again brings everything back as you left it. A background part of herdr, its server, holds the panes while no window shows them.</p>
-<p>One job for each pane. Two agents that edit the same files in one folder will overwrite each other&#x27;s work.</p>
-<p>The keys above are herdr 0.9&#x27;s. If one does nothing, <code>Ctrl+B</code> then <code>?</code> and <code>herdr --help</code> show the ones your version uses.</p>
+<main><article><p class="label">agents · 25 min</p><h1>herdr, a room for several agents</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Claude Code, a project has the deny rule <code>Bash(git push *)</code>, and the session runs in the mode that skips nearly all permission questions. Claude proposes <code>git push</code>. Does it run, and why? <span class="from">· <a href="agents-modes.html">Permission modes and plan mode</a></span></p><details><summary>show answer</summary><p>No. For every tool call the deny rules are checked first, then ask rules, then allow rules, and only when none matches does the mode decide. A deny rule therefore wins in every mode, the widest included.</p></details></div><div class="quiz"><p>You explain your project to a language model for an hour, close the conversation, and open a new one. Why does it know nothing of what you said? <span class="from">· <a href="agents-how-models-work.html">What a language model is</a></span></p><details><summary>show answer</summary><p>The model&#x27;s weights were fixed when training ended, and a conversation changes none of them. Everything it knew of your project was text in its context window. A new conversation starts with a new context, so that text is gone unless something puts it back.</p></details></div><div class="quiz"><p>A message from rustc has a first line, a line that starts with <code>--&gt;</code>, your source line with <code>^</code> marks, and often a <code>help:</code> part. What does each of the four tell you? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p>The first line names the mistake, sometimes with a code such as E0423. The <code>--&gt;</code> line gives the file, line and column. The <code>^</code> marks sit under the exact characters meant. <code>help:</code> shows the repaired line, with <code>+</code> under what to add.</p></details></div><h2 id="idea">idea</h2>
+<p>One job for one session keeps each context small. The consequence is several sessions: one fixes a bug, another writes the notes, a third waits for your answer. Spread over terminals on several workspaces they have two problems. You cannot see which one is waiting for you, and each lives inside its terminal, so closing a window ends its agent in the middle of its work.</p>
+<p class="term"><dfn>herdr</dfn> a terminal program that holds several panes, runs one program in each, and shows for every agent whether it works, waits or has finished.</p>
+<p class="term"><dfn>pane</dfn> one rectangle of herdr&#x27;s screen with a terminal of its own inside: a shell, and whatever you start in it.</p>
+<p>You start it by typing <code>herdr</code> in foot. In each pane you <code>cd</code> to a project and start <code>claude</code>. A sidebar lists the agents with a state for each.</p>
+<ul><li><strong>working</strong>: it is in the middle of a turn.</li><li><strong>blocked</strong>: it has asked you something, such as a permission question, and waits.</li><li><strong>idle</strong>: its turn has ended and it waits for your next words.</li><li><strong>done</strong>: idle, and you have not looked at it since it finished.</li></ul>
+<p>herdr&#x27;s keys start with a prefix. Press <code>Ctrl+B</code>, let go, then press one more key.</p>
+<table class="keys"><tr><td><kbd>Ctrl+B then ?</kbd></td><td>list every herdr key</td></tr><tr><td><kbd>Ctrl+B then v</kbd></td><td>split: a new pane to the right</td></tr><tr><td><kbd>Ctrl+B then -</kbd></td><td>split: a new pane below</td></tr><tr><td><kbd>Ctrl+B then h</kbd></td><td>move to the pane on the left; j, k, l: down, up, right</td></tr><tr><td><kbd>Ctrl+B then z</kbd></td><td>show one pane large, and back</td></tr><tr><td><kbd>Ctrl+B then x</kbd></td><td>close the pane</td></tr><tr><td><kbd>Ctrl+B then c</kbd></td><td>a new tab, with panes of its own</td></tr><tr><td><kbd>Ctrl+B then q</kbd></td><td>detach: the screen leaves, the agents keep working</td></tr></table>
+<p>The last key is the point of the program. herdr is two processes. A server in the background owns the panes and the programs in them. What you see in foot is a client that draws them and passes your keys on. Detaching ends the client only. Typing <code>herdr</code> again starts a new client, and everything is as you left it.</p>
+<p class="term"><dfn>detach</dfn> to end herdr&#x27;s client and leave its server running, with every pane and every program in it.</p>
+<p>herdr adds no rule about files. Two agents in panes side by side are two sessions with two contexts, and neither knows the other exists. Give each its own job and its own files.</p>
+<p>These are herdr&#x27;s default keys. <code>Ctrl+B</code> then <code>?</code> shows the keys of the version on this PC, and <code>herdr --help</code> lists its commands.</p>
 <h2 id="example">example</h2>
-<p>The program names itself without opening its window.</p>
+<p>Ask herdr about itself. No window opens.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>herdr --version
-herdr --help | head -1</pre></figure>
+herdr status | grep -A 2 &#x27;^server&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>herdr 0.9.5
-herdr — terminal workspace manager for AI coding agents</pre></figure>
-<p>Your version number and wording may differ.</p>
+server:
+  status: not running
+  socket: /home/you/.config/herdr/herdr.sock</pre></figure>
+<p>Your version may differ. No server runs, because herdr has not been started since the PC came up. The last line names the meeting point: a socket, the two-way channel from the lesson on sockets, here a file on this PC and not a port on the network. Every client talks to the server through it.</p>
+<p>Now start it. Press <code>Super+Enter</code>, then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+herdr</pre></figure>
+<p>The first start shows a short set-up page about notices; answer it once. Then you see one pane with a shell in it and the sidebar. Press <code>Ctrl+B</code> then <code>v</code>: a second pane opens. Predict what the next two steps do to the server before you try them. Press <code>Ctrl+B</code> then <code>q</code>. You are back at the prompt of foot.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>herdr status | grep -A 2 &#x27;^server&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>server:
+  status: running
+  version: 0.9.5</pre></figure>
+<p>The screen is gone and the server runs. Type <code>herdr</code> again: both panes are there, with whatever was on them.</p>
+<p>Now the case that surprises. Do not detach this time: close the foot window with <code>Super+Q</code>. Open a new terminal and ask for the status again. It still says <code>running</code>, and <code>herdr</code> brings both panes back. Closing a terminal sends its programs the HUP signal, and they end. The client ended. The server and the shells in the panes never belonged to that terminal.</p>
+<h2 id="deeper">deeper</h2>
+<p>The processes, after two panes and one detach:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> runit (PID 1)
+   |
+   +-- ... sway -- foot -- bash          the terminal you typed in
+   |                         \_ herdr    the client: ended at detach
+   |
+   +-- herdr server                      no terminal of its own
+         |   ^
+         |   +---- herdr.sock ----- a client connects here
+         |
+         +-- bash        pane 1, on a terminal the server made
+         |     \_ claude
+         +-- bash        pane 2, on another
+               \_ claude</pre></figure>
+<p>Each pane is a terminal that the server made, in the way foot makes one for its shell. The shells are children of the server, and the server&#x27;s parent is PID 1. Nothing in that tree hangs below a window. This is why neither a detach nor a closed terminal stops the agents. A restart of the PC does, because it ends every process. Even then each conversation is in its session file, and <code>claude -c</code> in the project&#x27;s folder continues it.</p>
+<p>How does herdr know an agent&#x27;s state? It reads the last lines on the pane&#x27;s screen, as you would, and compares them with what it knows of each agent&#x27;s screens: a permission question means blocked, a waiting prompt means idle. So the state is a reading of text, and it can be wrong. A question in a form herdr does not know can look idle. Look into a pane before you trust its label.</p>
+<p>The states are the loop of a session seen from outside. Working is the loop turning. Blocked is the step where Claude Code asks you before it runs a tool. Idle is the end of a turn. How often an agent is blocked depends on its permission mode: in the manual mode it stops at every edit, which is the reason for a screen that shows several at once.</p>
+<p>Two agents in one folder go wrong for a reason you know. The context of each holds copies of the files as it read them. When one agent renames a function, the other still has the old name in its context and edits against it. herdr cannot prevent that. Separate jobs do, and a later lesson gives each agent its own copy of the project with worktrees.</p>
+<p><code>herdr server stop</code> ends the server and, with it, every program in every pane. Use it when you are done. Type <code>/exit</code> in each session first.</p>
 <h2 id="exercise">exercise</h2>
-<p>Run two agents side by side, detach, and bring them back.</p>
-<p>In a terminal, type <code>cd /tmp/agents-demo</code>, then <code>herdr</code>. Press <code>Ctrl+B</code>, then <code>?</code>, read the keys, and press <code>Esc</code>. Press <code>Ctrl+B</code>, then <code>v</code>: a second pane opens. In each pane type <code>claude</code>. In one of them ask <code>list the files here</code>, and watch its state in the sidebar change. Now press <code>Ctrl+B</code>, then <code>q</code>. Type <code>herdr</code> again. What do you find, and what was holding it while you were away?</p>
-<details class="hint"><summary>show hint</summary><pre>Detaching closes the view, not the programs.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Both panes come back, each with its Claude session as you left it; the one you asked has finished its answer. While no window showed them, herdr&#x27;s server kept the panes and their programs running. To end a session for real, type /exit in its pane.</pre></details>
+<p>Two agents side by side.</p>
+<ol><li>In a terminal, run <code>cd ~/code/agents-demo</code> and <code>herdr</code>. If panes from the example are still there, use them. Otherwise press <code>Ctrl+B</code> then <code>v</code>. Press <code>Ctrl+B</code> then <code>?</code>, read the list, and leave it with <code>Esc</code>.</li><li>In the left pane type <code>claude --permission-mode manual</code>. Move to the right pane with <code>Ctrl+B</code> then <code>l</code> and start the same there. Predict the state of both in the sidebar.</li><li>In the left pane ask <code>explain score.py in three sentences</code>. In the right pane ask <code>make a file plan.txt that lists two ideas for score.py</code>, and do not answer its question yet. Predict both states, then read the sidebar.</li><li>Detach with <code>Ctrl+B</code> then <code>q</code>. Predict what <code>ps -e --forest -o pid,ppid,tty,comm | less</code> shows below the line of the herdr server; in <code>less</code>, type <code>/herdr</code> and <code>Enter</code> to jump there, and <code>q</code> to leave.</li><li>Change one thing: type <code>herdr</code> to come back, answer the question in the right pane with no, and type <code>/exit</code> in both panes. Then run <code>herdr server stop</code> in one of the shells. What happens to the screen, and what does <code>herdr status</code> say afterwards?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Go through the loop for each pane: is a turn running, has it
+stopped to ask, or has it ended? For step 4, remember who started
+the shells in the panes.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The list shows the keys of your version. Esc closes it.
+
+2. Both should show idle: each session waits for your first
+   words.
+
+3. The left agent is working for a few seconds, then done, and
+   idle once you have looked at it: reading needs no permission.
+   The right agent is blocked: writing plan.txt needs your yes
+   in the manual mode, and it waits at that question.
+
+4. Numbers differ. The shape is:
+
+     PID  PPID TT       COMMAND
+    1457     1 ?        herdr
+    1533  1457 pts/2     \_ bash
+    1602  1533 pts/2     |   \_ claude
+    1540  1457 pts/3     \_ bash
+    1611  1540 pts/3         \_ claude
+
+   The server has no terminal (?) and its parent is PID 1. The
+   shells of the panes are its children, each on a terminal of
+   its own, and each claude is a child of its shell. No client is
+   in the list: it ended at the detach. The blocked agent is
+   still blocked, and it will wait as long as the server lives.
+
+5. After the no, the right agent&#x27;s turn ends and nothing was
+   written. herdr server stop ends the server, so the client has
+   nothing left to draw and ends too. herdr status then says
+   &quot;status: not running&quot;. The two conversations are still saved:
+   claude -c in the project&#x27;s folder would continue the newest.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which state means an agent waits for your answer?</p><details><summary>show answer</summary><p>blocked</p></details></div>
-<div class="quiz"><p>Which keys list all herdr keys?</p><details><summary>show answer</summary><p>Ctrl+B, then ?</p></details></div>
-<div class="quiz"><p>Two agents work in one folder. One renames a function; the other edits a file that calls it. What goes wrong?</p><details><summary>show answer</summary><p>The second edits against a name that no longer exists, so its work breaks. Give each job its own files, or its own copy of the folder.</p></details></div>
+<div class="quiz"><p>In herdr you start two coding agents, detach, and close the terminal window. Why are the agents still running?</p><details><summary>show answer</summary><p>herdr is a server and a client. The server, a background process whose parent is PID 1, owns the panes and started the shells and agents in them. The window only held the client, which draws the panes. Ending the client, or the terminal it ran in, does not touch the server&#x27;s children.</p></details></div>
+<div class="quiz"><p>herdr&#x27;s sidebar shows an agent as blocked. What has happened inside that agent&#x27;s session, and what does it need?</p><details><summary>show answer</summary><p>The model proposed a tool call that may not run without you, such as an edit or a command, and Claude Code has stopped the loop to ask. Nothing more will happen in that session until you go to its pane and answer the question.</p></details></div>
+<div class="quiz"><p>Two coding agents work in the same folder at the same time. One renames a function; the other is editing a file that calls it. What goes wrong, and why can neither agent notice?</p><details><summary>show answer</summary><p>Each agent has its own context, with copies of the files as they were when it read them. The second still holds the old name and writes code against it, so the project breaks. Neither context contains the other&#x27;s work, and nothing tells an agent that a file changed on the disk after it was read.</p></details></div>
+<div class="quiz"><p>herdr labels an agent&#x27;s pane as idle, but the agent is in fact waiting at a question. How can the label be wrong?</p><details><summary>show answer</summary><p>herdr works out the state by reading the last lines on the pane&#x27;s screen and comparing them with the screens it knows. A question in a form it does not recognise looks like a waiting prompt. The label is a reading of text, so check the pane itself before relying on it.</p></details></div>
+<div class="quiz"><p>After a restart of the PC, what is left of three agent sessions that were running in herdr, and how do you go on?</p><details><summary>show answer</summary><p>The processes are gone: a restart ends the herdr server and every program in its panes. The files the agents changed are on the disk, and each conversation is saved in its session file. Start <code>claude -c</code> in each project&#x27;s folder to continue the newest conversation there.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Two agents on one folder at once: they overwrite each other. Give each its own job and files; worktrees, a later lesson, make this safe.</li><li>Trusting &quot;idle&quot; blindly: an odd question can look idle. Glance at the pane before you move on.</li><li>Closing the terminal and thinking all is lost: detach with <code>Ctrl+B</code> then <code>q</code>, and type <code>herdr</code> to come back.</li></ul>
+<ul><li>Running two agents on the same files. Each edits against its own old copy and they overwrite each other. Give each its own job and files, or its own worktree.</li><li>Trusting the label without looking. A state is read from the screen and can be wrong. Glance into the pane before you move on.</li><li>Thinking a closed window lost the work. The server kept everything. Type <code>herdr</code> to come back.</li><li>Forgetting agents that run where nobody looks. A detached agent keeps spending usage until its turn ends, and a blocked one waits for ever. Type <code>herdr</code> and check before you stop for the day.</li><li>Starting more agents than you can read. Every one of them produces work that has to be checked. Two that you read are worth more than six that you do not.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>herdr shows several agent sessions in panes and marks each as working, blocked, idle or done.</li><li>It is a server that owns the panes and a client that draws them. Detaching, or closing the terminal, ends only the client.</li><li>A state is herdr&#x27;s reading of the pane&#x27;s screen: blocked means a question is waiting for you.</li><li>Agents in panes share nothing but the disk. One job and one set of files for each.</li><li><code>Ctrl+B</code> is the prefix: <code>v</code> splits, <code>q</code> detaches, <code>?</code> lists the keys.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, subagents: a helper Claude starts for one job, with a room of its own.</p><button class="finish" data-id="agents-herdr" data-after="agents-modes"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: subagents, helpers that Claude starts itself, each with a context of its own.</p><button class="finish" data-id="agents-herdr" data-after="agents-modes"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

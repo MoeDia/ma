@@ -2,90 +2,100 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the authors, live</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: the authors, live</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Fill the gap: <code>@app.___(&quot;/books&quot;)</code> answers a GET for <code>/books</code>. <span class="from">· <a href="htmx-fastapi.html">Your server answers htmx</a></span></p><details><summary>show answer</summary><p><code>get</code></p></details></div><div class="quiz"><p>A stylesheet ends with <code>a { color: black; }</code>, yet the links in the nav stay green because of an earlier rule <code>header nav a { color: green; }</code>. Why does the later rule lose? <span class="from">· <a href="css-fluid-type.html">Type that grows, rules that nest</a></span></p><details><summary>show answer</summary><p>Specificity is compared before order. <code>header nav a</code> names three elements, 0, 0, 3, and <code>a</code> names one, 0, 0, 1. The more specific selector wins wherever it stands; the later rule wins only when the numbers are equal.</p></details></div><div class="quiz"><p>A SQL column holds the values 2, 4 and NULL in three rows. What are <code>count(*)</code>, <code>count(column)</code> and <code>avg(column)</code>, and why? <span class="from">· <a href="sql-group-by.html">GROUP BY: one row for each group</a></span></p><details><summary>show answer</summary><p>3, 2 and 3. count(*) counts rows. count(column) and avg skip NULL, so the mean is of 2 and 4 only: the missing value is left out, not counted as zero.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. Your shelf page gets a live part: its authors, counted by the database each time the page opens.</p>
-<p>Build it in four pieces, and look after each one.</p>
-<ul><li>The question: in SQL, each author with the number of their books and the pages of all of them, the most pages first.</li><li>The answer: a second function in <code>app.py</code>, <code>authors()</code>, at <code>/authors</code>. It returns one list item for each author.</li><li>The order: the new route goes above the <code>app.mount</code> line.</li><li>The page: <code>shelf.html</code> loads htmx, and gets an empty list that asks <code>/authors</code> as the page loads.</li></ul>
-<p>The page stays plain HTML. The server sends the list items, and htmx puts them in place.</p>
-<p>Why above the mount? Starlette, the router under FastAPI, tries the routes in the order they were made. The mount at <code>/</code> matches every path, so a route made after it is never reached.</p>
-<p class="term"><dfn>route</dfn> one path of the app, such as /authors, and the function that answers it</p>
-<p>The database does the counting with <code>GROUP BY</code>. Python only turns each row into one line of HTML, with the name escaped.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: the authors, live</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Fill the gap: <code>@app.___(&quot;/books&quot;)</code> answers a GET for <code>/books</code>. <span class="from">· <a href="htmx-fastapi.html">Your server answers htmx</a></span></p><details><summary>show answer</summary><p><code>get</code></p></details></div><div class="quiz"><p>A stylesheet ends with <code>a { color: black; }</code>, yet the links in the nav stay green because of an earlier rule <code>header nav a { color: green; }</code>. Why does the later rule lose? <span class="from">· <a href="css-fluid-type.html">Type that grows, rules that nest</a></span></p><details><summary>show answer</summary><p>Specificity is compared before order. <code>header nav a</code> names three elements, 0, 0, 3, and <code>a</code> names one, 0, 0, 1. The more specific selector wins wherever it stands; the later rule wins only when the numbers are equal.</p></details></div><div class="quiz"><p>A SQL column holds the values 2, 4 and NULL in three rows. What are <code>count(*)</code>, <code>count(column)</code> and <code>avg(column)</code>, and why? <span class="from">· <a href="sql-group-by.html">GROUP BY: one row for each group</a></span></p><details><summary>show answer</summary><p>3, 2 and 3. count(*) counts rows. count(column) and avg skip NULL, so the mean is of 2 and 4 only: the missing value is left out, not counted as zero.</p></details></div><h2 id="idea">idea</h2>
+<p>Your shelf page shows three cards that you typed by hand. The same books are rows in the <code>shelf</code> schema of your database. Two copies of one fact drift apart: add a book in psql, and the page knows nothing of it. This project gives the shelf page one part that cannot drift: a card that lists the authors, counted by the database every time the page opens.</p>
+<p>No piece of it is new. The work is to join pieces from four earlier lessons into one chain, and to know which link to look at when the chain breaks.</p>
+<ol><li>The question, in SQL: every author with the number of their books and the pages of all of them, the most pages first.</li><li>The answer, in Python: a second function in <code>app.py</code>, <code>authors()</code>, for the path <code>/authors</code>. It returns one <code>li</code> for each row.</li><li>The place: the new function stands above the <code>app.mount</code> line.</li><li>The page: <code>shelf.html</code> loads htmx and gets a fourth card, with an empty list that asks for <code>/authors</code> as the page loads.</li></ol>
+<p>Piece 3 is the one that goes wrong most often, so here is its mechanism.</p>
+<p class="term"><dfn>route</dfn> one entry in the app&#x27;s list of paths: a path such as <code>/authors</code> and the function that answers it. <code>@app.get(&quot;/authors&quot;)</code> puts a new entry at the end of that list.</p>
+<p>An app is a list of routes. For each request the server walks the list from the top and stops at the first entry that says &quot;mine&quot;. An entry made with <code>@app.get(&quot;/authors&quot;)</code> says it for that one path.</p>
+<p class="term"><dfn>mount</dfn> an entry in the list of routes that hands every path below its own to another app. <code>app.mount(&quot;/&quot;, StaticFiles(...))</code> hands every path there is to <code>StaticFiles</code>, which looks for a file of that name.</p>
+<p>The mount at <code>/</code> says &quot;mine&quot; to everything. An entry that stands after it in the list is never asked.</p>
+<p>Each layer does the work it is best at. The database joins, counts and sorts. Python turns each row into a line of HTML and escapes the name. htmx puts the lines into the page. The page itself stays plain HTML, with no script of yours.</p>
 <h2 id="example">example</h2>
-<p>A small table of books, a FastAPI app that counts them by author, and a request to it. Work in a fresh folder, so your real <code>app.py</code> stays untouched:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/try &amp;&amp; cd ~/code/try</pre></figure>
-<p>Save this as <code>demo.sql</code>:</p>
-<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS demo_books;
-CREATE TABLE demo_books (title text NOT NULL, author text NOT NULL);
-INSERT INTO demo_books VALUES (&#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;), (&#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;), (&#x27;The Tale of Genji&#x27;, &#x27;Murasaki Shikibu&#x27;);</pre></figure>
-<p>Save this as <code>app.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>from html import escape
-
-import psycopg
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
-
-app = FastAPI()
-
-
-@app.get(&quot;/authors&quot;, response_class=HTMLResponse)
-def authors():
-    items = []
-    with psycopg.connect(&quot;host=/tmp&quot;) as conn:
-        for name, count in conn.execute(&quot;SELECT author, count(*) FROM demo_books GROUP BY author ORDER BY author&quot;):
-            items.append(f&quot;&lt;li&gt;{escape(name)}: {count}&lt;/li&gt;&quot;)
-    return &quot;\n&quot;.join(items)</pre></figure>
-<p>Load the table and start the server. The first run downloads the packages:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>psql -q -f demo.sql
-uv run --with fastapi --with uvicorn --with &quot;psycopg[binary]&quot; uvicorn app:app --port 8000</pre></figure>
-<p>In a second terminal, ask it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import urllib.request; print(urllib.request.urlopen(&quot;http://localhost:8000/authors&quot;).read().decode())&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>&lt;li&gt;Murasaki Shikibu: 1&lt;/li&gt;
-&lt;li&gt;Natsume Soseki: 2&lt;/li&gt;</pre></figure>
-<p>Stop the server with Ctrl+C in its terminal.</p>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. If <code>sudo sv status postgresql18</code> says down, type <code>sudo sv up postgresql18</code>. Type <code>cd ~/code/sql</code> and press Enter, then <code>nvim app.py</code>. First predict: if you wrote the new route under <code>app.mount(&quot;/&quot;, ...)</code>, what would <code>/authors</code> answer?</p>
-<ul><li>Piece 1: under <code>query</code>, write a second string, <code>by_author</code>. Select <code>a.name</code>, <code>count(*)</code> and <code>sum(b.pages)</code> from <code>shelf.authors a</code>, joined to <code>shelf.books b</code> on <code>b.author_id = a.id</code>. Group by <code>a.name</code>, and order by <code>sum(b.pages)</code>, the most pages first.</li><li>Piece 2 and 3: above the <code>app.mount</code> line, write <code>authors()</code> under <code>@app.get(&quot;/authors&quot;, response_class=HTMLResponse)</code>. Loop over the rows. Make an item like <code>&lt;li&gt;Natsume Soseki: 1 book, 248 pages&lt;/li&gt;</code>, and write books for more than one. Escape the name. Save with <code>:wq</code>.</li><li>Piece 4: type <code>nvim ../site/shelf.html</code>. In the head, copy the htmx script line from <code>index.html</code>. In <code>main</code>, before the first article, add <code>&lt;ul id=&quot;authors&quot; hx-get=&quot;/authors&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;</code>. Save.</li></ul>
-<p>Start the app with <code>uv run --with fastapi --with uvicorn --with &quot;psycopg[binary]&quot; uvicorn app:app --port 8000</code> and open <code>http://localhost:8000/shelf.html</code> in Firefox.</p>
-<details class="hint"><summary>show hint</summary><pre>Routes are tried in the order they were made. The mount at / takes every path that reaches it first.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Under the mount, /authors answers 404: the static files have no file of that name.
-
-app.py:
-
-from html import escape
-
-import psycopg
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+<p>The list of routes can be printed. Work in the folder of your server, where uv keeps FastAPI. Save this as <code>order.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
 
-query = &quot;&quot;&quot;
-SELECT b.id, b.title, a.name, max(r.page) * 100 / b.pages
-FROM shelf.books b
-JOIN shelf.authors a ON a.id = b.author_id
-LEFT JOIN shelf.reads r ON r.book_id = b.id
-GROUP BY b.id, b.title, a.name, b.pages
-ORDER BY b.title
-&quot;&quot;&quot;
+
+@app.get(&quot;/early&quot;)
+def early():
+    return &quot;above the mount&quot;
+
+
+app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;, html=True))
+
+
+@app.get(&quot;/late&quot;)
+def late():
+    return &quot;under the mount&quot;
+
+
+for route in app.routes:
+    print(type(route).__name__, repr(route.path))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/shelf-server
+uv run python3 order.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Route &#x27;/openapi.json&#x27;
+Route &#x27;/docs&#x27;
+Route &#x27;/docs/oauth2-redirect&#x27;
+Route &#x27;/redoc&#x27;
+APIRoute &#x27;/early&#x27;
+Mount &#x27;&#x27;
+APIRoute &#x27;/late&#x27;</pre></figure>
+<p><code>app.routes</code> is a plain Python list, in the order the lines of the file ran. The first four entries are FastAPI&#x27;s own: pages that describe the app. Then come yours. The mount shows an empty path: it is compared with the start of a path, and every path starts with nothing.</p>
+<p>Predict what the two paths answer. Stop your own server with <code>Ctrl+C</code> if it runs, then start this app in one terminal and ask from a second:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>uv run uvicorn order:app</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -s localhost:8000/early
+curl -s localhost:8000/late</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;above the mount&quot;
+{&quot;detail&quot;:&quot;Not Found&quot;}</pre></figure>
+<p><code>/early</code> stands before the mount in the list and was reached. For <code>/late</code> the walk stopped at the mount. <code>StaticFiles</code> looked for a file called <code>late</code> in <code>../web</code>, found none, and answered 404. The function <code>late</code> exists and is in the list, and no request can ever get to it. No error says so, neither when the file is read nor when the server starts.</p>
+<p>Stop the server with <code>Ctrl+C</code>. The file <code>order.py</code> can stay or go; nothing uses it.</p>
+<h2 id="deeper">deeper</h2>
+<p>One opening of the finished shelf page, from left to right:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Firefox                app.py under uvicorn        PostgreSQL
+ -------                --------------------        ----------
+ GET /shelf.html  ---&gt;  /books    not mine
+                        /authors  not mine
+                        mount     mine: the file
+                  &lt;---  200, the page
+ four more GETs: two stylesheets, htmx.min.js, the seal.
+ All four fall through to the mount.
+
+ htmx meets hx-trigger=&quot;load&quot;
+ GET /authors     ---&gt;  /books    not mine
+                        /authors  mine: authors()
+                          by_author   ---------&gt;   join, group, sort
+                                      &lt;---------   three rows
+                          escape, one li a row
+                  &lt;---  200, text/html, three lines
+ htmx puts the lines
+ inside ul#authors</pre></figure>
+<p>Six requests, two programs that answer, and two kinds of socket: Firefox to uvicorn over TCP, and <code>authors()</code> to PostgreSQL over the socket file in <code>/tmp</code>. Firefox may add a seventh request, for <code>/favicon.ico</code>, the small picture of a tab. There is no such file, so the mount answers 404. The page arrives complete except for one list, and the list arrives a moment later. On this PC you cannot see the gap. On a slow line the card stands empty first.</p>
+<p>When the card stays empty, test the links one at a time, from the far end, as you did when you bisected a bug. Does the query give rows in psql? Does <code>curl -s localhost:8000/authors</code> give <code>li</code> lines? Does the server&#x27;s terminal show a <code>GET /authors</code> when the page loads, and with which status? The first link that fails is the one to repair. htmx does not put a 404 or a 500 into the page, so a broken route looks the same as an empty table until you ask with curl.</p>
+<p>Where data crosses into another language, it must be made safe for that language. A name goes into SQL through a placeholder, and into HTML through <code>escape</code>. Both are the same rule: text from outside must stay text.</p>
+<p>A change to the data needs no restart: <code>authors()</code> asks the database again on every request. A change to <code>app.py</code> does, because uvicorn read the file once, when it started.</p>
+<p>The limit of this project: <code>authors()</code> opens a new connection for every request and closes it again. For one reader that costs nothing you can feel. A busy site keeps a few connections open and lends them out, the same idea as the pool of threads you met before.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/shelf-server</code>. If psql cannot connect, start the database first with <code>sudo sv up postgresql18</code>.</p>
+<ol><li>Piece 1, the question. Predict the rows first: the shelf holds three authors with one book each. In <code>app.py</code>, under <code>query</code>, write a second string, <code>by_author</code>. Select <code>a.name</code>, <code>count(b.id)</code> and <code>sum(b.pages)</code> from <code>shelf.authors a</code> with a LEFT JOIN to <code>shelf.books b</code>. Group by <code>a.id</code>. Order by the sum, the largest first and NULLs last, then by name. Paste the query into psql to see its rows.</li><li>Pieces 2 and 3, the answer and its place. Above the <code>app.mount</code> line, write <code>authors()</code> under <code>@app.get(&quot;/authors&quot;, response_class=HTMLResponse)</code>. It connects as <code>books()</code> does and loops over the rows. A line reads <code>&lt;li&gt;Natsume Soseki: 1 book, 248 pages&lt;/li&gt;</code>. Write <code>books</code> for more than one, and <code>no books yet</code> for none. Escape the name. Start the server with <code>uv run uvicorn app:app</code> and ask <code>curl -s localhost:8000/authors</code>.</li><li>Piece 4, the page. In <code>~/code/web/shelf.html</code>, copy the htmx <code>script</code> line from the head of <code>index.html</code> into the head. After the third card add a fourth <code>article</code>: an <code>h2</code> that says Authors, and <code>&lt;ul id=&quot;authors&quot; hx-get=&quot;/authors&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;</code>. Open <code>http://localhost:8000/shelf.html</code> in Firefox.</li><li>Change the data and predict. In psql, add the book Botchan, 176 pages, by Natsume Soseki, with the author&#x27;s id found by a subquery. Reload the page without touching the server. Which card changes, and what does it say? What does the row of cards above it show?</li><li>Predict the new line, then run <code>INSERT INTO shelf.authors (name) VALUES (&#x27;Sei Shonagon&#x27;);</code> and reload. What would the line say with <code>count(*)</code>? Would there be a line at all with a plain JOIN?</li><li>Break it on purpose. Predict what <code>/authors</code> answers and what the card shows when the whole function, with its <code>@app.get</code> line, stands under the <code>app.mount</code> line. Move it there, restart the server, look, and move it back.</li><li>Run <code>psql -q -f ~/code/sql/bookshelf.sql</code>: the shelf is back to its three books.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A LEFT JOIN keeps an author with no book, as one row whose book
+columns are NULL. count(b.id) counts only the rows where b.id is
+not NULL, and sum over nothing is NULL, which Python reads as
+None. For step 6, think of the list of routes and where the walk
+stops.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The new parts of app.py. The imports, query, books() and the
+mount line stay as they are, and the mount stays last.
 
 by_author = &quot;&quot;&quot;
-SELECT a.name, count(*), sum(b.pages)
+SELECT a.name, count(b.id), sum(b.pages)
 FROM shelf.authors a
-JOIN shelf.books b ON b.author_id = a.id
-GROUP BY a.name
-ORDER BY sum(b.pages) DESC
+LEFT JOIN shelf.books b ON b.author_id = a.id
+GROUP BY a.id
+ORDER BY sum(b.pages) DESC NULLS LAST, a.name
 &quot;&quot;&quot;
-
-
-@app.get(&quot;/books&quot;, response_class=HTMLResponse)
-def books():
-    items = []
-    with psycopg.connect(&quot;host=/tmp&quot;) as conn:
-        for book_id, title, author, percent in conn.execute(query):
-            done = &quot;not started&quot; if percent is None else f&quot;{percent} %&quot;
-            items.append(f&quot;&lt;li&gt;{escape(title)}, {escape(author)}: {done}&lt;/li&gt;&quot;)
-    return &quot;\n&quot;.join(items)
 
 
 @app.get(&quot;/authors&quot;, response_class=HTMLResponse)
@@ -93,32 +103,65 @@ def authors():
     items = []
     with psycopg.connect(&quot;host=/tmp&quot;) as conn:
         for name, count, pages in conn.execute(by_author):
-            word = &quot;book&quot; if count == 1 else &quot;books&quot;
-            items.append(f&quot;&lt;li&gt;{escape(name)}: {count} {word}, {pages} pages&lt;/li&gt;&quot;)
+            if count == 0:
+                line = &quot;no books yet&quot;
+            elif count == 1:
+                line = f&quot;1 book, {pages} pages&quot;
+            else:
+                line = f&quot;{count} books, {pages} pages&quot;
+            items.append(f&quot;&lt;li&gt;{escape(name)}: {line}&lt;/li&gt;&quot;)
     return &quot;\n&quot;.join(items)
 
+2. curl prints:
+   &lt;li&gt;Murasaki Shikibu: 1 book, 970 pages&lt;/li&gt;
+   &lt;li&gt;Natsume Soseki: 1 book, 248 pages&lt;/li&gt;
+   &lt;li&gt;Yukio Mishima: 1 book, 175 pages&lt;/li&gt;
 
-app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../site&quot;, html=True))
+3. In the head of shelf.html, the script line of index.html,
+   with its integrity hash. In main, after the third card:
 
-In shelf.html, after the shelf.css link, the same htmx script line as in index.html; and as the first line inside &lt;main class=&quot;shelf&quot;&gt;:
-&lt;ul id=&quot;authors&quot; hx-get=&quot;/authors&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;
+    &lt;article&gt;
+      &lt;h2&gt;Authors&lt;/h2&gt;
+      &lt;ul id=&quot;authors&quot; hx-get=&quot;/authors&quot; hx-trigger=&quot;load&quot;&gt;&lt;/ul&gt;
+    &lt;/article&gt;
 
-With the bookshelf from the SQL lessons, the list reads:
-Murasaki Shikibu: 1 book, 970 pages
-Natsume Soseki: 1 book, 248 pages
-Yukio Mishima: 1 book, 175 pages
+   The card takes the free fourth place in the grid.
 
-To see the routes in the order the router tries them:
-grep -n -e &#x27;@app&#x27; -e &#x27;app.mount&#x27; app.py
+4. INSERT INTO shelf.books (title, author_id, pages)
+   VALUES (&#x27;Botchan&#x27;,
+           (SELECT id FROM shelf.authors
+            WHERE name = &#x27;Natsume Soseki&#x27;),
+           176);
 
-The list sits inside the grid as one more card. The authors are not a book, so a section of their own above main reads better.</pre></details>
+   The Authors card changes: Natsume Soseki: 2 books, 424 pages,
+   still second, because 424 is less than 970. No restart was
+   needed: the function asks the database on every request. The
+   three cards above do not change. They are text in shelf.html,
+   a copy made by hand, and no query fills them.
+
+5. A last line: Sei Shonagon: no books yet. The LEFT JOIN keeps
+   the author as one row of NULLs, count(b.id) is 0, the sum is NULL and
+   sorts last. With count(*) that one row would be counted and
+   the line would read &quot;1 book, None pages&quot;. With a plain JOIN
+   the author would have no row and no line.
+
+6. curl -s localhost:8000/authors prints {&quot;detail&quot;:&quot;Not Found&quot;},
+   and the card shows its heading and an empty list. The walk
+   through the routes stops at the mount, StaticFiles finds no
+   file named authors, and htmx puts no 404 into a page. To see
+   the order of your routes:
+   grep -n -e &#x27;@app&#x27; -e &#x27;app.mount&#x27; app.py</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In which order does the router try the routes?</p><details><summary>show answer</summary><p>the order they were made</p></details></div>
-<div class="quiz"><p>Which attribute makes the list ask as the page opens?</p><details><summary>show answer</summary><p>hx-trigger, with the value load</p></details></div>
-<div class="quiz"><p>Which clause makes one row for each author?</p><details><summary>show answer</summary><p>GROUP BY</p></details></div>
+<div class="quiz"><p>A FastAPI app has <code>app.mount(&quot;/&quot;, StaticFiles(directory=&quot;../web&quot;))</code> on line 20 and a function under <code>@app.get(&quot;/authors&quot;)</code> on line 25. What does a request for <code>/authors</code> get, and why?</p><details><summary>show answer</summary><p>A 404. The app keeps its routes in a list, in the order the lines ran, and walks it from the top for each request. The mount at <code>/</code> takes every path, so the walk stops there. StaticFiles looks for a file called <code>authors</code>, finds none and answers 404. The function below is never reached. Put every route above the mount.</p></details></div>
+<div class="quiz"><p>A page fills a list with htmx from a route that reads a PostgreSQL table. You add a row in psql. Must you restart the web server before the page shows it? And after you edit the Python file of the route?</p><details><summary>show answer</summary><p>No restart for the row: the function runs its query again on every request, so a reload of the page shows the new row. A restart is needed after editing the Python file, because the server read the file once, when it started, and runs the functions it made then.</p></details></div>
+<div class="quiz"><p>An author has no books. A query joins <code>authors a</code> to <code>books b</code> with a LEFT JOIN, groups by <code>a.id</code>, and selects <code>count(b.id)</code> and <code>sum(b.pages)</code>. What does Python receive for the two values, and what would it receive with <code>count(*)</code>?</p><details><summary>show answer</summary><p>0 and None. The LEFT JOIN keeps the author as one row whose book columns are NULL. <code>count(b.id)</code> counts only rows where <code>b.id</code> is not NULL, so 0. A sum over no values is NULL, which psycopg hands over as None. <code>count(*)</code> counts rows, and there is one row, so it would say 1.</p></details></div>
+<div class="quiz"><p>A card on a page is filled by htmx with <code>hx-get=&quot;/authors&quot;</code>, and it stays empty. Name three checks, in an order that finds the broken part fastest.</p><details><summary>show answer</summary><p>Start at the far end and come nearer. Run the query in psql: are there rows? Ask the route by itself with <code>curl -s localhost:8000/authors</code>: does it print the lines, or a 404 or 500? Then watch the server&#x27;s terminal while the page loads: is there a GET for the path, and with which status? The first check that fails names the broken link: the query, the route, or the page&#x27;s attributes.</p></details></div>
+<div class="quiz"><p>A Python function builds <code>f&quot;&lt;li&gt;{name}&lt;/li&gt;&quot;</code> from a name read out of a database and returns it as HTML. Why is that unsafe even though the name came from your own database, and what is the repair?</p><details><summary>show answer</summary><p>The browser reads the answer as HTML, so a name that holds <code>&lt;</code> becomes an element, and a name with a script in it runs in the page. Where the text was stored does not matter; somebody typed it once. <code>escape(name)</code> from Python&#x27;s <code>html</code> module turns <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code> and quotes into text. It is the same rule as a placeholder in SQL: data must stay data when it crosses into another language.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing the new route under <code>app.mount</code>: <code>/authors</code> answers 404, and the list stays empty. Put every route above the mount.</li><li>Putting the name into the f-string without <code>escape</code>: an author whose name holds a <code>&lt;</code> breaks the page. Escape everything that comes from the database.</li><li>Selecting <code>b.title</code> as well: PostgreSQL refuses a column that is neither grouped nor counted. Select only <code>a.name</code> and the counts.</li></ul>
+<ul><li>Writing the new route under <code>app.mount</code>. <code>/authors</code> answers 404, the card stays empty, and nothing reports an error. Routes are tried in the order they were made, so the mount goes last.</li><li>Editing <code>app.py</code> and reloading the page without restarting uvicorn. The old functions still run. Stop the server with <code>Ctrl+C</code> and start it again.</li><li>Using <code>count(*)</code> with the LEFT JOIN. An author without books shows as 1 book. Count a column of the joined table, <code>count(b.id)</code>.</li><li>Putting the name into the f-string without <code>escape</code>. A name that holds <code>&lt;</code> breaks the list, and could run a script. Escape everything that comes from outside the program.</li><li>Forgetting the htmx <code>script</code> line in <code>shelf.html</code>. The attributes are then plain text that no program reads, and the list stays empty with no request in the server&#x27;s terminal. Every page that uses <code>hx-</code> attributes loads htmx itself.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An app is a list of routes walked from the top; a mount at <code>/</code> takes every path, so it stands last.</li><li>The database counts and sorts, Python makes HTML from rows and escapes it, htmx puts it in the page.</li><li>A route that queries on every request shows new data at once; new code needs a restart.</li><li>Test a chain link by link from the far end: psql, then curl, then the server&#x27;s terminal.</li><li>Text typed into a page by hand is a copy and goes stale; text asked from the database does not.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, you measure the site: its bytes, its requests, its contrast, and whether the keys alone can use it.</p><button class="finish" data-id="proj-authors" data-after="htmx-fastapi"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, you measure the site: what the browser must fetch before it can draw, how many bytes that is, and what a screen reader is given in place of the picture.</p><button class="finish" data-id="proj-authors" data-after="htmx-fastapi"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
