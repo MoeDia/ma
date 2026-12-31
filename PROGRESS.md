@@ -71,10 +71,10 @@ step is the reminder to discuss updating (checklist § 13).
   scratch folders stayed. Work around: four helpers at a time, each told to write a lesson file
   as soon as it is checked, a commit after every report. The scratchpad `course/` survived; the
   copy in `/var/tmp/course/` is the spare.
-- Batches running since 16:40 on 31 Dec: 21, 22, 25 (1 lesson left), 27 (2 left). Interrupted
-  with nothing written, to continue next: 30, 31. Not started: 26 and 29 (after 25), 28 (after 27)
+- Batches running at 17:00 on 31 Dec: 21, 22, 26, 28. Interrupted with nothing written, to
+  continue next: 30, 31. Not started: 29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-20, 23, 24.
+- Batches done, reviewed and committed: 1-20, 23, 24, 25, 27.
 - The owner (31 Dec, after the course): "ditch the moving clock and rule idea from our main rail
   bar keep it clean and nice and well spaced and aligned and center everything proper 100% pixel
   by pixel". So the rail loses the day ruler and the clock that travels along it; the clock gets
