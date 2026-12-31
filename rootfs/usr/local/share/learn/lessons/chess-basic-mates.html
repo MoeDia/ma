@@ -25,7 +25,7 @@
 8/4k3/8/R7/3K4/8/8/8 w - - 0 1
 8/6k1/1R6/6K1/8/8/8/8 w - - 12 7</pre></figure>
 <p>Before each move White asks four questions, in this order:</p>
-<ol><li>Is there a mate? Play it.</li><li>Is their king next to the rook? Move the rook to the far end of its line.</li><li>Is their king not touching the fence? Move the fence up to the line right in front of it. If the rook is within one file of their king, move it to the far end first.</li><li>Their king touches the fence. Get your king onto the line right behind the fence. Once there: if the kings face each other, push, which means the rook steps one line forward and gives check. If they are one file apart, play a waiting move with the rook, one square along the fence at its far end. If they are further apart, step the king one file towards theirs.</li></ol>
+<ol><li>Is there a mate? Play it.</li><li>Is their king next to the rook? Move the rook to the far end of its line.</li><li>Is their king not touching the fence? Move the fence up to the line right in front of it. If the rook is within one file of their king, move it to the far end first.</li><li>Their king touches the fence. Get your king onto the line right behind the fence. Once there: if the kings face each other, push, which means the rook steps one line forward and gives check. If they are one file apart, play a waiting move with the rook: to the far end of the fence, or one square along it if it is there already. If they are further apart, step the king one file towards theirs.</li></ol>
 <p>Here is the whole game, with Black defending as stubbornly as it can:</p>
 <figure class="code"><figcaption>text</figcaption><pre>1. Ra6 Kd7   2. Kd5 Ke7   3. Rb6 Kf7   4. Ke5 Kg7   5. Kf5 Kh7
 6. Kg5 Kg7   7. Rb7+ Kh8  8. Kh6 Kg8   9. Ra7 Kf8  10. Kg6 Ke8
@@ -54,7 +54,7 @@
 <h2 id="deeper">deeper</h2>
 <p>Why can the push not fail? Take the right-hand rook board. The king on g7 has eight squares around it. f6, g6 and h6 are attacked by White&#x27;s king, because the kings face each other. After <code>Rb7+</code> f7 and h7 are on the rook&#x27;s rank. That leaves f8, g8 and h8: only backwards. The rook cannot be captured, because it checks from at least two files away. Nothing in this depends on where on the board it happens, so it works on every line, and on the last line the three squares behind do not exist.</p>
 <p>Why does the king have to walk into it? Running sideways ends at the edge of the board, and there it must turn back. The waiting move makes sure the turn is Black&#x27;s at that moment.</p>
-<p>A program that plays the four questions against every possible defence, from every position with the rook between the kings, confirms it: the rook is never lost, there is never a stalemate, and every game ends in mate. It also shows the cost. One round takes up to eleven moves:</p>
+<p>A program that plays the four questions against every possible defence, from every position with the rook between the kings, confirms it: the rook is never lost, there is never a stalemate, and every game ends in mate. It also shows the cost. Each line takes about ten moves:</p>
 <figure class="code"><figcaption>picture</figcaption><pre>lines left to their king     1    2    3    4    5    6
 moves to mate, at most      17   27   36   47   58   69</pre></figure>
 <p>The draw by fifty moves from the last lesson applies here, since nothing is captured and no pawn moves. With four lines or fewer the method stays inside the limit. With five or six it can fail on the clock, so set the first fence on the side where their king has the fewest lines. The method is the safe way, not the short one: with perfect play the rook mates in at most 16 moves from any position, and the queen in at most 10.</p>
@@ -66,11 +66,9 @@ moves to mate, at most      17   27   36   47   58   69</pre></figure>
 square is b8, so ask of each queen move: does it attack a8, and does
 it attack b8? In step 3 the kings are one file apart and it is
 White&#x27;s turn.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>1. Mates: Qc8# and Qa2#, and also Qa4#. Each attacks a8 along a
-   line that also covers b8 or leaves b8 to the queen: on c8 the
-   queen checks along the 8th rank, through b8. On a2 or a4 she
-   checks along the a-file, and b8 ... is free. So look again:
-   after Qa4+ the king goes to b8. Only Qc8# is mate.
+<details class="answer"><summary>show answer</summary><pre>1. One mate: Qc8#. The queen checks along the 8th rank, through
+   b8, and the king takes a7 and b7. Qa2+ and Qa4+ also check, but
+   along the a-file, and b8 stays free: the king moves out.
    Stalemates: Qc7 and Qh2. Both attack b8 and not a8, and a7 and b7
    were already taken, so Black has no move and is not in check.
 
@@ -79,14 +77,13 @@ White&#x27;s turn.</pre></details>
    or the 2nd rank never attacks b8 without also attacking a8, so
    Black always has Kb8 or is in check.
 
-3. No mate, the rook is not attacked, the king on d8 touches the
+3. No mate. The rook is not attacked. The king on d8 touches the
    fence, White&#x27;s king is on the line behind it, and the kings are
-   one file apart: a waiting move at the far end, Rb7 is too near,
-   so Rh7 (the far end) or, with the rook already there, Rg7.
-   Then 1... Ke8 steps in front of the king: 2. Rh8#.
-   And 1... Kc8 runs: 2. Kd6 follows. After 2... Kb8 3. Kc6 Ka8
-   4. Kb6 Kb8 the kings face each other: 5. Rh8#. If Black turns
-   back with 2... Kd8, that is facing at once: 3. Rh8#.</pre></details>
+   one file apart: a waiting move, 1. Rh7, the far end.
+   If 1... Ke8, the kings face each other: 2. Rh8#.
+   If 1... Kc8, the king runs and 2. Kd6 follows. Then 2... Kd8
+   turns back into facing, 3. Rh8#. Or 2... Kb8 3. Kc6, and both
+   3... Kc8 and 3... Ka8 4. Kb6 Kb8 end facing: Rh8#.</pre></details>
 <h2 id="quiz">quiz</h2>
 <div class="quiz"><p>Why can king and rook only checkmate a lone king on the edge of the chess board?</p><details><summary>show answer</summary><p>Mate needs every square around the king taken. In the middle there are eight, and a rook and a king cannot attack all eight and the king&#x27;s own square at once. On the edge three of them do not exist: the rook&#x27;s check takes the edge line, and the facing king takes the three squares in front.</p></details></div>
 <div class="quiz"><p>In the chess ending king and queen against king, why is the queen placed a knight&#x27;s jump from the enemy king?</p><details><summary>show answer</summary><p>A knight&#x27;s jump is on none of the queen&#x27;s lines, so she gives no check and the king cannot attack her, and from there she takes five of its eight squares. The three left all lead away from her, so the king is driven towards the edge without the help of her own king.</p></details></div>

@@ -55,7 +55,7 @@ Before each move White asks four questions, in this order:
 1. Is there a mate? Play it.
 2. Is their king next to the rook? Move the rook to the far end of its line.
 3. Is their king not touching the fence? Move the fence up to the line right in front of it. If the rook is within one file of their king, move it to the far end first.
-4. Their king touches the fence. Get your king onto the line right behind the fence. Once there: if the kings face each other, push, which means the rook steps one line forward and gives check. If they are one file apart, play a waiting move with the rook, one square along the fence at its far end. If they are further apart, step the king one file towards theirs.
+4. Their king touches the fence. Get your king onto the line right behind the fence. Once there: if the kings face each other, push, which means the rook steps one line forward and gives check. If they are one file apart, play a waiting move with the rook: to the far end of the fence, or one square along it if it is there already. If they are further apart, step the king one file towards theirs.
 
 Here is the whole game, with Black defending as stubbornly as it can:
 
@@ -103,7 +103,7 @@ Why can the push not fail? Take the right-hand rook board. The king on g7 has ei
 
 Why does the king have to walk into it? Running sideways ends at the edge of the board, and there it must turn back. The waiting move makes sure the turn is Black's at that moment.
 
-A program that plays the four questions against every possible defence, from every position with the rook between the kings, confirms it: the rook is never lost, there is never a stalemate, and every game ends in mate. It also shows the cost. One round takes up to eleven moves:
+A program that plays the four questions against every possible defence, from every position with the rook between the kings, confirms it: the rook is never lost, there is never a stalemate, and every game ends in mate. It also shows the cost. Each line takes about ten moves:
 
 ```picture
 lines left to their king     1    2    3    4    5    6
@@ -130,11 +130,9 @@ White's turn.
 ```
 
 ```answer
-1. Mates: Qc8# and Qa2#, and also Qa4#. Each attacks a8 along a
-   line that also covers b8 or leaves b8 to the queen: on c8 the
-   queen checks along the 8th rank, through b8. On a2 or a4 she
-   checks along the a-file, and b8 ... is free. So look again:
-   after Qa4+ the king goes to b8. Only Qc8# is mate.
+1. One mate: Qc8#. The queen checks along the 8th rank, through
+   b8, and the king takes a7 and b7. Qa2+ and Qa4+ also check, but
+   along the a-file, and b8 stays free: the king moves out.
    Stalemates: Qc7 and Qh2. Both attack b8 and not a8, and a7 and b7
    were already taken, so Black has no move and is not in check.
 
@@ -143,14 +141,13 @@ White's turn.
    or the 2nd rank never attacks b8 without also attacking a8, so
    Black always has Kb8 or is in check.
 
-3. No mate, the rook is not attacked, the king on d8 touches the
+3. No mate. The rook is not attacked. The king on d8 touches the
    fence, White's king is on the line behind it, and the kings are
-   one file apart: a waiting move at the far end, Rb7 is too near,
-   so Rh7 (the far end) or, with the rook already there, Rg7.
-   Then 1... Ke8 steps in front of the king: 2. Rh8#.
-   And 1... Kc8 runs: 2. Kd6 follows. After 2... Kb8 3. Kc6 Ka8
-   4. Kb6 Kb8 the kings face each other: 5. Rh8#. If Black turns
-   back with 2... Kd8, that is facing at once: 3. Rh8#.
+   one file apart: a waiting move, 1. Rh7, the far end.
+   If 1... Ke8, the kings face each other: 2. Rh8#.
+   If 1... Kc8, the king runs and 2. Kd6 follows. Then 2... Kd8
+   turns back into facing, 3. Rh8#. Or 2... Kb8 3. Kc6, and both
+   3... Kc8 and 3... Ka8 4. Kb6 Kb8 end facing: Rh8#.
 ```
 
 ## quiz

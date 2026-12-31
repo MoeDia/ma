@@ -2,71 +2,174 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A first ratatui app</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>A first ratatui app</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust program compares every pair of files in a folder by reading both files whole. Its debug build and its release build take the same half second. What does that tell you about where the time goes? <span class="from">· <a href="proj-dupefind.html">The duplicate finder and its benchmark</a></span></p><details><summary>show answer</summary><p>The time is not in the program&#x27;s own code, which is what the optimiser speeds up. It is in work the program asks the kernel to do, here opening, reading and copying files. <code>time</code> shows it as a large <code>sys</code> and a tiny <code>user</code>.</p></details></div><div class="quiz"><p>In a git repository, <code>git blame</code> names commit B in front of a line that was first typed in the older commit A. Commit B only indented that line. Why does blame name B? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>Git compares whole lines. An indented line has different bytes, so for git the old line was removed and a new one added in B. Blame names the last commit that touched a line; the diff of B shows, with a minus, what stood there before.</p></details></div><div class="quiz"><p>In gdb&#x27;s backtrace, line #0 names one function and line #1 another. What is the relation between them, and where does gdb get line #1 from? <span class="from">· <a href="c-gdb.html">gdb: stop a program and look inside</a></span></p><details><summary>show answer</summary><p>#0 is the function the program is stopped in, and #1 is the function that called it and is waiting for it to return. gdb finds #1 from the return address saved on the stack when the call was made.</p></details></div><h2 id="idea">idea</h2>
-<p>A terminal screen is a grid of cells. ratatui draws on that grid for you, with colours, borders and the keyboard. You draw the whole screen, a frame, each time around a loop. ratatui compares the frame with the last one and sends only the cells that changed.</p>
-<p class="term"><dfn>ratatui</dfn> a Rust crate that draws terminal apps: you describe each frame, it updates the screen</p>
-<p class="term"><dfn>crate</dfn> a Rust package of code that other programs can use</p>
-<p class="term"><dfn>cargo</dfn> Rust&#x27;s tool that fetches crates, builds a project and runs it</p>
-<p>Many terminal tools are drawn this way. The loop is the whole app, in three steps: draw the frame, wait for a key, decide what to do. <code>loop { }</code> goes round until <code>break</code>; <code>break Ok(())</code> ends it with an <code>Ok</code> that holds nothing.</p>
-<p><code>use</code> brings in a name from a crate, as Python&#x27;s <code>import</code> does. Drawing and reading keys can fail, so each gives a <code>Result</code>.</p>
-<p class="term"><dfn>? operator</dfn> ? after a call: Ok(value) becomes the value; an Err ends the function, which gives back that Err</p>
-<p><code>ratatui::run</code> switches the terminal to raw mode, so each key arrives at once, without Enter. It switches back when the loop ends.</p>
-<p>Compare Textual: there you yield widgets once, and it keeps and redraws them. In ratatui you draw the whole frame each time round, and your own loop reads the keys and decides when to stop.</p>
+<main><article><p class="label">programming · 35 min</p><h1>A first ratatui app</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust program compares every pair of files in a folder by reading both files whole. Its debug build and its release build take the same half second. What does that tell you about where the time goes? <span class="from">· <a href="proj-dupefind.html">The duplicate finder and its benchmark</a></span></p><details><summary>show answer</summary><p>The time is not in the program&#x27;s own code, which is what the optimiser speeds up. It is in work the program asks the kernel to do, here opening, reading and copying files. <code>time</code> shows it as a large <code>sys</code> and a tiny <code>user</code>.</p></details></div><div class="quiz"><p>In a git repository, <code>git blame</code> names commit B in front of a line that was first typed in the older commit A. Commit B only indented that line. Why does blame name B? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>Git compares whole lines. An indented line has different bytes, so for git the old line was removed and a new one added in B. Blame names the last commit that touched a line; the diff of B shows, with a minus, what stood there before.</p></details></div><div class="quiz"><p>In gdb&#x27;s backtrace, line #0 names one function and line #1 another. What is the relation between them, and where does gdb get line #1 from? <span class="from">· <a href="c-gdb.html">gdb: stop a program and look inside</a></span></p><details><summary>show answer</summary><p>#0 is the function the program is stopped in, and #1 is the function that called it and is waiting for it to return. gdb finds #1 from the return address saved on the stack when the call was made.</p></details></div><h2 id="idea">idea</h2>
+<p>The snake game had a loop of input, update and draw around one struct, and two limits. You had to press Enter after every key, and each board was printed under the last one. Both limits come from the way a terminal normally works: it collects a line before it hands anything to the program, and it treats output as lines that scroll. The problem of this lesson is a program that owns the whole window: every key arrives at once, and the picture is drawn in place.</p>
+<p>The terminal can do both. It has two switches and a small language.</p>
+<p class="term"><dfn>raw mode</dfn> a state of the terminal in which every key goes to the program at once, with no waiting for Enter, and typed letters are not shown by the terminal itself.</p>
+<p class="term"><dfn>alternate screen</dfn> a second, empty screen that a terminal can switch to. A full-window program draws there. When it leaves, the terminal switches back, and the prompt and the old lines are as they were.</p>
+<p>The language is the one the colour codes of the lesson on headers belong to: a few bytes that start with the escape character mean &quot;go to row 2, column 8&quot; or &quot;switch to the other screen&quot; in place of letters to show.</p>
+<p>Nobody writes those bytes by hand.</p>
+<p class="term"><dfn>ratatui</dfn> a Rust crate for terminal interfaces. Your code describes the whole screen as a frame, and ratatui works out which bytes to send.</p>
+<p class="term"><dfn>frame</dfn> one complete picture of the screen: a grid of cells, each holding one character and its colours. Rows and columns are counted from the top left.</p>
+<p>With ratatui you draw the whole frame on every round of the loop, from the state, as <code>game_draw</code> did. That sounds wasteful, and it is not: ratatui keeps the last frame, compares the new one with it cell by cell, and sends only the cells that changed.</p>
+<p><code>ratatui::run</code> does the switching. It turns on raw mode and the alternate screen, runs your loop, and turns both off again, also when the loop ends with an error.</p>
+<p>Compare Textual, from the Python lessons. There you describe widgets once and Textual keeps them and calls you back. Here nothing is kept for you: the loop is yours, and the screen is whatever your draw function says this round.</p>
 <h2 id="example">example</h2>
-<p>The grid idea without any crate. <code>vec![&#x27; &#x27;; 11]</code> is a Vec of 11 spaces. <code>chars()</code> walks the letters, and <code>enumerate()</code> numbers them from 0. <code>collect()</code> joins a row into one String.</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
-    let mut frame = vec![vec![&#x27; &#x27;; 11]; 3];
-    for (i, c) in &quot;hello world&quot;.chars().enumerate() {
-        frame[1][i] = c;
+<p>The comparing step, with no crate at all. Two frames are built from a number, and the program lists the cells that differ. Three iterator methods are used: <code>chars()</code> walks the characters of a text, <code>zip</code> walks two iterators side by side and gives pairs, and <code>enumerate()</code> numbers what passes, from 0.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/rust
+cargo new cells
+cd cells
+nvim src/main.rs</pre></figure>
+<figure class="code"><figcaption>rust</figcaption><pre>fn frame(count: u32) -&gt; Vec&lt;String&gt; {
+    vec![
+        String::from(&quot;+----------+&quot;),
+        format!(&quot;|count {count:&lt;4}|&quot;),
+        String::from(&quot;+----------+&quot;),
+    ]
+}
+
+fn main() {
+    let old = frame(9);
+    let new = frame(10);
+    for row in &amp;new {
+        println!(&quot;{row}&quot;);
     }
-    for row in &amp;frame {
-        println!(&quot;[{}]&quot;, row.iter().collect::&lt;String&gt;());
+    let mut sent = 0;
+    for (y, (a, b)) in old.iter().zip(&amp;new).enumerate() {
+        for (x, (c, d)) in a.chars().zip(b.chars()).enumerate() {
+            if c != d {
+                println!(&quot;row {} column {}: {d:?}&quot;, y + 1, x + 1);
+                sent += 1;
+            }
+        }
     }
+    println!(&quot;{sent} cells sent of {}&quot;, new.len() * new[0].len());
 }</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>[           ]
-[hello world]
-[           ]</pre></figure>
-<p>Rows and columns count from 0, from the top left: the <code>h</code> is on row 1, column 0.</p>
+<p><code>{count:&lt;4}</code> puts the number to the left in a field four wide, so every row has twelve characters. Predict how many cells differ between the frame for 9 and the frame for 10, then run it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cargo run -q</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>+----------+
+|count 10  |
++----------+
+row 2 column 8: &#x27;1&#x27;
+row 2 column 9: &#x27;0&#x27;
+2 cells sent of 36</pre></figure>
+<p>The frame has 36 cells and two of them changed: where <code>9</code> stood there is now <code>1</code>, and the space after it became <code>0</code>. A terminal that already shows the old frame needs only those two. That is the whole trick, and it is why drawing everything on every round costs so little.</p>
+<p>Now the case that surprises. Change <code>frame(10)</code> to <code>frame(9)</code>, so that both frames are equal, and predict the last line.</p>
+<figure class="code"><figcaption>output</figcaption><pre>0 cells sent of 36</pre></figure>
+<p>Drawing a frame that equals the last one sends nothing. So the loop may draw as often as it likes. What reaches the terminal is decided by what changed in the state.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is what the app of the exercise really sent, recorded on this PC by running it under <code>script</code>, which keeps every byte a program writes to its terminal. The window was 6 rows by 30 columns. <code>ESC</code> stands for the escape character, byte 27.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the program starts     ESC [ ? 1 0 4 9 h    switch to the other screen
+                        ESC [ 1 ; 1 H ...    go to row 1, column 1, and
+                                             draw every cell once
+ the key + is pressed   ESC [ 2 ; 8 H 1      go to row 2, column 8,
+                                             write &quot;1&quot;
+ the key + is pressed   ESC [ 2 ; 8 H 2      the same cell again
+ the key q is pressed   ESC [ ? 1 0 4 9 l    back to the first screen</pre></figure>
+<p>The first frame cost a few hundred bytes. Each key press after it cost a handful: one move and one character, with a few bytes around them that reset the colours. The border, the title and the word <code>count</code> were never sent again, though the draw function describes them on every round.</p>
+<p>Raw mode explains the keys. The lesson on the snake said that a terminal hands over input line by line. That is the work of the kernel&#x27;s terminal code: it collects what you type, lets you correct it, shows it, and passes the line on at Enter. Raw mode turns all of that off. The price is that the terminal&#x27;s own services are gone too: <code>Ctrl+C</code> arrives as an ordinary key and stops nothing. A raw-mode program must offer its own way out, and it must switch the mode back before it ends, or the shell is left with a terminal that shows nothing you type.</p>
+<p>That is the reason to let <code>ratatui::run</code> do it. It also arranges that a panic switches the terminal back first, so the panic message appears on the normal screen and the prompt works.</p>
+<p>The shape of the program is the snake&#x27;s. <code>event::read()</code> waits for the next event and is the input step. A function that changes the struct is the update. A function that takes <code>&amp;App</code> and fills the frame is the draw: a shared borrow, which the compiler will not let it write through, as <code>const</code> did in C.</p>
+<p>Where the simple story ends. <code>event::read()</code> blocks until something happens, so this app does nothing between keys. A game that moves by itself asks <code>event::poll</code> with a time limit first and updates when the time runs out. And events are more than keys: a changed window size is one, and ratatui then draws the whole frame afresh.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Make a cargo project and add ratatui. <code>cargo add</code> needs the internet the first time.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust
+<p>Build a counter: a box with a number in it, <code>+</code> adds one, <code>q</code> leaves.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/rust
 cargo new tui
 cd tui
 cargo add ratatui</pre></figure>
-<p>Type <code>nvim src/main.rs</code> and press Enter. Type <code>ggdG</code> to clear the file, then <code>i</code>. Type these lines:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>use ratatui::crossterm::event;
-use ratatui::widgets::Paragraph;
+<p><code>cargo add</code> writes the crate into <code>Cargo.toml</code>. It needs the internet once, and the first build compiles well over a hundred crates that ratatui stands on. Build <code>src/main.rs</code> in four pieces, and run <code>cargo check</code> after each.</p>
+<ol><li>The state. A struct <code>App</code> with a <code>count: u32</code> and an <code>over: bool</code>.</li><li>Update. <code>fn update(app: &amp;mut App, key: KeyCode)</code> with a <code>match</code>: <code>KeyCode::Char(&#x27;+&#x27;)</code> adds one, <code>KeyCode::Char(&#x27;q&#x27;)</code> sets <code>over</code>, and <code>_</code> does nothing. <code>KeyCode</code> comes from <code>ratatui::crossterm::event</code>.</li><li>Draw. <code>fn draw(app: &amp;App, frame: &amp;mut Frame)</code> builds the text <code>count 0</code> with <code>format!</code>, makes a <code>Paragraph</code> of it inside <code>Block::bordered()</code> with a title that names the keys, and hands it to <code>frame.render_widget</code> with <code>frame.area()</code>, the whole window. <code>Frame</code> comes from <code>ratatui</code>, the two widgets from <code>ratatui::widgets</code>.</li><li>The loop. <code>main</code> returns <code>std::io::Result&lt;()&gt;</code>, so that <code>?</code> can pass a failure of the terminal up and out of the program. It makes the <code>App</code> and gives <code>ratatui::run</code> a closure that takes <code>terminal</code>. Inside: while the app is not over, call <code>terminal.draw</code> with a closure that calls your <code>draw</code>, then read an event. If it is <code>Event::Key(key)</code> and <code>key.is_press()</code>, call <code>update</code> with <code>key.code</code>. After the loop the closure ends with <code>Ok(())</code>.</li><li>Predict before you run it: your terminal shows the lines of <code>cargo add</code> and <code>cargo check</code>. Where are they while the app runs, and after <code>q</code>? Then <code>cargo run</code>, press <code>+</code> a few times, and <code>q</code>.</li><li>Predict, then change one thing. Add a key <code>-</code> that subtracts one, with <code>app.count -= 1</code>. Run it and press <code>-</code> first. What happens to the app, and in what state is the terminal afterwards?</li><li>Cure it with <code>app.count.saturating_sub(1)</code>, which stops at 0 where the plain subtraction would go below it.</li><li>In thought: the draw function runs once for every key. You hold <code>x</code>, a key the app ignores, and it repeats thirty times a second. How many bytes does the terminal receive for each repeat?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The imports are
+use ratatui::crossterm::event::{self, Event, KeyCode};
+use ratatui::widgets::{Block, Paragraph};
+use ratatui::Frame;
+and event::read()? gives the next event. if let Event::Key(key)
+= ... picks out the key events. The draw closure is
+|frame| draw(&amp;app, frame). For step 6, remember what a u32
+cannot hold and what the debug build does then.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>src/main.rs, after step 7:
 
-fn main() -&gt; std::io::Result&lt;()&gt; {
-    ratatui::run(|terminal| {
-        loop {
-            terminal.draw(|frame| {
-                frame.render_widget(Paragraph::new(&quot;hello world&quot;), frame.area());
-            })?;
-            if event::read()?.is_key_press() {
-                break Ok(());
-            }
-        }
-    })
-}</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Type <code>cargo run</code> and press Enter. The first time, cargo fetches and builds some seventy crates. You see <code>hello world</code> at the top left. Press any key to leave.</p>
-<p>Now give it a border: change the <code>use</code> line to <code>use ratatui::widgets::{Block, Paragraph};</code> and the paragraph to <code>Paragraph::new(&quot;hello world&quot;).block(Block::bordered())</code>. Run it again. Where does the word sit now, and why?</p>
-<details class="hint"><summary>show hint</summary><pre>A border takes up cells too. Which ones?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>With the border, one cell on every side belongs to the line. So the word moves one cell right and one cell down, inside the box.
+   use ratatui::crossterm::event::{self, Event, KeyCode};
+   use ratatui::widgets::{Block, Paragraph};
+   use ratatui::Frame;
 
-The changed lines:
-    use ratatui::widgets::{Block, Paragraph};
-    ...
-    frame.render_widget(Paragraph::new(&quot;hello world&quot;).block(Block::bordered()), frame.area());
+   struct App {
+       count: u32,
+       over: bool,
+   }
 
-If a command fails, read its last lines: cargo names the file and line. If ratatui&#x27;s names differ in the version cargo fetched, check its docs: https://docs.rs/ratatui</pre></details>
+   fn update(app: &amp;mut App, key: KeyCode) {
+       match key {
+           KeyCode::Char(&#x27;+&#x27;) =&gt; app.count += 1,
+           KeyCode::Char(&#x27;-&#x27;) =&gt; app.count = app.count.saturating_sub(1),
+           KeyCode::Char(&#x27;q&#x27;) =&gt; app.over = true,
+           _ =&gt; {}
+       }
+   }
+
+   fn draw(app: &amp;App, frame: &amp;mut Frame) {
+       let text = format!(&quot;count {}&quot;, app.count);
+       let block = Block::bordered().title(&quot;+ adds one, q leaves&quot;);
+       frame.render_widget(Paragraph::new(text).block(block), frame.area());
+   }
+
+   fn main() -&gt; std::io::Result&lt;()&gt; {
+       let mut app = App {
+           count: 0,
+           over: false,
+       };
+       ratatui::run(|terminal| {
+           while !app.over {
+               terminal.draw(|frame| draw(&amp;app, frame))?;
+               if let Event::Key(key) = event::read()? {
+                   if key.is_press() {
+                       update(&amp;mut app, key.code);
+                   }
+               }
+           }
+           Ok(())
+       })
+   }
+
+5. The window is cleared and shows a box as large as the
+   terminal, with the title in its top line and count 0 inside.
+   Each + changes the number. After q, the lines of cargo add
+   and cargo check are back exactly as they were, with a fresh
+   prompt under them. The app drew on the alternate screen, and
+   the first screen was never touched.
+
+6. The app ends at once, and the normal screen shows:
+
+   thread &#x27;main&#x27; (12071) panicked at src/main.rs:13:31:
+   attempt to subtract with overflow
+
+   The number in brackets differs on every run.
+
+   A u32 cannot hold a number below 0, and the debug build
+   panics, as it did for an addition in the lesson on variables.
+   The terminal is in good order: the message is on the normal
+   screen and the prompt shows what you type, because
+   ratatui::run arranged for a panic to switch back first. The
+   exit code is 101.
+
+7. KeyCode::Char(&#x27;-&#x27;) =&gt; app.count = app.count.saturating_sub(1),
+
+8. None. update changes nothing for x, so the new frame equals
+   the last one, and no cell is sent. The draw function still
+   runs thirty times a second, which costs a little processor
+   time and no output.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which tool fetches crates and builds a Rust project?</p><details><summary>show answer</summary><p>cargo</p></details></div>
-<div class="quiz"><p>What does ratatui send to the terminal, the whole frame or only the changed cells?</p><details><summary>show answer</summary><p>Only the changed cells.</p></details></div>
-<div class="quiz"><p>Which call waits for a key?</p><details><summary>show answer</summary><p>event::read</p></details></div>
+<div class="quiz"><p>A terminal program built with ratatui describes its whole screen again on every round of its loop. Why does the terminal not receive the whole screen every time?</p><details><summary>show answer</summary><p>ratatui keeps the last frame and compares the new one with it cell by cell. It sends only the cells that differ, each with a short code that moves the cursor there. A round in which nothing changed sends nothing.</p></details></div>
+<div class="quiz"><p>What does raw mode change about the way a terminal hands keys to a program, and what service of the terminal is lost with it?</p><details><summary>show answer</summary><p>Every key goes to the program at once, with no waiting for Enter and no echo. The terminal&#x27;s own handling is off too, so keys such as Ctrl+C arrive as ordinary keys and stop nothing: the program must offer its own way out.</p></details></div>
+<div class="quiz"><p>You leave a full-window terminal program, and the lines that were on the screen before you started it are back unchanged. How is that possible when the program drew over the whole window?</p><details><summary>show answer</summary><p>It drew on the alternate screen, a second screen the terminal switches to on request. On leaving, the program asks the terminal to switch back, and the first screen was never drawn on.</p></details></div>
+<div class="quiz"><p>A Rust terminal app has a function <code>draw(app: &amp;App, frame: &amp;mut Frame)</code> and a function <code>update(app: &amp;mut App, key: KeyCode)</code>. What do the two kinds of borrow guarantee about the program?</p><details><summary>show answer</summary><p><code>draw</code> has a shared borrow of the state, so the compiler refuses any line in it that changes the app: drawing cannot alter what happens. Only <code>update</code> can write the state. Each fact lives in one struct with one function that changes it.</p></details></div>
+<div class="quiz"><p>A program switches the terminal to raw mode and then crashes without switching back. What does the user find at the shell prompt, and how does a ratatui app avoid it?</p><details><summary>show answer</summary><p>The terminal is still raw: typed letters are not shown and the line handling is off. <code>ratatui::run</code> switches the terminal back when the loop ends, with or without an error, and arranges that a panic restores it before the message is printed.</p></details></div>
+<div class="quiz"><p>A ratatui app waits for keys with <code>event::read()</code>. Why can it not move a snake forward twice a second while the player presses nothing, and what would it need?</p><details><summary>show answer</summary><p><code>event::read()</code> blocks until an event arrives, so between keys the loop stands still. A game that moves by itself must first ask whether an event is there, with a time limit, and run its update when the time is up.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving out the <code>?</code> after <code>draw</code>: rustc warns of an unused <code>Result</code>, and a drawing error goes unseen. Add the <code>?</code>.</li><li>Forgetting the <code>break</code>: with no way out of the loop, only closing the terminal stops the app. Break on a key press.</li><li>Writing <code>use ratatui</code> without <code>cargo add ratatui</code>: rustc cannot find crate <code>ratatui</code>. Add the crate first.</li></ul>
+<ul><li>Keeping a second copy of the state for the screen, such as a text that is edited when a key comes. It drifts away from the truth. Build the frame from the struct on every round.</li><li>Changing the state inside the draw function. The picture then depends on how often it was drawn. Take <code>&amp;App</code> in draw and <code>&amp;mut App</code> in update only.</li><li>No way out of the loop. In raw mode <code>Ctrl+C</code> is an ordinary key, so only closing the window ends the app. Give one key the job of leaving.</li><li>Leaving out the <code>?</code> after <code>terminal.draw</code> or <code>event::read</code>. rustc warns of an unused <code>Result</code>, and a failure of the terminal goes unseen. Pass it up with <code>?</code>.</li><li>Writing <code>use ratatui</code> in a project without <code>cargo add ratatui</code>. rustc cannot find the crate. Add it first, in the project&#x27;s folder.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A terminal is a grid of cells that a program changes by sending short codes; raw mode gives it every key at once, and the alternate screen gives it a window of its own.</li><li>With ratatui you draw the whole frame from the state on every round, and only the cells that changed are sent.</li><li>The program is the game loop again: read an event, update one struct, draw from it.</li><li><code>ratatui::run</code> switches the terminal on entry and back on exit, also after an error or a panic.</li><li>A loop that waits for keys does nothing between them; movement without keys needs a wait with a time limit.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: projects, starting with the captures tool: tests, code and a README, each its own commit.</p><button class="finish" data-id="ratatui-first-app" data-after="proj-dupefind"><kbd>enter</kbd>finish</button></article></main>
+<p>Next begins the part on working with an agent, with what a language model is: a program that predicts the next piece of a text.</p><button class="finish" data-id="ratatui-first-app" data-after="proj-dupefind"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
