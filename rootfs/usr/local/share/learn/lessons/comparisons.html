@@ -2,47 +2,119 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>True and False</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>True and False</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does 10 // 3 give? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p>3</p></details></div><div class="quiz"><p>Which two steps does Python take for <code>total = total + 5</code>, in which order, and why is the line not nonsense? <span class="from">· A name for a value</span></p><details><summary>show answer</summary><p>First it works out the right side with the value <code>total</code> has now, then it moves the name <code>total</code> to the result. The equals sign is an instruction to name a value, not a claim that two sides are equal.</p></details></div><div class="quiz"><p>ping -c 3 1.1.1.1 works but ping -c 3 voidlinux.org fails. Which piece is broken? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>DNS: numbers travel, but names are not turned into numbers. Look at /etc/resolv.conf.</p></details></div><h2 id="idea">idea</h2>
-<p>Every condition is worked out to a value: <code>True</code> or <code>False</code>. You can print it.</p>
-<p class="term"><dfn>boolean</dfn> one of the two values True and False; every condition is worked out to one.</p>
-<p>Six signs compare two values. <code>==</code> asks &quot;equal&quot;, and <code>!=</code> &quot;not equal&quot;. <code>&lt;</code> asks &quot;less than&quot;, and <code>&gt;</code> &quot;more than&quot;. <code>&lt;=</code> and <code>&gt;=</code> add &quot;or equal&quot;: <code>3 &gt;= 3</code> is <code>True</code>.</p>
-<p>Conditions join with three words. <code>and</code> is <code>True</code> only when both sides are <code>True</code>. <code>or</code> is <code>True</code> when at least one side is. <code>not</code> turns <code>True</code> into <code>False</code>, and <code>False</code> into <code>True</code>.</p>
-<p><code>n &gt; 5 and n &lt; 10</code> asks: is n between 5 and 10? For 7, both sides are <code>True</code>, so the whole is <code>True</code>.</p>
-<p><code>and</code> stops early. If its left side is <code>False</code>, the whole cannot be <code>True</code>, so Python does not even look at the right side. <code>or</code> stops early too, at the first <code>True</code>. That is why <code>age &gt; 0 and 100 / age &gt; 2</code> never divides by zero: for age 0 the left side is already <code>False</code>.</p>
-<p>Strings compare too, character by character, by each character&#x27;s number. In plain words that is alphabet order: <code>&quot;ant&quot; &lt; &quot;bee&quot;</code> is <code>True</code>. But every capital comes before every small letter, so <code>&quot;Zebra&quot; &lt; &quot;ant&quot;</code> is <code>True</code> as well.</p>
+<main><article><p class="label">programming · 22 min</p><h1>True and False</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program shares a bill with <code>each = bill // people</code> and <code>left = bill % people</code>. Which sum must give back the bill for every input, and what is it good for? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p><code>each * people + left</code>. The whole part times the divider, plus the remainder, always gives the first number back. Printing or testing that sum checks the program for every case, also those you did not think of.</p></details></div><div class="quiz"><p>In Python: <code>x = 4</code>, then <code>x = x * x</code>, then <code>x = x + 1</code>. What does <code>x</code> hold at the end, and how do you find it? <span class="from">· Numbers share work by a rule</span></p><details><summary>show answer</summary><p>17. Each assignment works out its right side with the value x has at that moment, then moves the name: 4 times 4 is 16, then 16 plus 1 is 17.</p></details></div><div class="quiz"><p>A video plays in a window on workspace 2 while you work on workspace 1 in Sway. Is Sway drawing that window 144 times a second? What follows for the program? <span class="from">· From a program to the glass: how the screen is drawn</span></p><details><summary>show answer</summary><p>No. Sway draws only windows in view, and it tells only those when to draw their next picture. The hidden window gets no such message, so a well-made program stops drawing until it is shown again.</p></details></div><h2 id="idea">idea</h2>
+<p>An <code>if</code> needs a condition, and so far each condition asked one simple thing about one number. Real questions are wider: is the age between 16 and 18, was the answer <code>y</code> or <code>yes</code>, does this title come before that one? To ask them you need the whole set of comparing signs, a way to join questions, and the rule for how different types compare.</p>
+<p>Begin with what a condition is. It is an expression, worked out like any other, and its value is one of only two.</p>
+<p class="term"><dfn>boolean</dfn> one of the two values <code>True</code> and <code>False</code>. Their type is <code>bool</code>. Every comparison is worked out to one of them.</p>
+<p>Because a boolean is a value, you can print it, give it a name, and build bigger expressions from it.</p>
+<p>Six signs compare two values: <code>==</code> equal, <code>!=</code> not equal, <code>&lt;</code> less than, <code>&gt;</code> more than, <code>&lt;=</code> at most, <code>&gt;=</code> at least. Three words join or turn booleans. <code>a and b</code> is <code>True</code> only when both sides are. <code>a or b</code> is <code>True</code> when at least one side is. <code>not a</code> turns <code>True</code> into <code>False</code>, and <code>False</code> into <code>True</code>.</p>
+<p>Each side of <code>and</code> and <code>or</code> is a whole expression of its own. <code>n &gt; 5 and n &lt; 10</code> is two complete questions. <code>n &gt; 5 and &lt; 10</code> is not Python, because <code>&lt; 10</code> alone asks nothing.</p>
+<p>When several are mixed, comparisons are worked out first, then <code>not</code>, then <code>and</code>, then <code>or</code>. Brackets override that, and make a long condition easier to read.</p>
+<p>Types matter here as they did for <code>+</code>. Numbers compare by size. Strings compare character by character, by the number that stands behind each character. A string and a number are never equal: <code>&quot;7&quot; == 7</code> is <code>False</code>, with no error. Asked which of the two is smaller, Python refuses with a TypeError, because there is no order between text and numbers.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, one number asked four questions:</p>
+<p>In <code>~/code/python</code>, write <code>truth.py</code>: one number, asked four questions. Write down your four answers first.</p>
 <figure class="code"><figcaption>python</figcaption><pre>n = 7
 print(n == 7)
 print(n != 7)
 print(n &gt; 5 and n &lt; 10)
 print(n &lt; 5 or n &gt; 10)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 truth.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>True
 False
 True
 False</pre></figure>
-<p>The numbers behind three letters show why capitals come first:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(ord(&quot;Z&quot;), ord(&quot;a&quot;), ord(&quot;b&quot;))&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>90 97 98</pre></figure>
+<p>For 7, both sides of the <code>and</code> are true, so the whole is <code>True</code>. Neither side of the <code>or</code> is true, so the whole is <code>False</code>.</p>
+<p>Now strings, and the case that surprises. Write <code>order_text.py</code> and predict all five lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(&quot;ant&quot; &lt; &quot;bee&quot;)
+print(&quot;Zebra&quot; &lt; &quot;ant&quot;)
+print(&quot;10&quot; &lt; &quot;9&quot;)
+print(10 &lt; 9)
+print(&quot;7&quot; == 7)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>True
+True
+True
+False
+False</pre></figure>
+<p>The first line looks like alphabet order, and for small letters it is. The second shows what it really is. Python compares the first characters by their numbers, and every capital has a smaller number than every small letter:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(ord(&quot;Z&quot;), ord(&quot;a&quot;), ord(&quot;1&quot;), ord(&quot;9&quot;))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>90 97 49 57</pre></figure>
+<p>The third line is the one that bites. As text, <code>&quot;10&quot;</code> is less than <code>&quot;9&quot;</code>, because the comparison is decided at the first character, and <code>1</code> comes before <code>9</code>. The rest of the string is never looked at. As numbers, in line four, 10 is of course not less than 9. Anything read with <code>input</code> is text, so two typed numbers compared without <code>int</code> are compared this way.</p>
+<h2 id="deeper">deeper</h2>
+<p>The three joining words, for every pair of values:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> a        b        a and b     a or b       not a
+ -----    -----    -------     ------       -----
+ True     True     True        True         False
+ True     False    False       True         False
+ False    True     False       True         True
+ False    False    False       False        True
+
+ a and b:  if a is False, the answer is known. b is not worked out.
+ a or b:   if a is True, the answer is known. b is not worked out.</pre></figure>
+<p>The two notes under the table are a real rule of the language. Python works out the left side first and stops as soon as the answer is certain. So the left side can guard the right. For <code>age = 0</code>, <code>age &gt; 0 and 100 / age &gt; 2</code> gives <code>False</code> without dividing: the left side was false, and the division was never done. Swap the two sides and the program stops with a ZeroDivisionError.</p>
+<p>Python has a short form for &quot;between&quot;. <code>5 &lt; n &lt; 10</code> means <code>5 &lt; n and n &lt; 10</code>, with <code>n</code> looked up once.</p>
+<p>An <code>if</code> accepts any value as its condition, not only a boolean. The rule is short: zero and the empty string count as false, and every other number and string counts as true. That rule explains a famous mistake:</p>
+<figure class="code"><figcaption>python</figcaption><pre>answer = &quot;n&quot;
+if answer == &quot;y&quot; or &quot;yes&quot;:
+    print(&quot;going on&quot;)</pre></figure>
+<p>This prints <code>going on</code> for every answer. <code>or</code> joins two whole expressions. The left one is <code>answer == &quot;y&quot;</code>, which is <code>False</code>. The right one is <code>&quot;yes&quot;</code> alone: a string that is not empty, so it counts as true. The condition can never fail. What was meant is <code>answer == &quot;y&quot; or answer == &quot;yes&quot;</code>.</p>
+<p>Two earlier lessons return here. Strings compare by the numbers of their characters because that is all a character is inside the machine. And <code>==</code> between floats that were calculated is the trap from the lesson on floats: compare those with <code>math.isclose</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess True or False for <code>4 != 4</code>, <code>not 4 == 4</code> and <code>&quot;b&quot; &gt; &quot;a&quot;</code>. Check each with <code>python3 -c &#x27;print(4 != 4)&#x27;</code> and so on.</p>
-<p>Then write <code>truth.py</code> in <code>~/code/python</code>. Put 7 in a variable <code>n</code>. Print four comparisons, one a line: n equal to 7; n not equal to 7; n more than 5 and less than 10; n less than 5 or more than 10. Write down your four guesses, then run it and compare.</p>
-<p>Last, find the bug. This line should print <code>True</code> for 7: <code>print(n &gt; 5 and &lt; 10)</code>. Python stops with a SyntaxError before running anything. Fix it. Then guess what <code>print(5 &lt; n &lt; 10)</code> writes, and try it.</p>
-<details class="hint"><summary>show hint</summary><pre>Each side of and is a whole question: n &gt; 5 is one, n &lt; 10 is the other.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>4 != 4 is False, not 4 == 4 is False, &quot;b&quot; &gt; &quot;a&quot; is True.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict <code>True</code> or <code>False</code>: <code>4 != 4</code>, <code>not 4 == 4</code>, <code>&quot;b&quot; &gt; &quot;a&quot;</code> and <code>&quot;B&quot; &gt; &quot;a&quot;</code>. Check each with <code>python3 -c &#x27;print(4 != 4)&#x27;</code> and so on.</li><li>Change one thing in <code>truth.py</code> from the example: put 10 in <code>n</code>. Predict the four lines, then run it. Put the 7 back.</li><li>Find the mistake. This line should print <code>True</code> for 7: <code>print(n &gt; 5 and &lt; 10)</code>. What does Python do with it, and when? Repair it, then write it in the short form too.</li><li>Write <code>bigger.py</code>. Ask <code>a? </code> and <code>b? </code> and keep the answers as they come, with no conversion. Print <code>a &lt; b</code>. Predict the output for the answers 10 and 9, then run it.</li><li>Change one thing: convert both answers with <code>int</code>. Predict again for 10 and 9.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 2, 10 is not less than 10 and not more than 10. In step 3,
+each side of and must be a whole question. In step 4, which type
+does input give back, and how is that type compared?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. False, False, True, False. not 4 == 4 is not True, which is
+   False. &quot;B&quot; has the number 66 and &quot;a&quot; has 97, so the capital is
+   the smaller one.
 
-truth.py prints True, False, True, False. The last is False because 7 is neither under 5 nor over 10: both sides of or are False.
+2. False
+   True
+   False
+   False
 
-The fix: print(n &gt; 5 and n &lt; 10)
+   10 is not equal to 7. It is more than 5 but not less than 10,
+   so the and fails. It is not less than 5 and not more than 10,
+   so the or fails too.
 
-5 &lt; n &lt; 10 is Python&#x27;s way to write the same question in one go. It prints True.</pre></details>
+3. Python reports a SyntaxError before running anything: &lt; 10 is
+   not a whole expression. The repair:
+
+   print(n &gt; 5 and n &lt; 10)
+   print(5 &lt; n &lt; 10)
+
+   Both print True for 7.
+
+4. bigger.py:
+
+   a = input(&quot;a? &quot;)
+   b = input(&quot;b? &quot;)
+   print(a &lt; b)
+
+   a? 10
+   b? 9
+   True
+
+   Both answers are strings. &quot;1&quot; comes before &quot;9&quot;, so &quot;10&quot; counts
+   as less, though ten is more than nine.
+
+5. a = int(input(&quot;a? &quot;))
+   b = int(input(&quot;b? &quot;))
+   print(a &lt; b)
+
+   False. Now two numbers are compared by size.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>print(3 != 4)</code> write?</p><details><summary>show answer</summary><p>True</p></details></div>
-<div class="quiz"><p>What does <code>print(not 2 &gt; 1)</code> write?</p><details><summary>show answer</summary><p>False</p></details></div>
-<div class="quiz"><p>What does <code>print(1 &gt; 2 or 2 &gt; 1)</code> write?</p><details><summary>show answer</summary><p>True. One side is True, and that is enough for or.</p></details></div>
+<div class="quiz"><p>In Python, <code>&quot;10&quot; &lt; &quot;9&quot;</code> is True while <code>10 &lt; 9</code> is False. Why?</p><details><summary>show answer</summary><p>Strings are compared character by character, by each character&#x27;s number, and the first difference decides: &quot;1&quot; comes before &quot;9&quot;. Numbers are compared by size, and ten is more than nine.</p></details></div>
+<div class="quiz"><p>In Python with <code>age = 0</code>, the expression <code>age &gt; 0 and 100 / age &gt; 2</code> gives False with no error, but <code>100 / age &gt; 2 and age &gt; 0</code> stops with a ZeroDivisionError. Why?</p><details><summary>show answer</summary><p><code>and</code> works out its left side first and stops if that is False, because the whole can then no longer be True. In the first form the division is never done. In the second it is done first.</p></details></div>
+<div class="quiz"><p>A Python program has <code>if answer == &quot;y&quot; or &quot;yes&quot;:</code> and its block runs for every answer. Why, and what should the line be?</p><details><summary>show answer</summary><p><code>or</code> joins two whole expressions: <code>answer == &quot;y&quot;</code>, and the string <code>&quot;yes&quot;</code> alone. A string that is not empty counts as true, so the condition is always true. Write <code>answer == &quot;y&quot; or answer == &quot;yes&quot;</code>.</p></details></div>
+<div class="quiz"><p>What does Python&#x27;s <code>5 &lt; n &lt; 10</code> mean, and what does it give when n is 10?</p><details><summary>show answer</summary><p>It means <code>5 &lt; n and n &lt; 10</code>: n lies strictly between 5 and 10. For 10 the first part is True and the second is False, so the whole is False.</p></details></div>
+<div class="quiz"><p>In Python, <code>&quot;7&quot; == 7</code> gives False with no error, but <code>&quot;7&quot; &lt; 7</code> stops with a TypeError. Why the difference?</p><details><summary>show answer</summary><p>Whether two values are equal can always be answered: values of different types are simply not equal. Which one is smaller needs an order, and there is none between text and numbers.</p></details></div>
+<div class="quiz"><p>Which values count as false when Python&#x27;s <code>if</code> is given something that is not a boolean?</p><details><summary>show answer</summary><p>Zero, as <code>0</code> or <code>0.0</code>, and the empty string. Every other number and every string with at least one character counts as true, even the string &quot;0&quot;.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>One <code>=</code> where you mean <code>==</code>. <code>n = 7</code> stores, <code>n == 7</code> asks.</li><li>Half a question after <code>and</code>. <code>n &gt; 5 and &lt; 10</code> is an error; write <code>n</code> on both sides.</li><li>Writing <code>true</code> or <code>false</code> in small letters. Python knows only <code>True</code> and <code>False</code>, with capitals.</li></ul>
+<ul><li>One <code>=</code> where two are meant. <code>n = 7</code> assigns, <code>n == 7</code> asks. In a condition, one sign is a SyntaxError.</li><li>Half a question after <code>and</code> or <code>or</code>. <code>n &gt; 5 and &lt; 10</code> is not Python, and <code>answer == &quot;y&quot; or &quot;yes&quot;</code> is always true. Write a whole comparison on each side.</li><li>Comparing typed numbers as text. <code>input</code> gives strings, and <code>&quot;10&quot; &lt; &quot;9&quot;</code> is <code>True</code>. Convert with <code>int</code> before comparing.</li><li>Writing <code>true</code> or <code>false</code> with small letters. Python knows only <code>True</code> and <code>False</code>; the others are unknown names.</li><li>The signs in the wrong order: <code>=&gt;</code> and <code>=!</code> are SyntaxErrors. The equals sign comes second: <code>&gt;=</code>, <code>&lt;=</code>, <code>!=</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A comparison is an expression whose value is <code>True</code> or <code>False</code>, a value of type <code>bool</code>.</li><li><code>and</code> needs both sides true, <code>or</code> needs one, <code>not</code> turns the value round; each side is a whole expression.</li><li><code>and</code> and <code>or</code> work from the left and stop as soon as the answer is certain.</li><li>Numbers compare by size and strings character by character; convert typed numbers before comparing them.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, lists: one name for many values, and <code>in</code>, a question that answers <code>True</code> or <code>False</code>.</p><button class="finish" data-id="comparisons" data-after="proj-share"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: lists, one name for many values, and <code>in</code>, a question about a whole list that answers <code>True</code> or <code>False</code>.</p><button class="finish" data-id="comparisons" data-after="proj-share"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

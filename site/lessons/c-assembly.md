@@ -107,7 +107,7 @@ objdump -d add.o
    5:   c3                      ret
 ```
 
-`add` is one instruction and a `ret`: `lea` works out `rdi + rsi` and puts it in `eax`. No memory is touched, and `sum` has no place at all. `main` is the surprise: there is no call. The compiler saw that `add(40, 2)` can only be 42, did the sum itself while building, and left `mov $0x2a,%eax`. `0x2a` is 42. Run `gcc -std=c23 -o add add.c`, then `./add` and `echo $?`: the exit code is 42 either way.
+gcc put `main` in a section of its own, so its count starts at 0 again. `add` is one instruction and a `ret`: `lea` works out `rdi + rsi` and puts it in `eax`. No memory is touched, and `sum` has no place at all. `main` is the surprise: there is no call. The compiler saw that `add(40, 2)` can only be 42, did the sum itself while building, and left `mov $0x2a,%eax`. `0x2a` is 42. Run `gcc -std=c23 -o add add.c`, then `./add` and `echo $?`: the exit code is 42 either way.
 
 ## deeper
 Here is the stack while the unoptimised `add` runs, built by the instructions you read:

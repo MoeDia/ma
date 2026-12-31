@@ -62,7 +62,7 @@ objdump -d add.o</pre></figure>
 0000000000000000 &lt;main&gt;:
    0:   b8 2a 00 00 00          mov    $0x2a,%eax
    5:   c3                      ret</pre></figure>
-<p><code>add</code> is one instruction and a <code>ret</code>: <code>lea</code> works out <code>rdi + rsi</code> and puts it in <code>eax</code>. No memory is touched, and <code>sum</code> has no place at all. <code>main</code> is the surprise: there is no call. The compiler saw that <code>add(40, 2)</code> can only be 42, did the sum itself while building, and left <code>mov $0x2a,%eax</code>. <code>0x2a</code> is 42. Run <code>gcc -std=c23 -o add add.c</code>, then <code>./add</code> and <code>echo $?</code>: the exit code is 42 either way.</p>
+<p>gcc put <code>main</code> in a section of its own, so its count starts at 0 again. <code>add</code> is one instruction and a <code>ret</code>: <code>lea</code> works out <code>rdi + rsi</code> and puts it in <code>eax</code>. No memory is touched, and <code>sum</code> has no place at all. <code>main</code> is the surprise: there is no call. The compiler saw that <code>add(40, 2)</code> can only be 42, did the sum itself while building, and left <code>mov $0x2a,%eax</code>. <code>0x2a</code> is 42. Run <code>gcc -std=c23 -o add add.c</code>, then <code>./add</code> and <code>echo $?</code>: the exit code is 42 either way.</p>
 <h2 id="deeper">deeper</h2>
 <p>Here is the stack while the unoptimised <code>add</code> runs, built by the instructions you read:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> higher addresses

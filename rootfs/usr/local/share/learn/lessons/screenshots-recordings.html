@@ -2,37 +2,81 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Screenshots, recordings and reading text</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>Screenshots, recordings and reading text</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key opens the clipboard history? <span class="from">· What you copy is kept</span></p><details><summary>show answer</summary><p>Super+V</p></details></div><div class="quiz"><p>Where do you find the timer? <span class="from">· Menus for power, keys and time</span></p><details><summary>show answer</summary><p>Click the clock, or start Timer from the launcher.</p></details></div><h2 id="idea">idea</h2>
-<p>A screenshot is taken with a key, never by opening a program first. This keyboard has no Print key, so the keys use <code>S</code>, for screen.</p>
-<p class="term"><dfn>screenshot</dfn> a picture of what the screen shows, kept as a .png file</p>
-<p><code>Super+Shift+S</code> takes the whole screen at once. It saves a file in <code>~/Pictures/Screenshots</code>, named after the moment, like <code>2026-12-18_14-05-31.png</code>, and copies the picture to the clipboard.</p>
-<p><code>Super+S</code> takes a region. The screen waits for you to drag a box; <code>Esc</code> gives up. When you let go, the box opens in satty, a small drawing window. Pick a tool from its bar at the top (pen, arrow, box, text, blur and more) and mark the picture. Then:</p>
+<main><article><p class="label">linux and this system · 22 min</p><h1>Screenshots, recordings and reading text</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC you copy a line in a terminal, close that terminal, and press paste in another window. Nothing appears. Why, and how do you get the line back? <span class="from">· What you copy is kept</span></p><details><summary>show answer</summary><p>A copy stays inside the program you copied from until it is pasted. The terminal closed, so the copy went with it. The clipboard history still has it: press <code>Super+V</code>, choose it, press <code>Enter</code>, then paste.</p></details></div><div class="quiz"><p>On this PC a 30-minute timer is set, and then the PC sleeps for 40 minutes. What does the bar show after waking, and why? <span class="from">· Menus for power, keys and time</span></p><details><summary>show answer</summary><p>No timer line. The timer is one stored moment at which it is over, and the clock shows that moment minus the present. After 40 minutes the moment has passed, so there is nothing left to show.</p></details></div><h2 id="idea">idea</h2>
+<p>A program can draw only inside its own window, and it cannot see what the other windows show. That is on purpose: no program can quietly watch what you type into another. So how is a picture of the whole screen ever taken?</p>
+<p>Only one program has the whole picture: Sway, which puts every window together. A screenshot is a request to Sway for a copy of what it drew.</p>
+<p class="term"><dfn>frame</dfn> one complete picture of the screen; Sway draws a new one each time something changes, up to 144 times a second on this monitor</p>
+<p class="term"><dfn>screenshot</dfn> a copy of one frame, or of a part of it, kept as a .png file</p>
+<p>You never open a program first. This keyboard has no Print key, so the keys use <code>S</code>, for screen:</p>
+<table class="keys"><tr><td><kbd>Super+Shift+S</kbd></td><td>the whole screen, at once: saved and copied</td></tr><tr><td><kbd>Super+S</kbd></td><td>a part of it: drag a box, then draw on it in satty</td></tr><tr><td><kbd>Super+R</kbd></td><td>start a recording of the screen; again to stop it</td></tr></table>
+<p>A whole-screen shot becomes a file in <code>~/Pictures/Screenshots</code>, named after the moment, like <code>2026-12-18_14-05-31.png</code>, and is also put on the clipboard.</p>
+<p>After <code>Super+S</code> the screen waits for you to drag a box; <code>Esc</code> gives up. The box opens in satty, where you can mark it with an arrow, a frame, text or a blur.</p>
+<p class="term"><dfn>satty</dfn> the small window where you draw on a part of the screen before you copy or save it</p>
 <table class="keys"><tr><td><kbd>Enter</kbd></td><td>copy the marked picture to the clipboard; satty closes</td></tr><tr><td><kbd>Ctrl+S</kbd></td><td>save it in ~/Pictures/Screenshots; satty closes</td></tr><tr><td><kbd>Ctrl+Z</kbd></td><td>undo the last mark</td></tr><tr><td><kbd>Esc</kbd></td><td>close satty, nothing kept</td></tr></table>
-<p>satty closes after a copy or a save, so choose one. A region shot becomes a file only with <code>Ctrl+S</code>.</p>
-<p class="term"><dfn>satty</dfn> the small window where you draw on a region screenshot before you copy or save it</p>
-<p><code>Super+R</code> starts a recording of the whole screen, without sound. A red square and the time show on the bar, like <code>■ 0:12</code>. <code>Super+R</code> again stops it. The video is saved in <code>~/Videos/Recordings</code> as an <code>.mp4</code>. When it stops, the file is put on the clipboard, so you can paste it into a chat or a file manager.</p>
-<p class="term"><dfn>recording</dfn> a video of the screen, saved as an .mp4 file</p>
-<p>The launcher has one more: &quot;Read text&quot;. Drag a box round any words on the screen, English or Arabic, and their text is copied. A notice shows the first words it read. Nothing is saved as a file.</p>
+<p class="term"><dfn>recording</dfn> a video of the screen, without sound, saved as an .mp4 file in ~/Videos/Recordings</p>
+<p>While a recording runs, a red square and the time show at the foot of the bar. When it stops, the address of the new file is put on the clipboard.</p>
+<p>The launcher has one more: &quot;Read text&quot;. Drag a box round any words on the screen, English or Arabic, and their text is copied. A notice shows the first words. No file is made.</p>
 <h2 id="example">example</h2>
-<p>A region shot of the clock, marked and copied.</p>
-<table class="keys"><tr><td><kbd>Super+S</kbd></td><td>the screen waits; the pointer is a cross</td></tr><tr><td><kbd>(drag a box)</kbd></td><td>drag round the clock on the bar and let go</td></tr><tr><td><kbd>(box tool)</kbd></td><td>click the rectangle in satty&#x27;s bar; drag a frame round the time</td></tr><tr><td><kbd>Enter</kbd></td><td>the marked picture is copied; satty closes</td></tr><tr><td><kbd>Super+V</kbd></td><td>the history: a thumbnail of the clock on top</td></tr><tr><td><kbd>Esc</kbd></td><td>the history closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>a thumbnail of the clock, with your frame, at the top of the clipboard history</pre></figure>
+<p>A marked picture of the clock, copied:</p>
+<table class="keys"><tr><td><kbd>Super+S</kbd></td><td>the screen waits; the pointer is a cross</td></tr><tr><td><kbd>(drag a box)</kbd></td><td>drag round the time on the bar and let go</td></tr><tr><td><kbd>(drag again)</kbd></td><td>in satty, drag across the picture: an arrow is drawn</td></tr><tr><td><kbd>Enter</kbd></td><td>the marked picture is copied; satty closes</td></tr><tr><td><kbd>Super+V</kbd></td><td>the history: a thumbnail of the clock on top</td></tr><tr><td><kbd>Esc</kbd></td><td>the history closes</td></tr></table>
+<p>Four small programs worked in a row. The first asked you for the box. The second asked Sway for the pixels inside it. satty let you draw, and on <code>Enter</code> it gave the result to the same helper that holds any copy, so the clipboard history shows it like one.</p>
+<p>Now look in the folder:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls ~/Pictures/Screenshots</pre></figure>
+<p>Nothing new is there. <code>Enter</code> copies and closes; only <code>Ctrl+S</code> writes a file. A part of the screen becomes a file only when you ask for one. Look at the thumbnail again, too: the pointer is not in it. Sway hands over the frame without the pointer unless it is asked for it.</p>
+<p>A whole-screen shot is a large file, because it keeps every pixel. The small tool <code>shrink</code> makes a lighter copy beside the original and never touches the original:</p>
+<table class="keys"><tr><td><kbd>shrink shot.png webp</kbd></td><td>shot-small.webp, at most 1920 px wide or tall</td></tr><tr><td><kbd>shrink photo.jpg</kbd></td><td>photo-small.jpg, the same limit</td></tr><tr><td><kbd>shrink letter.pdf pdf-small</kbd></td><td>letter-small.pdf, lighter pictures inside</td></tr></table>
+<h2 id="deeper">deeper</h2>
+<p><code>Super+S</code> runs a small script, <code>~/.local/bin/shot</code>, and the script runs the four programs:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Super+S
+    |
+  slurp    you drag a box       --&gt;  722,410 380x160
+    |                                left,top  width x height
+  grim     asks Sway for those
+    |      pixels of the frame  --&gt;  a picture, in memory
+  satty    you draw on it
+    |
+    +-- Enter   --&gt;  wl-copy holds it      (the clipboard)
+    +-- Ctrl+S  --&gt;  a .png file           (~/Pictures/Screenshots)</pre></figure>
+<p>slurp knows nothing about pictures: it only prints where the box is. grim knows nothing about boxes: it is given those numbers. Each does one job, and the script joins them.</p>
+<p>The whole screen is 1920 by 1080 pixels, a little over two million, and each pixel is three numbers: how much red, green and blue. A <code>.png</code> packs those numbers without losing one, so letters stay sharp, and a screen full of plain black packs far smaller than a painting.</p>
+<p>A recording is the same request, repeated. <code>wf-recorder</code> asks Sway for frame after frame. A second of video would be far too large if every pixel were kept, so the <code>.mp4</code> keeps mostly what changed since the frame before, and only roughly. That is why small text in a paused recording looks softer than in a screenshot of the same moment.</p>
+<p>The record key is one key for two jobs, so the script must remember. On the first press it starts <code>wf-recorder</code> and writes that program&#x27;s number into a small file (every running program has a number). On the second press it reads the number and asks that program to finish, which lets it close the video file properly. The bar asks the script once a second whether a recording runs, and draws the red square from the answer.</p>
+<p>What reaches the clipboard after a recording is not the video. It is one line of text, the file&#x27;s address, such as <code>file:///home/you/Videos/Recordings/2026-12-18_14-10-02.mp4</code>. A program that knows what to do with such an address can fetch the file. A terminal receives the line itself.</p>
+<p>&quot;Read text&quot; takes the same picture of a box and gives it to a program that guesses letters from their shapes. Guesses can be wrong: <code>l</code> for <code>I</code>, a missed dot. Read what you paste.</p>
+<p>One limit of the file names: the name is the moment, to the second. Two whole-screen shots inside one second have the same name, and the second replaces the first.</p>
 <h2 id="exercise">exercise</h2>
-<p>Record five seconds of the screen and find the video. Then use &quot;Read text&quot; to copy the words of this exercise&#x27;s first sentence, and paste them into a terminal.</p>
-<details class="hint"><summary>show hint</summary><pre>The launcher is `Super+D`; type &quot;read&quot;. The terminal pastes with `Ctrl+Shift+V`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+R: the red square and the time appear on the bar. Count to five. Super+R again: the square goes.
-In a terminal:
-ls ~/Videos/Recordings
-The newest name, like 2026-12-18_14-10-02.mp4, is the recording.
-Super+D, type &quot;read&quot;, Enter. Drag a box round the sentence: a notice shows &quot;text copied&quot; and the first words.
-In the terminal, Ctrl+Shift+V pastes the sentence as text.</pre></details>
+<ol><li>Record five seconds of the screen and stop. Find the video with <code>ls</code>.</li><li>Predict: you now press <code>Ctrl+Shift+V</code> at the prompt. What is pasted? Try it, then clear the line with <code>Ctrl+U</code>.</li><li>Use &quot;Read text&quot; on the first sentence of this exercise and paste the result into the terminal. Compare it with the sentence.</li><li>Predict, then change one thing: take a part of the screen with <code>Super+S</code> and leave satty with <code>Ctrl+S</code>, not <code>Enter</code>. Is it in <code>~/Pictures/Screenshots</code>? Is it in the clipboard history?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The launcher is Super+D; type &quot;read&quot;. For step 2, remember what the record script puts on the clipboard when it stops: the video, or something that points to it? For step 4, each of the two keys in satty does one thing and then closes it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Super+R: the red square and the time appear at the foot of the
+   bar. Count to five. Super+R again: they go.
+   ls ~/Videos/Recordings
+   The newest name, like 2026-12-18_14-10-02.mp4, is the recording.
+
+2. One line of text, the address of the file:
+   file:///home/you/Videos/Recordings/2026-12-18_14-10-02.mp4
+   The clipboard holds where the video is, not the video. The
+   terminal takes the address as plain text.
+
+3. Super+D, type &quot;read&quot;, Enter. Drag a box round the sentence. A
+   notice says &quot;text copied&quot; and shows the first words. Ctrl+Shift+V
+   pastes the sentence as text. A letter or two may be wrong: the
+   program guesses from shapes.
+
+4. The file is there: ls ~/Pictures/Screenshots shows a new name.
+   It is not in the clipboard history. Ctrl+S saves and closes,
+   Enter copies and closes, and satty does one of them.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key takes the whole screen at once, saved and copied?</p><details><summary>show answer</summary><p>Super+Shift+S</p></details></div>
-<div class="quiz"><p>You took a region with Super+S and pressed Enter in satty. Is there a new file in ~/Pictures/Screenshots?</p><details><summary>show answer</summary><p>No. Enter only copies; Ctrl+S saves the file.</p></details></div>
-<div class="quiz"><p>Where do recordings go, and how do you stop one?</p><details><summary>show answer</summary><p>~/Videos/Recordings; press Super+R again.</p></details></div>
+<div class="quiz"><p>A program can draw only in its own window and cannot see the others. How can a screenshot of the whole screen exist at all on this PC?</p><details><summary>show answer</summary><p>Sway puts all the windows together into each frame, so Sway alone has the whole picture. The screenshot program asks Sway for a copy of the frame; it does not look at the other windows itself.</p></details></div>
+<div class="quiz"><p>You take a part of the screen with Super+S and press Enter in satty. Is there a new file in ~/Pictures/Screenshots, and why?</p><details><summary>show answer</summary><p>No. <code>Enter</code> copies the picture to the clipboard and closes satty. Only <code>Ctrl+S</code> writes the file. A whole-screen shot with <code>Super+Shift+S</code> does both.</p></details></div>
+<div class="quiz"><p>You stop a screen recording with Super+R and paste into a terminal. What is pasted, and why not the video?</p><details><summary>show answer</summary><p>One line: the address of the file, starting with <code>file://</code>. The script puts the address on the clipboard, not the video, and a terminal takes it as plain text. A program that understands such an address can fetch the file from it.</p></details></div>
+<div class="quiz"><p>On this PC you press Super+Shift+S twice within the same second. How many new files are in ~/Pictures/Screenshots, and why?</p><details><summary>show answer</summary><p>One. A screenshot is named after the moment, down to the second, so both get the same name and the second replaces the first.</p></details></div>
+<div class="quiz"><p>Why is small text sharper in a .png screenshot than in an .mp4 recording paused at the same moment?</p><details><summary>show answer</summary><p>The <code>.png</code> keeps every pixel as it was. The <code>.mp4</code> would be far too large that way, so it keeps mostly the changes between frames and only roughly; fine detail is lost.</p></details></div>
+<div class="quiz"><p>Where do screen recordings go on this PC, and how do you know one is running?</p><details><summary>show answer</summary><p>Into <code>~/Videos/Recordings</code>, as <code>.mp4</code> files. While one runs, a red square and the time show at the foot of the bar; <code>Super+R</code> stops it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Enter</code> in satty and looking for the file: it was only copied. Press <code>Ctrl+S</code> when you want a file.</li><li>Forgetting a recording is running: the red square on the bar says it is. Press <code>Super+R</code> to stop it.</li><li>Expecting sound in a recording: these recordings have none.</li><li>Pressing <code>Super+Shift+R</code> for a recording: that is the resize mode for windows. Press <code>Esc</code> to leave it, then <code>Super+R</code>.</li></ul>
+<ul><li>Pressing <code>Enter</code> in satty and looking for the file. It was only copied. Press <code>Ctrl+S</code> when you want a file.</li><li>Forgetting that a recording is running. It records everything you open, and the file grows. The red square on the bar says it is on; <code>Super+R</code> stops it.</li><li>Expecting sound in a recording. These recordings carry the picture only.</li><li>Pressing <code>Super+Shift+R</code> for a recording. That is the resize mode for windows. Press <code>Esc</code> to leave it, then <code>Super+R</code>.</li><li>Trusting &quot;Read text&quot; without reading it. The letters are guessed from shapes, so check numbers and names before you use them.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Only Sway has the whole picture, so a screenshot is a request to Sway for a copy of a frame.</li><li><code>Super+Shift+S</code> saves and copies the whole screen. <code>Super+S</code> takes a part into satty, where <code>Enter</code> copies and <code>Ctrl+S</code> saves, never both.</li><li>A recording is the same request repeated, packed roughly into an <code>.mp4</code> without sound; <code>Super+R</code> starts and stops it.</li><li>After a recording the clipboard holds the file&#x27;s address, not the video.</li><li>&quot;Read text&quot; turns a part of the screen into text by guessing letters, so check the result.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, volume and brightness: their keys, the bar, and the small pop-up that shows the level.</p><button class="finish" data-id="screenshots-recordings" data-after="clipboard"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, volume and brightness: two pairs of keys that look alike and reach two very different places.</p><button class="finish" data-id="screenshots-recordings" data-after="clipboard"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

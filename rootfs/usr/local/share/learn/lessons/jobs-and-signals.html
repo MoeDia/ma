@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Stopping, pausing and sending to the back</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>Stopping, pausing and sending to the back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Linux, the command <code>ps</code> with no options shows two lines, yet hundreds of programs are running. What does plain <code>ps</code> list, and how do you see all of them? <span class="from">· Programs while they run: processes</span></p><details><summary>show answer</summary><p>Only the processes that belong to the terminal it is run in: usually the shell and <code>ps</code> itself. <code>ps -e</code> lists every process.</p></details></div><div class="quiz"><p>Which key leaves a man page? <span class="from">· Ask the command itself</span></p><details><summary>show answer</summary><p>q</p></details></div><div class="quiz"><p>On this PC a program on desk 2 is downloading a large file, and you switch to desk 1. Does the download go on? Why? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>Yes. Switching desks only changes which tree of windows Sway draws. Programs on the other desks keep running; they are not paused or closed.</p></details></div><h2 id="idea">idea</h2>
+<p>A process has its own memory, and no other process can reach into it. That protection creates a problem: how do you tell a running program to stop, to pause or to finish up, when nothing from outside can touch it? You cannot. You ask the kernel, and the kernel delivers a signal.</p>
+<p class="term"><dfn>signal</dfn> a small numbered message that the kernel delivers to a process. It carries no text, only its number. A program can prepare its own answer to a signal, which is called catching it, or ignore it. If it does neither, the kernel applies that signal&#x27;s usual effect, and for most signals the effect is to end the process.</p>
+<p>Six signals do nearly all the work:</p>
+<ul><li>INT, number 2: &quot;interrupt&quot;. <code>Ctrl+C</code> sends it. The usual effect is to end.</li><li>TERM, 15: &quot;please end&quot;. The command <code>kill</code> sends it. A careful program catches it, saves its work and then ends.</li><li>KILL, 9: the kernel removes the process at once. The program is never told, so it cannot catch or ignore this one.</li><li>TSTP, 20: &quot;pause&quot;. <code>Ctrl+Z</code> sends it. STOP, 19, is the same pause in a form that cannot be caught.</li><li>CONT, 18: &quot;carry on&quot; for a paused process.</li><li>HUP, 1: &quot;hang up&quot;. It is sent when the terminal goes away. The usual effect is to end.</li></ul>
+<p>Signals also solve a smaller problem. While a program runs, bash waits and you cannot type the next command.</p>
+<p class="term"><dfn>job</dfn> a command that this shell started and that has not ended. bash numbers its jobs <code>[1]</code>, <code>[2]</code> and so on.</p>
+<p class="term"><dfn>foreground</dfn> the one job that owns the terminal: your keys go to it, and bash waits for it.</p>
+<p class="term"><dfn>background</dfn> a job that runs while bash takes new commands. It gets no keys.</p>
+<p><code>&amp;</code> at the end of a line starts the command in the background. <code>jobs</code> lists the jobs of this shell. <code>fg</code> brings one to the foreground, and <code>bg</code> lets a paused one run on in the background. <code>kill</code> and a PID sends TERM to that process; <code>kill %1</code> means job 1. A signal&#x27;s name after a <code>-</code> picks another signal: <code>kill -KILL 4120</code>.</p>
+<h2 id="example">example</h2>
+<p>Start a job in the background, bring it forward, pause it with <code>Ctrl+Z</code>, let it run on, and end it. <code>sleep 300</code> does nothing for 300 seconds, which makes it safe to practise on.</p>
+<table class="keys"><tr><td><kbd>sleep 300 &amp; Enter</kbd></td><td>starts in the background; bash prints the job number and the PID</td></tr><tr><td><kbd>jobs Enter</kbd></td><td>lists it as Running</td></tr><tr><td><kbd>fg Enter</kbd></td><td>brings it to the foreground; the prompt is gone</td></tr><tr><td><kbd>Ctrl+Z</kbd></td><td>pauses it; the prompt is back</td></tr><tr><td><kbd>bg Enter</kbd></td><td>it runs again, in the background</td></tr><tr><td><kbd>kill %1 Enter</kbd></td><td>sends TERM; it ends</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>~ $ sleep 300 &amp;
+[1] 30318
+~ $ jobs
+[1]+  Running                    sleep 300 &amp;
+~ $ fg
+sleep 300
+^Z
+[1]+  Stopped                    sleep 300
+~ $ bg
+[1]+ sleep 300 &amp;
+~ $ kill %1
+[1]+  Terminated                 sleep 300</pre></figure>
+<p>Your PID differs. <code>Stopped</code> means paused, not ended: the process keeps its memory and its place, and does nothing until CONT arrives. <code>fg</code> and <code>bg</code> both send CONT. <code>Terminated</code> is how bash reports an end by TERM.</p>
+<p>A signal leaves a trace in the exit code. Run <code>sleep 300</code>, press <code>Ctrl+C</code>, and ask for the code.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sleep 300
+echo $?</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>^C
+130</pre></figure>
+<p>A process ended by a signal gets the exit code 128 plus the signal&#x27;s number: 128 + 2 for INT. An end by TERM gives 143, and by KILL 137.</p>
+<p>Now the case that surprises. <code>$$</code> is the PID of your shell. Send it TERM.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>kill $$
+echo still here</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>still here</pre></figure>
+<p>Nothing happened. TERM is a request, and a program may refuse it: bash at a prompt ignores TERM, so that a stray <code>kill</code> cannot close your terminal. KILL is not a request. <code>kill -KILL $$</code> would end the shell at once, and the window with it.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>Ctrl+C</code> never reaches the program as a key. The road is this:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you press Ctrl+C
+      |
+ foot writes one byte, 03, to the terminal
+      |
+ kernel: &quot;03 on a terminal means interrupt&quot;
+      |    signal INT to the foreground job, and only to it
+      v
+ sleep 300    has no answer prepared: the usual effect, it ends
+      |
+ bash         wakes up: its child was ended by signal 2
+              $? = 128 + 2 = 130, new prompt</pre></figure>
+<p>The kernel keeps, for each terminal, a note of which job is in the foreground. Keys and the signals from <code>Ctrl+C</code> and <code>Ctrl+Z</code> go to that job alone. That is the whole difference between the two words: a background job is not on the note. <code>fg</code> puts a job on it.</p>
+<p>Why can KILL and STOP not be caught? For every other signal the kernel makes the process run its prepared answer, so the program decides. For these two the kernel acts by itself and the program runs no instruction more. That is the guarantee that any process of yours can be ended, even one gone wrong. The price is that the program cannot save anything. So the order is: TERM first, wait a few seconds, KILL only if it is still there.</p>
+<p>In the process list, a paused process has the state T, beside the R and S you know.</p>
+<p>What happens to jobs when the terminal goes away? When you close the window, the kernel sends HUP to the shell. bash passes HUP on to each of its jobs, running or paused, and they end. Leaving with <code>exit</code> is different. bash sends nothing to a running background job; the job lives on, and since its parent is gone, PID 1 becomes its parent, as the last lesson said. With paused jobs, bash refuses the first <code>exit</code> and says <code>There are stopped jobs.</code></p>
+<p>You may signal only your own processes. For one that belongs to another user, <code>kill</code> answers <code>Operation not permitted</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Use two terminals, A and B.</p>
+<ol><li>In A, run <code>sleep 600 &amp;</code> and then <code>sleep 700 &amp;</code>. Look at <code>jobs</code>. Predict which one <code>fg</code> brings forward. Run <code>fg</code>, press <code>Ctrl+C</code>, and look at <code>jobs</code> again.</li><li>In A, run <code>sleep 500</code> and press <code>Ctrl+Z</code>. Predict the state letter of each <code>sleep</code> in <code>ps -o pid,stat,args</code>. Then run <code>bg</code> and predict again.</li><li>End both with one <code>kill</code>, by PID. <code>jobs -l</code> shows the PIDs.</li><li>Now the terminal itself. In A, run <code>sleep 800 &amp;</code> and close the window with <code>Super+Shift+Q</code>. In B, run <code>ps -C sleep -o pid,ppid,stat,args</code>. Is <code>sleep 800</code> there?</li><li>Change one thing: open a terminal, run <code>sleep 800 &amp;</code> again, and leave by typing <code>exit</code>. Predict what B shows now, and the PPID. End it from B with <code>kill</code> and its PID.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In the jobs list a + marks the job that fg and bg take when you name none. For steps 4 and 5, think about which signal the shell receives in each case, and what it does with its jobs. The list in B also shows the short sleep of the rail&#x27;s clock; leave that one alone.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. jobs
+   [1]-  Running                    sleep 600 &amp;
+   [2]+  Running                    sleep 700 &amp;
+   fg takes the one marked +, the newest: sleep 700. Ctrl+C sends INT
+   to the foreground job only, so sleep 600 is still listed as Running.
+
+2. ps -o pid,stat,args shows sleep 600 with S and sleep 500 with T:
+   one waits for the clock, the other is paused. After bg both show S,
+   because bg sent CONT.
+
+3. jobs -l
+   [1]- 31569 Running                    sleep 600 &amp;
+   [2]+ 31667 Running                    sleep 500 &amp;
+   kill 31569 31667
+   [1]-  Terminated                 sleep 600
+   [2]+  Terminated                 sleep 500
+
+4. No. Closing the window sent HUP to bash, bash passed it to its job,
+   and sleep ended.
+
+5. sleep 800 is still there, and its PPID is now 1:
+     PID  PPID STAT COMMAND
+   31363     1 S    sleep 800
+   exit sent no signal to the running job. Its parent ended, so PID 1
+   took it over. kill 31363 ends it. Your PIDs differ.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, a program is sent the signal TERM and keeps running, but the signal KILL ends it at once. What is the difference between the two?</p><details><summary>show answer</summary><p>TERM is delivered to the program, which may catch it, to save its work first, or ignore it. KILL is never delivered: the kernel removes the process itself, so the program cannot refuse and cannot save anything.</p></details></div>
+<div class="quiz"><p>In a terminal you press Ctrl+Z while a program runs, and the prompt comes back. Has the program ended? How do you get it back?</p><details><summary>show answer</summary><p>No. Ctrl+Z pauses it: the process stays in memory, stopped. <code>fg</code> continues it in the foreground, and <code>bg</code> continues it in the background.</p></details></div>
+<div class="quiz"><p>A command ends and <code>echo $?</code> prints 130. What happened to it?</p><details><summary>show answer</summary><p>It was ended by a signal. The exit code is 128 plus the signal&#x27;s number, and 130 - 128 is 2, the signal INT, which Ctrl+C sends.</p></details></div>
+<div class="quiz"><p>Two jobs run in the background of a shell and a third runs in the foreground. You press Ctrl+C. Which of them end, and why?</p><details><summary>show answer</summary><p>Only the foreground job. The kernel sends the signal from Ctrl+C to the job that owns the terminal, and background jobs do not own it.</p></details></div>
+<div class="quiz"><p>A long download runs as a background job in a terminal. What happens to it when you close the terminal window, and what if you type <code>exit</code> in its place?</p><details><summary>show answer</summary><p>Closing the window sends HUP to the shell, which passes it to its jobs, so the download ends. After <code>exit</code> the shell sends nothing to a running background job: it keeps running, with PID 1 as its new parent.</p></details></div>
+<div class="quiz"><p>Why is it better to send TERM first and KILL only when a program does not react?</p><details><summary>show answer</summary><p>A program can catch TERM and finish cleanly: save files, remove what it left half done. With KILL it runs no instruction more, so work in memory is lost and half-written files stay as they are.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Pressing <code>Ctrl+Z</code> to get rid of a program. It is only paused and still holds its memory and its files. Bring it back with <code>fg</code> and end it properly, or <code>kill</code> it.</li><li>Reaching for <code>kill -KILL</code> first. The program gets no chance to save. Send plain <code>kill</code>, wait, and use KILL only if the process is still there.</li><li>Pressing <code>Ctrl+C</code> to end a background job. The signal goes to the foreground only. Use <code>fg</code> and then <code>Ctrl+C</code>, or <code>kill %1</code>.</li><li>Closing the terminal while a job you still need runs in it. HUP ends it. Start such a command with <code>nohup</code> in front, which makes it ignore HUP.</li><li>Typing a PID from memory. PIDs are reused. Look with <code>jobs -l</code> or <code>ps</code> right before you <code>kill</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A signal is a numbered message the kernel delivers to a process; it is the only way to stop or pause a program from outside.</li><li><code>Ctrl+C</code> sends INT and <code>Ctrl+Z</code> pauses, both to the foreground job only; <code>kill</code> sends TERM to the PID you name.</li><li>TERM asks and can be caught or refused; KILL and STOP are done by the kernel and cannot be.</li><li><code>&amp;</code>, <code>jobs</code>, <code>fg</code> and <code>bg</code> move jobs between the foreground and the background of one shell.</li><li>Closing a terminal sends HUP to its jobs; an exit code above 128 means &quot;ended by a signal&quot;.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the environment, the list of named values that every process is handed by its parent when it starts.</p><button class="finish" data-id="jobs-and-signals" data-after="processes"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

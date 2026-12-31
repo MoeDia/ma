@@ -2,30 +2,82 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The bar and what it tells you</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>The bar and what it tells you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which chord sends the focused window to desk 4? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>Super+Shift+4</p></details></div><h2 id="idea">idea</h2>
-<p>The bar is a narrow black rail down the left edge of the screen, framed in green and as tall as the windows beside it. It is drawn by a program called eww. It looks like a window but is not one: it never takes the focus, and it is always there. Read it from top to bottom; each word stands in the middle of the rail, and longer ones are stacked a line at a time.</p>
-<p class="term"><dfn>eww</dfn> the program that draws the bar and its small panels, and keeps each part up to date</p>
-<p>At the top, under the small word DESK, the number of each desk in use, one under another; the green one is the desk you are on. Click a number to go there.</p>
-<p>The middle of the rail is a ruler of the day: a short grey tick every 10 minutes and a longer one every hour, from midnight at the top to midnight at the foot, with a faint number at 6, 12 and 18. The time rides on it, 12-hour, stacked: the hour in white, the minutes in green, then the seconds and AM or PM small, and moves slowly down through the day: in the morning it stands high, at noon in the middle, at night near the foot. Click it for the timer, which opens beside it; while a timer or the stopwatch runs, its time shows under the clock: <code>↓</code> for the timer, counting down, <code>↑</code> for the stopwatch, counting up. Click again and the menu closes.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>The bar and what it tells you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC you are on desk 2 with a terminal focused, and you press Super+Shift+4. Where is the terminal, where are you, and why are the two not the same? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>The terminal is on desk 4 and you are still on desk 2. Super+Shift+number sends the window: it moves it from one desk&#x27;s tree to another&#x27;s and leaves the screen on the desk it was showing. Super+4 follows it.</p></details></div><h2 id="idea">idea</h2>
+<p>A desktop driven by keys still has things to tell you all the time: which desk you are on, what time it is, whether the screen is being recorded. On this PC all of that stands in one place, the bar: a narrow black rail down the left edge of the screen, framed in green, as tall as the windows beside it.</p>
+<p class="term"><dfn>eww</dfn> the program that draws the bar and the small panels that open beside it, and keeps each part up to date</p>
+<p class="term"><dfn>panel</dfn> a small framed box that opens beside the bar when you click a part of it, such as the calendar; the same click closes it</p>
+<p>The bar looks like a window but is not one. It never takes the focus, it is in no desk&#x27;s tree, and Sway keeps the windows 8 pixels clear of it. Read it from top to bottom.</p>
+<p>At the top, under the small word <code>DESK</code>, stands the number of each desk in use; the green one is where you are. While resize mode is on, <code>SIZE</code> stands under them.</p>
+<p>The middle is a ruler of the day: a short tick every 10 minutes and a longer one every hour, midnight at the top and midnight again at the foot, with a faint number at 6, 12 and 18. The time rides on it: the hour in white, the minutes in green, then the seconds and AM or PM, small. It moves down the ruler through the day, so where it stands tells the time of day before you read a digit. Click the time for the timer. While a timer or the stopwatch runs, its time shows under the clock: <code>↓</code> counts down, <code>↑</code> counts up.</p>
 <p>At the foot:</p>
-<ul><li>A red square over a running time, only while the screen is being recorded.</li><li><code>USB</code>, only while a USB drive is plugged in (with a number under it when there are more). Click it to open or eject them.</li><li>The date, stacked as weekday, day and month, like <code>WED</code>, <code>16</code>, <code>DEC</code>, the day large. Click it and a month calendar appears beside it, today in green; click again and it goes.</li><li>The keyboard layout you are typing in, last, in a small key: <code>EN</code> or <code>ع</code>. A click switches, like <code>Alt+Shift</code>.</li></ul>
-<p>There is no tray of icons. Volume and brightness are not on the bar either: their keys show a small pop-up with the level when you change them. Each thing you need has a part of the bar or a key.</p>
+<ul><li>A red square over a running time, only while the screen is being recorded.</li><li><code>USB</code>, only while a USB drive is plugged in, with a number under it when there are several. Click it to open or eject them.</li><li>The date, stacked as weekday, day and month, like <code>THU</code>, <code>31</code>, <code>DEC</code>. Click it for a calendar.</li><li>The keyboard layout in a small key: <code>EN</code> or <code>ع</code>. A click switches it, like <code>Alt+Shift</code>.</li></ul>
+<p>Volume and brightness are not on the bar. Their keys show a small pop-up with the level at the moment you change it.</p>
 <h2 id="example">example</h2>
 <p>Ask the bar two things with the mouse:</p>
-<table class="keys"><tr><td><kbd>click the date</kbd></td><td>a calendar of this month appears; today is green</td></tr><tr><td><kbd>click it again</kbd></td><td>the calendar goes</td></tr><tr><td><kbd>click EN</kbd></td><td>the layout switches: ع shows instead</td></tr><tr><td><kbd>click ع</kbd></td><td>back to EN</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>the bar answers the mouse without opening a window</pre></figure>
+<table class="keys"><tr><td><kbd>click the date</kbd></td><td>a calendar opens beside it; today is green</td></tr><tr><td><kbd>click &gt;</kbd></td><td>the one beside the month&#x27;s name: next month</td></tr><tr><td><kbd>click the name</kbd></td><td>the month&#x27;s name: back to this month</td></tr><tr><td><kbd>click the date</kbd></td><td>the calendar closes</td></tr><tr><td><kbd>click EN</kbd></td><td>the small key reads ع: the layout is Arabic</td></tr><tr><td><kbd>click ع</kbd></td><td>back to EN</td></tr></table>
+<p>Each part of the bar that answers a click runs one small command. The date&#x27;s click opens a panel. The arrows change which month the panel shows, and the month&#x27;s name brings it back to today. The click on the layout gives Sway the same order that <code>Alt+Shift</code> gives, which is why the two can be mixed freely.</p>
+<p>Now the case that surprises. Open the calendar again and close it from the keyboard:</p>
+<table class="keys"><tr><td><kbd>click the date</kbd></td><td>the calendar opens; the windows&#x27; frames turn grey</td></tr><tr><td><kbd>Esc</kbd></td><td>the calendar closes; one frame is green again</td></tr></table>
+<p>An earlier lesson said that <code>Esc</code> is not in Sway&#x27;s list of bindings, so it goes to whatever has the focus. But a panel never has the focus, and your window did not receive the <code>Esc</code> either. The <code>deeper</code> section explains how the key found the calendar.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each part of the bar is fed by a small helper, and the helpers work in one of two ways.</p>
+<p>Some listen. Sway announces a change of desk or of keyboard layout the moment it happens, and the system announces a drive being plugged in or pulled out. The helpers for the desks, the layout and <code>USB</code> wait for those announcements. So these parts change at once, and cost nothing while nothing happens. The time&#x27;s helper sleeps, and wakes at the start of each second.</p>
+<p>Others ask. The date is asked for once a minute, and the recording sign once a second. Asking is simpler, and its price is delay: right after midnight the bar can show yesterday&#x27;s date for up to a minute.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> +-------+
+ | DESK  |   the desks in use; green is where you are
+ |   1   |
+ |   2   |
+ |       |
+ | -     |   the ruler of the day: a tick every 10 minutes,
+ | --    |   a longer one each hour, 36 pixels apart;
+ | -   6 |   midnight at the top, noon in the middle
+ |       |
+ |   9   |   the time rides on the ruler:
+ |  41   |   hour, minutes, seconds, AM or PM;
+ |  07   |   its middle marks the present moment
+ |  AM   |
+ | ↓4:12 |   a running timer (↓) or stopwatch (↑)
+ |       |
+ |  USB  |   only while a drive is plugged in
+ |  THU  |
+ |  31   |   the date; a click opens the calendar
+ |  DEC  |
+ | [EN]  |   the keyboard layout; a click switches it
+ +-------+</pre></figure>
+<p>The ruler is plain arithmetic. An hour is 36 pixels of rail and ten minutes are 6, so the 24 hours take 864 pixels, and noon falls in the middle of the rail. The picture stops being exact at both ends: the time never covers the desks or the foot, so around midnight it halts short of them and stands a little off its true place. A number on the ruler hides while the time passes over it.</p>
+<p>The panels use the binding list of an earlier lesson. A panel never takes the focus, so keys still go to your window. To let <code>Esc</code> close a panel, one line is added to Sway&#x27;s list while the panel is open: <code>Esc</code> closes what is in front. When the panel closes, the line is taken out again, and <code>Esc</code> goes to your programs as before.</p>
 <h2 id="exercise">exercise</h2>
-<p>Without the mouse: find which desk you are on, which keyboard layout is active, and switch the layout and back.</p>
-<details class="hint"><summary>show hint</summary><pre>The green number marks the desk. The layout key is `Alt+Shift`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The desk is the green number at the top. The layout is the last word at the foot: EN or ع. Alt+Shift switches it, and Alt+Shift again brings it back.</pre></details>
+<ol><li>Predict before you look: from the hour it is now, does the time stand above the middle of the rail, at it, or below it? Then look.</li><li>Click the date. Predict what a click on the <code>&gt;</code> beside the year does, then click it. Predict what a click on the month&#x27;s name does now, then click it.</li><li>Change one thing: with the calendar open, press <code>Super+Shift+Q</code> once. Predict first: does the calendar close, or this lesson&#x27;s window?</li><li>Without the mouse: which desk are you on, and which keyboard layout is active? Switch the layout and switch it back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Noon is the middle of the rail. Super+Shift+Q closes what is in
+front, and an open panel counts as in front. The layout has a key
+as well as a click.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Before noon the time is above the middle, after noon below it.
+   Each hour is 36 pixels, so at 6 in the morning it stands about
+   half-way between the top of the ruler and the middle.
+
+2. The &gt; beside the year goes forward twelve months: the same
+   month, next year. The month&#x27;s name goes back to this month of
+   this year, with today in green.
+
+3. The calendar closes and the lesson stays. Super+Shift+Q closes
+   a menu if one is open, else an open panel, else the focused
+   window. A second press would close the lesson&#x27;s window.
+
+4. The desk is the green number at the top. The layout is the
+   small key at the foot: EN or ع. Alt+Shift switches it, and
+   Alt+Shift again switches it back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Where do you look to see today&#x27;s date in a calendar?</p><details><summary>show answer</summary><p>Click the date near the foot of the bar.</p></details></div>
-<div class="quiz"><p>The time stands a little above the middle of the rail. Is it morning or afternoon?</p><details><summary>show answer</summary><p>Morning: noon is the middle, and the time moves down the rail through the day.</p></details></div>
-<div class="quiz"><p>Where do you see the volume?</p><details><summary>show answer</summary><p>Not on the bar: change it with its keys and a small pop-up shows the level, like 40%.</p></details></div>
-<div class="quiz"><p>A red square with a time appears near the foot of the bar. What is happening?</p><details><summary>show answer</summary><p>The screen is being recorded.</p></details></div>
+<div class="quiz"><p>On this PC&#x27;s bar the time stands a little above the middle of the rail. Is it morning or afternoon, and how can you tell without reading the digits?</p><details><summary>show answer</summary><p>Morning, shortly before noon. The middle of the bar is a ruler of the day with midnight at the top and noon in the middle, and the time moves down it at 36 pixels an hour.</p></details></div>
+<div class="quiz"><p>On this PC, Esc closes the calendar beside the bar, although the calendar never takes the focus. How does the key reach it?</p><details><summary>show answer</summary><p>While a panel is open, one binding is added to Sway&#x27;s list: Esc closes what is in front. Sway finds Esc in the list and acts on it. When the panel closes, the binding is removed and Esc goes to programs again.</p></details></div>
+<div class="quiz"><p>On this PC&#x27;s bar the desk numbers change at the instant you switch desks, but the date can be up to a minute late after midnight. What is the difference between the two parts?</p><details><summary>show answer</summary><p>The desks&#x27; helper listens: Sway announces each change and the bar is told at once. The date is asked for once a minute, so a change can wait up to a minute to be noticed.</p></details></div>
+<div class="quiz"><p>On this PC a window fills the screen after Super+F, and the bar is no longer visible. Has the bar stopped working?</p><details><summary>show answer</summary><p>No. A window that fills the screen covers everything, the bar included. The bar is still running behind it and is there again when Super+F is pressed a second time.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s bar shows no volume level. Where do you see the volume, and when?</p><details><summary>show answer</summary><p>In a small pop-up that the volume keys show at the moment the level changes. The bar holds what is true all the time or needs watching; a level matters only while you change it.</p></details></div>
+<div class="quiz"><p>A red square with a running time appears near the foot of this PC&#x27;s bar. What is happening?</p><details><summary>show answer</summary><p>The screen is being recorded. Red means live or wrong on this desktop, and the time is how long the recording has run.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for a tray of small icons: there is none. Each program has a part of the bar or a key.</li><li>Resting the mouse on the date and waiting: nothing shows. Click it.</li><li>Looking for the volume on the bar: there is none. Press <code>Super+-</code> or <code>Super+=</code> and its pop-up shows the level.</li></ul>
+<ul><li>Looking for a tray of small icons. There is none: each thing worth showing has its own part of the bar, and everything else has a key.</li><li>Resting the pointer on the date and waiting for something to appear. Nothing opens on its own. Click the date.</li><li>Looking for the volume or the brightness on the bar. They are not there. Press <code>Super+-</code> or <code>Super+=</code> and the pop-up shows the level.</li><li>Trying to move the focus onto the bar with <code>Super+H</code>. The bar is not a window and takes no focus. Its parts answer the mouse, and the same things have keys.</li><li>Reading the small <code>↓</code> or <code>↑</code> line under the clock as the time of day. It is what is left of a timer, or the stopwatch&#x27;s count.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The bar is a rail on the left edge, read from top to bottom: desks, the time on a ruler of the day, then recording, USB, the date and the layout.</li><li>Where the time stands on the ruler tells the time of day: noon is the middle.</li><li>Parts fed by a listening helper change at once; parts that are asked for can be a little late.</li><li>A click on the time, the date, USB or the layout does something; an open panel closes with the same click, <code>Esc</code> or <code>Super+Shift+Q</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the launcher, the quickest way to start any program.</p><button class="finish" data-id="the-bar" data-after="workspaces"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the launcher, and how it knows which programs this PC has.</p><button class="finish" data-id="the-bar" data-after="workspaces"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,54 +2,121 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Do it again, and again</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>Do it again, and again</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>For <code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]</code>, what is <code>[0]</code>? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>a</p></details></div><div class="quiz"><p>What does print(&quot;ab&quot; + &quot;cd&quot;) write? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>abcd</p></details></div><div class="quiz"><p>Why does the lock script on this PC send <code>lights soon</code> 3 seconds before it turns the monitor off? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>The cooler display cannot be switched off at once. It goes dark 3 seconds after the last temperature it receives, so the temperatures stop 3 seconds early and everything goes dark at the same moment.</p></details></div><h2 id="idea">idea</h2>
-<p><code>for</code> runs the lines under it once for each value of a list. On each turn, the name after <code>for</code> holds the next value.</p>
-<p class="term"><dfn>loop</dfn> lines that run again and again: once for each value (for), or while a condition holds (while).</p>
-<p>As with <code>if</code>, the <code>for</code> line ends with a colon, and the lines it repeats are indented. A line after the loop, not indented, runs once, when the loop is over.</p>
-<p>A <code>for</code> loop asks the list for its next value, gives it the name, and runs the block. Then it asks again. When there is none left, Python goes on to the first line after the block.</p>
-<p><code>range(3)</code> gives the numbers 0, 1 and 2: three numbers, counted from zero as list places are. So <code>for i in range(3)</code> repeats something three times.</p>
-<p class="term"><dfn>range</dfn> range(n) gives the whole numbers from 0 up to, not including, n.</p>
-<p>The name after <code>for</code> is a variable like any other. Choose one that says what it holds: <code>for title in books</code> reads almost as English.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Do it again, and again</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python list holds three values, and <code>books[3]</code> stops with an IndexError. Why, and which indexes exist? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>Indexes count from 0, so three values have the places 0, 1 and 2. Place 3 is one step past the end. The last value is <code>books[2]</code>, or <code>books[-1]</code>.</p></details></div><div class="quiz"><p>In Python: <code>word = &quot;moon&quot;</code>, then the line <code>word.upper()</code> alone, then <code>print(word)</code>. What is printed, and why? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>moon. A string cannot be changed: <code>upper</code> makes a new string, and since nothing gave it a name, it is thrown away. <code>word = word.upper()</code> would move the name to the new string.</p></details></div><div class="quiz"><p>The installer stopped with an error. Where do you look? <span class="from">· How this system was installed</span></p><details><summary>show answer</summary><p>/tmp/installer.log on the running stick: its last lines say what failed.</p></details></div><h2 id="idea">idea</h2>
+<p>A list of four titles can be printed with four <code>print</code> lines, one for each index. A list of four hundred cannot, and neither can a list whose length is only known while the program runs. What is needed is a way to say: do this once for each value, however many there are.</p>
+<p class="term"><dfn>loop</dfn> a statement that runs its block again and again. A <code>for</code> loop runs it once for each value of a list.</p>
+<p>It is written <code>for title in books:</code> with a block under it, indented as under an <code>if</code>. Python runs it in a fixed round, and each time round is called a turn.</p>
+<ol><li>It takes the next value from the list. If none is left, the loop is over, and Python goes on with the first line after the block.</li><li>It makes the name after <code>for</code> refer to that value. This is an ordinary assignment, done by the loop.</li><li>It runs the block, from its first line to its last.</li><li>It goes back up to the <code>for</code> line and starts at step 1 again.</li></ol>
+<p>Step 4 is new. Until now a program only ever moved down through its file, and <code>if</code> let it skip. A loop is the first thing that sends it back up.</p>
+<p>The name after <code>for</code> is a variable like any other, and you choose it. Pick one that says what a single value is: <code>for title in books</code> reads almost as English.</p>
+<p>Often you want to repeat something a number of times, with no list at hand. <code>range</code> supplies the numbers.</p>
+<p class="term"><dfn>range</dfn> <code>range(n)</code> gives the whole numbers from 0 up to, but not including, n. <code>range(3)</code> gives 0, 1 and 2.</p>
+<p><code>for i in range(3):</code> runs its block three times, with <code>i</code> as 0, then 1, then 2. The numbers start at 0 and stop before n for the same reason that list places do: <code>range(len(books))</code> is exactly the indexes of <code>books</code>.</p>
+<p>As with <code>if</code>, the indent alone says what belongs to the block. An indented line is repeated every turn. A line after the block, back at the old indent, runs once, when the loop is over.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, one loop over a list, one loop that counts:</p>
+<p>In <code>~/code/python</code>, write <code>turns.py</code>: one loop over a list, one that counts.</p>
 <figure class="code"><figcaption>python</figcaption><pre>for desk in [&quot;code&quot;, &quot;web&quot;]:
     print(desk)
 for i in range(3):
     print(i)
 print(&quot;done&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 turns.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>code
 web
 0
 1
 2
 done</pre></figure>
-<p>To see what <code>range</code> holds, turn it into a list:</p>
+<p>The first block ran twice, because the list has two values. The second ran three times. <code>done</code> appeared once: its line is not indented, so it is not part of any block.</p>
+<p>Now the case that surprises. The prices in a list should all be doubled. Write <code>double.py</code> and predict its last line:</p>
+<figure class="code"><figcaption>python</figcaption><pre>prices = [3, 5, 2]
+for p in prices:
+    p = p * 2
+    print(p)
+print(prices)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>6
+10
+4
+[3, 5, 2]</pre></figure>
+<p>The doubled numbers were printed, and the list is unchanged. Step 2 explains it. Each turn, the loop makes <code>p</code> refer to the value of one place. <code>p = p * 2</code> then moves the name <code>p</code> to a new number. The place in the list still refers to the old one. An assignment to a name never changes a list.</p>
+<p>To change the places, assign to the places. Add these lines to the file:</p>
+<figure class="code"><figcaption>python</figcaption><pre>for i in range(len(prices)):
+    prices[i] = prices[i] * 2
+print(prices)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[6, 10, 4]</pre></figure>
+<p>Here the loop runs over the indexes 0, 1 and 2, and each turn is an assignment to a place of the list.</p>
+<h2 id="deeper">deeper</h2>
+<p>Write a loop down turn by turn, as you wrote a program down line by line:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> books = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+ for title in books:
+     print(title, len(title))
+ print(&quot;done&quot;)
+
+ turn    title refers to    the block prints
+ ----    ---------------    ----------------
+   1     &quot;Kokoro&quot;           Kokoro 6
+   2     &quot;Emma&quot;             Emma 4
+   -     no value left: on to the line after the block      done</pre></figure>
+<p>The middle column is the assignment of step 2, once a turn. During turn 1 the name <code>title</code> and place 0 of the list refer to the same string. That is all the loop does with the name. It does not tie <code>title</code> to the list, which is why moving <code>p</code> in <code>double.py</code> left the list alone.</p>
+<p><code>for</code> works on more than lists. It asks the thing after <code>in</code> for one value at a time, and several types can answer. A list gives its values. A string gives its characters, so <code>for letter in &quot;tea&quot;:</code> has three turns. A <code>range</code> gives its numbers. A number cannot give anything: <code>for n in 5:</code> stops with <code>TypeError: &#x27;int&#x27; object is not iterable</code>.</p>
+<p>A <code>range</code> is not a list. <code>print(range(3))</code> shows <code>range(0, 3)</code>, not three numbers. It is a small value that knows where to start and where to stop, and works out the next number when the loop asks. <code>range(1000000)</code> therefore takes no more memory than <code>range(3)</code>. To see the numbers, make a list of them:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(list(range(5)))&#x27;</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[0, 1, 2, 3, 4]</pre></figure>
+<p>A block may hold any statements, as you saw in the bill project. An <code>if</code> inside a loop is tested anew on every turn, with the value of that turn, and its own block is indented twice.</p>
+<p>Each turn of these loops stands alone: nothing done in one turn is remembered in the next. The next lesson changes that.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess. How many lines does <code>for i in range(4): print(i)</code> write, and what is the last? Check with <code>python3 -c &#x27;for i in range(4): print(i)&#x27;</code>.</p>
-<p>Then write <code>each.py</code> in <code>~/code/python</code>. Make a list <code>books</code> with two titles: <code>&quot;Kokoro&quot;</code> and <code>&quot;Emma&quot;</code>. Write a <code>for</code> loop that prints each title with its length, as <code>Kokoro 6</code>. After the loop, not indented, print <code>done</code>. Run it.</p>
-<p>Last, guess, then try. Indent the <code>print(&quot;done&quot;)</code> line by four spaces, so it sits inside the loop. How many times does <code>done</code> print now?</p>
-<details class="hint"><summary>show hint</summary><pre>for title in books: then, indented, an f-string with {title} and {len(title)}.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>range(4) writes four lines, 0 to 3; the last is 3.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict: how many lines does <code>for i in range(4): print(i)</code> write, and what is the last one? Check with <code>python3 -c &#x27;for i in range(4): print(i)&#x27;</code>.</li><li>Write <code>each.py</code>. Make a list <code>books</code> with the two titles <code>&quot;Kokoro&quot;</code> and <code>&quot;Emma&quot;</code>. With a <code>for</code> loop, print each title with its length, as <code>Kokoro 6</code>. After the loop, with no indent, print <code>done</code>.</li><li>Change one thing: indent the <code>print(&quot;done&quot;)</code> line by four spaces. Predict what the screen shows, then run it. Move the line back.</li><li>Put an <code>if</code> inside the loop so that only titles longer than four letters are printed. Predict the output first.</li><li>Predict, then try: what does <code>for letter in &quot;tea&quot;:</code> with <code>print(letter)</code> under it show?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The loop line is for title in books: and its block is one f-string
+with {title} and {len(title)}. In step 4 the print moves under the
+if and is indented by eight spaces.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Four lines, 0 to 3. The last is 3: range(4) stops before 4.
 
-each.py:
+2. each.py:
 
-books = [&quot;Kokoro&quot;, &quot;Emma&quot;]
-for title in books:
-    print(f&quot;{title} {len(title)}&quot;)
-print(&quot;done&quot;)
+   books = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+   for title in books:
+       print(f&quot;{title} {len(title)}&quot;)
+   print(&quot;done&quot;)
 
-It prints Kokoro 6, Emma 4, done. The last print has no indent, so it belongs to the file and not to the loop: it runs once.
+   Kokoro 6
+   Emma 4
+   done
 
-Indented, done prints once a turn: twice.</pre></details>
+3. Kokoro 6
+   done
+   Emma 4
+   done
+
+   The line is now part of the block, so it runs once a turn.
+   Python sees nothing wrong with it.
+
+4. books = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+   for title in books:
+       if len(title) &gt; 4:
+           print(f&quot;{title} {len(title)}&quot;)
+   print(&quot;done&quot;)
+
+   Kokoro 6
+   done
+
+   The if is tested on each turn. Emma has four letters, and 4 is
+   not more than 4, so its turn prints nothing.
+
+5. t, e and a, each on its own line. A string gives the loop its
+   characters, one a turn.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many numbers does <code>range(5)</code> give?</p><details><summary>show answer</summary><p>5</p></details></div>
-<div class="quiz"><p>What is the last number of <code>range(5)</code>?</p><details><summary>show answer</summary><p>4</p></details></div>
-<div class="quiz"><p>A line after a loop has no indent. How many times does it run?</p><details><summary>show answer</summary><p>Once, when the loop is over.</p></details></div>
+<div class="quiz"><p>In Python, <code>prices = [3, 5, 2]</code> and the loop <code>for p in prices:</code> has the block <code>p = p * 2</code>. After the loop the list is unchanged. Why?</p><details><summary>show answer</summary><p>Each turn the loop makes the name <code>p</code> refer to one value of the list. <code>p = p * 2</code> moves that name to a new number; the place in the list still refers to the old one. To change the list, assign to a place: <code>prices[i] = prices[i] * 2</code>.</p></details></div>
+<div class="quiz"><p>How many times does the block of Python&#x27;s <code>for i in range(4):</code> run, and what are the first and last values of <code>i</code>?</p><details><summary>show answer</summary><p>Four times. <code>range(4)</code> gives 0, 1, 2 and 3: it starts at 0 and stops before 4, so the first value is 0 and the last is 3.</p></details></div>
+<div class="quiz"><p>A <code>print(&quot;done&quot;)</code> that should run once after a Python <code>for</code> loop is indented by mistake, and the list has five values. What happens, and why is there no error?</p><details><summary>show answer</summary><p><code>done</code> is printed five times, once a turn. The indent makes the line part of the block, and a longer block is a well formed program. Only the indent says what is repeated.</p></details></div>
+<div class="quiz"><p>What does Python do, step by step, on each turn of <code>for title in books:</code>?</p><details><summary>show answer</summary><p>It takes the next value from the list, makes the name <code>title</code> refer to it, runs the block from top to bottom, and goes back to the <code>for</code> line. When no value is left, it goes on with the first line after the block.</p></details></div>
+<div class="quiz"><p>Why does <code>for i in range(len(books)):</code> give exactly the valid indexes of a Python list?</p><details><summary>show answer</summary><p><code>range(n)</code> gives the numbers from 0 to n - 1. A list of n values has the places 0 to n - 1. Both count from 0 and stop before the length.</p></details></div>
+<div class="quiz"><p>What does Python&#x27;s <code>for letter in &quot;tea&quot;:</code> put in <code>letter</code>, and what happens with <code>for n in 5:</code>?</p><details><summary>show answer</summary><p>The characters t, e and a, one each turn: a string hands a loop its characters. A number has nothing to hand over one at a time, so <code>for n in 5:</code> stops with a TypeError; <code>range(5)</code> gives the numbers 0 to 4.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A missing colon at the end of the <code>for</code> line. Python stops with a SyntaxError.</li><li>Indenting a line that should run once. It then runs every turn; move it to the left edge.</li><li>Expecting <code>range(3)</code> to reach 3. It stops before it, at 2.</li></ul>
+<ul><li>A missing colon at the end of the <code>for</code> line. Python reports <code>SyntaxError: expected &#x27;:&#x27;</code> and runs nothing.</li><li>Indenting a line that should run once. It becomes part of the block and runs every turn. Move it back to the old indent.</li><li>Expecting <code>range(3)</code> to reach 3. It gives 0, 1 and 2, and stops before 3.</li><li>Assigning to the loop&#x27;s name to change the list. The name moves and the list stays. Assign to <code>prices[i]</code>.</li><li>Writing <code>for n in 5:</code> to count to five. A number is not a row of values. Write <code>for n in range(5):</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A <code>for</code> loop runs its block once for each value: take the next value, name it, run the block, go back up.</li><li>The name after <code>for</code> is assigned anew on every turn; assigning to it yourself does not touch the list.</li><li><code>range(n)</code> gives 0 up to n - 1, the same numbers as the indexes of a list of n values.</li><li>The indent decides what is repeated; a line after the block runs once.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, loops that build something as they go: a total that grows, and <code>while</code>.</p><button class="finish" data-id="loops" data-after="lists"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: loops that carry a value from one turn to the next, a total that grows, the trace that shows it, and <code>while</code>.</p><button class="finish" data-id="loops" data-after="lists"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

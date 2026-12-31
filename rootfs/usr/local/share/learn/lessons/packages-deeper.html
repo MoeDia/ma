@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>What a package is: files, needs and libraries</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>What a package is: files, needs and libraries</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Void, what does <code>-S</code> do in <code>xbps-install -Su</code>, what does <code>-u</code> do, and why does a real update need both? <span class="from">· Updates happen when you ask</span></p><details><summary>show answer</summary><p><code>-S</code> fetches a fresh index from the repository; <code>-u</code> compares every installed package with the index and updates those with a higher version there. Without <code>-S</code> the comparison uses an old index and can miss what is new.</p></details></div><div class="quiz"><p>In wpctl status, what marks the default sink? <span class="from">· Sound with PipeWire and wiremix</span></p><details><summary>show answer</summary><p>A * in front of its number.</p></details></div><div class="quiz"><p>How do you run a command without it being saved in the history? <span class="from">· Let the keys remember for you</span></p><details><summary>show answer</summary><p>Start the line with a space.</p></details></div><h2 id="idea">idea</h2>
+<p>An update replaces packages. But what is one? A program is rarely a single file. <code>mpc</code>, the small command that controls the music, is one file in <code>/usr/bin</code>, a manual page and some notes. It still cannot run alone: part of its code lives in another file, which the music service <code>mpd</code> uses too. Somebody has to remember which files belong together and what each program needs. Without that record, removing a program would leave files behind, or take away a file that another program still needs.</p>
+<p>A package is that record, together with the files. It holds the files with their full paths, and a short description: a name, a version, and a list of needs.</p>
+<p class="term"><dfn>dependency</dfn> a package that another package needs in order to work. xbps installs a package&#x27;s dependencies with it, and their dependencies, and so on.</p>
+<p class="term"><dfn>shared library</dfn> a file of ready-made code that programs load when they start, named like <code>libNAME.so.2</code>. One copy on the disk serves every program that needs it.</p>
+<p>xbps keeps what it knows about every installed package under <code>/var/db/xbps</code>, and <code>xbps-query</code> reads it. None of these needs <code>sudo</code>:</p>
+<ul><li><code>xbps-query -f NAME</code> lists the files of a package.</li><li><code>xbps-query -o PATH</code> names the package that owns a file.</li><li><code>xbps-query -x NAME</code> lists what a package needs.</li><li><code>xbps-query -X NAME</code> lists the installed packages that need it.</li><li><code>xbps-query -m</code> lists the packages somebody asked for by name.</li><li><code>xbps-query -Rs WORD</code> searches the repository; <code>[*]</code> marks what is installed.</li></ul>
+<p>The <code>-m</code> list matters. xbps marks every installed package as manual or automatic. Manual means it was asked for by name, at install or by you later. Automatic means it came only because another package needed it. On this PC about one package in six is manual; the rest came as needs.</p>
+<p class="term"><dfn>orphan</dfn> an automatic package that no installed package needs any more. Nothing would miss it, so <code>update</code> removes it.</p>
+<p>This is how a removal can leave things behind. <code>xbps-remove NAME</code> removes one package and no more. What came with it stays, now needed by nothing: orphans. <code>xbps-remove -R NAME</code> takes them along in the same transaction, and <code>xbps-remove -o</code> sweeps up all orphans later.</p>
+<h2 id="example">example</h2>
+<p>Follow <code>mpc</code> through the record. Predict first: how many packages does a one-file program need?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -o /usr/bin/mpc
+xbps-query -x mpc
+xbps-query -X libmpdclient</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>mpc-0.35_1: /usr/bin/mpc (regular file)
+glibc&gt;=2.38_1
+libmpdclient&gt;=0.28_1
+mpc-0.35_1
+mpd-0.24.18_3</pre></figure>
+<p>The first line names the owner of the file. The next two are the needs of <code>mpc</code>, each with the lowest version that will do: <code>glibc</code>, the C library that almost every program uses, and <code>libmpdclient</code>, the code that speaks to the music service. The last two lines answer the opposite question: <code>libmpdclient</code> is needed by <code>mpc</code> and by <code>mpd</code>. Your versions may differ.</p>
+<p>Now the case that surprises. <code>-n</code> is a dry run, as in the last lesson: it prints the transaction and changes nothing. <code>| wc -l</code> passes the output to <code>wc</code>, which counts its lines.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-remove -n libmpdclient
+xbps-remove -n syncplay | wc -l
+xbps-remove -Rn syncplay | wc -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>libmpdclient-2.28_1 in transaction breaks installed pkg `mpc-0.35_1&#x27;
+libmpdclient-2.28_1 in transaction breaks installed pkg `mpd-0.24.18_3&#x27;
+ERROR: Transaction aborted due to unresolved dependencies.
+1
+24</pre></figure>
+<p>xbps refuses to remove a package that others need: the record says who would break. And removing <code>syncplay</code> alone is a transaction of one package, though 23 more came only for it. They would stay as orphans. With <code>-R</code> all 24 go together. Your counts may differ.</p>
+<h2 id="deeper">deeper</h2>
+<p>The list of needs is not written by hand from nothing. It follows from what is inside the program file. <code>ldd</code> prints the libraries a program loads; <code>cut -d &#x27;(&#x27; -f 1</code> drops the end of each line, a number that differs at every run.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ldd /usr/bin/mpc | cut -d &#x27;(&#x27; -f 1
+readlink /usr/lib/libmpdclient.so.2</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>	linux-vdso.so.1 
+	libmpdclient.so.2 =&gt; /usr/lib/libmpdclient.so.2 
+	libc.so.6 =&gt; /usr/lib/libc.so.6 
+	/lib64/ld-linux-x86-64.so.2 =&gt; /usr/lib64/ld-linux-x86-64.so.2 
+libmpdclient.so.2.28</pre></figure>
+<p>The program file holds only names: <code>libmpdclient.so.2</code>, <code>libc.so.6</code>. When it starts, the kernel first runs a helper, the loader (the <code>ld-linux</code> line). The loader finds each name in <code>/usr/lib</code> and places the file in the new process&#x27;s memory, and only then does <code>mpc</code> itself begin. The first line has no file: it is a little code that the kernel lends to every process.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> package mpc                 package libmpdclient
+ /usr/bin/mpc                /usr/lib/libmpdclient.so.2      (a link)
+   asks for                     |
+   libmpdclient.so.2 ----------&gt;+--&gt; libmpdclient.so.2.28    (the file)
+   libc.so.6 ------------+
+                         +---------&gt; package glibc
+ package mpd             |           /usr/lib/libc.so.6
+ /usr/bin/mpd -----------+</pre></figure>
+<p>The name a program asks for is a symbolic link, the kind from the lesson on links. The <code>2</code> is a promise: every file behind <code>libmpdclient.so.2</code> can be used in the same way. A fix makes <code>2.29</code>, the link moves, and no program has to change. When the way of using it changes, the name becomes <code>.so.3</code>, and a program that still asks for <code>.so.2</code> no longer starts. That is the reason from the last lesson for updating everything together.</p>
+<p>A library is also shared in memory. The kernel keeps one copy of the file&#x27;s pages, and every process that loads it sees the same ones.</p>
+<p>Where packages come from: <code>xbps-query -L</code> lists the repositories with the number of packages in each, and the words <code>(RSA signed)</code>. A package travels as one file, an archive like those in the lesson on archives. It holds the files and two lists: the description, and every file with its hash. Beside it lies a small signature. xbps checks the signature against Void&#x27;s key before it unpacks anything. How a signature works is a later lesson.</p>
+<h2 id="exercise">exercise</h2>
+<p>Every step here is a query or a dry run. Nothing is removed.</p>
+<ol><li><code>jq</code> is a tool that this PC&#x27;s scripts use. Run <code>ldd /usr/bin/jq | cut -d &#x27;(&#x27; -f 1</code>. One line names <code>libonig.so.5</code>. Predict the name of the package that owns <code>/usr/lib/libonig.so.5</code>, then ask with <code>xbps-query -o</code>.</li><li>Ask which installed packages need that package.</li><li>Predict first: will <code>xbps-remove -Rn jq</code> list that package too? Run it.</li><li>Change one thing and predict again: what does <code>xbps-remove -n</code> say for the library&#x27;s package itself?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A library&#x27;s file name and its package&#x27;s name need not match: only -o tells you. For step 3, -R takes a dependency along only when nothing else that is installed needs it. Look at your answer to step 2.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ldd shows libjq.so.1, libonig.so.5, libc.so.6 and libm.so.6.
+
+   xbps-query -o /usr/lib/libonig.so.5
+   oniguruma-6.9.10_1: /usr/lib/libonig.so.5 -&gt;
+   /usr/lib/libonig.so.5.5.0 (link)
+
+   (One line on the screen.) The package is oniguruma: the name
+   could not be guessed from the file.
+
+2. xbps-query -X oniguruma
+   bat-0.27.0_1
+   delta-0.23.0_1
+   jq-1.8.2_1
+
+3. xbps-remove -Rn jq prints one line, for jq alone. oniguruma would
+   not become an orphan: bat and delta still need it.
+
+4. xbps-remove -n oniguruma
+   oniguruma-6.9.10_1 in transaction breaks installed pkg `bat-0.27.0_1&#x27;
+   oniguruma-6.9.10_1 in transaction breaks installed pkg `delta-0.23.0_1&#x27;
+   oniguruma-6.9.10_1 in transaction breaks installed pkg `jq-1.8.2_1&#x27;
+   ERROR: Transaction aborted due to unresolved dependencies.
+
+   A needed package cannot be removed from under the programs that
+   need it.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Void, a program was installed by name, and xbps brought twenty other packages with it. Later you remove the program with <code>xbps-remove NAME</code>. What happens to the twenty, and how do they go?</p><details><summary>show answer</summary><p>They stay, as orphans: automatic packages that nothing needs now. <code>xbps-remove -o</code> removes all orphans (<code>update</code> runs it), and <code>xbps-remove -R NAME</code> would have taken them in the same transaction.</p></details></div>
+<div class="quiz"><p>You find a file in <code>/usr/lib</code> and want to know which package put it there. Which command tells you, and why can you not go by the file&#x27;s name?</p><details><summary>show answer</summary><p><code>xbps-query -o PATH</code> names the owner. A package&#x27;s name and the names of its files need not match, so only xbps&#x27;s record of files can tell.</p></details></div>
+<div class="quiz"><p>A program asks for <code>libfoo.so.2</code>, and that name is a symbolic link to <code>libfoo.so.2.28</code>. Why is a link used, in place of putting the full version in the program?</p><details><summary>show answer</summary><p>The <code>2</code> promises one way of using the library. A fix brings <code>2.29</code> and the link moves to it, so every program gets the fix with no change. Only when the way of using it changes does the name become <code>.so.3</code>.</p></details></div>
+<div class="quiz"><p>Two packages need the same library package. You ask xbps to remove one of the two with <code>-R</code>. Is the library removed? Why?</p><details><summary>show answer</summary><p>No. <code>-R</code> takes along only dependencies that nothing else installed needs. The other package still needs the library, so it stays.</p></details></div>
+<div class="quiz"><p>What is the difference between a manual and an automatic package in xbps, and what does it decide?</p><details><summary>show answer</summary><p>Manual: somebody asked for it by name. Automatic: it came only as another package&#x27;s need. Only automatic packages can become orphans and be swept away when nothing needs them.</p></details></div>
+<div class="quiz"><p><code>ldd</code> on a program prints five libraries. Are those five files stored inside the program&#x27;s own file?</p><details><summary>show answer</summary><p>No. The program file holds only their names. The loader finds the files in <code>/usr/lib</code> each time the program starts, which is why one copy can serve many programs, and why a missing library stops a program from starting.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Relying on a program that you never asked for by name. It is automatic: on the day nothing needs it, <code>update</code> removes it as an orphan. Mark it as yours with <code>sudo xbps-pkgdb -m manual NAME</code>.</li><li>Copying a library file by hand into <code>/usr/lib</code> to make a program start. xbps does not know the file, never updates it, and the next update can break the program again. Let xbps bring it: a full <code>update</code> repairs a library that is behind, and <code>xbps-query -Rs WORD</code> searches the repository by name.</li><li>Reading <code>xbps-query -x NAME</code> as the full list of what a program pulls in. It prints only the direct needs; each of those has needs of its own. The dry run <code>xbps-install -n NAME</code> shows the whole transaction.</li><li>Removing files of a package by hand with <code>rm</code>. xbps still lists the package as installed, and nothing puts the files back until it is installed again. Remove packages with <code>xbps-remove</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A package is files plus a description: name, version and needs. xbps keeps that record for everything installed.</li><li><code>xbps-query</code> answers from the record: <code>-f</code> files, <code>-o</code> owner, <code>-x</code> needs, <code>-X</code> needed by, <code>-m</code> asked for by name.</li><li>Programs load shared libraries by name when they start; the needs of a package follow from those names.</li><li>A package that others need cannot be removed; an automatic package that nothing needs is an orphan and is swept away.</li><li>Packages come signed from the repository, and xbps checks the signature before it unpacks.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the programs that run with no window from start to shutdown, and how runit keeps them running.</p><button class="finish" data-id="packages-deeper" data-after="updates"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

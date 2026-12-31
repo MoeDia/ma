@@ -86,7 +86,7 @@ longest streak 3
 [Inferior 1 (process 8127) exited normally]
 (gdb) quit</pre></figure>
 <p><code>up</code> moved gdb&#x27;s view to <code>main</code>&#x27;s frame, where <code>week</code> is a whole array of 7. Nothing ran: the program was still stopped at line 8. <code>finish</code> let <code>longest</code> run to its <code>return</code> and showed the value on its way back, before <code>printf</code> had it.</p>
-<p>Now the stop you did not ask for. Open <code>null</code> from the assembly lesson (build it again with <code>gcc -std=c23 -g -o null null.c</code> if it is gone), and type <code>run</code>:</p>
+<p>Now the stop you did not ask for. Open <code>null</code> from the assembly lesson with <code>gdb -q ./null</code> (build it again with <code>gcc -std=c23 -g -o null null.c</code> if it is gone), and type <code>run</code>:</p>
 <figure class="code"><figcaption>output</figcaption><pre>(gdb) run
 Starting program: /home/you/code/c/null
 [Thread debugging using libthread_db enabled]

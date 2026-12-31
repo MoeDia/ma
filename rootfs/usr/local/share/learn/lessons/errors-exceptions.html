@@ -2,60 +2,166 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A failure has a name</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>A failure has a name</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does print(Path(&quot;a&quot;) / &quot;b.txt&quot;) write? <span class="from">· Paths, now inside a program</span></p><details><summary>show answer</summary><p>a/b.txt</p></details></div><div class="quiz"><p>Why does looking up a key in a Python dictionary of a million pairs take about as long as in one of ten pairs? <span class="from">· How a dictionary finds a key at once</span></p><details><summary>show answer</summary><p>Nothing is searched. The place is worked out from the key, and Python keeps the table partly empty by making it bigger as it fills, so each place holds about one key. One sum and about one comparison are needed at any size.</p></details></div><div class="quiz"><p>What does <code>print(1 &gt; 2 or 2 &gt; 1)</code> write? <span class="from">· True and False</span></p><details><summary>show answer</summary><p>True. One side is True, and that is enough for or.</p></details></div><h2 id="idea">idea</h2>
-<p>When Python cannot go on, it raises an exception.</p>
-<p class="term"><dfn>exception</dfn> what Python raises when a step cannot go on: a name for the kind of failure, and a message.</p>
-<p>The name comes first on the traceback&#x27;s last line. Each name means one kind of failure:</p>
-<ul><li><code>NameError</code>: a name Python does not know.</li><li><code>TypeError</code>: the wrong kind of value, such as <code>&quot;pages: &quot; + 220</code>.</li><li><code>ValueError</code>: the right kind, a wrong value, such as <code>int(&quot;two hundred&quot;)</code>.</li><li><code>FileNotFoundError</code>: no file at that path.</li><li><code>ZeroDivisionError</code>: a division by zero.</li></ul>
-<p>Your own code can raise one too.</p>
-<p class="term"><dfn>raise</dfn> stops the function at once with an exception you name: raise ValueError(&quot;why&quot;).</p>
-<p>Raise when a value makes no sense, such as a book of zero pages. Carrying on would only spread the bad value further. Pick the name that fits, and write a message that says what was wrong.</p>
-<p>An exception is a value, like a number or a text. <code>raise</code> throws it up out of the function, to the caller: the line that called it. Then to the caller&#x27;s caller. If nobody catches it, it reaches the top, and Python prints the traceback and stops.</p>
+<main><article><p class="label">programming · 22 min</p><h1>A failure has a name</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does <code>Path(&quot;a&quot;) / &quot;b.txt&quot;</code> make, and does a file have to be there for the line to work? <span class="from">· Paths, now inside a program</span></p><details><summary>show answer</summary><p>The path a/b.txt, as a Path value. Nothing has to be there: joining is worked out from the text alone and does not touch the disk. Only methods such as <code>exists()</code> or <code>read_text()</code> ask the system.</p></details></div><div class="quiz"><p>Why does looking up a key in a Python dictionary of a million pairs take about as long as in one of ten pairs? <span class="from">· How a dictionary finds a key at once</span></p><details><summary>show answer</summary><p>Nothing is searched. The place is worked out from the key, and Python keeps the table partly empty by making it bigger as it fills, so each place holds about one key. One sum and about one comparison are needed at any size.</p></details></div><div class="quiz"><p>A Python program has <code>if answer == &quot;y&quot; or &quot;yes&quot;:</code> and its block runs for every answer. Why, and what should the line be? <span class="from">· True and False</span></p><details><summary>show answer</summary><p><code>or</code> joins two whole expressions: <code>answer == &quot;y&quot;</code>, and the string <code>&quot;yes&quot;</code> alone. A string that is not empty counts as true, so the condition is always true. Write <code>answer == &quot;y&quot; or answer == &quot;yes&quot;</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>A function is handed a value it cannot work with: a book of 0 pages, a price below nothing. It has three choices. It can carry on, and hand back an answer that is wrong. It can hand back a special value such as -1 or <code>None</code> and hope every caller checks for it. Or it can refuse. The first two let the bad value travel further into the program, where it shows up later as a wrong total or as an error on a line that is correct. Python has a tool for the third choice, and you have watched it at work since your first traceback.</p>
+<p class="term"><dfn>exception</dfn> a value that stands for one failure. It has a kind, such as ValueError, and it carries a message. Python makes one when a line cannot be done, and your code can make one too.</p>
+<p>The lesson on tracebacks taught you to read the kinds on the last line of the report. That line is the exception itself, printed: its kind, a colon, its message. The kinds you have met so far:</p>
+<ul><li><code>NameError</code>: a name that does not exist.</li><li><code>TypeError</code>: a value of the wrong type, such as <code>&quot;pages: &quot; + 220</code>.</li><li><code>ValueError</code>: the right type with content that cannot be used, such as <code>int(&quot;12a&quot;)</code>.</li><li><code>IndexError</code> and <code>KeyError</code>: a list place or a dictionary key that is not there.</li><li><code>FileNotFoundError</code>: no file at that path.</li><li><code>ZeroDivisionError</code>: a division by 0.</li></ul>
+<p class="term"><dfn>raise</dfn> the statement that makes a failure happen: <code>raise ValueError(&quot;why&quot;)</code> stops the function at that line and sends the exception to whoever called it.</p>
+<p><code>raise</code> is not a kind of <code>return</code>. A <code>return</code> hands a value to the caller, and the caller&#x27;s line goes on with it. A <code>raise</code> ends the function with no value at all, and the caller&#x27;s line does not go on. That line now fails with the same exception, as if it had raised it, so its function ends too. The exception climbs the call stack this way, one frame at a time. If nothing on the way catches it, it leaves the bottom frame, and Python prints the traceback and ends the program. Catching is the subject of a later lesson. This one is about the climb.</p>
+<p>Raise as early as you can see that a value makes no sense. Pick the kind that fits, and write a message that says what was wrong and shows the value.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>A page count written in words, not digits. Put one line in <code>count.py</code>:</p>
-<figure class="code"><figcaption>python</figcaption><pre>pages = int(&quot;two hundred&quot;)</pre></figure>
-<p>Run it and keep only the last line Python prints. Base 10 means ordinary digits, 0 to 9.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 count.py 2&gt;&amp;1 | tail -n 1</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>ValueError: invalid literal for int() with base 10: &#x27;two hundred&#x27;</pre></figure>
-<p>An exception is a value with a name and a message:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;e = ValueError(&quot;pages must be 1 or more&quot;); print(type(e).__name__, &quot;|&quot;, e)&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>ValueError | pages must be 1 or more</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, guess which name ends each of these: <code>10 / 0</code>, then <code>int(&quot;12a&quot;)</code>, then <code>open(&quot;nothing.txt&quot;)</code>, then <code>&quot;pages: &quot; + 220</code>.</p>
-<p>Then, in <code>~/code/python</code>, write <code>pages.py</code>. Define <code>set_pages(n)</code>: if <code>n</code> is less than 1, raise a <code>ValueError</code> with the message <code>pages must be 1 or more, not</code> and the number; otherwise return <code>n</code>. Below it, print <code>set_pages(220)</code> and then <code>set_pages(0)</code>. Run it: 220, then a traceback. Run it again with <code>2&gt;&amp;1 | tail -n 1</code> to keep only the <code>ValueError</code> line.</p>
-<p>Last, two puzzles. If the last line becomes <code>print(set_pages(&quot;300&quot;))</code>, quotes included, which name ends the run, and why not <code>ValueError</code>? And which two lines, after the first <code>raise</code>, would refuse more than 5000 pages too?</p>
-<details class="hint"><summary>show hint</summary><pre>For each, ask: a wrong kind of value, or a wrong value of the right kind? In the puzzle, look at what &lt; compares.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>10 / 0: ZeroDivisionError. int(&quot;12a&quot;): ValueError. open(&quot;nothing.txt&quot;): FileNotFoundError. &quot;pages: &quot; + 220: TypeError.
-
-pages.py:
-
-def set_pages(n):
+<p>A reading log arrives as text, one page count for each day. In <code>~/code/python</code>, write <code>pagelog.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def read_pages(text):
+    n = int(text)
     if n &lt; 1:
         raise ValueError(f&quot;pages must be 1 or more, not {n}&quot;)
     return n
 
 
-print(set_pages(220))
-print(set_pages(0))
+def total(texts):
+    t = 0
+    for text in texts:
+        t += read_pages(text)
+        print(&quot;  added&quot;, text)
+    return t
 
-The last line of the run:
-ValueError: pages must be 1 or more, not 0
 
-set_pages(&quot;300&quot;) ends in TypeError: &lt; cannot compare text with a number.
+print(&quot;start&quot;)
+print(total([&quot;220&quot;, &quot;96&quot;]))
+print(total([&quot;220&quot;, &quot;-500&quot;, &quot;96&quot;]))
+print(&quot;end&quot;)</pre></figure>
+<p>Before you run it, decide how many lines print before the traceback, and whether <code>end</code> is one of them.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 pagelog.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>start
+  added 220
+  added 96
+316
+  added 220
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/pagelog.py&quot;, line 18, in &lt;module&gt;
+    print(total([&quot;220&quot;, &quot;-500&quot;, &quot;96&quot;]))
+          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/you/code/python/pagelog.py&quot;, line 11, in total
+    t += read_pages(text)
+         ~~~~~~~~~~^^^^^^
+  File &quot;/home/you/code/python/pagelog.py&quot;, line 4, in read_pages
+    raise ValueError(f&quot;pages must be 1 or more, not {n}&quot;)
+ValueError: pages must be 1 or more, not -500</pre></figure>
+<p>The first call of <code>total</code> ran to its end and returned 316. In the second, <code>read_pages(&quot;-500&quot;)</code> reached the <code>raise</code> on line 4 and stopped there. It returned nothing, so line 11 had nothing to add: <code>total</code> stopped in the middle of its loop, and the 96 was never read. Line 18 had nothing to print, and <code>end</code> was never reached. The last line of the report is your own message, with the value in it.</p>
+<p>Now see what the check is worth. Put a <code>#</code> in front of the <code>if</code> line and the <code>raise</code> line, so that Python skips them, and run it again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>start
+  added 220
+  added 96
+316
+  added 220
+  added -500
+  added 96
+-184
+end</pre></figure>
+<p>No error, and the program ends as if all were well. The total is -184 pages, which is nonsense, and nothing says so. A program that stops with a clear message is better than one that goes on with a wrong answer. Take the two <code>#</code> marks out again.</p>
+<p>Last, an exception is a value like any other. You can make one without raising it and look at it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;e = ValueError(&quot;too few&quot;); print(type(e).__name__, &quot;|&quot;, e)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ValueError | too few</pre></figure>
+<p><code>ValueError(&quot;too few&quot;)</code> made the value, and <code>type(e).__name__</code> is the name of its kind. Printing an exception shows its message. Only <code>raise</code> sends it on its way.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the call stack of <code>pagelog.py</code> at the moment line 4 runs, and what Python does with it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the call stack                    what happens to each frame
 
-The two lines, at the same indent as the first if:
+ +----------------------------+
+ | read_pages, line 4: raise  |    nothing here catches it: pop
+ +----------------------------+
+ | total, waiting at line 11  |    nothing here catches it: pop
+ +----------------------------+
+ | &lt;module&gt;, waiting at 18    |    nothing here catches it: pop
+ +----------------------------+
+                                   no frame is left: print the
+                                   traceback, end with exit code 1</pre></figure>
+<p>The lesson on stacks said a return pops one frame. An exception pops frame after frame until something catches it. Each popped frame takes its local names with it, which is why <code>t</code>, with 220 already in it, is gone. The traceback is the list of the frames that were popped, printed from the bottom one up.</p>
+<p>What was done before the <code>raise</code> stays done. The lines already printed stay on the screen, and a file already written keeps what was written. A <code>with</code> block still closes its file: the lesson on reading files said it closes &quot;however the block ends&quot;, and an exception passing through is one of the ways.</p>
+<p>The kinds are not a flat list. They form families:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> BaseException
+  +-- KeyboardInterrupt        Ctrl+C was pressed
+  +-- SystemExit               the program asked to end
+  +-- Exception                every ordinary failure
+       +-- ArithmeticError
+       |    +-- ZeroDivisionError
+       +-- LookupError
+       |    +-- IndexError
+       |    +-- KeyError
+       +-- OSError             the kernel said no
+       |    +-- FileNotFoundError
+       |    +-- PermissionError
+       +-- NameError
+       +-- TypeError
+       +-- ValueError</pre></figure>
+<p>A <code>FileNotFoundError</code> is also an <code>OSError</code>, and an <code>Exception</code>. <code>isinstance</code>, which you used to ask whether a thing was a list, answers this too: <code>isinstance(FileNotFoundError(&quot;x&quot;), OSError)</code> is <code>True</code>. The families matter in the lesson on catching, where one line can catch a whole branch.</p>
+<p>Two entries stand apart from <code>Exception</code>. <code>Ctrl+C</code> does not kill Python from outside: it makes Python raise <code>KeyboardInterrupt</code> at whatever line is running, and that exception climbs the stack like any other. That is why a stopped loop ends in a traceback. <code>SystemExit</code> is how a program ends itself on purpose: it climbs the stack too, but at the bottom Python prints no traceback for it.</p>
+<p>Choose between the two common kinds by one question. Would another value of the same type have worked? Then it is a <code>ValueError</code>. Is the type itself wrong, text where a number was needed? Then it is a <code>TypeError</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict the kind that ends each of these, then run each one as <code>python3 -c &#x27;LINE&#x27; 2&gt;&amp;1 | tail -n 1</code> to see only the last line of the report: <code>10 / 0</code>, then <code>int(&quot;12a&quot;)</code>, then <code>open(&quot;nothing.txt&quot;)</code>, then <code>&quot;pages: &quot; + 220</code>, then <code>[1, 2][5]</code>.</li><li>Write <code>setpages.py</code>. Define <code>set_pages(n)</code>: if <code>n</code> is less than 1 it raises a <code>ValueError</code> with the message <code>pages must be 1 or more, not</code> and the number, and otherwise it returns <code>n</code>. Under it, define <code>shelf(counts)</code>: a loop that prints <code>ok</code> and <code>set_pages(n)</code> for each count, and then, after the loop, prints <code>all good</code>. At the bottom, print <code>set_pages(220)</code>, call <code>shelf([120, 0, 300])</code>, and print <code>done</code>.</li><li>Before you run it, predict: which lines print before the traceback, how many <code>File</code> blocks the traceback has, and what <code>echo $?</code> says afterwards.</li><li>Predict, then change one thing: make the first call <code>set_pages(&quot;300&quot;)</code>, quotes included. Which kind ends the run, and why is it not a <code>ValueError</code>? Put it back.</li><li>Which two lines, added after the first <code>raise</code>, would refuse more than 5000 pages too?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask of each line: is the type wrong, or is the type
+right and the content wrong, or is something missing? For step 3,
+follow the loop: the first count is fine, and the second one ends
+three things at once. For step 4, look at what &lt; is asked to compare.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ZeroDivisionError: division by zero
+   ValueError: invalid literal for int() with base 10: &#x27;12a&#x27;
+   FileNotFoundError: [Errno 2] No such file or directory: &#x27;nothing.txt&#x27;
+   TypeError: can only concatenate str (not &quot;int&quot;) to str
+   IndexError: list index out of range
 
-    if n &gt; 5000:
-        raise ValueError(f&quot;pages must be 5000 or fewer, not {n}&quot;)</pre></details>
+2. setpages.py:
+
+   def set_pages(n):
+       if n &lt; 1:
+           raise ValueError(f&quot;pages must be 1 or more, not {n}&quot;)
+       return n
+
+
+   def shelf(counts):
+       for n in counts:
+           print(&quot;ok&quot;, set_pages(n))
+       print(&quot;all good&quot;)
+
+
+   print(set_pages(220))
+   shelf([120, 0, 300])
+   print(&quot;done&quot;)
+
+3. Two lines print: 220, then ok 120. Then the traceback, with
+   three File blocks: &lt;module&gt;, shelf and set_pages. Its last line:
+
+   ValueError: pages must be 1 or more, not 0
+
+   set_pages(0) raised. That ended set_pages, then the print in
+   shelf that was waiting for its value, then the loop and shelf
+   itself, so 300 was never tried and &quot;all good&quot; never printed.
+   Then it ended the top level, so &quot;done&quot; never printed. echo $?
+   says 1: a program that ends in a traceback reports failure.
+
+4. TypeError: &#x27;&lt;&#x27; not supported between instances of &#x27;str&#x27; and &#x27;int&#x27;
+
+   The failure comes from the line `if n &lt; 1`, before your raise is
+   reached: Python cannot compare text with a number. The type is
+   wrong, not the content, and Python raised it, not you.
+
+5. At the same indent as the first if:
+
+       if n &gt; 5000:
+           raise ValueError(f&quot;pages must be 5000 or fewer, not {n}&quot;)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which exception does <code>int(&quot;abc&quot;)</code> raise?</p><details><summary>show answer</summary><p><code>ValueError</code></p></details></div>
-<div class="quiz"><p>Which exception does <code>&quot;pages: &quot; + 220</code> raise?</p><details><summary>show answer</summary><p><code>TypeError</code></p></details></div>
-<div class="quiz"><p>Which word stops a function with an exception you name?</p><details><summary>show answer</summary><p><code>raise</code></p></details></div>
+<div class="quiz"><p>In Python, a function <code>f</code> runs the line <code>raise ValueError(&quot;no&quot;)</code>, and it was called by the line <code>x = f()</code>. What value does <code>x</code> get, and what happens to the line after it?</p><details><summary>show answer</summary><p>None at all: the assignment never happens. <code>raise</code> ends <code>f</code> without a value, and the calling line fails with the same exception, so the lines after it in that function do not run either. The exception goes on up the call stack.</p></details></div>
+<div class="quiz"><p>In Python, how do you choose between raising a <code>ValueError</code> and a <code>TypeError</code>, for example for a page count?</p><details><summary>show answer</summary><p>Ask whether another value of the same type would have worked. A count of 0 is a number, only a useless one: <code>ValueError</code>. Text where a number is needed is the wrong type altogether: <code>TypeError</code>.</p></details></div>
+<div class="quiz"><p>Why is it better for a Python function to raise an exception for a value that makes no sense than to return a special value such as -1 or None?</p><details><summary>show answer</summary><p>A returned value travels on: a caller that forgets to check it adds it to a total or passes it along, and the program gives a wrong answer or fails later on a line that is correct. An exception cannot be forgotten: it stops the work at the cause and names it.</p></details></div>
+<div class="quiz"><p>A Python program printed three lines and then stopped with a traceback. Are the three lines taken back, and what exit code does the shell see?</p><details><summary>show answer</summary><p>They stay: everything done before the exception was raised stays done. The exit code is 1, which says the program failed, so <code>echo $?</code> prints 1.</p></details></div>
+<div class="quiz"><p>In Python, <code>isinstance(FileNotFoundError(&quot;x&quot;), OSError)</code> is <code>True</code>. What does that say about how the kinds of exception are arranged?</p><details><summary>show answer</summary><p>They form families. <code>FileNotFoundError</code> is one member of the <code>OSError</code> family, the failures reported by the kernel, and <code>OSError</code> in turn belongs to <code>Exception</code>, the family of all ordinary failures.</p></details></div>
+<div class="quiz"><p>A Python function calls <code>raise</code> inside a loop on the second of five values. How many of the five are processed, and why?</p><details><summary>show answer</summary><p>One. The <code>raise</code> ends the function at once, in the middle of the loop, so the second value fails and the last three are never looked at.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading only the message. The name before it says which kind of failure; read it first.</li><li>Raising without a message. Whoever reads it learns nothing; say what was wrong and the value.</li><li>Carrying on with a value that makes no sense. The bad value spreads; raise as soon as you see it.</li></ul>
+<ul><li>Reading only the message. The kind in front of it says which sort of failure it is; read it first.</li><li>Raising without a message, or with one that leaves out the value. Whoever reads <code>ValueError</code> alone learns nothing. Say what was wrong and show the value: <code>not -500</code>.</li><li>Returning -1 or <code>None</code> to say &quot;this failed&quot;. The caller may not check, and the bad value spreads. Raise instead.</li><li>Checking late. The longer a bad value travels, the further the failure is from its cause. Check a value where it enters the function.</li><li>Writing <code>ValueError(&quot;why&quot;)</code> without <code>raise</code>. That line makes an exception and drops it; nothing stops.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An exception is a value with a kind and a message; the last line of a traceback is that value, printed.</li><li><code>raise</code> ends the function with no return value, and the exception climbs the call stack until something catches it or no frame is left.</li><li>With no catcher, Python prints the traceback on stderr and ends with exit code 1; what was done before stays done.</li><li>The kinds form families: every ordinary failure is an <code>Exception</code>, and a <code>FileNotFoundError</code> is also an <code>OSError</code>.</li><li>A stop with a clear message is better than a wrong answer.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: command-line arguments, the words you type after a script&#x27;s name, read inside it.</p><button class="finish" data-id="errors-exceptions" data-after="paths-in-code"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: command-line arguments, the words typed after a script&#x27;s name, and how a script reads them and refuses the wrong ones.</p><button class="finish" data-id="errors-exceptions" data-after="paths-in-code"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

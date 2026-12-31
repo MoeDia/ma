@@ -82,7 +82,7 @@ parent: the child ended with 7
 
 `before the fork` was printed once and appears twice. Into a pipe, `stdout` is not emptied at each newline, so the line was still in the buffer when `fork` copied the process. The buffer is memory, so it was copied too, and each process later emptied its own copy. `fflush(stdout);` before the `fork` cures it.
 
-The second program is a shell in thirty lines. Make `tiny.c`:
+The second program is a shell in about thirty lines. Make `tiny.c`:
 
 ```c
 #include <stdio.h>
@@ -196,14 +196,14 @@ The closing is not tidiness. A reader is told "end of input" only when no proces
 
 A redirect is the same move with a file: the child opens the file, points place 1 at it with `dup2`, and execs. This also explains why `cd` cannot be a program. A child that changed its folder would change only itself and then end; the shell would stay where it was. So `cd` is a builtin: code that bash runs in its own process.
 
-Every program running on this PC was started this way. The first process forked and exec'd the services, your terminal forked and exec'd bash, and bash does it for each command you type.
+Every program running on this PC was started this way. The first process started the services with it, your terminal started bash with it, and bash does it for each command you type.
 
 `fork` sounds costly and is not. The kernel copies no memory at the start: both processes share the same pages, and a page is copied only when one of them writes to it.
 
 ## exercise
 Work in `~/code/c` with `tiny` and `pipe.c` from the lesson.
 
-1. Predict first: in `./tiny`, what happens when you type `cd`, and why? Then, back in bash, run `type cd` and `type date`.
+1. Predict first: in `./tiny`, what happens when you type `cd`, and why? Then, back in bash, run `type -a cd`, which lists everything bash knows under that name, and `type date`.
 2. Write `into.c`, which does `ls trip.txt nothing.txt > out.txt` by hand. Fork. In the child, open the file with `int file = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);` (`open` comes from `<fcntl.h>`; it is the call under `fopen` and gives a descriptor, or -1). Point place 1 at it, close `file`, and exec `ls` with its two arguments. In the parent, wait and print the exit code. Before you run it, predict: what appears on the screen, and what is in `out.txt`?
 3. Change one thing and predict again. Copy `pipe.c` to `hang.c`. Make the reader `wc -l` with `execlp("wc", "wc", "-l", nullptr);`, and delete the two `close` lines of the parent, the ones just before the first `waitpid`. Build and run. What happens, and which process is to blame? Ctrl+C ends it.
 4. See bash do it. `strace -f` follows children too. Run this, then read `sh.txt`: find the calls of step 1 to 4 of the picture.
@@ -220,7 +220,9 @@ For step 2 the child's lines are: open, check for -1, dup2(file, 1), close(file)
 ```answer
 1. tiny prints "cd: No such file or directory" and exit code 127.
    execlp looks for a program named cd in PATH, and there is none.
-   type cd says "cd is a shell builtin"; type date says
+   type -a cd lists two things: a function, which zoxide adds on
+   this PC, and under it "cd is a shell builtin", which the
+   function ends up calling. Neither is a file. type date says
    "date is /usr/bin/date". A program could not do cd's job: it
    would change the folder of the child and end.
 
@@ -324,7 +326,6 @@ a: Only when exec failed, for example because the program was not found. A succe
 - Forgetting that both processes run what follows `fork`. Code not guarded by `if (child == 0)` runs twice. Give the child its own block, and end that block with an exec or an exit.
 - Letting the child run on after a failed `exec`. In `tiny`, a mistyped command would leave a second shell reading the same keyboard. Always follow `exec` with a complaint and `_exit`.
 - Leaving pipe ends open. A write end kept by any process, the parent included, holds back "end of input" for the reader. After `dup2`, close every pipe descriptor you no longer need, in every process.
-- Printing through a stream and then forking. The unemptied buffer is copied, and the text can appear twice. `fflush` before `fork`.
 - Not waiting for the child. The parent runs on while the child still writes, and the prompt and the output mix. An ended child also stays in the process table until its parent has collected its exit code.
 
 ## recap

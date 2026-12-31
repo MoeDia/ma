@@ -2,61 +2,164 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A script&#x27;s keys: command-line arguments</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>A script&#x27;s keys: command-line arguments</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which exception does <code>int(&quot;abc&quot;)</code> raise? <span class="from">· A failure has a name</span></p><details><summary>show answer</summary><p><code>ValueError</code></p></details></div><div class="quiz"><p>A recursive Python function prints <code>n</code>, then calls itself with <code>n - 1</code>, then prints <code>n</code> again, and stops calling at 0. Called with 2, in which order do the numbers 2 and 1 appear? <span class="from">· A function that calls itself</span></p><details><summary>show answer</summary><p>2, 1, 1, 2. The prints before the call run on the way down. The prints after it run on the way back up, as each waiting call wakes in the opposite order.</p></details></div><div class="quiz"><p>What does <code>&quot;z&quot; in [&quot;a&quot;, &quot;b&quot;]</code> give? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>False</p></details></div><h2 id="idea">idea</h2>
-<p>Commands like <code>mkdir trips</code> or <code>rg -c word</code> take words after their name. Your scripts can too.</p>
-<p class="term"><dfn>command-line argument</dfn> a word typed after the program&#x27;s name when you run it.</p>
-<p class="term"><dfn>flag</dfn> a command-line argument that starts with - or --, such as --times 2 or -h; it is optional.</p>
-<p>When the shell starts a program, it hands over the words as a list. Python keeps that list in <code>sys.argv</code>, the script&#x27;s own name first.</p>
-<p>The <code>argparse</code> module reads that list for you. <code>add_argument(&quot;name&quot;)</code> makes a required word. <code>add_argument(&quot;--times&quot;, type=int, default=1)</code> makes a flag that holds a number and is 1 when left out. <code>parse_args()</code> matches each word to an <code>add_argument</code> and turns the text into the type you asked for. Give it nothing, and it reads what you typed. It also writes a <code>--help</code> page for free.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A script&#x27;s keys: command-line arguments</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, a function <code>f</code> runs the line <code>raise ValueError(&quot;no&quot;)</code>, and it was called by the line <code>x = f()</code>. What value does <code>x</code> get, and what happens to the line after it? <span class="from">· A failure has a name</span></p><details><summary>show answer</summary><p>None at all: the assignment never happens. <code>raise</code> ends <code>f</code> without a value, and the calling line fails with the same exception, so the lines after it in that function do not run either. The exception goes on up the call stack.</p></details></div><div class="quiz"><p>A recursive Python function prints <code>n</code>, then calls itself with <code>n - 1</code>, then prints <code>n</code> again, and stops calling at 0. Called with 2, in which order do the numbers 2 and 1 appear? <span class="from">· A function that calls itself</span></p><details><summary>show answer</summary><p>2, 1, 1, 2. The prints before the call run on the way down. The prints after it run on the way back up, as each waiting call wakes in the opposite order.</p></details></div><div class="quiz"><p>Why does Python&#x27;s <code>books[-1]</code> still give the last value after an <code>append</code>, while <code>books[2]</code> may not? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>A negative index counts back from the end, wherever the end is, so -1 is always the last place. A fixed index counts from the start; after an <code>append</code> the last value sits one place further on.</p></details></div><h2 id="idea">idea</h2>
+<p>Your programs so far carry their data inside them. To greet another name or read another file, you open the editor and change a line. Real commands do not work that way: <code>mkdir trips</code> and <code>rg -c word</code> take what they need from the words typed after their name. One program then serves every folder and every word.</p>
+<p>The lesson on how a command runs said that bash cuts the line into words, uses the first to decide what to run, and hands the rest to the program. A Python script receives them too.</p>
+<p class="term"><dfn>command-line argument</dfn> one word handed to a program when it starts, from the line that started it. It is the same idea as a function&#x27;s argument: a value handed over at the call.</p>
+<p class="term"><dfn>sys.argv</dfn> the list of the words a Python program was started with. Place 0 is the script&#x27;s name, and the arguments follow. Every value is a string.</p>
+<p>You could read <code>sys.argv</code> by place: <code>sys.argv[1]</code> is the first argument. That soon hurts. A missing word is an <code>IndexError</code>. A number arrives as text. Arguments that may be left out move the places of the others. And nobody can ask the program what it expects.</p>
+<p>Commands solve this with one shared convention, and Python ships a module that follows it: <code>argparse</code>. You describe the arguments once, and it reads the list for you.</p>
+<p class="term"><dfn>positional argument</dfn> an argument known by its place in the line, such as the folder in <code>mkdir trips</code>. It is required unless you say otherwise.</p>
+<p class="term"><dfn>option</dfn> an argument known by a name that starts with dashes, such as <code>--times 2</code>. It may stand anywhere in the line and may be left out; then it has its default.</p>
+<p><code>parser.add_argument(&quot;name&quot;)</code> describes a positional argument. <code>parser.add_argument(&quot;--times&quot;, type=int, default=1)</code> describes an option that takes a value, turned into a whole number. With <code>action=&quot;store_true&quot;</code> an option takes no value: it is <code>True</code> when given and <code>False</code> when not. <code>parser.parse_args()</code> reads <code>sys.argv</code>, matches each word to a description, and returns one value with a name for each: <code>args.name</code>, <code>args.times</code>.</p>
+<p>From the same descriptions, <code>argparse</code> writes a help page for <code>-h</code>, and refuses a wrong line with a short message instead of a traceback.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>First, the raw list the shell hands over:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import sys; print(sys.argv)&#x27; Ren --times 2</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>[&#x27;-c&#x27;, &#x27;Ren&#x27;, &#x27;--times&#x27;, &#x27;2&#x27;]</pre></figure>
-<p>Now <code>argparse</code>. Here the words are handed to it in the code, so you can see what it does with them. Put this in <code>nvim try_args.py</code>:</p>
+<p>First the raw list. In <code>~/code/python</code>, write <code>argv.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import sys
+
+print(len(sys.argv), sys.argv)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 argv.py Ren --times 2
+python3 argv.py &quot;two words&quot; two words ~</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>4 [&#x27;argv.py&#x27;, &#x27;Ren&#x27;, &#x27;--times&#x27;, &#x27;2&#x27;]
+5 [&#x27;argv.py&#x27;, &#x27;two words&#x27;, &#x27;two&#x27;, &#x27;words&#x27;, &#x27;/home/you&#x27;]</pre></figure>
+<p>The first line shows four strings. <code>--times</code> has no meaning yet, and <code>2</code> is the text <code>&#x27;2&#x27;</code>. The second line shows who did the cutting. bash kept the quoted part as one word and replaced <code>~</code> with your home folder before Python started. The program never sees the quotes or the <code>~</code>.</p>
+<p>Now describe the arguments. Write <code>cheer.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import argparse
 
-p = argparse.ArgumentParser()
-p.add_argument(&quot;name&quot;)
-p.add_argument(&quot;--times&quot;, type=int, default=1)
-args = p.parse_args([&quot;Aiko&quot;, &quot;--times&quot;, &quot;2&quot;])
+parser = argparse.ArgumentParser(description=&quot;Cheer for someone.&quot;)
+parser.add_argument(&quot;name&quot;, help=&quot;who to cheer for&quot;)
+parser.add_argument(&quot;--times&quot;, type=int, default=1, help=&quot;how often&quot;)
+parser.add_argument(&quot;--loud&quot;, action=&quot;store_true&quot;, help=&quot;in capitals&quot;)
+args = parser.parse_args()
+print(args)
+
 for i in range(args.times):
-    print(&quot;hello&quot;, args.name)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 try_args.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>hello Aiko
-hello Aiko</pre></figure>
+    line = f&quot;go {args.name}&quot;
+    if args.loud:
+        line = line.upper()
+    print(line)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 cheer.py Ren --times 2 --loud
+python3 cheer.py Ren</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Namespace(name=&#x27;Ren&#x27;, times=2, loud=True)
+GO REN
+GO REN
+Namespace(name=&#x27;Ren&#x27;, times=1, loud=False)
+go Ren</pre></figure>
+<p><code>print(args)</code> shows what <code>parse_args</code> built: one name for each description. <code>times</code> is the number 2, not the text, so <code>range</code> accepts it. In the second run the two options were left out and hold their defaults.</p>
+<p>Now the wrong line. Guess what this prints, and whether a traceback is part of it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 cheer.py Ren --times two
+echo $?</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>usage: cheer.py [-h] [--times TIMES] [--loud] name
+cheer.py: error: argument --times: invalid int value: &#x27;two&#x27;
+2</pre></figure>
+<p>No traceback. <code>argparse</code> called <code>int(&quot;two&quot;)</code>, which failed, and it turned the failure into two lines for the person at the keyboard: how the command is used, and what was wrong. Then it ended the program with exit code 2. The person who typed the line made the mistake, not the code, so a list of the code&#x27;s frames would help nobody.</p>
+<p>The help page costs nothing more:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 cheer.py -h</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>usage: cheer.py [-h] [--times TIMES] [--loud] name
+
+Cheer for someone.
+
+positional arguments:
+  name           who to cheer for
+
+options:
+  -h, --help     show this help message and exit
+  --times TIMES  how often
+  --loud         in capitals</pre></figure>
+<p>In the usage line, square brackets mark what may be left out.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow one line from the keyboard to <code>args</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type     python3 cheer.py &quot;Ren and Aiko&quot; --times 2
+
+ bash         cuts the line at spaces; a quoted part stays whole;
+              ~ and * patterns are replaced by what they stand for
+
+ the kernel   starts python3 and hands it the list of words
+
+ sys.argv     [&#x27;cheer.py&#x27;, &#x27;Ren and Aiko&#x27;, &#x27;--times&#x27;, &#x27;2&#x27;]
+                                 |             |       |
+ argparse                        |             +---+---+
+                                 v                 v
+ args         name=&#x27;Ren and Aiko&#x27;       times=2    int(&quot;2&quot;)
+                                        loud=False not given</pre></figure>
+<p><code>argparse</code> walks the list once. A word that starts with a dash is looked up among the options; if the option takes a value, the next word is that value. Every other word fills the next positional argument. That one rule explains the rest.</p>
+<p>Options may stand before or after the name, because they are found by their dashes, not their place. <code>--times=2</code> and <code>--times 2</code> mean the same. A second plain word, as in <code>python3 cheer.py Ren Aiko</code>, has no description left to fill, and is refused as <code>unrecognized arguments: Aiko</code>.</p>
+<p>A name that begins with a dash is taken for an option. The convention has an answer that works in <code>rm</code>, <code>rg</code> and your script alike: the word <code>--</code> alone means &quot;no options after this&quot;. <code>python3 cheer.py -- -Ren</code> cheers for <code>-Ren</code>.</p>
+<p><code>type=int</code> is not a special word. It is the function <code>int</code>, handed over without brackets as <code>key=len</code> was in the lesson on sorting, and <code>argparse</code> calls it on the string. Any function that takes a string will do: <code>type=float</code>, or <code>type=Path</code> for a path.</p>
+<p>The refusal is an exception at work. <code>argparse</code> prints its two lines on stderr and then raises <code>SystemExit</code> with the code 2. The last lesson said that this one climbs the stack and ends the program without a traceback. By a common convention, exit code 1 means the program failed at its work and 2 means it was called wrongly.</p>
+<p><code>argparse</code> checks types, not sense. <code>--times -1</code> is a whole number, so it passes, and the loop runs no turn. A check of your own goes after <code>parse_args</code>: <code>parser.error(&quot;--times must be 1 or more&quot;)</code> prints the usage line and your message, and ends with code 2.</p>
+<p>Two more descriptions are worth knowing. <code>nargs=&quot;+&quot;</code> on a positional argument collects one or more words into a list. And an option named <code>--dry-run</code> is read as <code>args.dry_run</code>, because a name cannot hold a dash.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: in the example, what would <code>args.times</code> hold if the words were just <code>[&quot;Aiko&quot;]</code>?</p>
-<p>Then, in <code>~/code/python</code>, write <code>greet.py</code>: the same program, but with <code>p.parse_args()</code> and nothing in its brackets, so it reads what you type. Run <code>python3 greet.py Ren --times 2</code>: you should see <code>hello Ren</code> twice.</p>
-<p>Last, run <code>python3 greet.py</code> with no name, then <code>python3 greet.py -h</code>. What does each print? Which of it did you not write yourself? Then say in your own words how a flag differs from the name.</p>
-<details class="hint"><summary>show hint</summary><pre>A flag left out takes its default.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>args.times is 1, the default.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what does this print, and why is it not 7?</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;import sys; print(sys.argv[1] + sys.argv[2])&#x27; 3 4</pre></figure>
+<ol start="2"><li>Write <code>add.py</code>. Give the parser the description <code>Add whole numbers.</code> and two arguments: a positional one called <code>numbers</code> with <code>nargs=&quot;+&quot;</code> and <code>type=int</code>, and an option <code>--scale</code> with <code>type=int</code> and the default 1. Print <code>args</code>, then the sum of the numbers times the scale.</li><li>Predict what each of these prints, then run it: <code>python3 add.py 3 4 5</code>, then <code>python3 add.py --scale 10 3 4 5</code>, then <code>python3 add.py &quot;3 4&quot;</code>, then <code>python3 add.py</code> with nothing after it.</li><li>Predict, then change one thing: take <code>type=int</code> and the comma before it out of the <code>numbers</code> line, and run <code>python3 add.py 3 4</code>. Does <code>argparse</code> refuse the line? What ends the run? Put it back.</li><li>Without running it: in <code>python3 add.py 3 -h 4</code>, what happens to the 4?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 1, look at the types in the list. In step 3, count the
+words bash hands over for &quot;3 4&quot;: the quotes decide. In step 4,
+ask who would have turned the strings into numbers.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 34. Every value in sys.argv is a string, and + joins strings.
 
-greet.py:
+2. add.py:
 
-import argparse
+   import argparse
 
-p = argparse.ArgumentParser()
-p.add_argument(&quot;name&quot;)
-p.add_argument(&quot;--times&quot;, type=int, default=1)
-args = p.parse_args()
-for i in range(args.times):
-    print(&quot;hello&quot;, args.name)
+   parser = argparse.ArgumentParser(description=&quot;Add whole numbers.&quot;)
+   parser.add_argument(&quot;numbers&quot;, nargs=&quot;+&quot;, type=int)
+   parser.add_argument(&quot;--scale&quot;, type=int, default=1)
+   args = parser.parse_args()
+   print(args)
+   print(sum(args.numbers) * args.scale)
 
-Without a name it stops with a usage line and:
-greet.py: error: the following arguments are required: name
+3. python3 add.py 3 4 5
 
--h prints a usage line and a list of the arguments. argparse wrote both.
+   Namespace(numbers=[3, 4, 5], scale=1)
+   12
 
-The name is required and goes by place. A flag starts with - or --, is optional, and has a default.</pre></details>
+   python3 add.py --scale 10 3 4 5
+
+   Namespace(numbers=[3, 4, 5], scale=10)
+   120
+
+   The option is found by its dashes, so it may come first.
+
+   python3 add.py &quot;3 4&quot;
+
+   usage: add.py [-h] [--scale SCALE] numbers [numbers ...]
+   add.py: error: argument numbers: invalid int value: &#x27;3 4&#x27;
+
+   The quotes made one word, &#x27;3 4&#x27;, and int cannot read it.
+
+   python3 add.py
+
+   usage: add.py [-h] [--scale SCALE] numbers [numbers ...]
+   add.py: error: the following arguments are required: numbers
+
+   nargs=&quot;+&quot; means one or more, so none is refused.
+
+4. argparse accepts the line: with no type, the words stay
+   strings, and any string is fine. The first print shows
+   Namespace(numbers=[&#x27;3&#x27;, &#x27;4&#x27;], scale=1). Then sum fails with a
+   traceback that ends:
+
+   TypeError: unsupported operand type(s) for +: &#x27;int&#x27; and &#x27;str&#x27;
+
+   The mistake is now the code&#x27;s, so it gets a traceback and exit
+   code 1, not a usage message.
+
+5. Nothing. When argparse meets -h it prints the help page and
+   ends the program at once, so the rest of the line is never used.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does the flag <code>--times</code> start with?</p><details><summary>show answer</summary><p>Two dashes, <code>--</code>.</p></details></div>
-<div class="quiz"><p>Which call reads the words typed after the script&#x27;s name?</p><details><summary>show answer</summary><p><code>parse_args()</code></p></details></div>
-<div class="quiz"><p>Which flag prints the help page?</p><details><summary>show answer</summary><p><code>-h</code>, or <code>--help</code>.</p></details></div>
+<div class="quiz"><p>A Python script is started as <code>python3 show.py &quot;red blue&quot; green</code>. How many values does <code>sys.argv</code> hold, and what are they?</p><details><summary>show answer</summary><p>Three: &#x27;show.py&#x27;, &#x27;red blue&#x27; and &#x27;green&#x27;. The shell cuts the line into words before Python starts, and a quoted part stays one word. Place 0 is always the script&#x27;s name.</p></details></div>
+<div class="quiz"><p>A Python script reads two numbers as <code>sys.argv[1]</code> and <code>sys.argv[2]</code> and prints their sum with <code>+</code>. Started with <code>5 6</code>, it prints 56. Why?</p><details><summary>show answer</summary><p>Every value in <code>sys.argv</code> is a string, and <code>+</code> joins strings. The numbers must be converted first, with <code>int()</code>, or by <code>argparse</code> with <code>type=int</code>.</p></details></div>
+<div class="quiz"><p>With Python&#x27;s argparse, what is the difference between a positional argument and an option such as <code>--times 2</code>?</p><details><summary>show answer</summary><p>A positional argument is known by its place in the line and is required. An option is known by its name with dashes, so it may stand anywhere and may be left out, and then it holds its default.</p></details></div>
+<div class="quiz"><p>A script that uses argparse with <code>type=int</code> is given the word <code>two</code> for that argument. What does the person see, and why is there no traceback?</p><details><summary>show answer</summary><p>A usage line and <code>error: argument ...: invalid int value: &#x27;two&#x27;</code>, and the program ends with exit code 2. The mistake is in the line that was typed, not in the code, so argparse reports it in words for the person at the keyboard.</p></details></div>
+<div class="quiz"><p>On a command line, what does the word <code>--</code> alone mean, and when do you need it?</p><details><summary>show answer</summary><p>It says that no options follow. Every word after it is taken as plain data, even one that starts with a dash. You need it for a name or a file that begins with a dash.</p></details></div>
+<div class="quiz"><p>An argparse option is described with <code>type=int</code>, and someone gives it <code>-1</code> where only 1 or more makes sense. Does argparse refuse it, and what should the script do?</p><details><summary>show answer</summary><p>No. -1 is a whole number, and argparse checks only that the type fits. The script checks the sense after <code>parse_args()</code>, and can refuse with <code>parser.error(&quot;...&quot;)</code>, which prints the usage line and ends with code 2.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>type=int</code>. <code>args.times</code> is then text, and <code>range()</code> refuses it.</li><li>Leaving a list in <code>parse_args([&quot;Ren&quot;])</code> in the real script. It ignores what you typed; leave the brackets empty.</li><li>Typing a long flag with one dash. <code>--times</code> needs two.</li></ul>
+<ul><li>Forgetting <code>type=int</code>. The value stays text: <code>range(args.times)</code> stops with a TypeError, and <code>&quot;2&quot; * 3</code> quietly gives <code>&quot;222&quot;</code>. Name the type for everything that is not text.</li><li>Reading <code>sys.argv[1]</code> without checking the length. With no argument typed, the program stops with an IndexError. Let <code>argparse</code> require the argument.</li><li>Typing a long option with one dash. <code>-times</code> is not <code>--times</code>. Long names take two dashes, and one-letter names take one.</li><li>Expecting the program to see quotes, <code>~</code> or <code>*</code>. bash has replaced them before the program starts; the program sees only the finished words.</li><li>Writing <code>args.dry-run</code>. Python reads that as a subtraction. The dash in an option&#x27;s name becomes an underscore: <code>args.dry_run</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>bash cuts the line into words and hands them over; Python keeps them in <code>sys.argv</code>, the script&#x27;s name first, every value a string.</li><li><code>argparse</code> turns that list into named values from your descriptions: positional arguments by place, options by name.</li><li><code>type=</code> converts, <code>default=</code> fills what was left out, and <code>action=&quot;store_true&quot;</code> makes an option without a value.</li><li>A wrong line gets a usage message and exit code 2, not a traceback, and <code>-h</code> prints a help page written for you.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that sorts your bookshelf by decade.</p><button class="finish" data-id="cli-arguments" data-after="errors-exceptions"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a project that uses all of this at once, a program that reads a table of books from a path given on the command line and groups them by decade.</p><button class="finish" data-id="cli-arguments" data-after="errors-exceptions"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

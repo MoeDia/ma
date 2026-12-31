@@ -3,90 +3,181 @@ id: settings-are-files
 title: Your settings are plain files
 part: system
 order: 300
-minutes: 13
+minutes: 22
 needs: [what-void-is, home-folders]
 ---
-
 ## idea
-This PC has no settings app. Every setting is a line in a text file. You can read it, search it, copy it and change it with any editor.
+Every program must be told how to behave: which keys it answers to, which colours and fonts it draws, where it saves. The problem is where to keep those answers, so that you can find one, change it, and undo the change when it goes wrong.
+
+This PC has no settings app. Every setting is a line in a text file. That makes each one a thing you already know how to handle: you find it with `rg`, save a copy with `cp`, and the owner and the bits say who may change it.
 
 ```term config file
-a text file a program reads when it starts, to know how to behave
+a text file a program reads when it starts, to learn how to behave. Config is short for configuration; this course says settings file as well.
 ```
 
-The files live in three places:
+The files live in three places, sorted by owner:
 
-- **Your home folder.** `~/.config` holds one folder per program: `sway/config` for windows and keys, `foot/foot.ini` for the terminal, `rofi/` for the menus, `fnott/fnott.ini` for notices, `mpv/mpv.conf` for video. `~/.bashrc` sets up the shell. Updates never touch your home folder.
-- **`/etc`.** System settings, owned by root: you need `sudo` to change them. When a package update brings a new version of a settings file you changed, xbps keeps your copy (`man xbps.d` explains the details).
+- **Your home.** `~/.config` holds one folder for each program: `sway/config` for the windows and keys, `foot/foot.ini` for the terminal, `rofi/` for the menus, `fnott/fnott.ini` for the notices, `mpv/mpv.conf` for video. `~/.bashrc` sets up the shell. These are yours, and no update touches them.
+- **`/etc`.** Settings for the whole PC. Root owns them, so you change one with `sudoedit`, and xbps keeps your edits at an update.
 - **`/usr/local`.** Files made for this PC alone, outside any package.
 
-A program reads its file when it starts. So after a change, the program must start again or be told to reload:
+One mechanism explains most surprises with settings. A program reads its file once, when it starts, and from then on it works from the copy in its own memory. The file on the disk and the running program are two things. Saving the file changes nothing that is running until the program reads again:
 
-- Sway: press `Super+Shift+C`.
-- eww (the bar and its panels): it reloads its files by itself the moment they are saved.
-- foot: open a new terminal window.
-- Bash: open a new terminal, or type `source ~/.bashrc`.
+- Sway reads again when you press `Super+Shift+C`.
+- eww, which draws the bar, watches its files and reads them again the moment they are saved.
+- foot reads its file for each new terminal window. Open windows keep the old settings.
+- bash reads its files when a terminal opens. `source FILE` makes the running shell read a file now.
 
-`~/.bashrc` sources a file called `~/.bashrc.local` if it exists. That file is yours alone: put your own aliases and settings there, and `~/.bashrc` stays as it came.
+`~/.bashrc` ends by reading a file called `~/.bashrc.local`, if there is one. That file is yours alone. Put your own aliases and settings there, and `~/.bashrc` stays as it came.
 
 ## example
-Find the gaps between windows in Sway's config file.
+Find the gap between windows in Sway's file. The space in `'gaps '` keeps a line of notes out of the answer.
 
 ```bash
-rg -n gaps ~/.config/sway/config
+rg -n 'gaps ' ~/.config/sway/config
 ```
 
 ```output
-23:# --- look: 1 px frames, 8 px gaps, one green (the focused window) ----------------
-27:gaps inner 8
-28:gaps outer 0
-30:gaps top 34
+28:gaps inner 8
+29:gaps outer 0
 ```
 
-Line 23 starts with `#`: it is a comment, a note for people that Sway skips. Line 27 sets 8 pixels between windows, and line 30 keeps the top 34 pixels for the bar. Sway can also change a setting for now, without the file: `swaymsg gaps inner all set 24` widens the gaps at once. Press `Super+Shift+C` and Sway reads the file again, back to 8.
+Line 28 sets 8 pixels between windows. Now change the gap in the running Sway, not in the file. Predict what the file says afterwards.
+
+```bash
+swaymsg gaps inner all set 24
+rg -n 'gaps inner' ~/.config/sway/config
+```
+
+```output
+28:gaps inner 8
+```
+
+The windows moved apart at once, and the file still says 8. `swaymsg` hands a command to the Sway that is running, which changes the copy in its memory. Press `Super+Shift+C`: Sway reads the file again and the gap is 8 once more. The file is the lasting answer; the running copy is only for now.
+
+Now the other direction, and the case that surprises. Add an alias to your own file and use it at once:
+
+```bash
+echo "alias today='date +%A'" >> ~/.bashrc.local
+today
+source ~/.bashrc.local
+today
+```
+
+```output
+bash: today: command not found
+Thursday
+```
+
+`>>` added one line to the end of the file, and made the file, since it was not there. The first `today` failed: the line is on the disk, but this shell read its files when the terminal opened. `source` made it read the file now, and the second `today` printed the day. Yours will print today's.
+
+## deeper
+The two copies, drawn:
+
+```picture
+ on the disk                       in memory
+
+ ~/.config/sway/config             sway, running
+   gaps inner 8     -- start -->     gaps inner: 8
+                    -- reload ->
+                                        ^
+        swaymsg gaps inner all set 24 --+   changes this copy only
+```
+
+A running program learns of a changed file in one of three ways. Most never do: they must be started again, as foot and bash are with each new window. Some read again when told, as Sway does at its reload key; many services do the same when they are sent the signal HUP. A few ask the kernel to tell them when a file changes, and act by themselves, as eww does.
+
+Which file is read? There are two schemes. In the first, the program takes the first file it finds and reads no other. Sway looks for `~/.config/sway/config` and then for `/etc/sway/config`, the file its package ships. Your file therefore replaces the package's as a whole, and if yours is missing Sway starts with the package's keys and none of this PC's. In the second scheme the files are read one after another and a later line replaces an earlier one. bash works like this: `~/.bashrc` first, then `~/.bashrc.local`, so what you write there wins.
+
+Sway's file is a list of commands, the same ones `swaymsg` takes, run in order at start. That is why the example's command and line 28 look alike. Other programs use other forms: `foot.ini` has `key=value` lines under `[section]` headings, and `~/.bashrc` is shell code. In all three a line that starts with `#` is a note for people.
+
+Some settings arrive as environment variables. They are still lines in a file: `~/.bashrc` holds `export EDITOR=nvim`, and every program started from the shell inherits it.
+
+Where the simple story ends: not every program keeps plain text. gThumb and other GTK programs share one small database, `~/.config/dconf/user`, which is not text; `dconf read /org/gnome/desktop/interface/font-name` asks it one question. Firefox writes its own settings files while it runs, so an edit by hand is lost: change those inside Firefox.
 
 ## exercise
-Give yourself a new command `today` that prints the day of the week, using `~/.bashrc.local`. Then prove it works in a new terminal.
+1. Open a new terminal with `Super+Enter`. Predict first: does `today` work there, though you never ran `source` in it? Try it, and explain.
+2. Make a broken copy of foot's file and let foot check it. Predict what the check reports.
+   `cp ~/.config/foot/foot.ini ~/try/foot-test.ini`
+   `echo "fnt=Fira Mono" >> ~/try/foot-test.ini`
+   `foot --check-config -c ~/try/foot-test.ini`
+3. Run `xbps-query -o /etc/sway/config`. Who owns that file? Predict what Sway would use at its next start if `~/.config/sway/config` were not there.
+4. Change one thing: in step 2 you used `>>`. Predict what `>` would have left in `foot-test.ini`.
 
 ```hint
-`date +%A` prints the day. An alias line looks like `alias name='command'`.
+Every new shell reads ~/.bashrc, and its last line reads ~/.bashrc.local. A settings file has its own words: one that the program does not know is an error, and the check names the line.
 ```
 
 ```answer
-nvim ~/.bashrc.local
+1. today
+   Thursday
 
-Add this line, then save and quit with :wq
+   It works. The new shell read ~/.bashrc when it started, and
+   the last line of ~/.bashrc read ~/.bashrc.local. Only shells
+   that were already open needed source.
 
-alias today='date +%A'
+2. err: config.c:1615: /home/you/try/foot-test.ini:50:
+   [colors-dark].fnt: Fira Mono: not valid option
 
-Open a new terminal with Super+Enter and type:
+   (One line on the screen.) The new line landed at the end, line
+   50, inside the last section, [colors-dark], and fnt is not a
+   word foot knows there. Nothing changed for your terminals: the
+   check only read a copy. rm ~/try/foot-test.ini tidies up.
 
-today
+3. sway-1.12_1: /etc/sway/config (configuration file)
 
-It prints the day, for example Friday. ~/.bashrc read ~/.bashrc.local when the new terminal started.
+   The package sway owns it. Sway takes the first file it finds,
+   so without yours it would start with this one: the package's
+   keys and look, and none of this PC's own.
+
+4. One line, fnt=Fira Mono. > empties the file before it writes;
+   >> adds to the end. On a real settings file the difference is
+   the whole file.
 ```
 
 ## quiz
 ```quiz
-q: Where are Sway's keys and window rules written?
-a: ~/.config/sway/config
+q: You change a line in a program's settings file and save it, and the program behaves as before. Why, and what has to happen?
+a: A program reads its settings file when it starts and then works from the copy in its memory. Saving changes only the file. The program must read it again: by a reload, as with Sway's Super+Shift+C, or by starting again.
 ```
 
 ```quiz
-q: You changed Sway's config file. Which key makes Sway read it again?
-a: Super+Shift+C
+q: In Sway, `swaymsg gaps inner all set 24` widens the gaps at once, and after a reload they are narrow again. Explain both from where the setting is kept.
+a: swaymsg changes the value in the running Sway's memory, so it shows at once, but the file still holds the old value. A reload reads the file again and replaces the copy in memory.
 ```
 
 ```quiz
-q: Where do you put your own aliases so the shipped ~/.bashrc stays as it is?
-a: ~/.bashrc.local
+q: On this PC you add an alias to ~/.bashrc.local. In which terminals does it work without doing anything more, and why?
+a: In terminals opened after the change. Each new shell reads ~/.bashrc, which reads ~/.bashrc.local at its end. Shells that were already open read the files before the change; they need `source ~/.bashrc.local`.
+```
+
+```quiz
+q: Sway looks for ~/.config/sway/config first and /etc/sway/config second. What does it use when both exist, and when only the second exists?
+a: With both, only the one in your home: the first file found is read and no other. With only the second, the package's default file, so the keys and look are the package's, not this PC's.
+```
+
+```quiz
+q: bash reads ~/.bashrc and then ~/.bashrc.local. Both define an alias with the same name. Which one counts, and why?
+a: The one in ~/.bashrc.local. The files are read in order and a later definition replaces an earlier one, and ~/.bashrc.local is read last.
+```
+
+```quiz
+q: Saving a changed file in /etc fails with "Permission denied". What is the cause and the right way to make the change?
+a: Files in /etc belong to root, and your user has no write bit on them. Use `sudoedit /etc/FILE`: your editor works on a copy, and sudo writes it back as root.
 ```
 
 ## mistakes
-- Saving a change and expecting it to show at once: the program still runs with the old file. Reload it or start it again.
-- A typo in Sway's config: on reload Sway shows a bar at the top naming the line. Fix that line and press `Super+Shift+C` again.
-- Editing a file in `/etc` without `sudo`: the save fails with "Permission denied". Use `sudoedit /etc/FILE`, which opens your editor with the right rights.
-- Changing a file you cannot undo: copy it first, for example `cp file file.bak`.
+- Saving a change and expecting it to show at once. The program still runs with the copy it read at start. Reload it or start it again.
+- Adding a line with `>` when you meant `>>`. The whole settings file is replaced by that one line. Copy the file first, `cp FILE FILE.bak`, and read the line before `Enter`.
+- A typo in Sway's file. On reload Sway keeps running and shows a bar at the top that reports the faulty line. Fix that line and press `Super+Shift+C` again. `sway -C` checks the file without a reload.
+- Putting your own lines into `~/.bashrc`. They work, but they are mixed with the lines that came with this PC. `~/.bashrc.local` keeps yours apart and is read last.
+- Editing a file in `/etc` with a plain editor. The save is refused, because root owns the file. Use `sudoedit`.
+
+## recap
+- Every setting is a line in a text file: yours in `~/.config` and `~/.bashrc.local`, the whole PC's in `/etc`.
+- A program reads its file at start and then works from a copy in memory. A change counts when the program reads again.
+- Sway reloads with `Super+Shift+C`, eww by itself, foot and bash with each new window.
+- Know which scheme a program uses: first file found, or all files in order with the last word winning.
+- Copy a settings file before you change it.
 
 ## next
-Next you open files with the right program: Thunar, gThumb, zathura and LibreOffice.
+Next you see how the desktop decides which program opens a file, in Thunar and from the terminal.

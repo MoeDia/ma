@@ -2,51 +2,97 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>One name for many things</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>One name for many things</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>print(3 != 4)</code> write? <span class="from">· True and False</span></p><details><summary>show answer</summary><p>True</p></details></div><div class="quiz"><p>In Python: <code>x = 4</code>, then <code>x = x * x</code>, then <code>x = x + 1</code>. What does <code>x</code> hold at the end, and how do you find it? <span class="from">· Numbers share work by a rule</span></p><details><summary>show answer</summary><p>17. Each assignment works out its right side with the value x has at that moment, then moves the name: 4 times 4 is 16, then 16 plus 1 is 17.</p></details></div><div class="quiz"><p>In a terminal you run <code>ulimit -n 1024</code>, then start a program from that terminal. What open-files limit does the program have, and what does a second terminal show? <span class="from">· Steam, a plain package</span></p><details><summary>show answer</summary><p>The program has 1024, because a child inherits its parent&#x27;s limits. A second terminal shows the old value, 524288 on this PC: it descends from the login, not from the terminal that was changed.</p></details></div><h2 id="idea">idea</h2>
-<p>A list keeps several values under one name, in order. Write them between square brackets, with commas between.</p>
-<p class="term"><dfn>list</dfn> several values in order under one name, written between square brackets: [&quot;code&quot;, &quot;web&quot;].</p>
-<p>You reach one value by its place, its index, in square brackets after the name. Counting starts at zero: <code>desks[0]</code> is the first, <code>desks[1]</code> the second. An index is how many steps a value is from the start, and the first is no steps away.</p>
-<p class="term"><dfn>list index</dfn> a value&#x27;s place in a list, counted from 0; a negative one counts from the end.</p>
-<p>A negative index counts back from the end: <code>desks[-1]</code> is the last, <code>desks[-2]</code> the one before it. That works however long the list is.</p>
-<p><code>len</code> gives how many values a list holds, as it gave the length of a string. <code>.append</code> is a method: it adds one value at the end, and the list grows. <code>in</code> asks whether a value is in the list, and answers <code>True</code> or <code>False</code>.</p>
-<p class="term"><dfn>method</dfn> an order that belongs to a value and is written after a dot: desks.append(&quot;music&quot;).</p>
+<main><article><p class="label">programming · 24 min</p><h1>One name for many things</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>&quot;10&quot; &lt; &quot;9&quot;</code> is True while <code>10 &lt; 9</code> is False. Why? <span class="from">· True and False</span></p><details><summary>show answer</summary><p>Strings are compared character by character, by each character&#x27;s number, and the first difference decides: &quot;1&quot; comes before &quot;9&quot;. Numbers are compared by size, and ten is more than nine.</p></details></div><div class="quiz"><p>Which of 0.5, 0.1, 0.75 and 0.2 can a float hold exactly, and what is the rule? <span class="from">· Why 0.1 + 0.2 is not 0.3</span></p><details><summary>show answer</summary><p>0.5 and 0.75. A fraction is exact only if it is a sum of halves, quarters, eighths and so on: 0.75 is a half plus a quarter. Tenths and fifths are not such sums, so they are cut off.</p></details></div><div class="quiz"><p>On this PC bash reads <code>~/.bash_profile</code> and starts Sway, yet no bash appears between <code>login</code> and <code>sway</code> in the list of processes. Why? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>The file ends with <code>exec sway</code>. <code>exec</code> does not start a child: the shell turns itself into the named program and keeps its PID. So Sway stands exactly where the login shell was.</p></details></div><h2 id="idea">idea</h2>
+<p>One name for one value stops working as soon as there are many values of the same sort. Four books would need <code>book1</code>, <code>book2</code>, <code>book3</code> and <code>book4</code>, and the program would have to know in advance that there are four. A shelf that grows, a week of readings, the lines of a file: each is many values that belong together, and their number is only known while the program runs.</p>
+<p class="term"><dfn>list</dfn> one value that holds many values in order. It is written with square brackets and commas: <code>[&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]</code>.</p>
+<p>A list is a single value, so a single name refers to it. The values inside are reached by their place.</p>
+<p class="term"><dfn>index</dfn> the place number of a value in a list, counted from 0. <code>desks[0]</code> is the first value, <code>desks[1]</code> the second.</p>
+<p>Counting starts at zero because an index says how far a value is from the start, and the first one is no steps away. A negative index counts back from the end: <code>desks[-1]</code> is the last value, however long the list is. <code>len(desks)</code> gives the number of values, as it gave the number of characters of a string. An index that points past the end stops the program with an IndexError.</p>
+<p>One question is asked of the whole list. <code>&quot;web&quot; in desks</code> is <code>True</code> if some value in the list is equal to <code>&quot;web&quot;</code>, and <code>False</code> if none is. It is a condition like any other and fits in an <code>if</code>.</p>
+<p>So far a list behaves like a string, which also has <code>len</code>, places and <code>in</code>. Here is the difference: a list can be changed after it is made. <code>desks[1] = &quot;mail&quot;</code> is an assignment to one place: the value there is replaced. <code>desks.append(&quot;music&quot;)</code> is a method that adds one value at the end, and the list is one longer.</p>
+<p>Compare that with <code>word.upper()</code>. A string method gave back a new string and left the old one alone. <code>append</code> changes the list itself and gives nothing back. The name still refers to the same list; it is the list that is different now.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, desks kept in one list:</p>
+<p>In <code>~/code/python</code>, write <code>desks.py</code>. Predict all three lines of output:</p>
 <figure class="code"><figcaption>python</figcaption><pre>desks = [&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]
 desks.append(&quot;music&quot;)
-print(desks[0], len(desks))
-print(desks[-1])
+desks[1] = &quot;mail&quot;
+print(desks)
+print(desks[0], desks[-1], len(desks))
 print(&quot;web&quot; in desks)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>code 4
-music
-True</pre></figure>
-<p>To see every method a list has, <code>append</code> among them:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print([m for m in dir([]) if not m.startswith(&quot;_&quot;)])&#x27;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 desks.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;code&#x27;, &#x27;mail&#x27;, &#x27;games&#x27;, &#x27;music&#x27;]
+code music 4
+False</pre></figure>
+<p><code>print</code> shows a whole list the way it is written in code, brackets and quotes included. The list grew to four values, so the last one is <code>music</code>. <code>web</code> is gone: place 1 was given another value, and the old one is no longer in the list.</p>
+<p>Now the case that surprises. Write <code>none.py</code> and guess what it prints:</p>
+<figure class="code"><figcaption>python</figcaption><pre>books = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+books = books.append(&quot;Walden&quot;)
+print(books)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>None</pre></figure>
+<p>Not three titles: <code>None</code>, which is Python&#x27;s value for &quot;nothing&quot;. Follow the assignment rule. The right side is worked out first: <code>append</code> runs, and the list really does get its third title. But <code>append</code> gives nothing back, so the value of the call is <code>None</code>. Then the name <code>books</code> is moved to that value. The list with three titles has no name left and is lost. Line 2 should have been <code>books.append(&quot;Walden&quot;)</code> alone: a method that changes a list does its work on the list, and there is no result to keep.</p>
+<h2 id="deeper">deeper</h2>
+<p>A list is a row of places, and each place refers to a value just as a name does. Before and after the <code>append</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> books = [&quot;Kokoro&quot;, &quot;Emma&quot;]         books.append(&quot;Walden&quot;)
+
+ books ---&gt; [  0  |  1  ]           books ---&gt; [  0  |  1  |  2  ]
+               |     |                            |     |     |
+               v     v                            v     v     v
+           &quot;Kokoro&quot; &quot;Emma&quot;                    &quot;Kokoro&quot; &quot;Emma&quot; &quot;Walden&quot;
+
+ the name did not move: the same list has one more place</pre></figure>
+<p>That picture explains most of what a list does. <code>books[1] = &quot;Ulysses&quot;</code> is the assignment you know, aimed at a place: the right side is worked out, and then the arrow of place 1 is moved. The strings themselves are never altered. Since a place can refer to any value, a list can hold numbers, strings and booleans side by side, though a list is most useful when all its values are of one sort.</p>
+<p>The indexes of a list of three are 0, 1 and 2. The last one is always <code>len(books) - 1</code>, so <code>books[len(books)]</code> is always one step past the end. Reading a place that does not exist is an IndexError, and so is assigning to one: <code>books[5] = &quot;Emma&quot;</code> does not make the list grow. Only <code>append</code> adds a place.</p>
+<p><code>in</code> walks along the list from the front and compares each value with <code>==</code> until one matches. So the types must match too: <code>&quot;3&quot; in [1, 2, 3]</code> is <code>False</code>, as <code>&quot;3&quot; == 3</code> is. On a string, <code>in</code> asks about a run of characters: <code>&quot;we&quot; in &quot;web&quot;</code> is <code>True</code>. On a list it asks about whole values: <code>&quot;we&quot; in [&quot;web&quot;]</code> is <code>False</code>.</p>
+<p>There are now two ways for <code>print(books)</code> to show something new. Either the name was moved to another list, by an assignment to <code>books</code>. Or the name stayed and the list it refers to was changed, by <code>append</code> or by an assignment to a place. With one name the two look the same from outside. A later lesson gives one list two names, and then the difference is everything.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess. For <code>desks = [&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]</code>, what are <code>desks[1]</code> and <code>desks[-1]</code>? Check with <code>python3 -c &#x27;desks = [&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]; print(desks[1], desks[-1])&#x27;</code>.</p>
-<p>Then write <code>shelf.py</code> in <code>~/code/python</code>. Make a list called <code>books</code> with three titles of your choice, but not &quot;Ulysses&quot;. Add a fourth, <code>&quot;Emma&quot;</code>, with <code>append</code>. Print the last one using <code>[-1]</code>. Print how many there are. Print whether <code>&quot;Ulysses&quot;</code> is in the list. Run it. Then change one title to Ulysses and run it again: the last line turns <code>True</code>.</p>
-<p>Last, find the bug. A list of three books, and <code>print(books[3])</code> stops with IndexError. Why? Fix it two ways: with a number, and with <code>-1</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Count from zero: three values have the places 0, 1 and 2.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>desks[1] is web, desks[-1] is games.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict: for <code>desks = [&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]</code>, what are <code>desks[1]</code> and <code>desks[-1]</code>? Check with <code>python3 -c &#x27;desks = [&quot;code&quot;, &quot;web&quot;, &quot;games&quot;]; print(desks[1], desks[-1])&#x27;</code>.</li><li>Write <code>titles.py</code>. Make a list <code>books</code> with the three titles <code>&quot;Kokoro&quot;</code>, <code>&quot;Snow Country&quot;</code> and <code>&quot;Sanshiro&quot;</code>. Add a fourth, <code>&quot;Emma&quot;</code>, with <code>append</code>. Print the last one, using a negative index. Print how many there are. Print whether <code>&quot;Ulysses&quot;</code> is in the list.</li><li>Change one thing: after the <code>append</code>, give place 1 the value <code>&quot;Ulysses&quot;</code>. Predict all three lines of output, then run it.</li><li>Find the mistake. A list holds three books, and <code>print(books[3])</code> stops with an IndexError. Why? Give two ways to print the last book that always work.</li><li>Predict, then try: what does <code>print(len([]))</code> show?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Count from zero: three values have the places 0, 1 and 2. The last
+place is always one less than the length. Two square brackets with
+nothing between them are a list with no values.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. web games. Place 1 is the second value, and -1 is the last.
 
-shelf.py:
+2. titles.py:
 
-books = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Sanshiro&quot;]
-books.append(&quot;Emma&quot;)
-print(books[-1])
-print(len(books))
-print(&quot;Ulysses&quot; in books)
+   books = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Sanshiro&quot;]
+   books.append(&quot;Emma&quot;)
+   print(books[-1])
+   print(len(books))
+   print(&quot;Ulysses&quot; in books)
 
-It prints Emma, 4, False.
+   Emma
+   4
+   False
 
-The bug: three values end at place 2, so books[3] is past the end. books[2] is the third and last; books[-1] is the last too.</pre></details>
+3. With books[1] = &quot;Ulysses&quot; after the append:
+
+   Emma
+   4
+   True
+
+   The list still has four places, and the last is still Emma.
+   Place 1 now refers to &quot;Ulysses&quot;, so in finds it. &quot;Snow Country&quot;
+   is no longer in the list.
+
+4. Three values have the places 0, 1 and 2, so place 3 is one past
+   the end. books[-1] is always the last, and so is
+   books[len(books) - 1].
+
+5. 0. An empty list is still a list. It has no values, so even
+   place 0 does not exist: every index is an IndexError until
+   something is appended.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>For <code>[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]</code>, what is <code>[0]</code>?</p><details><summary>show answer</summary><p>a</p></details></div>
-<div class="quiz"><p>What does <code>len([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])</code> give?</p><details><summary>show answer</summary><p>3</p></details></div>
-<div class="quiz"><p>What does <code>&quot;z&quot; in [&quot;a&quot;, &quot;b&quot;]</code> give?</p><details><summary>show answer</summary><p>False</p></details></div>
+<div class="quiz"><p>A Python list holds three values, and <code>books[3]</code> stops with an IndexError. Why, and which indexes exist?</p><details><summary>show answer</summary><p>Indexes count from 0, so three values have the places 0, 1 and 2. Place 3 is one step past the end. The last value is <code>books[2]</code>, or <code>books[-1]</code>.</p></details></div>
+<div class="quiz"><p>In Python: <code>books = [&quot;Kokoro&quot;]</code>, then <code>books = books.append(&quot;Emma&quot;)</code>, then <code>print(books)</code>. What is printed, and why?</p><details><summary>show answer</summary><p>None. <code>append</code> changes the list itself and gives nothing back, so the call&#x27;s value is None. The assignment then moves the name <code>books</code> to None, and the list is lost. Call <code>books.append(&quot;Emma&quot;)</code> alone, with no assignment.</p></details></div>
+<div class="quiz"><p>Why does Python&#x27;s <code>books[-1]</code> still give the last value after an <code>append</code>, while <code>books[2]</code> may not?</p><details><summary>show answer</summary><p>A negative index counts back from the end, wherever the end is, so -1 is always the last place. A fixed index counts from the start; after an <code>append</code> the last value sits one place further on.</p></details></div>
+<div class="quiz"><p>In Python, why is <code>&quot;3&quot; in [1, 2, 3]</code> False?</p><details><summary>show answer</summary><p><code>in</code> compares the value with each one in the list using <code>==</code>, and a string is never equal to a number. <code>3 in [1, 2, 3]</code> is True.</p></details></div>
+<div class="quiz"><p>How does what <code>append</code> does to a Python list differ from what <code>upper</code> does to a string?</p><details><summary>show answer</summary><p><code>append</code> changes the list itself: the same list has one more place, and the call gives nothing back. A string cannot change, so <code>upper</code> gives back a new string and leaves the old one as it was.</p></details></div>
+<div class="quiz"><p>For a Python list called <code>books</code>, what is <code>len(books) - 1</code>, and what happens at <code>books[len(books)]</code>?</p><details><summary>show answer</summary><p><code>len(books) - 1</code> is the index of the last value, because indexes start at 0. <code>books[len(books)]</code> is one past the end and stops with an IndexError.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Counting from 1. The first value is <code>[0]</code>.</li><li>An index past the end. Three values end at <code>[2]</code>; IndexError says so. Use <code>[-1]</code> for the last.</li><li>Forgetting the dot. <code>append</code> is a method: <code>books.append(&quot;Emma&quot;)</code>.</li></ul>
+<ul><li>Counting from 1. The first value is at <code>[0]</code>, and <code>[1]</code> is the second.</li><li>An index past the end. Three values end at <code>[2]</code>; the IndexError says <code>list index out of range</code>. Use <code>[-1]</code> for the last.</li><li>Assigning the result of <code>append</code>. <code>books = books.append(&quot;Emma&quot;)</code> leaves <code>books</code> as <code>None</code>. Call the method on its own line.</li><li>Round brackets for an index. <code>books(0)</code> is a call, and Python says <code>&#x27;list&#x27; object is not callable</code>. An index takes square brackets.</li><li>Assigning to a place that does not exist, to make the list longer. <code>books[3] = &quot;Emma&quot;</code> on a list of three is an IndexError. Use <code>append</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A list is one value holding many values in order; one name refers to the whole list.</li><li>Places count from 0, the last is <code>len - 1</code> or <code>-1</code>, and a place past the end is an IndexError.</li><li>A list can change: an assignment to a place replaces a value, and <code>append</code> adds one at the end.</li><li>Methods that change a list give back <code>None</code>; do not assign their result.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, loops: doing the same thing once for each value of a list.</p><button class="finish" data-id="lists" data-after="comparisons"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the <code>for</code> loop, which runs the same lines once for each value of a list.</p><button class="finish" data-id="lists" data-after="comparisons"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

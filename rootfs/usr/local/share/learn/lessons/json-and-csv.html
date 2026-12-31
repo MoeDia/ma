@@ -2,70 +2,130 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>JSON and CSV</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>JSON and CSV</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which mode adds at the end and empties nothing? <span class="from">· Writing something down</span></p><details><summary>show answer</summary><p><code>&quot;a&quot;</code></p></details></div><div class="quiz"><p>Why can a Python tuple such as (1, 2) be a dictionary key when the list [1, 2] cannot? <span class="from">· Sets and tuples</span></p><details><summary>show answer</summary><p>A dictionary finds a pair from its key&#x27;s content, so a key must never change. A tuple is fixed when it is made. A list can be changed afterwards, and the changed key would lead to the wrong place, so Python refuses it.</p></details></div><div class="quiz"><p>How does Python know which lines belong to an <code>if</code>? <span class="from">· A program that chooses</span></p><details><summary>show answer</summary><p>They are indented under it.</p></details></div><h2 id="idea">idea</h2>
-<p>Other programs cannot read your Python variables. They read text. Two plain text shapes are everywhere.</p>
-<p class="term"><dfn>JSON</dfn> text with a fixed shape for data: braces for things, brackets for lists, double quotes around words.</p>
-<p class="term"><dfn>CSV</dfn> a table as text: one row a line, the cells between commas.</p>
-<p><code>json.dumps</code> turns a value into JSON text. <code>json.loads</code> turns it back, with numbers still numbers.</p>
-<p>The <code>csv</code> module reads one row at a time, as a list of cells. CSV has no types, so every cell is text, even 1914. Call <code>int()</code> when you need a number.</p>
-<p><code>csv.DictReader</code> uses the first row as the keys, so each later row becomes a dictionary. <code>json.dumps</code> can then write that list of dictionaries as one line of text that any language can read.</p>
-<p>Open a CSV file with <code>newline=&quot;&quot;</code>. The <code>csv</code> module then handles line breaks itself, even ones inside a cell.</p>
+<main><article><p class="label">programming · 26 min</p><h1>JSON and CSV</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does <code>open(&quot;log.txt&quot;, &quot;w&quot;)</code> do to a <code>log.txt</code> that already holds text, and when? <span class="from">· Writing something down</span></p><details><summary>show answer</summary><p>It empties the file at once, at the moment of opening, before anything is written. To keep the old text and add to it, open with &quot;a&quot;.</p></details></div><div class="quiz"><p>Why can a Python tuple such as (1, 2) be a dictionary key when the list [1, 2] cannot? <span class="from">· Sets and tuples</span></p><details><summary>show answer</summary><p>A dictionary finds a pair from its key&#x27;s content, so a key must never change. A tuple is fixed when it is made. A list can be changed afterwards, and the changed key would lead to the wrong place, so Python refuses it.</p></details></div><div class="quiz"><p>In a Python program, a line that should run only when a condition is true runs every time, and there is no error. What is the likely cause? <span class="from">· A program that chooses</span></p><details><summary>show answer</summary><p>The line is not indented under the <code>if</code>, so it is not part of the block. It stands after the whole <code>if</code> statement and runs whatever the condition was.</p></details></div><h2 id="idea">idea</h2>
+<p>A file holds text. Your data is not text: it is lists inside dictionaries, numbers, <code>True</code> and <code>None</code>. The last lesson ended on that gap. You could invent a form of your own, a title and a year on each line with a space between, and write the code that takes it apart again. Then a title with a space in it breaks your code, and no other program can read your files.</p>
+<p>The way out is a form that is agreed, with rules for every awkward case, and with a reader and a writer already in Python. Two such forms are everywhere.</p>
+<p class="term"><dfn>JSON</dfn> a text form for data with structure: objects in curly braces, lists in square brackets, strings in double quotes, numbers, true, false and null. It looks much like the way Python writes a dictionary.</p>
+<p class="term"><dfn>CSV</dfn> a text form for a table: one row on each line, the cells of a row with commas between them. The first row usually holds the names of the columns.</p>
+<p>The tools sit in two parts of Python that are fetched by name. <code>import json</code> at the top of a file makes the JSON tools usable as <code>json.</code> and a name, and <code>import csv</code> does the same for CSV.</p>
+<p><code>json.dumps(value)</code> gives the JSON text for a value, as a string. <code>json.loads(text)</code> reads such a string and builds the value again. Their partners work straight on an open file: <code>json.dump(value, f)</code> writes, and <code>json.load(f)</code> reads.</p>
+<p><code>csv.reader(f)</code> gives each row of an open file as a list of cells. <code>csv.DictReader(f)</code> uses the first row as keys and gives each later row as a dictionary. <code>csv.writer(f).writerow(cells)</code> writes one row. Open a CSV file with <code>newline=&quot;&quot;</code>, so that the <code>csv</code> tools deal with the ends of lines themselves.</p>
+<p>The two forms differ in what they can say. JSON keeps the kinds of values and can nest them to any depth. CSV knows one shape, rows of cells, and one kind of value: every cell is text, even <code>1914</code>.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>In <code>nvim shapes.py</code>, one book as JSON text and back, then a table read as CSV:</p>
-<figure class="code"><figcaption>python</figcaption><pre>import csv
-import io
-import json
+<p>In <code>~/code/python</code>, write <code>shapes.py</code>. One book goes to JSON text and comes back. Guess what changes on the way:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import json
 
-book = {&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: 1914}
+book = {&quot;title&quot;: &quot;Emma&quot;, &quot;year&quot;: 1815, &quot;read&quot;: True,
+        &quot;lent&quot;: None, &quot;spot&quot;: (2, 5)}
 text = json.dumps(book)
+print(type(text))
 print(text)
-print(json.loads(text)[&quot;year&quot;])
-table = io.StringIO(&quot;title,year\nKokoro,1914\n&quot;)
-print(list(csv.reader(table))[1])</pre></figure>
+back = json.loads(text)
+print(back)
+print(back[&quot;year&quot;] + 1)</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 shapes.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>{&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: 1914}
-1914
-[&#x27;Kokoro&#x27;, &#x27;1914&#x27;]</pre></figure>
-<p>Python ships a tool that lays JSON out readably:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -m json.tool &lt;&lt;&lt; &#x27;{&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: 1914}&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>{
-    &quot;title&quot;: &quot;Kokoro&quot;,
-    &quot;year&quot;: 1914
-}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&lt;class &#x27;str&#x27;&gt;
+{&quot;title&quot;: &quot;Emma&quot;, &quot;year&quot;: 1815, &quot;read&quot;: true, &quot;lent&quot;: null, &quot;spot&quot;: [2, 5]}
+{&#x27;title&#x27;: &#x27;Emma&#x27;, &#x27;year&#x27;: 1815, &#x27;read&#x27;: True, &#x27;lent&#x27;: None, &#x27;spot&#x27;: [2, 5]}
+1816</pre></figure>
+<p><code>text</code> is one string: that is what can go into a file. In it, <code>True</code> became <code>true</code> and <code>None</code> became <code>null</code>, which are JSON&#x27;s own words. <code>loads</code> turned them back. The year came back as a number, so 1 could be added. One thing did not come back as it left: the tuple <code>(2, 5)</code> is now the list <code>[2, 5]</code>. JSON has one kind of row, and Python reads it as a list.</p>
+<p>Now CSV, and the reason not to take it apart by hand. Write <code>cells.py</code>. <code>split(&quot;,&quot;)</code> cuts a string at every comma:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import csv
+
+line = &#x27;&quot;Snow Country, a novel&quot;,1948&#x27;
+print(line.split(&quot;,&quot;))
+for row in csv.reader([line]):
+    print(row)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;&quot;Snow Country&#x27;, &#x27; a novel&quot;&#x27;, &#x27;1948&#x27;]
+[&#x27;Snow Country, a novel&#x27;, &#x27;1948&#x27;]</pre></figure>
+<p>The row has two cells, and the first holds a comma. CSV&#x27;s rule for that is to put the cell in double quotes. <code>split</code> knows no rules and cut the title in two. <code>csv.reader</code> knows them and gave two cells, with the quotes taken off. In both lines 1948 is the string <code>&#x27;1948&#x27;</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>What survives a trip through JSON, and what does not:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Python               JSON text           back in Python
+ ------------------   -----------------   ------------------
+ dict                 {&quot;a&quot;: 1}            dict
+ list                 [1, 2]              list
+ tuple                [1, 2]              list       (changed)
+ str                  &quot;tea&quot;               str
+ int, float           7      2.5          int, float
+ True, False          true   false        True, False
+ None                 null                None
+ a key that is 1      &quot;1&quot;                 the key &quot;1&quot; (changed)
+ set                  TypeError           -</pre></figure>
+<p>JSON is smaller than Python on purpose, so that every language can read it. It has one kind of row, so tuples come back as lists. The keys of its objects are always strings, so <code>{1: &quot;a&quot;}</code> comes back as <code>{&#x27;1&#x27;: &#x27;a&#x27;}</code>. It has no set, and <code>json.dumps({1, 2})</code> stops with <code>TypeError: Object of type set is not JSON serializable</code>: turn the set into a sorted list first. What comes back from <code>loads</code> is always a new object, equal to the old one where nothing changed, never the same one.</p>
+<p>JSON is also strict about spelling. Strings take double quotes only, and no comma may follow the last item. Python&#x27;s own way of printing a dictionary, with single quotes, is not JSON. That is the reason to let <code>dumps</code> write it and never to build the text by hand.</p>
+<p>CSV has no kinds at all. A cell that reads <code>1914</code> comes back as the string <code>&#x27;1914&#x27;</code>, as with <code>input</code>, and you call <code>int()</code> yourself. It cannot nest: a cell cannot hold a list. Its rules are about the awkward characters. A cell that holds a comma, a double quote or a newline is wrapped in double quotes, and a quote inside it is written twice. A quoted cell can run over two lines of the file, which is why the <code>csv</code> tools must see the ends of lines untouched, and why you pass <code>newline=&quot;&quot;</code>.</p>
+<p>So the choice follows the shape of the data. A table of rows that are all alike, which a spreadsheet program can open as well: CSV. Anything nested, or where numbers must stay numbers: JSON. Both are plain text, so <code>cat</code> shows them, and a file written with <code>json.dump(value, f, indent=2)</code> is laid out on many lines for a person to read.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: in the example, what type is the year after <code>json.loads</code>, and what is it after <code>csv</code>?</p>
-<p>Then, in <code>~/code/python</code>, make <code>books.csv</code> with three lines: <code>title,year</code>, <code>Kokoro,1914</code> and <code>Snow Country,1948</code>. Write <code>tojson.py</code>: import <code>csv</code> and <code>json</code>, open <code>books.csv</code> with <code>newline=&quot;&quot;</code>, read it with <code>list(csv.DictReader(f))</code> into <code>books</code>, and print <code>json.dumps(books)</code>. Run it: one line of JSON.</p>
-<p>Last, the years print in quotes: they are text. Copy the script with <code>cp tojson.py ints.py</code>, and in <code>ints.py</code> add a loop under the <code>books</code> line that turns each book&#x27;s year into an <code>int</code>. Run it: do the quotes go?</p>
-<details class="hint"><summary>show hint</summary><pre>json.loads gives back what dumps took. CSV has no types.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After json.loads the year is an int, 1914. After csv it is a str, &#x27;1914&#x27;.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: what do <code>json.loads(json.dumps((1, 2)))</code> and <code>json.loads(json.dumps({1: &quot;a&quot;}))</code> give? Check both in one <code>python3 -c</code> line that starts with <code>import json;</code>.</li><li>Make a table with <code>printf &#x27;title,year\nKokoro,1914\nSnow Country,1948\n&#x27; &gt; books.csv</code>. Write <code>tojson.py</code>: import <code>csv</code> and <code>json</code>, open <code>books.csv</code> with <code>newline=&quot;&quot;</code>, read it with <code>list(csv.DictReader(f))</code> into <code>books</code>, and print <code>json.dumps(books)</code>. Predict how the years will look in the output.</li><li>Predict, then change one thing. Copy the file with <code>cp tojson.py ints.py</code>. In <code>ints.py</code>, add a loop after the <code>with</code> block that turns each book&#x27;s year into an <code>int</code>. What changes in the printed line?</li><li>Write <code>library.py</code>. Make a list <code>shelf</code> of two dictionaries, each with a title and a year. Write it to <code>library.json</code> with <code>json.dump</code> and <code>indent=2</code>. Read it back into <code>again</code> with <code>json.load</code>. Print <code>again == shelf</code> and <code>again is shelf</code>. Predict both answers, run it, and look at the file with <code>cat library.json</code>.</li><li>Predict what <code>python3 -c &#x27;import json; print(json.dumps({&quot;tea&quot;, &quot;milk&quot;}))&#x27;</code> does, and how to repair it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>DictReader gives each row as a dictionary whose values are all
+strings. In ints.py: for book in books: and then an assignment to
+book[&quot;year&quot;]. For step 4, each open needs its own with block: &quot;w&quot;
+for the dump, no mode for the load.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. [1, 2] and {&#x27;1&#x27;: &#x27;a&#x27;}. JSON has only lists for rows and only
+   strings for keys, so the tuple and the number key change kind.
 
-tojson.py:
+2. tojson.py:
 
-import csv
-import json
+   import csv
+   import json
 
-with open(&quot;books.csv&quot;, newline=&quot;&quot;) as f:
-    books = list(csv.DictReader(f))
-print(json.dumps(books))
+   with open(&quot;books.csv&quot;, newline=&quot;&quot;) as f:
+       books = list(csv.DictReader(f))
+   print(json.dumps(books))
 
-It prints:
-[{&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: &quot;1914&quot;}, {&quot;title&quot;: &quot;Snow Country&quot;, &quot;year&quot;: &quot;1948&quot;}]
+   It prints one line (shown here on two):
 
-In ints.py, under the books line, at the left edge:
+   [{&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: &quot;1914&quot;},
+    {&quot;title&quot;: &quot;Snow Country&quot;, &quot;year&quot;: &quot;1948&quot;}]
 
-for book in books:
-    book[&quot;year&quot;] = int(book[&quot;year&quot;])
+   The years are in quotes. CSV cells are text, and dumps writes
+   a string as a JSON string.
 
-Now the years print without quotes: 1914 and 1948.</pre></details>
+3. ints.py, after the with block, at the left edge:
+
+   for book in books:
+       book[&quot;year&quot;] = int(book[&quot;year&quot;])
+
+   The quotes round the years go: &quot;year&quot;: 1914 and &quot;year&quot;: 1948.
+   They are numbers now, and JSON keeps that.
+
+4. library.py:
+
+   import json
+
+   shelf = [
+       {&quot;title&quot;: &quot;Kokoro&quot;, &quot;year&quot;: 1914},
+       {&quot;title&quot;: &quot;Emma&quot;, &quot;year&quot;: 1815},
+   ]
+   with open(&quot;library.json&quot;, &quot;w&quot;) as f:
+       json.dump(shelf, f, indent=2)
+
+   with open(&quot;library.json&quot;) as f:
+       again = json.load(f)
+   print(again == shelf, again is shelf)
+
+   True False
+
+   The content is equal, and it is a new object built from the
+   text. cat shows the list on ten lines, indented by two spaces.
+
+5. It stops with
+   TypeError: Object of type set is not JSON serializable
+   JSON has no set. Hand over a list: json.dumps(sorted(the_set)).</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which function turns a value into JSON text?</p><details><summary>show answer</summary><p><code>json.dumps</code></p></details></div>
-<div class="quiz"><p>What type is every CSV cell?</p><details><summary>show answer</summary><p><code>str</code>, text, until you convert it.</p></details></div>
-<div class="quiz"><p>Which sign separates the cells in a CSV row?</p><details><summary>show answer</summary><p>A comma.</p></details></div>
+<div class="quiz"><p>In Python, a dictionary with the pair <code>&quot;spot&quot;: (2, 5)</code> is written with <code>json.dumps</code> and read back with <code>json.loads</code>. What is the value of &quot;spot&quot; afterwards, and why?</p><details><summary>show answer</summary><p>The list [2, 5]. JSON has only one kind of row, written in square brackets, and Python reads it back as a list. That the value was once a tuple is not recorded.</p></details></div>
+<div class="quiz"><p>A CSV file has the line <code>Kokoro,1914</code>. A Python program reads it with <code>csv.reader</code> and adds 1 to the second cell. What happens, and why?</p><details><summary>show answer</summary><p>It stops with a TypeError, because the cell is the string &#x27;1914&#x27;. CSV has no kinds of values: every cell is text. Call <code>int()</code> on the cell first.</p></details></div>
+<div class="quiz"><p>Why is <code>line.split(&quot;,&quot;)</code> the wrong way to take a CSV line apart in Python?</p><details><summary>show answer</summary><p>A cell may itself hold a comma, and CSV then wraps the cell in double quotes. <code>split</code> knows nothing of that rule and cuts inside the cell. <code>csv.reader</code> applies the rules and gives the cells as they were meant.</p></details></div>
+<div class="quiz"><p>You must save a Python dictionary whose values are lists of numbers, and read it back later with the numbers still numbers. JSON or CSV, and why?</p><details><summary>show answer</summary><p>JSON. It can nest lists inside a dictionary and it keeps numbers as numbers. CSV holds only flat rows of cells, and every cell comes back as text.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>json.dumps(value)</code> and <code>json.dump(value, f)</code>?</p><details><summary>show answer</summary><p><code>dumps</code> returns the JSON text as a string, to print or keep. <code>dump</code> writes the text into the open file <code>f</code> and returns nothing. In the same way <code>loads</code> reads from a string and <code>load</code> reads from an open file.</p></details></div>
+<div class="quiz"><p>A Python dictionary <code>{1: &quot;a&quot;}</code> is saved as JSON and loaded again. Why does <code>data[1]</code> then stop with a KeyError?</p><details><summary>show answer</summary><p>The keys of a JSON object are always strings, so the key 1 was written as &quot;1&quot; and comes back as the string &quot;1&quot;. <code>data[&quot;1&quot;]</code> finds it. Turn keys back with <code>int()</code> after loading when numbers are needed.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using single quotes in JSON. JSON only knows double quotes; let <code>json.dumps</code> write it for you.</li><li>Expecting numbers from CSV. Every cell is text until you call <code>int()</code>.</li><li>Opening a CSV file without <code>newline=&quot;&quot;</code>. Cells that hold line breaks come out wrong.</li></ul>
+<ul><li>Writing JSON by hand, or with <code>print(a_dictionary)</code>. Single quotes, <code>True</code> and <code>None</code> are Python&#x27;s spelling, not JSON&#x27;s, and <code>json.loads</code> refuses them. Let <code>json.dumps</code> write it.</li><li>Expecting numbers from CSV. Every cell is a string until you call <code>int()</code> or <code>float()</code> on it.</li><li>Cutting CSV lines with <code>split(&quot;,&quot;)</code>. It breaks on the first cell that holds a comma. Use <code>csv.reader</code> or <code>csv.DictReader</code>.</li><li>Opening a CSV file without <code>newline=&quot;&quot;</code>. Cells that hold a line break can come out wrong. Always pass it, for reading and for writing.</li><li>Expecting tuples, sets and number keys to survive JSON. Tuples return as lists, keys return as strings, and a set is refused. Convert on the way in and on the way out.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>JSON and CSV are agreed text forms, so data in a file can be read back, by Python or by any other program.</li><li>JSON keeps structure and kinds: <code>dumps</code> and <code>loads</code> for strings, <code>dump</code> and <code>load</code> for files.</li><li>CSV is a table of text cells: <code>csv.reader</code>, <code>csv.DictReader</code> and <code>csv.writer</code>, with the file opened with <code>newline=&quot;&quot;</code>.</li><li>JSON has only lists, string keys and no sets; CSV has only strings.</li><li>Never write or take apart either form by hand: the tools know the rules for quotes and commas.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, where a script finds its files, with paths in code.</p><button class="finish" data-id="json-and-csv" data-after="files-writing"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: paths inside a program, so that a script finds its files whichever folder it is run from.</p><button class="finish" data-id="json-and-csv" data-after="files-writing"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

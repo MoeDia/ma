@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The kernel and its drivers</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>The kernel and its drivers</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the lights service runs as the user <code>_lights</code>, not as root. What does that protect, and how? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>If the program has a fault, it can open only what <code>_lights</code> may open: four lighting device files. The kernel checks the permission bits at every open, so the keyboard&#x27;s key file and all your files stay closed to it.</p></details></div><div class="quiz"><p>A kernel update on Void has just finished, and <code>uname -r</code> still prints the old version. Is something wrong? <span class="from">· Updates happen when you ask</span></p><details><summary>show answer</summary><p>No. The update changed files on the disk. The kernel that runs was loaded into memory when the PC started, so the new one runs only after a restart.</p></details></div><div class="quiz"><p>A command ends with <code>&gt; /dev/null</code>. Where does its output go, and why would anyone write that? <span class="from">· One tree, and folders that are not on the disk</span></p><details><summary>show answer</summary><p>Nowhere: /dev/null is a device file whose driver throws away everything written to it. It makes a command silent when only its effect matters, not its text.</p></details></div><h2 id="idea">idea</h2>
+<p>In the last lesson a driver turned the processor&#x27;s sensor into a file, and udev made device files &quot;as the kernel finds devices&quot;. This lesson is about that layer.</p>
+<p>You know the kernel as the one program that controls the hardware and shares it out. It has four standing jobs: it shares the processor&#x27;s cores among the processes, hands out memory, keeps the filesystems, and carries the network. Under all four it must talk to the hardware itself.</p>
+<p>That last job has a problem of size. There are many thousands of kinds of device, and each speaks its own language. A kernel that held the code for all of them would fill memory with code this PC never uses. A kernel that held code for a few would run on few PCs.</p>
+<p class="term"><dfn>driver</dfn> the part of the kernel that knows how to talk to one kind of device. It offers the device to the rest of the system in a standard form: a disk as numbered blocks, a sensor as a number in a file.</p>
+<p class="term"><dfn>module</dfn> a piece of the kernel kept as a file on the disk and added to the running kernel only when it is needed. Most drivers are modules. They live in <code>/lib/modules</code>, in a folder named after the kernel&#x27;s version.</p>
+<p>So the kernel on this PC is a core, one file of about 15 MB in <code>/boot</code>, plus about 150 modules chosen from more than 5000 on the disk. The choice is made by the hardware. Every device carries numbers that say who made it and what it is. When the kernel finds a device, udev looks those numbers up in a list built from the modules and loads the one that claims them. Plug in a new kind of device, and its module is loaded at that moment.</p>
+<p class="term"><dfn>firmware</dfn> a program that runs inside a device, on the device&#x27;s own small processor. Some devices forget it at power-off, so their driver must hand it over at every start, from a file under <code>/usr/lib/firmware</code>.</p>
+<p>Void packages firmware apart from the kernel. This PC&#x27;s graphics card cannot start without the files in the package <code>linux-firmware-amd</code>.</p>
+<p>Five commands look at this layer and change nothing: <code>uname -r</code> prints the running kernel&#x27;s version, <code>lspci -k</code> lists the devices on the main board with their drivers, <code>lsusb</code> lists the USB devices, <code>lsmod</code> lists the loaded modules, and <code>modinfo</code> describes one module.</p>
+<h2 id="example">example</h2>
+<p>Ask which kernel runs, and which driver serves each device.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>uname -r
+lspci -k</pre></figure>
+<p><code>lspci -k</code> prints a block for every device. These three are the ones to find, with the long names cut here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>6.18.68_1
+03:00.0 VGA compatible controller: ... [Radeon RX 9060 XT] (rev c0)
+        Kernel driver in use: amdgpu
+        Kernel modules: amdgpu
+04:00.0 Non-Volatile memory controller: ... NVME SSD ... (rev 01)
+        Kernel driver in use: nvme
+        Kernel modules: nvme
+08:00.0 Ethernet controller: ... 2.5GbE Controller (rev 05)
+        Kernel driver in use: r8169
+        Kernel modules: r8169</pre></figure>
+<p>The graphics card is driven by <code>amdgpu</code>, the disk by <code>nvme</code>, the wired network by <code>r8169</code>. Your version will be a later one. Now list the loaded modules:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lsmod</pre></figure>
+<p>It prints about 150 lines. Among them:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Module                  Size  Used by
+r8169                 139264  0
+k10temp                12288  0
+amdgpu              15675392  25</pre></figure>
+<p><code>Size</code> is the memory the module takes, in bytes: the graphics driver alone takes about 15 MB.</p>
+<p>Now the case that surprises. Look for <code>nvme</code> in that list. It is not there, though <code>lspci</code> says it is in use. Ask <code>modinfo</code> where each driver&#x27;s file is; <code>-F filename</code> prints that one fact.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>modinfo -F filename amdgpu
+modinfo -F filename nvme</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/lib/modules/6.18.68_1/kernel/drivers/gpu/drm/amd/amdgpu/amdgpu.ko.zst
+(builtin)</pre></figure>
+<p>The graphics driver is a file, loaded after the kernel started. The disk&#x27;s driver has no file: it was built into the kernel&#x27;s core. The reason is an order problem. Modules are files on the disk, so the code that reads the disk cannot be fetched from the disk.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the whole layer, with the names from this PC:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> programs    foot      Firefox      mpd      lights daemon
+               |  system calls, and files in /dev /sys /proc
+ ---------------------------------------------------------------
+ kernel      processes   memory   filesystems   network
+             drivers:  nvme (built in)
+                       amdgpu  r8169  k10temp ...  (modules,
+                       loaded from /lib/modules/6.18.68_1)
+ ---------------------------------------------------------------
+ hardware    disk    graphics card    network    sensors    USB
+                     (runs firmware its driver handed over)</pre></figure>
+<p>How is a module chosen? The kernel shows every device in <code>/sys</code>, with its numbers in a file named <code>modalias</code>. For the graphics card that file holds <code>pci:v00001002d00007590...bc03sc00i00</code>. Each module lists patterns it accepts, and one of <code>amdgpu</code>&#x27;s is <code>pci:v00001002d*sv*sd*bc03sc00i00*</code>. The stars mean what they mean in a shell glob: anything. The pattern fits, so udev loads <code>amdgpu</code>. <code>modinfo -F alias amdgpu</code> prints all its patterns.</p>
+<p>A module is not a process. Once loaded it is part of the kernel, with the kernel&#x27;s full power: no permission bits stand between it and the hardware. That is why only root may load one, and why this lesson only looks.</p>
+<p>Each module is built for exactly one kernel. <code>modinfo -F vermagic amdgpu</code> prints <code>6.18.68_1 ...</code>, and a kernel refuses a module whose mark differs from its own version. This explains a rule you met with updates. The kernel is loaded from <code>/boot</code> into memory once, at the start. An update writes a new kernel file and a new folder of modules, but the old kernel is still the program in memory, and nothing can swap it while it runs everything else. Only a restart loads the new one. Until then <code>update</code> leaves the running kernel&#x27;s modules on the disk, because a device you plug in may still need one.</p>
+<p>The kernel reports what it does in a list of messages kept in memory. <code>sudo dmesg</code> prints that list. On this PC a service also copies every message into <code>/var/log/socklog/kernel/current</code>, which you may read without <code>sudo</code>. Each message starts with the seconds since the kernel started, in square brackets.</p>
+<p>The simple story has a limit. For the graphics card, <code>amdgpu</code> is only half of the driver: the half that owns the card. The other half lives in ordinary libraries that programs load, which the next lesson meets.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Predict first: is the network driver <code>r8169</code> a file or built in? Is it marked for the same kernel as <code>uname -r</code> prints? Check with <code>modinfo -F filename r8169</code> and <code>modinfo -F vermagic r8169</code>.</li><li>Count. <code>grep -c . FILE</code> counts the lines of a file. <code>/proc/modules</code> has one line for each loaded module, and <code>modules.dep</code> in the kernel&#x27;s folder under <code>/lib/modules</code> has one line for each module on the disk. Predict which is larger, and by how much.</li><li>Run <code>lsusb</code> and find the line with the ID <code>1a2c:4184</code>. That is the display on the CPU cooler. What does it say it is?</li><li>Change one thing. Note the count from <code>/proc/modules</code>. Plug in a USB stick, wait a few seconds, and predict: is the count the same? Then read the kernel&#x27;s last messages with <code>tail -n 12 /var/log/socklog/kernel/current</code>. Eject the stick as you learnt.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The folder under /lib/modules has the name uname -r prints. For step 4: has this PC needed a driver for USB sticks since it started?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. modinfo -F filename r8169
+
+   /lib/modules/6.18.68_1/kernel/drivers/net/ethernet/realtek/r8169.ko.zst
+
+   modinfo -F vermagic r8169
+
+   6.18.68_1 SMP preempt mod_unload
+
+   A file, so a module, built for exactly the running kernel. The
+   network is not needed to reach the disk, so it need not be built in.
+
+2. grep -c . /proc/modules
+
+   149
+
+   grep -c . /lib/modules/6.18.68_1/modules.dep
+
+   5585
+
+   About one module in forty is loaded: only those whose devices are
+   in this PC. Your numbers will differ a little.
+
+3. Bus 001 Device 004: ID 1a2c:4184 ... USB Gaming Keyboard
+
+   The display says it is a keyboard. The kernel believes what a
+   device says about itself and gives it the keyboard driver. A udev
+   rule on this PC keeps it away from the desktop&#x27;s input, because it
+   has no keys.
+
+4. The count goes up by a few, if this is the first stick since the
+   PC started. The messages show why (dates at the front left out):
+
+   usb 1-4: new high-speed USB device number 5 using xhci_hcd
+   usb-storage 1-4:1.0: USB Mass Storage device detected
+   usbcore: registered new interface driver usb-storage
+   sd 6:0:0:0: [sda] Attached SCSI removable disk
+
+   The kernel found a new device, udev loaded the module usb-storage
+   for it, and the stick became the disk sda. A second stick loads
+   nothing new: the driver is already in the kernel.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>Linux has drivers for many thousands of kinds of device. Why does the kernel on one PC not hold them all in memory?</p><details><summary>show answer</summary><p>Most drivers are modules: files on the disk that are added to the running kernel only when a device that needs them is found. Memory holds only the drivers for the hardware that is really there.</p></details></div>
+<div class="quiz"><p>On this PC <code>lspci -k</code> says the disk&#x27;s driver in use is <code>nvme</code>, but <code>lsmod</code> shows no line for <code>nvme</code>. How can both be true?</p><details><summary>show answer</summary><p><code>lsmod</code> lists only modules that were loaded from files. The <code>nvme</code> driver is built into the kernel&#x27;s core, because the kernel needs it before it can read any file from the disk. <code>modinfo -F filename nvme</code> prints <code>(builtin)</code>.</p></details></div>
+<div class="quiz"><p>On Void, a kernel update has just finished and the PC was not restarted. Which kernel is running, and why can the new one not simply take over?</p><details><summary>show answer</summary><p>The old one. The kernel is loaded into memory once, when the PC starts, and it is the program that runs everything else, so it cannot be swapped while it runs. The new file on the disk is used at the next start.</p></details></div>
+<div class="quiz"><p>A device&#x27;s driver is loaded, but the device still does not work, and the kernel&#x27;s messages say a file could not be found. What kind of file is likely missing?</p><details><summary>show answer</summary><p>Firmware: the program that runs inside the device itself. The driver must hand it to the device at every start from <code>/usr/lib/firmware</code>, and the files come in separate packages such as <code>linux-firmware-amd</code>.</p></details></div>
+<div class="quiz"><p>When a new USB device is plugged in, how does Linux decide which module to load for it?</p><details><summary>show answer</summary><p>The device carries numbers that say who made it and what kind of thing it is. Every module lists the patterns of numbers it can drive. udev finds the module whose pattern fits and loads it.</p></details></div>
+<div class="quiz"><p>Why may only root load a kernel module?</p><details><summary>show answer</summary><p>A loaded module becomes part of the kernel and has its full power over the hardware and over every process. No permission check applies inside the kernel, so loading one is trusted to root alone.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Expecting a new kernel to run right after <code>update</code>. The old one stays in memory. Restart, then <code>uname -r</code> shows the new version.</li><li>Removing a firmware package to save space. The driver still loads, but the device has no program to run: for the graphics card that can mean no picture at the next start.</li><li>Reading <code>lsmod</code> as the list of all drivers. Built-in drivers are missing from it. <code>lspci -k</code> shows the driver in use for each device, built in or not.</li><li>Trusting the name a device prints in <code>lsusb</code>. It is only what the device says about itself: on this PC a small display calls itself a keyboard.</li><li>Running <code>dmesg</code> without <code>sudo</code> and taking the refusal for a fault. Reading the kernel&#x27;s messages is kept to root here; read <code>/var/log/socklog/kernel/current</code> instead.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The kernel shares out the processor, the memory, the filesystems and the network, and drives every device through a driver.</li><li>Most drivers are modules: files in <code>/lib/modules/VERSION</code>, loaded when a device&#x27;s numbers fit a module&#x27;s pattern.</li><li>A few drivers are built into the kernel&#x27;s core, because the kernel needs them before it can read the disk.</li><li>Firmware runs inside the device; the driver hands it over from <code>/usr/lib/firmware</code> at every start.</li><li>The running kernel cannot be replaced while it runs, and modules fit only their own kernel, so a kernel update needs a restart.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: how a picture gets from a program to the glass, where the graphics driver&#x27;s other half and Sway do their work.</p><button class="finish" data-id="kernel-and-drivers" data-after="lights-and-cooler"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

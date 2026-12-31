@@ -154,11 +154,7 @@ When the handover happens depends on where the stream leads, and the C library l
 The simple story has one more step. After `fflush` or `fclose` the bytes are in the kernel, safe from anything that happens to your program. They are not yet on the disk: the kernel keeps them in memory and writes them out a little later. That is the reason a USB drive is removed with care, and not pulled out the moment a copy seems done.
 
 ## exercise
-Work in `~/code/c`, after running `./trip` once so that `trip.txt` is there.
-
-1. Write `nights.c`. It only reads: it opens `trip.txt`, prints each line with its number in front, as in `1: Kyoto 3`, and ends with `total 6 nights`. If the file cannot be opened, it says why with `perror` and returns 1. Build it with `make nights` and run it.
-2. Predict first: after `mv trip.txt away.txt`, what do `./nights` and then `echo $?` print? Try it, then move the file back.
-3. Now a file that cannot take anything. `/dev/full` is a device that refuses every write, as a full disk would. Type this into `full.c` and predict before you run it: which of the three calls reports the failure?
+Work in `~/code/c`, after running `./trip` once so that `trip.txt` is there. Step 3 needs this program; type it into `full.c` now, and do not run it yet:
 
 ```c
 #include <stdio.h>
@@ -180,6 +176,9 @@ int main(void)
 }
 ```
 
+1. Write `nights.c`. It only reads: it opens `trip.txt`, prints each line with its number in front, as in `1: Kyoto 3`, and ends with `total 6 nights`. If the file cannot be opened, it says why with `perror` and returns 1. Build it with `make nights` and run it.
+2. Predict first: after `mv trip.txt away.txt`, what do `./nights` and then `echo $?` print? Try it, then move the file back.
+3. Now a file that cannot take anything. `/dev/full` is a device that refuses every write, as a full disk would. Read `full.c` and predict before you run it: which of its three calls, `fopen`, `fprintf` or `fclose`, reports the failure? Then run `make full` and `./full`.
 4. Change the destination and predict again. Make `order.c`, whose `main` has three lines: `printf("step 1\n");`, then `fprintf(stderr, "warning: low on tea\n");`, then `printf("step 2\n");`. Run `./order`. Then run `./order > all.txt 2>&1`, which sends both places into one file, and `cat all.txt`. In which order do the lines stand, each time?
 
 ```hint

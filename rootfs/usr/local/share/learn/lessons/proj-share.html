@@ -2,50 +2,118 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: sharing a bill</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Project: sharing a bill</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>print(4 &gt;= 4)</code> write? <span class="from">· A program that chooses</span></p><details><summary>show answer</summary><p>True</p></details></div><div class="quiz"><p>The third line of a Python file calls <code>pritn(&quot;x&quot;)</code>, a misspelt name. Lines 1 and 2 print normally and then the error appears. Why was the mistake not found before the program started? <span class="from">· What python does with your file</span></p><details><summary>show answer</summary><p>The line is well formed, so the check of form passes. A name is looked up only when its statement runs, and by then the lines above have already run. The error is a NameError, found at run time.</p></details></div><div class="quiz"><p>Which three of your own services start when you log in? <span class="from">· Services start and stop with runit</span></p><details><summary>show answer</summary><p>dbus (the session bus), pipewire (sound) and mpd (music), from ~/.config/service.</p></details></div><h2 id="idea">idea</h2>
-<p>There is nothing new here. You build one small program from what you know: <code>input</code>, <code>int</code>, numbers, an f-string and <code>if</code> with <code>else</code>.</p>
-<p>The program shares a bill. It asks for the bill and for the number of people. Each person pays the whole part. If something is left over, the first person adds it.</p>
-<p>Never type the whole program, then run it. Build it in three pieces and run after each one. When a run goes wrong, the bug is in the few lines you just typed.</p>
-<ol><li>Ask the two questions and turn the answers into numbers.</li><li>Work out what each pays and what is left over.</li><li>Print the answer, with an <code>if</code> for the left over.</li></ol>
-<p><code>//</code> and <code>%</code> are a pair: each share times the people, plus what is left, always gives the bill back. 3 times 3 is 9, and 1 more is 10. That is why the first person pays the share plus the left over: together, the people pay exactly the bill.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: sharing a bill</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program has <code>if age &gt;= 18:</code> with <code>print(&quot;open&quot;)</code> under it, and <code>else:</code> with <code>print(&quot;closed&quot;)</code>. What is printed for an age of exactly 18, and what would <code>&gt;</code> change? <span class="from">· A program that chooses</span></p><details><summary>show answer</summary><p>open, because <code>&gt;=</code> means &quot;at least&quot; and 18 is at least 18. With <code>&gt;</code> the condition would be False for 18, and the else block would print closed.</p></details></div><div class="quiz"><p>Which two steps does Python take for <code>total = total + 5</code>, in which order, and why is the line not nonsense? <span class="from">· A name for a value</span></p><details><summary>show answer</summary><p>First it works out the right side with the value <code>total</code> has now, then it moves the name <code>total</code> to the result. The equals sign is an instruction to name a value, not a claim that two sides are equal.</p></details></div><div class="quiz"><p>On Void, a kernel update has just finished and the PC was not restarted. Which kernel is running, and why can the new one not simply take over? <span class="from">· The kernel and its drivers</span></p><details><summary>show answer</summary><p>The old one. The kernel is loaded into memory once, when the PC starts, and it is the program that runs everything else, so it cannot be swapped while it runs. The new file on the disk is used at the next start.</p></details></div><h2 id="idea">idea</h2>
+<p>This lesson adds no new instruction. It adds a way of working. You build one small program from what you know, <code>input</code>, <code>int</code>, <code>//</code> and <code>%</code>, an f-string and <code>if</code> with <code>else</code>, and you build it so that you know at every moment whether it is right.</p>
+<p>The program shares a bill. It asks for the bill, in whole coins, and for the number of people. Each person pays the whole part. If coins are left over, it says how many, and that the first person adds them.</p>
+<p>Most programs have this shape: values come in, work is done on them, results go out. Naming the three parts before you type gives you the plan. In: two numbers. Work: a whole part and a remainder. Out: one line, and a second one that depends on the remainder.</p>
+<p>Then three habits, which matter more than this program.</p>
+<p>Work one case by hand first. A bill of 10 and 3 people: each pays 3, and 1 is left. Now you know what the screen must say, and a wrong answer cannot pass as a right one.</p>
+<p>Build in pieces, and run after each piece. Never type a whole program and then run it. When a run goes wrong after five new lines, the mistake is in those five lines. After fifty, it could be anywhere.</p>
+<p class="term"><dfn>scaffolding</dfn> a line, usually a <code>print</code>, that you add only to see what your names hold while you build, and take out again when the piece is proven.</p>
+<p>Choose cases that can break it. A program that works for the case you built it on has shown very little. Every block must be seen to run at least once, so an <code>if</code> with <code>else</code> needs two cases. And the edges need a look: what if nothing is left, if there are more people than coins, if someone answers 0?</p>
 <h2 id="example">example</h2>
-<p>Seven sweets shared between two friends:</p>
-<figure class="code"><figcaption>python</figcaption><pre>sweets = 7
-friends = 2
-print(sweets // friends)
-print(sweets % friends)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>3
-1</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim share.py</code>, press Enter, then <code>i</code>.</p>
-<p>Piece 1: two lines that ask <code>bill? </code> and <code>people? </code> and turn each answer into a number, then <code>print(bill, people)</code>. Press Esc, type <code>:wq</code>, press Enter. Run <code>python3 share.py</code>, answer 10, then 3. It prints <code>10 3</code>.</p>
-<p>Piece 2: open the file again. Type <code>Gdd</code> to delete the print line, then <code>o</code> for a new line. Work out <code>each</code> and <code>left</code>, and print them. Run it with 10 and 3: <code>3 1</code>.</p>
-<p>Piece 3: swap that print for the answer: <code>each pays 3</code>, then either <code>1 left over: the first one adds it</code> or <code>nothing left over</code>. After a line that ends with a colon, Neovim indents by itself; before <code>else</code>, press Backspace until the cursor is under the <code>i</code> of <code>if</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>bill = int(input(&quot;bill? &quot;)) is the first line. The test in piece 3 is if left &gt; 0:</pre></details>
-<details class="answer"><summary>show answer</summary><pre>share.py:
-
-bill = int(input(&quot;bill? &quot;))
+<p>The first piece only brings the values in and proves that they arrived as numbers. In <code>~/code/python</code>, write <code>share.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>bill = int(input(&quot;bill? &quot;))
 people = int(input(&quot;people? &quot;))
-each = bill // people
+print(bill + people)</pre></figure>
+<p>Run <code>python3 share.py</code> and answer 10, then 3:</p>
+<figure class="code"><figcaption>output</figcaption><pre>bill? 10
+people? 3
+13</pre></figure>
+<p>The last line is scaffolding, and it was chosen with care. <code>print(bill, people)</code> would show <code>10 3</code>, but it would show exactly the same if you had forgotten both <code>int</code> calls, because a string prints like a number. The sum cannot be fooled: for two numbers it is 13, and for two strings it would be <code>103</code>. A check is worth something only if it looks different when you are wrong.</p>
+<p>The second piece does the work. Delete the scaffolding line (<code>dd</code> with the cursor on it) and put three lines in its place:</p>
+<figure class="code"><figcaption>python</figcaption><pre>each = bill // people
 left = bill % people
-print(f&quot;each pays {each}&quot;)
-if left &gt; 0:
-    print(f&quot;{left} left over: the first one adds it&quot;)
-else:
-    print(&quot;nothing left over&quot;)
+print(each, left)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bill? 10
+people? 3
+3 1</pre></figure>
+<p>That matches the case worked by hand: 3 each, 1 left. The numbers are proven before a single word of the final wording is typed. The third piece, the wording and the choice, is the exercise.</p>
+<h2 id="deeper">deeper</h2>
+<p>Write down what every name holds after every line, for the answers 10 and 3. This table is what Python does, and you can make it on paper for any program:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> line                                bill  people  each  left
+ ----------------------------------  ----  ------  ----  ----
+ bill = int(input(&quot;bill? &quot;))          10
+ people = int(input(&quot;people? &quot;))      10      3
+ each = bill // people                10      3      3
+ left = bill % people                 10      3      3     1
 
-With 10 and 3 it prints:
-each pays 3
-1 left over: the first one adds it
+ check:  each * people + left   is   3 * 3 + 1   is   10, the bill</pre></figure>
+<p>The last row is the rule from the lesson on numbers: the whole part times the divider, plus the remainder, gives the first number back. Here it means that no coin is lost and none is invented. That is why the first person pays the share and the leftover: together, the people pay exactly the bill. A rule that must hold for every input is the best check a program can have, because it tests cases you never thought of.</p>
+<p>The program works in whole numbers on purpose. <code>10 / 3</code> is 3.3333333333333335, a sum nobody can pay, and the lesson on floats showed what happens to money kept that way. If the bill has cents, enter it in cents.</p>
+<p>Now look for the edges. With 9 and 3 nothing is left, so the <code>else</code> block runs: this is the second case every <code>if</code> needs. With 2 and 5, each pays 0 and 2 are left: true, and odd to read. With 10 and 0 the program stops on the line <code>each = bill // people</code> with a ZeroDivisionError. Both questions were asked first, because the lines above had already run.</p>
+<p>A program should not die of an answer it could have checked. The cure is an <code>if</code> around the work. A block may hold any statements, and so it may hold another <code>if</code>: the inner block is then indented twice, by eight spaces.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, on the <code>share.py</code> from the example.</p>
+<ol><li>Piece 3: swap the last <code>print</code> for the final wording. First <code>each pays 3</code>. Then, if something is left, <code>1 left over: the first one adds it</code>, and otherwise <code>nothing left over</code>. Run it with 10 and 3.</li><li>Predict the output for 9 and 3, then run it. Now both blocks have been seen to run.</li><li>Predict, then try: answer 10 and 0. Which line stops, and are both questions asked first?</li><li>Guard it. If <code>people</code> is 0 or less, print <code>nobody to share with</code>. Otherwise do everything else. The lines of the old program become the <code>else</code> block: in Neovim, <code>&gt;&gt;</code> indents the line under the cursor by one step, and <code>7&gt;&gt;</code> indents seven lines at once.</li><li>Change one thing: make it fair. When coins are left, as many people as there are coins pay one coin more. For 11 and 3 the program prints <code>2 pay 4, 1 pay 3</code>. Predict its line for 10 and 3 before you run it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The test in piece 3 is if left &gt; 0: and the two answers are
+f-strings. In step 5, left people pay each + 1, and the others,
+people - left of them, pay each.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. share.py after piece 3:
 
-With 9 and 3 it prints each pays 3, then nothing left over.</pre></details>
+   bill = int(input(&quot;bill? &quot;))
+   people = int(input(&quot;people? &quot;))
+   each = bill // people
+   left = bill % people
+   print(f&quot;each pays {each}&quot;)
+   if left &gt; 0:
+       print(f&quot;{left} left over: the first one adds it&quot;)
+   else:
+       print(&quot;nothing left over&quot;)
+
+   bill? 10
+   people? 3
+   each pays 3
+   1 left over: the first one adds it
+
+2. each pays 3
+   nothing left over
+
+3. Both questions are asked. Then:
+
+   ZeroDivisionError: division by zero
+
+   The report names the line each = bill // people. The two input
+   lines above it had already run.
+
+4. bill = int(input(&quot;bill? &quot;))
+   people = int(input(&quot;people? &quot;))
+   if people &lt;= 0:
+       print(&quot;nobody to share with&quot;)
+   else:
+       each = bill // people
+       left = bill % people
+       print(f&quot;each pays {each}&quot;)
+       if left &gt; 0:
+           print(f&quot;{left} left over: the first one adds it&quot;)
+       else:
+           print(&quot;nothing left over&quot;)
+
+   With 10 and 0 it prints: nobody to share with
+   The division is now inside the else block, so it runs only
+   when people is at least 1.
+
+5. Replace the print of each and the inner if with:
+
+       if left &gt; 0:
+           print(f&quot;{left} pay {each + 1}, {people - left} pay {each}&quot;)
+       else:
+           print(f&quot;each pays {each}&quot;)
+
+   10 and 3 gives: 1 pay 4, 2 pay 3
+   Check with the rule: 1 * 4 + 2 * 3 is 10, the bill.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does 10 // 3 give?</p><details><summary>show answer</summary><p>3</p></details></div>
-<div class="quiz"><p>What does 10 % 3 give?</p><details><summary>show answer</summary><p>1</p></details></div>
-<div class="quiz"><p>What turns the typed text &quot;10&quot; into the number 10?</p><details><summary>show answer</summary><p>int</p></details></div>
+<div class="quiz"><p>A Python program shares a bill with <code>each = bill // people</code> and <code>left = bill % people</code>. Which sum must give back the bill for every input, and what is it good for?</p><details><summary>show answer</summary><p><code>each * people + left</code>. The whole part times the divider, plus the remainder, always gives the first number back. Printing or testing that sum checks the program for every case, also those you did not think of.</p></details></div>
+<div class="quiz"><p>Why is it better to run a program after every few new lines than to type it all and run it once?</p><details><summary>show answer</summary><p>When a run goes wrong, the mistake is almost always in the lines added since the last good run. With small pieces that is a handful of lines to read; after one big run it could be anywhere.</p></details></div>
+<div class="quiz"><p>In Python, <code>bill</code> and <code>people</code> were read with <code>input</code>. To check that they hold numbers and not strings, why is <code>print(bill + people)</code> a better test than <code>print(bill, people)</code>?</p><details><summary>show answer</summary><p>For the answers 10 and 3, <code>print(bill, people)</code> shows <code>10 3</code> whether they are numbers or strings. The sum shows 13 for numbers and 103 for strings. A check is only useful if it looks different when something is wrong.</p></details></div>
+<div class="quiz"><p>A Python program asks two questions and then runs <code>each = bill // people</code>. The user answers 0 for people. What happens, on which line, and how is it prevented?</p><details><summary>show answer</summary><p>Both questions are asked, then the division stops the program with a ZeroDivisionError. Put the work in the <code>else</code> block of an <code>if people &lt;= 0:</code> test, so the division runs only for a number that can divide.</p></details></div>
+<div class="quiz"><p>A program has one <code>if</code> with an <code>else</code>. Why is one test run not enough to trust it?</p><details><summary>show answer</summary><p>One run goes through only one of the two blocks. The other block has never run, so a mistake in it has had no chance to show. Each block needs a case that reaches it.</p></details></div>
+<div class="quiz"><p>Why does a bill-sharing program use <code>//</code> and <code>%</code> on whole numbers and not <code>/</code>?</p><details><summary>show answer</summary><p><code>/</code> gives a float such as 3.3333333333333335, which nobody can pay and which is not exact. Whole numbers are exact: the whole part and the remainder together account for every coin.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>int</code>: <code>input</code> gives text, and <code>&quot;10&quot; // 3</code> stops with a TypeError. Wrap each <code>input</code> in <code>int(...)</code>.</li><li>One <code>=</code> in the <code>if</code> line: <code>if left = 0:</code> is a SyntaxError. Use <code>==</code> to compare, or <code>&gt;</code> as above.</li><li>Typing the whole program before the first run: a mistake could be anywhere. Run after each piece.</li></ul>
+<ul><li>Typing the whole program before the first run. A mistake could then be anywhere. Run after each piece.</li><li>Forgetting <code>int</code>. <code>input</code> gives text, and <code>&quot;10&quot; // 3</code> stops with a TypeError. Wrap each <code>input</code> in <code>int</code>.</li><li>Testing only the case you built on. 10 and 3 never reaches the <code>else</code> block and never divides by zero. Pick one case for each block and one for each edge.</li><li>Leaving scaffolding in. A stray <code>print(each, left)</code> confuses the reader of the output. Take each one out when its piece is proven.</li><li>Indenting the inner block by four spaces only. Inside an <code>else</code> block, the lines under an inner <code>if</code> need eight; with four, Python reports an IndentationError.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Plan a program as what comes in, what work is done, and what goes out.</li><li>Work one case by hand first, so you know the right answer before the program gives one.</li><li>Build in pieces and run after each; a check must look different when you are wrong.</li><li>Test every block and every edge, and guard the inputs that would stop the program.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: comparisons, the questions an <code>if</code> can ask.</p><button class="finish" data-id="proj-share" data-after="if-else"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: comparisons in full, the questions an <code>if</code> can ask and how to join them.</p><button class="finish" data-id="proj-share" data-after="if-else"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

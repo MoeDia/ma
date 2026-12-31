@@ -2,42 +2,88 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Notices, and the ones that ask</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 11 min</p><h1>Notices, and the ones that ask</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key locks the screen? <span class="from">· Locking the screen</span></p><details><summary>show answer</summary><p>Super+Escape</p></details></div><div class="quiz"><p>How do you close the launcher without starting anything? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>Press Esc.</p></details></div><h2 id="idea">idea</h2>
-<p>A notice is a small box in the top-right corner of the screen. A program sends it to tell you something: a drive is safe to pull out, a download finished. On this PC the program that draws them is fnott.</p>
-<p class="term"><dfn>notice</dfn> a short message a program shows in the top-right corner of the screen for a few seconds</p>
-<p class="term"><dfn>fnott</dfn> the program that draws notices on this PC</p>
-<p>Most notices just tell, then go. A normal notice stays for six seconds. A critical one, with a red frame, stays until you close it, because red means something is live or wrong. A click on a notice closes it.</p>
-<p>A few notices also ask. They carry actions, such as &quot;Open&quot; or &quot;Eject&quot;. fnott does not draw buttons for them. Instead, <code>fnottctl actions</code> opens the actions of the newest notice as a rofi list. Pick one with the arrows and <code>Enter</code>, the same as any other menu.</p>
-<p class="term"><dfn>action</dfn> a choice a notice offers, like Open or Eject; picking it tells the sending program what to do</p>
-<p><code>fnottctl</code> is the small command that controls fnott from a terminal:</p>
-<table class="keys"><tr><td><kbd>fnottctl actions</kbd></td><td>pick one of the newest notice&#x27;s actions in a rofi list</td></tr><tr><td><kbd>fnottctl dismiss</kbd></td><td>close the newest notice</td></tr><tr><td><kbd>fnottctl dismiss all</kbd></td><td>close every notice on screen</td></tr><tr><td><kbd>fnottctl list</kbd></td><td>show the numbers of the notices on screen</td></tr></table>
-<p>No key is bound to these: you type them when you need them. A notice that asks never acts by itself. Closing it without picking simply means &quot;no answer&quot;.</p>
-<p>You can send notices yourself with <code>notify-send</code>. That is useful in scripts, and it is how this lesson lets you practise.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Notices, and the ones that ask</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key locks the screen? <span class="from">· Locking the screen</span></p><details><summary>show answer</summary><p>Super+Escape</p></details></div><div class="quiz"><p>In this PC&#x27;s launcher you type <code>browser</code> and no row shows, although Firefox is installed. Why? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>The launcher matches the typed letters against the Name line of each desktop file and nothing else. Firefox&#x27;s name does not hold &quot;browser&quot;. Typing part of the name, such as <code>fox</code>, finds it.</p></details></div><h2 id="idea">idea</h2>
+<p>Programs often have something to tell you while you look at another window: a download finished, a drive is safe to pull out. The problem is where to say it. A program may draw only inside its own window, and a new window would push your work aside.</p>
+<p>So no program draws its own notice. Each one sends a short message to one program, fnott, and fnott draws them all in one place and one look.</p>
+<p class="term"><dfn>notice</dfn> a short message from a program, shown in a small box in the top-right corner of the screen</p>
+<p class="term"><dfn>fnott</dfn> the program that receives every notice on this PC and draws it</p>
+<p>The message travels on the session bus.</p>
+<p class="term"><dfn>session bus</dfn> a program that carries messages between the programs of your desktop; a program claims a name on it, and the others send to that name</p>
+<p>Three things in a notice decide how it behaves: its words, its urgency, and the actions it may carry.</p>
+<p class="term"><dfn>urgency</dfn> how much a notice matters: low, normal or critical; the sender chooses it</p>
+<p>On this PC a low or normal notice stays six seconds and goes. A critical one has a red frame and stays until you close it, because red means something is live or wrong. A click on a notice closes it.</p>
+<p class="term"><dfn>action</dfn> a choice a notice offers, such as Open or Eject; picking one sends its name back to the program that asked</p>
+<p>fnott draws no buttons. Its small control command, <code>fnottctl</code>, reaches the notices from a terminal:</p>
+<table class="keys"><tr><td><kbd>fnottctl list</kbd></td><td>the notices on screen, each with a number and its title</td></tr><tr><td><kbd>fnottctl actions</kbd></td><td>the actions of the first notice in that list, as a menu</td></tr><tr><td><kbd>fnottctl dismiss</kbd></td><td>close the first notice in that list</td></tr><tr><td><kbd>fnottctl dismiss all</kbd></td><td>close every notice on screen</td></tr></table>
+<p>The list is in order of weight, not of time: critical first, then normal, then low, and the oldest first inside each. The menu is the same kind as every other menu: the arrows choose, <code>Enter</code> takes, <code>Esc</code> closes.</p>
+<p>No key is bound to these commands. You type them in a terminal (<code>Super+Enter</code>). You can also send a notice yourself, with <code>notify-send</code>. The small scripts of this PC do that, and it is how this lesson lets you practise.</p>
 <h2 id="example">example</h2>
-<p>Send a critical notice that asks a question, and answer it from a second terminal.</p>
+<p>Send a critical notice that asks a question. Type this in a terminal and press <code>Enter</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>notify-send -u critical -A yes=Yes -A no=No &quot;Tea&quot; &quot;Put the kettle on?&quot;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>a notice with a red frame in the top-right corner: Tea / Put the kettle on?
-the terminal waits; it prints nothing yet</pre></figure>
-<p>In a second terminal (<code>Super+Enter</code>):</p>
-<table class="keys"><tr><td><kbd>fnottctl actions</kbd></td><td>a rofi list opens with two rows: Yes, No</td></tr><tr><td><kbd>Enter</kbd></td><td>Yes is chosen; the notice closes</td></tr></table>
+<p>A notice with a red frame appears in the top-right corner: Tea, and under it the question. The terminal shows no new prompt. It waits.</p>
+<p>Open a second terminal with <code>Super+Enter</code> and type:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>fnottctl list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1: Tea</pre></figure>
+<p>The number counts the notices since fnott started, so yours may differ. Now answer it:</p>
+<table class="keys"><tr><td><kbd>fnottctl actions</kbd></td><td>a menu opens with two rows: Yes, No</td></tr><tr><td><kbd>Enter</kbd></td><td>Yes is taken; the menu and the notice close</td></tr></table>
+<p>Look at the first terminal. It has printed one word and its prompt is back:</p>
 <figure class="code"><figcaption>output</figcaption><pre>yes</pre></figure>
-<p>The word <code>yes</code> appears in the first terminal: the name of the action you chose.</p>
+<p>Each part did one job. <code>-u critical</code> set the urgency, so the notice had the red frame and would have stayed all day. Each <code>-A</code> added one action: the word before <code>=</code> is its name, the word after is what the menu shows. An action makes <code>notify-send</code> wait for the answer, which is why the prompt stayed away. <code>fnottctl actions</code> asked fnott for the choices, fnott showed them as a menu, and the name of the chosen one, <code>yes</code>, went back to the sender, which printed it and ended.</p>
+<p>Now the case that surprises. Send three notices, one line at a time:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>notify-send -u critical &quot;one&quot;
+notify-send &quot;two&quot;
+notify-send -u critical &quot;three&quot;
+fnottctl list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2: one
+4: three
+3: two</pre></figure>
+<p>The numbers go on from the notice before. <code>two</code> is not second, though it was sent second. The list goes by urgency first, and <code>two</code> is only normal. If you were slow, <code>two</code> is missing: its six seconds ran out. Type <code>fnottctl dismiss</code> and it is <code>one</code> that closes: the oldest of the most urgent, not the newest notice. <code>fnottctl dismiss all</code> clears the rest.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow one notice from the sender to the screen:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> notify-send                 session bus                    fnott
+ (or any program)
+
+  &quot;show this&quot; ------------&gt;  who holds the name
+                             for notices?  ------------&gt;  draws the box
+                                                          starts its clock
+  prints yes  &lt;------------  passes it back  &lt;----------  &quot;yes was chosen&quot;
+  and ends                                                (or &quot;it closed&quot;)</pre></figure>
+<p>The sender never speaks to fnott by name. It sends to the name for notices on the bus, and the bus passes the message to whoever holds that name. This is why every program can send a notice without knowing which program draws them.</p>
+<p>It also explains something odd: right after you log in, fnott is not running at all. When the first notice arrives, the bus finds that nobody holds the name. It looks in a list of programs it may start, finds fnott there, starts it, and hands it the message. From then on fnott stays.</p>
+<p>The times are fnott&#x27;s own settings, in <code>~/.config/fnott/fnott.ini</code>. <code>default-timeout=6</code> is the six seconds. Under <code>[critical]</code> the same line says <code>0</code>, which means no clock at all. These are only defaults: a sender may name its own time, and then that one counts.</p>
+<p>A notice is not a window. Like the bar, it never takes the focus, so no key you press goes to it. That is the reason its actions are reached by a command and a menu: the menu is the thing that can take your keys.</p>
+<p>Two limits. A click closes a notice without showing its choices. And fnott keeps no history: when a notice has gone, there is nowhere to read it again. A sender that waited for an answer is told only that the notice closed.</p>
 <h2 id="exercise">exercise</h2>
-<p>Send yourself a normal notice that says &quot;stretch your legs&quot;, watch how long it stays, then send a critical one and close it from the terminal instead of with the mouse.</p>
-<details class="hint"><summary>show hint</summary><pre>`-u critical` makes a notice stay. One fnottctl command closes the newest notice.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>notify-send &quot;Break&quot; &quot;stretch your legs&quot;
-It shows in the top-right corner and goes by itself after about six seconds.
-notify-send -u critical &quot;Break&quot; &quot;stretch your legs&quot;
-It has a red frame and stays. Close it with:
-fnottctl dismiss
-(fnottctl dismiss all would close every notice at once.)</pre></details>
+<p>Use two terminals side by side.</p>
+<ol><li>Predict: how long does <code>notify-send &quot;Break&quot; &quot;stretch your legs&quot;</code> stay? Send it and count.</li><li>Send the same notice with <code>-u critical</code>. Close it from the terminal, not with the mouse.</li><li>Predict, then try: send <code>notify-send -u critical -A go=Go &quot;Walk&quot; &quot;Now?&quot;</code> in the first terminal. In the second, close it with <code>fnottctl dismiss</code> and never answer. What does the first terminal print, and does its prompt come back?</li><li>Change one thing: send it again and answer with <code>fnottctl actions</code>. What is printed now?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The urgency decides the time. In step 3 nothing was chosen, so there is no name to print; think about what the sender is still waiting for, and whether it is told when the notice closes.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. About six seconds: the notice is normal, and default-timeout is 6.
+
+2. notify-send -u critical &quot;Break&quot; &quot;stretch your legs&quot;
+   It has a red frame and stays. In the terminal:
+   fnottctl dismiss
+
+3. The first terminal prints nothing, and its prompt comes back.
+   fnott tells the sender that the notice closed. No action was
+   chosen, so there is no name to print. A notice that asks never
+   acts by itself: closing it means &quot;no answer&quot;.
+
+4. fnottctl actions shows one row, Go. Enter takes it, and the first
+   terminal prints
+   go
+   the name before the = sign, not the word the menu showed.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How long does a normal notice stay on this PC?</p><details><summary>show answer</summary><p>About six seconds.</p></details></div>
-<div class="quiz"><p>Which command shows the actions of the newest notice, as a rofi list?</p><details><summary>show answer</summary><p>fnottctl actions</p></details></div>
-<div class="quiz"><p>A red-framed notice has been on screen for a minute. Why is it still there?</p><details><summary>show answer</summary><p>It is critical: critical notices stay until you close them.</p></details></div>
+<div class="quiz"><p>On this PC a notice with a red frame has been on the screen for a minute, while others went after a few seconds. Why is it still there?</p><details><summary>show answer</summary><p>Its urgency is critical. Low and normal notices get six seconds; for critical ones fnott&#x27;s settings name no time at all, so it stays until you click it or type <code>fnottctl dismiss</code>.</p></details></div>
+<div class="quiz"><p>Why does no program on this PC draw its own notice box, and what does it do instead?</p><details><summary>show answer</summary><p>A program can draw only inside its own window, and a new window would push your work aside. So it sends a short message over the session bus, and one program, fnott, draws every notice in the same corner and the same look.</p></details></div>
+<div class="quiz"><p>Three notices are on the screen: a normal one sent first, a critical one sent second and a normal one sent third. Which one does <code>fnottctl dismiss</code> close, and why?</p><details><summary>show answer</summary><p>The critical one. Without a number, <code>fnottctl</code> acts on the first notice of its list, and the list goes by urgency first and age second: the oldest of the most urgent.</p></details></div>
+<div class="quiz"><p>You run <code>notify-send -A yes=Yes -A no=No &quot;Tea&quot; &quot;Now?&quot;</code> and the terminal shows no prompt. What is it waiting for, and what are the two ways it ends?</p><details><summary>show answer</summary><p>An action makes <code>notify-send</code> wait for the answer. If an action is chosen, it prints that action&#x27;s name (<code>yes</code> or <code>no</code>) and ends. If the notice is closed without a choice, it prints nothing and ends.</p></details></div>
+<div class="quiz"><p>Right after login, fnott is not running. What happens when a program sends the first notice?</p><details><summary>show answer</summary><p>The message goes to the name for notices on the session bus. Nobody holds that name yet, so the bus starts fnott, which is on its list of programs it may start, and hands it the message. The notice shows a moment later.</p></details></div>
+<div class="quiz"><p>Which command shows the choices of a notice that asks, on this PC?</p><details><summary>show answer</summary><p><code>fnottctl actions</code>. It opens the actions as a menu, because fnott draws no buttons and a notice never takes the keyboard.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for buttons on a notice: fnott shows none. Type <code>fnottctl actions</code> to see its choices.</li><li>Clicking a notice that asks, to answer it: a click closes it and never shows the list of choices. Use <code>fnottctl actions</code> first.</li><li>Waiting for a critical notice to go away: it never will by itself. Click it or type <code>fnottctl dismiss</code>.</li><li>Running <code>fnottctl actions</code> after the notice went: there is nothing left to answer. Act within six seconds, or ask the program again.</li></ul>
+<ul><li>Looking for buttons on a notice. fnott draws none: a notice is only words in a box. Type <code>fnottctl actions</code> to see its choices.</li><li>Clicking a notice that asks, to answer it. A click closes it and the choices never show; the sender is told only that it closed. Use <code>fnottctl actions</code> first.</li><li>Waiting for a critical notice to go away. It has no clock, so it never will. Click it or type <code>fnottctl dismiss</code>.</li><li>Expecting <code>fnottctl dismiss</code> to close the newest notice. It closes the first of the list: the most urgent, and the oldest of those. Give a number from <code>fnottctl list</code> to close another one, as in <code>fnottctl dismiss 3</code>.</li><li>Running <code>fnottctl actions</code> after the notice has gone. Nothing is left to answer, and fnott keeps no history. Ask the program again.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A program does not draw its notice. It sends a message on the session bus, and fnott draws every notice in the top-right corner.</li><li>Urgency decides the time: low and normal stay six seconds, critical stays until you close it.</li><li>An action sends its name back to the program that asked; closing the notice without choosing means no answer.</li><li><code>fnottctl</code> works on the most urgent, oldest notice unless you give a number from <code>fnottctl list</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the clipboard: what you copy is kept in a history, and <code>Super+V</code> brings it back.</p><button class="finish" data-id="when-a-notice-asks" data-after="lock-screen"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the clipboard: where a copy really waits until you paste it, and how this PC keeps every copy in a history that <code>Super+V</code> opens.</p><button class="finish" data-id="when-a-notice-asks" data-after="lock-screen"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

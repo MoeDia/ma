@@ -2,26 +2,75 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Menus for power, keys and time</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Menus for power, keys and time</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which chord opens the box that works sums? <span class="from">· Sums in the launcher</span></p><details><summary>show answer</summary><p>Super+D</p></details></div><div class="quiz"><p>On this PC, Esc closes an open menu but does nothing to most windows. What one rule explains both? <span class="from">· Six keys that carry you a long way</span></p><details><summary>show answer</summary><p>Esc is not in Sway&#x27;s list, so Sway passes it to whatever is in front. A menu treats Esc as &quot;close&quot;. An ordinary program receives it too and usually does nothing with it.</p></details></div><h2 id="idea">idea</h2>
-<p>Every menu on this PC is drawn by rofi, the same program as the launcher. Each is a square box with a short list. The chosen row has green text. <code>Up</code> and <code>Down</code> move, <code>Enter</code> does the chosen row, and <code>Esc</code> closes the menu without doing anything. Typing narrows only the launcher and the key list; in the other menus it picks nothing.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Menus for power, keys and time</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In this PC&#x27;s launcher, what decides whether Enter starts a program or works out a sum? <span class="from">· Sums in the launcher</span></p><details><summary>show answer</summary><p>Whether a row shows under the line. If a program&#x27;s name matches what was typed, Enter starts that program. If nothing matches, the line is handed to Qalculate and worked out.</p></details></div><div class="quiz"><p>On this PC, Esc closes an open menu but does nothing to most windows. What one rule explains both? <span class="from">· Six keys that carry you a long way</span></p><details><summary>show answer</summary><p>Esc is not in Sway&#x27;s list, so Sway passes it to whatever is in front. A menu treats Esc as &quot;close&quot;. An ordinary program receives it too and usually does nothing with it.</p></details></div><h2 id="idea">idea</h2>
+<p>The launcher starts programs. Some things you ask of the desktop are not programs to start but choices to make: sleep or restart, how many minutes, which screen to share. For those there are menus. rofi draws them all, so each is a framed box with a short list, and the chosen row is green. <code>Up</code> and <code>Down</code> move, <code>Enter</code> does the chosen row, and <code>Esc</code> closes the menu and does nothing.</p>
 <p>Four menus are worth knowing now:</p>
-<ul><li><strong>Power</strong>, <code>Super+Shift+E</code>: Lock, Sleep, Restart, Power off. The first row is chosen when it opens, so <code>Enter</code> right away locks the screen.</li><li><strong>Keys</strong>, <code>Super+/</code>, or Keys in the launcher: every key of the desktop, read from Sway&#x27;s own settings. Type a word to narrow it. It only shows; <code>Enter</code> and <code>Esc</code> both close it.</li><li><strong>Timer</strong>, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, or type any number of minutes and press <code>Enter</code>. What is left shows under the clock, and goes when the time is up. While a timer runs, the menu&#x27;s first row stops it. Start stopwatch starts it, and Stop stopwatch stops it; while it runs, its time shows under the clock too.</li><li><strong>Screen sharing</strong>: when a program, such as Firefox in a video call, asks to share your screen, a menu asks which screen. Pick it with <code>Enter</code>, or refuse with <code>Esc</code>.</li></ul>
-<p>The timer also takes a number you type: type <code>7</code> and press <code>Enter</code> for a 7-minute timer. What you type is never matched to a row, so <code>3</code> gives 3 minutes, not 30.</p>
+<ul><li><strong>Power</strong>, <code>Super+Shift+E</code>: Lock, Sleep, Restart, Power off. The first row is chosen when it opens, so <code>Enter</code> at once locks the screen.</li><li><strong>Keys</strong>, <code>Super+/</code>, or Keys in the launcher: every key of the desktop, under headings. Type a word to narrow it. It only shows: <code>Enter</code> and <code>Esc</code> both close it.</li><li><strong>Timer</strong>, a click on the clock, or Timer in the launcher: 5, 10, 15, 30 or 60 minutes, and the stopwatch.</li><li><strong>Screen sharing</strong>: it opens by itself when a program, such as Firefox in a video call, asks to share your screen. Pick the screen with <code>Enter</code>, or refuse with <code>Esc</code>.</li></ul>
+<p class="term"><dfn>timer</dfn> counts down from a number of minutes to zero; what is left shows under the clock, after a ↓</p>
+<p class="term"><dfn>stopwatch</dfn> counts up from zero until you stop it; its time shows under the clock, after a ↑</p>
+<p>The menus differ in what typing does, and each choice has a reason. In the launcher and the key list, typing narrows a long list. In the power menu typing does nothing at all: the rows answer only to the arrows, so a stray key can never choose Power off. In the timer the rows stay as they are while you type, and a typed number is taken as minutes: type <code>7</code> and press <code>Enter</code> for a 7-minute timer.</p>
+<p>While a timer runs, the menu&#x27;s first row is Stop timer. The last row starts the stopwatch, or stops it while it runs. Neither makes a sound or shows a notice at the end: the timer&#x27;s line leaves the bar when the time is up.</p>
 <h2 id="example">example</h2>
-<p>Set a short timer:</p>
-<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher</td></tr><tr><td><kbd>tim</kbd></td><td>Enter     the timer menu: 5, 10, 15, 30, 60 min, Start stopwatch</td></tr><tr><td><kbd>Down</kbd></td><td>Enter    10 minutes are set; the menu closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>10:00, counting down, under the clock; at the end it goes</pre></figure>
+<p>Set a timer and stop it again:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens</td></tr><tr><td><kbd>tim</kbd></td><td>one row shows: Timer</td></tr><tr><td><kbd>Enter</kbd></td><td>the timer menu opens beside the clock</td></tr><tr><td><kbd>Down</kbd></td><td>the green row moves from 5 min to 10 min</td></tr><tr><td><kbd>Enter</kbd></td><td>the menu closes; ↓10:00 shows under the clock</td></tr><tr><td><kbd>click the clock</kbd></td><td>the menu opens; its first row is now Stop timer</td></tr><tr><td><kbd>Enter</kbd></td><td>the menu closes; the ↓ line is gone</td></tr></table>
+<p>The menu opened beside the clock both times, whether the launcher or a click asked for it. The first <code>Enter</code> took the green row, 10 min. While the timer ran, the menu had one row more, on top, and because the first row is the chosen one when a menu opens, <code>Enter</code> alone stopped the timer.</p>
+<p>Now the case that surprises. Open the menu and type a number:</p>
+<table class="keys"><tr><td><kbd>click the clock</kbd></td><td>the timer menu opens; 5 min is green</td></tr><tr><td><kbd>3</kbd></td><td>a 3 shows in the line; every row is still there</td></tr><tr><td><kbd>Enter</kbd></td><td>↓3:00 shows under the clock</td></tr></table>
+<p>In the launcher, typing <code>3</code> would have narrowed the list to the rows that hold a 3, and <code>Enter</code> would have taken <code>30 min</code>. Here the rows did not narrow, and the timer runs for 3 minutes. In this menu what you type is never matched against the rows. It is read as a number of minutes, and it wins over the green row. Stop the timer as before.</p>
+<h2 id="deeper">deeper</h2>
+<p>The timer looks like a program that counts down. No program counts.</p>
+<p>When you choose 10 minutes, the menu writes down one thing and ends: the moment at which the timer is over. The clock on the bar wakes every second in any case, to show the time. Each time, it also looks for that note. If the note is there, the clock subtracts the present moment from it and shows the difference.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the timer menu                    the clock on the bar
+ &quot;10 min&quot;, Enter                   (wakes every second)
+        |                                   |
+        v                                   v
+ writes one note:                  reads the note:
+ &quot;over at 2:32:05 PM&quot;  ---------&gt;  2:32:05 PM - now = 9:59
+ and ends                          shows  ↓9:59</pre></figure>
+<p>From that one fact you can predict what the timer does in cases this lesson has not shown. It costs nothing while it runs, because nothing runs. It does not care which windows are open, or whether any are. A new timer replaces the old one, because there is one note. And time asleep counts: set 30 minutes, let the PC sleep for 40, and on waking the clock finds a moment that has passed, and shows nothing. The note is kept in memory, not on the disk, so a restart or a power off clears it.</p>
+<p>The stopwatch is the same idea turned round. Its note holds the moment it was started, and the clock shows the present moment minus that one.</p>
+<p>This is the pattern of the key list and of the launcher&#x27;s list once more: one small true record, read by whatever needs it, at the moment it is needed.</p>
+<p>The screen sharing menu shows who is in charge of the screen. Firefox cannot take your screen for a call. It asks the desktop, and the desktop asks you, with a menu that Firefox does not draw and cannot answer. <code>Esc</code> there is a refusal that the program has to accept.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open the power menu and move the chosen row to Power off without pressing <code>Enter</code>. Close it with <code>Esc</code>. Then open the key list and find which key opens Bluetooth.</p>
-<details class="hint"><summary>show hint</summary><pre>In the key list, type blue.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+Shift+E, then Down three times reaches Power off; Esc closes the menu and nothing happens. In the key list, typing blue leaves the line for Super+Shift+B, which opens bluetui.</pre></details>
+<ol><li>Open the power menu with <code>Super+Shift+E</code>. Predict first: which row is green? Press the keys <code>p</code> and <code>r</code>, and predict what they do. Move to Power off with <code>Down</code>, but do not press <code>Enter</code>. Press <code>Esc</code>.</li><li>Open the key list and find the key that opens Bluetooth.</li><li>Click the clock, type <code>2</code> and press <code>Enter</code>. Then open the menu again and start the stopwatch. Predict first: what stands under the clock now?</li><li>Change one thing: open the menu, type <code>0</code> and press <code>Enter</code>. Predict what happens. Then stop the timer and the stopwatch.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In the key list, type blue. The timer reads what you type as
+minutes, from 1 upwards. Start stopwatch is the last row; Up
+from the first row goes round to it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Lock is green: the first row is always the chosen one. The
+   letters do nothing, because this menu answers only to the
+   arrows. Down three times reaches Power off. Esc closes the
+   menu and nothing happens.
+
+2. Super+/, then type blue. One row is left:
+
+   Super+Shift+B   bluetooth
+
+   Esc closes the list.
+
+3. A 2-minute timer, then the stopwatch. Under the clock stand
+   two lines, such as
+
+   ↓1:41
+   ↑0:07
+
+   The numbers differ with how fast you were.
+
+4. Nothing changes: 0 is not a number of minutes, so the menu
+   closes and the timer goes on. To stop both: click the clock
+   and press Enter on Stop timer, the first row; click it again,
+   move to Stop stopwatch, the last row, and press Enter.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which row is chosen when the power menu opens?</p><details><summary>show answer</summary><p>Lock, the first row.</p></details></div>
-<div class="quiz"><p>Where do you find the timer?</p><details><summary>show answer</summary><p>Click the clock, or start Timer from the launcher.</p></details></div>
-<div class="quiz"><p>How do you stop the stopwatch?</p><details><summary>show answer</summary><p>Open Timer again and pick Stop stopwatch; its time leaves the bar.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s power menu typing a letter does nothing, while in the launcher typing narrows the list. Why was the power menu made to ignore typing?</p><details><summary>show answer</summary><p>Its rows end the session or turn the PC off. If typing could choose a row, a stray key followed by Enter could pick Power off. With the arrows alone, a row is only ever chosen on purpose.</p></details></div>
+<div class="quiz"><p>On this PC a 30-minute timer is set, and then the PC sleeps for 40 minutes. What does the bar show after waking, and why?</p><details><summary>show answer</summary><p>No timer line. The timer is one stored moment at which it is over, and the clock shows that moment minus the present. After 40 minutes the moment has passed, so there is nothing left to show.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s timer menu you type 3 and press Enter while the row <code>30 min</code> is on the screen. How long does the timer run, and why?</p><details><summary>show answer</summary><p>Three minutes. In the timer menu typing is never matched against the rows; it is read as a number of minutes and wins over the chosen row.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s timer shows what is left under the clock, second by second, yet no program is counting down. How is that possible?</p><details><summary>show answer</summary><p>The menu stores the moment the timer ends. The clock, which wakes every second anyway, subtracts the present moment from the stored one and shows the difference.</p></details></div>
+<div class="quiz"><p>A video call in Firefox asks to share this PC&#x27;s screen, and a menu appears. What happens if you press Esc, and who drew the menu?</p><details><summary>show answer</summary><p>Nothing is shared. The desktop drew the menu, not Firefox: a program must ask the desktop for the screen, and the desktop asks you. Esc is a refusal.</p></details></div>
+<div class="quiz"><p>Which row is chosen when this PC&#x27;s power menu opens, and what does Enter do at that moment?</p><details><summary>show answer</summary><p>Lock, the first row, so Enter locks the screen. The mildest choice is first, and Power off is last.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Enter</code> in the power menu just to look: the screen locks. Use <code>Esc</code> to leave.</li><li>Typing a word in the power menu to find a row: typing does nothing there. Use <code>Up</code> and <code>Down</code>.</li><li>Choosing Restart or Power off with unsaved work: programs close without asking. Save first.</li></ul>
+<ul><li>Pressing <code>Enter</code> in the power menu to see what happens. The first row is Lock, so the screen locks. Leave with <code>Esc</code>.</li><li>Typing a word in the power menu to find a row. Typing does nothing there, by design. Use <code>Up</code> and <code>Down</code>.</li><li>Waiting for a sound when the timer ends. There is none, and no notice: its line leaves the bar. Glance at the bar, or keep the timer for things where a glance is enough.</li><li>Setting a second timer and expecting two. There is one stored moment, so the new timer replaces the old. The stopwatch is separate and can run beside it.</li><li>Choosing Restart or Power off with unsaved work. Programs are closed without asking. Save first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A menu is a short list drawn by rofi: arrows move, <code>Enter</code> does the green row, <code>Esc</code> leaves.</li><li>The power menu answers only to the arrows, so no stray key can choose a row.</li><li>The timer menu reads a typed number as minutes; the rows are 5, 10, 15, 30 and 60 minutes and the stopwatch.</li><li>A timer is one stored moment that the clock subtracts from: nothing runs, sleep counts, and a restart clears it.</li><li>A program must ask the desktop to share the screen, and the desktop asks you.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: why every list on this PC works the same way, and the keys they share.</p><button class="finish" data-id="menus" data-after="calculator"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: what all the menus have in common, and the one small rule set that makes them close and replace each other in the same way.</p><button class="finish" data-id="menus" data-after="calculator"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

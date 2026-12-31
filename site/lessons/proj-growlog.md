@@ -110,16 +110,14 @@ valgrind's summary will say `5 allocs` for 14 lines, though you count three. The
 ## exercise
 First predict: the file has 14 lines, and room comes as 4 and then doubles. How much room is there at the end, and how many times was `realloc` called?
 
-1. Make the folder and the data. `printf` repeats its pattern for each word, so this writes 14 lines:
+Make the folder and the data. `printf` repeats its pattern for each word, so the second line writes 14 lines:
 
 ```bash
 mkdir -p ~/code/projects/growlog && cd ~/code/projects/growlog
 printf '%s\n' 25 30 0 25 28 30 25 30 30 0 25 28 30 30 > fortnight.txt
 ```
 
-2. Pieces 1 and 2. Write `minutes.h` with its include guard, `struct log` (an `int *days`, an `int count`, an `int room`), and three declarations: `bool log_add(struct log *l, int minutes);`, `int log_total(const struct log *l);` and `void log_free(struct log *l);`. Write the three bodies in `minutes.c`. `log_add` grows as `room.c` does and returns `false` when `realloc` fails. `log_free` frees the block and sets all three fields back to nothing.
-3. Piece 3. In `days.c`, start with `struct log l = {0};`. Read lines from `stdin`. A line that is not a number gets a complaint on `stderr` and is skipped. If `log_add` fails, say so with `perror`, free the log and return 1. At the end print the two lines shown below, then free.
-4. Piece 4. Save this as `Makefile`, each recipe line starting with a Tab:
+Piece 4 first, because it is given. Save this as `Makefile`, each recipe line starting with a Tab:
 
 ```text
 CC = gcc
@@ -140,16 +138,14 @@ clean:
 .PHONY: clean
 ```
 
-5. Run `make`, then `./days < fortnight.txt`. It must print:
+Then the steps:
 
-```text
-14 days, room for 16
-total 336 minutes
-```
-
-6. Predict, then try two more inputs: `./days < /dev/null`, a file with nothing in it, and `printf '25\nrest\n30\n' | ./days`.
-7. Look inside. Run `gdb -q ./days`, then `break log_add` and `run < fortnight.txt`. Type `print *l`, then `continue` four times, then `print *l` and `print *l->days@l->count`. Which of the two addresses you see is on the stack, and which on the heap?
-8. Break it on purpose. Predict how many bytes will be lost, then delete the `log_free` line before `return 0`, run `make` and `valgrind --leak-check=full ./days < fortnight.txt`. Put the line back afterwards.
+1. Pieces 1 and 2. Write `minutes.h` with its include guard, `struct log` (an `int *days`, an `int count`, an `int room`), and three declarations: `bool log_add(struct log *l, int minutes);`, `int log_total(const struct log *l);` and `void log_free(struct log *l);`. Write the three bodies in `minutes.c`. `log_add` grows as `room.c` does and returns `false` when `realloc` fails. `log_free` frees the block and sets all three fields back to nothing.
+2. Piece 3. In `days.c`, start with `struct log l = {0};`. Read lines from `stdin`. A line that is not a number gets a complaint on `stderr` and is skipped. If `log_add` fails, say so with `perror`, free the log and return 1. At the end print the count and the room, then the total, then free.
+3. Run `make`, then `./days < fortnight.txt`. It must print two lines: `14 days, room for 16`, then `total 336 minutes`.
+4. Predict, then try two more inputs: `./days < /dev/null`, a file with nothing in it, and `printf '25\nrest\n30\n' | ./days`.
+5. Look inside. Run `gdb -q ./days`, then `break log_add` and `run < fortnight.txt`. Type `print *l`, then `continue` four times, then `print *l` and `print *l->days@l->count`. Which of the two addresses you see is on the stack, and which on the heap?
+6. Break it on purpose. Predict how many bytes will be lost, then delete the `log_free` line before `return 0`, run `make` and `valgrind --leak-check=full ./days < fortnight.txt`. Put the line back afterwards.
 
 ```hint
 Room goes 4, 8, 16. One int is 4 bytes. In days.c the reading loop is the one from room.c, with log_add in place of the growing code. In gdb, `*l` follows the pointer and shows the struct, and `*l->days@l->count` shows count values starting at days.
@@ -238,20 +234,20 @@ int main(void)
     return 0;
 }
 
-6. From /dev/null: "0 days, room for 0" and "total 0 minutes". No
+4. From /dev/null: "0 days, room for 0" and "total 0 minutes". No
    line was read, log_add never ran, and log_free freed nullptr,
    which is allowed. With the word in the middle: "not a number:
    rest" on stderr, then "2 days, room for 4" and "total 55
    minutes".
 
-7. The first print shows {days = 0x0, count = 0, room = 0}. After
+5. The first print shows {days = 0x0, count = 0, room = 0}. After
    four more stops: {days = 0x55555555a2b0, count = 4, room = 4}
    and {25, 30, 0, 25}. The breakpoint line shows l=0x7fffffffdd80:
    that is the struct, in main's frame on the stack, high in
    memory. The value of days is the block on the heap, low in
    memory. The exact numbers may differ on your PC.
 
-8. 64 bytes: room for 16 ints of 4 bytes. valgrind says
+6. 64 bytes: room for 16 ints of 4 bytes. valgrind says
 
    64 bytes in 1 blocks are definitely lost in loss record 1 of 1
       at 0x484FC7C: realloc (vg_replace_malloc.c:1801)

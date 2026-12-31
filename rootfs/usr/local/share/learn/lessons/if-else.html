@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A program that chooses</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>A program that chooses</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What type of value does <code>input</code> give back? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p>A string, even when the user types digits.</p></details></div><div class="quiz"><p>A Python program stops with <code>NameError: name &#x27;Hello&#x27; is not defined</code> on the line <code>print(Hello)</code>. What was most likely forgotten, and why does Python speak of a name? <span class="from">· The first thing the machine says for you</span></p><details><summary>show answer</summary><p>The quotes. Without them a word is not text: Python takes it for a name it should already know, finds none called <code>Hello</code>, and stops. <code>print(&quot;Hello&quot;)</code> prints the text.</p></details></div><div class="quiz"><p>A kernel update finished. Is the new kernel running? <span class="from">· Updates happen when you ask</span></p><details><summary>show answer</summary><p>No. It runs after a restart; uname -r shows the running one.</p></details></div><h2 id="idea">idea</h2>
-<p>Until now every line ran, every time. <code>if</code> runs some lines only when a condition is true. <code>else</code> gives the lines for when it is not.</p>
-<p class="term"><dfn>condition</dfn> a question with a yes or no answer, such as age &gt;= 18.</p>
-<p>Python writes yes as <code>True</code> and no as <code>False</code>. <code>&gt;=</code> asks &quot;at least&quot;, <code>&gt;</code> asks &quot;more than&quot;, and <code>==</code> asks &quot;equal&quot;.</p>
-<p class="term"><dfn>indented block</dfn> the indented lines under a line that ends with a colon; they run together, or not at all.</p>
-<p>The <code>if</code> line ends with a colon. The lines that belong to it are indented by four spaces. The indent is not decoration: it is how Python knows where the block ends. Exactly one of the two blocks runs, never both, and the lines after them run either way.</p>
-<p>One <code>=</code> puts a value into a variable. Two, <code>==</code>, ask whether two values are equal.</p>
-<p>A condition is worked out to a value, <code>True</code> or <code>False</code>, just as <code>2 + 3</code> is worked out to 5. You can print it. At an <code>if</code>, Python checks the condition, jumps to the block whose turn it is, and carries on after it.</p>
+<main><article><p class="label">programming · 22 min</p><h1>A program that chooses</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, the user types 5 at <code>n = input(&quot;? &quot;)</code>. What does <code>print(n * 2)</code> show, and why? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p>55. <code>input</code> always gives back a string, here &quot;5&quot;, and a string times 2 is the string twice. <code>int(input(&quot;? &quot;))</code> would make it a number, and the line would print 10.</p></details></div><div class="quiz"><p>The third line of a Python file calls <code>pritn(&quot;x&quot;)</code>, a misspelt name. Lines 1 and 2 print normally and then the error appears. Why was the mistake not found before the program started? <span class="from">· What python does with your file</span></p><details><summary>show answer</summary><p>The line is well formed, so the check of form passes. A name is looked up only when its statement runs, and by then the lines above have already run. The error is a NameError, found at run time.</p></details></div><div class="quiz"><p>Why does the lock script on this PC send <code>lights soon</code> 3 seconds before it turns the monitor off? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>The cooler display cannot be switched off at once. It goes dark 3 seconds after the last temperature it receives, so the temperatures stop 3 seconds early and everything goes dark at the same moment.</p></details></div><h2 id="idea">idea</h2>
+<p>Every program so far ran every one of its lines, from the top down, the same way each time. Now that a program can read an answer, that is not enough: a door opens for one age and stays closed for another. The program must be able to skip lines, depending on a value.</p>
+<p class="term"><dfn>condition</dfn> an expression that is worked out to <code>True</code> or <code>False</code>, such as <code>age &gt;= 18</code>. It is a question about values with a yes or no answer.</p>
+<p>A condition is built with a comparing sign. <code>&gt;=</code> asks &quot;at least&quot; and <code>&gt;</code> asks &quot;more than&quot;. <code>&lt;</code> asks &quot;less than&quot; and <code>&lt;=</code> asks &quot;at most&quot;. <code>==</code> asks &quot;equal&quot; and <code>!=</code> asks &quot;not equal&quot;. Mind the two equals signs: one <code>=</code> is an assignment, two ask a question.</p>
+<p class="term"><dfn>block</dfn> a run of lines indented by the same amount under a line that ends with a colon. The lines of a block are run together, or skipped together.</p>
+<p><code>if</code> is a statement that holds other statements. Python runs it in three steps. First it works out the condition. If the value is <code>True</code>, it runs the block under <code>if</code> and skips the block under <code>else</code>. If it is <code>False</code>, it skips the first block and runs the one under <code>else</code>. Either way it then goes on with the first line after the whole thing. Exactly one of the two blocks runs, never both and never neither.</p>
+<p>The indent is how Python knows what belongs to the block: four spaces at the start of each of its lines. The first line that is back at the old indent ends the block. Nothing else marks the end. So the spaces at the start of a line carry meaning in Python: moving a line in or out changes what the program does.</p>
+<p>For more than two ways, <code>elif</code> adds another condition between <code>if</code> and <code>else</code>. Python tests the conditions from the top and runs the block of the first one that is true. The rest are not even looked at. <code>else</code> needs no condition: it takes whatever is left, and it may be left out.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, write <code>gate.py</code>, a door that opens from 18:</p>
+<p>In <code>~/code/python</code>, write <code>gate.py</code>, a door that opens from 18. After a line that ends with a colon, Neovim indents the next line by itself. When you type <code>else:</code>, it moves that line back under the <code>if</code>. To end a block yourself, press Backspace once at the start of the new line.</p>
 <figure class="code"><figcaption>python</figcaption><pre>age = 15
 if age &gt;= 18:
     print(&quot;open&quot;)
@@ -21,35 +21,82 @@ print(&quot;bye&quot;)</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 gate.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>closed
 bye</pre></figure>
-<p>A condition is a value too:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;age = 15; print(age &gt;= 18, type(age &gt;= 18))&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>False &lt;class &#x27;bool&#x27;&gt;</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, guess True or False for <code>3 &gt; 3</code>, <code>3 &gt;= 3</code> and <code>&quot;a&quot; == &quot;a&quot;</code>. Check each with <code>python3 -c &#x27;print(3 &gt; 3)&#x27;</code> and so on.</p>
-<p>Then write <code>door.py</code> in <code>~/code/python</code>. Read a number with <code>input</code> and <code>int</code>, as <code>tea.py</code> did, and keep it in <code>age</code>. If it is 18 or more, print <code>open</code>. Otherwise print <code>closed</code>. Run it three times: it waits without a question, so type 5, then 18, then 40. Say what you expect before each.</p>
-<p>Last, add a third choice. Between <code>if</code> and <code>else</code>, an <code>elif</code> line asks another condition, and is checked only if the first was false. Print <code>soon</code> for 16 and 17.</p>
-<details class="hint"><summary>show hint</summary><pre>The condition for open is age &gt;= 18. Four spaces before each print. elif age &gt;= 16: goes between the if block and else.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>3 &gt; 3 is False, 3 &gt;= 3 is True, &quot;a&quot; == &quot;a&quot; is True.
-
-door.py:
-
-age = int(input())
-if age &gt;= 18:
-    print(&quot;open&quot;)
-elif age &gt;= 16:
+<p>Follow the lines that ran: 1, then 2, where <code>15 &gt;= 18</code> was worked out to <code>False</code>, then 5, then 6. Line 3 was skipped. Line 6 has no indent, so it belongs to neither block and runs whatever the answer was. Change line 1 to <code>age = 20</code> and the lines are 1, 2, 3, 6: <code>open</code>, then <code>bye</code>.</p>
+<p>Now the case that surprises. Write <code>chain.py</code> with three ways, and predict what it prints for 40:</p>
+<figure class="code"><figcaption>python</figcaption><pre>age = 40
+if age &gt;= 16:
     print(&quot;soon&quot;)
+elif age &gt;= 18:
+    print(&quot;open&quot;)
 else:
-    print(&quot;closed&quot;)
+    print(&quot;closed&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>soon</pre></figure>
+<p>A person of 40 is told <code>soon</code>. Both conditions are true for 40, but Python took the first true one and never looked at the second. No age can ever reach <code>open</code> here, because every number that is at least 18 is also at least 16. In a chain, the order of the tests is part of the logic: put the narrowest test first.</p>
+<h2 id="deeper">deeper</h2>
+<p>The corrected chain, with a question in front and a goodbye after it, drawn as the paths a run can take:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>              age = int(input(&quot;age? &quot;))
+                        |
+                 age &gt;= 18 ? --- True ---&gt; print(&quot;open&quot;) ----+
+                        | False                              |
+                 age &gt;= 16 ? --- True ---&gt; print(&quot;soon&quot;) ----+
+                        | False                              |
+                        +----------------&gt; print(&quot;closed&quot;) --+
+                                                             |
+                                          print(&quot;bye&quot;) &lt;-----+</pre></figure>
+<p>Every run goes down exactly one of the three paths, and all three meet again at the line after the chain. The program still only moves downwards through the file. <code>if</code> lets it skip lines; it never goes back.</p>
+<p>A condition is an ordinary expression, and its value is of a type of its own, <code>bool</code>, which has only the two values <code>True</code> and <code>False</code>. You can print it or give it a name:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;age = 15; adult = age &gt;= 18; print(adult, type(adult))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>False &lt;class &#x27;bool&#x27;&gt;</pre></figure>
+<p>Indentation is part of the form of a program, so it is checked in the first pass, before anything runs. A block that is missing, or a line whose indent matches nothing above it, is an IndentationError, and not one line runs. But a line with the wrong indent can still make a well formed program. Then there is no error at all: the line belongs to another block, or to none, and runs at the wrong times. Only reading the indents shows it.</p>
+<p>Two <code>if</code> statements in a row are not the same as <code>if</code> with <code>elif</code>. Each <code>if</code> starts a new decision, and each is tested. For 40, <code>if age &gt;= 16:</code> and then a second <code>if age &gt;= 18:</code> run both blocks. <code>elif</code> belongs to the <code>if</code> above it and is only tested when everything before it was false.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict <code>True</code> or <code>False</code> for <code>3 &gt; 3</code>, <code>3 &gt;= 3</code> and <code>&quot;a&quot; == &quot;a&quot;</code>. Check each with <code>python3 -c &#x27;print(3 &gt; 3)&#x27;</code> and so on.</li><li>Write <code>door.py</code>. Ask <code>age? </code> and convert the answer to a number. If it is 18 or more, print <code>open</code>. Otherwise print <code>closed</code>. After that, with no indent, print <code>bye</code>. Run it three times, with 5, 18 and 40, and say what you expect before each.</li><li>Add a third way: print <code>soon</code> for 16 and 17. Predict the output for 17 and for 18, then try both.</li><li>Change one thing: indent the line <code>print(&quot;bye&quot;)</code> by four spaces. Predict what the program prints for 40 and for 5, then try both.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The test for open is age &gt;= 18. The new test goes between the if
+block and else, as elif age &gt;= 16: and it must come second. In step
+4, ask which block the line belongs to now.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. False, True, True. 3 is not more than 3, but it is at least 3.
 
-5 gives closed, 18 gives open, 40 gives open, 16 and 17 give soon.
-18 or more is open, so 18 itself counts: the sign is &gt;=, not &gt;.</pre></details>
+2. door.py:
+
+   age = int(input(&quot;age? &quot;))
+   if age &gt;= 18:
+       print(&quot;open&quot;)
+   else:
+       print(&quot;closed&quot;)
+   print(&quot;bye&quot;)
+
+   5 gives closed, 18 gives open, 40 gives open, and each run ends
+   with bye. 18 itself counts, because the sign is &gt;= and not &gt;.
+
+3. age = int(input(&quot;age? &quot;))
+   if age &gt;= 18:
+       print(&quot;open&quot;)
+   elif age &gt;= 16:
+       print(&quot;soon&quot;)
+   else:
+       print(&quot;closed&quot;)
+   print(&quot;bye&quot;)
+
+   17 gives soon, 18 gives open. For 18 both tests would be true;
+   the first one wins, which is why the test for 18 comes first.
+
+4. For 40 it prints open and nothing more. For 5 it prints closed,
+   then bye. The line now belongs to the else block, so it runs
+   only when that block runs. Python reports no error: the program
+   is well formed, it only says something different.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>print(4 &gt;= 4)</code> write?</p><details><summary>show answer</summary><p>True</p></details></div>
-<div class="quiz"><p>What does <code>print(5 &gt; 5)</code> write?</p><details><summary>show answer</summary><p>False</p></details></div>
-<div class="quiz"><p>How does Python know which lines belong to an <code>if</code>?</p><details><summary>show answer</summary><p>They are indented under it.</p></details></div>
+<div class="quiz"><p>A Python program has <code>if age &gt;= 18:</code> with <code>print(&quot;open&quot;)</code> under it, and <code>else:</code> with <code>print(&quot;closed&quot;)</code>. What is printed for an age of exactly 18, and what would <code>&gt;</code> change?</p><details><summary>show answer</summary><p>open, because <code>&gt;=</code> means &quot;at least&quot; and 18 is at least 18. With <code>&gt;</code> the condition would be False for 18, and the else block would print closed.</p></details></div>
+<div class="quiz"><p>A Python chain tests <code>if age &gt;= 16:</code> first and <code>elif age &gt;= 18:</code> second. What runs for an age of 40, and why?</p><details><summary>show answer</summary><p>Only the first block. Python tests the conditions from the top and runs the block of the first true one; the others are never looked at. The block for 18 can never run, so the narrower test must come first.</p></details></div>
+<div class="quiz"><p>In a Python program, a line that should run only when a condition is true runs every time, and there is no error. What is the likely cause?</p><details><summary>show answer</summary><p>The line is not indented under the <code>if</code>, so it is not part of the block. It stands after the whole <code>if</code> statement and runs whatever the condition was.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>age = 18</code> and <code>age == 18</code>?</p><details><summary>show answer</summary><p>One equals sign is an assignment: it makes the name <code>age</code> refer to 18. Two ask a question: is the value of <code>age</code> equal to 18? The answer is True or False, and nothing is changed.</p></details></div>
+<div class="quiz"><p>For a value that makes both conditions true, how many blocks run with two separate Python <code>if</code> statements, and how many with <code>if</code> followed by <code>elif</code>?</p><details><summary>show answer</summary><p>Two with separate <code>if</code> statements, because each is its own decision and each is tested. One with <code>if</code> and <code>elif</code>: an <code>elif</code> is tested only when everything above it in the chain was false.</p></details></div>
+<div class="quiz"><p>Python refuses a file with an IndentationError on line 8, and the <code>print</code> on line 1 did not run either. Why?</p><details><summary>show answer</summary><p>Indentation is part of the form of a program. Python checks the form of the whole file before it runs anything, so a mistake of form anywhere stops the run before the first line.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>One <code>=</code> in a condition: <code>if age = 18:</code> is an error. Compare with <code>==</code>.</li><li>A missing colon at the end of the <code>if</code>, <code>elif</code> or <code>else</code> line. Python stops with a SyntaxError.</li><li>Uneven indents. Every line of a block starts with the same four spaces.</li></ul>
+<ul><li>One <code>=</code> in a condition: <code>if age = 18:</code> is a SyntaxError, and Python asks whether you meant <code>==</code>. One sign assigns, two compare.</li><li>A missing colon at the end of an <code>if</code>, <code>elif</code> or <code>else</code> line. Python reports <code>SyntaxError: expected &#x27;:&#x27;</code>.</li><li>Uneven indents. Every line of a block starts with the same four spaces; one with three or five is an IndentationError.</li><li>Testing the wide case first in a chain. The narrow case below it can never run. Order the tests from narrow to wide.</li><li>Writing a second <code>if</code> where <code>elif</code> was meant. Both blocks can then run for one value.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A condition is an expression with the value <code>True</code> or <code>False</code>.</li><li><code>if</code> runs its block when the condition is true and <code>else</code> runs its block when it is not: exactly one of the two.</li><li>A block is the lines indented under a colon; the indent alone decides what belongs to it.</li><li>In a chain with <code>elif</code>, the first true condition wins and the rest are skipped.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that shares a bill, using input, numbers and <code>if</code>.</p><button class="finish" data-id="if-else" data-after="input"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a small project that puts <code>input</code>, numbers and <code>if</code> together to share a bill.</p><button class="finish" data-id="if-else" data-after="input"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

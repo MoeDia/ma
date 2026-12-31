@@ -2,24 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A change kept as a file: diff and patch</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>A change kept as a file: diff and patch</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file do you edit to change the settings: config.def.h or config.h? <span class="from">· Settings in a header: config.h</span></p><details><summary>show answer</summary><p>config.h. config.def.h holds the defaults and is copied only when config.h is missing.</p></details></div><div class="quiz"><p>A C program was built without the <code>-g</code> flag. What can gdb still do with it, and what is lost? <span class="from">· gdb: stop a program and look inside</span></p><details><summary>show answer</summary><p>It can still start it, stop it, and show machine instructions and registers. It cannot show source lines or variable names, because <code>-g</code> is what stores the map from addresses to lines and from frame positions to names.</p></details></div><div class="quiz"><p>Which key moves to the next link or button? <span class="from">· Light and open to all, measured</span></p><details><summary>show answer</summary><p>Tab</p></details></div><h2 id="idea">idea</h2>
-<p>A patch is a change written down as a file. <code>diff -u</code> compares an old file with a new one and prints what changed. Saved to a file, that is a patch, and <code>patch</code> or <code>git apply</code> can make the same change again, on another copy, on another day.</p>
-<p class="term"><dfn>patch</dfn> a file listing changes to files: lines removed start with -, lines added with +, between unchanged lines.</p>
-<p>A patch is made of hunks. Each starts with an <code>@@</code> line: <code>@@ -23,6 +23,6 @@</code> says &quot;in the old file, 6 lines from line 23; in the new one, 6 lines from line 23&quot;. The lines that start with a space are unchanged context, three above and three below each change.</p>
-<p class="term"><dfn>hunk</dfn> one block of a diff or a patch: an <code>@@</code> line saying where it starts, then its lines.</p>
-<p class="term"><dfn>context lines</dfn> the unchanged lines a patch shows around a change, so the place can be found again.</p>
-<p>The context is what makes a patch travel. If the file has moved by a few lines, the tool finds the context nearby and applies the change there. If the context itself has changed, it stops rather than guess.</p>
-<p><code>patch -p1 &lt; file.patch</code> applies a patch; <code>-p1</code> drops the first folder from each path in it, so <code>greet/greet.c</code> becomes <code>greet.c</code>. In a git repository, <code>git diff</code> writes the patch and <code>git apply</code> reads it. <code>git apply --check</code> tests a patch without changing anything, and <code>-R</code> undoes one.</p>
-<p>Patches are for your own code, or for a copy of someone&#x27;s program that you build yourself. The programs Void installs are never patched on this PC: an update would replace them anyway.</p>
+<main><article><p class="label">programming · 28 min</p><h1>A change kept as a file: diff and patch</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A small C program keeps its settings in config.h, which the Makefile creates by copying config.def.h only when config.h does not exist. You edit config.def.h and run make. Nothing is rebuilt. Why? <span class="from">· Settings in a header: config.h</span></p><details><summary>show answer</summary><p>The program includes config.h, and only config.h is a prerequisite of the program. config.def.h is used once, to create a missing config.h; when that file exists its rule has nothing to do, so a change to the defaults reaches nothing.</p></details></div><div class="quiz"><p>A C program was built without the <code>-g</code> flag. What can gdb still do with it, and what is lost? <span class="from">· gdb: stop a program and look inside</span></p><details><summary>show answer</summary><p>It can still start it, stop it, and show machine instructions and registers. It cannot show source lines or variable names, because <code>-g</code> is what stores the map from addresses to lines and from frame positions to names.</p></details></div><div class="quiz"><p>Which key moves to the next link or button? <span class="from">· Light and open to all, measured</span></p><details><summary>show answer</summary><p>Tab</p></details></div><h2 id="idea">idea</h2>
+<p>You changed one line of a program. Tomorrow you want the same change in another copy of it, or you want to hand it to someone, or take it out again. Passing on the whole changed file is a poor way: the other copy may have changes of its own elsewhere in that file, and your file would wipe them out. What should travel is the change itself.</p>
+<p>You know its written form from git: <code>git diff</code> shows the lines taken out with <code>-</code> and the lines put in with <code>+</code>. That text is not only for reading. Saved in a file, a program can carry it out.</p>
+<p class="term"><dfn>patch</dfn> a file that describes a change to one or more files: for each place, the lines to take out and the lines to put in, with a few unchanged lines around them.</p>
+<p><code>diff -u old new</code> compares two files and prints their difference in this form. <code>patch</code> reads such a file and makes the change. In a git repository, <code>git diff</code> writes it and <code>git apply</code> carries it out.</p>
+<p>A patch is made of hunks, each under a line such as <code>@@ -23,6 +23,6 @@</code>: in the old file this piece is 6 lines from line 23, and in the new file 6 lines from line 23.</p>
+<p class="term"><dfn>context lines</dfn> the unchanged lines a patch shows around a change, up to three above and three below, each starting with a space. They are how the place is found again.</p>
+<p>The context is what lets a patch travel. <code>patch</code> does not trust the line number alone. If the context is not at line 23, because the file has grown or shrunk above it, <code>patch</code> searches nearby and makes the change where the context is. If the lines themselves have changed, it refuses the hunk and does not guess: somebody else changed the same place, and a person must decide.</p>
+<p>The file names at the top of a patch carry a folder, as in <code>greet/greet.c</code>. <code>-p1</code> tells <code>patch</code> to drop the first folder from each name, so it finds <code>greet.c</code> in the folder you stand in.</p>
+<p>Patches are for your own code, or for a copy of a program that you build yourself. The programs Void installs are never patched on this PC: an update would replace them.</p>
 <h2 id="example">example</h2>
-<p>Use the greet program from the last lesson. Copy it, change one line in the copy, and compare:</p>
+<p>Use the greet program of the last lesson. Copy the folder and change one line in the copy:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/c
 cp -r greet greet-new
 nvim greet-new/greet.c</pre></figure>
-<p>In the copy, change the <code>printf</code> line so it ends the greeting with <code>!</code>: <code>%s%s, %s!%s\n</code>. Save, then:</p>
+<p>In the copy, put a <code>!</code> into the <code>printf</code> line, so that its text reads <code>&quot;%s%s, %s!%s\n&quot;</code>. Save, then compare the old file with the new one:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>diff -u greet/greet.c greet-new/greet.c</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>--- greet/greet.c	(date and time)
-+++ greet-new/greet.c	(date and time)
+<figure class="code"><figcaption>output</figcaption><pre>--- greet/greet.c       2026-12-31 08:06:46.482593425 +0400
++++ greet-new/greet.c   2026-12-31 08:07:34.253923452 +0400
 @@ -23,6 +23,6 @@
              text = greetings[i].text;
          }
@@ -28,65 +29,119 @@ nvim greet-new/greet.c</pre></figure>
 +    printf(&quot;%s%s, %s!%s\n&quot;, color, text, name, PLAIN);
      return 0;
  }</pre></figure>
-<p>Save it as a patch and apply it to the original. <code>diff</code> comes with Void&#x27;s base system, but <code>patch</code> may not: if <code>command -v patch</code> prints nothing, install it with <code>sudo xbps-install patch</code>.</p>
+<p>Two lines name the files, with the times they last changed; yours differ. Then one hunk: three lines of context, the old line, the new line, and the two lines that were left before the file ends. Save the difference and apply it to the original:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>diff -u greet/greet.c greet-new/greet.c &gt; shout.patch
 cd greet
 patch -p1 &lt; ../shout.patch
 make &amp;&amp; ./greet</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>patching file greet.c
 gcc -std=c23 -Wall -Wextra -Werror -g -o greet greet.c
-Good evening, friend!</pre></figure>
-<p><code>patch -R -p1 &lt; ../shout.patch</code> takes it out again.</p>
+Good morning, reader!</pre></figure>
+<p><code>patch</code> read the change from its standard input, dropped <code>greet/</code> from the name, and changed <code>greet.c</code> in this folder. The greeting shows your own word and hour. <code>-R</code> runs a patch backwards:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>patch -R -p1 &lt; ../shout.patch</pre></figure>
+<p>Now the case that surprises. Make the file different from the one the patch was made from. Open <code>greet.c</code> and add two lines at the very top: a comment, <code>// greet: a greeting that follows the hour</code> (the compiler ignores a line that starts with <code>//</code>), and an empty line. Every line below has moved down by two, and the patch still says 23. Predict, then apply it again:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>patch -p1 &lt; ../shout.patch</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>patching file greet.c
+Hunk #1 succeeded at 25 (offset 2 lines).</pre></figure>
+<p><code>patch</code> looked at line 23, did not find the context, searched, found it two lines further down and made the change there. It also kept the file as it was before in <code>greet.c.orig</code>, as it does whenever a hunk did not fit exactly. Remove that copy with <code>rm greet.c.orig</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>How <code>patch</code> places a hunk, step by step: it goes to the line the <code>@@</code> line names and compares the context and the <code>-</code> lines with the file. If they match, it swaps the <code>-</code> lines for the <code>+</code> lines. If not, it tries the same comparison a line up, a line down, and further out. If that fails too, it may ignore the outermost context lines and try again; when that works it says <code>with fuzz 1</code>. If nothing fits, the hunk is rejected: the file is left alone, the hunk is saved in a file ending in <code>.rej</code>, and the exit code is 1.</p>
+<p>This is the conflict you met when merging in git, in another dress. A change is described relative to its surroundings. Where the surroundings still exist, the change can be replayed. Where two people changed the same lines, no program can know what both meant.</p>
+<p>The names in a patch and the <code>-p</code> number work like this:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> made in ~/code/c with diff:   greet/greet.c    greet-new/greet.c
+   -p0  uses the name whole    greet/greet.c    run in ~/code/c
+   -p1  drops one folder       greet.c          run in ~/code/c/greet
+
+ made by git diff:             a/greet.c        b/greet.c
+   -p1  drops a/ and b/        greet.c          run in the repository</pre></figure>
+<p>git invents the folders <code>a</code> and <code>b</code> so that its patches always need <code>-p1</code>, which is also what <code>git apply</code> assumes.</p>
+<p><code>diff</code> reports through its exit code as well: 0 when the files are the same, 1 when they differ, 2 when something went wrong, such as a missing file. A script can therefore ask <code>if diff -q a b</code> without reading any output.</p>
+<p><code>patch</code> and <code>git apply</code> differ in one habit. <code>patch</code> applies every hunk it can and leaves the rest as <code>.rej</code> files, so a file may end up half changed. <code>git apply</code> is all or nothing: if one hunk in one file does not fit, no file is touched.</p>
+<p>A patch is plain text. Read one before you apply it, as you would read code before running it: it says exactly which lines of which files will change, and nothing can hide in it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Now the git way, with a change that spans two files. In <code>~/code/c/greet</code>, undo the last patch, then make a repository of the three files you wrote:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>patch -R -p1 &lt; ../shout.patch
-git init
-git add greet.c config.def.h Makefile
-git commit -m &quot;Greet by the hour&quot;</pre></figure>
-<p>Add a setting, <code>exclaim</code>: a line <code>static const bool exclaim = true;</code> in config.def.h under <code>color</code>, and in greet.c a printf that adds <code>&quot;!&quot;</code> when it is true and <code>&quot;&quot;</code> when not. Save the change with <code>git diff &gt; ../exclaim.patch</code>, then throw it away with <code>git restore greet.c config.def.h</code>. Check that the patch applies, apply it, and run <code>make</code>. Read gcc&#x27;s error carefully, fix it, and run <code>./greet</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The new printf: `printf(&quot;%s%s, %s%s%s\n&quot;, color, text, name, exclaim ? &quot;!&quot; : &quot;&quot;, PLAIN);`. For the error: which config file does greet.c include, and did the patch touch it?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>exclaim.patch looks like this (the index numbers differ):
+<p>Work in <code>~/code/c/greet</code>. The patch is applied, and the comment stands at the top of <code>greet.c</code>.</p>
+<ol><li>Predict first: you undo the patch, then change the <code>printf</code> line yourself in another way, with a <code>.</code> where the patch puts a <code>!</code>. What will <code>patch</code> do with <code>shout.patch</code> now? Do it: <code>patch -R -p1 &lt; ../shout.patch</code>, edit the line, then try <code>patch --dry-run -p1 &lt; ../shout.patch</code>, which only reports, and then the real <code>patch -p1 &lt; ../shout.patch</code>. Look at what <code>ls</code> shows. Afterwards take the <code>.</code> out again and remove <code>greet.c.rej</code> and <code>greet.c.orig</code>.</li><li>Now the git way, with a change in two files. Make a repository of the three files you wrote: run <code>git init</code>, then <code>git add greet.c config.def.h Makefile</code>, then <code>git commit -m &quot;Greet by the hour&quot;</code>.</li><li>Add a setting named <code>exclaim</code>. In <code>config.def.h</code>, under the <code>color</code> line, add <code>static const bool exclaim = true;</code>. In <code>greet.c</code>, make the <code>printf</code> print <code>&quot;!&quot;</code> when <code>exclaim</code> is true and <code>&quot;&quot;</code> when it is not. Save the change as a patch with <code>git diff &gt; ../exclaim.patch</code>, then throw it away with <code>git restore greet.c config.def.h</code>.</li><li>Test the patch with <code>git apply --check ../exclaim.patch</code>, which changes nothing and is silent when all is well. Apply it with <code>git apply ../exclaim.patch</code>, and run <code>make</code>. Read gcc&#x27;s error, explain it from the last lesson, fix it and run <code>./greet</code>.</li><li>Change one thing and predict again: what happens if you run the same <code>git apply</code> a second time? Try it. Then undo the patch with <code>git apply -R ../exclaim.patch</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3 the new printf takes one more %s and one more argument: `exclaim ? &quot;!&quot; : &quot;&quot;`. For step 4, ask which config file greet.c includes, and whether the patch touched that file. For step 5, the patch says which lines it expects to find before the change.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Both refuse. The dry run says &quot;checking file greet.c&quot; and the
+   same failure; the real run says:
 
-diff --git a/config.def.h b/config.def.h
---- a/config.def.h
-+++ b/config.def.h
-@@ -1,5 +1,6 @@
- static const char *name = &quot;friend&quot;;
- static const char *color = GREEN;
-+static const bool exclaim = true;
- static const struct greeting greetings[] = {
-     {.from = 0, .text = &quot;Good night&quot;},
-     {.from = 5, .text = &quot;Good morning&quot;},
-diff --git a/greet.c b/greet.c
---- a/greet.c
-+++ b/greet.c
-@@ -23,6 +23,6 @@ int main(void)
-             text = greetings[i].text;
-         }
-     }
--    printf(&quot;%s%s, %s%s\n&quot;, color, text, name, PLAIN);
-+    printf(&quot;%s%s, %s%s%s\n&quot;, color, text, name, exclaim ? &quot;!&quot; : &quot;&quot;, PLAIN);
-     return 0;
- }
+   patching file greet.c
+   Hunk #1 FAILED at 23.
+   1 out of 1 hunk FAILED -- saving rejects to file greet.c.rej
 
-Apply it:
+   The context still matches, but the line to take out is no longer
+   in the file: you changed it. patch will not choose between your
+   &quot;.&quot; and its &quot;!&quot;. greet.c is untouched, greet.c.rej holds the
+   hunk that did not fit, and greet.c.orig is a copy of the file
+   from before the try. (The undo before it reported an offset of
+   2 lines, for the same reason as in the example.)
 
-git apply --check ../exclaim.patch
-git apply ../exclaim.patch
-make
+3. The printf in greet.c:
 
-gcc stops: &#x27;exclaim&#x27; undeclared. The patch added the setting to config.def.h, but greet.c includes config.h, which was copied earlier. Add the same line to config.h:
+       printf(&quot;%s%s, %s%s%s\n&quot;, color, text, name,
+              exclaim ? &quot;!&quot; : &quot;&quot;, PLAIN);
 
-static const bool exclaim = true;
+   exclaim.patch (the index lines may differ on your PC):
 
-Then make &amp;&amp; ./greet prints the greeting with a &quot;!&quot;. To undo the whole patch: git apply -R ../exclaim.patch</pre></details>
+   diff --git a/config.def.h b/config.def.h
+   index cfb684b..5fb1a84 100644
+   --- a/config.def.h
+   +++ b/config.def.h
+   @@ -1,5 +1,6 @@
+    static const char *name = &quot;friend&quot;;
+    static const char *color = GREEN;
+   +static const bool exclaim = true;
+    static const struct greeting greetings[] = {
+        {.from = 0, .text = &quot;Good night&quot;},
+        {.from = 5, .text = &quot;Good morning&quot;},
+   diff --git a/greet.c b/greet.c
+   index c7834a6..2a2a53a 100644
+   --- a/greet.c
+   +++ b/greet.c
+   @@ -25,6 +25,7 @@ int main(void)
+                text = greetings[i].text;
+            }
+        }
+   -    printf(&quot;%s%s, %s%s\n&quot;, color, text, name, PLAIN);
+   +    printf(&quot;%s%s, %s%s%s\n&quot;, color, text, name,
+   +           exclaim ? &quot;!&quot; : &quot;&quot;, PLAIN);
+        return 0;
+    }
+
+   One patch, two files, one hunk each. The second hunk says 6
+   lines became 7.
+
+4. make stops: error: &#x27;exclaim&#x27; undeclared. The patch added the
+   setting to config.def.h, but greet.c includes config.h, your
+   own copy, which no patch knows about. Add the same line to
+   config.h, under the color line:
+
+   static const bool exclaim = true;
+
+   Then make &amp;&amp; ./greet prints the greeting with a &quot;!&quot;.
+
+5. git refuses and changes nothing:
+
+   error: patch failed: config.def.h:1
+   error: config.def.h: patch does not apply
+   error: patch failed: greet.c:25
+   error: greet.c: patch does not apply
+
+   The patch expects the files as they were before the change, and
+   they already hold it. git apply -R takes the change out again;
+   the exclaim line in config.h stays, and does no harm.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What is one <code>@@</code> block of a patch called?</p><details><summary>show answer</summary><p>A hunk.</p></details></div>
-<div class="quiz"><p>What does <code>-p1</code> tell <code>patch</code>?</p><details><summary>show answer</summary><p>To drop the first folder from each path in the patch, so <code>greet/greet.c</code> becomes <code>greet.c</code>.</p></details></div>
-<div class="quiz"><p>Which <code>git apply</code> option tests a patch without changing any file?</p><details><summary>show answer</summary><p><code>--check</code></p></details></div>
+<div class="quiz"><p>A patch made with <code>diff -u</code> says its change is at line 23. Since it was made, two lines were added at the top of the target file. What does the <code>patch</code> program do, and what makes that possible?</p><details><summary>show answer</summary><p>It applies the change at line 25 and reports an offset of 2 lines. A hunk carries unchanged context lines around the change; when they are not at the stated line, patch searches nearby for them and applies the change where they are.</p></details></div>
+<div class="quiz"><p>The <code>patch</code> program reports <code>Hunk #1 FAILED</code> and writes a file ending in <code>.rej</code>. What does that mean about the target file, and why did patch not make the change anyway?</p><details><summary>show answer</summary><p>The lines the hunk expects, its context or the lines it removes, are no longer in the file: that place was changed in another way. Patch cannot know which change should win, so it leaves the place alone and saves the hunk in the <code>.rej</code> file for a person to apply by hand.</p></details></div>
+<div class="quiz"><p>A patch names its file as <code>greet/greet.c</code>, and you stand inside the folder <code>greet</code>. Which option makes <code>patch</code> find the file, and what does the option do?</p><details><summary>show answer</summary><p><code>-p1</code>. It strips the first folder from every file name in the patch, so <code>greet/greet.c</code> becomes <code>greet.c</code>, which exists in the current folder.</p></details></div>
+<div class="quiz"><p>In a diff with <code>-u</code>, what do the two pairs of numbers in the line <code>@@ -25,6 +25,7 @@</code> say?</p><details><summary>show answer</summary><p>The piece starts at line 25 of the old file and covers 6 lines there; in the new file it starts at line 25 and covers 7 lines. So this hunk made the file one line longer.</p></details></div>
+<div class="quiz"><p>Why is a patch a better way to pass on a small change to a program than a copy of the whole changed file?</p><details><summary>show answer</summary><p>A patch holds only the changed lines and their surroundings, so it can be applied to a copy that has other changes elsewhere without undoing them. A whole file would replace everything, including the other person&#x27;s own changes.</p></details></div>
+<div class="quiz"><p>A patch touches two files. In one of them a hunk does not fit. How do <code>patch</code> and <code>git apply</code> differ in what they leave behind?</p><details><summary>show answer</summary><p><code>patch</code> applies every hunk that fits and saves the others in <code>.rej</code> files, so the files can end up partly changed. <code>git apply</code> checks everything first and, if anything does not fit, changes no file at all.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Adding a new setting to config.def.h only. Your config.h, copied earlier, lacks it, and gcc says it is undeclared. Add the line to config.h too.</li><li>Applying the same patch twice. The second time the change is already there, and the tool stops or asks to reverse it. Check first with <code>git apply --check</code>.</li><li>Running <code>git diff &gt; x.patch</code> with other changes in the folder. They all land in the patch. Name the files, <code>git diff greet.c config.def.h</code>, or commit the rest first.</li><li>Patching a program Void installed. An update replaces it. Keep patches for your own code.</li></ul>
+<ul><li>Applying a patch from the wrong folder or with the wrong <code>-p</code>. <code>patch</code> cannot find the file and asks <code>File to patch:</code>. Press Ctrl+C, compare the names at the top of the patch with where you stand, and count the folders to drop.</li><li>Applying the same patch twice. <code>patch</code> notices that the change is already there and asks whether to reverse it; answer <code>n</code>. Test first with <code>patch --dry-run</code> or <code>git apply --check</code>.</li><li>Leaving <code>.orig</code> and <code>.rej</code> files lying about after a hunk moved or failed. They are not part of the program. Read them, then remove them.</li><li>Running <code>git diff &gt; x.patch</code> with other changes in the folder. They all land in the patch. Name the files, as in <code>git diff greet.c config.def.h</code>, or commit the rest first.</li><li>Patching a program that Void installed. The next update replaces it. Keep patches for code you build yourself.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A patch is a change written down: lines out, lines in, and context around them. <code>diff -u</code> and <code>git diff</code> write one; <code>patch</code> and <code>git apply</code> carry one out.</li><li>The context finds the place again when lines have moved; when the place itself has changed, the hunk is rejected and a person decides.</li><li><code>-p1</code> drops the first folder from the names in a patch; <code>-R</code> applies a patch backwards.</li><li>Test before you change anything: <code>patch --dry-run</code> or <code>git apply --check</code>.</li><li>A patch changes only the files it names. Your own <code>config.h</code> is not among them, so a new setting must be added there by hand.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the C track is done: go on to Rust, which keeps C&#x27;s speed and lets the compiler catch these memory bugs for you.</p><button class="finish" data-id="c-diff-patch" data-after="c-config-header"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the C track is done: go on to Rust, which keeps C&#x27;s speed and lets the compiler catch the memory bugs for you.</p><button class="finish" data-id="c-diff-patch" data-after="c-config-header"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

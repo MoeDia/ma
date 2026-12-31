@@ -2,38 +2,80 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>What you copy is kept</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>What you copy is kept</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How long does a normal notice stay on this PC? <span class="from">· Notices, and the ones that ask</span></p><details><summary>show answer</summary><p>About six seconds.</p></details></div><div class="quiz"><p>Which word goes between two units to convert one into the other? <span class="from">· Sums in the launcher</span></p><details><summary>show answer</summary><p>to</p></details></div><h2 id="idea">idea</h2>
-<p>The clipboard holds one copy at a time. Each new copy replaces the last. On this PC every copy is also kept in a history, newest first, so an older copy is never lost.</p>
-<p class="term"><dfn>clipboard</dfn> the one place a copy waits until you paste it</p>
-<p class="term"><dfn>clipboard history</dfn> every copy you made, newest first, kept by cliphist; Super+V opens it</p>
-<p>A small helper, cliphist, starts with the desktop and stores each copy as it happens: text and pictures alike. The history lives in a file in your home, so it survives a restart. It keeps the newest 750 copies.</p>
-<p><code>Super+V</code> opens the history as a rofi list. Text shows as its first line; a picture shows with a small thumbnail. There is nothing to type: move with <code>Up</code> and <code>Down</code>, and press <code>Enter</code>. The entry goes back on the clipboard and the list closes. Then paste as usual. <code>D</code> forgets the chosen copy, and <code>Shift+D</code> forgets all of them. <code>Esc</code> closes the list and changes nothing.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>What you copy is kept</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC a notice with a red frame has been on the screen for a minute, while others went after a few seconds. Why is it still there? <span class="from">· Notices, and the ones that ask</span></p><details><summary>show answer</summary><p>Its urgency is critical. Low and normal notices get six seconds; for critical ones fnott&#x27;s settings name no time at all, so it stays until you click it or type <code>fnottctl dismiss</code>.</p></details></div><div class="quiz"><p>In this PC&#x27;s launcher, <code>5 ft to cm</code> gives 152.4 cm, but <code>5 ft cm</code> gives 15240 mm². What rule explains the second answer? <span class="from">· Sums in the launcher</span></p><details><summary>show answer</summary><p>Qalculate multiplies things that stand side by side. Without <code>to</code>, the line is five feet times one centimetre, which is an area, so the answer is in square millimetres.</p></details></div><h2 id="idea">idea</h2>
+<p>Copy and paste carry things between programs that know nothing of each other: a line from the terminal into Firefox, a picture into a letter. The problem is where the copy waits in between.</p>
+<p>The answer on this PC is surprising: it does not move at all. When you copy, the program tells Sway one thing: &quot;I hold a copy, and I can give it as text.&quot; The words themselves stay inside that program. Only when you paste does Sway ask the holder to send them, straight to the program that pastes.</p>
+<p class="term"><dfn>clipboard</dfn> the one copy that is ready to paste; it stays inside the program you copied from, and a new copy takes its place</p>
+<p>Two things follow. There is only one copy at a time. And when the program that holds it closes, the copy is gone.</p>
+<p>So this PC also keeps a history. A small watcher starts with the desktop. Sway tells it about every new copy, it fetches the copy at once, and it hands it to cliphist, which writes it into a file in your home.</p>
+<p class="term"><dfn>clipboard history</dfn> every copy you made, newest first, kept in a file by cliphist; Super+V opens it</p>
+<p>The history holds text and pictures, the newest 750, and it is still there after a restart.</p>
+<p><code>Super+V</code> opens it as a menu. Text shows as its first line, a picture with a small thumbnail. There is nothing to type:</p>
+<table class="keys"><tr><td><kbd>Up, Down</kbd></td><td>choose a row</td></tr><tr><td><kbd>Enter</kbd></td><td>put that copy back on the clipboard, and close</td></tr><tr><td><kbd>D</kbd></td><td>forget the chosen copy</td></tr><tr><td><kbd>Shift+D</kbd></td><td>forget all of them</td></tr><tr><td><kbd>Esc</kbd></td><td>close and change nothing</td></tr></table>
+<p><code>Enter</code> does not paste. It makes the old copy the one that is ready, and you paste it as usual.</p>
 <p>Copy and paste are <code>Ctrl+C</code> and <code>Ctrl+V</code> in most programs. In the terminal they are <code>Ctrl+Shift+C</code> and <code>Ctrl+Shift+V</code>, because <code>Ctrl+C</code> there stops the running program.</p>
-<p>A related tool, <code>shrink</code>, makes a smaller copy of a picture or a PDF before you send it. It never touches the original:</p>
-<table class="keys"><tr><td><kbd>shrink photo.jpg</kbd></td><td>photo-small.jpg, at most 1920 px wide or tall</td></tr><tr><td><kbd>shrink photo.png webp</kbd></td><td>photo-small.webp, the same size limit</td></tr><tr><td><kbd>shrink letter.pdf pdf-small</kbd></td><td>letter-small.pdf, lighter pictures inside</td></tr></table>
-<p>Use <code>D</code> after you copied a password by hand, so it does not stay in the history.</p>
 <h2 id="example">example</h2>
 <p>Copy two words, then bring back the older one.</p>
-<table class="keys"><tr><td><kbd>Super+Enter</kbd></td><td>a terminal opens</td></tr><tr><td><kbd>echo moon sun</kbd></td><td>type it and press Enter: the line &quot;moon sun&quot; appears</td></tr><tr><td><kbd>(select moon)</kbd></td><td>double-click &quot;moon&quot;, then Ctrl+Shift+C: moon is copied</td></tr><tr><td><kbd>(select sun)</kbd></td><td>double-click &quot;sun&quot;, then Ctrl+Shift+C: sun replaces moon</td></tr><tr><td><kbd>Super+V</kbd></td><td>the history: sun on top, moon under it</td></tr><tr><td><kbd>Down</kbd></td><td>moon is the chosen row</td></tr><tr><td><kbd>Enter</kbd></td><td>moon is on the clipboard again; the list closes</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>moon is pasted at the prompt</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>moon</pre></figure>
+<table class="keys"><tr><td><kbd>Super+Enter</kbd></td><td>a terminal opens</td></tr><tr><td><kbd>echo moon sun</kbd></td><td>type it and press Enter: the line &quot;moon sun&quot; appears</td></tr><tr><td><kbd>(select moon)</kbd></td><td>double-click moon, then Ctrl+Shift+C: moon is copied</td></tr><tr><td><kbd>(select sun)</kbd></td><td>double-click sun, then Ctrl+Shift+C: sun replaces moon</td></tr><tr><td><kbd>Super+V</kbd></td><td>the history: sun on top, moon under it</td></tr><tr><td><kbd>Down</kbd></td><td>moon is the chosen row</td></tr><tr><td><kbd>Enter</kbd></td><td>moon is ready again; the menu closes</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>moon is pasted at the prompt</td></tr></table>
+<p>The second copy took the place of the first on the clipboard, but the watcher had already stored <code>moon</code>. <code>Enter</code> in the menu made <code>moon</code> the ready copy again, and the paste key did the pasting. Open <code>Super+V</code> once more: <code>moon</code> is now on top, because putting it back counts as the newest copy. cliphist moved the entry it had; it did not store <code>moon</code> twice.</p>
+<p>Now the case that surprises.</p>
+<table class="keys"><tr><td><kbd>(select sun)</kbd></td><td>double-click sun, then Ctrl+Shift+C</td></tr><tr><td><kbd>Super+Enter</kbd></td><td>a second terminal opens</td></tr><tr><td><kbd>(first one)</kbd></td><td>move the pointer to the first terminal: Super+Shift+Q</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>in the terminal that is left: nothing is pasted</td></tr><tr><td><kbd>Super+V, Enter</kbd></td><td>sun is on top of the history; Enter makes it ready</td></tr><tr><td><kbd>Ctrl+Shift+V</kbd></td><td>sun is pasted</td></tr></table>
+<p>The first terminal held <code>sun</code>. When it closed, the copy went with it, and the paste had nobody to ask. The history still had it, because the watcher fetched it the moment you copied. After <code>Enter</code> in the menu the copy is held by a small helper with no window, so the same thing cannot happen to it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is one copy and one paste, with the watcher at work:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you copy in foot
+
+   foot --&quot;I hold text&quot;--&gt; Sway --&quot;a new copy&quot;--&gt; watcher
+   (the words stay                                fetches the words
+    inside foot)                                  from foot
+                                                      |
+                                                      v
+                                                  cliphist
+                                                  ~/.cache/cliphist/db
+ you paste in Firefox
+
+   Firefox --&quot;paste&quot;--&gt; Sway --&quot;send it&quot;--&gt; foot
+   Firefox &lt;============ the words =======  foot</pre></figure>
+<p>Sway keeps only a note of who holds the copy and in which forms it is offered. You can ask from a terminal. <code>wl-paste</code> prints what is ready, and <code>cliphist list</code> prints the history. Right after the first example above they print:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>wl-paste
+cliphist list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>moon
+3       moon
+2       sun</pre></figure>
+<p>The number in front is cliphist&#x27;s own count for each entry, so yours will differ.</p>
+<p>A holder offers its copy in one or more forms: a word as text, a screenshot as a picture. The program that pastes picks a form it understands. That explains a paste that does nothing: put a picture on the clipboard and press <code>Ctrl+Shift+V</code> in the terminal. The terminal asks for text, the holder offers only a picture, and nothing arrives.</p>
+<p>The menu is one of the small scripts of this PC, <code>~/.local/bin/clipboard</code>. On <code>Enter</code> it asks cliphist for the stored copy and gives it to <code>wl-copy</code>, the helper that holds it from then on. <code>D</code> and <code>Shift+D</code> remove entries from the file.</p>
+<p>Two limits. The history is a plain file, and it takes everything you copy, a password too. Press <code>D</code> on such an entry. And selecting text with the mouse is not a copy. A selection in the terminal goes to a second, separate clipboard that a click on the mouse&#x27;s middle button pastes. The watcher does not watch that one, so a selection never reaches the history until you press <code>Ctrl+Shift+C</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>Take a full-screen screenshot with <code>Super+Shift+S</code>. It is copied as a picture. Find it in the history by its thumbnail. Then make a smaller copy of the newest screenshot file as a webp, and check both files are there.</p>
-<details class="hint"><summary>show hint</summary><pre>Screenshots are saved in `~/Pictures/Screenshots`. `ls -t` lists the newest file first.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Super+Shift+S, then Super+V: the top row is a thumbnail of the screen. Esc closes the list.
-In a terminal:
-cd ~/Pictures/Screenshots
-ls -t
-shrink 2026-12-18_14-05-31.png webp      (use the newest name from ls)
-ls
-Both the .png and the new 2026-12-18_14-05-31-small.webp are there; the original is unchanged.</pre></details>
+<ol><li>Predict: you copy a word in a terminal, close that terminal, and paste in another one. What arrives? Try it. Then get the word back.</li><li>In a terminal, type <code>cliphist list</code>. Find the word. Is it at the top?</li><li>Predict, then try: double-click a word you have not copied before and do not press <code>Ctrl+Shift+C</code>. Open <code>Super+V</code>. Is the word there? Close the menu and click the middle mouse button in the terminal. What is pasted?</li><li>Change one thing: press <code>Ctrl+Shift+C</code> on that selection, open <code>Super+V</code>, choose the word and press <code>D</code>. Run <code>cliphist list</code> again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Ask each time: who holds the copy now, and did the watcher see it? A selection alone is not seen. For step 1 the history is the way back.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Nothing arrives. The terminal you closed was holding the copy.
+   Super+V shows the word on top, because the watcher stored it when
+   you copied. Enter makes it ready again, and Ctrl+Shift+V pastes it.
+
+2. cliphist list prints one line for each entry, a number and the
+   text. The word is on the first line: putting it back in step 1
+   made it the newest copy.
+
+3. The word is not in the history. A selection goes to the second
+   clipboard, which the watcher does not watch. The middle button
+   pastes the selected word all the same, from that second clipboard.
+
+4. After Ctrl+Shift+C the word is in the history, on top. D removes
+   it from the menu, and cliphist list no longer prints it: the entry
+   is gone from the file.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which key opens the clipboard history?</p><details><summary>show answer</summary><p>Super+V</p></details></div>
-<div class="quiz"><p>In the history, you press Enter on an old copy. Is it pasted?</p><details><summary>show answer</summary><p>No. It goes back on the clipboard; then you paste it with Ctrl+V (Ctrl+Shift+V in the terminal).</p></details></div>
-<div class="quiz"><p>In the history, which key forgets one copy, and which forgets all?</p><details><summary>show answer</summary><p>D forgets one; Shift+D forgets all.</p></details></div>
-<div class="quiz"><p>What file does shrink letter.pdf pdf-small write, and what happens to letter.pdf?</p><details><summary>show answer</summary><p>letter-small.pdf, beside it; letter.pdf is left as it was.</p></details></div>
+<div class="quiz"><p>On this PC you copy a line in a terminal, close that terminal, and press paste in another window. Nothing appears. Why, and how do you get the line back?</p><details><summary>show answer</summary><p>A copy stays inside the program you copied from until it is pasted. The terminal closed, so the copy went with it. The clipboard history still has it: press <code>Super+V</code>, choose it, press <code>Enter</code>, then paste.</p></details></div>
+<div class="quiz"><p>In the clipboard history (Super+V) you press Enter on an old copy. Is it pasted into the window you were in?</p><details><summary>show answer</summary><p>No. <code>Enter</code> only makes that copy the one that is ready. You paste it with <code>Ctrl+V</code>, or <code>Ctrl+Shift+V</code> in the terminal.</p></details></div>
+<div class="quiz"><p>You select a word in the terminal with the mouse and never press Ctrl+Shift+C. Why is the word missing from the clipboard history on this PC?</p><details><summary>show answer</summary><p>A selection is not a copy. It goes to a second, separate clipboard, pasted with the middle mouse button. The watcher that feeds the history sees only real copies.</p></details></div>
+<div class="quiz"><p>A screenshot is on the clipboard. You press Ctrl+Shift+V in the terminal and nothing is pasted. Why?</p><details><summary>show answer</summary><p>The holder offers that copy only as a picture. The terminal asks for text, finds no such form, and receives nothing. A program that takes pictures could paste it.</p></details></div>
+<div class="quiz"><p>Where does this PC keep the clipboard history, and what follows for a password you copied?</p><details><summary>show answer</summary><p>In a file in your home, <code>~/.cache/cliphist/db</code>, which survives a restart. The password stays readable there until you open <code>Super+V</code>, choose it and press <code>D</code>.</p></details></div>
+<div class="quiz"><p>In the clipboard history on this PC, which key forgets one copy, and which forgets all of them?</p><details><summary>show answer</summary><p><code>D</code> forgets the chosen one, <code>Shift+D</code> forgets all.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Ctrl+C</code> in the terminal to copy: it stops the program running there. Use <code>Ctrl+Shift+C</code>.</li><li>Expecting <code>Enter</code> in the history to paste: it only puts the copy back. Paste is the next key.</li><li>Selecting text in the terminal and expecting it in the history: a selection alone is not a copy. Press <code>Ctrl+Shift+C</code> after selecting.</li><li>Copying a password and forgetting it: it stays in the history across restarts. Press <code>Super+V</code>, choose it and press <code>D</code>.</li></ul>
+<ul><li>Pressing <code>Ctrl+C</code> in the terminal to copy. It stops the program running there. Use <code>Ctrl+Shift+C</code>.</li><li>Expecting <code>Enter</code> in the history to paste. It only makes the old copy ready. Paste is the next key.</li><li>Closing a program and then pasting what you copied in it. The copy lived in that program. Paste first, or take it from <code>Super+V</code>.</li><li>Selecting text and expecting it in the history. A selection goes to the second clipboard. Press <code>Ctrl+Shift+C</code> after selecting.</li><li>Copying a password and leaving it. It stays in the history file across restarts. Press <code>Super+V</code>, choose it and press <code>D</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A copy does not move when you copy. It stays in the program you copied from, and Sway only notes who holds it.</li><li>Close that program and the copy is gone, unless something stored it.</li><li>On this PC a watcher stores every copy in the history, <code>Super+V</code>, where <code>Enter</code> makes an old copy ready again.</li><li>A copy comes in forms, such as text or picture, and a paste works only if the pasting program takes one of them.</li><li>A selection is not a copy, and the history keeps everything, passwords too, until you press <code>D</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, screenshots and screen recordings, which land on the clipboard and in your Pictures and Videos folders.</p><button class="finish" data-id="clipboard" data-after="when-a-notice-asks"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, screenshots and recordings: how a picture of the screen is made, and why it lands on this same clipboard.</p><button class="finish" data-id="clipboard" data-after="when-a-notice-asks"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

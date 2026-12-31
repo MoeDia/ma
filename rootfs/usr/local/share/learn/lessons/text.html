@@ -2,48 +2,117 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Text is a value too</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>Text is a value too</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what do <code>17 // 5</code> and <code>17 % 5</code> give, and which rule ties the two answers together? <span class="from">· Numbers share work by a rule</span></p><details><summary>show answer</summary><p>3 and 2. The whole part times the divider, plus the remainder, gives the first number back: 3 times 5, plus 2, is 17.</p></details></div><div class="quiz"><p>Which file of a key pair goes to the server, by its ending? <span class="from">· Sharing a repository, with a key</span></p><details><summary>show answer</summary><p>The one ending <code>.pub</code>.</p></details></div><div class="quiz"><p>Which key shows btop&#x27;s help with every key? <span class="from">· btop, what the PC is doing</span></p><details><summary>show answer</summary><p>F1 (or ?)</p></details></div><h2 id="idea">idea</h2>
-<p>A string is a value, the same as a number. A variable can hold it, and Python has tools for it.</p>
-<p class="term"><dfn>string</dfn> text in quotes, such as &quot;moon&quot;; Python&#x27;s word for text</p>
-<p><code>len</code> counts the characters in a string: <code>&quot;moon&quot;</code> has 4. A method is a tool that belongs to a value. You write it after a dot. <code>word.upper()</code> gives the same letters, made capital.</p>
-<p class="term"><dfn>method</dfn> a tool that belongs to a value, written after it with a dot: word.upper()</p>
-<p><code>+</code> joins two strings into one: <code>&quot;moon&quot; + &quot;light&quot;</code> is <code>&quot;moonlight&quot;</code>. But a string and a number do not join. <code>&quot;desk &quot; + 3</code> is an error. <code>str(3)</code> turns the number into the text <code>&quot;3&quot;</code> first.</p>
-<p>The easiest way to build a sentence is an f-string. Put an <code>f</code> before the first quote. Anything inside curly braces is worked out, and its value goes in its place.</p>
-<p class="term"><dfn>f-string</dfn> a string with f before its quote; each {name} inside is replaced by its value</p>
-<p>A string never changes. <code>upper</code> does not change <code>word</code>: it makes a new string. Each character has a place number counted from 0, so <code>word[0]</code> is the first letter and <code>word[-1]</code> the last.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Text is a value too</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>print(0.1 + 0.2 == 0.3)</code> writes False. Why? <span class="from">· Why 0.1 + 0.2 is not 0.3</span></p><details><summary>show answer</summary><p>A float is stored in binary with a fixed number of bits, and 0.1, 0.2 and 0.3 have no exact binary form. Each is stored as the nearest float, slightly off, and the sum of the first two lands on a different float from the one stored for 0.3.</p></details></div><div class="quiz"><p>Which command leaves and throws your changes away? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>:q!</p></details></div><div class="quiz"><p>ping -c 3 1.1.1.1 works but ping -c 3 voidlinux.org fails. Which piece is broken? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>DNS: numbers travel, but names are not turned into numbers. Look at /etc/resolv.conf.</p></details></div><h2 id="idea">idea</h2>
+<p>Most of what programs handle is text: titles, names, messages, the lines of a file. Since your first <code>print</code> you have written strings, but only to show them. A string is a value like a number. A name can refer to it, and expressions can work on it. Its type is called <code>str</code>.</p>
+<p>It is a different type from a number, and that matters at once: the same sign can do different work for different types. <code>7 + 2</code> is 9. <code>&quot;7&quot; + &quot;2&quot;</code> is <code>&quot;72&quot;</code>, because <code>+</code> between two strings joins them. <code>&quot;7&quot;</code> in quotes is a character that happens to be a digit. It is not a number.</p>
+<p>The two types do not mix. <code>&quot;desk &quot; + 3</code> stops with a TypeError. Python will not guess whether you want the text <code>desk 3</code> or a sum. You say which, by converting: <code>str(3)</code> makes the string <code>&quot;3&quot;</code> from the number, and <code>int(&quot;7&quot;)</code> makes the number 7 from the string.</p>
+<p><code>len</code> is a function that counts the characters of a string: <code>len(&quot;moon&quot;)</code> is 4. Other tools belong to the string itself.</p>
+<p class="term"><dfn>method</dfn> a function that belongs to a value and is called on it with a dot: <code>word.upper()</code>. Each type has its own methods.</p>
+<p><code>word.upper()</code> gives the same letters as capitals. Read that sentence closely: it gives a new string. A string can never be changed once it exists. Every method that seems to change one makes a new string and leaves the old one as it was. To keep the result, give it a name.</p>
+<p>Joining with <code>+</code> and <code>str</code> becomes clumsy fast. There is a better way to build a sentence.</p>
+<p class="term"><dfn>f-string</dfn> a string with <code>f</code> before its first quote. Each pair of curly braces inside holds an expression; Python works it out and puts its value there as text.</p>
+<p><code>f&quot;{count} cups&quot;</code> makes <code>&quot;3 cups&quot;</code> when <code>count</code> is 3. The braces can hold any expression, such as <code>{count * 2}</code>, and the value may be of any type.</p>
 <h2 id="example">example</h2>
-<p>One word, four things done with it:</p>
+<p>In <code>~/code/python</code>, write <code>moon.py</code>: one word and five things done with it. Guess the fourth line of output before you run it.</p>
 <figure class="code"><figcaption>python</figcaption><pre>word = &quot;moon&quot;
 print(len(word))
 print(word.upper())
+print(word)
 print(word + &quot;light&quot;)
 print(f&quot;{word} on desk {2 + 1}&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 moon.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>4
 MOON
+moon
 moonlight
 moon on desk 3</pre></figure>
+<p>The third <code>print</code> shows <code>moon</code>, in small letters, although the line above it made capitals. <code>word.upper()</code> built a new string, <code>print</code> showed it, and no name was given to it. <code>word</code> still refers to the old one. The same goes for <code>word + &quot;light&quot;</code>: a new string, shown and dropped.</p>
+<p>Now the two types side by side. Write <code>kinds.py</code> and predict every line:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(7 + 2)
+print(&quot;7&quot; + &quot;2&quot;)
+print(&quot;ab&quot; * 3)
+print(&quot;desk &quot; + str(3))
+print(&quot;desk &quot; + 3)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>9
+72
+ababab
+desk 3
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/kinds.py&quot;, line 5, in &lt;module&gt;
+    print(&quot;desk &quot; + 3)
+          ~~~~~~~~^~~
+TypeError: can only concatenate str (not &quot;int&quot;) to str</pre></figure>
+<p><code>+</code> added the numbers and joined the strings. <code>*</code> between a string and a number repeats the string. The last line mixes the types under <code>+</code>, and the report says so in its own words: concatenate means join, and it can only join a <code>str</code> to a <code>str</code>. A TypeError always means this: the value is of a type that the operation does not accept.</p>
+<h2 id="deeper">deeper</h2>
+<p>Draw the names. On the left, the result of <code>upper</code> gets a name of its own. On the right, the old name is moved to it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> word = &quot;moon&quot;                    word = &quot;moon&quot;
+ loud = word.upper()              word = word.upper()
+
+ word ---&gt; &quot;moon&quot;                 word -+   &quot;moon&quot;   (no name left)
+ loud ---&gt; &quot;MOON&quot;                       +-&gt; &quot;MOON&quot;</pre></figure>
+<p>The right side is the assignment rule again: the right side is worked out first, with the old value, and then the name moves. That is how a program &quot;changes&quot; a string: it makes a new one and moves the name. The string <code>&quot;moon&quot;</code> itself was never altered.</p>
+<p>A string is a row of characters, and each has a place number, counted from 0. Square brackets after a string read one character:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> word ---&gt; &quot;moon&quot;
+
+ place        0    1    2    3
+ character    m    o    o    n
+ from the end -4   -3   -2   -1</pre></figure>
+<p><code>word[0]</code> is <code>m</code> and <code>word[-1]</code> is <code>n</code>. Reading works. Writing does not: <code>word[0] = &quot;s&quot;</code> stops with <code>TypeError: &#x27;str&#x27; object does not support item assignment</code>. Make a new string, for example with <code>word.replace(&quot;m&quot;, &quot;s&quot;)</code>, which gives <code>soon</code>.</p>
+<p>Inside the machine each character is a number, as you saw when text turned out to be bytes. <code>len</code> counts characters, not bytes: <code>len(&quot;café&quot;)</code> is 4, though the file that holds the word is 5 bytes long.</p>
+<p>An f-string is worked out once, at the moment its line runs. The result is an ordinary string that knows nothing of the names it was built from:</p>
+<figure class="code"><figcaption>python</figcaption><pre>count = 3
+line = f&quot;{count} cups&quot;
+count = 4
+print(line)</pre></figure>
+<p>This prints <code>3 cups</code>. The name <code>line</code> refers to a finished string. Moving <code>count</code> afterwards cannot reach into it, for the same reason that moving <code>first</code> did not change <code>second</code> in the lesson on variables.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim say.py</code>, press Enter, then <code>i</code>. Make two variables: <code>word</code> holding <code>&quot;moon&quot;</code> and <code>count</code> holding the number 3. Print <code>word</code> in capital letters. On the next line, print <code>3 moon</code> with an f-string. On a third line, print the length of <code>word</code>. Press Esc, type <code>:wq</code> and press Enter. Run <code>python3 say.py</code>.</p>
-<p>Then predict what <code>print(&quot;moon&quot; + 3)</code> does, run it with <code>python3 -c</code>, and read the last line of the error.</p>
-<details class="hint"><summary>show hint</summary><pre>A method goes after the value and a dot. An f-string needs both the f and the curly braces.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>say.py:
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict each, then check with <code>python3 -c &#x27;print(...)&#x27;</code>: <code>len(&quot;two words&quot;)</code>, <code>&quot;3&quot; + &quot;4&quot;</code>, <code>&quot;ha&quot; * 3</code>.</li><li>Write <code>say.py</code>. Make two names: <code>word</code> for <code>&quot;moon&quot;</code> and <code>count</code> for the number 3. Print the word in capitals. On the next line print <code>3 moon</code> with an f-string. On a third line print the length of the word.</li><li>Change one thing: put the line <code>word.upper()</code>, alone, straight after the two assignments. Predict: does the f-string line now print <code>3 MOON</code>? Run it.</li><li>Change that line so that the f-string does print <code>3 MOON</code>.</li><li>Predict what <code>print(&quot;moon&quot; + 3)</code> does, run it with <code>python3 -c</code>, and repair it in two ways.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A space is a character. In step 3, ask what happens to the value of
+an expression that stands alone on a line of a file. In step 4 the
+new string needs a name.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 9: the space counts. 34: two strings joined, not 7. hahaha.
 
-word = &quot;moon&quot;
-count = 3
-print(word.upper())
-print(f&quot;{count} {word}&quot;)
-print(len(word))
+2. say.py:
 
-It prints MOON, then 3 moon, then 4.
+   word = &quot;moon&quot;
+   count = 3
+   print(word.upper())
+   print(f&quot;{count} {word}&quot;)
+   print(len(word))
 
-&quot;moon&quot; + 3 stops with a TypeError: can only concatenate str (not &quot;int&quot;) to str. Both &quot;moon&quot; + str(3) and f&quot;moon{3}&quot; print moon3.</pre></details>
+   MOON
+   3 moon
+   4
+
+3. It still prints 3 moon. word.upper() alone on a line makes the
+   string &quot;MOON&quot; and throws it away, as any expression alone on a
+   line of a file is thrown away. The name word was not moved.
+
+4. word = word.upper()
+
+   MOON
+   3 MOON
+   4
+
+   Now the name refers to the new string, and every later line
+   sees capitals.
+
+5. It stops: TypeError: can only concatenate str (not &quot;int&quot;) to
+   str. Either turn the number into text, &quot;moon&quot; + str(3), or let
+   an f-string do it: f&quot;moon{3}&quot;. Both print moon3.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does print(len(&quot;sakura&quot;)) write?</p><details><summary>show answer</summary><p>6</p></details></div>
-<div class="quiz"><p>What does print(&quot;ab&quot; + &quot;cd&quot;) write?</p><details><summary>show answer</summary><p>abcd</p></details></div>
-<div class="quiz"><p>What does print(&quot;sun&quot;.upper()) write?</p><details><summary>show answer</summary><p>SUN</p></details></div>
+<div class="quiz"><p>In Python, what do <code>&quot;7&quot; + &quot;2&quot;</code> and <code>7 + 2</code> give, and why do they differ?</p><details><summary>show answer</summary><p>&quot;72&quot; and 9. The first two values are strings, and <code>+</code> joins strings; the other two are numbers, and <code>+</code> adds numbers. The type of the values decides what the sign does.</p></details></div>
+<div class="quiz"><p>In Python: <code>word = &quot;moon&quot;</code>, then the line <code>word.upper()</code> alone, then <code>print(word)</code>. What is printed, and why?</p><details><summary>show answer</summary><p>moon. A string cannot be changed: <code>upper</code> makes a new string, and since nothing gave it a name, it is thrown away. <code>word = word.upper()</code> would move the name to the new string.</p></details></div>
+<div class="quiz"><p>In Python: <code>count = 3</code>, then <code>line = f&quot;{count} cups&quot;</code>, then <code>count = 4</code>, then <code>print(line)</code>. What is printed, and why?</p><details><summary>show answer</summary><p>3 cups. An f-string is worked out once, when its line runs, and the result is a finished string. Moving <code>count</code> later does not reach into it.</p></details></div>
+<div class="quiz"><p>Why does Python stop with a TypeError at <code>&quot;desk &quot; + 3</code>, and what are two ways to get the text <code>desk 3</code>?</p><details><summary>show answer</summary><p>A string and a number are different types and <code>+</code> cannot mix them: Python does not guess between joining and adding. Convert the number with <code>&quot;desk &quot; + str(3)</code>, or write <code>f&quot;desk {3}&quot;</code>.</p></details></div>
+<div class="quiz"><p>What does Python&#x27;s <code>len(&quot;a b&quot;)</code> give, and why?</p><details><summary>show answer</summary><p>3. <code>len</code> counts every character of the string, and the space between the letters is a character like any other.</p></details></div>
+<div class="quiz"><p>In Python, <code>word[0]</code> reads the first character of a string, but <code>word[0] = &quot;s&quot;</code> fails. Why, and how do you get a changed word?</p><details><summary>show answer</summary><p>A string cannot be changed once it exists, so no place in it can be assigned. Make a new string, for example with <code>word.replace(&quot;m&quot;, &quot;s&quot;)</code>, and give it a name.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Joining a number to a string with <code>+</code>: Python stops with a TypeError. Use <code>str(3)</code> or an f-string.</li><li>Forgetting the <code>f</code>: <code>&quot;{word}&quot;</code> prints the braces and the name, not the value. Put <code>f</code> before the first quote.</li><li>Leaving out the brackets: <code>print(word.upper)</code> shows the method itself, not capitals. Write <code>word.upper()</code>.</li></ul>
+<ul><li>Joining a number to a string with <code>+</code>. Python stops with a TypeError. Use <code>str(3)</code> or an f-string.</li><li>Forgetting the <code>f</code>. <code>&quot;{word}&quot;</code> prints the braces and the name, because without <code>f</code> it is a plain string. Put <code>f</code> before the first quote.</li><li>Leaving the brackets off a method: <code>print(word.upper)</code> shows a note about the method itself, not the capitals. A call needs its brackets: <code>word.upper()</code>.</li><li>Calling a method and expecting the name to change. <code>word.upper()</code> alone changes nothing. Assign the result.</li><li>Doing arithmetic on digits in quotes. <code>&quot;3&quot; * 3</code> is <code>&quot;333&quot;</code>, not 9. Convert with <code>int</code> first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A string is a value of type <code>str</code>; a number is another type, and the type decides what <code>+</code> and <code>*</code> do.</li><li><code>str(3)</code> and <code>int(&quot;7&quot;)</code> convert between the two; an f-string builds text from any expressions.</li><li>A string never changes: a method gives a new string, and you keep it by naming it.</li><li><code>len</code> counts characters, and each character has a place number counted from 0.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a program that asks a question and reads the answer.</p><button class="finish" data-id="text" data-after="numbers"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a program that asks a question, and why the answer always arrives as a string.</p><button class="finish" data-id="text" data-after="floats"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

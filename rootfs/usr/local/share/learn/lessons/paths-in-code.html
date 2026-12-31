@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Paths, now inside a program</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Paths, now inside a program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which function turns a value into JSON text? <span class="from">· JSON and CSV</span></p><details><summary>show answer</summary><p><code>json.dumps</code></p></details></div><div class="quiz"><p>In Python, why is a list a good stack but a poor queue, and what is used for a queue instead? <span class="from">· Stacks and queues: order in, order out</span></p><details><summary>show answer</summary><p><code>append</code> and <code>pop()</code> work at the end of the list and move nothing else. <code>pop(0)</code> takes from the front, and then every other value moves down one place, so the work grows with the length. <code>collections.deque</code> is cheap at both ends: <code>append</code> and <code>popleft()</code>.</p></details></div><div class="quiz"><p>What turns the typed text &quot;10&quot; into the number 10? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p>int</p></details></div><h2 id="idea">idea</h2>
-<p>In the shell a path is text. In Python it can be text too, but <code>pathlib</code> gives you something better.</p>
-<p class="term"><dfn>Path</dfn> pathlib&#x27;s value for a path: it joins with /, knows its parts, and reads and writes its file</p>
-<p><code>Path(&quot;books&quot;) / &quot;read.txt&quot;</code> joins the two with the right slash. Here <code>/</code> is not division: after a Path, it means &quot;inside&quot;.</p>
-<p>A Path knows its parts. <code>name</code> is the last part, <code>read.txt</code>.</p>
-<p class="term"><dfn>suffix</dfn> the end of a file&#x27;s name from its last dot: .txt in read.txt</p>
-<p><code>stem</code> is the name without its suffix. <code>parent</code> is everything before the last part.</p>
-<p>A Path never touches the disk until you ask. These ask: <code>exists()</code>, <code>mkdir()</code>, <code>write_text(TEXT)</code> and <code>read_text()</code>. Joining only makes a new Path value in memory. <code>exists()</code> asks the kernel about that path, and turns its answer into <code>True</code> or <code>False</code>.</p>
-<p>A relative Path starts from the working folder, like any relative path. <code>Path.home()</code> is your home folder, from anywhere. So <code>Path.home() / &quot;code folder&quot; / &quot;py&quot;</code> names the same folder wherever the program runs.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Paths, now inside a program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, a dictionary with the pair <code>&quot;spot&quot;: (2, 5)</code> is written with <code>json.dumps</code> and read back with <code>json.loads</code>. What is the value of &quot;spot&quot; afterwards, and why? <span class="from">· JSON and CSV</span></p><details><summary>show answer</summary><p>The list [2, 5]. JSON has only one kind of row, written in square brackets, and Python reads it back as a list. That the value was once a tuple is not recorded.</p></details></div><div class="quiz"><p>In Python, why is a list a good stack but a poor queue, and what is used for a queue instead? <span class="from">· Stacks and queues: order in, order out</span></p><details><summary>show answer</summary><p><code>append</code> and <code>pop()</code> work at the end of the list and move nothing else. <code>pop(0)</code> takes from the front, and then every other value moves down one place, so the work grows with the length. <code>collections.deque</code> is cheap at both ends: <code>append</code> and <code>popleft()</code>.</p></details></div><div class="quiz"><p>In Python, <code>bill</code> and <code>people</code> were read with <code>input</code>. To check that they hold numbers and not strings, why is <code>print(bill + people)</code> a better test than <code>print(bill, people)</code>? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p>For the answers 10 and 3, <code>print(bill, people)</code> shows <code>10 3</code> whether they are numbers or strings. The sum shows 13 for numbers and 103 for strings. A check is only useful if it looks different when something is wrong.</p></details></div><h2 id="idea">idea</h2>
+<p>So far a file&#x27;s place was a string: <code>open(&quot;books.txt&quot;)</code>. A string works, and it is a poor tool for the job. To put a folder and a file name together you must mind the slash yourself. To get the name without its ending you cut the string by hand. And one fault from the lesson on reading is still open: a relative name starts from the folder the program was run from, so the same program finds its file from one folder and not from another.</p>
+<p>Python has a kind of value made for paths. It comes with the line <code>from pathlib import Path</code>.</p>
+<p class="term"><dfn>Path</dfn> a value that stands for a path. It joins with /, knows its own parts, and can ask the system about the file or folder it names.</p>
+<p><code>Path(&quot;data&quot;) / &quot;list.txt&quot;</code> is the path <code>data/list.txt</code>. After a Path, the sign <code>/</code> does not divide: it means &quot;inside&quot;. A Path knows its parts without any cutting. <code>p.name</code> is the last part, <code>list.txt</code>. <code>p.parent</code> is everything before it, as a Path. <code>p.stem</code> is the name without its ending.</p>
+<p class="term"><dfn>suffix</dfn> the ending of a file&#x27;s name, from its last dot: .txt in list.txt. A Path gives it as p.suffix.</p>
+<p>A Path is a description, not the thing. Making one or joining two touches nothing on the disk, and the file need not be there. Only some methods go and ask: <code>p.exists()</code>, <code>p.is_file()</code> and <code>p.is_dir()</code> answer <code>True</code> or <code>False</code>. <code>p.mkdir()</code> makes the folder. <code>p.read_text()</code> gives the file&#x27;s content as one string, and <code>p.write_text(text)</code> replaces its content.</p>
+<p>To end the trouble with the working folder, a program needs a starting point that does not move. There are two. <code>Path.home()</code> is your home folder, from anywhere.</p>
+<p class="term"><dfn>__file__</dfn> a name Python makes in every program it runs from a file: the full path of that file, as a string. Path(__file__).parent is the folder the program is in.</p>
+<p>A path built from either of these names the same place whichever folder the program is run from. <code>Path.cwd()</code> is the third starting point, the working folder itself, and it is what a relative path uses.</p>
 <h2 id="example">example</h2>
-<p>A path to a book list, built and asked questions. Nothing on the disk is touched.</p>
+<p>A path taken apart. In <code>~/code/python</code>, write <code>parts.py</code>. No folder <code>books</code> is there, and none is needed. Guess the last line:</p>
 <figure class="code"><figcaption>python</figcaption><pre>from pathlib import Path
 
 p = Path(&quot;books&quot;) / &quot;read.txt&quot;
@@ -20,42 +21,119 @@ print(p)
 print(p.name)
 print(p.stem)
 print(p.suffix)
-print(p.parent)</pre></figure>
+print(p.parent)
+print(p.exists())</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 parts.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>books/read.txt
 read.txt
 read
 .txt
-books</pre></figure>
+books
+False</pre></figure>
+<p>The first five lines were worked out from the text of the path alone. Only <code>exists()</code> asked the system, and the answer was no. The path was a good value all the same.</p>
+<p>Now the three starting points. Write <code>here.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from pathlib import Path
+
+print(Path.cwd())
+print(Path(__file__).parent)
+print(Path.home())</pre></figure>
+<p>Run it where it is, and then from another folder. Guess which lines change:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 here.py
+cd /usr
+python3 ~/code/python/here.py
+cd ~/code/python</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/home/you/code/python
+/home/you/code/python
+/home/you
+/usr
+/home/you/code/python
+/home/you</pre></figure>
+<p>Your home shows your own name. In the second run only the first line changed. The working folder followed you to <code>/usr</code>. The folder of the program&#x27;s file and your home stayed where they are, so a path built from them stays right.</p>
+<h2 id="deeper">deeper</h2>
+<p>A Path&#x27;s work falls in two halves, and it helps to know on which side a line stands:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> worked out from the text alone        asks the kernel
+ ------------------------------        ----------------------------
+ Path(&quot;data&quot;) / &quot;list.txt&quot;             p.exists()  p.is_file()
+ p.name   p.stem   p.suffix            p.is_dir()  p.mkdir()
+ p.parent                              p.read_text()  p.write_text(s)
+                                       p.iterdir()  p.glob(&quot;*.txt&quot;)
+ never fails, whatever is on           p.resolve()
+ the disk                              can fail: FileNotFoundError,
+                                       PermissionError, ...</pre></figure>
+<p>A relative Path holds only what you wrote. <code>Path(&quot;data&quot;)</code> does not remember the folder it was made in. The working folder is put in front at the moment the kernel is asked, as with any relative path since the lesson on files and paths. <code>p.resolve()</code> shows the full path the kernel would use now.</p>
+<p>The <code>/</code> works because Python lets each kind of value say what a sign means for it. <code>+</code> adds two numbers and joins two strings, and <code>/</code> joins when a Path stands on one side. Two plain strings will not do: <code>&quot;data&quot; / &quot;list.txt&quot;</code> stops with a TypeError. Joining also follows the rule you know from <code>cd</code>: a part that starts with <code>/</code> starts again from the root, so <code>Path(&quot;data&quot;) / &quot;/etc&quot;</code> is <code>/etc</code>.</p>
+<p>The <code>~</code> for home is something the shell fills in before a program starts. Python does not. <code>Path(&quot;~/code&quot;)</code> names a folder that is really called <code>~</code>, and <code>exists()</code> says <code>False</code>. Write <code>Path.home() / &quot;code&quot;</code>.</p>
+<p><code>read_text</code> and <code>write_text</code> are the last two lessons in one call each: open, read or write everything, close. <code>write_text</code> replaces the file as mode <code>&quot;w&quot;</code> does. For a file to be read line by line, a Path opens as usual: <code>with p.open() as f:</code>, and <code>open(p)</code> accepts a Path too.</p>
+<p>Three more askers are worth knowing. <code>p.mkdir(parents=True, exist_ok=True)</code> makes the missing folders above as well, and stays quiet when the folder is there. <code>folder.iterdir()</code> gives a Path for each thing in a folder. <code>folder.glob(&quot;*.txt&quot;)</code> gives those that fit a pattern of the kind the shell uses. Here Python does the matching, and the order is not promised, so wrap it in <code>sorted()</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim paths.py</code>, press Enter, then <code>i</code>. Write a program that:</p>
-<ol><li>makes <code>p</code>, the path <code>list.txt</code> inside a folder <code>data</code>;</li><li>prints its name, its suffix and its parent;</li><li>makes the folder <code>data</code>, quietly if it is already there;</li><li>writes <code>hi</code> into the file, then prints whether it exists and what it holds.</li></ol>
-<p>Press Esc, type <code>:wq</code>, press Enter, and run <code>python3 paths.py</code> twice.</p>
-<p>Then predict: you type <code>cd /</code> and run <code>python3 ~/code/python/paths.py</code>. Where does it try to make <code>data</code>, and what happens?</p>
-<details class="hint"><summary>show hint</summary><pre>p.parent.mkdir(exist_ok=True) makes the folder and stays quiet if it is there.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>paths.py:
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: for <code>p = Path(&quot;notes&quot;) / &quot;japan&quot; / &quot;kanji.md&quot;</code>, what are <code>p.name</code>, <code>p.suffix</code> and <code>p.parent</code>? Does it matter that no such folder is there?</li><li>Write <code>paths.py</code>. Make <code>p</code>, the path <code>list.txt</code> inside a folder <code>data</code>. Print its name, its suffix and its parent. Make the folder <code>data</code>, quietly if it is there. Write <code>hi</code> into the file. Print whether it exists and what it holds. Run it twice.</li><li>Predict: you type <code>cd /</code> and run <code>python3 ~/code/python/paths.py</code>. Where does it try to make <code>data</code>, and what is the last line on the screen? Try it.</li><li>Change one thing so that the program works from any folder: build <code>p</code> from the folder the program is in. Run it from <code>/</code> again, then <code>cd ~/code/python</code>. Which printed line is different now?</li><li>Write <code>texts.py</code>: for every <code>.txt</code> file in the program&#x27;s own folder, in sorted order, print its name and its size in bytes. <code>p.stat().st_size</code> gives the size.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>p.parent.mkdir(exist_ok=True) makes the folder and stays quiet if it
+is there. The folder of the program is Path(__file__).parent, and
+more parts are joined to it with /. For step 5: here.glob(&quot;*.txt&quot;)
+inside sorted(...), in a for loop.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. kanji.md, .md and notes/japan. It does not matter: these are
+   worked out from the text of the path, and the disk is not asked.
 
-from pathlib import Path
+2. paths.py:
 
-p = Path(&quot;data&quot;) / &quot;list.txt&quot;
-print(p.name)
-print(p.suffix)
-print(p.parent)
-p.parent.mkdir(exist_ok=True)
-p.write_text(&quot;hi&quot;)
-print(p.exists())
-print(p.read_text())
+   from pathlib import Path
 
-It prints list.txt, .txt, data, True, hi, and the second run prints the same.
+   p = Path(&quot;data&quot;) / &quot;list.txt&quot;
+   print(p.name)
+   print(p.suffix)
+   print(p.parent)
+   p.parent.mkdir(exist_ok=True)
+   p.write_text(&quot;hi&quot;)
+   print(p.exists())
+   print(p.read_text())
 
-From /, it prints the first three lines, then tries to make /data and stops with PermissionError: only root may write there. Path.home() / &quot;code folder&quot; / &quot;py&quot; / &quot;data&quot; / &quot;list.txt&quot; works from anywhere.</pre></details>
+   list.txt
+   .txt
+   data
+   True
+   hi
+
+   The second run prints the same: exist_ok=True keeps mkdir quiet,
+   and write_text replaces the file.
+
+3. It prints the first three lines, then tries to make /data,
+   because the relative path starts from the working folder, /.
+   Only root may write there, so the last line is
+   PermissionError: [Errno 13] Permission denied: &#x27;data&#x27;
+
+4. The line that makes p becomes
+
+   p = Path(__file__).parent / &quot;data&quot; / &quot;list.txt&quot;
+
+   Now it works from /. The third line is different: the parent is
+   the full path /home/you/code/python/data, not the bare data.
+
+5. texts.py:
+
+   from pathlib import Path
+
+   here = Path(__file__).parent
+   for p in sorted(here.glob(&quot;*.txt&quot;)):
+       print(p.name, p.stat().st_size)
+
+   The list depends on the files you have made so far. It includes
+   lines such as
+
+   books.txt 31
+   notes.txt 14</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does print(Path(&quot;a&quot;) / &quot;b.txt&quot;) write?</p><details><summary>show answer</summary><p>a/b.txt</p></details></div>
-<div class="quiz"><p>Which part of a Path is .txt in read.txt?</p><details><summary>show answer</summary><p>The suffix.</p></details></div>
-<div class="quiz"><p>Which Path is your home folder, from anywhere?</p><details><summary>show answer</summary><p>Path.home()</p></details></div>
-<div class="quiz"><p>What do the parts of Path(&quot;notes&quot;) / &quot;japan&quot; / &quot;kanji.md&quot; give for .suffix and .parent?</p><details><summary>show answer</summary><p>.md and notes/japan</p></details></div>
+<div class="quiz"><p>In Python, what does <code>Path(&quot;a&quot;) / &quot;b.txt&quot;</code> make, and does a file have to be there for the line to work?</p><details><summary>show answer</summary><p>The path a/b.txt, as a Path value. Nothing has to be there: joining is worked out from the text alone and does not touch the disk. Only methods such as <code>exists()</code> or <code>read_text()</code> ask the system.</p></details></div>
+<div class="quiz"><p>A Python program opens <code>Path(&quot;data&quot;) / &quot;list.txt&quot;</code>. It works when run in its own folder and fails when run from another. Why, and what is the cure?</p><details><summary>show answer</summary><p>The path is relative, so it starts from the working folder, which is wherever the program was run from. Build the path from a fixed starting point: <code>Path(__file__).parent</code>, the folder of the program&#x27;s file, or <code>Path.home()</code>.</p></details></div>
+<div class="quiz"><p>For the Python path <code>Path(&quot;trip&quot;) / &quot;day1&quot; / &quot;plan.md&quot;</code>, what do <code>.name</code>, <code>.stem</code>, <code>.suffix</code> and <code>.parent</code> give?</p><details><summary>show answer</summary><p><code>plan.md</code>, <code>plan</code>, <code>.md</code> and <code>trip/day1</code>. The name is the last part, the stem is the name without its ending, the suffix is the ending from the last dot, and the parent is everything before the last part.</p></details></div>
+<div class="quiz"><p>In Python, <code>Path(&quot;~/notes.txt&quot;).exists()</code> is False though the file is in your home. Why?</p><details><summary>show answer</summary><p>The <code>~</code> is turned into the home folder by the shell, and only on a command line. Python takes it as a folder really named <code>~</code> under the working folder. Use <code>Path.home() / &quot;notes.txt&quot;</code>.</p></details></div>
+<div class="quiz"><p>In Python, why does <code>&quot;data&quot; / &quot;list.txt&quot;</code> stop with a TypeError when <code>Path(&quot;data&quot;) / &quot;list.txt&quot;</code> works?</p><details><summary>show answer</summary><p>What <code>/</code> does is decided by the kind of value beside it. For two strings it has no meaning. A Path says that <code>/</code> joins, so one side must be a Path.</p></details></div>
+<div class="quiz"><p>A Python program calls <code>Path(&quot;out&quot;).mkdir()</code> every time it runs. What happens on the second run, and how is it written so that both runs work?</p><details><summary>show answer</summary><p>The second run stops with FileExistsError, because the folder is there. <code>Path(&quot;out&quot;).mkdir(exist_ok=True)</code> makes it when missing and stays quiet otherwise.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Joining with <code>+</code>: <code>&quot;data&quot; + &quot;list.txt&quot;</code> gives <code>datalist.txt</code>, with no slash, and plain text has no <code>.name</code>. Use <code>Path(...) / ...</code>.</li><li>Thinking <code>Path(&quot;x&quot;)</code> makes <code>x</code>: nothing is on the disk until <code>write_text</code> or <code>mkdir</code>. Call one of them.</li><li><code>mkdir</code> without <code>exist_ok=True</code>: the second run stops with FileExistsError. Add <code>exist_ok=True</code>.</li><li>A relative path in a program run from elsewhere: it starts where you are, not where the program is. Build it from <code>Path.home()</code>.</li></ul>
+<ul><li>Joining path strings with <code>+</code>. <code>&quot;data&quot; + &quot;list.txt&quot;</code> gives <code>datalist.txt</code>, with no slash. Use <code>Path(&quot;data&quot;) / &quot;list.txt&quot;</code>.</li><li>Thinking <code>Path(&quot;x&quot;)</code> makes <code>x</code>. Nothing is on the disk until <code>mkdir</code>, <code>write_text</code> or an <code>open</code> for writing.</li><li>Calling <code>mkdir</code> without <code>exist_ok=True</code> in a program that runs more than once. The second run stops with FileExistsError.</li><li>Writing <code>~</code> inside a path string. Python does not fill it in. Use <code>Path.home()</code>.</li><li>Using a relative path in a program that is run from elsewhere. It starts where you are, not where the program is. Build it from <code>Path(__file__).parent</code> or <code>Path.home()</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A Path is a value for a path: <code>/</code> joins, and <code>.name</code>, <code>.stem</code>, <code>.suffix</code> and <code>.parent</code> give its parts.</li><li>Making and joining Paths never touches the disk; <code>exists</code>, <code>mkdir</code>, <code>read_text</code>, <code>write_text</code> and <code>glob</code> ask the system.</li><li>A relative path starts from the working folder at the moment it is used.</li><li><code>Path(__file__).parent</code> and <code>Path.home()</code> are starting points that do not move.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: errors and exceptions, and how a failure has a name.</p><button class="finish" data-id="paths-in-code" data-after="json-and-csv"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: your own code in more than one file, and what the <code>import</code> line at the top of these programs really does.</p><button class="finish" data-id="paths-in-code" data-after="json-and-csv"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

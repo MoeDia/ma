@@ -2,21 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Reading a file</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Reading a file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What two things does every recursive function need so that it ends? <span class="from">· A function that calls itself</span></p><details><summary>show answer</summary><p>A base case, which answers at once without calling itself, and progress: every call must pass on a smaller problem, so that the chain of calls reaches the base case.</p></details></div><div class="quiz"><p>In Python, a global <code>count = 0</code> exists, and a function&#x27;s body is the single line <code>count = count + 1</code>. Calling it stops with UnboundLocalError. Why does Python not use the global 0 on the right side? <span class="from">· A name lives in a place</span></p><details><summary>show answer</summary><p>Because the body assigns to <code>count</code>, that name is local in the whole body. The right side is worked out first and reads the local <code>count</code>, which has no value yet. Python never mixes the two tables for one name in one function.</p></details></div><div class="quiz"><p>What does print(&quot;sun&quot;.upper()) write? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>SUN</p></details></div><h2 id="idea">idea</h2>
-<p>Programs mostly deal with files. Before a program can read one, it opens it.</p>
-<p class="term"><dfn>open</dfn> open(&quot;books.txt&quot;) gives you the file, ready to read; the name is looked for in the working folder.</p>
-<p class="term"><dfn>with</dfn> with open(NAME) as f: keeps the file open for its block, and closes it when the block ends.</p>
-<p>Inside the block, <code>f</code> stands for the file. A <code>for</code> over <code>f</code> gives one line at a time. Each line still has its newline at its end.</p>
-<p class="term"><dfn>newline</dfn> the invisible character that ends a line, written \n in Python.</p>
-<p>So <code>print(line)</code> alone would print each title, then an empty line: <code>print</code> adds a newline to the one already there. <code>strip()</code> takes the newline off, and any spaces at the ends too.</p>
-<p><code>f.read()</code> is the other way in. It returns the whole file as one string, newlines and all.</p>
-<p class="term"><dfn>enumerate</dfn> enumerate(f, 1) gives pairs: a count from 1, and each line; for number, line in it takes both.</p>
-<p>The name <code>books.txt</code> is a relative path. Python looks for it in the folder you ran the program from, not the folder the program is in.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Reading a file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What two things does every recursive function need so that it ends? <span class="from">· A function that calls itself</span></p><details><summary>show answer</summary><p>A base case, which answers at once without calling itself, and progress: every call must pass on a smaller problem, so that the chain of calls reaches the base case.</p></details></div><div class="quiz"><p>In Python, a global <code>count = 0</code> exists, and a function&#x27;s body is the single line <code>count = count + 1</code>. Calling it stops with UnboundLocalError. Why does Python not use the global 0 on the right side? <span class="from">· A name lives in a place</span></p><details><summary>show answer</summary><p>Because the body assigns to <code>count</code>, that name is local in the whole body. The right side is worked out first and reads the local <code>count</code>, which has no value yet. Python never mixes the two tables for one name in one function.</p></details></div><div class="quiz"><p>In Python: <code>count = 3</code>, then <code>line = f&quot;{count} cups&quot;</code>, then <code>count = 4</code>, then <code>print(line)</code>. What is printed, and why? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>3 cups. An f-string is worked out once, when its line runs, and the result is a finished string. Moving <code>count</code> later does not reach into it.</p></details></div><h2 id="idea">idea</h2>
+<p>Every list and dictionary you have made so far lived in the memory of one running program, and was gone when the program ended. Data that is there before a program starts, and still there after it ends, lives in a file. Almost every useful program begins by reading one.</p>
+<p>To the system a file is a row of bytes with a name. In a text file the bytes stand for characters, and one special character ends each line.</p>
+<p class="term"><dfn>newline</dfn> the character that ends a line in a text file. It shows as nothing on the screen, and is written \n inside a Python string.</p>
+<p>A program does not get at a file by its name alone. It asks the system to open it, and gets back a connection to work through.</p>
+<p class="term"><dfn>file object</dfn> what open(&quot;books.txt&quot;) gives back: not the text of the file, but a connection to it, which remembers how far it has read.</p>
+<p class="term"><dfn>with</dfn> <code>with open(NAME) as f:</code> opens the file, calls the file object f for the lines of its block, and closes the file when the block ends, however it ends.</p>
+<p>There are three ways to read through <code>f</code>. A <code>for</code> loop over it gives one line each turn. <code>f.read()</code> gives everything that is left, as one string. <code>f.readline()</code> gives the next line alone.</p>
+<p>Each line comes with its newline still on the end. <code>print</code> adds a newline of its own, so printing a line as it is leaves an empty line after it. <code>line.strip()</code> gives the line without spaces and newlines at its two ends. To see what a string really holds, print <code>repr(line)</code>: it shows the quotes and writes the hidden characters out, as in <code>&#x27;Kokoro\n&#x27;</code>.</p>
+<p>The name you give to <code>open</code> is a path. A relative one such as <code>books.txt</code> starts from the working folder: the folder you ran the program from, not the folder the program&#x27;s file is in.</p>
+<p>One more helper is useful with lines. <code>enumerate(f, 1)</code> gives each line together with a count that starts at 1, as a pair, and <code>for number, line in enumerate(f, 1):</code> unpacks the pair.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder. Make a file of three books:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
+<p>In <code>~/code/python</code>, make a file of three books. <code>printf</code> writes the text, with a newline for each <code>\n</code>, and <code>&gt;</code> sends it into the file:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
 printf &#x27;Kokoro\nSnow Country\nThe Hobbit\n&#x27; &gt; books.txt</pre></figure>
-<p>In <code>nvim show.py</code>, a program that prints them, one a line:</p>
+<p>Write <code>show.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>with open(&quot;books.txt&quot;) as f:
     for line in f:
         print(line.strip())</pre></figure>
@@ -24,30 +25,88 @@ printf &#x27;Kokoro\nSnow Country\nThe Hobbit\n&#x27; &gt; books.txt</pre></figu
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro
 Snow Country
 The Hobbit</pre></figure>
-<p><code>repr</code> shows a string with its hidden characters. Here is what one line really holds:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(repr(open(&quot;books.txt&quot;).readline()))&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>&#x27;Kokoro\n&#x27;</pre></figure>
+<p>The <code>with</code> line opened the file. The loop asked <code>f</code> for a line three times, and the fourth time there was none, so the loop ended. The block ended with it, and the file was closed.</p>
+<p>Now the case that surprises. Write <code>twice.py</code>, which reads the whole file two times, and guess both lines of output:</p>
+<figure class="code"><figcaption>python</figcaption><pre>with open(&quot;books.txt&quot;) as f:
+    first = f.read()
+    second = f.read()
+print(repr(first))
+print(repr(second))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&#x27;Kokoro\nSnow Country\nThe Hobbit\n&#x27;
+&#x27;&#x27;</pre></figure>
+<p>The first <code>read</code> gave the whole file as one string, newlines and all. The second gave an empty string. The file did not change, and nothing went wrong. The file object remembers how far it has read, and after the first <code>read</code> it stood at the end. &quot;Everything that is left&quot; was nothing.</p>
+<h2 id="deeper">deeper</h2>
+<p>A file object keeps a position: the number of bytes it has passed. Every read starts there and moves it forward.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> books.txt: 31 bytes
+
+ K o k o r o \n S n o w _ C o u n t r y \n T h e _ H o b b i t \n
+ ^             ^                         ^                       ^
+ 0             7                         20                      31
+ after open    after one line            after two lines         the end</pre></figure>
+<p>(The <code>_</code> marks stand for spaces.) A <code>for</code> loop is a row of <code>readline</code> calls: each takes the text from the position up to and with the next newline. At position 31 there is nothing left, so <code>read()</code> gives <code>&#x27;&#x27;</code> and a loop makes no turns. That explains <code>twice.py</code>, and it predicts another case: a loop over <code>f</code> that comes after <code>f.read()</code> in the same block does nothing. To read a file a second time, open it a second time.</p>
+<p>The two ways of reading differ in what they hold in memory. <code>f.read()</code> holds the whole file at once, which is fine for small files. The loop holds one line at a time, so it can work through a file larger than the PC&#x27;s memory.</p>
+<p>Why close a file at all? An open file is something the kernel keeps for your process, and a process may hold only a limited number. The <code>with</code> block gives it back at a known moment, even when a line inside the block fails. After the block the name <code>f</code> still exists, but <code>f.read()</code> stops with <code>ValueError: I/O operation on closed file.</code></p>
+<p>Between the bytes and your string there is one more step. <code>open</code> turns bytes into characters by a rule called an encoding. On this PC the rule is UTF-8, in which a plain letter is one byte and a letter such as <code>é</code> is two. So the length of the string can be smaller than the size <code>ls -l</code> shows for the file.</p>
+<p>The working folder belongs to the process, as the lesson on how a command runs said: Python gets a copy of the shell&#x27;s when it starts. <code>open(&quot;books.txt&quot;)</code> hands the name to the kernel, and the kernel starts from that folder. The same program run from another folder asks for another file. When the kernel cannot do it, the last line of the traceback says why: <code>FileNotFoundError</code>, <code>PermissionError</code>, or <code>IsADirectoryError</code> for a name that is a folder.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: in the example, <code>print(line.strip())</code> becomes <code>print(line)</code>. What do you see now, line by line?</p>
-<p>Then, in <code>~/code/python</code>, make a file of three lines with <code>printf &#x27;one\ntwo\nthree\n&#x27; &gt; notes.txt</code>. Write <code>read.py</code>: open <code>notes.txt</code> with <code>with</code>, loop over <code>enumerate(f, 1)</code>, and print the number and the stripped line. Run it with <code>python3 read.py</code>. You should see <code>1 one</code>, <code>2 two</code>, <code>3 three</code>.</p>
-<p>Last, find the bug. Go to your home with <code>cd ~</code>, then run <code>python3 code/python/read.py</code>. Read the last line of the traceback. The program is the same, so why does it fail now? Go back with <code>cd ~/code/python</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>In the first part, remember what each line still holds at its end. In the last part, ask where Python looks for notes.txt.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>With print(line), each title is followed by an empty line: print adds a newline to the one the line already has.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: in <code>show.py</code>, <code>print(line.strip())</code> becomes <code>print(line)</code>. What do you see, line by line? Try it, then put <code>strip()</code> back.</li><li>Make a file with <code>printf &#x27;one\ntwo\nthree\n&#x27; &gt; notes.txt</code>. Write <code>read.py</code>: open <code>notes.txt</code>, loop over <code>enumerate(f, 1)</code>, and print the number and the stripped line. Predict the three lines, then run it.</li><li>Predict, then change one thing: add <code>print(repr(f.read()))</code> after the loop, inside the <code>with</code> block. What does it print, and why?</li><li>Write <code>longest.py</code>. Read <code>books.txt</code> line by line and keep two running values: how many titles there are, and the longest title so far. After the block, print both.</li><li>Predict: you type <code>cd ~</code> and run <code>python3 code/python/read.py</code>. The program has not changed. What is the last line on the screen, and why? Go back with <code>cd ~/code/python</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, ask where the position stands when the loop has ended.
+For step 4, start with count = 0 and longest = &quot;&quot; before the with
+line, and compare len(title) with len(longest) inside the loop.
+For step 5, ask which folder the name notes.txt starts from.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Each title is followed by an empty line. The line ends with its
+   own newline, and print adds another.
 
-read.py:
+2. read.py:
 
-with open(&quot;notes.txt&quot;) as f:
-    for number, line in enumerate(f, 1):
-        print(number, line.strip())
+   with open(&quot;notes.txt&quot;) as f:
+       for number, line in enumerate(f, 1):
+           print(number, line.strip())
 
-Run from your home, it ends in FileNotFoundError: Python looks for notes.txt in the folder you ran it from, your home, and it is not there.</pre></details>
+   1 one
+   2 two
+   3 three
+
+3. It prints &#x27;&#x27; after the three lines. The loop read to the end of
+   the file, so the position is at the end and nothing is left.
+
+4. longest.py:
+
+   count = 0
+   longest = &quot;&quot;
+   with open(&quot;books.txt&quot;) as f:
+       for line in f:
+           title = line.strip()
+           count += 1
+           if len(title) &gt; len(longest):
+               longest = title
+   print(count, &quot;titles&quot;)
+   print(&quot;longest:&quot;, longest)
+
+   3 titles
+   longest: Snow Country
+
+   Without strip() every length would count the newline too. The
+   two names made before the block are still there after it: only
+   the file is closed.
+
+5. FileNotFoundError: [Errno 2] No such file or directory: &#x27;notes.txt&#x27;
+   The relative name starts from the working folder, which is now
+   your home, and there is no notes.txt there. The folder that
+   read.py is in plays no part.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which method takes the newline off the end of a line?</p><details><summary>show answer</summary><p><code>strip()</code></p></details></div>
-<div class="quiz"><p>Which method returns the whole file as one string?</p><details><summary>show answer</summary><p><code>read()</code></p></details></div>
-<div class="quiz"><p>With <code>enumerate(f, 1)</code>, from which number does the count start?</p><details><summary>show answer</summary><p>1</p></details></div>
+<div class="quiz"><p>A Python program opens a text file and calls <code>f.read()</code> twice in a row. What does the second call give, and why?</p><details><summary>show answer</summary><p>An empty string. A file object remembers its position in the file. The first <code>read</code> took everything and left the position at the end, so nothing is left for the second. Open the file again to read it again.</p></details></div>
+<div class="quiz"><p>A Python loop <code>for line in f:</code> prints each line of a file with <code>print(line)</code>, and an empty line appears after each one. Where does it come from?</p><details><summary>show answer</summary><p>Each line still ends with its newline character, and <code>print</code> adds one more. <code>print(line.strip())</code> removes the line&#x27;s own newline first.</p></details></div>
+<div class="quiz"><p>A Python program says <code>open(&quot;notes.txt&quot;)</code>. It works when run inside its folder and stops with FileNotFoundError when run from another folder. Why?</p><details><summary>show answer</summary><p>A relative path starts from the working folder of the process, which is the folder the program was started from. The folder that holds the program&#x27;s file plays no part. From elsewhere, the name points at a file that is not there.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>with open(&quot;a.txt&quot;) as f:</code> do that a plain <code>f = open(&quot;a.txt&quot;)</code> does not?</p><details><summary>show answer</summary><p>It closes the file when its block ends, at a known moment, even when a line in the block fails with an error. With a plain <code>open</code> the file stays open until it is closed by hand or the program ends.</p></details></div>
+<div class="quiz"><p>A text file is too large to fit in the PC&#x27;s memory. Which way of reading it in Python still works, a loop over the file object or <code>f.read()</code>, and why?</p><details><summary>show answer</summary><p>The loop. It takes one line at a time and holds only that line, so memory use stays small. <code>f.read()</code> builds one string from the whole file and needs room for all of it.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>open(&quot;books.txt&quot;)</code> return: the text of the file?</p><details><summary>show answer</summary><p>No. It returns a file object, a connection to the file that keeps a position. The text comes only when you read through it, with a loop, <code>read()</code> or <code>readline()</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Printing a line without <code>strip()</code>. An empty line follows each one; strip the line first.</li><li>Running the program from another folder. Python looks for the file there and stops with <code>FileNotFoundError</code>; <code>cd</code> to the file&#x27;s folder first.</li><li>Using <code>f</code> after its <code>with</code> block. The file is closed by then; do the reading inside the block.</li></ul>
+<ul><li>Printing a line without <code>strip()</code>. An empty line follows each one, because the line has its own newline. Strip it first.</li><li>Reading the same file object twice. The second read finds the position at the end and gives nothing. Keep the first result in a name, or open the file again.</li><li>Running the program from another folder. A relative name is looked for in the working folder, and the program stops with FileNotFoundError. <code>cd</code> to the file&#x27;s folder first; a later lesson builds paths that work from anywhere.</li><li>Using <code>f</code> after its <code>with</code> block. The file is closed, and Python stops with a ValueError. Do the reading inside the block, and keep what you need in other names.</li><li>Calling <code>f.read()</code> on a huge file. The whole content must fit in memory. Loop over the lines instead.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>open</code> gives a file object: a connection with a position, not the text.</li><li>A loop over the file object gives one line a turn, each with its newline; <code>read()</code> gives all that is left.</li><li>Every read moves the position forward, and at the end there is nothing more to read.</li><li><code>with</code> closes the file when its block ends, however it ends.</li><li>A relative path starts from the working folder of the running program.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, writing a file, so what a program works out is still there tomorrow.</p><button class="finish" data-id="files-reading" data-after="recursion"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: writing a file, so that what a program works out is still there after it ends.</p><button class="finish" data-id="files-reading" data-after="recursion"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

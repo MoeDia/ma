@@ -176,13 +176,7 @@ It also explains what `#include <stdio.h>` did in your first program. It pasted 
 Work in `~/code/c` with the three files.
 
 1. Predict first: if you delete the line `#include "score.h"` from `main.c`, which of the four steps complains, and with which message? Try it with the first `-c` line of the example, then put the line back.
-2. Add `best`: it takes the same two arguments and gives the highest score. Declare it in `score.h`, define it in `score.c`, and print it from `main` under the average. Build with your gcc line and run. It must print exactly:
-
-```text
-average 1210
-best 1230
-```
-
+2. Add `best`: it takes the same two arguments and gives the highest score. Declare it in `score.h`, define it in `score.c`, and print it from `main` under the average. Build with your gcc line and run. It must print two lines: `average 1210`, then `best 1230`.
 3. Predict the letters, then check: build both objects with the `-c` lines of the example and run `nm main.o` and `nm score.o`. Which names are `U` and which are `T` in each?
 4. Change one thing and predict again: move the whole definition of `best`, with its body, out of `score.c` and into `score.h` in place of its declaration. Build both objects, then link them with `gcc -o main2 main.o score.o`. Which step complains, and why? Move the function back afterwards and build once more with your gcc line.
 
@@ -247,7 +241,7 @@ a: The declaration is the return type, name and arguments with no body: a promis
 ```
 
 ```quiz
-q: Why should score.c include its own header score.h, although it already contains the functions the header declares?
+q: In a C program, score.h declares the functions that score.c defines. Why should score.c include score.h itself, although it already contains those functions?
 a: So the compiler sees each declaration next to the real definition and stops the build if they disagree. The linker cannot catch that later: it matches names only and knows nothing of types.
 ```
 

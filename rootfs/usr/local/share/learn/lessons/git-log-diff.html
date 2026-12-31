@@ -2,64 +2,127 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Reading what changed</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Reading what changed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program prints a wrong number, shows no error, and ends with exit code 0. Why is the exit code 0 when the answer is wrong? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>The exit code says whether the program ran to its end without failing, and it did. The machine does not know what answer was meant. Only a value you worked out beforehand can show that the output is wrong.</p></details></div><div class="quiz"><p>Which commands may you run with sudo without a password? <span class="from">· Doors, and who may knock</span></p><details><summary>show answer</summary><p>zzz, reboot and poweroff, for the power menu. Everything else asks for your password.</p></details></div><div class="quiz"><p>Which keys open your downloads? <span class="from">· Finding things fast in Firefox</span></p><details><summary>show answer</summary><p>Ctrl+Shift+Y</p></details></div><h2 id="idea">idea</h2>
-<p><code>git diff</code> shows what you changed and have not chosen with <code>git add</code> yet. <code>git log</code> shows the commits already made.</p>
-<p class="term"><dfn>diff</dfn> the lines that differ between two versions of a file: <code>-</code> for a line taken out, <code>+</code> for one put in.</p>
-<p>Read a plain diff from the top. <code>--- a/hello.py</code> is the file as last committed; <code>+++ b/hello.py</code> is the file now. Skip the <code>index</code> line.</p>
-<p class="term"><dfn>hunk</dfn> one block of a diff: an <code>@@</code> line with where it starts, then its lines.</p>
-<p><code>@@ -1 +1 @@</code> says: line 1 before, line 1 after. A changed line shows twice: once with a minus, the old one, once with a plus, the new one. An unmarked line did not change: it shows where you are.</p>
-<p>On this PC, git shows diffs through delta, a program that makes them easier to read. It draws the file name as a header, numbers the lines, and colours taken-out lines red and put-in lines green. Red only means taken out, not wrong. When a diff or log is longer than the screen, it opens page by page: Space for the next page, <code>q</code> to leave. <code>git --no-pager diff</code> prints the plain form.</p>
-<p><code>git commit -a</code> adds every changed file git already tracks, then commits. It skips new files: those still need <code>git add</code>.</p>
-<p>Read the diff before every <code>git add</code>. After it, <code>git diff --staged</code> shows what the commit will hold. It is the cheapest review you will get, and it catches the stray print you forgot.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Reading what changed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program prints a wrong number, shows no error, and ends with exit code 0. Why is the exit code 0 when the answer is wrong? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>The exit code says whether the program ran to its end without failing, and it did. The machine does not know what answer was meant. Only a value you worked out beforehand can show that the output is wrong.</p></details></div><div class="quiz"><p>Which commands may you run with sudo without a password? <span class="from">· Doors, and who may knock</span></p><details><summary>show answer</summary><p>zzz, reboot and poweroff, for the power menu. Everything else asks for your password.</p></details></div><div class="quiz"><p>What travels between you and your friend in Syncplay? <span class="from">· Films with mpv, together with Syncplay</span></p><details><summary>show answer</summary><p>Only play, pause, the position and chat; each of you plays your own file.</p></details></div><h2 id="idea">idea</h2>
+<p><code>git status --short</code> says that a file changed: an <code>M</code> in one of two columns. It does not say what changed. Before you save a step you want to see exactly which lines go into it, and later you want to see what an old commit did. Reading two versions of a file side by side and searching for the difference with your eyes does not work beyond a few lines.</p>
+<p>Git does the comparing. It takes two versions, finds the lines they share, and shows only the lines that differ, with a little of what surrounds them.</p>
+<p class="term"><dfn>diff</dfn> the lines that differ between two versions of a file: <code>-</code> in front of a line that is only in the old version, <code>+</code> in front of a line that is only in the new one.</p>
+<p class="term"><dfn>hunk</dfn> one block of a diff: a line that starts with <code>@@</code> and says where in the file the block is, then a few unchanged lines, then the lines that differ.</p>
+<p>A diff always has two sides, and the command says which two. This is the whole map:</p>
+<ul><li><code>git diff</code> compares the working tree with the index: what you changed and have not added. It is the right column of the short status.</li><li><code>git diff --staged</code> compares the index with the last commit: what the next commit will hold. It is the left column.</li><li><code>git show</code> compares a commit with its parent, under the commit&#x27;s message. With no name after it, it shows <code>HEAD</code>, the newest.</li><li><code>git diff A B</code> compares any two commits.</li></ul>
+<p>A commit can be named by its short code. It can also be named from where you stand: <code>HEAD~1</code> is the parent of <code>HEAD</code>, and <code>HEAD~2</code> the one before that.</p>
+<p><code>git log</code> walks the chain from <code>HEAD</code> backwards, parent by parent. <code>--oneline</code> gives one line each, <code>-n 3</code> stops after three, and <code>-p</code> adds every commit&#x27;s diff.</p>
+<p>Git has no idea of a changed line. A line you edited appears twice: the old one with a minus, the new one with a plus.</p>
+<p>One shortcut: <code>git commit -a</code> runs <code>git add</code> on every tracked file that changed, then commits. <code>-am &quot;...&quot;</code> joins it with the message. It skips files git does not track yet.</p>
 <h2 id="example">example</h2>
-<p>In the <code>proj</code> repository from the last lesson, change one line and look:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git/proj
-echo &#x27;print(&quot;hello&quot;)&#x27; &gt; hello.py
-git --no-pager diff</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>diff --git a/hello.py b/hello.py
-index b80e322..11b15b1 100644
---- a/hello.py
-+++ b/hello.py
-@@ -1 +1 @@
--print(&quot;hi&quot;)
-+print(&quot;hello&quot;)</pre></figure>
-<p>The two codes on the <code>index</code> line may differ on your PC. Now the same through delta, then commit and list the history:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>git diff
-git commit -q -am &quot;say hello in full&quot;
-git log --format=%s</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>say hello in full
-add hello</pre></figure>
-<p><code>git show --stat</code> shows the newest commit&#x27;s author, date and message, and which files it changed by how many lines.</p>
+<p>The trip project holds two commits: the broken program and the fix. Ask what the fix was. <code>--no-pager</code> prints the plain form:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python/trip
+git --no-pager show</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>commit 2488caf56ff4ef87a89f04f142a77d58c4566975
+Author: you &lt;you@example.com&gt;
+Date:   Thu Dec 31 04:03:59 2026 +0000
+
+    fix total
+
+diff --git a/trip.py b/trip.py
+index 5bfca22..09ad37c 100644
+--- a/trip.py
++++ b/trip.py
+@@ -2,5 +2,5 @@ km = [120, 80, 100]
+ hours = [1.5, 1, 2]
+ total = 0
+ for k in km:
+-    total = k
++    total = total + k
+ print(round(total / sum(hours), 1), &quot;km/h&quot;)</pre></figure>
+<p>Your commit&#x27;s name and date differ. Read the diff from its top. <code>--- a/trip.py</code> is the old side, <code>+++ b/trip.py</code> the new side. Skip the <code>index</code> line. <code>@@ -2,5 +2,5 @@</code> says: this hunk shows 5 lines of the old file from line 2, and 5 lines of the new file from line 2. The text after it is a nearby line from above, to help you find the place. Lines with a space in front are the same on both sides. The whole repair is one line out and one line in.</p>
+<p>Now type <code>git show</code> without <code>--no-pager</code>. On this PC git sends diffs through delta, which draws the same facts differently:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Δ trip.py
+────────────────────────────────────────────────────────────
+
+───────────────────────┐
+•  km = [120, 80, 100] │
+───────────────────────┘
+  2 ⋮  2 │hours = [1.5, 1, 2]
+  3 ⋮  3 │total = 0
+  4 ⋮  4 │for k in km:
+  5 ⋮    │    total = k
+    ⋮  5 │    total = total + k
+  6 ⋮  6 │print(round(total / sum(hours), 1), &quot;km/h&quot;)</pre></figure>
+<p>There are no signs. The two columns are line numbers, old and new. A line with only an old number was taken out, and it is red. A line with only a new number was put in, and it is green. The rule under the file name runs the width of your terminal.</p>
+<p>Now the case that surprises, in the <code>shelf</code> repository, where the third book still waits in the working tree. Predict what each of the three diffs shows:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git/shelf
+git --no-pager diff
+git add books.txt
+git --no-pager diff
+git --no-pager diff --staged</pre></figure>
+<p>The first prints a hunk that ends in <code>+Nine Rivers</code>. The second prints nothing at all. The third prints the same hunk as the first. Nothing was lost in the middle: <code>git add</code> copied the change into the index, so the working tree and the index became equal, and plain <code>git diff</code> compares exactly those two. Finish with <code>git commit -m &quot;add a third book&quot;</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each form of the command compares two of the places from the last lesson:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> working tree           index                   HEAD       HEAD~1
+ (the folder)           (the next commit)       (newest)   (its parent)
+      |                     |                      |           |
+      +----- git diff ------+                      |           |
+      |                     +- git diff --staged --+           |
+      |                                            +- git show +
+      +--------------- git diff HEAD --------------+</pre></figure>
+<p>The long line at the bottom is the one form the idea left out: <code>git diff HEAD</code> compares the folder with the last commit and passes over the index.</p>
+<p>A commit stores whole files, not changes. So a diff is not read from anywhere: git works it out at the moment you ask, from two full versions. That is why any two commits can be compared, however far apart, and why <code>git show</code> can present a commit as a change although no change is stored.</p>
+<p>The comparing is done line by line. Git looks for the longest runs of lines that are equal on both sides and reports the rest. Three results follow from that rule.</p>
+<ul><li>Change one character and the whole line is shown, once as taken out and once as put in.</li><li>Move a paragraph and it is shown as taken out in one place and put in at another. Git does not know that it moved.</li><li>Spaces count. A line that only lost its four leading spaces is a different line. In Python that changes what the program does, as the stray <code>print</code> in the project showed.</li></ul>
+<p>A file git does not track is not in the index at all, so <code>git diff</code> has no old side for it and shows nothing. A new file appears in <code>git diff --staged</code> after <code>git add</code>, with every line marked as put in.</p>
+<p>When a diff or a log is longer than the window, it opens in a pager: Space for the next page, <code>q</code> to leave. In delta&#x27;s view, <code>n</code> jumps to the next commit, file or hunk, and <code>N</code> to the one before. A short one is printed and the prompt returns.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: in <code>~/code/git/try</code>, <code>a.txt</code> holds one line, <code>one</code>, committed. You write <code>two</code> over it. How many lines does the diff mark, and with which signs? Make it happen and check.</p>
-<p>Then, in <code>~/code/git/proj</code>, open <code>hello.py</code> in nvim and change <code>hello</code> to <code>hello there</code>. Read the diff, commit with <code>-am</code> and a fitting message, and look at <code>git diff</code> again and at <code>git log --oneline</code>.</p>
-<p>Last, find the bug. A friend&#x27;s diff reads <code>-total = 0</code> and <code>+total = 1</code>, then <code>-print(total)</code> and <code>+print(totl)</code>. They commit it as &quot;start the total at one&quot;. What else did they change, and what does it break?</p>
-<details class="hint"><summary>show hint</summary><pre>Read each minus line against the plus line under it, letter by letter.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>In try:
+<ol><li>In <code>~/code/git/try</code>, the commit holds <code>one</code> and the file holds <code>two</code>. Predict the plain diff: how many lines are marked, and with which signs? Check with <code>git --no-pager diff</code>.</li><li>Predict, then run <code>git add a.txt</code>. What do <code>git diff</code> and <code>git diff --staged</code> show now? Commit with the message <code>change one to two</code>.</li><li>In <code>~/code/git/proj</code>, open <code>greet.sh</code> in Neovim and change <code>hi</code> to <code>hello there</code>. Read the diff. Make a new file with <code>echo plan &gt; plan.txt</code>. Predict what <code>git commit -am &quot;greet in full&quot;</code> puts into the commit, then run it and look at <code>git status --short</code>. Remove <code>plan.txt</code> again with <code>rm plan.txt</code>.</li><li>Predict, then change one thing: what does <code>git diff HEAD~1 HEAD</code> show in <code>proj</code>? And with the two names the other way round?</li><li>Find the slip. A friend&#x27;s diff reads <code>-echo &quot;Packed: passport&quot;</code>, <code>+echo &quot;Packed: passport and charger&quot;</code>, then <code>-ls ~/trip</code>, <code>+ls ~/trp</code>. They commit it as &quot;mention the charger&quot;. What else did they change, and what does it break?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Step 2: which two places does each form compare, and which two are
+equal after git add? Step 3: -a adds changed files that git already
+tracks. Step 4: the first name is the old side. Step 5: read each
+minus line against the plus line under it, letter by letter.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Two lines: -one and +two. An edited line is one line out and
+   one line in.
 
-cd ~/code/git/try
-echo one &gt; a.txt
-git add a.txt
-git commit -q -m &quot;add a&quot;
-echo two &gt; a.txt
-git diff
+2. git diff shows nothing: the folder and the index are equal.
+   git diff --staged shows -one and +two: the index against the
+   last commit.
 
-Two lines are marked: -one and +two.
+   git commit -m &quot;change one to two&quot;
 
-In proj, after the edit, git diff shows hello taken out and hello there put in. Then:
+3. The plain diff, from git --no-pager diff:
 
-git commit -am &quot;say hello there&quot;
-git diff                 shows nothing: all is saved
-git log --oneline        three commits, the newest on top
+   @@ -1,2 +1,2 @@
+    #!/usr/bin/env bash
+   -echo &quot;hi&quot;
+   +echo &quot;hello there&quot;
 
-The friend also changed print(total) to print(totl), a typo. Python stops with NameError: name &#x27;totl&#x27; is not defined. The diff showed it before the commit.</pre></details>
+   git commit -am &quot;greet in full&quot;
+   [main 489ad05] greet in full
+    1 file changed, 1 insertion(+), 1 deletion(-)
+
+   git status --short
+   ?? plan.txt
+
+   Only greet.sh went in. plan.txt was never added, so git does not
+   track it, and -a passes over it.
+
+4. The same hunk as in step 3: hi out, hello there in. HEAD~1 is
+   the old side. With HEAD first and HEAD~1 second the signs swap:
+   -echo &quot;hello there&quot; and +echo &quot;hi&quot;. A diff has a direction.
+
+5. They also changed ~/trip to ~/trp, a slip of the fingers. The
+   script now fails on that line: ls says the folder does not
+   exist. The message mentions only the charger. Reading the diff
+   before the commit would have shown the second pair.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command shows what changed since the last commit, not yet added?</p><details><summary>show answer</summary><p><code>git diff</code></p></details></div>
-<div class="quiz"><p>Which sign marks a line put in, in a diff?</p><details><summary>show answer</summary><p><code>+</code></p></details></div>
-<div class="quiz"><p>Which key leaves git&#x27;s page by page view?</p><details><summary>show answer</summary><p><code>q</code></p></details></div>
+<div class="quiz"><p>In git you change a file and run <code>git add</code> on it. Then <code>git diff</code> prints nothing. Where did the change go, and which command shows it?</p><details><summary>show answer</summary><p>It is in the index. Plain <code>git diff</code> compares the working tree with the index, and after <code>git add</code> those two are equal. <code>git diff --staged</code> compares the index with the last commit and shows the change.</p></details></div>
+<div class="quiz"><p>You change one word in a ten-word line of a file. How does a git diff show that, and why?</p><details><summary>show answer</summary><p>As two lines: the whole old line with a minus and the whole new line with a plus. Git compares line by line and knows only equal lines and different lines, not changes inside a line.</p></details></div>
+<div class="quiz"><p>A git commit stores the full content of its files, not the changes. How can <code>git show</code> still display a commit as a list of changed lines?</p><details><summary>show answer</summary><p>Git computes the diff when you ask, by comparing the commit&#x27;s files with those of its parent commit. Nothing about the change is stored; it follows from the two snapshots.</p></details></div>
+<div class="quiz"><p>A diff hunk starts with <code>@@ -8,4 +8,6 @@</code>. What does that line tell you about the two versions of the file?</p><details><summary>show answer</summary><p>The hunk shows 4 lines of the old version starting at its line 8, and 6 lines of the new version starting at line 8. So here the new version is two lines longer.</p></details></div>
+<div class="quiz"><p>You create a new file in a git repository and run <code>git diff</code>. Nothing about the new file appears. Why, and how do you see it?</p><details><summary>show answer</summary><p>Git does not track the file yet, so it is not in the index and plain <code>git diff</code> has nothing to compare it with. After <code>git add</code>, <code>git diff --staged</code> shows it, every line marked as put in.</p></details></div>
+<div class="quiz"><p>In git, what does the name <code>HEAD~1</code> mean, and what does <code>git diff HEAD~1 HEAD</code> show?</p><details><summary>show answer</summary><p><code>HEAD~1</code> is the parent of the commit you stand on. The command shows what the newest commit changed: the same lines <code>git show</code> prints under the message.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Committing without reading the diff. The stray print goes into the history. Run <code>git diff</code> before every <code>git add</code>.</li><li><code>git commit -a</code> on a new file. It is not tracked yet, so it is left out. <code>git add</code> it first.</li><li>Taking the red lines for errors. Red only means taken out.</li></ul>
+<ul><li>Committing without reading the diff. The stray print or the slip of the fingers goes into the history under a message that does not mention it. Run <code>git diff</code> before <code>git add</code>, or <code>git diff --staged</code> after it.</li><li>Taking an empty <code>git diff</code> to mean that nothing changed. It only says the working tree equals the index. The change may be added already: look with <code>git diff --staged</code> or the status.</li><li><code>git commit -a</code> with a new file in mind. A file never added is not tracked, so <code>-a</code> leaves it out and the commit is incomplete. <code>git add</code> the new file by name first.</li><li>Taking the red lines for errors. Red means taken out, green means put in. Neither says right or wrong.</li><li>Giving the two commits of <code>git diff A B</code> in the wrong order. The diff then reads backwards: what was added looks taken out. The older one goes first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A diff shows only the lines that differ between two versions: <code>-</code> is the old side, <code>+</code> the new side, and an edited line appears as both.</li><li><code>git diff</code> is folder against index, <code>git diff --staged</code> is index against last commit, <code>git show</code> is a commit against its parent.</li><li>Git stores whole files and computes every diff when asked, line by line.</li><li>On this PC delta draws diffs with two columns of line numbers and colours; <code>git --no-pager</code> gives the plain form.</li><li>Read the diff before every commit.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a branch: a safe place to try something without touching <code>main</code>.</p><button class="finish" data-id="git-log-diff" data-after="proj-bughunt"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, a branch: a second line of commits, where an idea can be tried without touching <code>main</code>.</p><button class="finish" data-id="git-log-diff" data-after="proj-bughunt"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

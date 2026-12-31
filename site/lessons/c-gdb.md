@@ -137,7 +137,7 @@ longest streak 3
 
 `up` moved gdb's view to `main`'s frame, where `week` is a whole array of 7. Nothing ran: the program was still stopped at line 8. `finish` let `longest` run to its `return` and showed the value on its way back, before `printf` had it.
 
-Now the stop you did not ask for. Open `null` from the assembly lesson (build it again with `gcc -std=c23 -g -o null null.c` if it is gone), and type `run`:
+Now the stop you did not ask for. Open `null` from the assembly lesson with `gdb -q ./null` (build it again with `gcc -std=c23 -g -o null null.c` if it is gone), and type `run`:
 
 ```output
 (gdb) run

@@ -2,31 +2,81 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>One key to any program</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>One key to any program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Where do you look to see today&#x27;s date in a calendar? <span class="from">· The bar and what it tells you</span></p><details><summary>show answer</summary><p>Click the date near the foot of the bar.</p></details></div><div class="quiz"><p>In this course a quiz question comes back one lesson later, another six lessons later, and another twenty-four lessons later. Why do the gaps grow instead of staying equal? <span class="from">· How to use this course</span></p><details><summary>show answer</summary><p>Recall does the most when the memory has started to fade and takes effort to reach. Each successful recall makes the memory last longer, so the next useful moment is further away.</p></details></div><h2 id="idea">idea</h2>
-<p>The launcher is the quickest way to start anything. Press <code>Super+D</code>. A small box opens in the middle of the screen: one empty line, waiting for you to type.</p>
-<p class="term"><dfn>rofi</dfn> the program that draws the launcher and every other menu on this PC</p>
-<p>Type part of a name. The programs it may mean show below, the likeliest first. <code>Enter</code> starts the row that is chosen; its text is green. <code>Down</code> and <code>Up</code> choose another row. <code>Esc</code> closes the launcher without starting anything.</p>
-<p class="term"><dfn>match</dfn> a list entry whose name holds the letters you typed</p>
-<p>Besides the installed programs, a few small tools of this PC live in the launcher too:</p>
-<ul><li><strong>Learn</strong>: this course.</li><li><strong>Wallpapers</strong>: pick the picture behind your windows.</li><li><strong>Timer</strong>: a timer or a stopwatch.</li><li><strong>Keys</strong>: every key, the same list as <code>Super+/</code>.</li><li><strong>Read text</strong>: copy the text in a part of the screen.</li></ul>
-<p>Each program shows by its name, centred in the box. When nothing matches what you typed, <code>Enter</code> works it out as a sum instead: the next lesson.</p>
-<p>The box also keeps notes. Type <code>n:</code> and the note, such as <code>n:call the bank at 9</code>, and press <code>Enter</code>. The note is added to the end of <code>notes.md</code> in your home folder, below a line of dashes that parts it from the note before, and the box closes. Open the file in any text editor to read them all.</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>One key to any program</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC&#x27;s bar the time stands a little above the middle of the rail. Is it morning or afternoon, and how can you tell without reading the digits? <span class="from">· The bar and what it tells you</span></p><details><summary>show answer</summary><p>Morning, shortly before noon. The middle of the bar is a ruler of the day with midnight at the top and noon in the middle, and the time moves down it at 36 pixels an hour.</p></details></div><div class="quiz"><p>In this course a quiz question comes back one lesson later, another six lessons later, and another twenty-four lessons later. Why do the gaps grow instead of staying equal? <span class="from">· How to use this course</span></p><details><summary>show answer</summary><p>Recall does the most when the memory has started to fade and takes effort to reach. Each successful recall makes the memory last longer, so the next useful moment is further away.</p></details></div><h2 id="idea">idea</h2>
+<p><code>Super+D</code> opens the launcher: a small box in the middle of the screen with one empty line. This lesson is about what stands behind that line. With no start button and no icons, the launcher has to know every program on the PC, also one installed tomorrow, and nobody keeps such a list by hand.</p>
+<p>The answer is a convention. Every program that is meant to be started from a menu comes with a small text file whose name ends in <code>.desktop</code>. Each time the launcher opens, it reads these files and collects the names. When you type, it keeps the names that match. <code>Enter</code> starts the green row by running the command from that row&#x27;s file. <code>Down</code> and <code>Up</code> choose another row, and <code>Esc</code> closes the box and starts nothing.</p>
+<p class="term"><dfn>rofi</dfn> the program that draws the launcher&#x27;s box, and every other menu on this PC</p>
+<p class="term"><dfn>desktop file</dfn> a small text file ending in .desktop that describes one program to menus: its name, and the command that starts it</p>
+<p class="term"><dfn>match</dfn> a name matches when it holds every word you typed, anywhere in it, in capitals or small letters alike</p>
+<p>No list shows until you type. At most four rows show at a time, the likeliest first, and <code>Down</code> reaches the rest.</p>
+<p>A few small tools of this PC have desktop files of their own, so they stand in the launcher beside the installed programs:</p>
+<ul><li><strong>Learn</strong>: this course.</li><li><strong>Wallpapers</strong>: pick the picture behind your windows.</li><li><strong>Timer</strong>: a timer or the stopwatch.</li><li><strong>Keys</strong>: every key, the same list as <code>Super+/</code>.</li><li><strong>Read text</strong>: copy the text in a part of the screen.</li></ul>
+<p>The box does two more things. When no name matches what you typed, <code>Enter</code> works the line out as a sum, which is the next lesson. And it keeps notes: type <code>n:</code> and the note, such as <code>n:call the bank at 9</code>, and press <code>Enter</code>. The note is added to the end of a file called <code>notes.md</code> in your home folder, and the box closes.</p>
 <h2 id="example">example</h2>
-<p>Start Firefox in four key presses:</p>
-<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens</td></tr><tr><td><kbd>fir</kbd></td><td>the list narrows to Firefox</td></tr><tr><td><kbd>Enter</kbd></td><td>Firefox opens</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>a Firefox window on the current desk</pre></figure>
+<p>Start a program by a word from the middle of its name:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens: one empty line, no list</td></tr><tr><td><kbd>file</kbd></td><td>one row shows, in green: Thunar File Manager</td></tr><tr><td><kbd>Enter</kbd></td><td>Thunar opens</td></tr><tr><td><kbd>Super+Shift+Q</kbd></td><td>Thunar closes again</td></tr></table>
+<p>In an earlier lesson <code>thun</code> found the same program by the start of its name. <code>file</code> finds it too, because a match may stand anywhere in the name. <code>Enter</code> did not start &quot;file&quot;: it started the row that was green, by running the command in that row&#x27;s desktop file.</p>
+<p>Now the case that surprises. Look for the browser by what it is:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens</td></tr><tr><td><kbd>browser</kbd></td><td>no row shows</td></tr><tr><td><kbd>Esc</kbd></td><td>the box closes</td></tr><tr><td><kbd>Super+D</kbd></td><td>the launcher opens again, empty</td></tr><tr><td><kbd>fox</kbd></td><td>one row shows: Firefox</td></tr><tr><td><kbd>Esc</kbd></td><td>the box closes; nothing was started</td></tr></table>
+<p>Firefox is a browser, and the launcher still showed nothing for <code>browser</code>. It matches your letters against the names in the desktop files and against nothing else. It does not know what a program is for. So think of the name, or a piece of it. Each opening starts empty, too: the box keeps nothing from the last time.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is a whole desktop file, the one behind the entry Learn:</p>
+<figure class="code"><figcaption>text</figcaption><pre>[Desktop Entry]
+Type=Application
+Name=Learn
+Comment=the daily lessons, typing and chess
+Exec=learn
+Icon=accessories-dictionary
+Terminal=false
+Categories=Utility;</pre></figure>
+<p>Each line is a word, an <code>=</code>, and a value. The launcher needs three of them. <code>Type=Application</code> says that the file describes a program. <code>Name</code> is the text you see and match against. <code>Exec</code> is the command that is run when you press <code>Enter</code> on that row.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> desktop files                         the launcher         you
+
+ +----------------------------------+
+ | Name=Firefox                     |  reads the names,
+ | Exec=/usr/lib/firefox/firefox %u |  keeps those that     type:
+ +----------------------------------+  hold &quot;fox&quot;     &lt;---- fox
+ | Name=Learn                       |        |
+ | Exec=learn                       |        |  Enter
+ +----------------------------------+        v
+ | ...                              |  runs the Exec line
+ +----------------------------------+  of the green row</pre></figure>
+<p>The launcher looks in three folders, in this order: one in your home, <code>.local/share/applications</code>, then <code>/usr/local/share/applications</code>, then <code>/usr/share/applications</code>, where installed programs put theirs. When two folders hold a file with the same file name, the first one found wins.</p>
+<p>This PC uses that order in two ways. A file in your home with the line <code>Hidden=true</code> removes an entry; several helper programs that nobody starts by hand are hidden like this. And a file in your home can give a program a plainer name: the entry Sound starts a program whose own name is wiremix.</p>
+<p>This is the idea of the key list again. That list is read from Sway&#x27;s settings each time it opens, and the launcher&#x27;s list is read from the desktop files each time it opens. A program installed a minute ago is there at the next <code>Super+D</code>, and a removed one is gone, with nothing to update.</p>
+<p>The simple story has a limit. Only programs with a desktop file are listed. Most commands that are typed in a terminal have none, so the launcher does not know them, however well they are installed.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open the launcher and type <code>t</code>. Count the rows. Then add letters one by one until only Timer is left. How many letters did you need? Press <code>Esc</code> instead of <code>Enter</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Every name that holds the letters stays in the list, not only names that start with them.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After t many rows stay, because many names hold a t. ti is usually enough to put Timer on top. Esc closes the launcher and starts nothing.</pre></details>
+<ol><li>Predict first: you open the launcher and type <code>t</code>. About ten names on this PC hold a <code>t</code>. How many rows show? Try it, and press <code>Down</code> a few times.</li><li>Add one letter, so the line reads <code>ti</code>. Predict which rows stay. Press <code>Esc</code>.</li><li>Change one thing: type <code>office</code>. Predict how many rows show. Then type a space and <code>w</code>, so the line reads <code>office w</code>, and predict again. Press <code>Esc</code>.</li><li>Keep a note: open the launcher, type <code>n:water the plants</code> and press <code>Enter</code>. Predict first: does a program start?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The box shows four rows at most. Every word you type must be
+somewhere in the name. A line that begins with n: is never
+looked up as a program.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Four rows, the most the box shows. The other names are still
+   in the list: Down moves the green row through them.
+
+2. One row: Timer. No other name holds the letters t and i side
+   by side in that order. Esc closes the box and starts nothing.
+
+3. office leaves three rows: LibreOffice Calc, LibreOffice Impress
+   and LibreOffice Writer. office w leaves one, LibreOffice Writer:
+   each word must be in the name, and only that name holds both
+   &quot;office&quot; and a &quot;w&quot;.
+
+4. No program starts. The box closes, and the line
+   water the plants
+   is added to the end of notes.md in your home folder. A second
+   note lands under the first, with a line of dashes between them.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which chord opens the launcher?</p><details><summary>show answer</summary><p>Super+D</p></details></div>
-<div class="quiz"><p>How do you close the launcher without starting anything?</p><details><summary>show answer</summary><p>Press Esc.</p></details></div>
-<div class="quiz"><p>Which launcher entry opens this course?</p><details><summary>show answer</summary><p>Learn</p></details></div>
-<div class="quiz"><p>What do you type in the launcher to keep a note?</p><details><summary>show answer</summary><p>n: and the note, then Enter. It goes to ~/notes.md.</p></details></div>
+<div class="quiz"><p>On this PC, how does the launcher know which programs are installed?</p><details><summary>show answer</summary><p>Each program meant for menus comes with a small .desktop file that holds its name and the command that starts it. The launcher reads those files every time it opens, so it needs no list of its own.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher you type <code>browser</code> and no row shows, although Firefox is installed. Why?</p><details><summary>show answer</summary><p>The launcher matches the typed letters against the Name line of each desktop file and nothing else. Firefox&#x27;s name does not hold &quot;browser&quot;. Typing part of the name, such as <code>fox</code>, finds it.</p></details></div>
+<div class="quiz"><p>A new program is installed on this PC and it comes with a desktop file. What must be done before it appears in the launcher?</p><details><summary>show answer</summary><p>Nothing. The launcher reads the desktop files afresh each time it opens, so the new program is there at the next Super+D.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher you type <code>office w</code>. Which entries stay, and what is the rule?</p><details><summary>show answer</summary><p>Only LibreOffice Writer. Every word typed must be found somewhere in the name; Calc and Impress hold &quot;office&quot; but no &quot;w&quot;.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s launcher has an entry called Sound, which starts a program whose own name is wiremix. Where does the word Sound come from?</p><details><summary>show answer</summary><p>From the Name line of a desktop file in the user&#x27;s home. The launcher shows whatever the Name line says, and a file in the home folder is found before the system&#x27;s file of the same file name.</p></details></div>
+<div class="quiz"><p>What do you type in this PC&#x27;s launcher to keep a note, and where does the note go?</p><details><summary>show answer</summary><p><code>n:</code> followed by the note, then Enter. It is added to the end of the file notes.md in the home folder.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing the whole name: two or three letters usually do. Look at the chosen row, then press <code>Enter</code>.</li><li>Pressing <code>Enter</code> on a misspelt name: with no match, the box works it out as a sum instead. Delete a letter or two with <code>Backspace</code> and check the spelling.</li></ul>
+<ul><li>Typing what a program does, such as <code>browser</code> or <code>music player</code>. Only names are matched, so no row shows. Type a piece of the name: <code>fox</code>, <code>mpv</code>.</li><li>Typing the whole name. Two or three letters are usually enough. Read the green row, then press <code>Enter</code>.</li><li>Pressing <code>Enter</code> when no row shows. The line is then worked out as a sum, and a misspelt name turns into a strange number. Press <code>Backspace</code> to make it ordinary text again and correct it, or <code>Esc</code>.</li><li>Expecting the box to remember what you typed last time. Every opening starts empty.</li><li>Looking in the launcher for a command you have seen typed in a terminal. Most of those have no desktop file, so they are not listed.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The launcher reads the desktop files each time it opens: one small text file per program, with its name and its command.</li><li>Typing keeps the names that hold every word you typed; <code>Enter</code> runs the command of the green row.</li><li>Names are matched, not purposes: type a piece of the program&#x27;s name.</li><li>A file in your home folder wins over the system&#x27;s file of the same name, which is how entries are hidden or renamed.</li><li>With no match, <code>Enter</code> works out a sum; a line starting with <code>n:</code> becomes a note in <code>notes.md</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: sums, in the same box.</p><button class="finish" data-id="launcher" data-after="the-bar"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: sums in the same box, and what decides whether <code>Enter</code> starts a program or works something out.</p><button class="finish" data-id="launcher" data-after="the-bar"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

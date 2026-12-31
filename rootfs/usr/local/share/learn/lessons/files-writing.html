@@ -2,21 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Writing something down</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Writing something down</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which method takes the newline off the end of a line? <span class="from">· Reading a file</span></p><details><summary>show answer</summary><p><code>strip()</code></p></details></div><div class="quiz"><p>A Python function has the body: <code>if c &lt; 10: return &quot;cold&quot;</code>, then <code>if c &gt; 24: return &quot;hot&quot;</code>, then <code>return &quot;mild&quot;</code>. Why does the last line need no <code>else</code>, and what does the function give for 10? <span class="from">· Project: the weather table</span></p><details><summary>show answer</summary><p><code>return</code> ends the call, so the last line is reached only when neither <code>if</code> returned, which is exactly the case in between. For 10 it gives &quot;mild&quot;: 10 is not less than 10 and not more than 24.</p></details></div><div class="quiz"><p>Which sign sends one program&#x27;s output into another&#x27;s input? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p><code>|</code>, the pipe.</p></details></div><h2 id="idea">idea</h2>
-<p><code>open</code> takes a second argument, the mode. It says what you will do with the file.</p>
-<p class="term"><dfn>mode</dfn> open&#x27;s second argument: &quot;r&quot; to read (the default), &quot;w&quot; to write anew, &quot;a&quot; to add at the end.</p>
-<p>If the file is there, <code>&quot;w&quot;</code> empties it first, at once. So open with <code>&quot;w&quot;</code> only a file you mean to replace.</p>
-<p><code>&quot;a&quot;</code> never empties anything. Both <code>&quot;w&quot;</code> and <code>&quot;a&quot;</code> make the file if it is not there. Each write goes after what the file already holds.</p>
-<p class="term"><dfn>write</dfn> f.write(TEXT) puts exactly TEXT in the file: nothing added, not even a newline.</p>
-<p>So each line you write ends with your own <code>\n</code>. Without it, Kokoro and Snow Country run together as KokoroSnow Country.</p>
-<p>The <code>with</code> block matters even more here. <code>write</code> does not go to the disk each time.</p>
-<p class="term"><dfn>buffer</dfn> a piece of memory where written text waits, to go to the disk in one big piece.</p>
-<p>A few big writes are much faster than many small ones. Closing the file empties the buffer, so the end of the <code>with</code> block is the moment it is all saved.</p>
-<p>A file outlives the program. One program writes it today; another, or the same one, reads it tomorrow.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Writing something down</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program opens a text file and calls <code>f.read()</code> twice in a row. What does the second call give, and why? <span class="from">· Reading a file</span></p><details><summary>show answer</summary><p>An empty string. A file object remembers its position in the file. The first <code>read</code> took everything and left the position at the end, so nothing is left for the second. Open the file again to read it again.</p></details></div><div class="quiz"><p>A Python function has the body: <code>if c &lt; 10: return &quot;cold&quot;</code>, then <code>if c &gt; 24: return &quot;hot&quot;</code>, then <code>return &quot;mild&quot;</code>. Why does the last line need no <code>else</code>, and what does the function give for 10? <span class="from">· Project: the weather table</span></p><details><summary>show answer</summary><p><code>return</code> ends the call, so the last line is reached only when neither <code>if</code> returned, which is exactly the case in between. For 10 it gives &quot;mild&quot;: 10 is not less than 10 and not more than 24.</p></details></div><div class="quiz"><p>A Python program runs <code>cups = int(input(&quot;cups? &quot;))</code> and the user presses Enter without typing anything. What happens, and which function fails? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p><code>input</code> gives back the empty string. <code>int</code> cannot make a number from it and stops the program with a ValueError that quotes the empty string. <code>input</code> itself did its work.</p></details></div><h2 id="idea">idea</h2>
+<p>A program that only reads leaves nothing behind. What it worked out is in its memory, and the memory is given back when it ends. To keep a result, the program writes it into a file. A file outlives the program: one program writes it today, and another, or the same one, reads it tomorrow.</p>
+<p>Writing uses the same <code>open</code>, with a second argument that says what you mean to do.</p>
+<p class="term"><dfn>mode</dfn> the second argument of open. &quot;r&quot; reads, and is what you get when you give none. &quot;w&quot; writes a new file, and empties the file first if it is there. &quot;a&quot; adds at the end and keeps what is there. &quot;x&quot; makes a new file and refuses if one is there.</p>
+<p><code>&quot;w&quot;</code> empties the file at the moment of opening, before you have written a letter, and asks nothing. So open with <code>&quot;w&quot;</code> only a file you mean to replace. <code>&quot;w&quot;</code>, <code>&quot;a&quot;</code> and <code>&quot;x&quot;</code> all make the file when it is not there.</p>
+<p class="term"><dfn>write</dfn> f.write(TEXT) puts exactly the characters of TEXT into the file, after what was written before. It adds nothing, not even a newline, and it takes only a string.</p>
+<p>So every line you write ends with your own <code>\n</code>, or the lines run together. A number must be turned into text first, with an f-string or <code>str(n)</code>.</p>
+<p><code>print</code> can do the same work with its own habits. <code>print(&quot;Emma&quot;, 1815, file=f)</code> writes into the file what it would have shown on the screen: the values as text, a space between them, a newline at the end.</p>
+<p>The text you write does not go to the disk at once.</p>
+<p class="term"><dfn>buffer</dfn> a piece of memory where written text waits, so that it can be handed on in a few large pieces instead of many small ones.</p>
+<p>Closing the file empties the buffer. That is why the <code>with</code> block matters even more for writing than for reading: the end of the block is the moment your text is really in the file.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>In <code>nvim log.py</code>, a reading log: one book written, one added, then the file read back.</p>
+<p>A reading log: one book written, one added, and the file read back. In <code>~/code/python</code>, write <code>readlog.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>with open(&quot;read.txt&quot;, &quot;w&quot;) as f:
     f.write(&quot;Kokoro\n&quot;)
 
@@ -26,40 +24,88 @@ with open(&quot;read.txt&quot;, &quot;a&quot;) as f:
 with open(&quot;read.txt&quot;) as f:
     for line in f:
         print(line.strip())</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 log.py</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 readlog.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Kokoro
 Snow Country</pre></figure>
-<p><code>write</code> answers how many characters it took. Here, Kokoro and its newline:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;f = open(&quot;w.txt&quot;, &quot;w&quot;); print(f.write(&quot;Kokoro\n&quot;)); f.close()&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>7</pre></figure>
+<p>The first block made <code>read.txt</code> and wrote one line. The second opened it to add, so Kokoro stayed. The third read it back. Run the program again and the output is the same two lines, not four: the <code>&quot;w&quot;</code> at the top empties the file on every run.</p>
+<p>Now the case that surprises. Write <code>draft.py</code>. It writes a line and then reads the file back two times, once before the file is closed and once after. Guess the two lines of output:</p>
+<figure class="code"><figcaption>python</figcaption><pre>f = open(&quot;draft.txt&quot;, &quot;w&quot;)
+f.write(&quot;Kokoro\n&quot;)
+with open(&quot;draft.txt&quot;) as g:
+    print(repr(g.read()))
+f.close()
+with open(&quot;draft.txt&quot;) as g:
+    print(repr(g.read()))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&#x27;&#x27;
+&#x27;Kokoro\n&#x27;</pre></figure>
+<p>After the <code>write</code> the file was still empty. The seven characters sat in the buffer, inside the program. <code>f.close()</code> emptied the buffer into the file, and the second read found them. This program opens without <code>with</code> only to make that moment visible.</p>
+<h2 id="deeper">deeper</h2>
+<p>A written line passes through three places:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> f.write(&quot;Kokoro\n&quot;)
+        |
+        v
+ Python&#x27;s buffer        in your program&#x27;s memory;
+        |               emptied when full, on f.flush(), and on close
+        v
+ the kernel&#x27;s cache     in the PC&#x27;s memory; every program that
+        |               reads the file sees the text from here on
+        v
+ the disk               written a little later; survives a power cut</pre></figure>
+<p>Each trip from a program to the kernel has a cost, so Python saves text up and makes one trip for many writes. In this Python the buffer holds about 128 KB. A loop that writes a million short lines makes a trip only when the buffer is full: about a hundred trips, not a million.</p>
+<p>The cost is the gap that <code>draft.py</code> showed. Text in the buffer is nowhere but in your program. If the program is killed there, that text is lost. A normal end is safe: Python closes open files as it leaves, and <code>with</code> closes them sooner, at a moment you can point to. <code>f.flush()</code> empties the buffer without closing, for a log that others should be able to read while the program still runs.</p>
+<p>The second step is the one the lesson on USB drives described. The kernel writes its cache to the disk a little later, which is why a drive is ejected before it is pulled out.</p>
+<p><code>&quot;w&quot;</code> empties the file when it is opened, not when the first write comes. <code>open(&quot;squares.txt&quot;, &quot;w&quot;)</code> followed by nothing leaves a file of 0 bytes. Two rules follow. Never open with <code>&quot;w&quot;</code> a file you still need to read: read it first, close it, then write. And a program that stops half way through a <code>&quot;w&quot;</code> block leaves half a file, with the old content already gone. Careful programs write a new file beside the old one and rename it over the old one when it is complete.</p>
+<p>A text file holds characters and nothing else. The number 25 goes in as the two characters <code>2</code> and <code>5</code>, and comes back as the string <code>&quot;25&quot;</code>, as with <code>input</code>. Lists and dictionaries have no form in a file at all until you choose one. The next lesson is about two forms that everybody has agreed on.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: you run <code>log.py</code> a second time. How many lines does <code>read.txt</code> hold now, and why?</p>
-<p>Then, in <code>~/code/python</code>, write <code>save.py</code>. Open <code>squares.txt</code> with <code>&quot;w&quot;</code> and, for <code>n</code> in <code>range(1, 6)</code>, write <code>f&quot;{n} {n * n}\n&quot;</code>. The <code>f</code> before the quotes makes an f-string; the <code>f</code> before <code>.write</code> is the file. After that block, at the left edge, open <code>squares.txt</code> again to read and <code>print(f.read())</code>. Run it: five lines, <code>1 1</code> up to <code>5 25</code>, then one empty line. Then <code>cat squares.txt</code> shows the same five, from the file.</p>
-<p>Last, two questions. The reading log should keep every book you finish, day after day: which mode should it use, <code>&quot;w&quot;</code> or <code>&quot;a&quot;</code>? And if you leave the <code>\n</code> out of <code>save.py</code>, what does <code>cat squares.txt</code> show?</p>
-<details class="hint"><summary>show hint</summary><pre>Follow the first open in log.py: what does &quot;w&quot; do to a file that is already there?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Two lines again: &quot;w&quot; empties the file, then &quot;a&quot; adds Snow Country.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: after two runs of <code>readlog.py</code>, you change the <code>&quot;w&quot;</code> in its first line to <code>&quot;a&quot;</code> and run it once more. How many lines does it print? Try it, then put the <code>&quot;w&quot;</code> back.</li><li>Write <code>save.py</code>. Open <code>squares.txt</code> with <code>&quot;w&quot;</code> and, for <code>n</code> in <code>range(1, 6)</code>, write <code>n</code> and its square on one line, with an f-string. After that block, open the file again and print <code>f.read()</code>. Predict what you see, to the last line.</li><li>Predict, then change one thing: leave the <code>\n</code> out of the write. What does <code>cat squares.txt</code> show? Put it back.</li><li>Write <code>finished.py</code>: two lines that add <code>Walden 1854</code> to the end of <code>finished.txt</code>, using <code>print</code> with <code>file=f</code>. Run it three times and look with <code>cat finished.txt</code>. Then predict what the fourth run does when the mode is <code>&quot;x&quot;</code>.</li><li>Predict what happens with <code>f.write(25)</code>, and how to write the number.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 1, count what is in the file before the run: nothing is
+emptied any more. In step 2, read() keeps the last newline and print
+adds one. A mode that adds is &quot;a&quot;. write takes only strings.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Four lines: Kokoro, Snow Country, Kokoro, Snow Country. The file
+   held two lines, and with &quot;a&quot; in both blocks nothing empties it.
 
-save.py:
+2. save.py:
 
-with open(&quot;squares.txt&quot;, &quot;w&quot;) as f:
-    for n in range(1, 6):
-        f.write(f&quot;{n} {n * n}\n&quot;)
+   with open(&quot;squares.txt&quot;, &quot;w&quot;) as f:
+       for n in range(1, 6):
+           f.write(f&quot;{n} {n * n}\n&quot;)
 
-with open(&quot;squares.txt&quot;) as f:
-    print(f.read())
+   with open(&quot;squares.txt&quot;) as f:
+       print(f.read())
 
-The empty line at the end: read() keeps the last \n, and print adds one more.
+   Five lines, 1 1 to 5 25, and then one empty line: read() gives
+   the text with its last newline, and print adds another.
 
-The log uses &quot;a&quot;, or each run wipes it.
+3. One line with no newline at its end: 1 12 43 94 165 25
+   write adds nothing, so &quot;1 1&quot;, &quot;2 4&quot;, &quot;3 9&quot; and the rest run
+   together.
 
-Without \n the file is one line: 1 12 43 94 165 25</pre></details>
+4. finished.py:
+
+   with open(&quot;finished.txt&quot;, &quot;a&quot;) as f:
+       print(&quot;Walden&quot;, 1854, file=f)
+
+   After three runs the file holds the line Walden 1854 three times.
+   With &quot;x&quot; the fourth run stops with
+   FileExistsError: [Errno 17] File exists: &#x27;finished.txt&#x27;
+   and the file is not touched.
+
+5. TypeError: write() argument must be str, not int
+   Write f.write(str(25)) or f.write(f&quot;{25}\n&quot;), or use
+   print(25, file=f), which turns values into text itself.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which mode adds at the end and empties nothing?</p><details><summary>show answer</summary><p><code>&quot;a&quot;</code></p></details></div>
-<div class="quiz"><p>What does <code>&quot;w&quot;</code> do to a file that is already there?</p><details><summary>show answer</summary><p>It empties it first.</p></details></div>
-<div class="quiz"><p>What must each written line end with, so the lines stay apart?</p><details><summary>show answer</summary><p><code>\n</code></p></details></div>
+<div class="quiz"><p>In Python, what does <code>open(&quot;log.txt&quot;, &quot;w&quot;)</code> do to a <code>log.txt</code> that already holds text, and when?</p><details><summary>show answer</summary><p>It empties the file at once, at the moment of opening, before anything is written. To keep the old text and add to it, open with &quot;a&quot;.</p></details></div>
+<div class="quiz"><p>A Python program writes a line with <code>f.write(...)</code> and, before closing <code>f</code>, another program reads the file and finds it empty. Why?</p><details><summary>show answer</summary><p>Written text first waits in a buffer in the writing program&#x27;s memory. It reaches the file when the buffer is full, on <code>f.flush()</code>, or when the file is closed, for example at the end of a <code>with</code> block.</p></details></div>
+<div class="quiz"><p>A Python loop calls <code>f.write(word)</code> for the words &quot;tea&quot;, &quot;milk&quot; and &quot;juice&quot;. What does the file hold, and what was forgotten?</p><details><summary>show answer</summary><p><code>teamilkjuice</code>, on one line. <code>write</code> puts exactly the given characters and adds nothing. Each write needs its own &quot;\n&quot; at the end to make separate lines.</p></details></div>
+<div class="quiz"><p>Why does Python keep written text in a buffer instead of sending each write straight to the file?</p><details><summary>show answer</summary><p>Every hand-over to the kernel has a cost. Saving text up and passing it on in a few large pieces makes many small writes far faster. The price is that text in the buffer is not yet in the file.</p></details></div>
+<div class="quiz"><p>In Python, how do the modes &quot;w&quot;, &quot;a&quot; and &quot;x&quot; of <code>open</code> differ when the file is already there?</p><details><summary>show answer</summary><p>&quot;w&quot; empties it and writes from the start. &quot;a&quot; keeps it and adds at the end. &quot;x&quot; refuses to open it and stops with FileExistsError, so nothing can be overwritten by accident.</p></details></div>
+<div class="quiz"><p>A Python program must change one line of a file. It opens the file with &quot;w&quot; and then tries to read the old lines from it. What goes wrong, and what is the right order?</p><details><summary>show answer</summary><p>The &quot;w&quot; emptied the file at the open, so there is nothing left to read. Read the whole file first and close it, change the lines in memory, and only then open with &quot;w&quot; and write them all.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Opening a file with <code>&quot;w&quot;</code> to add to it. It is emptied first and the old lines are gone; use <code>&quot;a&quot;</code>.</li><li>Leaving out <code>\n</code>. The lines run together into one; end each write with <code>\n</code>.</li><li>Reading the file inside the writing block. Part of the text may still be in the buffer; close the writing block first.</li></ul>
+<ul><li>Opening with <code>&quot;w&quot;</code> to add to a file. The old lines are gone at the open. Use <code>&quot;a&quot;</code>.</li><li>Leaving out <code>\n</code>. <code>write</code> adds nothing, so the lines run together into one. End each line with <code>\n</code>, or use <code>print(..., file=f)</code>.</li><li>Handing <code>write</code> a number. Python stops with a TypeError, because a file holds text. Use an f-string or <code>str()</code>.</li><li>Looking at a file while its writing block is still open. Part of the text may still be in the buffer. Close the block first, or call <code>f.flush()</code>.</li><li>Opening a file without <code>with</code> and forgetting to close it. The text reaches the file only when the buffer is emptied. Use <code>with</code>, so that the moment is known.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>open(name, mode)</code>: <code>&quot;w&quot;</code> replaces, <code>&quot;a&quot;</code> adds, <code>&quot;x&quot;</code> only makes new; <code>&quot;w&quot;</code> empties the file at the open.</li><li><code>write</code> puts exactly your string, so you write the <code>\n</code>; <code>print(..., file=f)</code> adds it for you.</li><li>Written text waits in a buffer and is in the file for certain only after the file is closed.</li><li>A text file holds characters only: numbers go in as text and come back as text.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, JSON and CSV: two ways to write data down that other programs can read.</p><button class="finish" data-id="files-writing" data-after="files-reading"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: JSON and CSV, two agreed forms for writing lists, dictionaries and tables into a file so that any program can read them back.</p><button class="finish" data-id="files-writing" data-after="files-reading"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

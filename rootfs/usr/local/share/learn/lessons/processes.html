@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Programs while they run: processes</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 25 min</p><h1>Programs while they run: processes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, the same name exists as an alias, as a builtin and as a program in a PATH folder. Which one runs when you type the name, and why? <span class="from">· What happens when you press Enter</span></p><details><summary>show answer</summary><p>The alias. bash checks aliases first, then functions, then builtins, and searches the PATH folders last. It stops at the first kind that matches.</p></details></div><div class="quiz"><p>Which exit code means a command went well? <span class="from">· Read the error, not the panic</span></p><details><summary>show answer</summary><p>0</p></details></div><div class="quiz"><p>On this PC you press Super+Shift+R to resize, and then Super+D does not open the launcher. Why? <span class="from">· Windows share the screen</span></p><details><summary>show answer</summary><p>Resize mode swaps Sway&#x27;s list of bindings for a short one that holds only the resize keys, Enter and Esc. Super+D is not in that list. Enter or Esc brings the usual list back.</p></details></div><h2 id="idea">idea</h2>
+<p>When bash runs a program file, the kernel makes a process: a copy of the program in memory, at work. Right now this PC holds some three hundred of them, on twelve CPUs, and they must not disturb each other. The problem is bookkeeping. The kernel has to tell the processes apart, know which one to hand the next key press or the next piece of a file, share the cores among them, and clean up when one ends.</p>
+<p>So the kernel keeps a small record for every process. Four entries of that record explain most of what you will see.</p>
+<p class="term"><dfn>PID</dfn> the process number. The kernel gives each new process the next free number, and no two living processes share one. A PID is how you point at a process.</p>
+<p class="term"><dfn>parent</dfn> the process that started another one. The one it started is its child. The parent&#x27;s number is kept in the child&#x27;s record as the PPID.</p>
+<p>Every process has a parent, so all of them form one tree. At its root is PID 1, which the kernel starts itself at boot. On Void, PID 1 is the program runit.</p>
+<p class="term"><dfn>state</dfn> what a process is doing now. R, running: it is using a core, or is ready to. S, sleeping: it waits for something, such as a key, the clock, or data from the disk or the network.</p>
+<p>A sleeping process uses no processor time at all. It costs only the memory it holds.</p>
+<p class="term"><dfn>scheduler</dfn> the part of the kernel that decides which ready process gets which core, and for how long. After a few thousandths of a second it can take the core back and give it to another.</p>
+<p>That is how three hundred processes live on twelve CPUs: nearly all of them sleep, and the few that are ready take turns so quickly that everything seems to run at once.</p>
+<p><code>ps</code> lists processes. Alone, it shows only those of the terminal you are in. <code>ps -e</code> shows every process, and <code>-o</code> chooses the columns: <code>pid</code>, <code>ppid</code>, <code>stat</code> for the state, <code>comm</code> for the name, <code>args</code> for the whole command. bash keeps its own PID in <code>$$</code>.</p>
+<h2 id="example">example</h2>
+<p>Look at the processes of your terminal.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps
+echo $$
+ps -o pid,ppid,stat,args</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  PID TTY          TIME CMD
+23885 pts/1    00:00:00 bash
+23896 pts/1    00:00:00 ps
+23885
+  PID  PPID STAT COMMAND
+23885 23883 Ss   /bin/bash
+23924 23885 R+   ps -o pid,ppid,stat,args</pre></figure>
+<p>Your numbers differ. There are two processes: bash, and <code>ps</code> itself, which had to run to make the list. <code>$$</code> is the PID of bash. In the second list the PPID of <code>ps</code> is that same number: bash is its parent. The first letter under STAT is the state. <code>ps</code> is running. bash sleeps, because it waits for its child to end. Run <code>ps</code> again and it has a new PID: each run is a new process.</p>
+<p>Now the whole tree. <code>--forest</code> draws children under their parents. The list is long, so <code>|</code> hands it to the pager <code>less</code>. In <code>less</code>, type <code>/foot</code> and <code>Enter</code> to jump to your terminal.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -e --forest -o pid,ppid,stat,comm | less</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  PID  PPID STAT COMMAND
+    1     0 Ss   runit
+  717     1 Ss    \_ runsvdir
+  734   717 Ss    |   \_ runsv
+  737   734 Ss    |       \_ login
+  854   737 Ssl+  |           \_ sway
+ 1479   854 Ss    |               \_ sh
+ 1480  1479 Sl    |                   \_ foot
+ 1482  1480 Ss    |                       \_ bash</pre></figure>
+<p>These are the lines that lead to a terminal, taken out of the full list. Read them from the bottom. bash was started by foot, the terminal. foot was started by a small shell that Sway uses to run what a key asks for. Sway was started when you were logged in at start-up. <code>runsv</code> and <code>runsvdir</code> are the parts of runit that keep services going. At the top is runit, PID 1. Its parent is shown as 0, which means the kernel.</p>
+<p>Last, the case that surprises. Of all these processes, how many are running at this instant? <code>r</code> keeps only those in state R.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -e r</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  PID TTY      STAT   TIME COMMAND
+23930 pts/1    R+     0:00 ps -e r</pre></figure>
+<p>One: the <code>ps</code> that asked. Everything else, the desktop included, is asleep until something happens. Now and then one more line shows.</p>
+<h2 id="deeper">deeper</h2>
+<p>The record the kernel keeps for a process, in a picture:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> process 1482 (bash)
+ +-----------------------------------------------------+
+ | PID 1482      PPID 1480 (foot)      state S         |
+ | user          you                                   |
+ | memory        its own; no other process can see it  |
+ | working folder  /home/you                           |
+ | open files    the terminal it reads and writes to   |
+ +-----------------------------------------------------+</pre></figure>
+<p>You can read these records. The kernel shows every process as a folder named after its PID under <code>/proc</code>. The folder is not on the disk: the kernel makes up its contents when you look. <code>head -n 7 /proc/$$/status</code> prints the name, state, PID and PPID of your shell, and <code>ps</code> gets all it prints from these folders.</p>
+<p>The record explains two things from the last lesson. A new process begins as a copy of its parent, so it starts with the parent&#x27;s working folder and open files. And the working folder is one entry in one record, which is why only bash can change the folder of bash.</p>
+<p>When a process ends, it leaves its exit code in the record. The kernel keeps that last piece until the parent has read it. bash reads it at once, which is where <code>$?</code> comes from. If a parent ends before its child, the child is not left without one: the kernel makes PID 1 its parent.</p>
+<p>Three limits of the simple picture. Names in square brackets in <code>ps -e</code>, such as <code>[kthreadd]</code>, are parts of the kernel shown as processes; they have no program file. A process can hold several rows of instructions at once, called threads, and the scheduler really shares the cores among threads. And PIDs are not for ever: on this PC they count up to 32768 and then start again from the low numbers that are free, so a number seen yesterday may mean another process today.</p>
+<h2 id="exercise">exercise</h2>
+<p>You need two terminals side by side: press <code>Super+Enter</code> twice. Call them A and B.</p>
+<ol><li>Predict: does <code>echo $$</code> print the same number in A and in B? Try it.</li><li>In A, run <code>sleep 300</code>. Predict the state of <code>sleep</code> and its PPID. In B, run <code>ps -C sleep -o pid,ppid,stat,args</code>; <code>-C</code> keeps the processes with that name.</li><li>In B, climb from <code>sleep</code> to the root: run <code>ps -o pid,ppid,comm -p</code> with the PPID you just saw, then with the PPID of that, until you reach PID 1. Predict the names on the way.</li><li>Change one thing: press <code>Ctrl+C</code> in A, and run the command of step 2 again in B. What is left, and what changed about it?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The list in step 2 has a second sleep you did not start. Its args and its PPID tell you who did: use the command of step 3 on that PPID. The clock on the rail shows seconds.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. No. Each terminal runs its own bash, a separate process with its
+   own PID and its own working folder.
+
+2. ps -C sleep -o pid,ppid,stat,args
+     PID  PPID STAT COMMAND
+   27416 27371 S+   sleep 300
+   27433 24647 S    sleep 0.999120
+   sleep 300 sleeps (S): it waits for the clock. Its PPID is the $$ of
+   terminal A. The other sleep belongs to the script that feeds the
+   clock on the rail: it sleeps until the next second begins.
+
+3. ps -o pid,ppid,comm -p 27371     bash, the shell of A
+   then its PPID: foot, then sh, sway, login, runsv, runsvdir, and
+   at last   1     0 runit
+   Eight steps. Every process on the PC leads to PID 1 this way.
+
+4. Only the clock&#x27;s sleep is left, and its PID is a new one on every
+   look: the script starts a fresh sleep each second. Starting a
+   process is cheap, which is why PIDs climb so fast.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, the command <code>ps</code> with no options shows two lines, yet hundreds of programs are running. What does plain <code>ps</code> list, and how do you see all of them?</p><details><summary>show answer</summary><p>Only the processes that belong to the terminal it is run in: usually the shell and <code>ps</code> itself. <code>ps -e</code> lists every process.</p></details></div>
+<div class="quiz"><p>A PC has 12 CPUs and 300 processes. How can all 300 seem to run at once?</p><details><summary>show answer</summary><p>Nearly all of them are sleeping: they wait for a key, the clock or data, and use no processor time. The scheduler in the kernel shares the cores among the few that are ready, switching every few thousandths of a second.</p></details></div>
+<div class="quiz"><p>In a process list, a shell has the state S while a command you started from it is running. Why is the shell asleep?</p><details><summary>show answer</summary><p>The shell started the command as its child and now waits for it to end. Waiting is the sleeping state; the kernel wakes the shell when the child has ended and left its exit code.</p></details></div>
+<div class="quiz"><p>Which process is the root of the process tree on Void Linux, and who starts it?</p><details><summary>show answer</summary><p>PID 1, the program runit. The kernel starts it at boot, and every other process descends from it.</p></details></div>
+<div class="quiz"><p>A script holds the PID 4120 of a program it saw running yesterday and sends a stop request to that PID today. Why is that unsafe?</p><details><summary>show answer</summary><p>PIDs are reused. The program from yesterday may have ended, and the kernel may have given 4120 to a different process since. Look the process up again before acting on a number.</p></details></div>
+<div class="quiz"><p>You run the same command twice in a row, and a process list taken during each run shows a different PID for it. Why?</p><details><summary>show answer</summary><p>Each run is a new process: the kernel makes a fresh copy of the program in memory and gives it the next free number. The program file is the same; the processes are two.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading the plain <code>ps</code> list as &quot;everything that runs&quot;. It is only your terminal. Use <code>ps -e</code>, or <code>ps -C name</code> for one program.</li><li>Thinking a process in state S is stuck. Sleeping is the normal state: it means waiting for something, and nearly every process is doing so at any moment.</li><li>Taking the program and the process for the same thing. One program file can run as many processes at once, each with its own PID, memory and working folder: two terminals are two bash processes.</li><li>Keeping a PID for later. When the process ends, the number goes back to the kernel and will be given out again.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A process is a running copy of a program, and the kernel keeps a record for it: PID, parent, state, memory, working folder, open files.</li><li>Every process has a parent, and the tree ends at PID 1, runit, which the kernel starts.</li><li>Most processes sleep; the scheduler shares the cores among the few that are ready.</li><li><code>ps</code> shows your terminal&#x27;s processes, <code>ps -e</code> all of them, and <code>/proc</code> holds one folder for each.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: signals, the messages that stop, pause and end a process, and the keys that send them.</p><button class="finish" data-id="processes" data-after="how-a-command-runs"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -121,7 +121,7 @@ The picture is also the limit of `make`. It knows only the lines you drew. Leave
 
 A recipe line is run by a shell, and `make` reads its exit code, the same number `$?` shows. Anything but 0 stops the build at once, with a line such as `make: *** [Makefile:12: score.o] Error 1`. So a failed compile never leads to a link of old parts.
 
-Two shortcuts are worth reading, because most Makefiles use them. `make` has rules built in: it knows how to make `x.o` from `x.c`, and a program `x` from `x.c`, with your `CC` and `CFLAGS`. So `make streak` builds `streak` from `streak.c` with no rule written, which the next lessons use. And one pattern rule can stand for many: `%.o: %.c score.h` with the recipe `$(CC) $(CFLAGS) -c $<` makes any object from its `.c` file. `%` matches the name, and `$<` is the first prerequisite.
+Two shortcuts are worth reading, because most Makefiles use them. `make` has rules built in: it knows how to make `x.o` from `x.c`, and a program `x` from `x.c`, with your `CC` and `CFLAGS`. So `make trip` builds `trip` from `trip.c` with no rule written, which later lessons use. And one pattern rule can stand for many: `%.o: %.c score.h` with the recipe `$(CC) $(CFLAGS) -c $<` makes any object from its `.c` file. `%` matches the name, and `$<` is the first prerequisite.
 
 Because the picture says which targets do not depend on each other, `make -j4` can run four recipes at the same time, one on each of four processor cores.
 
@@ -129,13 +129,7 @@ Because the picture says which targets do not depend on each other, `make -j4` c
 Work in `~/code/c` with the Makefile of the example.
 
 1. Predict first: after `touch main.c`, which commands will `make` run? After `touch score.h`? Check each guess with `make -n`, then run `make` to bring everything up to date.
-2. Below the three rules, add two targets that name no file. `clean` removes `main` and every `.o`. `run` needs `main` and runs it. Keep `main`'s rule first, because `make` starts there. Run `make clean`, then `make -s run`; `-s` stops `make` printing each command. You should see:
-
-```text
-average 1210
-best 1230
-```
-
+2. Below the three rules, add two targets that name no file. `clean` removes `main` and every `.o`. `run` needs `main` and runs it. Keep `main`'s rule first, because `make` starts there. Run `make clean`, then `make -s run`; `-s` stops `make` printing each command. You should see only the program's two lines, `average 1210` and `best 1230`.
 3. Predict, then try: run `touch clean`, which makes an empty file with that name, and then `make clean`. What does `make` say, and why? Then add the line `.PHONY: clean run` at the end of the Makefile and run `make clean` again. Remove the file with `rm clean`.
 4. Change one thing and predict again: delete the two recipe lines under `main.o` and `score.o`, but keep both rule lines. What will `make clean` and then `make` print? Put the recipes back afterwards, or leave them out: both work.
 

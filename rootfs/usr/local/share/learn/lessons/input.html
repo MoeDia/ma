@@ -2,48 +2,95 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Read the user&#x27;s answer</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>Read the user&#x27;s answer</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does print(len(&quot;sakura&quot;)) write? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>6</p></details></div><div class="quiz"><p>Which command leaves and throws your changes away? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>:q!</p></details></div><div class="quiz"><p>What happens if PF_INFO holds a word pfetch does not know? <span class="from">· pfetch, the system at a glance</span></p><details><summary>show answer</summary><p>That word is skipped, silently.</p></details></div><h2 id="idea">idea</h2>
-<p>Until now a program knew everything before it ran. <code>input</code> lets it ask.</p>
-<p><code>input(&quot;name? &quot;)</code> prints the question and waits. The user types a line and presses Enter. <code>input</code> gives back what they typed, without the Enter. Keep it in a variable, like any value.</p>
-<p class="term"><dfn>input</dfn> the Python order that prints a question, waits for a typed line, and gives that line back.</p>
-<p>What comes back is always a string, even when the user types digits. <code>&quot;11&quot; + 1</code> is an error. <code>int</code> turns a string of digits into a number. <code>int(&quot;11&quot;)</code> is 11, and now <code>+ 1</code> gives 12.</p>
-<p class="term"><dfn>int</dfn> turns a string of digits into a whole number: int(&quot;11&quot;) is 11.</p>
-<p>Typed keys do not go straight to the program. The terminal keeps the line until Enter, so Backspace can fix it first. Then the whole line goes to the program&#x27;s input. A pipe, the <code>|</code> sign, puts another program&#x27;s output there instead, so a command can answer for you.</p>
-<p class="term"><dfn>pipe</dfn> a | b: what a prints becomes what b reads.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Read the user&#x27;s answer</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what do <code>&quot;7&quot; + &quot;2&quot;</code> and <code>7 + 2</code> give, and why do they differ? <span class="from">· Text is a value too</span></p><details><summary>show answer</summary><p>&quot;72&quot; and 9. The first two values are strings, and <code>+</code> joins strings; the other two are numbers, and <code>+</code> adds numbers. The type of the values decides what the sign does.</p></details></div><div class="quiz"><p>A Python program stops with <code>NameError: name &#x27;Hello&#x27; is not defined</code> on the line <code>print(Hello)</code>. What was most likely forgotten, and why does Python speak of a name? <span class="from">· The first thing the machine says for you</span></p><details><summary>show answer</summary><p>The quotes. Without them a word is not text: Python takes it for a name it should already know, finds none called <code>Hello</code>, and stops. <code>print(&quot;Hello&quot;)</code> prints the text.</p></details></div><div class="quiz"><p>In a terminal you run <code>ulimit -n 1024</code>, then start a program from that terminal. What open-files limit does the program have, and what does a second terminal show? <span class="from">· Steam, a plain package</span></p><details><summary>show answer</summary><p>The program has 1024, because a child inherits its parent&#x27;s limits. A second terminal shows the old value, 524288 on this PC: it descends from the login, not from the terminal that was changed.</p></details></div><h2 id="idea">idea</h2>
+<p>Every program so far knew all its values before it started: they were written in the file. To share out a different number of sweets you had to edit the program. A useful program gets its values while it runs, from the person in front of it.</p>
+<p class="term"><dfn>input</dfn> a function that shows a question, waits until a line is typed and Enter is pressed, and gives that line back as a string.</p>
+<p>Three things happen at <code>input(&quot;cups? &quot;)</code>. The text in the brackets is written on the screen, with no newline after it. Then the program stands still on that line: Python waits, for as long as it takes. When Enter is pressed, the call is finished, and its value is the line that was typed, without the Enter.</p>
+<p>&quot;Its value&quot; is the point. A call is an expression: when the function has done its work, the call is worked out to the value the function gives back. <code>len(&quot;moon&quot;)</code> is worked out to 4. <code>input(&quot;cups? &quot;)</code> is worked out to whatever was typed. So it can stand on the right side of an assignment, like any expression: <code>cups = input(&quot;cups? &quot;)</code>.</p>
+<p>What comes back is always a string, even when the keys pressed were digits. The keyboard sends characters, and <code>input</code> hands them on unchanged. A program that wants to calculate must convert, as the last lesson showed.</p>
+<p class="term"><dfn>int</dfn> as a function, <code>int</code> makes a whole number from a string of digits: <code>int(&quot;11&quot;)</code> is 11. It refuses anything else with a ValueError.</p>
+<p><code>float</code> does the same for numbers with a point: <code>float(&quot;2.5&quot;)</code> is 2.5.</p>
+<p>The usual form puts one call inside the other: <code>cups = int(input(&quot;cups? &quot;))</code>. Python works from the inside out, as it always does. <code>input</code> runs first and gives a string. <code>int</code> takes that string and gives a number. The assignment names the number. Convert once, at the place where the answer arrives, and every later line can trust the type.</p>
 <h2 id="example">example</h2>
-<p>In a terminal, go to your practice folder. The <code>cat</code> lines write a small program into <code>ask.py</code>; the last line runs it, with <code>printf</code> typing the answers:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
-cat &gt; ask.py &lt;&lt;&#x27;EOF&#x27;
-name = input(&quot;name? &quot;)
-years = int(input(&quot;years? &quot;))
-print(f&quot;{name} {years + 1}&quot;)
-EOF
-printf &#x27;Ada\n11\n&#x27; | python3 ask.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>name? years? Ada 12</pre></figure>
-<p>The two questions run together on one line. A typed answer would end each line with its Enter. <code>printf</code>&#x27;s answers are not shown, so nothing breaks the line. Run <code>python3 ask.py</code> yourself and type the answers to see the difference.</p>
-<p><code>int</code> also forgives spaces around the digits: <code>python3 -c &#x27;print(int(&quot; 11 &quot;) + 1)&#x27;</code> prints 12.</p>
+<p>In <code>~/code/python</code>, write <code>ask.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>city = input(&quot;city? &quot;)
+nights = int(input(&quot;nights? &quot;))
+print(f&quot;{city}: {nights + 1} days&quot;)</pre></figure>
+<p>Run it with <code>python3 ask.py</code>. It stops after the first question. Type <code>Kyoto</code> and press Enter, then <code>3</code> and Enter:</p>
+<figure class="code"><figcaption>output</figcaption><pre>city? Kyoto
+nights? 3
+Kyoto: 4 days</pre></figure>
+<p>The cursor waited right after <code>city? </code>, because the question ends with a space and <code>input</code> adds no newline. <code>city</code> needs no conversion: it is meant to be text. <code>nights</code> was converted, so <code>nights + 1</code> is a sum.</p>
+<p>Now leave the conversion out and see what the type does. Predict what this prints when you answer <code>4</code>: is it 8 or 44?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(input(&quot;? &quot;) * 2)&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>? 4
+44</pre></figure>
+<p><code>input</code> gave the string <code>&quot;4&quot;</code>, and a string times 2 is the string twice. No error warned you: the program ran and gave a wrong answer. Had the line said <code>+ 1</code>, Python would have stopped with a TypeError. A missing conversion shows itself in one of those two ways.</p>
+<h2 id="deeper">deeper</h2>
+<p>The line <code>nights = int(input(&quot;nights? &quot;))</code>, taken apart in the order Python does it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> nights = int(input(&quot;nights? &quot;))        you type 3 and press Enter
+
+ step 1    input(&quot;nights? &quot;)    question shown; the program waits
+ step 2    int(&quot;3&quot;)             input gave back the string &quot;3&quot;
+ step 3    nights = 3           int gave back the number 3</pre></figure>
+<p>Where does the line come from? Every program has one place it reads from, and at the prompt that place is the keyboard. The keys do not go to the program one by one. The terminal collects the line, so that Backspace can correct it, and hands it over whole at Enter. While it waits, the program is asleep and uses no processor time.</p>
+<p>Since <code>input</code> only reads from that place, something else can stand in for the keyboard. A pipe, the <code>|</code> sign, joins the output of one command to the reading place of the next:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;Kyoto\n3\n&#x27; | python3 ask.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>city? nights? Kyoto: 4 days</pre></figure>
+<p><code>printf</code> wrote the two answers, each ended by a newline, and <code>input</code> read them as if typed. The two questions now stand on one line. In the first run it was your own Enter, shown by the terminal, that moved the cursor down. Answers from a pipe are not shown, so nothing ends the line.</p>
+<p>Two keys end the waiting without an answer. <code>Ctrl+C</code> stops the program where it stands, and the report ends in <code>KeyboardInterrupt</code>. <code>Ctrl+D</code> tells the program that no more input will come; <code>input</code> then fails with <code>EOFError</code>.</p>
+<p><code>int</code> is strict, with small mercies. It accepts spaces around the digits and a minus sign: <code>int(&quot; 11 &quot;)</code> is 11 and <code>int(&quot;-4&quot;)</code> is -4. It refuses <code>&quot;2.5&quot;</code>, <code>&quot;1,000&quot;</code>, <code>&quot;three&quot;</code>, and the empty string that <code>input</code> gives when Enter is pressed alone. The ValueError always quotes the string it could not read, which is the fastest way to see what was really typed.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess. Type <code>python3 -c &#x27;print(input(&quot;? &quot;) * 2)&#x27;</code> and press Enter, then type 4 and Enter. Will you see 8 or 44? Then try it with <code>int</code> around the <code>input</code>.</p>
-<p>Then, in <code>~/code/python</code>, write <code>tea.py</code>. Ask <code>cups? </code>, turn the answer into a number with <code>int</code>, and keep it in <code>cups</code>. Print <code>cups</code> times 2, then the word <code>spoons</code>, with a space between. Run it and type 3: the next line should say <code>6 spoons</code>.</p>
-<p>Last, run it again and answer <code>three</code>, in letters. Read the last line of the error. Which order failed, and why?</p>
-<details class="hint"><summary>show hint</summary><pre>input&#x27;s answer is a string. A string times 2 is the string twice.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The guess: you see 44. &quot;4&quot; * 2 is the string twice. With int around the input, you see 8.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Write <code>tea.py</code>. Ask <code>cups? </code>, convert the answer to a whole number, and keep it in <code>cups</code>. Print twice that number, then the word <code>spoons</code>, as in <code>6 spoons</code>. Run it and answer 3.</li><li>Predict what happens for each of these answers, then try them: <code>three</code>, then <code>2.5</code>, then Enter alone. Read the last line of each report.</li><li>Change one thing: use <code>float</code> in place of <code>int</code>. Predict exactly what is printed for the answers <code>3</code> and <code>2.5</code>.</li><li>Predict, then run: <code>printf &#x27;3\n&#x27; | python3 tea.py</code>. What is on the screen, and why does it look different from step 1?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The whole first line is cups = int(input(&quot;cups? &quot;)). In step 3,
+remember what a float looks like when it is printed. In step 4, ask
+who showed the 3 on the screen in step 1.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. tea.py:
 
-tea.py:
+   cups = int(input(&quot;cups? &quot;))
+   print(f&quot;{cups * 2} spoons&quot;)
 
-cups = int(input(&quot;cups? &quot;))
-print(f&quot;{cups * 2} spoons&quot;)
+   cups? 3
+   6 spoons
 
-python3 tea.py, then 3, prints: 6 spoons
+2. All three stop on line 1 with a ValueError, and each report
+   quotes what int was given:
 
-With &quot;three&quot;, the last line is a ValueError: invalid literal for int() with base 10: &#x27;three&#x27;. int failed, because it can only read digits.</pre></details>
+   ValueError: invalid literal for int() with base 10: &#x27;three&#x27;
+   ValueError: invalid literal for int() with base 10: &#x27;2.5&#x27;
+   ValueError: invalid literal for int() with base 10: &#x27;&#x27;
+
+   input worked every time. It was int that failed: none of the
+   three strings is a whole number. The last one is empty.
+
+3. With float:
+
+   cups? 3
+   6.0 spoons
+
+   cups? 2.5
+   5.0 spoons
+
+   float(&quot;3&quot;) is 3.0, and a float is printed with its point.
+
+4. cups? 6 spoons
+
+   One line. In step 1 the terminal showed the 3 and the Enter
+   that you typed. Here the answer came through the pipe and was
+   never shown, so the output follows the question directly.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What type of value does <code>input</code> give back?</p><details><summary>show answer</summary><p>A string, even when the user types digits.</p></details></div>
-<div class="quiz"><p>What does <code>int(&quot;7&quot;) + 1</code> give?</p><details><summary>show answer</summary><p>8</p></details></div>
-<div class="quiz"><p>Which sign sends one program&#x27;s output into another&#x27;s input?</p><details><summary>show answer</summary><p><code>|</code>, the pipe.</p></details></div>
+<div class="quiz"><p>In Python, the user types 5 at <code>n = input(&quot;? &quot;)</code>. What does <code>print(n * 2)</code> show, and why?</p><details><summary>show answer</summary><p>55. <code>input</code> always gives back a string, here &quot;5&quot;, and a string times 2 is the string twice. <code>int(input(&quot;? &quot;))</code> would make it a number, and the line would print 10.</p></details></div>
+<div class="quiz"><p>In what order does Python carry out <code>age = int(input(&quot;age? &quot;))</code>?</p><details><summary>show answer</summary><p>From the inside out. <code>input</code> shows the question, waits, and gives back the typed line as a string. <code>int</code> makes a whole number from that string. Then the assignment makes <code>age</code> refer to the number.</p></details></div>
+<div class="quiz"><p>A Python program runs <code>cups = int(input(&quot;cups? &quot;))</code> and the user presses Enter without typing anything. What happens, and which function fails?</p><details><summary>show answer</summary><p><code>input</code> gives back the empty string. <code>int</code> cannot make a number from it and stops the program with a ValueError that quotes the empty string. <code>input</code> itself did its work.</p></details></div>
+<div class="quiz"><p>Why does a Python program stand still at a line with <code>input</code>, and what is it doing meanwhile?</p><details><summary>show answer</summary><p>The call is not finished until a whole line has arrived, so Python cannot go on to the next statement. The program sleeps, using no processor time, until the terminal hands over the line at Enter.</p></details></div>
+<div class="quiz"><p>With <code>printf &#x27;3\n&#x27; | python3 tea.py</code>, where does Python&#x27;s <code>input</code> get its line from, and why does the 3 not appear on the screen?</p><details><summary>show answer</summary><p>From the pipe: <code>input</code> reads from the program&#x27;s one reading place, and the pipe joined <code>printf</code>&#x27;s output to it in place of the keyboard. A typed answer is shown by the terminal as you type; an answer from a pipe is not shown by anyone.</p></details></div>
+<div class="quiz"><p>Why convert the answer of Python&#x27;s <code>input</code> to a number at once, on the line where it arrives?</p><details><summary>show answer</summary><p>Then the name refers to a number from the start, and every later line can calculate with it. An unconverted string either stops a sum with a TypeError or, worse, gives a wrong result with no error, as <code>&quot;4&quot; * 2</code> gives &quot;44&quot;.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Adding to <code>input</code>&#x27;s answer without <code>int</code>. A string and a number do not add; wrap the <code>input</code> in <code>int</code> first.</li><li>Putting <code>int</code> around a word. <code>int(&quot;ten&quot;)</code> is a ValueError; only digits turn into a number.</li><li>Expecting a question mark or space for free. <code>input(&quot;cups?&quot;)</code> prints exactly what you give it, so leave a space at the end: <code>&quot;cups? &quot;</code>.</li></ul>
+<ul><li>Calculating with the answer of <code>input</code> without converting it. A string plus a number stops with a TypeError; a string times a number repeats the text. Wrap the <code>input</code> in <code>int</code> or <code>float</code>.</li><li>Putting <code>int</code> around something that is not a whole number. <code>int(&quot;ten&quot;)</code> and <code>int(&quot;2.5&quot;)</code> are ValueErrors. Use <code>float</code> for numbers with a point.</li><li>Forgetting the space at the end of the question. <code>input(&quot;cups?&quot;)</code> shows exactly what it is given, and the answer is typed hard against the question mark. Write <code>&quot;cups? &quot;</code>.</li><li>Losing count of the brackets. <code>int(input(&quot;cups? &quot;)</code> has two opened and one closed: a SyntaxError, so nothing runs. Each function needs its own pair.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>input</code> shows a question, waits for a line, and the call is worked out to that line.</li><li>The line is always a string; <code>int</code> and <code>float</code> convert it, and fail with a ValueError when they cannot.</li><li>Calls inside calls run from the inside out: <code>int(input(...))</code> reads first, then converts.</li><li><code>input</code> reads from the program&#x27;s one reading place: the keyboard by default, a pipe if you join one.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a program that chooses what to do by the answer.</p><button class="finish" data-id="input" data-after="text"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a program that does different things for different answers, with <code>if</code> and <code>else</code>.</p><button class="finish" data-id="input" data-after="text"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

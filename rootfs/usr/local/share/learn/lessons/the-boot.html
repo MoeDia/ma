@@ -2,34 +2,106 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The boot, from GRUB to the desktop</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 14 min</p><h1>The boot, from GRUB to the desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC the lights service runs as the user <code>_lights</code>, not as root. What does that protect, and how? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>If the program has a fault, it can open only what <code>_lights</code> may open: four lighting device files. The kernel checks the permission bits at every open, so the keyboard&#x27;s key file and all your files stay closed to it.</p></details></div><div class="quiz"><p>Which variable chooses the lines pfetch prints? <span class="from">· pfetch, the system at a glance</span></p><details><summary>show answer</summary><p>PF_INFO</p></details></div><div class="quiz"><p>On Void you edit a settings file in /etc that came from a package. Later an update carries a new default version of that file. What happens to your edit, and why? <span class="from">· What Void is, and where things live</span></p><details><summary>show answer</summary><p>It stays. xbps compares the old default, your file and the new default; because yours differs from the old default it keeps yours, and saves the new default beside it as file.new-VERSION.</p></details></div><h2 id="idea">idea</h2>
-<p>From the power button to the desktop, each step starts the next. Knowing the chain tells you where to look when one link breaks.</p>
-<ol><li><strong>The firmware</strong> (UEFI) finds GRUB on the small EFI partition.</li><li><strong>GRUB</strong> waits 1 second, hidden. Hold <code>Shift</code>, or press <code>Esc</code> or <code>F4</code>, and its menu appears, black with a green chosen line. Otherwise it starts the kernel.</li><li><strong>The kernel</strong>, <code>linux6.18</code>, starts with the options <code>quiet loglevel=3 console=tty3 vt.global_cursor_default=0 mitigations=off split_lock_detect=off nowatchdog nmi_watchdog=0 preempt=full</code>: few messages, and those on screen 3, which you never see, no blinking cursor, the CPU&#x27;s security slowdowns off for speed, no slowing of games that do split locks, no watchdog timers, and the kernel ready to pause any work for your input.</li><li><strong>The initramfs</strong>, made by dracut for this PC&#x27;s hardware only, finds the disk and hands over.</li><li><strong>runit, stage 1</strong> (<code>/etc/runit/1</code>) runs the scripts in <code>/etc/runit/core-services</code> once: they load drivers, mount the disks and set the computer name. <code>ls /etc/runit/core-services</code> lists them. One of them, <code>90-cpu-performance.sh</code>, tells every Ryzen core to prefer speed over saving power; <code>95-trim.sh</code> tells the SSD which blocks are free, in the background.</li><li><strong>runit, stage 2</strong> starts every service linked in <code>/var/service</code>.</li><li><strong>agetty-autologin-tty1</strong> logs you in on the first console, with no password: the lock screen asks for it at the end.</li><li><strong>bash</strong> reads <code>~/.bash_profile</code>, which starts Sway on tty1. Sway&#x27;s messages go to <code>~/.local/state/sway.log</code>.</li><li><strong>Sway</strong> reads <code>~/.config/sway/config</code>: it sets the screen to 144 Hz and runs <code>~/.local/bin/lock start</code>. Once the lock covers the screen, <code>~/.local/bin/session</code> starts the rest behind it: the bar, the clipboard history, udiskie and the wallpaper. If the screen cannot be locked, the desktop closes again.</li></ol>
-<p class="term"><dfn>kernel</dfn> the core of the system: it runs programs and talks to the hardware</p>
-<p class="term"><dfn>initramfs</dfn> a small file system loaded with the kernel, holding just enough to reach the real disk</p>
-<p>At the same time, turnstile starts your own services from <code>~/.config/service</code>: the session bus, PipeWire and mpd.</p>
-<p>GRUB&#x27;s settings live in <code>/etc/default/grub</code>. After you change that file, run <code>sudo update-grub</code>, or the change does nothing.</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>The boot, from GRUB to the desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On a Wayland desktop such as Sway, why does a program draw into its own buffer and not straight onto the screen? <span class="from">· From a program to the glass: how the screen is drawn</span></p><details><summary>show answer</summary><p>If every program wrote to the screen, they would overwrite each other and could read each other&#x27;s windows. So one program, the compositor, owns the screen. Each program draws only its own window&#x27;s pixels and hands them over; the compositor builds the one picture that is shown.</p></details></div><div class="quiz"><p>How do you stop a service starting at boot without removing its link? <span class="from">· Services start and stop with runit</span></p><details><summary>show answer</summary><p>Put an empty file named down in its folder, for example sudo touch /etc/sv/NAME/down.</p></details></div><div class="quiz"><p><code>sudo echo test &gt; /etc/try.txt</code> answers &quot;Permission denied&quot; without asking for a password. Why? <span class="from">· Root, and borrowing its rights with sudo</span></p><details><summary>show answer</summary><p>The shell opens the file for <code>&gt;</code> before it starts any program, and the shell runs as you, who may not write in /etc. sudo, and with it the password question, never starts.</p></details></div><h2 id="idea">idea</h2>
+<p>A running PC is the kernel in memory, with services and a desktop on top. At power-on memory is empty. The kernel is a file on the disk, but reading a file from a disk is the kernel&#x27;s own job. The problem of starting is this circle, and the way out is a chain: each link is a small program that knows only enough to find and start the next, larger one.</p>
+<p class="term"><dfn>UEFI</dfn> the main board&#x27;s own firmware, kept in a chip. It runs first, wakes the hardware, and can read one simple kind of filesystem to find a program to start.</p>
+<p class="term"><dfn>boot loader</dfn> a small program whose one job is to load the kernel into memory and start it. On this PC it is GRUB.</p>
+<p class="term"><dfn>initramfs</dfn> a small filesystem packed into one file. The boot loader puts it in memory beside the kernel; it holds the few modules and tools the kernel needs to reach the real disk.</p>
+<p class="term"><dfn>init</dfn> the first program the kernel starts, with PID 1. Every other process descends from it. On Void it is runit.</p>
+<p>The links, in order:</p>
+<ol><li><strong>UEFI</strong> finds GRUB on the small EFI partition.</li><li><strong>GRUB</strong> waits 1 second, hidden. Then it loads two files from <code>/boot</code>, the kernel and the initramfs, and gives the kernel a line of options.</li><li><strong>The kernel</strong> starts, unpacks the initramfs, loads from it what it lacks to read the disk, and mounts the real <code>/</code>.</li><li><strong>runit, stage 1</strong> runs the scripts in <code>/etc/runit/core-services</code> once: udev loads the remaining drivers, the filesystems are mounted, the PC gets its name.</li><li><strong>runit, stage 2</strong> starts a watcher for every service linked in <code>/var/service</code>.</li><li>One of those services, <strong>agetty-autologin-tty1</strong>, logs you in on the first text screen without a password. Your login shell, bash, reads <code>~/.bash_profile</code>, which ends by turning itself into Sway.</li><li><strong>Sway</strong> reads <code>~/.config/sway/config</code> and runs <code>~/.local/bin/lock start</code>. Once the lock covers the screen, the rail, the clipboard history and the wallpaper start behind it. If the screen cannot be locked, Sway closes again.</li></ol>
+<p>Beside this chain, turnstile starts your own services from <code>~/.config/service</code>.</p>
+<p>To see GRUB&#x27;s menu, hold <code>Shift</code>, or press <code>Esc</code> or <code>F4</code>, during its one second.</p>
 <h2 id="example">example</h2>
-<p>See which kernel started, and with which options.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>uname -r
-cat /proc/cmdline</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>6.18.8_1
-BOOT_IMAGE=/boot/vmlinuz-6.18.8_1 root=UUID=5f0e... ro quiet loglevel=3 mitigations=off split_lock_detect=off nowatchdog nmi_watchdog=0 preempt=full</pre></figure>
-<p>The options at the end are the ones set in <code>/etc/default/grub</code> on the line <code>GRUB_CMDLINE_LINUX_DEFAULT</code>. Your version and UUID will differ.</p>
+<p>The chain is still visible on the running PC, because every process remembers its parent. Walk it backwards from Sway. <code>ps -C NAME</code> finds a process by name, <code>-p</code> by PID; read the PPID column and ask about that number next.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ps -o pid,ppid,user,args -C sway
+ps -o pid,ppid,user,args -p 737
+ps -o pid,ppid,user,args -p 734
+ps -o pid,ppid,user,args -p 717
+ps -o pid,ppid,user,args -p 1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  PID  PPID USER     COMMAND
+  854   737 you      sway
+  737   734 root     login -- you
+  734   717 root     runsv agetty-autologin-tty1
+  717     1 root     runsvdir -P /run/runit/runsvdir/current log: ...
+    1     0 root     runit</pre></figure>
+<p>The heading is shown once here, and your PIDs will differ: use the numbers your own screen gives. Sway&#x27;s parent is <code>login</code>. Its parent is <code>runsv</code>, the watcher runit keeps for one service. Above that is <code>runsvdir</code>, which watches the folder of links, and above that runit itself, PID 1. Its parent is 0: no process started it, the kernel did.</p>
+<p>Now the surprise. The idea named two more programs in this chain, <code>agetty</code> and <code>bash</code>, and neither is in the list. They did not end and they are not hidden. <code>agetty</code> turned itself into <code>login</code>, and bash turned itself into Sway: the last line of <code>~/.bash_profile</code> is <code>exec sway</code>, and <code>exec</code> means &quot;become this program&quot; where a plain command means &quot;start it as a child&quot;. The PID stays; the program in it changes. So Sway sits exactly where your login shell was.</p>
+<p>The options GRUB handed over can be read as well:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat /proc/cmdline</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>BOOT_IMAGE=/boot/vmlinuz-6.18.68_1 root=UUID=f3084878-... ro quiet
+loglevel=3 console=tty3 vt.global_cursor_default=0 mitigations=off
+split_lock_detect=off nowatchdog nmi_watchdog=0 preempt=full</pre></figure>
+<p>It is one long line, folded here. <code>BOOT_IMAGE</code> is the kernel file GRUB loaded, and <code>root=UUID=...</code> names the filesystem to mount as <code>/</code>. Your version and UUID will differ.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each link reads the next one from a place it can understand:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> UEFI           in a chip; reads the EFI partition (FAT, 512 MB)
+   |
+ GRUB           reads /boot:  vmlinuz-VERSION   initramfs-VERSION.img
+   |
+ kernel         in memory, with GRUB&#x27;s options;
+   |            unpacks the initramfs, loads ext4, mounts /
+ runit, PID 1   stage 1: /etc/runit/core-services/*.sh, once
+   |            stage 2: one runsv for each link in /var/service
+ agetty -&gt; login -&gt; bash -&gt; Sway     each one becomes the next
+   |
+ lock screen, then the rail and the rest behind it</pre></figure>
+<p>Why an initramfs at all? The last lesson showed that the disk&#x27;s driver is built into the kernel. The filesystem on that disk is another matter: <code>modinfo -F filename ext4</code> prints a file under <code>/lib/modules</code>. That file lies on the very filesystem it is needed to read. So a copy travels in the initramfs, which GRUB can load because GRUB has small disk and filesystem readers of its own. PID 1 begins as a small program inside the initramfs; once the real disk is mounted it becomes runit, by <code>exec</code>. The tool <code>dracut</code> builds the initramfs for this PC&#x27;s hardware only, each time a kernel is installed; that is the pause near the end of a kernel update. The same update adds the new kernel to GRUB&#x27;s menu and keeps the one that was running, under the line that starts &quot;Advanced options&quot;. If a new kernel ever fails to start, that line is the way back.</p>
+<p>The options come from <code>/etc/default/grub</code>, from the line <code>GRUB_CMDLINE_LINUX_DEFAULT</code>. <code>quiet loglevel=3 console=tty3</code> sends the few start-up messages to the third text screen, so the screen you see stays black until the lock appears; <code>Ctrl+Alt+F3</code> shows them, <code>Ctrl+Alt+F1</code> returns. <code>vt.global_cursor_default=0</code> hides the blinking cursor. The rest trade safety margins for speed: <code>mitigations=off</code> drops the slowdowns that guard against a family of processor attacks, <code>split_lock_detect=off</code> stops the kernel slowing games that use a certain costly kind of lock, <code>nowatchdog nmi_watchdog=0</code> removes two timers, and <code>preempt=full</code> lets the kernel interrupt any work for your input. GRUB does not read that file at start. It reads a menu file made from it, so after an edit you must run <code>sudo update-grub</code>.</p>
+<p>Two of the stage 1 scripts were added for this PC: <code>90-cpu-performance.sh</code> tells every core to prefer speed to saving power, and <code>95-trim.sh</code> tells the SSD which blocks are free. Sway&#x27;s own messages go to <code>~/.local/state/sway.log</code>, not to the system&#x27;s logs, because Sway is your process and not a service.</p>
 <h2 id="exercise">exercise</h2>
-<p>Find the evidence for three links of the chain on this PC: the CPU setting from stage 1, the autologin service from stage 2, and the last lines Sway wrote at login.</p>
-<details class="hint"><summary>show hint</summary><pre>The CPU setting is a file under /sys/devices/system/cpu/cpu0/cpufreq/.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference
-                                      # performance (set by 90-cpu-performance.sh)
-sudo sv status agetty-autologin-tty1  # run: agetty-autologin-tty1: (pid ...) ...s
-tail ~/.local/state/sway.log          # Sway&#x27;s last messages from this login</pre></details>
+<ol><li>Predict first: your music service mpd is watched by a <code>runsv</code> too. Is its <code>runsvdir</code> the same process as the one above Sway&#x27;s <code>login</code>? Walk up from <code>ps -o pid,ppid,user,args -C mpd</code> until you reach PID 1, and watch the USER column.</li><li>Predict: how long after the kernel started was the real disk mounted: under ten seconds, or more? The kernel&#x27;s messages tell. Run <code>grep &quot;Run /init&quot; /var/log/socklog/kernel/current</code> and <code>grep &quot;EXT4-fs&quot; /var/log/socklog/kernel/current</code>, and read the seconds in square brackets on the last lines.</li><li>Find the evidence of one stage 1 script: <code>cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference</code>. Which script wrote that word?</li><li>Change one thing in your head, and predict. Suppose the link <code>/var/service/bluetoothd</code> were removed and the PC restarted. Which links of the chain run as before, and what is different on the desktop?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 1 the chain is longer than Sway&#x27;s: a system service stands between your services and runit. In step 4, ask which link reads /var/service.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ps -o pid,ppid,user,args -C mpd      then -p with each PPID
+
+     791   790 you      mpd --no-daemon
+     790   770 you      runsv mpd
+     770   768 you      runsvdir -P /home/you/.config/service log: ...
+     768   747 root     turnstiled
+     747   732 root     turnstiled
+     732   717 root     runsv turnstiled
+     717     1 root     runsvdir -P /run/runit/runsvdir/current ...
+
+   Not the same. Your services have a runsvdir of their own, running
+   as you, which watches ~/.config/service. The system service
+   turnstiled started it when you logged in. Both branches meet at
+   the system&#x27;s runsvdir, one step below PID 1.
+
+2. grep &quot;Run /init&quot; /var/log/socklog/kernel/current
+   ... [    0.394462] Run /init as init process
+
+   grep &quot;EXT4-fs&quot; /var/log/socklog/kernel/current
+   ... [    1.752816] EXT4-fs (nvme0n1p2): mounted filesystem ... ro
+   ... [    4.190939] EXT4-fs (nvme0n1p2): re-mounted ... r/w.
+
+   Well under ten seconds. At 0.39 s the kernel started the first
+   program inside the initramfs. At 1.75 s the real disk was mounted,
+   read-only at first (the ro in the options); a stage 1 script made
+   it writable a moment later. The file holds earlier starts too, so
+   read the last lines. Your times will differ.
+
+3. performance
+
+   /etc/runit/core-services/90-cpu-performance.sh wrote it, in stage 1.
+
+4. UEFI, GRUB, the kernel and stage 1 run exactly as before. In
+   stage 2, runsvdir finds no link for bluetoothd and starts no
+   watcher for it. The desktop appears as always; only Bluetooth does
+   not work, because nothing started its service. The folder
+   /etc/sv/bluetoothd is untouched, so linking it again brings the
+   service back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>The PC starts but you need GRUB&#x27;s menu. What do you do?</p><details><summary>show answer</summary><p>Hold Shift, or press Esc or F4, while GRUB waits its 1 second.</p></details></div>
-<div class="quiz"><p>Which runit stage starts the services in /var/service?</p><details><summary>show answer</summary><p>Stage 2. Stage 1 runs the core-services scripts once before it.</p></details></div>
-<div class="quiz"><p>You edited /etc/default/grub and nothing changed at the next boot. What was missed?</p><details><summary>show answer</summary><p>sudo update-grub, which writes the edit into GRUB&#x27;s real configuration.</p></details></div>
+<div class="quiz"><p>When a PC is switched on, the kernel is a file on the disk, yet reading files from a disk is the kernel&#x27;s job. How does starting get round this circle?</p><details><summary>show answer</summary><p>With a chain of ever larger programs. The main board&#x27;s firmware can read just enough to load a boot loader; the boot loader can read just enough to load the kernel and the initramfs into memory; only then does the kernel take over.</p></details></div>
+<div class="quiz"><p>On Void, <code>ps</code> shows that the program with PID 1 is runit and its parent is 0. What does the 0 mean, and why does PID 1 matter?</p><details><summary>show answer</summary><p>No process started it: the kernel did. Every other process descends from PID 1, so it is the root of the whole tree of processes.</p></details></div>
+<div class="quiz"><p>On this PC bash reads <code>~/.bash_profile</code> and starts Sway, yet no bash appears between <code>login</code> and <code>sway</code> in the list of processes. Why?</p><details><summary>show answer</summary><p>The file ends with <code>exec sway</code>. <code>exec</code> does not start a child: the shell turns itself into the named program and keeps its PID. So Sway stands exactly where the login shell was.</p></details></div>
+<div class="quiz"><p>The disk&#x27;s driver is built into this PC&#x27;s kernel, but the ext4 filesystem is a module stored on the ext4 disk. How can the kernel ever mount that disk?</p><details><summary>show answer</summary><p>A copy of the module travels in the initramfs, a small filesystem that the boot loader places in memory beside the kernel. The kernel loads the module from there, mounts the real disk, and goes on from it.</p></details></div>
+<div class="quiz"><p>You edit the kernel options in /etc/default/grub on Void and restart. Nothing changed. What was missed, and why is it needed?</p><details><summary>show answer</summary><p><code>sudo update-grub</code>. GRUB does not read /etc/default/grub when the PC starts; it reads a menu file that is generated from it. Until that file is made again, the old options are used.</p></details></div>
+<div class="quiz"><p>After a kernel update on this PC, the new kernel will not start. What is the way back?</p><details><summary>show answer</summary><p>Hold Shift at power-on to show GRUB&#x27;s menu, open the line that starts &quot;Advanced options&quot;, and choose the older kernel. An update keeps the kernel that was running as a spare for exactly this.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing a key once text or the desktop appears: GRUB&#x27;s second has passed. Hold <code>Shift</code> from the moment you press the power button.</li><li>Looking for Sway&#x27;s errors in the system logs: Sway writes to <code>~/.local/state/sway.log</code>.</li><li>Removing <code>quiet</code> to &quot;see more&quot; and forgetting <code>sudo update-grub</code>: nothing changes. Run it after every edit of <code>/etc/default/grub</code>.</li></ul>
+<ul><li>Pressing a key for GRUB&#x27;s menu once the screen has gone black for good. The second has passed. Hold <code>Shift</code> from the moment you press the power button.</li><li>Looking for Sway&#x27;s errors in the system logs. Sway is your own process and writes to <code>~/.local/state/sway.log</code>.</li><li>Editing <code>/etc/default/grub</code> and forgetting <code>sudo update-grub</code>. Nothing changes, because GRUB reads the generated menu file.</li><li>Expecting <code>bash</code> under <code>login</code> in the process list and deciding the login is broken. <code>exec</code> replaced the shell with Sway on purpose.</li><li>Removing &quot;the old kernel&quot; by hand right after an update. It is the entry under &quot;Advanced options&quot; that saves you if the new one fails.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Starting is a chain: UEFI, GRUB, the kernel with its initramfs, runit, a login, Sway. Each link knows only enough to start the next.</li><li>The kernel starts one program, PID 1, and every process descends from it; <code>ps</code> with the PPID column shows the chain on the running PC.</li><li>The initramfs carries what the kernel needs to reach the real disk, and is built again with every kernel.</li><li>The kernel&#x27;s options live in <code>/etc/default/grub</code> and take effect only after <code>sudo update-grub</code> and a restart.</li><li>When a link fails, look where that link writes: GRUB&#x27;s menu, the kernel&#x27;s messages, a service&#x27;s state, or Sway&#x27;s log.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, see how the installer put all of this on the disk in the first place.</p><button class="finish" data-id="the-boot" data-after="lights-and-cooler"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: how the installer put all of this on an empty disk, link by link.</p><button class="finish" data-id="the-boot" data-after="how-the-screen-is-drawn"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

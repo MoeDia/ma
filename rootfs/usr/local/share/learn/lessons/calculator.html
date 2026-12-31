@@ -2,28 +2,72 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Sums in the launcher</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>Sums in the launcher</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which chord opens the launcher? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>Super+D</p></details></div><div class="quiz"><p>On this PC the lock screen is started first, and the bar and the other parts of the desktop start behind it. Why is that order better than starting the desktop and then locking it? <span class="from">· From power button to desktop</span></p><details><summary>show answer</summary><p>An unlocked desktop is never on the screen, not even for a moment. The parts load while you type your password, so the desktop is complete when the lock opens. If the lock cannot start, Sway closes.</p></details></div><h2 id="idea">idea</h2>
-<p>The launcher&#x27;s box is also the calculator. Press <code>Super+D</code>, type a sum, and press <code>Enter</code>. When no program matches what you typed, the line is worked out by Qalculate, a calculator that knows units and money.</p>
-<p class="term"><dfn>Qalculate</dfn> the calculator library behind the launcher&#x27;s sums; it understands units, percentages and currencies</p>
-<p>Type a sum and press <code>Enter</code>: the line becomes the answer, in green. Go on from it by typing more, such as <code> / 2</code> or <code> to usd</code>. <code>Backspace</code> turns it into ordinary text you can change or delete. <code>Enter</code> on the answer alone copies it to the clipboard and closes the box; <code>Esc</code> closes it. Each time it opens empty: nothing from last time is kept.</p>
-<p>It reads sums the way you would say them:</p>
-<ul><li><code>12*7</code> or <code>2^10</code> for plain sums.</li><li><code>500 + 25%</code> for percentages.</li><li><code>90 min to h</code> or <code>5 ft to cm</code> to convert between units. Write <code>to</code> between them.</li><li><code>100 usd to aed</code> for money. The rates are the day&#x27;s, fetched from the internet at most every 6 hours while the launcher is used. When the PC has been offline, they can be old.</li><li><code>gold</code> for one gram of gold in dirhams, <code>10 gold</code> for ten grams, <code>gold to usd</code> in dollars. It is the world market price of pure gold that day; a shop asks a little more, and jewellery adds a charge for the making.</li></ul>
-<p class="term"><dfn>unit</dfn> a measure a number is counted in, such as h for hours or cm for centimetres</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Sums in the launcher</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC, how does the launcher know which programs are installed? <span class="from">· One key to any program</span></p><details><summary>show answer</summary><p>Each program meant for menus comes with a small .desktop file that holds its name and the command that starts it. The launcher reads those files every time it opens, so it needs no list of its own.</p></details></div><div class="quiz"><p>On this PC the lock screen is started first, and the bar and the other parts of the desktop start behind it. Why is that order better than starting the desktop and then locking it? <span class="from">· From power button to desktop</span></p><details><summary>show answer</summary><p>An unlocked desktop is never on the screen, not even for a moment. The parts load while you type your password, so the desktop is complete when the lock opens. If the lock cannot start, Sway closes.</p></details></div><h2 id="idea">idea</h2>
+<p>A quick sum should not need a program of its own. On this PC the launcher&#x27;s box works it out: press <code>Super+D</code>, type the sum, press <code>Enter</code>.</p>
+<p>One rule decides what <code>Enter</code> does. While a row shows under the line, <code>Enter</code> starts that program. When no name matches what you typed, there is no row, and <code>Enter</code> hands the line to Qalculate instead. The line then becomes the answer, in green.</p>
+<p class="term"><dfn>Qalculate</dfn> the calculator behind the launcher&#x27;s sums; it understands numbers, units, percentages and currencies</p>
+<p class="term"><dfn>unit</dfn> a measure that a number is counted in, such as h for hours, cm for centimetres or usd for dollars</p>
+<p>From a green answer you have four moves. Type more, such as <code>/ 2</code> or <code>to usd</code>, and <code>Enter</code> works out the longer line. <code>Backspace</code> turns the answer into ordinary text that you can change. <code>Enter</code> on the answer alone copies it, ready to paste somewhere else, and closes the box. <code>Esc</code> closes the box.</p>
+<p>Qalculate reads a sum much as you would write it on paper:</p>
+<ul><li><code>12*7</code> or <code>2^10</code> for plain sums. Brackets work as usual.</li><li><code>500 + 25%</code> adds a quarter, and <code>2400 * 15%</code> takes 15 per cent of 2400.</li><li><code>90 min to h</code> or <code>5 ft to cm</code> converts between units. The word <code>to</code> goes between them.</li><li><code>100 usd to aed</code> converts money, at the day&#x27;s rates.</li><li><code>gold</code> is one gram of pure gold in dirhams, <code>10 gold</code> is ten grams, and <code>gold to usd</code> is one gram in dollars.</li></ul>
+<p>The gold price is the world market price of the day. A shop asks a little more, and jewellery adds a charge for the making.</p>
 <h2 id="example">example</h2>
-<p>Three and a half hours, in minutes:</p>
-<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens, an empty line</td></tr><tr><td><kbd>3.5 h to min</kbd></td><td>what you type</td></tr><tr><td><kbd>Enter</kbd></td><td>the line becomes 210 min, in green</td></tr><tr><td><kbd>Enter</kbd></td><td>210 min is copied, and the box closes</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>the line holds only the answer: 210 min</pre></figure>
+<p>Three and a half hours in minutes, and then a third of that:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens: one empty line</td></tr><tr><td><kbd>3.5 h to min</kbd></td><td>what you type; no row shows, as no name matches</td></tr><tr><td><kbd>Enter</kbd></td><td>the line becomes 210 min, in green</td></tr><tr><td><kbd>/ 3</kbd></td><td>typed after it: the line reads 210 min / 3</td></tr><tr><td><kbd>Enter</kbd></td><td>the line becomes 1 h + 10 min</td></tr><tr><td><kbd>Enter</kbd></td><td>the answer is copied, and the box closes</td></tr></table>
+<p>No program&#x27;s name holds <code>3.5</code>, so no row showed, and the first <code>Enter</code> went to Qalculate. The answer came back as the text of the line. What you typed next joined that text, and the second <code>Enter</code> worked out the whole line, <code>210 min / 3</code>. The third <code>Enter</code> found the line unchanged since the answer, and that means &quot;copy it&quot;.</p>
+<p>The second answer may surprise: 70 minutes came back as <code>1 h + 10 min</code>. Qalculate shows a time in the form it finds most readable. To choose the form yourself, end the line with <code>to</code> and a unit: <code>210 min / 3 to min</code> gives <code>70 min</code>.</p>
+<p>Now the case that surprises more. Leave out the word <code>to</code>:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens</td></tr><tr><td><kbd>5 ft to cm</kbd></td><td>then Enter: 152.4 cm</td></tr><tr><td><kbd>Esc</kbd></td><td>the box closes</td></tr><tr><td><kbd>Super+D</kbd></td><td>the launcher opens again</td></tr><tr><td><kbd>5 ft cm</kbd></td><td>then Enter: 15240 mm²</td></tr><tr><td><kbd>Esc</kbd></td><td>the box closes</td></tr></table>
+<p>Without <code>to</code>, Qalculate saw two units side by side, and things that stand side by side are multiplied. Five feet times one centimetre is an area, so the answer is in square millimetres. It is a correct answer to a question you did not mean to ask.</p>
+<h2 id="deeper">deeper</h2>
+<p>What <code>Enter</code> does in this box is a short chain of questions, always asked in this order:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Enter
+   |
+   v
+ does a row show? ------------ yes --&gt; start that program
+   | no
+   v
+ does the line begin with n: ? yes --&gt; add it to notes.md
+   | no
+   v
+ is the line the answer
+ that was just shown? -------- yes --&gt; copy it, close the box
+   | no
+   v
+ Qalculate works the line out; the box shows the answer</pre></figure>
+<p>The first question is the launcher&#x27;s own, from the last lesson. The rest is why one box can be a launcher, a notebook and a calculator without a switch between them.</p>
+<p>Qalculate treats letters as units and as names it knows, and it multiplies what stands side by side. Those two rules explain odd answers. A misspelt program name such as <code>stem</code> matches no row, so it is worked out: <code>s</code> is seconds, <code>t</code> is tonnes, <code>m</code> is metres and <code>e</code> is the number 2.718…, which gives <code>2.718281828 t·m·s</code>. Nothing is broken. The line was read as a sum because nothing else claimed it.</p>
+<p>Money needs something that plain sums do not: the day&#x27;s rates. They are kept in a file on this PC. When the launcher opens and that file is more than six hours old, a fresh copy is fetched in the background. Qalculate itself never goes to the internet. Two things follow. A sum typed in the first moments after a long pause may still use the old file. And with no network the old file stays, so a currency answer is only as fresh as the last time the PC was online. Hours and centimetres never change, and need no network at all.</p>
+<p>The word <code>gold</code> is replaced, before Qalculate sees the line, by the price of one gram. The market prices gold by the troy ounce, which is 31.1 grams, so the box divides for you, and it adds <code>to AED</code> unless you named another currency.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open the launcher. Find out how many minutes are in a week, and what 15 % of 2400 is (type it as <code>2400 * 15%</code>). Predict each answer before you look.</p>
-<details class="hint"><summary>show hint</summary><pre>A week is a unit Qalculate knows: try 1 week to min.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>1 week to min gives 10080 min. 2400 * 15% gives 360. Esc closes the box.</pre></details>
+<ol><li>Predict first: how many minutes are in a week? Work it out in your head or on paper, then type <code>1 week to min</code> in the launcher and press <code>Enter</code>.</li><li>Type <code>2400 * 15%</code> and predict the answer before <code>Enter</code>. Then, without closing the box, type <code> / 12</code> after the answer. Predict what the line reads, and what <code>Enter</code> gives.</li><li>Change one thing: on the new answer, type the digit <code>0</code> directly after it and press <code>Enter</code>. Predict the result first.</li><li>Predict both: <code>2 + 3 * 4</code>, and <code>(2 + 3) * 4</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>An answer is ordinary text in the line. Whatever you type next is
+joined to that text, and Enter works out the whole line.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 7 days of 24 hours of 60 minutes:
+
+   10080 min
+
+2. 2400 * 15% gives 360. After typing, the line reads 360 / 12,
+   and Enter gives 30.
+
+3. The line reads 300, and Enter gives 300. The 0 joined the
+   digits of the answer; nothing was multiplied. To work with an
+   answer, begin with a sign: * 10, not 0.
+
+4. 2 + 3 * 4 gives 14, because multiplying comes before adding.
+   (2 + 3) * 4 gives 20, because brackets come first.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which chord opens the box that works sums?</p><details><summary>show answer</summary><p>Super+D</p></details></div>
-<div class="quiz"><p>Which word goes between two units to convert one into the other?</p><details><summary>show answer</summary><p>to</p></details></div>
-<div class="quiz"><p>What does Enter do on an answer you did not change?</p><details><summary>show answer</summary><p>It copies the answer and closes the box.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher, what decides whether Enter starts a program or works out a sum?</p><details><summary>show answer</summary><p>Whether a row shows under the line. If a program&#x27;s name matches what was typed, Enter starts that program. If nothing matches, the line is handed to Qalculate and worked out.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher, <code>5 ft to cm</code> gives 152.4 cm, but <code>5 ft cm</code> gives 15240 mm². What rule explains the second answer?</p><details><summary>show answer</summary><p>Qalculate multiplies things that stand side by side. Without <code>to</code>, the line is five feet times one centimetre, which is an area, so the answer is in square millimetres.</p></details></div>
+<div class="quiz"><p>This PC has been without a network for a week, and you type <code>100 usd to aed</code> in the launcher. Do you get an answer, and how far can you trust it?</p><details><summary>show answer</summary><p>You get an answer, worked out from the rates file last fetched, so it is a week old. Rates are fetched only when the launcher opens, the file is older than six hours and the network is there.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s launcher shows the answer 84 in green. You type 2 directly after it and press Enter. What do you get, and why?</p><details><summary>show answer</summary><p>842. The answer is plain text in the line, and what you type joins it. To halve or double an answer, type a sign first, such as <code>/ 2</code> or <code>* 2</code>.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher you mistype a program&#x27;s name, press Enter, and a number with strange units appears. Why?</p><details><summary>show answer</summary><p>No name matched, so the line was treated as a sum. Qalculate reads letters as units and known names and multiplies them, which gives a number with units for almost any word.</p></details></div>
+<div class="quiz"><p>In this PC&#x27;s launcher, which word goes between two units to convert one into the other?</p><details><summary>show answer</summary><p><code>to</code>, as in <code>90 min to h</code>. Without it the two units are multiplied instead.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for an <code>=</code> key: there is none. <code>Enter</code> gives the answer.</li><li>Typing a number right after an answer: it joins the answer&#x27;s last digits. Put an operator first: <code> * 3</code>, not <code>3</code>.</li><li>Typing a sum that is also part of a program&#x27;s name, such as <code>calc</code>: the program shows, and <code>Enter</code> starts it. A sum has numbers in it.</li><li>Writing <code>5 ft cm</code> without <code>to</code>: Qalculate does not read it as a conversion, and the answer makes no sense. Write <code>5 ft to cm</code>.</li><li>Trusting a currency answer while offline: the rate may be old. Connect the cable and open the launcher again.</li><li>Writing <code>gold to aed per gram</code>: <code>gold</code> is already one gram. Write <code>gold</code>, or <code>5 gold</code> for five grams.</li></ul>
+<ul><li>Looking for an <code>=</code> key. There is none: <code>Enter</code> gives the answer.</li><li>Typing a number directly after an answer. It joins the answer&#x27;s digits. Begin with a sign: <code> * 3</code>, not <code>3</code>.</li><li>Going on from an answer that holds a <code>+</code>, such as <code>1 h + 10 min</code>, with <code>/ 2</code>. Division comes before addition, so only the 10 minutes are halved. Ask for one unit first, with <code>to min</code>, and go on from that.</li><li>Writing a percentage in words, as in <code>15% of 240</code>. The box does not read <code>of</code>. Write <code>240 * 15%</code>.</li><li>Trusting a currency answer after days without a network. The rates are as old as the last fetch. Connect the cable, open the launcher again, wait a moment and repeat the sum.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>Enter</code> with no matching row hands the line to Qalculate, and the line becomes the answer in green.</li><li>An answer is text: typing after it extends the line, <code>Backspace</code> makes it editable, <code>Enter</code> alone copies it.</li><li><code>to</code> converts between units and currencies; without it, units side by side are multiplied.</li><li>Letters are read as units, which is why a misspelt name gives a strange number.</li><li>Currency and gold use a rates file fetched at most every six hours, and only with a network.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the other menus of this PC, all drawn the same way.</p><button class="finish" data-id="calculator" data-after="launcher"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the other menus of this PC, for power, keys and time, and how a timer can run with no program counting.</p><button class="finish" data-id="calculator" data-after="launcher"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
