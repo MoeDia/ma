@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, data between programs</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 15 min</p><h1>Harmony, data between programs</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">projects · 15 min</p><h1>Harmony, data between programs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does write(1, &quot;hi\n&quot;, 3) = 3 mean? <span class="from">· Harmony, one program in five languages</span></p><details><summary>show answer</summary><p>Write 3 bytes to the standard output; the kernel wrote all 3.</p></details></div><div class="quiz"><p>Which keys open the rewind list from an empty prompt? <span class="from">· Undo, and what it cannot take back</span></p><details><summary>show answer</summary><p>Esc, Esc</p></details></div><div class="quiz"><p>What does &quot;ten&quot;.parse::&lt;i32&gt;().unwrap() do? <span class="from">· Result and Option, errors as values</span></p><details><summary>show answer</summary><p>It panics: the program stops with exit code 101.</p></details></div><h2 id="idea">idea</h2>
 <p>Programs hand each other bytes, and nothing else. Text is an agreement about which numbers mean which letters.</p>
 <p class="term"><dfn>byte</dfn> 8 bits: one small number from 0 to 255; memory and files are rows of them</p>
 <p class="term"><dfn>UTF-8</dfn> the usual way to store text as bytes on Linux: one to four bytes for each character</p>

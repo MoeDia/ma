@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Strings: bytes that end in a zero</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Strings: bytes that end in a zero</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>Strings: bytes that end in a zero</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In <code>int scores[5]</code>, what is the last index? <span class="from">· Arrays: side by side, and one past the end</span></p><details><summary>show answer</summary><p>4</p></details></div><div class="quiz"><p>Which keyword hands one widget to Textual? <span class="from">· A first Textual app</span></p><details><summary>show answer</summary><p>yield</p></details></div><div class="quiz"><p>Which clause makes one answer row for each author? <span class="from">· &quot;Project: minutes by author&quot;</span></p><details><summary>show answer</summary><p>GROUP BY</p></details></div><h2 id="idea">idea</h2>
 <p>C has no string type. A string is an array of <code>char</code>, one byte a letter, and a zero byte marks its end. <code>&quot;Kyoto&quot;</code> is 5 letters but 6 bytes: C adds the zero for you.</p>
 <p class="term"><dfn>C string</dfn> an array of <code>char</code> that ends in a zero byte, written <code>&#x27;\0&#x27;</code>.</p>
 <p><code>char name[] = &quot;Kyoto&quot;;</code> leaves out the size, so C counts it: 6. <code>%s</code> prints bytes until it meets the zero. <code>strlen</code> from <code>&lt;string.h&gt;</code> counts them the same way, and leaves the zero out.</p>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, one program in five languages</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 20 min</p><h1>Harmony, one program in five languages</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">projects · 20 min</p><h1>Harmony, one program in five languages</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which layer owns the pipe between echo and wc? <span class="from">· Harmony, one map of the whole stack</span></p><details><summary>show answer</summary><p>The kernel.</p></details></div><div class="quiz"><p>Two agents in two worktrees edit the same line. When do the two changes meet? <span class="from">· Worktrees, a second copy for a second job</span></p><details><summary>show answer</summary><p>At the merge.</p></details></div><div class="quiz"><p>let n = 3; let m = n; println!(&quot;{n}&quot;); Does it compile, and why? <span class="from">· Ownership, Rust&#x27;s one big idea</span></p><details><summary>show answer</summary><p>Yes: an i32 is copied, not moved.</p></details></div><h2 id="idea">idea</h2>
 <p>A program cannot touch the screen or a file by itself. It asks the kernel, and such a request is a system call.</p>
 <p class="term"><dfn>syscall</dfn> a system call: a request a program makes to the kernel, such as write or openat</p>
 <p class="term"><dfn>strace</dfn> a tool that prints every system call another program makes</p>

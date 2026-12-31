@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Read the error, not the panic</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Read the error, not the panic</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">linux and this system · 12 min</p><h1>Read the error, not the panic</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which command renames a file? <span class="from">· Copy, move, remove</span></p><details><summary>show answer</summary><p>mv</p></details></div><div class="quiz"><p>What does ddcutil change: a picture filter, or the monitor&#x27;s own brightness? <span class="from">· Volume and brightness</span></p><details><summary>show answer</summary><p>The monitor&#x27;s own brightness, over DDC/CI, like its buttons.</p></details></div><h2 id="idea">idea</h2>
 <p>When a command fails, two things tell you. The <code>$</code> in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.</p>
 <figure class="code"><figcaption>text</figcaption><pre>mv: cannot stat &#x27;japn&#x27;: No such file or directory</pre></figure>
 <p><code>mv</code> spoke. <code>japn</code> is the name it could not find. <code>No such file or directory</code> is the reason. Fix the name, not the reason: here the folder is <code>japan</code>, misspelt.</p>

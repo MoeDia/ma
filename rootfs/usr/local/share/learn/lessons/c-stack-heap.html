@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Stack and heap: where values live, how long</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Stack and heap: where values live, how long</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>Stack and heap: where values live, how long</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many bytes does a string of 11 letters need? <span class="from">· Project: the shelf in C</span></p><details><summary>show answer</summary><p>12: one more for the zero byte.</p></details></div><div class="quiz"><p>What does 255 + 1 give in a <code>uint8_t</code>? <span class="from">· Types: how many bytes, and what they mean</span></p><details><summary>show answer</summary><p>0. An unsigned type wraps round.</p></details></div><div class="quiz"><p>Does img have a closing tag? <span class="from">· Links and pictures</span></p><details><summary>show answer</summary><p>No. It holds no text, only attributes.</p></details></div><h2 id="idea">idea</h2>
 <p>A variable lives somewhere in RAM, and for a while. C has three places that matter: the stack, static memory and the heap.</p>
 <p>The stack holds a function&#x27;s own variables. Each call gets a fresh frame on top; when the function returns, its frame is gone. So <code>fresh</code> in the example starts at 0 on every call.</p>
 <p class="term"><dfn>stack</dfn> memory for each call&#x27;s own variables. A frame is added on a call and gone on its return.</p>

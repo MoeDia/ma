@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Every command answers with a number</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>Every command answers with a number</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 14 min</p><h1>Every command answers with a number</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which quotes let bash expand <code>$book</code>? <span class="from">· Names for values, quotes that keep them whole</span></p><details><summary>show answer</summary><p>Double quotes. Single quotes keep every character as typed.</p></details></div><div class="quiz"><p>Which first line makes a Python file start as <code>./hello.py</code>? <span class="from">· A program that runs from anywhere</span></p><details><summary>show answer</summary><p><code>#!/usr/bin/env python3</code></p></details></div><div class="quiz"><p>What must each written line end with, so the lines stay apart? <span class="from">· Writing something down</span></p><details><summary>show answer</summary><p><code>\n</code></p></details></div><h2 id="idea">idea</h2>
 <p>Every command ends with a whole number, its answer to bash. 0 means it worked. Any other number means it did not.</p>
 <p class="term"><dfn>exit code</dfn> the number a command ends with: 0 when it worked, 1 to 255 when it did not.</p>
 <p><code>$?</code> holds the exit code of the command just before. Read it at once: the next command, even an <code>echo</code>, replaces it.</p>

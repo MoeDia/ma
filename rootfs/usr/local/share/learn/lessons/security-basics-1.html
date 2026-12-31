@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Secrets stay out of the code</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Secrets stay out of the code</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 15 min</p><h1>Secrets stay out of the code</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which command gives <code>hello.py</code> its execute permission? <span class="from">· A program that runs from anywhere</span></p><details><summary>show answer</summary><p><code>chmod +x hello.py</code></p></details></div><div class="quiz"><p>About how many cuts find one line among a thousand? <span class="from">· Cut the problem in halves</span></p><details><summary>show answer</summary><p>About 10.</p></details></div><div class="quiz"><p>What is the clean way to get a value out of a function? <span class="from">· A name lives in a place</span></p><details><summary>show answer</summary><p>return</p></details></div><h2 id="idea">idea</h2>
 <p class="term"><dfn>secret</dfn> a key, a token or a password: whoever has it can act as you</p>
 <p>Code gets copied, committed, pushed and shared. A secret written into the code travels everywhere the code goes. Once it is pushed, treat it as stolen: a new commit that deletes it does not delete it from the history. Make a new key and retire the old one.</p>
 <p>So the code holds only a name, and the value comes from outside.</p>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Variables and types in Rust</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 18 min</p><h1>Variables and types in Rust</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 18 min</p><h1>Variables and types in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does the ! in println! tell you? <span class="from">· Rust, from the first print</span></p><details><summary>show answer</summary><p>It is a macro, not a plain function.</p></details></div><div class="quiz"><p>Which key starts every recipe line? <span class="from">· make: build only what changed</span></p><details><summary>show answer</summary><p>Tab</p></details></div><div class="quiz"><p>Which function turns <code>&lt;</code> into text before it goes into HTML? <span class="from">· Your server answers htmx</span></p><details><summary>show answer</summary><p><code>escape</code>, from Python&#x27;s <code>html</code> module.</p></details></div><h2 id="idea">idea</h2>
 <p><code>let</code> makes a variable. In Rust it cannot change once made. To let it change, say so: <code>let mut</code>.</p>
 <p class="term"><dfn>mutable</dfn> able to change after it is made; in Rust, only a name made with let mut</p>
 <p>Every value has a type, fixed for good. rustc mostly works it out alone. A whole number is <code>i32</code>, a number with a point is <code>f64</code>. Text in quotes is <code>&amp;str</code>. You write the type yourself when you want another one, after a colon: <code>let level: u8 = 7;</code>.</p>

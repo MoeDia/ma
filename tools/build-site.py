@@ -4,6 +4,7 @@
 Lessons are Markdown files in the format of docs/lesson-format.md. Standard library only.
   build-site.py          build
   build-site.py --check  build into a temporary folder and fail if the committed site differs
+  build-site.py --lint [ID...]  say where lessons fall short of the format's measures (all, or those named)
 """
 import filecmp
 import html
@@ -19,7 +20,9 @@ SRC = ROOT / "site"
 OUT = ROOT / "rootfs/usr/local/share/learn"
 PARTS = [("system", "Linux and this system"), ("programming", "Programming"), ("agents", "Agents"),
          ("projects", "Projects"), ("typing", "Typing"), ("chess", "Chess")]
-SECTIONS = ["idea", "example", "exercise", "quiz", "mistakes", "next"]
+SECTIONS = ["idea", "example", "deeper", "exercise", "quiz", "mistakes", "recap", "next"]
+SHORT = ["idea", "example", "exercise", "quiz", "mistakes", "next"]   # lessons not yet deepened
+RECALL = (1, 6, 24)   # a lesson asks again one question from the lessons this many places before it
 HIDDEN = {"answer": "show answer", "hint": "show hint"}
 
 
@@ -137,9 +140,67 @@ def read_lesson(path: Path) -> dict:
         raise LessonError(f"unknown part '{lesson['part']}'")
     prose = re.sub(r"^```.*?^```", "", lesson["body"], flags=re.M | re.S)   # headings inside code are code
     found = re.findall(r"^## (\w+)", prose, re.M)
-    if found != SECTIONS:
+    if found not in (SECTIONS, SHORT):
         raise LessonError(f"sections {found} must be {SECTIONS}")
+    lesson["quizzes"] = re.findall(r"^```quiz\s*\n(.*?)^```", lesson["body"], re.M | re.S)
     return lesson
+
+
+def recall(ordered: list, i: int) -> str:
+    """Questions from earlier lessons, asked again at growing distances: each lesson's first
+    question comes back one lesson later, its second six later, its third twenty-four later."""
+    asked = []
+    for k, gap in enumerate(RECALL):
+        if i - gap >= 0 and ordered[i - gap]["quizzes"]:
+            old = ordered[i - gap]
+            quiz = block("quiz", "", old["quizzes"][k % len(old["quizzes"])])
+            asked.append(quiz.replace("</p>", f' <span class="from">· {html.escape(old["title"])}</span></p>', 1))
+    if not asked:
+        return ""
+    return '<h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p>' + "".join(asked)
+
+
+def words(text: str) -> int:
+    """Words of prose; a term's definition counts, other blocks do not."""
+    return len(re.sub(r"^```(?!term\b).*?^```", "", text, flags=re.M | re.S).split())
+
+
+def lint(names: list) -> int:
+    """Where lessons fall short of docs/lesson-format.md. Measures only: it reads no meaning."""
+    short = 0
+    for path in sorted((SRC / "lessons").glob("*.md")):
+        if names and path.stem not in names:
+            continue
+        try:
+            lesson = read_lesson(path)
+        except LessonError as e:
+            print(f"{path.stem}: {e}")
+            short += 1
+            continue
+        parts = dict(zip(*[iter(re.split(r"^## (\w+)\n", re.sub(r"^```.*?^```", lambda m: m.group().replace("\n## ", "\n ## "), lesson["body"], flags=re.M | re.S), flags=re.M)[1:])] * 2))
+        said = []
+        if "deeper" not in parts:
+            said.append("not deepened yet")
+        else:
+            for name, low, high in (("idea", 200, 450), ("deeper", 150, 400)):
+                if not low <= words(parts[name]) <= high:
+                    said.append(f"{name} has {words(parts[name])} words ({low}-{high})")
+            if not 3 <= len(re.findall(r"^- ", parts["recap"], re.M)) <= 5:
+                said.append("recap needs 3-5 lines")
+            if not 4 <= len(lesson["quizzes"]) <= 6:
+                said.append(f"{len(lesson['quizzes'])} quiz questions (4-6)")
+            if "```answer" not in parts["exercise"]:
+                said.append("exercise has no answer")
+            if len(re.findall(r"^- ", parts["mistakes"], re.M)) < 3:
+                said.append("mistakes needs 3 or more")
+            long = [l for b in re.findall(r"^```(?:picture|output|text|bash|python|c|rust|lua|sql|html|css|js)\b.*?\n(.*?)^```", lesson["body"], re.M | re.S) for l in b.splitlines() if len(l) > 76]
+            if long:
+                said.append(f"{len(long)} lines in blocks wider than 76 characters")
+        if said:
+            short += 1
+            print(f"{path.stem}: " + "; ".join(said))
+    print(f"{short} lessons fall short")
+    return 0
 
 
 def sequence(lessons: dict) -> list:
@@ -200,7 +261,7 @@ def build(out: Path) -> int:
         # data-after: the lesson before it, which must be finished for this one to count
         after = f' data-after="{ordered[i - 1]["id"]}"' if i else ""
         body = (f'<main><article><p class="label">{html.escape(dict(PARTS)[l["part"]]).lower()} · {l["minutes"]} min</p>'
-                f'<h1>{html.escape(l["title"])}</h1>{l["html"]}'
+                f'<h1>{html.escape(l["title"])}</h1>{recall(ordered, i)}{l["html"]}'
                 f'<button class="finish" data-id="{l["id"]}"{after}><kbd>enter</kbd>finish</button></article></main>')
         (out / "lessons" / f'{l["id"]}.html').write_text(page(l["title"], body, 1), encoding="utf-8")
     ids = html.escape(json.dumps([l["id"] for l in ordered], separators=(",", ":")))
@@ -229,6 +290,8 @@ def same_tree(a: Path, b: Path) -> bool:
 
 
 def main() -> int:
+    if "--lint" in sys.argv:
+        return lint(sys.argv[sys.argv.index("--lint") + 1:])
     if "--check" in sys.argv:
         with tempfile.TemporaryDirectory() as tmp:
             if build(Path(tmp) / "learn"):

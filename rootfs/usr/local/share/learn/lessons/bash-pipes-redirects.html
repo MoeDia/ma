@@ -2,52 +2,89 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pass the answer along</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>Pass the answer along</h1><h2 id="idea">idea</h2>
-<p>Each program reads from one place and writes to another. By default it reads from the keyboard and writes to the screen. Signs change the places.</p>
-<p class="term"><dfn>pipe</dfn> <code>a | b</code>: what a prints becomes what b reads.</p>
-<p class="term"><dfn>redirect</dfn> a sign that sends a command&#x27;s input or output to a file: <code>a &gt; f</code> replaces f with a&#x27;s answer, <code>a &gt;&gt; f</code> adds it to the end, <code>a &lt; f</code> makes a read from f.</p>
-<p>A pipe chains programs into one line. <code>sort</code> sorts lines, and <code>head -n 1</code> keeps the first line of what it gets. So <code>sort trip.txt | head -n 1</code> shows the first name in alphabetical order.</p>
-<p>The shell sets up the places before a program starts. It opens the file for <code>&gt;</code> or <code>&gt;&gt;</code>, and it joins the two programs of a pipe with a channel in memory. The programs never know. <code>sort</code> just reads its input and writes its output, so the same <code>sort</code> works at the keyboard, in a file or in a pipe.</p>
-<p class="term"><dfn>stderr</dfn> the third place a program writes to, for error messages; a pipe and <code>&gt;</code> leave it on the screen.</p>
-<p>The rule that trips people up: <code>&gt;</code> is done before the program starts. So <code>sort f &gt; f</code> empties <code>f</code> before <code>sort</code> reads it.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Pass the answer along</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word ends the body of a loop? <span class="from">· Do it for each one</span></p><details><summary>show answer</summary><p><code>done</code></p></details></div><div class="quiz"><p>What does permission 700 let others do with dues.py? <span class="from">· Project: a tool that guards its key</span></p><details><summary>show answer</summary><p>Nothing.</p></details></div><div class="quiz"><p>Which word stops a function with an exception you name? <span class="from">· A failure has a name</span></p><details><summary>show answer</summary><p><code>raise</code></p></details></div><h2 id="idea">idea</h2>
+<p>Small programs do one job each: <code>sort</code> sorts lines, <code>head</code> keeps the first few, <code>wc</code> counts. Alone, each is a small thing. The problem is how to join them, so that one&#x27;s answer becomes the next one&#x27;s question, without any of them knowing about the others.</p>
+<p>The answer is that every program is started with three places already open, and it only ever talks to those.</p>
+<p class="term"><dfn>stdin</dfn> standard input, place number 0: where a program reads from. At the prompt it is your keyboard.</p>
+<p class="term"><dfn>stdout</dfn> standard output, place number 1: where a program writes its answer. At the prompt it is the terminal.</p>
+<p class="term"><dfn>stderr</dfn> standard error, place number 2: where a program writes its complaints. At the prompt it is the terminal too, which is why answers and errors look alike on the screen.</p>
+<p>A program does not know what is on the other end of a place. It writes to number 1, and whatever was put there receives it. So the shell can change the places before the program starts, and the program works the same.</p>
+<p class="term"><dfn>redirect</dfn> a sign that joins one of a command&#x27;s places to a file: <code>a &gt; f</code> sends a&#x27;s stdout into f, replacing what f held; <code>a &gt;&gt; f</code> adds to the end of f; <code>a &lt; f</code> makes a read f as its stdin; <code>a 2&gt; f</code> sends its stderr into f.</p>
+<p class="term"><dfn>pipe</dfn> <code>a | b</code>: a&#x27;s stdout is joined to b&#x27;s stdin, so what a prints is what b reads. Both run at the same time.</p>
+<p><code>head -n 1</code> keeps the first line of what it reads, so <code>sort trip.txt | head -n 1</code> shows the first name in alphabetical order. No file is made between them.</p>
+<p>One rule follows from the shell doing its work first: a file named after <code>&gt;</code> is emptied before the program runs. <code>sort f &gt; f</code> empties <code>f</code>, and then <code>sort</code> reads nothing.</p>
 <h2 id="example">example</h2>
 <p>In <code>~/code/bash</code>, type:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
 echo &quot;Kyoto&quot; &gt; trip.txt
 echo &quot;Osaka&quot; &gt;&gt; trip.txt
+echo &quot;Kobe&quot; &gt;&gt; trip.txt
 sort trip.txt | head -n 1
 wc -l &lt; trip.txt</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Kyoto
-2</pre></figure>
-<p><code>&gt;</code> made <code>trip.txt</code> new with one line; <code>&gt;&gt;</code> added a second. <code>wc -l</code> counts lines.</p>
+<figure class="code"><figcaption>output</figcaption><pre>Kobe
+3</pre></figure>
+<p><code>&gt;</code> made <code>trip.txt</code> new with one line, and each <code>&gt;&gt;</code> added one more. <code>sort</code> wrote three sorted lines into the pipe, and <code>head</code> kept the first. <code>wc -l</code> counted the lines it read from its stdin; it never saw the name <code>trip.txt</code>, so it printed only the number.</p>
+<p>Now the case that surprises. Ask <code>ls</code> for one file that is there and one that is not, and send the answer to a file:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls trip.txt nothing.txt &gt; found.txt
+cat found.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ls: cannot access &#x27;nothing.txt&#x27;: No such file or directory
+trip.txt</pre></figure>
+<p>The complaint still reached the screen, though you sent the output to a file. <code>&gt;</code> moves only place 1. The complaint went to place 2, which still points at the terminal. <code>found.txt</code> holds only the real answer, <code>trip.txt</code>. That is the reason there are two places for writing: a file or a pipe full of answers stays clean, and you still see what went wrong.</p>
+<h2 id="deeper">deeper</h2>
+<p>Inside the system a place is a small number called a file descriptor, and each process has its own table of them. Every running program has a folder that shows its table. <code>/proc/self/fd</code> is that folder for whichever program looks at it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls -l /proc/self/fd
+ls -l /proc/self/fd | cat</pre></figure>
+<p>Read the ends of the lines. The first command shows 0, 1 and 2 all pointing at something like <code>/dev/pts/0</code>: that file is your terminal window. In the second, number 1 points at <code>pipe:[...]</code> instead. (Number 3 is <code>ls</code> itself, reading the folder.) Nothing else changed, and <code>ls</code> did not choose it. bash made the pipe, started both programs, and gave each one an end:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> at the prompt              sort trip.txt | head -n 1
+
+ 0 &lt;-- keyboard             sort                    head
+ 1 --&gt; terminal             0 &lt;-- keyboard
+ 2 --&gt; terminal             1 --&gt; pipe ==========&gt;  0 &lt;-- pipe
+                            2 --&gt; terminal          1 --&gt; terminal
+                                                    2 --&gt; terminal</pre></figure>
+<p>A pipe is a small buffer in memory, kept by the kernel: about 64 KB on this PC. When it is full, the writer is made to wait until the reader takes some. When the reader ends, the writer is told to stop. This is why <code>yes | head -n 2</code> prints two lines and ends, though <code>yes</code> alone prints <code>y</code> for ever: <code>head</code> took two lines and left, and the kernel stopped <code>yes</code>.</p>
+<p>It also explains the order of the rule in the idea. To set up <code>&gt; f</code>, bash opens <code>f</code> for writing, and opening a file that way cuts it to nothing. That happens while bash prepares the command, before <code>sort</code> exists.</p>
+<p><code>2&gt; errors.txt</code> is the same redirect as <code>&gt;</code>, with the number of the place written in front; <code>&gt;</code> alone is short for <code>1&gt;</code>. Together with the exit code you already know, a program reports in three ways: its answer on place 1, its complaints on place 2, and a number that says whether it worked.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: type <code>echo &quot;one&quot; &gt; test.txt</code>, then <code>echo &quot;two&quot; &gt;&gt; test.txt</code>, then <code>cat test.txt</code>. What shows? Then <code>echo &quot;three&quot; &gt; test.txt</code> and <code>cat test.txt</code> again: what changed, and why? Remove it with <code>rm test.txt</code>.</p>
-<p>Then, in <code>~/code/bash</code>, write <code>pipe-count.sh</code> with three commands: sort <code>packing.txt</code> and keep its first line in a file <code>first.txt</code>; print <code>first.txt</code>; print how many lines <code>packing.txt</code> has, using <code>&lt;</code>. Run it. Your <code>packing.txt</code> holds passport and charger.</p>
-<p>Last, guess before you try: change <code>head -n 1</code> to <code>tail -n 1</code>. Which name does it print now?</p>
-<details class="hint"><summary>show hint</summary><pre>The second `&gt;` throws away both lines. For the script, the first line is a pipe whose end goes into a file: `sort ... | head ... &gt; first.txt`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cat shows one and two. After echo &quot;three&quot; &gt; test.txt only three remains: &gt; replaced the whole file.
+<p>Work in <code>~/code/bash</code>. Your <code>packing.txt</code> holds two lines, passport and charger.</p>
+<ol><li>Predict first: after <code>echo &quot;one&quot; &gt; test.txt</code>, then <code>echo &quot;two&quot; &gt;&gt; test.txt</code>, then <code>echo &quot;three&quot; &gt; test.txt</code>, what does <code>cat test.txt</code> show? Try it, then <code>rm test.txt</code>.</li><li>Write <code>pipe-count.sh</code> with three commands: sort <code>packing.txt</code> and keep its first line in <code>first.txt</code>; print <code>first.txt</code>; print how many lines <code>packing.txt</code> has, using <code>&lt;</code>. Run it.</li><li>Predict, then change it: with <code>tail -n 1</code> in place of <code>head -n 1</code>, which word does <code>first.txt</code> hold?</li><li>Run <code>ls packing.txt nothing.txt &gt; out.txt 2&gt; err.txt</code>. Before you look: what is on the screen, and what is in each file?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The last &gt; throws away everything before it. For the script, the first line is a pipe whose end goes into a file: sort ... | head ... &gt; first.txt. In step 4, count the places: where do 1 and 2 point now?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Only &quot;three&quot;. The second &gt; replaced the whole file, both lines.
 
-pipe-count.sh:
+2. pipe-count.sh:
 
-#!/usr/bin/env bash
-sort packing.txt | head -n 1 &gt; first.txt
-cat first.txt
-wc -l &lt; packing.txt
+   #!/usr/bin/env bash
+   sort packing.txt | head -n 1 &gt; first.txt
+   cat first.txt
+   wc -l &lt; packing.txt
 
-chmod +x pipe-count.sh
-./pipe-count.sh
+   chmod +x pipe-count.sh
+   ./pipe-count.sh
 
-charger
-2
+   charger
+   2
 
-Sorted, charger comes before passport. With tail -n 1 the script keeps the last line, passport, and first.txt now holds it, as &gt; replaced the old line.</pre></details>
+   In the first line the &gt; belongs to head, the last program of the
+   pipe: it is head&#x27;s place 1 that points at the file.
+
+3. passport. Sorted, charger comes first and passport last; tail keeps
+   the last line, and &gt; replaced the old content of first.txt.
+
+4. Nothing is on the screen: both writing places point at files.
+   out.txt holds packing.txt. err.txt holds
+   ls: cannot access &#x27;nothing.txt&#x27;: No such file or directory</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which sign adds to a file instead of replacing it?</p><details><summary>show answer</summary><p><code>&gt;&gt;</code></p></details></div>
-<div class="quiz"><p>Which sign makes the left command&#x27;s answer the right command&#x27;s input?</p><details><summary>show answer</summary><p><code>|</code>, the pipe.</p></details></div>
-<div class="quiz"><p>Where do error messages go?</p><details><summary>show answer</summary><p>To stderr, which stays on the screen even after a pipe or a <code>&gt;</code>.</p></details></div>
+<div class="quiz"><p>In bash, what is the difference between <code>a &gt; f</code> and <code>a &gt;&gt; f</code>?</p><details><summary>show answer</summary><p><code>&gt;</code> empties the file f first and writes a&#x27;s output into it; <code>&gt;&gt;</code> keeps what f holds and adds the output at the end.</p></details></div>
+<div class="quiz"><p>In bash you run <code>sort list.txt &gt; list.txt</code> to sort a file in place. What does the file hold afterwards, and why?</p><details><summary>show answer</summary><p>Nothing. bash opens the file for writing, which empties it, before <code>sort</code> starts; <code>sort</code> then reads an empty file. Write to a new file and <code>mv</code> it over the old one.</p></details></div>
+<div class="quiz"><p>A command&#x27;s output is sent to a file with <code>&gt;</code>, but an error message still shows on the screen. Why?</p><details><summary>show answer</summary><p><code>&gt;</code> moves only standard output, place 1. Errors are written to standard error, place 2, which still points at the terminal. <code>2&gt;</code> moves that one.</p></details></div>
+<div class="quiz"><p><code>ls nothing.txt | wc -l</code> prints the error and then 0. Why 0, when a line of text came out of ls?</p><details><summary>show answer</summary><p>The line was an error, written to stderr. The pipe carries only stdout, which was empty, so <code>wc</code> counted no lines.</p></details></div>
+<div class="quiz"><p>How does a program such as <code>sort</code> know whether it is writing to the screen, a file or a pipe?</p><details><summary>show answer</summary><p>It does not need to know. It writes to its place number 1; the shell decided what that place leads to before the program started.</p></details></div>
+<div class="quiz"><p>Why does <code>yes | head -n 3</code> end, when <code>yes</code> alone never stops?</p><details><summary>show answer</summary><p><code>head</code> reads three lines and ends. A pipe with no reader is closed, and the kernel stops the program that still writes to it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>&gt;</code> when you meant <code>&gt;&gt;</code>. The older lines are gone at once. Use <code>&gt;&gt;</code> to add.</li><li>Writing into the file you read, as in <code>sort f &gt; f</code>. The <code>&gt;</code> empties <code>f</code> before <code>sort</code> reads it. Write to a new file, then <code>mv</code> it over the old one.</li><li>Expecting a pipe to pass errors. Only normal output goes down the pipe; errors still show on the screen.</li></ul>
+<ul><li>Using <code>&gt;</code> when you meant <code>&gt;&gt;</code>. The older lines are gone at once, with no question asked, because opening the file for <code>&gt;</code> empties it. Use <code>&gt;&gt;</code> to add.</li><li>Writing into the file you read, as in <code>sort f &gt; f</code>. The file is emptied before the program reads it. Write to a new file, then <code>mv</code> it over the old one: <code>sort f &gt; f.new &amp;&amp; mv f.new f</code>.</li><li>Expecting a pipe to carry errors. Only stdout goes into the pipe; stderr still shows on the screen. <code>a 2&gt;&amp;1 | b</code> sends both, by pointing place 2 at wherever place 1 points.</li><li>Giving a file name to a program and then wondering why its output differs from the <code>&lt;</code> form. <code>wc -l f</code> prints <code>3 f</code>; <code>wc -l &lt; f</code> prints <code>3</code>, as it never learned the name.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every program starts with three places: 0 to read from, 1 for answers, 2 for complaints.</li><li>The shell joins those places to files (<code>&lt;</code>, <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>) or to another program (<code>|</code>) before the program starts; the program never knows.</li><li><code>&gt;</code> empties the file first. <code>&gt;&gt;</code> adds to it.</li><li>A pipe carries stdout only, the two programs run together, and when the reader leaves, the writer is stopped.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that builds a packing report with a script.</p><button class="finish" data-id="bash-pipes-redirects" data-after="bash-loops"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a small project that builds a packing report with a script, where the pipe and the redirect do the joining.</p><button class="finish" data-id="bash-pipes-redirects" data-after="bash-loops"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

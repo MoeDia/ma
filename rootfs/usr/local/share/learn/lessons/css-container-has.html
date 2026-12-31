@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Parts that fit where they are</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Parts that fit where they are</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>Parts that fit where they are</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does vw count a hundredth of? <span class="from">· Type that grows, rules that nest</span></p><details><summary>show answer</summary><p>The window&#x27;s width.</p></details></div><div class="quiz"><p>Which attribute of img says the picture in words? <span class="from">· Links and pictures</span></p><details><summary>show answer</summary><p><code>alt</code></p></details></div><div class="quiz"><p>Which flag runs a Lua file in Neovim with no screen? <span class="from">· A small Neovim plugin of your own</span></p><details><summary>show answer</summary><p><code>nvim -l file.lua</code></p></details></div><h2 id="idea">idea</h2>
 <p>A media query asks about the window. A container query asks about the box a part sits in. The same card can sit in a wide main or a narrow side column, and fit each.</p>
 <p class="term"><dfn>container query</dfn> <code>@container (width &gt; 25rem) { rules }</code>: the rules apply while the nearest container is over 25rem wide.</p>
 <p>A container is an element you name as one. <code>container-type: inline-size</code> makes main a container: the rules inside <code>@container</code> then read main&#x27;s width, not the window&#x27;s.</p>

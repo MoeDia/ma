@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The look, and the picture behind</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 11 min</p><h1>The look, and the picture behind</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">linux and this system · 11 min</p><h1>The look, and the picture behind</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key turns the brightness up? <span class="from">· Volume and brightness</span></p><details><summary>show answer</summary><p>Super+Shift+=</p></details></div><div class="quiz"><p>Which file lets the menu sleep, restart and power off without your password? <span class="from">· Ways to leave the desktop</span></p><details><summary>show answer</summary><p>/etc/sudoers.d/20-power</p></details></div><h2 id="idea">idea</h2>
 <p>The desktop has one look, and it is dark. There is no light mode and no switch. The ground is pitch black, text is light grey, and one green, <code>#62b086</code>, means &quot;here&quot;: the focused window, the active workspace, the chosen row in a menu. Red means live or wrong: a recording, a critical notice, a failed command.</p>
 <p>Programs get this look from a few plain settings:</p>
 <table class="keys"><tr><td><kbd>GTK_THEME=Adwaita:dark</kbd></td><td>set at login in ~/.bash_profile: every GTK app is dark</td></tr><tr><td><kbd>~/.config/gtk-3.0</kbd></td><td>the theme, icons, cursor and font GTK apps read</td></tr><tr><td><kbd>/etc/dconf/db/local.d</kbd></td><td>the same defaults, for apps that read dconf</td></tr></table>

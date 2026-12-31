@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A small tool in Rust</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>A small tool in Rust</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>A small tool in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many ways out does left have? <span class="from">· Project: pages left, in Rust</span></p><details><summary>show answer</summary><p>Three: two early returns with an Err, and the Ok at the end.</p></details></div><div class="quiz"><p>What does <code>-p1</code> tell <code>patch</code>? <span class="from">· A change kept as a file: diff and patch</span></p><details><summary>show answer</summary><p>To drop the first folder from each path in the patch, so <code>greet/greet.c</code> becomes <code>greet.c</code>.</p></details></div><div class="quiz"><p>Which keys leave a Textual app? <span class="from">· A first Textual app</span></p><details><summary>show answer</summary><p>Ctrl+Q</p></details></div><h2 id="idea">idea</h2>
 <p>The word counter from the Python lessons, again in Rust. <code>std::fs::read_to_string(path)</code> reads a whole file. It gives a <code>Result</code>: a missing file is an <code>Err</code> you handle, not a crash. A <code>match</code> gives a value too, here kept in <code>text</code>:</p>
 <figure class="code"><figcaption>rust</figcaption><pre>let text = match std::fs::read_to_string(path) {
     Ok(t) =&gt; t,

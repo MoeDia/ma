@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Tables with types; rows that change</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Tables with types; rows that change</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 20 min</p><h1>Tables with types; rows that change</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word sorts from largest to smallest? <span class="from">· ORDER BY sorts, LIMIT keeps the first few</span></p><details><summary>show answer</summary><p>DESC</p></details></div><div class="quiz"><p>Which call binds a key? <span class="from">· Lua in Neovim: options and keymaps</span></p><details><summary>show answer</summary><p><code>vim.keymap.set(mode, key, action, options)</code></p></details></div><div class="quiz"><p>Which signs keep what a command printed, so a name can hold it? <span class="from">· A small script that finds things</span></p><details><summary>show answer</summary><p><code>$( )</code>, as in <code>n=$(wc -l &lt; file)</code>.</p></details></div><h2 id="idea">idea</h2>
 <p>CREATE TABLE gives every column a name and a type. The type decides what the column accepts and how it sorts. DEFAULT is the value a column takes when an INSERT leaves it out.</p>
 <p class="term"><dfn>column type</dfn> text words, int whole numbers, numeric exact decimals, boolean true or false, date one day</p>
 <p class="term"><dfn>UPDATE / DELETE</dfn> UPDATE table SET column = value WHERE condition · DELETE FROM table WHERE condition</p>

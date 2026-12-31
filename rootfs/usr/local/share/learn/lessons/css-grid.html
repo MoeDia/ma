@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The whole page on a grid</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>The whole page on a grid</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>The whole page on a grid</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which property puts the same space between flex items? <span class="from">· A row with flexbox</span></p><details><summary>show answer</summary><p><code>gap</code></p></details></div><div class="quiz"><p>Which status code means no such file? <span class="from">· HTTP, how a browser and a server talk</span></p><details><summary>show answer</summary><p>404</p></details></div><div class="quiz"><p>What should a commit message say? <span class="from">· A coding session, start to finish</span></p><details><summary>show answer</summary><p>What the code now does, in one sentence.</p></details></div><h2 id="idea">idea</h2>
 <p>Flexbox lays out one direction: a row, or rows that wrap. Grid lines up rows and columns at once, so it suits a whole page.</p>
 <p class="term"><dfn>grid container</dfn> an element with <code>display: grid</code>; its children are placed in its rows and columns.</p>
 <p><code>grid-template-areas</code> draws the page in words. Each quoted string is one row, each word in it one cell. A child joins a cell by name with <code>grid-area</code>, so <code>footer { grid-area: bottom; }</code> puts the footer in the bottom row.</p>

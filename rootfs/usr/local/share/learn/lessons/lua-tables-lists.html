@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua tables as lists</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua tables as lists</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 20 min</p><h1>Lua tables as lists</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which sign joins two strings? <span class="from">· Lua strings and string.format</span></p><details><summary>show answer</summary><p>Two dots: ..</p></details></div><div class="quiz"><p>Which exit code does grep -q give when the word is not found? <span class="from">· Project: the packing report</span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>What does re.findall return when nothing matches? <span class="from">· Project: the log scanner</span></p><details><summary>show answer</summary><p>An empty list.</p></details></div><h2 id="idea">idea</h2>
 <p>A table is Lua&#x27;s one container. Curly braces make it. Used as a list, it counts from 1, not from 0: <code>books[1]</code> is the first item, and <code>books[0]</code> is <code>nil</code>.</p>
 <p class="term"><dfn>Lua table</dfn> Lua&#x27;s one container, made with curly braces; it holds a list, a map, or both</p>
 <p>A hash before a table gives how many items it holds: <code>#books</code>. <code>table.insert(books, item)</code> adds an item at the end. <code>table.remove(books)</code> takes the last one out and returns it; <code>table.remove(books, 1)</code> takes the first, and the rest move down by one.</p>

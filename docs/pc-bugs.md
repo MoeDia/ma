@@ -97,7 +97,7 @@ what they saw.
 - [ ] 66. Super+T opens Transmission, in the desktop's look; no torrent script. Add a magnet, pick files, open the folder, set the download folder, copy a magnet link.
 - [x] 67. The calculator box is smaller, typing centred; the answer is ordinary text (Backspace edits it).
 - [ ] 68. The timer menu and the key list are smaller.
-- [ ] 69. Super+D is a box on the bar that guesses the program as you type.
+- [x] 69. Super+D is a box on the bar that guesses the program as you type.
 - [ ] 70. The bar is separate boxes: workspaces as squares (green where you are), user, date and layout each in its own box.
 - [x] 71. The bar's boxes are back, a little see-through; the workspaces in use are triangles with an empty eye.
 - [x] 72. Super+D is one small box for programs and sums; Super+C is gone.

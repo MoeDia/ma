@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The editor&#x27;s moves</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>The editor&#x27;s moves</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 20 min</p><h1>The editor&#x27;s moves</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file does Neovim start from on this PC? <span class="from">· Your editor&#x27;s config, line by line</span></p><details><summary>show answer</summary><p>~/.config/nvim/init.lua</p></details></div><div class="quiz"><p>What happens at the second <code>require</code> of the same name? <span class="from">· Lua modules and require</span></p><details><summary>show answer</summary><p>It returns the same table from <code>package.loaded</code> without running the file again.</p></details></div><div class="quiz"><p>A key was pushed and then deleted in the next commit. Is it still secret? <span class="from">· Secrets stay out of the code</span></p><details><summary>show answer</summary><p>No. It is in the history: make a new key and retire the old one.</p></details></div><h2 id="idea">idea</h2>
 <p>In normal mode you move and change text with small sentences of keys.</p>
 <p class="term"><dfn>motion</dfn> a key that moves the cursor: h j k l, w and b, 0 and $, gg and G</p>
 <p>h j k l are left, down, up, right. w jumps a word forward, b one back. 0 goes to the start of the line, $ to its end. gg is the top of the file, G the bottom.</p>

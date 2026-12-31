@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>gdb: stop a program and look inside</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>gdb: stop a program and look inside</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>gdb: stop a program and look inside</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is a file&#x27;s last-change time called, the one make compares? <span class="from">· make: build only what changed</span></p><details><summary>show answer</summary><p>Its mtime.</p></details></div><div class="quiz"><p>Which sign gives the address of shelf[2]? <span class="from">· Project: the shelf in C</span></p><details><summary>show answer</summary><p>&amp;</p></details></div><div class="quiz"><p>Which function holds a value between a minimum and a maximum? <span class="from">· Type that grows, rules that nest</span></p><details><summary>show answer</summary><p><code>clamp()</code></p></details></div><h2 id="idea">idea</h2>
 <p>printf shows what you thought to print. A debugger shows everything, while the program runs: it stops it at a line, and you look.</p>
 <p class="term"><dfn>debugger</dfn> a program that runs another, stops it where you say, and shows its variables.</p>
 <p>gdb is the debugger on Linux. Your <code>-g</code> put the map it needs into the program: which line is at which address, and which name is which variable. Its commands:</p>

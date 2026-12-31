@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua tables as maps</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua tables as maps</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 20 min</p><h1>Lua tables as maps</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the first index of a Lua list? <span class="from">· Lua tables as lists</span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>Which name holds how many arguments came? <span class="from">· A function in a script, with arguments</span></p><details><summary>show answer</summary><p><code>$#</code></p></details></div><div class="quiz"><p>Which function replaces every match? <span class="from">· A pattern finds text</span></p><details><summary>show answer</summary><p>re.sub</p></details></div><h2 id="idea">idea</h2>
 <p>A table can also hold a map: a key points to a value. <code>player.name</code> is the same as <code>player[&quot;name&quot;]</code>. The dot is the short way, when the key is a plain word.</p>
 <p class="term"><dfn>key</dfn> the name a value is stored under in a table, such as name in player.name</p>
 <p>Assigning to a new key adds it. Assigning <code>nil</code> removes it. Reading a key that is not there gives <code>nil</code>, not an error.</p>

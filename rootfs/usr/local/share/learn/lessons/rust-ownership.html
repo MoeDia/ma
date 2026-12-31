@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Ownership, Rust&#x27;s one big idea</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 19 min</p><h1>Ownership, Rust&#x27;s one big idea</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 19 min</p><h1>Ownership, Rust&#x27;s one big idea</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>let x = 4; x = 5; What makes it build? <span class="from">· Variables and types in Rust</span></p><details><summary>show answer</summary><p>let mut x = 4;</p></details></div><div class="quiz"><p>Which gdb command runs one line without going into a call? <span class="from">· gdb: stop a program and look inside</span></p><details><summary>show answer</summary><p><code>next</code></p></details></div><div class="quiz"><p>Which clause makes one row for each author? <span class="from">· Project: the authors, live</span></p><details><summary>show answer</summary><p>GROUP BY</p></details></div><h2 id="idea">idea</h2>
 <p>Every value in Rust has exactly one owner. The owner is the name that holds it.</p>
 <p class="term"><dfn>String</dfn> Rust text that can grow, its letters on the heap; made with String::from(&quot;Emma&quot;)</p>
 <p class="term"><dfn>owner</dfn> the one name that holds a value in Rust; when it goes away, the value is freed</p>

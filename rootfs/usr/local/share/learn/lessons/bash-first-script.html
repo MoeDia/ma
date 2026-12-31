@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The terminal&#x27;s orders in a file</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>The terminal&#x27;s orders in a file</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 13 min</p><h1>The terminal&#x27;s orders in a file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file holds almost every key? <span class="from">· The whole system, once more</span></p><details><summary>show answer</summary><p>~/.config/sway/config, one bindsym line per key.</p></details></div><div class="quiz"><p>What does &quot;missing&quot; mean in lights status? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>The service did not find that device, for example because it is unplugged.</p></details></div><div class="quiz"><p>Where do you put your own aliases so the shipped ~/.bashrc stays as it is? <span class="from">· Your settings are plain files</span></p><details><summary>show answer</summary><p>~/.bashrc.local</p></details></div><h2 id="idea">idea</h2>
 <p>Every line you type at the prompt can live in a file instead. The shell then reads the file and runs its lines, top to bottom.</p>
 <p class="term"><dfn>script</dfn> a text file of shell commands, run from the top line down.</p>
 <p class="term"><dfn>shebang</dfn> the first line, <code>#!/usr/bin/env bash</code>: it names the program that runs the file.</p>

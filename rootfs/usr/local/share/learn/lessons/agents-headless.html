@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Headless, Claude as a command</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Headless, Claude as a command</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">agents · 15 min</p><h1>Headless, Claude as a command</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You want a formatter to run after every file Claude edits. Skill, hook or MCP? <span class="from">· Skills, hooks and MCP</span></p><details><summary>show answer</summary><p>A hook, on the PostToolUse event.</p></details></div><div class="quiz"><p>Which flag continues the newest conversation of the folder you are in? <span class="from">· Claude Code, one session from start to finish</span></p><details><summary>show answer</summary><p>-c (--continue)</p></details></div><div class="quiz"><p>Which special target lists targets that name no file? <span class="from">· make: build only what changed</span></p><details><summary>show answer</summary><p><code>.PHONY</code></p></details></div><h2 id="idea">idea</h2>
 <p class="term"><dfn>headless</dfn> Claude run once from the command line, with no screen to talk to: it answers and exits</p>
 <p>Type <code>claude -p</code> with your question in quotes. It prints the answer and returns to the shell prompt. Because it is a plain command, it works in pipes and scripts:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cat error.log | claude -p &quot;what failed here?&quot;</pre></figure>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua modules and require</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua modules and require</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 20 min</p><h1>Lua modules and require</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Can a Lua function return two values? <span class="from">· Lua functions and closures</span></p><details><summary>show answer</summary><p>Yes: <code>return a, b</code>, and the caller writes <code>local x, y = f()</code>.</p></details></div><div class="quiz"><p>Which mode is read-only for everyone? <span class="from">· Only the access the job needs</span></p><details><summary>show answer</summary><p>444</p></details></div><div class="quiz"><p>Which Neovim command runs the Python file you are in? <span class="from">· Cut the problem in halves</span></p><details><summary>show answer</summary><p><code>:!python3 %</code></p></details></div><h2 id="idea">idea</h2>
 <p>Put related functions in one file. In it, make a local table <code>M</code>, hang the functions on it, and end the file with <code>return M</code>. That file is a module.</p>
 <p class="term"><dfn>Lua module</dfn> a file that builds a table of functions and returns it.</p>
 <p><code>require(&quot;shapes&quot;)</code> looks for <code>shapes.lua</code>, starting in the folder you ran <code>lua</code> from. The first time, it runs the file and keeps what the file returned. The second time, it hands back the same table without running the file again.</p>

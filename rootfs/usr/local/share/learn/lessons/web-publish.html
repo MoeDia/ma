@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Your site as plain files</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Your site as plain files</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 25 min</p><h1>Your site as plain files</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Fill the gap: WCAG asks ___:1 for normal text at level AA. <span class="from">· Light and open to all, measured</span></p><details><summary>show answer</summary><p>4.5</p></details></div><div class="quiz"><p>Which method finds the first element a CSS selector picks? <span class="from">· Your first module, one click</span></p><details><summary>show answer</summary><p><code>querySelector</code></p></details></div><div class="quiz"><p>Three authors, three books, CROSS JOIN. How many rows? <span class="from">· JOIN puts two tables side by side</span></p><details><summary>show answer</summary><p>nine: every row meets every row</p></details></div><h2 id="idea">idea</h2>
 <p>To put a site online you need a host, a server that hands out files. The simplest and safest kind is static: it serves a folder as it is and runs none of your code, so there is no code of yours to attack.</p>
 <p class="term"><dfn>static host</dfn> a server that hands out a folder&#x27;s files as they are and runs no code of yours</p>
 <p>Your site has one part that needs code: the reading list. htmx asks <code>/books</code>, and FastAPI answers from your database. On a static host <code>/books</code> is a 404, and the list stays empty.</p>

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Writing something down</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Writing something down</h1><h2 id="idea">idea</h2>
+<main><article><p class="label">programming · 12 min</p><h1>Writing something down</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which method takes the newline off the end of a line? <span class="from">· Reading a file</span></p><details><summary>show answer</summary><p><code>strip()</code></p></details></div><div class="quiz"><p>def double(n) returns n * 2. What does double(3) + 1 work out to? <span class="from">· A function can answer</span></p><details><summary>show answer</summary><p>7</p></details></div><div class="quiz"><p>What does Neovim do when you type :q with unsaved changes? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>It refuses with E37: No write since last change. Use :wq or :q!.</p></details></div><h2 id="idea">idea</h2>
 <p><code>open</code> takes a second argument, the mode. It says what you will do with the file.</p>
 <p class="term"><dfn>mode</dfn> open&#x27;s second argument: &quot;r&quot; to read (the default), &quot;w&quot; to write anew, &quot;a&quot; to add at the end.</p>
 <p>If the file is there, <code>&quot;w&quot;</code> empties it first, at once. So open with <code>&quot;w&quot;</code> only a file you mean to replace.</p>
