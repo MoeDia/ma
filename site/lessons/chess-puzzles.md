@@ -208,4 +208,4 @@ a: It probably is harder: the ratings rise steadily, with 100 puzzles in each ba
 
 ## next
 
-This is the last lesson: from tomorrow a day is five minutes of typing and one puzzle, and each puzzle is a small game to look ahead in, play, and afterwards examine.
+This is the last lesson. After today's typing and puzzle the first page says `finished.` and offers nothing more to start: the course is done, and what you practise next is yours to choose.

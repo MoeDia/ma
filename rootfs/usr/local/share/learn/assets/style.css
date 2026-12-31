@@ -21,7 +21,7 @@ h1, h2, h3 { margin: 0; font: inherit; color: var(--ink); }
 h1::before { content: "# "; color: var(--faint); }
 h2 { margin-top: 48px; }
 h2::before { content: "## "; color: var(--faint); }
-h3, .label { color: var(--faint); }
+h3, .label { color: var(--muted); }
 p, li { margin: 0 0 16px; }
 /* lists as in a text file: a dash, the text two characters in */
 ul, ol { margin: 0 0 16px; padding: 0 0 0 2ch; }
@@ -29,7 +29,7 @@ ol { padding-left: 3ch; }
 ul { list-style: none; }
 ul > li { position: relative; }
 ul > li::before { content: "-"; position: absolute; left: -2ch; color: var(--faint); }
-ol > li::marker { color: var(--faint); }
+ol > li::marker { color: var(--muted); }
 .label { margin-bottom: 28px; }
 h1 + * { margin-top: 28px; }
 code, kbd, pre { font: inherit; }
@@ -39,7 +39,7 @@ code { color: var(--ink); background: var(--surface); padding: 0 4px; }
 
 /* code: a pane with its name in the top border */
 figure.code { position: relative; margin: 28px 0; border: 1px solid var(--line); padding: 16px 20px; }
-figure.code figcaption { position: absolute; top: -16px; left: 16px; padding: 0 8px; background: var(--ground); color: var(--faint); }
+figure.code figcaption { position: absolute; top: -16px; left: 16px; padding: 0 8px; background: var(--ground); color: var(--muted); }
 pre { margin: 0; white-space: pre-wrap; color: var(--ink); }
 table.keys { border-collapse: collapse; margin: 28px 0; }
 table.keys td { padding: 0 24px 0 0; vertical-align: top; }
@@ -81,14 +81,14 @@ main.day .state:empty { display: none; }   /* so "day N" sits on the same row wi
 .prompt { padding: 16px 0; }
 .prompt .typed { color: var(--accent); } .prompt .typo { color: var(--red); } .prompt .rest { color: var(--ink); }
 .prompt .caret { border-left: 1px solid var(--accent); margin-left: -1px; }
-.stats { color: var(--faint); white-space: pre; }
+.stats { color: var(--muted); white-space: pre; }
 .stats b { font-weight: normal; color: var(--ink); }
 #bar { color: var(--faint); } #bar .fill { color: var(--accent); }
 
 /* chess: an ASCII board, ranks and files around it; your pieces green, the other side ink */
 main.chess { max-width: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; }   /* narrow: the panel goes below */
 .board { display: grid; grid-template-columns: 28px repeat(8, 72px); grid-template-rows: repeat(8, 72px) 28px; align-self: start; font-size: 28px; }
-.board i { display: flex; align-items: center; justify-content: center; font: normal 13px var(--term); color: var(--faint); }
+.board i { display: flex; align-items: center; justify-content: center; font: normal 13px var(--term); color: var(--muted); }
 .board div { display: flex; align-items: center; justify-content: center; background: var(--ground); color: var(--line); cursor: pointer; user-select: none; }
 .board div.light { background: var(--surface); }
 .board pre { font-size: 12px; line-height: 14px; color: inherit; }

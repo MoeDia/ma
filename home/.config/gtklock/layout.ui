@@ -45,6 +45,7 @@
 				<property name="reveal-child">1</property>
 				<child>
 					<object class="GtkGrid" id="body-grid">
+						<property name="name">body-grid</property>
 						<property name="halign">center</property>
 						<property name="row-spacing">0</property>
 						<property name="column-spacing">0</property>
@@ -106,10 +107,13 @@
 							</packing>
 						</child>
 						<child>
+							<!-- the Caps Lock line: 36 px tall whether it says anything or not; the same
+							     36 px stand above the field (style.css), so the field keeps the middle -->
 							<object class="GtkBox">
-								<property name="no-show-all">1</property>
-								<property name="halign">end</property>
-								<property name="spacing">5</property>
+								<property name="halign">center</property>
+								<property name="orientation">vertical</property>
+								<property name="height-request">36</property>
+								<property name="spacing">0</property>
 								<child>
 									<object class="GtkLabel" id="warning-label">
 										<property name="name">warning-label</property>

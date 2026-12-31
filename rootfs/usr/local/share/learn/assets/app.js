@@ -54,18 +54,20 @@ function inTurn(part) {
     return false;
 }
 
-// the home page: "day N / total", and start, or finished until tomorrow
+// the home page: "day N / total", and start, or finished until tomorrow, or finished for good
 const day = document.getElementById("day");
 if (day) {
     const s = progress(), lessons = JSON.parse(day.dataset.lessons), total = lessons.length;
     const shown = today(), finished = s.days.includes(shown);
     day.querySelector(".count").textContent = `day ${Math.min(s.days.length + (finished ? 0 : 1), total)} / ${total}`;
     const start = day.querySelector("button"), state = day.querySelector(".state");
-    if (finished) { start.hidden = true; state.textContent = "finished. come back tomorrow."; }
+    // after the last lesson's day there is nothing more to start (owner, 31 Dec 2026)
+    const over = !s.part && lessons.every(id => s.done[id]);
+    if (over) { start.hidden = true; state.textContent = "finished."; }
+    else if (finished) { start.hidden = true; state.textContent = "finished. come back tomorrow."; }
     else oneButton(start, () => {
         const s = progress(), next = lessons.find(id => !s.done[id]);
         if (!s.part && next) return go(`lessons/${next}.html`);
-        s.part ||= "typing";   // after the last lesson a day is typing and chess
         store.write(s);
         go(`${s.part}.html`);
     });

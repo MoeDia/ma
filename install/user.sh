@@ -15,6 +15,8 @@ part 'icons and wallpapers'
 part 'editor'
 # Neovim's plugins at the versions in lazy-lock.json, so the editor is ready on first start
 nvim --headless "+Lazy! restore" +qa
+# tldr's pages, fetched now so the first use needs no network (-s: print one page and end)
+tldr -s tldr >/dev/null 2>&1 || true
 part 'browser'
 # a first, invisible Firefox start makes the profile, so the session can give it its style, and
 # installs the two extensions, so their welcome tabs open here and never on the screen

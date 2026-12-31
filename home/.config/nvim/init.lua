@@ -42,7 +42,6 @@ require("lazy").setup({
       { "<leader>b", "<cmd>FzfLua buffers<cr>",   desc = "buffers" },
     }
   },
-  { "nvim-treesitter/nvim-treesitter", branch = "main", build = ":TSUpdate" },
   { "lewis6991/gitsigns.nvim",         opts = {} },
   { "neovim/nvim-lspconfig" },
   {

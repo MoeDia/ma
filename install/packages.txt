@@ -160,5 +160,6 @@ nodejs
 rust-analyzer
 lua-language-server
 bash-language-server
+shellcheck
 pyright
 clang-tools-extra

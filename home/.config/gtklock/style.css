@@ -1,11 +1,11 @@
 /* Lock screen: the desktop's wallpaper as it is; a 200 x 40 box, square corners, centred;
-   frame line-strong while waiting, green while typing; nothing else. */
+   frame line-strong while waiting, green while typing; under it one line while Caps Lock is on. */
 window {
     background-color: #000000;
     background-size: cover;
     background-position: center;
 }
-#unlock-button, #warning-label, #error-label, #message-revealer { opacity: 0; min-width: 0; min-height: 0; }
+#unlock-button, #error-label, #message-revealer { opacity: 0; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; font-size: 1px; }
 #input-field {
     /* 166 + 2 x 16 padding + 2 x 1 frame = the 200 x 40 box */
     min-width: 166px;
@@ -22,3 +22,6 @@ window {
     box-shadow: none;
 }
 #input-field:focus-within { border-color: #62b086; }
+/* Caps Lock on: one red line under the field; the field stays in the middle */
+#warning-label { font-family: "IBM Plex Mono"; font-size: 13px; color: #f58e84; margin-top: 6px; }
+#body-grid { margin-top: 36px; }

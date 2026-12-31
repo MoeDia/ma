@@ -58,7 +58,8 @@ What the system is and why, as it stands, with the design's measurements.
 | Bar | eww: a solid black rail, 40 px, down the screen's left edge from the windows' top frame line to their bottom one, every word centred in it and stacked (owner, 21–22 Dec 2026). Its look (owner, 22 Dec 2026; made calmer 25 Dec): one font, Iosevka Term, in three sizes (17 px the hour, minutes and day; 13 px the desks; 11 px the rest); the hour and day white, the minutes Void green, every other word one grey; the layout as a small key with a dark grey frame, 22 px wide, 8 px from each side. It floats like a window: a 1 px Void green frame, 8 px from the screen's left edge, the windows 8 px to its right, and everything inside it 12 px in from the frame (owner, 22 Dec 2026). Three groups and nothing else, the rest plain black (owner, 31 Dec 2026: "ditch the moving clock and rule idea", "keep it clean and nice and well spaced and aligned and center everything proper"): at the top a small DESK label, then the workspaces in use only, as numbers 20 px apart (Void green where you are, grey elsewhere); in the very middle the time, which never moves (hour, minutes, seconds, AM/PM, 8 px between its lines, its middle on the middle of the screen's height), and 16 px under it a running timer, ↓, and stopwatch, ↑; at the foot the recording sign, USB, the date as weekday, day, month (TUE, 22, DEC), and the layout. Every word's middle is on the rail's middle to the pixel where its width allows (a sign alone is moved 1 px for it). No user name. Windows start 8 px right of it; the timer opens beside the clock, the calendar and drives panels beside the date |
 | Launcher | rofi + Qalculate (`launcher`, Super+D; no Super+C), one small centred box for programs and sums (owner, 21 Dec 2026): the programs matching what you type show below once you type, Enter starts one; when none matches, Enter works the line out and it becomes the answer, in green; the first Backspace turns it into ordinary text. `n:` and text adds a note to `~/notes.md`, notes parted by `-----------`, no dates (owner, 21 Dec 2026). Sums, currencies and 24k gold per gram in AED |
 | Notifications | fnott, in the bar's look: IBM Plex Mono 13 px, solid black, no frame, 12 px inside, title and text on two lines, 240–360 px wide (owner, 21 Dec 2026) |
-| Lock | gtklock, styled; swayidle only turns the monitor off while locked |
+| Screen sync | adaptive sync (VRR) stays off at 144 Hz: the steadiest picture (owner, 31 Dec 2026) |
+| Lock | gtklock, styled; swayidle only turns the monitor off while locked. While Caps Lock is on, one red line under the field says so; the field does not move (owner, 31 Dec 2026) |
 | Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
 | Sound | PipeWire with WirePlumber, the Pulse bridge and ALSA; wiremix |
 | Steam | Void's package (multilib) |
@@ -107,7 +108,7 @@ What the system is and why, as it stands, with the design's measurements.
 
 ## Look
 - **Dark only, Void's colours.** From Void's handbook theme (`void-docs/src/theme/css/variables.css`) and Void's deep green `#295340`:
-  - ground pitch black `#000000` (owner, 17 Dec 2026), text `#cccccc` (13.1 : 1), muted `#8f8f8f` (6.5 : 1), faint `#727272` (4.4 : 1);
+  - ground pitch black `#000000` (owner, 17 Dec 2026), text `#cccccc` (13.1 : 1), muted `#8f8f8f` (6.5 : 1), faint `#727272` (4.4 : 1), only for marks that are not words: every label and number is in the muted grey (owner, 31 Dec 2026);
   - accent, meaning "here": Void's dark-mode green `#62b086` (8.1 : 1);
   - Void's logo greens (`#478061`, `#295340`): only Void's logo and the PC's lights.
 - **One accent means "here":** the focused window, the active workspace, the text cursor, and the chosen item in any list or menu. Folders are grey (owner, 17 Dec 2026). Also green: a worked-out answer in the launcher and a notice's progress bar (owner, 21 Dec 2026).
@@ -137,10 +138,11 @@ What the system is and why, as it stands, with the design's measurements.
 - **Lessons:** read, then exercises with the answer hidden until revealed. Nothing grades the work.
 - **Deeper lessons, and more of them (owner, 31 Dec 2026: "take the learning experience, information wise and understanding, to the next"):** 318 lessons, 85 of them new. Every lesson has the same eight parts (idea, example, deeper, exercise, quiz, mistakes, recap, next; `docs/lesson-format.md`), aims at understanding why, and shows real output from this PC. Each page opens with questions from the lessons 1, 6 and 24 places back, each with a link to its lesson. The typing practice has 32 stages.
 - **One day at a time (owner, 18 Dec 2026):** the home page shows `day N / 318` and start; a day is the next lesson, five minutes of typing and one chess puzzle, each ended by finish; then "finished" until tomorrow. No choices, no ratings. Progress stays on this PC.
+- **After the last day (owner, 31 Dec 2026):** the home page says `finished.` and offers nothing more to start.
 - **Scores:** none, except typing (speed, accuracy, time).
 - **Typing:** lessons by stage.
 - **Chess:** lessons and the daily puzzle, offline (no engine: 18 Dec 2026). The board and pieces are drawn in ASCII, your side in Void green (owner, 18 Dec 2026).
-- **Programming tools** are installed from the start so every lesson works offline: gcc, make, gdb, valgrind, Rust, Python with uv, PostgreSQL (service off until a lesson starts it), Lua 5.4, tldr.
+- **Programming tools** are installed from the start so every lesson works offline: gcc, make, gdb, valgrind, Rust, Python with uv, PostgreSQL (service off until a lesson starts it), Lua 5.4, tldr (its pages are fetched during the install). shellcheck ships as a learner's tool: the editor marks mistakes in shell scripts with it (owner, 31 Dec 2026). The lessons' sample data keeps the names of real books and painters (owner, 31 Dec 2026).
 
 ## Done for v1
 - The ISO installs cleanly in the test VM.

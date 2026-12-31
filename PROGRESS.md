@@ -76,7 +76,14 @@ step is the reminder to discuss updating (checklist § 13).
   owner (about 360 % more material: 151,497 to 699,716 words; baseline commit c02b687).
 - The rail is done as the owner asked on 31 Dec ("ditch the moving clock and rule idea"): three
   fixed groups, measured on the screen (lessons.md). The owner has not yet said it looks right.
-- Next: the question cards below, then back to the walkthrough (Part 3: calculator, clipboard).
+- The owner confirmed the rail ("Right") and answered every open card on 31 Dec: help pages
+  fetched at install; Firefox's toolbar stays bare; real book and painter names stay; the dead
+  editor plugin is removed; shellcheck ships; labels brighter; Caps Lock warning on; the site
+  stops at "finished."; adaptive sync off; the four old test items under /var/tmp deleted. The
+  installer already asked before erasing. All built in (lessons.md has the proofs).
+- Next: the walkthrough from Part 3 (calculator, clipboard), then parts 4-8, the first real
+  `update` (checklist § 13), remove the checking tool of the lights, the final ISO, clean the
+  PC, close the repo.
 - The editor's settings now match the course (C, Lua, its own settings file: see lessons.md).
 - The editor's settings are being matched to the course (the batch 17 helper tests in its scratch
   copy): Lua re-indented to 4 spaces on save while the lessons print 2; the Lua server warns
@@ -87,17 +94,6 @@ step is the reminder to discuss updating (checklist § 13).
 - After all batches: every `next` line names the real next lesson; "233" becomes the new count
   (how-to-use-this-course, decisions.md, checklist); decisions.md Learning site rows; make the
   build require the new sections; commit per batch.
-- To ask the owner (cards): `tldr` has no pages until its first run with the network (the
-  lesson says so; decisions.md says every lesson works offline), so fetch them when the ISO is
-  built, or leave it; Firefox's toolbar hides the extensions' buttons, so uBlock's panel is
-  reached only through about:addons (keep, or show the button); the SQL lessons' sample data names three
-  real authors beside their books, as the release did (keep as public names of a lesson, or
-  invent names); the editor's syntax plugin (nvim-treesitter) is installed but has no
-  parsers and is never started, so it colours nothing (make it work at install, or remove it);
-  the bash language server marks nothing without shellcheck, which is not shipped (ship it as a
-  learner's tool, or leave bash unmarked); the site's small labels (h3, the block captions, the typing
-  stats) are in the agreed faint grey, 4.4 : 1, a little under the 4.5 : 1 the course's own
-  accessibility lesson teaches (keep, or use the muted grey, 6.5 : 1); a glossary page; a course map; 318 days and 20-30 minute lessons.
 - Still open in the walkthrough: calculator and clipboard ("we will get back"), then parts 4-8.
 
 ## Stress plan (each item: trigger on the test PC, screenshot or command output as proof)

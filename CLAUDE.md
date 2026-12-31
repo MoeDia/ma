@@ -30,7 +30,7 @@ rules learned from corrections; `PROGRESS.md` holds where the work stands.
   messages. Allowed: the programs the system runs, Void itself, and public names that are an
   intentional part of a lesson. It must read as if Void built it. Plain names, checked against
   Void's packages. The scan words come from the owner and are never written in the repo.
-- Nothing that checks or tests ships. The name scan is never a script, not even in the repo:
+- Nothing that checks or tests ships (shellcheck alone does, for the editor). The name scan is never a script, not even in the repo:
   it is typed by hand. The repo's own test tools (`make check`, `tools/`) stay in the repo.
 - Stock apps only, never patched. Small scripts only for the features in `decisions.md`.
 - Every setting lives where xbps never overwrites it.
@@ -87,5 +87,6 @@ rules learned from corrections; `PROGRESS.md` holds where the work stands.
   emulated VM (uBlock holds pages until its lists load). Check the real time (§ 6). If it is
   slow, uBlock's "suspend network activity until lists are loaded" can be turned off by
   policy; the cost is that a few ads may get through in the first second.
-- Owner decisions still open: a Caps Lock warning on the lock screen (off now); what the
-  site does after day 318 (the count stays at 318/318); adaptive sync (VRR) at 144 Hz (off).
+- Decided by the owner on 31 Dec 2026 (in `decisions.md`): a Caps Lock warning on the lock
+  screen; the site says "finished." after day 318; adaptive sync stays off; Firefox's toolbar
+  stays bare; shellcheck ships as a learner's tool, the one exception to "nothing that checks".
