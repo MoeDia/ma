@@ -25,7 +25,7 @@ what they saw.
 
 ## The bar
 - [ ] 14. A click on the clock opens the timer.
-- [ ] 15. The calendar opens on a click on the date, not on hover.
+- [x] 15. The calendar opens on a click on the date, not on hover.
 - [x] 16. No play sign in the bar at all; the shortcut stays (owner, walkthrough).
 - [ ] 17. The media button controls the right source (it drove a closed YouTube video whose tab was still open).
 - [x] 18. ع is centred in the layout sign when switching.
@@ -33,7 +33,7 @@ what they saw.
 
 ## Pop-ups and menus
 - [ ] 20. Timer: a small pop-up with presets (10, 15 minutes and so on) and a custom time; what is left shows by the clock with a small hourglass.
-- [ ] 21. Wallpaper picker redesigned: spacing and alignment are wrong.
+- [x] 21. Wallpaper picker redesigned: spacing and alignment are wrong.
 - [ ] 22. Clipboard menu redesigned.
 - [ ] 23. Clipboard menu: delete one entry, delete all.
 - [x] 24. Bluetooth menu: cleaner and larger; its key pressed again behaves.
@@ -58,7 +58,7 @@ what they saw.
 - [ ] 39. Questions such as "Save Document?" have a frame and a clean design.
 - [ ] 40. The launcher, the calculator, and every menu: no horizontal lines.
 - [ ] 41. The music player fits the theme.
-- [ ] 42. Wallpaper picker: no lines, title and painter on top, opens at the picture in use, no search.
+- [x] 42. Wallpaper picker: no lines, title and painter on top, opens at the picture in use, no search.
 - [ ] 43. Nothing flickers, pops in late or jumps.
 - [ ] 44. Smooth scrolling, at the screen's 144 Hz.
 - [ ] 45. A wide hunt for bugs nobody reported. Found and fixed:
@@ -81,9 +81,9 @@ what they saw.
 - [ ] 50. The bar's boxes have a Void green frame.
 - [ ] 51. The timer's menu closes on a second click, and one click picks a row in every menu.
 - [ ] 52. The timer shows a circle that empties, not an hourglass.
-- [ ] 53. The calendar's month and year are centred between their arrows; clicks beside the letters count.
+- [x] 53. The calendar's month and year are centred between their arrows; clicks beside the letters count.
 - [ ] 54. The timer's circle is Void green; the clock stands in the middle of its box.
-- [ ] 55. Quick clicks on the calendar never send the year to 0.
+- [x] 55. Quick clicks on the calendar never send the year to 0.
 - [ ] 56. Every pop-up is the active window: green frame, grey windows behind, and the close key means it (it closed the window behind).
 - [ ] 57. A YouTube video left paused on another page does not start again from the key.
 - [x] 58. The launcher is a smaller box with its entries centred.
@@ -123,5 +123,5 @@ what they saw.
 - [x] 93. Pictures open in gThumb, which also rotates, flips, crops and resizes, and saves; imv is gone.
 - [x] 94. The rail's first word and its layout line up with the window frames (now 12 px inside its own frame; see 95 and 97).
 - [x] 95. The rail is a ruler of the day (eww), floating like a window with a green frame: a tick every 10 minutes, the time riding on it in Iosevka (white hour, green minutes), DESK over the desks, the date with a large day, EN as a small key, everything 12 px inside the frame.
-- [ ] 96. The rail comes back by itself after sleep, or when the monitor is unplugged and plugged in.
+- [x] 96. The rail comes back by itself after sleep, or when the monitor is unplugged and plugged in.
 - [x] 97. The rail is calmer: one font, three sizes, one grey for words, a darker ruler numbered only at 6, 12 and 18; ↓ marks the timer and ↑ the stopwatch.
