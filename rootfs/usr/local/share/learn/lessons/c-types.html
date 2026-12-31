@@ -2,17 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Types: how many bytes, and what they mean</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Types: how many bytes, and what they mean</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You change a number in hello.c, save it, and run <code>./hello</code>. The program still prints the old number. Why? <span class="from">· <a href="c-first-program.html">A first C program</a></span></p><details><summary>show answer</summary><p><code>./hello</code> is a separate file of machine code that gcc made from the text as it was. Saving the text does not change it. The program has to be built again with gcc.</p></details></div><div class="quiz"><p>Which pseudo-class styles what has the keys, but not what was clicked? <span class="from">· <a href="web-speed-a11y.html">Light and open to all, measured</a></span></p><details><summary>show answer</summary><p>:focus-visible</p></details></div><div class="quiz"><p>What does psycopg give Python for a NULL? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>None</p></details></div><h2 id="idea">idea</h2>
-<p>Memory is a long row of bytes, each a number from 0 to 255. A type tells C two things: how many bytes a value takes, and what those bytes mean.</p>
-<p class="term"><dfn>byte</dfn> 8 bits, one small number from 0 to 255. Memory is a row of them.</p>
-<p class="term"><dfn>sizeof</dfn> the bytes a value takes: <code>sizeof day</code>, or <code>sizeof(int8_t)</code> for a type in brackets. printf shows it with <code>%zu</code>.</p>
-<p>A <code>char</code> is one byte. <code>&#x27;A&#x27;</code> is not a letter inside: it is the number 65, and printf&#x27;s <code>%d</code> shows that number. An <code>int</code> is 4 bytes on this PC: whole numbers from about minus two billion to plus two billion. In C23, <code>bool</code> is built in: <code>true</code> is 1, <code>false</code> is 0.</p>
-<p><code>int</code> has at least 16 bits, and each kind of PC picks the rest. When the size matters, say it. <code>&lt;stdint.h&gt;</code> gives fixed widths: <code>int32_t</code> is always 32 bits, <code>uint8_t</code> always 8. The u means unsigned: no minus sign, so 0 to 255.</p>
-<p>Past its top, an unsigned type wraps round to 0: 256 does not fit in a <code>uint8_t</code>, so it keeps 0. A signed <code>int</code> must never go past its top. That is undefined behaviour, and UBSan stops the program.</p>
-<p class="term"><dfn>undefined behaviour</dfn> code C gives no meaning to. The program may do anything, so it must never happen.</p>
-<p>Your x86-64 processor stores the smallest byte of a number first: <code>int day = 116</code> sits in memory as 116, 0, 0, 0. The bytes alone say nothing; the type says how to read them.</p>
+<main><article><p class="label">programming · 26 min</p><h1>Types: how many bytes, and what they mean</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You change a number in hello.c, save it, and run <code>./hello</code>. The program still prints the old number. Why? <span class="from">· <a href="c-first-program.html">A first C program</a></span></p><details><summary>show answer</summary><p><code>./hello</code> is a separate file of machine code that gcc made from the text as it was. Saving the text does not change it. The program has to be built again with gcc.</p></details></div><div class="quiz"><p>Which pseudo-class styles what has the keys, but not what was clicked? <span class="from">· <a href="web-speed-a11y.html">Light and open to all, measured</a></span></p><details><summary>show answer</summary><p>:focus-visible</p></details></div><div class="quiz"><p>What does psycopg give Python for a NULL? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>None</p></details></div><h2 id="idea">idea</h2>
+<p>Memory is a long row of bytes, and a byte is a number from 0 to 255. Python never showed you where a value sits in that row or how much of it the value takes. C does, because the compiler must decide both before the run. That raises a problem: a byte holding 65 could be the number 65, the letter A, or one part of something larger. The bytes do not say. Something else must say how many bytes belong together and how to read them.</p>
+<p class="term"><dfn>address</dfn> the number of one byte in memory, counted from 0. Every byte has one. Addresses are written in hex.</p>
+<p class="term"><dfn>type</dfn> two facts about a value: how many bytes it takes, and how those bytes are read. <code>int</code>, <code>char</code> and <code>double</code> are types.</p>
+<p>A variable in C is a box: a fixed number of bytes at a fixed address, for as long as the variable lives. <code>int day = 116;</code> takes 4 bytes and writes 116 into them. The name <code>day</code> exists only in the text. In the machine code there is an address.</p>
+<p class="term"><dfn>sizeof</dfn> <code>sizeof day</code> or <code>sizeof(int)</code>: the number of bytes a variable or a type takes. <code>printf</code> shows it with <code>%zu</code>.</p>
+<p>On this PC a <code>char</code> is 1 byte and holds one small number; <code>&#x27;A&#x27;</code> is a way of writing 65. An <code>int</code> is 4 bytes. A <code>double</code> is 8 bytes, the same float Python uses. A <code>bool</code> is 1 byte holding <code>true</code>, which is 1, or <code>false</code>, which is 0. In a test, 0 counts as false and every other number as true.</p>
+<p><code>&amp;day</code> is the address of <code>day</code>, and <code>%p</code> prints an address. <code>(void *)</code> in front turns it into a plain address with no type attached, which is what <code>%p</code> expects.</p>
+<p>A fixed size means a fixed range. Eight bits have 256 patterns, so one byte holds 0 to 255 when read as unsigned, or -128 to 127 when read as signed. <code>&lt;stdint.h&gt;</code> gives types with the width in the name: <code>uint8_t</code> is 8 bits unsigned, <code>int32_t</code> is 32 bits signed.</p>
+<p>Past the top, the two kinds differ. An unsigned type wraps round to 0. For a signed type, C says nothing at all about what happens.</p>
+<p class="term"><dfn>undefined behaviour</dfn> an operation for which C gives no rule about the result. A correct program never does it. The checker in your gcc line stops the run when one happens.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>types.c</code> with four types, each asked its size:</p>
+<p>In <code>~/code/c</code>, make <code>types.c</code>. Guess each size before you run it:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
 
@@ -20,54 +22,120 @@ int main(void)
 {
     char letter = &#x27;A&#x27;;
     int day = 116;
+    double price = 2.5;
     bool done = false;
-    uint8_t level = 255;
-    printf(&quot;char: %zu byte, &#x27;A&#x27; is %d\n&quot;, sizeof letter, letter);
-    printf(&quot;int: %zu bytes, day %d\n&quot;, sizeof day, day);
-    printf(&quot;bool: %zu byte, done is %d\n&quot;, sizeof done, done);
-    level = level + 1;
-    printf(&quot;uint8_t: %zu byte, 255 + 1 is %d\n&quot;, sizeof level, level);
+    printf(&quot;char   %zu byte:  %c is %d\n&quot;, sizeof letter, letter, letter);
+    printf(&quot;int    %zu bytes: %d\n&quot;, sizeof day, day);
+    printf(&quot;double %zu bytes: %f\n&quot;, sizeof price, price);
+    printf(&quot;bool   %zu byte:  %d\n&quot;, sizeof done, done);
+    printf(&quot;day lives at %p\n&quot;, (void *)&amp;day);
     return 0;
 }</pre></figure>
 <p>Build it with your gcc line, ending in <code>-o types types.c</code>, and run <code>./types</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>char: 1 byte, &#x27;A&#x27; is 65
-int: 4 bytes, day 116
-bool: 1 byte, done is 0
-uint8_t: 1 byte, 255 + 1 is 0</pre></figure>
-<p>gcc itself can tell you the sizes it uses on this PC:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>gcc -dM -E - &lt; /dev/null | grep -E &quot;SIZEOF_(SHORT|INT|LONG)__|CHAR_BIT&quot;</pre></figure>
-<p>Look for <code>__SIZEOF_INT__ 4</code> and <code>__CHAR_BIT__ 8</code>, the bits in one byte.</p>
-<h2 id="exercise">exercise</h2>
-<p>Change <code>types.c</code> so it prints the fixed widths, one line each, and nothing else:</p>
-<figure class="code"><figcaption>text</figcaption><pre>int8_t: 8 bits, -128 to 127
-int16_t: 16 bits, -32768 to 32767
-int32_t: 32 bits, -2147483648 to 2147483647
-int64_t: 64 bits</pre></figure>
-<p>Use <code>sizeof</code> times 8 for the bits. <code>&lt;stdint.h&gt;</code> names each limit: <code>INT8_MIN</code>, <code>INT8_MAX</code>, and so on up to 32. Each fits <code>%d</code>.</p>
-<p>Then a puzzle. In a new file, <code>big.c</code>, include <code>&lt;limits.h&gt;</code> and <code>&lt;stdio.h&gt;</code>. In main, set <code>int big = INT_MAX;</code>, then <code>big = big + 1;</code>, and print <code>big</code>. Predict: does it build? Does it run to the end?</p>
-<details class="hint"><summary>show hint</summary><pre>One line is `printf(&quot;int8_t: %zu bits, %d to %d\n&quot;, sizeof(int8_t) * 8, INT8_MIN, INT8_MAX);`. The int64_t line has no limits.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>types.c:
+<figure class="code"><figcaption>output</figcaption><pre>char   1 byte:  A is 65
+int    4 bytes: 116
+double 8 bytes: 2.500000
+bool   1 byte:  0
+day lives at 0x7f1025900020</pre></figure>
+<p>The first line prints one byte twice. <code>%c</code> reads it as a letter and <code>%d</code> as a number: the byte is 65 both times, and the gap decides how it is shown. <code>%f</code> shows a <code>double</code> with six places. The address is 12 hex digits, and it differs on every run: the kernel gives the program a different stretch of memory each time.</p>
+<p>Now the case that surprises. Add these lines above <code>return 0;</code> and predict the three lines they print:</p>
+<figure class="code"><figcaption>c</figcaption><pre>    uint8_t level = 255;
+    level = level + 1;
+    printf(&quot;255 + 1 in a uint8_t: %d\n&quot;, level);
+    uint8_t byte = 255;
+    int8_t same = (int8_t)byte;
+    printf(&quot;one byte, two readings: %d and %d\n&quot;, byte, same);
+    printf(&quot;7 / 2 is %d, 7 / 2.0 is %f\n&quot;, 7 / 2, 7 / 2.0);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>255 + 1 in a uint8_t: 0
+one byte, two readings: 255 and -1
+7 / 2 is 3, 7 / 2.0 is 3.500000</pre></figure>
+<p>256 needs nine bits, and <code>level</code> has eight. The ninth has nowhere to go, so what stays is 0. In the second line <code>(int8_t)</code> is a cast: it asks for the value as another type. Both variables hold the same eight bits, all of them 1. Read as unsigned, that is 255; read as signed, it is -1. In the third line both sides of <code>7 / 2</code> are <code>int</code>, so the result is an <code>int</code> and the half is dropped. One <code>double</code> among them makes the division a <code>double</code> division. Python&#x27;s <code>/</code> always gave 3.5; C&#x27;s <code>/</code> on two ints is Python&#x27;s <code>//</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is <code>day</code> in memory as a box of four bytes, and beside it the one byte that was read two ways:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> int day = 116                      one byte, all bits 1
 
-#include &lt;stdint.h&gt;
+ address          byte              1 1 1 1 1 1 1 1
+ 0x7f1025900020  +-----+
+ 0x7f1025900021  |     |            unsigned: each place counts up
+ 0x7f1025900022  | 116 |            128+64+32+16+8+4+2+1  =  255
+ 0x7f1025900023  +-----+
+                                    signed: the top place counts down
+ the address of day is the          -128+64+32+16+8+4+2+1 =   -1
+ address of its first byte</pre></figure>
+<p>The unsigned reading is the binary of the lesson on bits and bytes. The signed reading changes one thing: the highest place is worth -128 where it was worth +128. So a byte with only the top bit set is -128, the lowest value, and all bits set is -1. An <code>int</code> works the same way with 32 places, which gives its range: -2,147,483,648 to 2,147,483,647.</p>
+<p>This explains the wrap. Adding 1 to eight 1 bits carries all the way through and out of the box. For unsigned types C promises exactly that, so 255 + 1 is 0 on every computer. For signed types it promises nothing, so the compiler is free to assume it never happens. A later lesson shows what a compiler does with that freedom.</p>
+<p>Python&#x27;s whole numbers never run out, and now you can see the price. <code>python3 -c &#x27;import sys; print(sys.getsizeof(116))&#x27;</code> prints 28: Python keeps 116 as an object of 28 bytes that can grow, and checks at every sum whether it must. C keeps it in 4 bytes that cannot grow, and checks nothing.</p>
+<p>Where the simple story ends: C fixes only minimum sizes. An <code>int</code> has at least 16 bits and a <code>long</code> at least 32; this PC chose 4 and 8 bytes. A program that needs an exact width says so with <code>int32_t</code> or <code>int64_t</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Predict first, from the sizes you have seen: how many bytes are a <code>short</code>, a <code>long</code>, a <code>float</code> and an <code>int64_t</code> on this PC? Write <code>sizes.c</code> to print the four with <code>sizeof</code> and check. A type goes in brackets: <code>sizeof(long)</code>.</li><li>Predict, then add to <code>sizes.c</code>: a <code>uint8_t</code> that starts at 200 has 100 added to it. What does it hold?</li><li>Add <code>printf(&quot;%.17g\n&quot;, 0.1 + 0.2);</code>, which shows a <code>double</code> with 17 digits. Predict the line from what you know about Python&#x27;s floats.</li><li>Now a signed type. Type this into <code>big.c</code>, predict what it prints, then build it with your gcc line and run it:</li></ol>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;limits.h&gt;
 #include &lt;stdio.h&gt;
 
 int main(void)
 {
-    printf(&quot;int8_t: %zu bits, %d to %d\n&quot;, sizeof(int8_t) * 8, INT8_MIN, INT8_MAX);
-    printf(&quot;int16_t: %zu bits, %d to %d\n&quot;, sizeof(int16_t) * 8, INT16_MIN, INT16_MAX);
-    printf(&quot;int32_t: %zu bits, %d to %d\n&quot;, sizeof(int32_t) * 8, INT32_MIN, INT32_MAX);
-    printf(&quot;int64_t: %zu bits\n&quot;, sizeof(int64_t) * 8);
+    int big = INT_MAX;
+    printf(&quot;the top of an int: %d\n&quot;, big);
+    big = big + 1;
+    printf(&quot;one more: %d\n&quot;, big);
     return 0;
-}
+}</pre></figure>
+<ol start="5"><li>Change one thing and predict again: make <code>big</code> an <code>unsigned int</code> that starts at <code>UINT_MAX</code>, and print it with <code>%u</code>. Does the checker still stop the run?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A short is half an int and a long is twice one. 300 does not fit in
+8 bits: take away 256. A double in C is the float of Python, bit
+for bit. For steps 4 and 5, ask whether C has a rule for going past
+the top of that kind of type.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 to 3. sizes.c:
 
-big.c builds: gcc does not work out what big holds at each line. The run does not reach the end. UBSan stops it with &quot;signed integer overflow&quot; and names the line.</pre></details>
+   #include &lt;stdint.h&gt;
+   #include &lt;stdio.h&gt;
+
+   int main(void)
+   {
+       printf(&quot;short %zu, long %zu\n&quot;, sizeof(short), sizeof(long));
+       printf(&quot;float %zu, int64_t %zu\n&quot;, sizeof(float), sizeof(int64_t));
+       uint8_t level = 200;
+       level = level + 100;
+       printf(&quot;200 + 100 in a uint8_t: %d\n&quot;, level);
+       printf(&quot;%.17g\n&quot;, 0.1 + 0.2);
+       return 0;
+   }
+
+   short 2, long 8
+   float 4, int64_t 8
+   200 + 100 in a uint8_t: 44
+   0.30000000000000004
+
+   300 is 256 + 44. The bit worth 256 has no place in one byte, so
+   44 stays. The last line is the one Python printed: both use the
+   same 8 bytes for a float, so both store 0.1 a hair too big.
+
+4. It builds: gcc does not work out what big holds at each line.
+   The run prints the first line and then stops:
+
+   the top of an int: 2147483647
+   big.c:8:9: runtime error: signed integer overflow: 2147483647 + 1
+   cannot be represented in type &#x27;int&#x27;
+
+   The message is one line on the screen. echo $? prints 1. Going
+   past the top of a signed type is undefined behaviour, and the
+   checker stops at it.
+
+5. No. It prints 4294967295 and then 0. Unsigned types wrap round
+   by rule, so there is nothing for the checker to object to. The
+   program may still be wrong, if you did not mean the wrap.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many bytes does a <code>char</code> take?</p><details><summary>show answer</summary><p>1</p></details></div>
-<div class="quiz"><p>What does 255 + 1 give in a <code>uint8_t</code>?</p><details><summary>show answer</summary><p>0. An unsigned type wraps round.</p></details></div>
-<div class="quiz"><p>Which printf gap shows a <code>sizeof</code>?</p><details><summary>show answer</summary><p><code>%zu</code></p></details></div>
+<div class="quiz"><p>In C, a <code>uint8_t</code> holds 255 and 1 is added to it. What does it hold afterwards, and why?</p><details><summary>show answer</summary><p>0. 256 needs nine bits and the type has eight, so the ninth bit is lost. For unsigned types C defines this wrap, so the result is the same on every computer.</p></details></div>
+<div class="quiz"><p>A byte in memory has all eight bits set to 1. A C program prints it once as a <code>uint8_t</code> and once as an <code>int8_t</code>. What are the two numbers, and how can one byte give both?</p><details><summary>show answer</summary><p>255 and -1. The bits are the same; the type decides how they are read. Unsigned, every place counts upwards and the sum is 255. Signed, the top place is worth -128, and -128 + 127 is -1.</p></details></div>
+<div class="quiz"><p>In C, what does <code>7 / 2</code> give, and what does <code>7 / 2.0</code> give? Why do they differ?</p><details><summary>show answer</summary><p>3 and 3.5. When both sides are <code>int</code>, the division is done in whole numbers and the remainder is dropped. When one side is a <code>double</code>, the division is done as a <code>double</code>.</p></details></div>
+<div class="quiz"><p>A C variable is declared as <code>int day = 116;</code> on a PC where an int is 4 bytes. What exists in memory for it, and what does <code>&amp;day</code> give?</p><details><summary>show answer</summary><p>A box of 4 bytes at a fixed address, holding the bits of 116. <code>&amp;day</code> gives the address of the first of those bytes. The name itself is not stored anywhere; the machine code uses the address.</p></details></div>
+<div class="quiz"><p>A C program adds 1 to an <code>int</code> that holds the largest value an int can have. Why is this treated differently from the same step on an <code>unsigned int</code>?</p><details><summary>show answer</summary><p>Going past the top of an unsigned type is defined: it wraps round to 0. Going past the top of a signed type is undefined behaviour: C gives no rule for the result, so a correct program must never do it, and the checker stops the run.</p></details></div>
+<div class="quiz"><p>Python stores the whole number 116 in 28 bytes and C stores it in 4. What does each choice buy?</p><details><summary>show answer</summary><p>Python&#x27;s number is an object that can grow, so whole numbers never overflow, at the cost of memory and of a check at every sum. C&#x27;s int is exactly 4 bytes: small and fast, but it has a fixed range and nothing checks that a result still fits.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Printing <code>sizeof</code> with <code>%d</code>. It is a size, so use <code>%zu</code>. <code>-Wall</code> warns and <code>-Werror</code> stops the build.</li><li>Thinking a <code>char</code> holds a letter. It holds a number, and <code>&#x27;A&#x27;</code> is 65.</li><li>Counting on <code>int</code> being 4 bytes everywhere. When the size matters, use <code>int32_t</code>.</li><li>Letting a signed <code>int</code> pass its top. That is undefined; UBSan stops it while you learn.</li></ul>
+<ul><li>Printing a <code>sizeof</code> with <code>%d</code>. It is a size, not an int, and the two differ in bytes. Use <code>%zu</code>; with your gcc line the wrong gap stops the build.</li><li>Thinking a <code>char</code> holds a letter. It holds a small number, and <code>&#x27;A&#x27;</code> is 65. Whether it shows as a letter depends on the gap: <code>%c</code> or <code>%d</code>.</li><li>Writing <code>total / count</code> with two ints and expecting a fraction. The division drops the remainder. Make one side a <code>double</code>: <code>(double)total / count</code>.</li><li>Counting on <code>int</code> being 4 bytes everywhere. When the width matters, as in a file that another computer will read, use <code>int32_t</code>.</li><li>Letting a signed number pass its top and hoping it wraps. That is undefined behaviour. Test before the step, or use an unsigned type where a wrap is what you want.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A variable is a box: a fixed number of bytes at an address. Its type says how many bytes, and how to read them.</li><li>The same bits give different values under different types: eight 1 bits are 255 unsigned and -1 signed, and the byte 65 is also <code>&#x27;A&#x27;</code>.</li><li>A fixed size means a fixed range. Unsigned types wrap round by rule; signed overflow is undefined behaviour.</li><li><code>sizeof</code> gives a size in bytes, <code>&amp;</code> gives an address, and <code>&lt;stdint.h&gt;</code> gives types whose width is in their name.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, arrays: many values of one type side by side, and what lies one past the end.</p><button class="finish" data-id="c-types" data-after="c-first-program"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, arrays: many boxes of one type in a row, and what lies one step past the last.</p><button class="finish" data-id="c-types" data-after="c-first-program"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

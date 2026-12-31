@@ -2,64 +2,120 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Links and pictures</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Links and pictures</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which element holds the main ways around the site? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p><code>nav</code></p></details></div><div class="quiz"><p>Which word makes an INSERT give back the ids it made? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>RETURNING</p></details></div><div class="quiz"><p>In Neovim, <code>(</code> typed in insert mode inserts <code>()</code> on this PC, but <code>(</code> pressed in normal mode moves the cursor. How can one key do two things? <span class="from">· <a href="nvim-daily-keys.html">The daily keys, Space and a letter</a></span></p><details><summary>show answer</summary><p>Each mode has a keymap table of its own. A plugin made an entry for <code>(</code> in the insert-mode table. The normal-mode table has no entry for it, so there the built-in motion runs.</p></details></div><h2 id="idea">idea</h2>
-<p><code>&lt;a&gt;</code> makes a link. Its words are what you click; its <code>href</code> says where it goes. <code>href=&quot;index.html&quot;</code> is a file beside this page. <code>href=&quot;https://html.spec.whatwg.org/&quot;</code> is a page out on the web.</p>
-<p class="term"><dfn>attribute</dfn> a name and a value inside an opening tag, like <code>href=&quot;index.html&quot;</code>: a fact about that element.</p>
-<p class="term"><dfn>relative URL</dfn> a link like <code>log.html</code> that starts from the folder of this page, so the site still works when moved.</p>
-<p><code>&lt;img&gt;</code> shows a picture. It has no closing tag: it holds no text, only attributes. <code>src</code> is the file. <code>alt</code> is the picture said in words, for anyone who cannot see it. <code>width</code> and <code>height</code> are its size in pixels, so the page keeps its place free before the picture arrives and the text does not jump.</p>
-<p>Without alt, a screen reader can only guess from the file name.</p>
-<p>A relative URL is read from the page&#x27;s own folder. <code>log.html</code> beside <code>index.html</code> works on this PC and on any server. A link to a full path like <code>/home/you/code/web/log.html</code> works on this PC only.</p>
-<p class="term"><dfn>SVG</dfn> a picture written as text: shapes with sizes and colours, sharp at any size.</p>
-<p>Here is one: an 8 by 8 square in red with a thin pale square inside, shown 64 pixels wide. Call it your seal.</p>
-<figure class="code"><figcaption>html</figcaption><pre>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
-  &lt;rect width=&quot;8&quot; height=&quot;8&quot; fill=&quot;#478061&quot;/&gt;
-  &lt;rect x=&quot;1&quot; y=&quot;1&quot; width=&quot;6&quot; height=&quot;6&quot; fill=&quot;none&quot; stroke=&quot;#f5f5f5&quot; stroke-width=&quot;0.5&quot;/&gt;
-&lt;/svg&gt;</pre></figure>
+<main><article><p class="label">programming · 28 min</p><h1>Links and pictures</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two HTML pages look exactly the same in the browser. One uses <code>header</code>, <code>nav</code>, <code>main</code> and <code>footer</code>; the other uses a <code>div</code> for each. What is the difference, and who notices it? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p>The trees differ. The named elements are landmarks with a role, and a <code>div</code> has none. A screen reader can list the landmarks and jump to the main part, a stylesheet can pick the parts by name, and a person reading the file sees what each block is for. With <code>div</code> all of that is lost.</p></details></div><div class="quiz"><p>Which word makes an INSERT give back the ids it made? <span class="from">· <a href="sql-bookshelf.html">&quot;The bookshelf: your books, your schema&quot;</a></span></p><details><summary>show answer</summary><p>RETURNING</p></details></div><div class="quiz"><p>Why should a new test be run, and seen to fail, before the code it tests is written? <span class="from">· <a href="coding-session.html">A coding session, start to finish</a></span></p><details><summary>show answer</summary><p>A passing run proves something only if the test is able to fail. Seeing it fail, for the expected reason, shows that the test reaches the code and checks it. A test that passes before the code exists is itself wrong.</p></details></div><h2 id="idea">idea</h2>
+<p>A page alone is a sheet of paper. Two things make it part of a web: it can point at other pages, and it can show things that are not in its own file. Both need a way to name another file from inside this one, and the name must still be right when the whole site moves to another folder or another machine.</p>
+<p class="term"><dfn>URL</dfn> the address of one thing on the web or on the disk: a scheme such as <code>https</code> or <code>file</code>, then a host, then a path. <code>https://voidlinux.org/download/</code> is one.</p>
+<p class="term"><dfn>attribute</dfn> a name and a value inside an opening tag, like <code>href=&quot;log.html&quot;</code>: a fact about that element.</p>
+<p><code>&lt;a&gt;</code> makes a link. Its words are what you click, and its <code>href</code> attribute is the URL it leads to.</p>
+<p class="term"><dfn>relative URL</dfn> a URL with its front left out, like <code>log.html</code>. The browser completes it from the address of the page it stands in.</p>
+<p><code>href=&quot;log.html&quot;</code> means &quot;the file <code>log.html</code> in the folder of this page&quot;. Wherever the folder goes, the link stays right. A full URL such as <code>https://voidlinux.org/</code> leads to the same place from every page.</p>
+<p><code>&lt;img&gt;</code> shows a picture. The picture is not in the page: the HTML holds only its address, in <code>src</code>, and the browser fetches it with a request of its own. The element cannot hold anything, so it has no closing tag. Three more attributes matter. <code>alt</code> says the picture in words, for anyone who cannot see it and for the case that it does not arrive. <code>width</code> and <code>height</code> give its size in pixels, so the browser keeps the place free before the picture has come and the text below does not jump.</p>
+<p class="term"><dfn>SVG</dfn> a picture written as text: shapes with places, sizes and colours. It stays sharp at any size, and its text is a tree of elements, like HTML.</p>
+<p>Your site&#x27;s first picture will be one: a small green seal.</p>
 <h2 id="example">example</h2>
-<p>Two links and two pictures, one with alt and one without:</p>
-<figure class="code"><figcaption>html</figcaption><pre>&lt;p&gt;Back &lt;a href=&quot;index.html&quot;&gt;home&lt;/a&gt;, or read
-&lt;a href=&quot;https://html.spec.whatwg.org/&quot;&gt;the HTML standard&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;wave.png&quot; alt=&quot;Hokusai&#x27;s Great Wave, in blue&quot; width=&quot;96&quot; height=&quot;64&quot;&gt;&lt;/p&gt;
-&lt;p&gt;&lt;img src=&quot;fuji.png&quot; width=&quot;96&quot; height=&quot;64&quot;&gt;&lt;/p&gt;</pre></figure>
-<p>If the picture files are missing, Firefox shows the first one&#x27;s alt words in its place, and only an empty box for the second:</p>
-<figure class="code"><figcaption>output</figcaption><pre>Back home, or read the HTML standard.
-
-Hokusai&#x27;s Great Wave, in blue
-
-[ ]</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web</code>, make your seal and a second page.</p>
-<ul><li>Write the seal from the idea into <code>seal.svg</code>, by hand. Open it with <code>firefox seal.svg</code>: a red seal.</li><li>In <code>index.html</code>, put <code>&lt;img src=&quot;seal.svg&quot; alt=&quot;My red seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;</code> in the header, above the <code>h1</code>.</li><li>In the nav, after Home&#x27;s <code>&lt;/a&gt;</code>, type one space and <code>&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;</code>.</li><li>Copy the page: <code>cp index.html log.html</code>. In <code>log.html</code>, change the title to <code>Log</code> and delete the two paragraphs, keeping the article. Under it, still inside main, add a second article: <code>&lt;h2&gt;Day 2&lt;/h2&gt;</code> and <code>&lt;p&gt;Two pages now, linked both ways, and a seal in SVG.&lt;/p&gt;</code>.</li><li>In <code>index.html</code>, delete the article.</li></ul>
-<p>Open <code>index.html</code> in Firefox and click both ways. Then rename <code>seal.svg</code> to <code>seal-old.svg</code> for a moment and reload: what shows where the seal was? Rename it back.</p>
-<p>Last, a bug: a friend&#x27;s link says <code>href=&quot;Log.html&quot;</code> and their file is <code>log.html</code>. It worked on their old laptop; here it shows &quot;not found&quot;. Why?</p>
-<details class="hint"><summary>show hint</summary><pre>Linux tells capital letters apart in file names.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>seal.svg:
-
-&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
+<p>In <code>~/code/web</code>, write the seal by hand into <code>seal.svg</code>. The <code>viewBox</code> says that the drawing is 8 units wide and 8 high; the two <code>rect</code> elements are a filled square and a thin pale frame inside it.</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot;
+     width=&quot;64&quot; height=&quot;64&quot;&gt;
   &lt;rect width=&quot;8&quot; height=&quot;8&quot; fill=&quot;#478061&quot;/&gt;
-  &lt;rect x=&quot;1&quot; y=&quot;1&quot; width=&quot;6&quot; height=&quot;6&quot; fill=&quot;none&quot; stroke=&quot;#f5f5f5&quot; stroke-width=&quot;0.5&quot;/&gt;
-&lt;/svg&gt;
+  &lt;rect x=&quot;1&quot; y=&quot;1&quot; width=&quot;6&quot; height=&quot;6&quot; fill=&quot;none&quot;
+        stroke=&quot;#f5f5f5&quot; stroke-width=&quot;0.5&quot;/&gt;
+&lt;/svg&gt;</pre></figure>
+<p><code>firefox seal.svg</code> shows a green square, 64 pixels wide, with a pale line inside its edge. Now a page with two links and three pictures, of which only the first exists. Save it as <code>links.html</code>:</p>
+<figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;Links&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;p&gt;Back &lt;a href=&quot;index.html&quot;&gt;home&lt;/a&gt;, or on to
+  &lt;a href=&quot;https://voidlinux.org/&quot;&gt;the site of Void&lt;/a&gt;.&lt;/p&gt;
+  &lt;p&gt;&lt;img src=&quot;seal.svg&quot; alt=&quot;My green seal&quot;
+          width=&quot;64&quot; height=&quot;64&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;img src=&quot;stamp.svg&quot; alt=&quot;A stamp that is not there&quot;
+          width=&quot;64&quot; height=&quot;64&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;&lt;img src=&quot;stamp.svg&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;&lt;/p&gt;
+  &lt;p&gt;The end.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></figure>
+<p>Serve the folder, so that you can watch the requests, and open <code>http://127.0.0.1:8000/links.html</code> in Firefox:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m http.server 8000 --bind 127.0.0.1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>&quot;GET /links.html HTTP/1.1&quot; 200 -
+&quot;GET /seal.svg HTTP/1.1&quot; 200 -
+code 404, message File not found
+&quot;GET /stamp.svg HTTP/1.1&quot; 404 -</pre></figure>
+<p>These are the ends of the log&#x27;s lines. One page made three requests. Firefox read the HTML, built the tree, found two different <code>src</code> addresses in it, completed each from the page&#x27;s own address, and asked for both.</p>
+<p>The page shows both links blue and underlined, and then the seal. Where the second picture should be stands its <code>alt</code> text, as plain words in the line. Where the third should be is an empty box of 64 by 64 with a small mark for a broken picture: with no <code>alt</code> there is nothing to say. Stop the server with <code>Ctrl+C</code>.</p>
+<p>Now the case that surprises. A relative URL is completed by fixed rules, and Python&#x27;s <code>urljoin</code> follows the same rules. Predict each line, then run this as <code>join.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from urllib.parse import urljoin
 
-In both pages the header is now:
+base = &quot;file:///home/you/code/web/index.html&quot;
+for href in [&quot;log.html&quot;, &quot;notes/one.html&quot;, &quot;../python/hello.txt&quot;,
+             &quot;/log.html&quot;, &quot;#day-2&quot;, &quot;https://voidlinux.org/&quot;]:
+    print(href.ljust(24), urljoin(base, href))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>log.html                 file:///home/you/code/web/log.html
+notes/one.html           file:///home/you/code/web/notes/one.html
+../python/hello.txt      file:///home/you/code/python/hello.txt
+/log.html                file:///log.html
+#day-2                   file:///home/you/code/web/index.html#day-2
+https://voidlinux.org/   https://voidlinux.org/</pre></figure>
+<p>The fourth line is the surprise. A URL that begins with <code>/</code> keeps only the scheme and the host of the page and starts again at the top. On a server the top is the site&#x27;s folder, and <code>/log.html</code> works. In a page opened from the disk the top is the top of the disk, where no <code>log.html</code> is.</p>
+<h2 id="deeper">deeper</h2>
+<p>A URL has up to four parts, and a relative URL leaves out parts from the front:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> http://127.0.0.1:8000/notes/one.html#day-2
+ |      |             |              |
+ scheme host and port path           fragment
+
+ what you write     what is kept from the page&#x27;s own address
+ one.html           scheme, host, and the path up to the last /
+ ../index.html      the same, then one folder up
+ /index.html        scheme and host
+ #day-2             everything but the fragment</pre></figure>
+<p>These are the rules of paths in the shell: a name alone is looked up in the current folder, <code>..</code> is one folder up, and a leading <code>/</code> starts at the top. The &quot;current folder&quot; of a page is the folder in its own address.</p>
+<p>The fragment never reaches the server. It names an element of the page by its <code>id</code> attribute, and the browser scrolls there after the page has arrived. The request for <code>log.html#day-2</code> is <code>GET /log.html</code>.</p>
+<p>File names in a URL are compared letter by letter. <code>Log.html</code> and <code>log.html</code> are two names on this PC, as everywhere in its file tree. A space or a letter outside ASCII in a name has to be written as its bytes in hex, <code>my%20log.html</code>, so plain lower-case names with a dash save trouble.</p>
+<p>A picture is fetched while the page is already being drawn. Without <code>width</code> and <code>height</code> the browser does not know its size until the first bytes arrive, draws the text without it, and moves everything down a moment later. With them, the box is kept free from the start.</p>
+<p><code>alt</code> is the picture for everyone who has no picture: a screen reader speaks it, and Firefox shows it when the file is missing. For a picture that is only decoration, an empty <code>alt=&quot;&quot;</code> says &quot;skip this&quot;. With no <code>alt</code> at all, a screen reader can only read out the file&#x27;s name.</p>
+<h2 id="exercise">exercise</h2>
+<p>In <code>~/code/web</code>, with the seal from the example.</p>
+<ol><li>In <code>index.html</code>, put <code>&lt;img src=&quot;seal.svg&quot; alt=&quot;My green seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;</code> in the header, above the <code>h1</code>. In the nav, after Home&#x27;s <code>&lt;/a&gt;</code>, type one space and <code>&lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;</code>.</li><li>Copy the page: <code>cp index.html log.html</code>. In <code>log.html</code>, change the title to <code>Log</code> and delete the two paragraphs, keeping the article. Under it, still inside main, add a second article: <code>&lt;h2&gt;Day 2&lt;/h2&gt;</code> and <code>&lt;p&gt;Two pages now, linked both ways, and a seal in SVG.&lt;/p&gt;</code>. In <code>index.html</code>, delete the article.</li><li>Open <code>index.html</code> in Firefox with <code>firefox index.html</code> and click both ways.</li><li>Predict, then try: rename the seal with <code>mv seal.svg seal-old.svg</code> and reload. What stands where the seal was, and how much room does it take? Rename it back.</li><li>Change one thing and predict. In <code>index.html</code> make the link <code>href=&quot;/log.html&quot;</code> and click it. Then serve the folder as in the example, open <code>http://127.0.0.1:8000/index.html</code> and click again. Put <code>log.html</code> back and stop the server.</li><li>A friend&#x27;s link says <code>href=&quot;Log.html&quot;</code>, and their file is <code>log.html</code>. It worked on their old laptop; here the server answers 404. Why?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 4, look at the second picture of the example: what did Firefox show in its place? For step 5, read the fourth line of join.py&#x27;s output, once with a file address as the base and once with http://127.0.0.1:8000/index.html.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. In both pages the header is now:
 
   &lt;header&gt;
-    &lt;img src=&quot;seal.svg&quot; alt=&quot;My red seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
+    &lt;img src=&quot;seal.svg&quot; alt=&quot;My green seal&quot; width=&quot;64&quot; height=&quot;64&quot;&gt;
     &lt;h1&gt;My site&lt;/h1&gt;
     &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt; &lt;a href=&quot;log.html&quot;&gt;Log&lt;/a&gt;&lt;/nav&gt;
   &lt;/header&gt;
 
-log.html has the title Log, and in main the two articles, Day 1 and Day 2. index.html keeps its two paragraphs and no article.
+log.html has the title Log and, in main, the two articles Day 1
+and Day 2. index.html keeps its two paragraphs and no article.
 
-With the seal renamed, Firefox shows the alt words &quot;My red seal&quot; in a 64 by 64 box.
+4. The words &quot;My green seal&quot; stand there as plain text, one line
+   high. Firefox shows the alt text in place of a picture that
+   did not arrive, and the box of 64 by 64 is given up.
 
-The bug: Log.html and log.html are two different names on Linux. Some systems ignore case, so the link worked there. Write links in the same case as the files.</pre></details>
+5. Opened from the disk, the link leads to file:///log.html and
+   Firefox says that the file is not found: / is the top of the
+   disk. Through the server the same link works, because there
+   / is the folder that the server hands out.
+
+6. Log.html and log.html are two different names on Linux. Some
+   systems treat capital and small letters in file names as the
+   same, so the link worked there. Write links exactly as ls
+   shows the files.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which attribute says where a link goes?</p><details><summary>show answer</summary><p><code>href</code></p></details></div>
-<div class="quiz"><p>Which attribute of img says the picture in words?</p><details><summary>show answer</summary><p><code>alt</code></p></details></div>
-<div class="quiz"><p>Does img have a closing tag?</p><details><summary>show answer</summary><p>No. It holds no text, only attributes.</p></details></div>
+<div class="quiz"><p>An HTML page at <code>http://127.0.0.1:8000/notes/one.html</code> has a link with <code>href=&quot;two.html&quot;</code> and another with <code>href=&quot;/two.html&quot;</code>. Which address does each lead to, and why?</p><details><summary>show answer</summary><p>The first leads to <code>http://127.0.0.1:8000/notes/two.html</code>: a bare name is completed with the page&#x27;s own folder. The second leads to <code>http://127.0.0.1:8000/two.html</code>: a leading <code>/</code> keeps only scheme and host and starts at the top of the site.</p></details></div>
+<div class="quiz"><p>A web page shows two pictures with <code>&lt;img&gt;</code>. How many requests does the browser make for the page, and where are the pictures&#x27; bytes?</p><details><summary>show answer</summary><p>Three: one for the HTML and one for each picture. The HTML holds only the pictures&#x27; addresses in <code>src</code>. The browser builds the tree, completes each address from the page&#x27;s own, and fetches each file with a separate request.</p></details></div>
+<div class="quiz"><p>Why should an <code>&lt;img&gt;</code> element carry <code>width</code> and <code>height</code> attributes, when the browser can read the size from the picture file?</p><details><summary>show answer</summary><p>The file arrives after the page is first drawn. Without the two attributes the browser does not know how much room to keep, draws the text, and then pushes it down when the picture comes. With them the place is kept free from the start and nothing jumps.</p></details></div>
+<div class="quiz"><p>What is the <code>alt</code> attribute of <code>&lt;img&gt;</code> for, and what should it hold for a picture that is only decoration?</p><details><summary>show answer</summary><p>It says the picture in words. A screen reader speaks it, and the browser shows it when the picture cannot be loaded. For pure decoration it should be empty, <code>alt=&quot;&quot;</code>, which tells a screen reader to skip the picture. Leaving it out makes the reader fall back on the file name.</p></details></div>
+<div class="quiz"><p>A link&#x27;s address ends in <code>#day-2</code>. What does that part do, and does the server see it?</p><details><summary>show answer</summary><p>It is the fragment: it names an element of the page by its <code>id</code>, and the browser scrolls to that element. The browser keeps it to itself. The request line holds only the path before the <code>#</code>.</p></details></div>
+<div class="quiz"><p>A site works when its pages are opened from the disk, with links like <code>href=&quot;/home/you/code/web/log.html&quot;</code>. What happens when the folder is copied to a web server, and how should the links be written?</p><details><summary>show answer</summary><p>The links break. They name a path from the top of the first PC&#x27;s disk, which does not exist under the server&#x27;s top folder. Written as relative URLs, <code>log.html</code>, they are completed from each page&#x27;s own address and work in any place.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A space in a file name: <code>my log.html</code> becomes <code>my%20log.html</code> in every address. Use <code>my-log.html</code>.</li><li>alt that repeats the file name, like <code>alt=&quot;seal.svg&quot;</code>. Say what the picture shows.</li><li>A link to a full path like <code>/home/you/code/web/log.html</code>. It breaks the day the site leaves this PC; use <code>log.html</code>.</li></ul>
+<ul><li>A full path from the disk in a link, such as <code>/home/you/code/web/log.html</code>. It breaks on the day the site leaves this PC. Use <code>log.html</code>.</li><li>An <code>alt</code> that repeats the file name, <code>alt=&quot;seal.svg&quot;</code>, or says &quot;picture&quot;. Say what the picture shows.</li><li>A space in a file name. <code>my log.html</code> must be written <code>my%20log.html</code> in every address. Name the file <code>my-log.html</code>.</li><li>Different capitals in the link and the file name. It is another name, and the answer is 404. Compare with what <code>ls</code> shows.</li><li><code>&lt;/img&gt;</code>. An <code>img</code> cannot hold anything, so it has no closing tag, and the parser ignores one.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A link and a picture both name another file by a URL; the page holds the address, never the thing.</li><li>A relative URL is completed from the page&#x27;s own address by the rules of paths: a bare name, <code>..</code>, a leading <code>/</code>.</li><li>The browser fetches each picture with its own request after it has read the page.</li><li><code>alt</code> is the picture in words; <code>width</code> and <code>height</code> keep its place free.</li><li>An SVG is a picture written as text, and a tree of elements like the page itself.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, your first stylesheet, with your colours named once.</p><button class="finish" data-id="html-links-images" data-after="html-structure"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: forms, where the page sends something back to the server.</p><button class="finish" data-id="html-links-images" data-after="html-structure"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

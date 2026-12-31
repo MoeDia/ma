@@ -2,18 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Structs: your own types, fields side by side</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Structs: your own types, fields side by side</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which sign gives a variable&#x27;s address? <span class="from">· <a href="c-pointers.html">Pointers: a value that is an address</a></span></p><details><summary>show answer</summary><p><code>&amp;</code></p></details></div><div class="quiz"><p>Which file can run without Textual? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>sitecheck.py</p></details></div><div class="quiz"><p>In an HTML file a paragraph&#x27;s words are spread over five lines with deep indenting. How does the browser show the gaps between the words, and why? <span class="from">· <a href="html-first-page.html">A first page, by hand</a></span></p><details><summary>show answer</summary><p>As single spaces. A run of spaces and line ends in HTML text counts as one space. Line breaks and indenting in the file are for the person who writes it; only elements make new lines on the page.</p></details></div><h2 id="idea">idea</h2>
-<p>An array holds many values of one type. A struct holds a few values of different types, under one name. <code>struct session</code> in the example is a new type: 8 bytes of name, then an int.</p>
-<p class="term"><dfn>struct</dfn> a type you make: named fields of any types, kept side by side.</p>
-<p class="term"><dfn>field</dfn> one named value inside a struct, like <code>app</code> or <code>minutes</code>.</p>
-<p>Braces with dots fill a struct by name: <code>{.app = &quot;chess&quot;, .minutes = 25}</code>. Fields you leave out start at zero. A dot reads a field: <code>week[0].minutes</code>.</p>
-<p class="term"><dfn>designated initializer</dfn> a value given by its field&#x27;s name, as <code>{.minutes = 25}</code>, in any order. The rest start at zero.</p>
-<p>Hand a function a struct and it gets a copy, as with an int. So <code>add</code> takes a pointer, <code>&amp;week[1]</code>. Through a pointer, a field is reached with an arrow: <code>s-&gt;minutes</code> is short for <code>(*s).minutes</code>.</p>
-<p>Python&#x27;s classes bundle fields with methods. A C struct is only the bytes; the functions that work on it live beside it and take a pointer to it. Larger C programs are built exactly this way.</p>
-<p>The fields lie in memory in the order you wrote them. Each basic type likes to start at an address that divides by its size: an int at a multiple of 4. So the compiler adds empty bytes where needed, called padding. <code>struct session</code> needs none: 8 bytes of name end where an int may start.</p>
-<p class="term"><dfn>padding</dfn> empty bytes the compiler puts between fields so each one starts where its type needs.</p>
+<main><article><p class="label">programming · 26 min</p><h1>Structs: your own types, fields side by side</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In C, <code>int total = 25;</code> and <code>int *p = &amp;total;</code> are declared. After <code>*p = 30;</code>, what does <code>total</code> hold, and why, although the line never names it? <span class="from">· <a href="c-pointers.html">Pointers: a value that is an address</a></span></p><details><summary>show answer</summary><p>30. <code>p</code> holds the address of <code>total</code>, and <code>*p = 30;</code> writes to the box at that address. The name is not needed: the address is enough to reach the box.</p></details></div><div class="quiz"><p>Which file can run without Textual? <span class="from">· <a href="proj-sitecheck.html">Project: the site check in a window</a></span></p><details><summary>show answer</summary><p>sitecheck.py</p></details></div><div class="quiz"><p>In an HTML file a paragraph&#x27;s words are spread over five lines with deep indenting. How does the browser show the gaps between the words, and why? <span class="from">· <a href="html-first-page.html">A first page, by hand</a></span></p><details><summary>show answer</summary><p>As single spaces. A run of spaces and line ends in HTML text counts as one space. Line breaks and indenting in the file are for the person who writes it; only elements make new lines on the page.</p></details></div><h2 id="idea">idea</h2>
+<p>An array holds many values of one type. A practice session is a name and a number of minutes: two things of different types that belong together. Kept in two arrays, one of names and one of numbers, they drift apart the first time one array is sorted and the other is not. Python would use a dictionary or a class. C lets you define a box with several parts.</p>
+<p class="term"><dfn>struct</dfn> a type you define yourself: a few named values of any types, stored side by side in one box, in the order you wrote them.</p>
+<p class="term"><dfn>field</dfn> one named part of a struct, such as <code>minutes</code>. A dot reaches it: <code>s.minutes</code>.</p>
+<p><code>struct session { char app[8]; int minutes; };</code> defines the type. It makes no variable; it tells the compiler the layout. <code>struct session s = {.app = &quot;chess&quot;, .minutes = 25};</code> makes one and fills its fields by name. A field you leave out is set to zero.</p>
+<p>A struct is a value like an <code>int</code>. <code>b = a</code> copies every byte of <code>a</code> into <code>b</code>, and a function that is handed a struct gets a copy. This is the opposite of Python, where <code>b = a</code> gave one object a second name. So a function that should change a struct takes a pointer to it. Through a pointer a field is reached with an arrow: <code>s-&gt;minutes</code> is short for <code>(*s).minutes</code>.</p>
+<p>A struct holds no functions. Where a Python class keeps data and methods together, C keeps a struct of plain bytes and, beside it, functions that take a pointer to it. Large C programs are built this way.</p>
+<p>One detail of the layout surprises everyone once.</p>
+<p class="term"><dfn>padding</dfn> unused bytes the compiler leaves inside a struct, so that each field starts at an address its type can use. An <code>int</code> starts at a multiple of 4, a <code>double</code> or a pointer at a multiple of 8.</p>
+<p>Because of padding, the size of a struct can be more than the sum of its fields, and the order of the fields can change the size.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>structs.c</code>: a type of your own, an array of it, and a function that changes one.</p>
+<p>In <code>~/code/c</code>, make <code>structs.c</code>: a type of your own, an array of it, a function that changes one, and a copy.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 struct session {
@@ -37,51 +37,133 @@ int main(void)
         printf(&quot;%s %d min\n&quot;, week[i].app, week[i].minutes);
     }
     printf(&quot;one session: %zu bytes\n&quot;, sizeof week[0]);
+
+    struct session copy = week[0];
+    copy.minutes = 99;
+    printf(&quot;week[0] %d, copy %d\n&quot;, week[0].minutes, copy.minutes);
     return 0;
 }</pre></figure>
-<p>Build it with your gcc line, ending in <code>-o structs structs.c</code>, and run <code>./structs</code>:</p>
+<p>Build it with your gcc line, ending in <code>-o structs structs.c</code>, and run <code>./structs</code>. Predict the last line first:</p>
 <figure class="code"><figcaption>output</figcaption><pre>chess 25 min
 typing 25 min
-one session: 12 bytes</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Make <code>structs.c</code> score a game. Make <code>struct player</code> with <code>char name[16]</code> and <code>int rating</code>. Write <code>void play(struct player *winner, struct player *loser)</code> that moves 8 points from loser to winner. Start a player called <code>you</code> at 1200 and one called <code>bot</code> at 1100. Let <code>you</code> win, and print exactly:</p>
-<figure class="code"><figcaption>text</figcaption><pre>you 1208
-bot 1092</pre></figure>
-<p>Then a puzzle. In a new file, <code>pad.c</code>, make <code>struct pad { char c; int n; };</code> and print its <code>sizeof</code>. 1 byte plus 4 is 5: what does it really print? To see where gcc adds padding, build it with <code>gcc -std=c23 -Wpadded -c pad.c</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Make them in main: `struct player me = {.name = &quot;you&quot;, .rating = 1200};`, then a second one for bot. In play: `winner-&gt;rating += 8;` and `loser-&gt;rating -= 8;`. Call it as `play(&amp;me, &amp;bot);`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>structs.c:
-
+one session: 12 bytes
+week[0] 25, copy 99</pre></figure>
+<p><code>week</code> is an array of two sessions, 24 bytes in a row. <code>add</code> was given the address of the second one, so <code>s-&gt;minutes += 10</code> changed the session in the array. One session is 8 bytes of name plus 4 of int: 12.</p>
+<p>The last line is the one to remember. <code>copy = week[0]</code> made a second struct with its own 12 bytes, and changing it left the array alone. Do the same in Python with a list or a dictionary and both names show 99.</p>
+<p>Now the case that surprises. Make <code>pad.c</code>. <code>offsetof</code> from <code>&lt;stddef.h&gt;</code> gives the distance of a field from the start of its struct. Both structs hold one int and two chars, 6 bytes of data. Predict both sizes:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stddef.h&gt;
 #include &lt;stdio.h&gt;
 
-struct player {
-    char name[16];
-    int rating;
+struct loose {
+    char a;
+    int n;
+    char b;
 };
 
-void play(struct player *winner, struct player *loser)
-{
-    winner-&gt;rating += 8;
-    loser-&gt;rating -= 8;
-}
+struct tight {
+    int n;
+    char a;
+    char b;
+};
 
 int main(void)
 {
-    struct player me = {.name = &quot;you&quot;, .rating = 1200};
-    struct player bot = {.name = &quot;bot&quot;, .rating = 1100};
-    play(&amp;me, &amp;bot);
-    printf(&quot;%s %d\n&quot;, me.name, me.rating);
-    printf(&quot;%s %d\n&quot;, bot.name, bot.rating);
+    printf(&quot;loose: %zu bytes, a at %zu, n at %zu, b at %zu\n&quot;,
+           sizeof(struct loose), offsetof(struct loose, a),
+           offsetof(struct loose, n), offsetof(struct loose, b));
+    printf(&quot;tight: %zu bytes, n at %zu, a at %zu, b at %zu\n&quot;,
+           sizeof(struct tight), offsetof(struct tight, n),
+           offsetof(struct tight, a), offsetof(struct tight, b));
     return 0;
-}
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>loose: 12 bytes, a at 0, n at 4, b at 8
+tight: 8 bytes, n at 0, a at 4, b at 5</pre></figure>
+<p>The same three fields take 12 bytes in one order and 8 in the other. In <code>loose</code>, <code>n</code> could not start at byte 1, so three bytes were left empty before it, and three more after <code>b</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here are both layouts, one character for each byte. A dot is a byte of padding:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> struct loose   12 bytes         struct tight   8 bytes
 
-pad.c prints 8. The int must start at an address that divides by 4, so the compiler puts 3 empty bytes after c. -Wpadded names it: &quot;padding struct to align &#x27;n&#x27;&quot;.</pre></details>
+ byte  0   1   2   3             byte  0   1   2   3
+     +---+---+---+---+               +---+---+---+---+
+     | a | . | . | . |               |       n       |
+     +---+---+---+---+               +---+---+---+---+
+     |       n       |               | a | b | . | . |
+     +---+---+---+---+               +---+---+---+---+
+     | b | . | . | . |
+     +---+---+---+---+</pre></figure>
+<p>Two rules make this picture. Each field starts at a multiple of its own size, because the processor reads an <code>int</code> in one step only when its address divides by 4. And the whole struct is filled up to a multiple of its largest field, so that in an array of them every element starts right. That second rule explains the three bytes after <code>b</code>: without them, the <code>n</code> of the next <code>loose</code> in an array would start at byte 9.</p>
+<p>The padding is real memory. A million <code>loose</code> structs take 12 MB, a million <code>tight</code> ones 8 MB. Sorting the fields from large to small keeps a struct small, and <code>offsetof</code> shows what you got.</p>
+<p>A struct in an array is the mechanism of the lesson on arrays again: <code>week[1]</code> is the address of <code>week</code> plus 1 times 12, and <code>week[1].minutes</code> is 8 bytes further on. Every one of those numbers is known when gcc builds the program. Python finds <code>s.minutes</code> by looking the name up in a dictionary while the program runs.</p>
+<p>Where the simple story ends: a copy is only as deep as the bytes. A struct with a field <code>const char *text</code> holds an address. Copy the struct and both copies hold the same address, so both lead to the same text. It is what <code>.copy()</code> did with a list of lists: one level deep. A field that is an array, such as <code>char app[8]</code>, lies inside the struct and is copied with it.</p>
+<p>Two structs cannot be compared with <code>==</code>. The padding bytes hold leftovers, so comparing all bytes would give wrong answers; compare the fields that matter.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Write <code>rating.c</code>. Define <code>struct player</code> with <code>char name[16]</code> and <code>int rating</code>. Write <code>void play(struct player *winner, struct player *loser)</code> that moves 8 points from the loser to the winner. Make a player named <code>you</code> with 1200 and one named <code>bot</code> with 1100, let <code>you</code> win, and print both names with their ratings.</li><li>Predict first: put <code>struct player before = me;</code> on the line above the call of <code>play</code>, and print <code>before.rating</code> at the end. Which number appears?</li><li>Predict, then print it: how many bytes is one <code>struct player</code>?</li><li>Change one thing and predict again. In a new file <code>wide.c</code>, define <code>struct wide { char a; double d; char b; };</code> and print its size. Then find an order of the same three fields that takes less, and print that size too.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In play, the arrow reaches the fields: winner-&gt;rating += 8; and
+loser-&gt;rating -= 8;. Call it as play(&amp;me, &amp;bot). A double starts at
+a multiple of 8, and the whole struct is filled up to a multiple of
+8 as well.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 to 3. rating.c:
+
+   #include &lt;stdio.h&gt;
+
+   struct player {
+       char name[16];
+       int rating;
+   };
+
+   void play(struct player *winner, struct player *loser)
+   {
+       winner-&gt;rating += 8;
+       loser-&gt;rating -= 8;
+   }
+
+   int main(void)
+   {
+       struct player me = {.name = &quot;you&quot;, .rating = 1200};
+       struct player bot = {.name = &quot;bot&quot;, .rating = 1100};
+       struct player before = me;
+       play(&amp;me, &amp;bot);
+       printf(&quot;%s %d\n&quot;, me.name, me.rating);
+       printf(&quot;%s %d\n&quot;, bot.name, bot.rating);
+       printf(&quot;before the game: %d\n&quot;, before.rating);
+       printf(&quot;one player: %zu bytes\n&quot;, sizeof me);
+       return 0;
+   }
+
+   you 1208
+   bot 1092
+   before the game: 1200
+   one player: 20 bytes
+
+   before is a copy made before the game, with its own 20 bytes, so
+   it still holds 1200. 16 bytes of name end at a multiple of 4,
+   so the int follows with no padding: 16 + 4.
+
+4. struct wide is 24 bytes: a, 7 bytes of padding, d at byte 8,
+   b at byte 16, and 7 more bytes to reach a multiple of 8. With
+   the double first,
+
+   struct narrow {
+       double d;
+       char a;
+       char b;
+   };
+
+   it is 16: d, then a and b at bytes 8 and 9, and 6 bytes of
+   padding.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which sign reaches a field through a pointer?</p><details><summary>show answer</summary><p><code>-&gt;</code></p></details></div>
-<div class="quiz"><p>What are the empty bytes between fields called?</p><details><summary>show answer</summary><p>Padding.</p></details></div>
-<div class="quiz"><p>How many bytes does <code>struct { char c; int n; }</code> take on this PC?</p><details><summary>show answer</summary><p>8: one byte, three of padding, four for the int.</p></details></div>
+<div class="quiz"><p>In C, <code>struct session copy = week[0];</code> is followed by <code>copy.minutes = 99;</code>. Does <code>week[0].minutes</code> change? How does this differ from <code>copy = week[0]</code> on a Python list of dictionaries?</p><details><summary>show answer</summary><p>No. Assigning a struct copies all its bytes into a second box, and the change is made to that box. In Python the assignment would give the same object a second name, so the change would show through both.</p></details></div>
+<div class="quiz"><p>A C struct is declared with the fields <code>char a; int n; char b;</code> in that order, on a PC where an int takes 4 bytes. Why is its size 12 and not 6?</p><details><summary>show answer</summary><p>An int must start at a multiple of 4, so 3 unused bytes follow <code>a</code>. The struct&#x27;s size must be a multiple of 4 as well, so that the next one in an array starts right, which adds 3 bytes after <code>b</code>. That is 1 + 3 + 4 + 1 + 3.</p></details></div>
+<div class="quiz"><p>In C, a function should add minutes to a <code>struct session</code> that belongs to its caller. Why must it take a <code>struct session *</code>, and how does it reach the field?</p><details><summary>show answer</summary><p>A struct handed over directly is copied, and the function would change its own copy. With a pointer it works on the caller&#x27;s struct. The field is reached with an arrow, <code>s-&gt;minutes</code>, which means <code>(*s).minutes</code>.</p></details></div>
+<div class="quiz"><p>A C struct has a field <code>const char *text</code>. The struct is copied with <code>b = a</code>. After the copy, how many texts exist in memory, and why?</p><details><summary>show answer</summary><p>One. The field holds an address, and the copy copies that address, so both structs point at the same text. Only the bytes of the struct itself are copied.</p></details></div>
+<div class="quiz"><p>In C, <code>week</code> is an array of structs that are 12 bytes each, and the field <code>minutes</code> lies 8 bytes from the start of a struct. If <code>week</code> starts at address 1000, where is <code>week[2].minutes</code>?</p><details><summary>show answer</summary><p>At 1032. Element 2 starts at 1000 + 2 * 12 = 1024, and the field is 8 bytes further on. All of this is worked out by the compiler before the program runs.</p></details></div>
+<div class="quiz"><p>Two C structs hold the same three fields, a double and two chars, in different orders. One is 24 bytes, the other 16. Which order is the smaller one, and why?</p><details><summary>show answer</summary><p>The one with the double first. A double must start at a multiple of 8. With a char before it, 7 bytes of padding are needed, and 7 more after the last char. With the double first, both chars follow directly and only 6 bytes of padding end the struct.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>s.minutes</code> on a pointer. A pointer needs <code>s-&gt;minutes</code>.</li><li>Handing a struct over without <code>&amp;</code>. The function changes its own copy, and yours stays the same.</li><li>Putting an 8-letter name into <code>char app[8]</code>. There is no room for the zero; make the array longer.</li></ul>
+<ul><li>Using a dot on a pointer, as in <code>s.minutes</code> where <code>s</code> is a <code>struct session *</code>. A pointer needs the arrow, <code>s-&gt;minutes</code>; gcc says so.</li><li>Handing a struct to a function that should change it, without <code>&amp;</code>. The function changes its own copy and yours stays as it was.</li><li>Putting a text of 8 letters into <code>char app[8]</code>. gcc accepts it, and there is no room for the zero byte, so printing the name reads on into the next field. Give the array one byte more than the longest text.</li><li>Adding up the field sizes to get the size of a struct. Padding makes it larger. Ask <code>sizeof</code>.</li><li>Comparing two structs with <code>==</code>. gcc refuses it. Compare the fields.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A struct is one box with named fields side by side, in the order you wrote them. A dot reaches a field; through a pointer, an arrow does.</li><li>Assigning or passing a struct copies all its bytes. To change the caller&#x27;s struct, pass its address.</li><li>The compiler adds padding so each field starts where its type needs, so order changes the size. <code>sizeof</code> and <code>offsetof</code> show the real layout.</li><li>A struct holds only bytes. A pointer inside it is copied as an address, and the thing it points at is not copied.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a project that builds the shelf in C.</p><button class="finish" data-id="c-structs" data-after="c-pointers"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, a project: a shelf of books in C, built from a struct, an array and pointers.</p><button class="finish" data-id="c-structs" data-after="c-pointers"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

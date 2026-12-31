@@ -1,100 +1,205 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>A small Neovim plugin of your own</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Project: a small Neovim plugin</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>A small Neovim plugin of your own</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>clear = true</code> do? <span class="from">· <a href="lua-nvim-autocmds-commands.html">Lua in Neovim: autocommands and commands</a></span></p><details><summary>show answer</summary><p>It empties the group before it is filled again, so reloading a file does not add every autocommand twice.</p></details></div><div class="quiz"><p>After a failed <code>git merge</code>, a file holds lines that begin with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>|||||||</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. In Neovim, <code>:g/^[&lt;|=&gt;]\{7}/d</code> removes them. When is that the right repair, and when is it not? <span class="from">· <a href="proj-diary.html">Project: a diary on a branch</a></span></p><details><summary>show answer</summary><p>It is right when the text of both sides should stay, in the order git wrote it, as with two diary entries. It only deletes the marker lines. When one side must go or the answer is a new text, the lines between the markers must be edited by hand.</p></details></div><div class="quiz"><p>A bash script holds <code>dir=backup</code> and later <code>rm -r &quot;$dri/old&quot;</code>, with the name mistyped. What does <code>rm</code> receive without <code>set -u</code>, and what happens with it? <span class="from">· <a href="bash-strict-mode.html">A script that stops at the first failure</a></span></p><details><summary>show answer</summary><p>Without it, <code>$dri</code> is empty text, so rm receives <code>/old</code>, a path at the top of the tree. With <code>set -u</code>, bash stops the script at that line with &quot;dri: unbound variable&quot; before rm starts.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>plugin</dfn> a Lua module that Neovim loads with <code>require</code> and that adds one thing to the editor.</p>
-<p>This plugin counts the words in the open file, and it has three parts. <code>wordcount.lua</code> is the module. <code>test.lua</code> proves it works. <code>README.md</code> tells the next reader what it is.</p>
-<p>The module has two functions on <code>M</code>. <code>count(text)</code> is pure: text in, number out, no editor needed, so its test needs no editor either. <code>setup()</code> is the only part that touches Neovim: it makes the command <code>:WordCount</code>, and that command only calls <code>count</code>.</p>
-<p class="term"><dfn>gmatch</dfn> <code>text:gmatch(pattern)</code> walks each piece of text that matches; <code>%S+</code> is a run of characters that are not spaces.</p>
-<p>This split is the lesson. The pure function is easy to test. The editor part is a few lines you can read at a glance. <code>test.lua</code> calls <code>count</code> with known text and uses <code>assert</code>, which stops with a message when a result is wrong.</p>
-<p>A plugin other people install keeps its module under a folder named <code>lua/</code>, and Neovim finds it through its runtime path (see <code>:help lua-module-load</code>). Here the files sit flat in one folder so <code>nvim -l</code> finds them with no setup. The shape is the same either way: pure work in functions, a <code>setup</code> that registers the command, a test that needs no editor, and a README.</p>
+<main><article><p class="label">programming · 35 min</p><h1>Project: a small Neovim plugin</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Neovim config makes an autocommand on <code>BufWritePre</code> with no group. The config file is run a second time in the same session. What happens at the next save, and what prevents it? <span class="from">· <a href="lua-nvim-autocmds-commands.html">Lua in Neovim: autocommands and commands</a></span></p><details><summary>show answer</summary><p>The callback runs twice, because the second run added a second entry beside the first. Putting the autocommand in an augroup made with <code>clear = true</code> prevents it: making the group again removes its old entries first.</p></details></div><div class="quiz"><p>In Neovim&#x27;s <code>:!python3 %</code>, what is <code>%</code>, and who replaces it? <span class="from">· <a href="nvim-use-cases.html">Editing real files</a></span></p><details><summary>show answer</summary><p><code>%</code> stands for the name of the file in the current window. Neovim replaces it before it hands the line to a shell, so the shell runs <code>python3 trip.py</code>. The same sign in front of a command, as in <code>:%s</code>, is a range and means &quot;every line&quot;: its place on the command line decides.</p></details></div><div class="quiz"><p>A strict bash script (<code>set -e</code>) holds <code>n=$(rg -c word notes.txt)</code>, and the word is not in the file. What happens, and how do you get the number 0 in that case? <span class="from">· <a href="bash-small-script.html">A small script that finds things</a></span></p><details><summary>show answer</summary><p>The script stops at that line. With no match <code>rg -c</code> prints nothing and answers 1; the assignment takes that code and <code>set -e</code> ends the script. <code>n=$(rg -c word notes.txt || echo 0)</code> prints 0 when rg fails, and the assignment succeeds.</p></details></div><h2 id="idea">idea</h2>
+<p>Your editor runs eight plugins, and each came from somewhere else. That can make a plugin look like a special kind of thing. It is not. You have every part already: a module is a file that returns a table, <code>require</code> finds it and runs it once, the runtime path tells Neovim&#x27;s <code>require</code> where to look, and a command or a key is an entry that holds a function. A plugin is those parts in an agreed arrangement. In this lesson you make one: <code>:TopWords</code> shows the most frequent words of the buffer you are in.</p>
+<p>The arrangement is a folder with a <code>lua</code> folder inside it, and the module in there:</p>
+<figure class="code"><figcaption>text</figcaption><pre>topwords/                    the plugin: this folder joins the runtime path
+  lua/
+    topwords/
+      init.lua               found by require(&quot;topwords&quot;)
+      words.lua              found by require(&quot;topwords.words&quot;)
+  test.lua                   the test of the part that needs no editor</pre></figure>
+<p>The counting is done. The word counter&#x27;s module from <code>~/code/lua/wordfreq</code> does it, and the plugin takes a copy of that file. What remains is the plan of the new module, and that plan is the lesson. It has two layers.</p>
+<p class="term"><dfn>pure function</dfn> a function whose result depends only on its arguments and which changes nothing outside itself. It does no reading and no printing, and it needs no editor. The same input always gives the same output, so it can be tested with one <code>assert</code>.</p>
+<p>The first layer is pure: <code>top(text, limit)</code> takes a string and returns the lines to show. The second layer is the only one that touches Neovim: <code>show</code> reads the buffer and prints, and <code>setup</code> makes the command and the key.</p>
+<p class="term"><dfn>setup</dfn> the function a plugin offers for switching it on: <code>require(&quot;name&quot;).setup(options)</code>. Loading the module only defines functions. Nothing in the editor changes until <code>setup</code> is called, and its one argument is a table of the user&#x27;s choices.</p>
+<p>The split pays twice. The pure layer can be tested by <code>lua</code> alone, in a second, with no screen. And the layer that needs the editor becomes so thin that reading it is enough to trust it.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/lua</code>, open <code>nvim count_demo.lua</code> and type a pure function with a tiny test of its own:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local M = {}
-function M.count(text)
-  local n = 0
-  for _ in text:gmatch(&quot;%S+&quot;) do
-    n = n + 1
-  end
-  return n
-end
-
-local passed = 0
-local function check(got, want)
-  assert(got == want, &quot;wanted &quot; .. want .. &quot;, got &quot; .. got)
-  passed = passed + 1
-end
-check(M.count(&quot;&quot;), 0)
-check(M.count(&quot;red  blue\nred&quot;), 3)
-print(passed .. &quot; passed&quot;)</pre></figure>
-<p>This file uses no <code>vim</code>, so plain Lua runs it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua count_demo.lua</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>2 passed</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, predict: how many pieces does <code>%S+</code> find in <code>&quot;a  b&quot;</code>, with two spaces? Why not 3? Check with <code>lua -e</code>.</p>
-<p>Then build the plugin in <code>~/code/lua</code>, in three files.</p>
-<p><code>wordcount.lua</code>: a module with <code>M.count(text)</code> from the example, and <code>M.setup()</code>, which makes the command <code>WordCount</code> with <code>vim.api.nvim_create_user_command</code>. The command&#x27;s function reads the open file with <code>vim.api.nvim_buf_get_lines(0, 0, -1, false)</code>, joins the lines with <code>table.concat(lines, &quot;\n&quot;)</code>, and prints the count followed by <code>&quot; words&quot;</code>. Its last argument is <code>{}</code>. End the file with <code>return M</code>.</p>
-<p><code>test.lua</code>: require <code>wordcount</code>, write <code>check(got, want)</code> as in the example, and check that <code>count(&quot;&quot;)</code> is 0 and <code>count(&quot;red  blue\nred&quot;)</code> is 3. Call <code>setup()</code>. Put two lines into the buffer with <code>vim.api.nvim_buf_set_lines(0, 0, -1, false, { &quot;one two&quot;, &quot;three&quot; })</code>, run <code>vim.cmd(&quot;WordCount&quot;)</code>, and print how many checks passed.</p>
-<p><code>README.md</code>: one line on what the plugin does and how to test it.</p>
-<p>Run <code>nvim --clean -l test.lua 2&gt;&amp;1</code>. Then make one expected number wrong and run it again: which line does the message name? Put it back.</p>
-<details class="hint"><summary>show hint</summary><pre>`vim.fn.exists(&quot;:WordCount&quot;)` gives 2 when the command exists, so you can check the command too: `check(vim.fn.exists(&quot;:WordCount&quot;), 2)`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>lua -e &#x27;local n = 0 for _ in (&quot;a  b&quot;):gmatch(&quot;%S+&quot;) do n = n + 1 end print(n)&#x27; prints 2. %S+ takes a whole run of characters that are not spaces, so the two spaces only end the first run: the pieces are &quot;a&quot; and &quot;b&quot;.
-
-wordcount.lua:
+<p>Make the folders, copy the counter in, and write the pure layer. In the plugin, the counter&#x27;s module has the name <code>topwords.words</code>: the dot is a folder, as in the lesson on modules.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/lua/topwords/lua/topwords &amp;&amp; cd ~/code/lua/topwords
+cp ../wordfreq/words.lua lua/topwords/
+nvim lua/topwords/init.lua</pre></figure>
+<figure class="code"><figcaption>lua</figcaption><pre>local words = require(&quot;topwords.words&quot;)
 
 local M = {}
 
-function M.count(text)
-  local n = 0
-  for _ in text:gmatch(&quot;%S+&quot;) do
-    n = n + 1
+function M.top(text, limit)
+  local counts = words.count(text)
+  local names = words.ranked(counts)
+  local lines = {}
+  for i = 1, math.min(limit, #names) do
+    local name = names[i]
+    lines[i] = string.format(&quot;%-8s %3d&quot;, name, counts[name])
   end
-  return n
+  return lines
 end
 
-function M.setup()
-  vim.api.nvim_create_user_command(&quot;WordCount&quot;, function()
-    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-    print(M.count(table.concat(lines, &quot;\n&quot;)) .. &quot; words&quot;)
-  end, {})
-end
+return M</pre></figure>
+<p>Now the test, <code>test.lua</code>, in the plugin&#x27;s top folder. Its first line adds the plugin&#x27;s <code>lua</code> folder to the places where plain <code>lua</code> looks, as the lesson on modules showed:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>package.path = &quot;./lua/?.lua;./lua/?/init.lua;&quot; .. package.path
+local topwords = require(&quot;topwords&quot;)
 
-return M
+local lines = topwords.top(&quot;The tea, the bread. THE end&quot;, 2)
+assert(#lines == 2, &quot;wanted 2 lines, got &quot; .. #lines)
+assert(lines[1] == &quot;the        3&quot;, lines[1])
+assert(lines[2] == &quot;bread      1&quot;, lines[2])
+assert(#topwords.top(&quot;&quot;, 5) == 0)
+print(&quot;ok&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua test.lua
+nvim --clean -l test.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ok
+ok</pre></figure>
+<p>The same file passed twice, under two different Luas: the <code>lua</code> command, and the LuaJIT inside Neovim, which is the one that will run the plugin. Run both every time. A line with <code>//</code> would pass the first and stop the second.</p>
+<p>Now the case that surprises. The module works, so use it from Neovim as a plugin would be used. Write <code>try.lua</code> and predict its three lines:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local ok, err = pcall(require, &quot;topwords&quot;)
+print(ok, #err)
 
-test.lua:
+vim.opt.rtp:prepend(&quot;.&quot;)
+local topwords = require(&quot;topwords&quot;)
+print(topwords.top(&quot;tea and tea&quot;, 1)[1])
+print(package.loaded[&quot;topwords.words&quot;] ~= nil)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>nvim --clean -l try.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>false 488
+tea        2
+true</pre></figure>
+<p>The first <code>require</code> failed, though the file is two folders below you. <code>pcall</code> caught the error, a message of 488 characters that lists every place searched, and <code>lua/topwords/init.lua</code> is not among them. Neovim does not look in the folder you stand in. It looks in the <code>lua</code> folder of each entry on the runtime path. <code>vim.opt.rtp:prepend(&quot;.&quot;)</code> puts this folder on that path, and the same <code>require</code> then succeeds. That one line is what &quot;installing a plugin&quot; comes to. The last line shows that the counter came along: loading <code>topwords</code> ran its first line, which required <code>topwords.words</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>The finished plugin, and who calls what:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type :TopWords 3          you press Space t
+        |                             |
+        v                             v
+ command table                 keymap table        entries made by
+  TopWords -&gt; function          &lt;Space&gt;t -&gt; function   setup(opts)
+        |                             |
+        +-------------+---------------+
+                      v
+        show(limit)                  touches Neovim:
+          reads the buffer&#x27;s lines   nvim_buf_get_lines, print
+                      |
+                      v
+        top(text, limit)             pure: string in, list out
+          words.count, words.ranked  tested by test.lua, no editor</pre></figure>
+<p>Everything above the last box is thin. <code>show</code> has four lines and no decision in it except which limit to use. That is the aim of the plan: push every decision down into the pure layer, where a test can reach it, and leave above it only code that is too plain to be wrong.</p>
+<p>Why <code>setup</code>, and not work done when the module loads? Because loading should be safe. <code>test.lua</code> required the module under plain <code>lua</code>, where no <code>vim</code> exists, and nothing went wrong, because <code>vim</code> appears only inside functions that the test never calls. A line with <code>vim</code> at the top level of <code>init.lua</code> would run during <code>require</code> and stop the test. It would also take the choice from the user: with <code>setup</code>, the config decides whether the plugin is switched on, and with which options.</p>
+<p>You have used this agreement all along. In your config, the entry for gitsigns ends in <code>opts = {}</code>. It means: put that plugin&#x27;s folder on the runtime path, then call <code>require(&quot;gitsigns&quot;).setup({})</code>. The plugin manager does for its folders what your <code>rtp:prepend</code> and <code>setup</code> do for one.</p>
+<p>The options are kept in a local table of the module, <code>options</code>. <code>setup</code> writes it and <code>show</code> reads it: both are closures over the same upvalue. And since <code>require</code> runs a module once and stores it in <code>package.loaded</code>, there is one such table for the whole editor.</p>
+<p>Two limits, both inherited. The counter knows only the letters a to z, so <code>café</code> counts as <code>caf</code>, as the word counter&#x27;s lesson showed. And <code>show</code> prints, so more lines than the message area holds end in a &quot;Press ENTER&quot; prompt. A plugin that showed its result in a window of its own would need more of the API. The plan would not change.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/lua/topwords</code>.</p>
+<ol><li>Add the editor layer to <code>init.lua</code>. Below <code>local M = {}</code>, a local table <code>options</code> with <code>limit = 5</code>. A function <code>M.show(limit)</code>: it reads the buffer&#x27;s lines with <code>vim.api.nvim_buf_get_lines(0, 0, -1, false)</code>, joins them with <code>table.concat(lines, &quot;\n&quot;)</code>, calls <code>M.top</code> with the given limit or else <code>options.limit</code>, and prints the result joined with <code>&quot;\n&quot;</code>. A function <code>M.setup(opts)</code>: it stores <code>opts.limit</code> if there is one, makes the command <code>TopWords</code> with <code>nargs = &quot;?&quot;</code>, which means one word or none, and, if <code>opts.key</code> is set, binds that key in normal mode to a function that calls <code>M.show()</code>.</li><li>Predict: does <code>lua test.lua</code> still pass, now that the file is full of <code>vim</code>? Run both tests.</li><li>Replace the contents of <code>try.lua</code>: set the leader to Space, put <code>.</code> on the runtime path, require the plugin, and call <code>setup({ limit = 2, key = &quot;&lt;leader&gt;t&quot; })</code>. Then <code>vim.cmd(&quot;edit ../wordfreq/note.txt&quot;)</code>, <code>vim.cmd(&quot;TopWords&quot;)</code>, <code>vim.cmd(&quot;TopWords 1&quot;)</code> and <code>vim.cmd.normal(&quot; t&quot;)</code>. Predict the five lines of output, then run <code>nvim --clean -l try.lua</code>.</li><li>Predict, then change one thing: add the line <code>vim.g.topwords = true</code> directly below <code>local M = {}</code>. Run <code>lua test.lua</code>. Take the line out.</li><li>Use it in your real editor, for one session. Open <code>nvim ~/code/lua/wordfreq/note.txt</code>. Type <code>:TopWords</code> first: what does Neovim say? Then type <code>:set rtp^=~/code/lua/topwords</code>, then <code>:lua require(&quot;topwords&quot;).setup({ key = &quot;&lt;leader&gt;t&quot; })</code>, then <code>:TopWords</code> and <code>Space t</code>. Ask where the key came from with <code>:verbose nmap &lt;Space&gt;t</code>.</li><li>Keep it, if you want it. In <code>~/.config/nvim/init.lua</code>, add one line to the plugin list, directly above the line that reads <code>}, {</code>. The line is <code>{ dir = &quot;~/code/lua/topwords&quot;, opts = { key = &quot;&lt;leader&gt;t&quot; } },</code>. Start Neovim again and type <code>:Lazy</code>. What has changed in its first lines? To undo, delete the line.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In setup, begin with opts = opts or {} so that setup() with no
+argument works. The command&#x27;s function gets a table o, and
+tonumber(o.args) is nil when no number was typed, which is what
+show wants for &quot;use the default&quot;. For step 4, ask which lines of a
+module run during require.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. init.lua, complete:
 
-local wc = require(&quot;wordcount&quot;)
-local passed = 0
-local function check(got, want)
-  assert(got == want, &quot;wanted &quot; .. want .. &quot;, got &quot; .. got)
-  passed = passed + 1
-end
+   local words = require(&quot;topwords.words&quot;)
 
-check(wc.count(&quot;&quot;), 0)
-check(wc.count(&quot;red  blue\nred&quot;), 3)
-wc.setup()
-vim.api.nvim_buf_set_lines(0, 0, -1, false, { &quot;one two&quot;, &quot;three&quot; })
-check(vim.fn.exists(&quot;:WordCount&quot;), 2)
-vim.cmd(&quot;WordCount&quot;)
-print(passed .. &quot; passed&quot;)
+   local M = {}
 
-README.md:
+   local options = { limit = 5 }
 
-wordcount: counts the words in the open file with :WordCount. Test: nvim --clean -l test.lua
+   function M.top(text, limit)
+     local counts = words.count(text)
+     local names = words.ranked(counts)
+     local lines = {}
+     for i = 1, math.min(limit, #names) do
+       local name = names[i]
+       lines[i] = string.format(&quot;%-8s %3d&quot;, name, counts[name])
+     end
+     return lines
+   end
 
-nvim --clean -l test.lua 2&gt;&amp;1 prints:
-3 words
-3 passed
+   function M.show(limit)
+     local buffer = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+     local text = table.concat(buffer, &quot;\n&quot;)
+     local lines = M.top(text, limit or options.limit)
+     print(table.concat(lines, &quot;\n&quot;))
+   end
 
-With a wrong expected number, assert stops the run and the message names test.lua and the line of the failing check call, with &quot;wanted ..., got ...&quot;.</pre></details>
+   function M.setup(opts)
+     opts = opts or {}
+     options.limit = opts.limit or options.limit
+     vim.api.nvim_create_user_command(&quot;TopWords&quot;, function(o)
+       M.show(tonumber(o.args))
+     end, { nargs = &quot;?&quot;, desc = &quot;show the most frequent words&quot; })
+     if opts.key then
+       vim.keymap.set(&quot;n&quot;, opts.key, function()
+         M.show()
+       end, { desc = &quot;show the most frequent words&quot; })
+     end
+   end
+
+   return M
+
+2. Both print ok. The word vim stands only inside show and
+   setup. Defining a function does not run its body, and the
+   test calls only top.
+
+3. try.lua:
+
+   vim.g.mapleader = &quot; &quot;
+   vim.opt.rtp:prepend(&quot;.&quot;)
+   local topwords = require(&quot;topwords&quot;)
+   topwords.setup({ limit = 2, key = &quot;&lt;leader&gt;t&quot; })
+
+   vim.cmd(&quot;edit ../wordfreq/note.txt&quot;)
+   vim.cmd(&quot;TopWords&quot;)
+   vim.cmd(&quot;TopWords 1&quot;)
+   vim.cmd.normal(&quot; t&quot;)
+
+   the        6
+   and        2
+   the        6
+   the        6
+   and        2
+
+   Two lines from the command with the limit that setup stored,
+   one from the command with its own limit, two from the key.
+
+4. lua: ./lua/topwords/init.lua:4: attempt to index a nil value
+   (global &#x27;vim&#x27;)
+   The line is at the top level, so require runs it, and plain
+   lua has no vim. The test of the pure layer is broken by a
+   line that has nothing to do with it.
+
+5. First E492: Not an editor command: TopWords. Nothing has
+   called setup, so the command table has no such entry. After
+   the two lines, :TopWords shows
+
+   the        6
+   and        2
+   boat       2
+   bread      2
+   is         2
+
+   and Space t shows the same. :verbose nmap &lt;Space&gt;t names the
+   function by its file, ~/code/lua/topwords/lua/topwords/init.lua,
+   with the description below it. In a new Neovim all of it is
+   gone: the two lines ran in one editor only.
+
+6. :Lazy now begins with Total: 9 plugins, and topwords stands
+   under Loaded. The plugin manager put the folder on the
+   runtime path and called setup with your opts, as it does for
+   the others. The lock file does not change: a folder
+   given with dir is not fetched from anywhere. If Neovim starts
+   with an error after the edit, open the file with
+   nvim --clean ~/.config/nvim/init.lua and compare your line
+   with the one above.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Why is <code>count</code> a separate function from the command?</p><details><summary>show answer</summary><p>A pure function can be tested without the editor. The command only calls it.</p></details></div>
-<div class="quiz"><p>What does <code>assert</code> do when its first argument is false?</p><details><summary>show answer</summary><p>It raises an error with the message, which stops the test run.</p></details></div>
-<div class="quiz"><p>Which flag runs a Lua file in Neovim with no screen?</p><details><summary>show answer</summary><p><code>nvim -l file.lua</code></p></details></div>
+<div class="quiz"><p>A Lua module for Neovim is split into a function that turns a string into a list of lines, and a function that reads the buffer and prints. Why is that split worth making?</p><details><summary>show answer</summary><p>The first function is pure: it needs no editor, so a plain test can call it with known text and compare the result. All decisions can live there. The second function is then a few plain lines that only pass data in and out, short enough to check by reading.</p></details></div>
+<div class="quiz"><p>In Neovim, <code>require(&quot;topwords&quot;)</code> fails with &quot;module not found&quot;, although the file <code>lua/topwords/init.lua</code> lies below the current folder. What is missing, and which line supplies it?</p><details><summary>show answer</summary><p>The folder that holds <code>lua</code> is not on the runtime path. Neovim&#x27;s <code>require</code> searches the <code>lua</code> folder of each runtime path entry, not the folders below the current one. <code>vim.opt.rtp:prepend(folder)</code> adds it, and a plugin manager does the same for each plugin.</p></details></div>
+<div class="quiz"><p>Why do Neovim plugins written in Lua offer a <code>setup(options)</code> function, when they could do their work as soon as the module is loaded?</p><details><summary>show answer</summary><p>So that loading is harmless and switching on is a choice. <code>require</code> then only defines functions, which lets a test load the module with no editor at all, and the user&#x27;s config decides whether to call <code>setup</code> and with which options.</p></details></div>
+<div class="quiz"><p>A Lua module meant for Neovim has the line <code>vim.g.ready = true</code> at its top level. Its pure functions are tested with the plain <code>lua</code> command. What happens, and why?</p><details><summary>show answer</summary><p>The test stops at <code>require</code> with &quot;attempt to index a nil value (global &#x27;vim&#x27;)&quot;. Top-level lines run when the module is loaded, and plain <code>lua</code> has no <code>vim</code> table. Inside a function body the same line would do no harm until that function is called.</p></details></div>
+<div class="quiz"><p>A test file for a Neovim plugin&#x27;s pure Lua code passes with <code>lua test.lua</code>. Why run it with <code>nvim --clean -l test.lua</code> as well?</p><details><summary>show answer</summary><p>The plugin will run in Neovim&#x27;s own Lua, LuaJIT, which differs from the <code>lua</code> command: it has no <code>//</code> operator and no <code>utf8</code> library, for example. Code can pass under one and fail under the other, so the test must also pass under the Lua that will run it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Putting the counting inside the command&#x27;s function. The test then needs a running editor to reach it. Keep the work in <code>count</code>.</li><li>Forgetting to call <code>setup()</code>. The command does not exist, and <code>vim.cmd(&quot;WordCount&quot;)</code> fails with &quot;Not an editor command&quot;.</li><li>Running <code>nvim -l</code> from another folder. <code>wordcount.lua</code> is not found. <code>cd ~/code/lua</code> first.</li></ul>
+<ul><li>Putting the module beside <code>test.lua</code> and not under <code>lua/NAME/</code>. Plain <code>lua</code> finds it there, and Neovim never does. The <code>lua</code> folder is where Neovim&#x27;s <code>require</code> looks.</li><li>Letting a line with <code>vim</code> run at the top level of the module. The module can then be loaded only inside Neovim, and its tests need the editor. Keep <code>vim</code> inside functions.</li><li>Making the command or the key when the module loads. The user can no longer choose. Make them in <code>setup</code>.</li><li>Testing only through the editor. Each check then needs a buffer, a command and your eyes. Put the decisions in a pure function and <code>assert</code> on its result.</li><li>Writing <code>opts.limit</code> in <code>setup</code> without <code>opts = opts or {}</code>. <code>setup()</code> with no argument then stops with an attempt to index a nil value.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A plugin is a folder on the runtime path with a module under <code>lua/NAME/</code>; <code>require(&quot;NAME&quot;)</code> finds <code>init.lua</code> there.</li><li>Split the module: pure functions that compute, and a thin layer that touches the editor.</li><li><code>setup(options)</code> switches the plugin on; loading alone changes nothing.</li><li>Test the pure part with <code>lua</code> and with <code>nvim --clean -l</code>, because the two Luas differ.</li><li>The plugin manager&#x27;s <code>opts = {}</code> means: put the folder on the runtime path and call <code>setup</code> with this table.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: SQL, starting with a table and the question you ask it.</p><button class="finish" data-id="lua-project-plugin" data-after="lua-nvim-autocmds-commands"><kbd>enter</kbd>finish</button></article></main>
+<p>Next comes a new language with a different idea, SQL: a table, and the question you ask it.</p><button class="finish" data-id="lua-project-plugin" data-after="lua-nvim-autocmds-commands"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

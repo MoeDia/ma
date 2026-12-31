@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The editor understands code: language servers</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>The editor understands code: language servers</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC, pressing Space in Neovim&#x27;s normal mode and then waiting moves the cursor one place right, about a second later. Pressing Space and quickly <code>f</code> opens a file list. What explains both? <span class="from">· <a href="nvim-daily-keys.html">The daily keys, Space and a letter</a></span></p><details><summary>show answer</summary><p>Keys are looked up in a table. Several entries begin with Space, so after Space Neovim waits up to <code>timeoutlen</code>, one second, for the next key. With <code>f</code> the entry <code>&lt;Space&gt;f</code> fits and runs. With no key, nothing fits, and the built-in meaning of Space runs: one step right.</p></details></div><div class="quiz"><p>In Neovim&#x27;s normal mode the cursor is on the <code>t</code> of <code>total(prices):</code>. How many times must <code>w</code> be pressed to leave this text, and why not once? <span class="from">· <a href="nvim-moves.html">The editor&#x27;s moves</a></span></p><details><summary>show answer</summary><p>Four times. To <code>w</code>, a word is a run of letters, digits and underscores, or a run of other signs, so the text holds four words: <code>total</code>, <code>(</code>, <code>prices</code> and <code>):</code>. The capital <code>W</code> uses everything between spaces as its unit and leaves in one press.</p></details></div><div class="quiz"><p>Why is the pattern quoted in <code>find . -name &#x27;*.txt&#x27;</code>? What can happen without the quotes? <span class="from">· <a href="find-and-xargs.html">Act on every file found</a></span></p><details><summary>show answer</summary><p>The star is meant for find. Unquoted, bash expands <code>*.txt</code> first when a file in the working folder fits. find then gets that one name as its pattern and finds only files with that name, or it gets several names and stops with an error.</p></details></div><h2 id="idea">idea</h2>
+<p>Python tells you about a misspelt name only when the line that holds it runs, which may be the last line of a long program, or a line that runs once a month. Yet in Neovim a mark has stood beside such a line while you were still typing. An editor holds text. To know that <code>totl</code> is not a name, something must read the text as the language does: every definition, every use, every kind of value. That is a large program, and a different one for each language.</p>
+<p>So it is not part of the editor at all.</p>
+<p class="term"><dfn>language server</dfn> a separate program that reads the code of one language and answers an editor&#x27;s questions about it: what is wrong here, where is this name defined, what could be typed next.</p>
+<p>Neovim starts the server as a child process when you open a file of its language. From then on the two talk through a pair of pipes, in messages: Neovim sends the text and each change to it, asks questions, and draws the answers.</p>
+<p class="term"><dfn>diagnostic</dfn> a problem that a language server reports: a place in the text, how serious it is, and a message. Neovim shows a letter at the left edge (E for an error, W for a warning) and the message at the end of the line.</p>
+<p>Five servers are installed on this PC, and the loop at the end of the config turns them on: pyright for Python, clangd for C, rust-analyzer for Rust, lua-language-server for Lua and bash-language-server for Bash.</p>
+<p>The keys that ask the questions are built into Neovim. They exist only in a buffer that a server reads:</p>
+<table class="keys"><tr><td><kbd>K</kbd></td><td>what is the name under the cursor?</td></tr><tr><td><kbd>Ctrl+]</kbd></td><td>go to the place where it is defined; Ctrl+T comes back</td></tr><tr><td><kbd>grr</kbd></td><td>list every place that uses it</td></tr><tr><td><kbd>grn</kbd></td><td>rename it in all those places</td></tr><tr><td><kbd>]d</kbd></td><td>jump to the next problem; [d to the one before</td></tr><tr><td><kbd>Ctrl+W d</kbd></td><td>show this line&#x27;s problem in a small window</td></tr></table>
+<p>The proposals for code in the completion list of the last lesson come from the server too.</p>
+<p>One thing sets the server apart from every other program you have run on your files. The lesson on real files said that other programs read files, not buffers. That is true of the server as well: it never looks into Neovim. But Neovim sends it the text of the buffer, and every change as you make it. So the server knows what you have typed and not yet saved.</p>
+<h2 id="example">example</h2>
+<p>Make a copy of the trip program and put a mistake into it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/nvim
+cp trip.py look.py
+nvim look.py</pre></figure>
+<table class="keys"><tr><td><kbd>G</kbd></td><td>the last line</td></tr><tr><td><kbd>o</kbd></td><td>a new line, in insert mode</td></tr><tr><td><kbd>print(totl(food))</kbd></td><td>a misspelt name</td></tr><tr><td><kbd>Esc</kbd></td><td>an E stands at the left edge of the line</td></tr></table>
+<p>At the end of the line it says <code>&quot;totl&quot; is not defined</code>, and the status line shows <code>Diag E1</code>. Nothing was saved and nothing was run. See the program that found it. <code>$PPID</code> is the parent of the shell that <code>:!</code> starts, which is Neovim:</p>
+<table class="keys"><tr><td><kbd>:!ps -o pid,ppid,args --ppid $PPID Enter</kbd></td><td>Neovim&#x27;s children</td></tr></table>
+<figure class="code"><figcaption>output</figcaption><pre>[No write since last change]
+  PID  PPID COMMAND
+26689 26678 node /usr/bin/pyright-langserver --stdio
+26787 26678 ps -o pid,ppid,args --ppid 26678</pre></figure>
+<p>Your numbers differ. Neovim has two children at this moment: the <code>ps</code> you asked for, and the server. <code>--stdio</code> says that it talks over its standard input and output. Now use it:</p>
+<table class="keys"><tr><td><kbd>Enter</kbd></td><td>back to the text</td></tr><tr><td><kbd>gg</kbd></td><td>the first line</td></tr><tr><td><kbd>]d</kbd></td><td>the cursor jumps to totl</td></tr><tr><td><kbd>Ctrl+W d</kbd></td><td>a small window with the message; any motion closes it</td></tr><tr><td><kbd>ciw</kbd></td><td>delete the word</td></tr><tr><td><kbd>total Esc</kbd></td><td>the mark and the message are gone</td></tr><tr><td><kbd>2G</kbd></td><td>line 2</td></tr><tr><td><kbd>fs</kbd></td><td>the s of sum</td></tr><tr><td><kbd>K</kbd></td><td>a small window: what sum takes and what it gives back</td></tr><tr><td><kbd>G</kbd></td><td>the last line</td></tr><tr><td><kbd>$</kbd></td><td>its end</td></tr><tr><td><kbd>Ft</kbd></td><td>back to a t of total</td></tr><tr><td><kbd>Ctrl+]</kbd></td><td>line 1: the definition of total</td></tr><tr><td><kbd>Ctrl+T</kbd></td><td>back on the last line</td></tr><tr><td><kbd>grr</kbd></td><td>a list opens at the bottom: four places use total</td></tr><tr><td><kbd>:cclose Enter</kbd></td><td>the list closes</td></tr><tr><td><kbd>grn</kbd></td><td>the bottom line asks: New Name: total</td></tr><tr><td><kbd>Ctrl+U</kbd></td><td>empty the answer</td></tr><tr><td><kbd>add_up Enter</kbd></td><td>all four places now say add_up</td></tr><tr><td><kbd>:q! Enter</kbd></td><td>leave without saving</td></tr></table>
+<p>The rename changed the definition and three uses. Had the letters <code>total</code> also stood in a string or a comment, they would have stayed, because the server knows which words in the text are that name. A substitute with <code>:%s</code> knows only letters.</p>
+<p>Now the case that surprises: what the server does not see. Each of these lines fails when Python runs it. Predict which of them get a mark:</p>
+<figure class="code"><figcaption>python</figcaption><pre>nights = [80, 95, 80]
+print(len(nights, 2))
+print(nights[5])
+print(nights[0] / 0)</pre></figure>
+<p>Only the second line gets one: <code>Expected 1 positional argument</code>. The server reads the code and never runs it. It knows that <code>len</code> takes one argument. It does not follow values, so it does not know that the list has three items or that dividing by zero fails.</p>
+<h2 id="deeper">deeper</h2>
+<p>The two processes, and one real exchange between them, shortened:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> nvim                                         pyright-langserver
+ (the buffer)                                 (its own copy)
+      |                                               |
+      |-- didOpen:  uri = &quot;.../look.py&quot;,              |
+      |             text = &quot;def total(prices):\n...&quot; -&gt;|
+      |-- didChange: the text after each edit -------&gt;|
+      |                                               |
+      |-- id 2: textDocument/diagnostic -------------&gt;|
+      |&lt;- id 2: message = &#x27;&quot;totl&quot; is not defined&#x27;,    |
+      |         start = { line = 8, character = 6 }   |
+      |                                               |
+      |-- hover? definition? rename? ----------------&gt;|
+      |&lt;- an answer with the same id -----------------|
+        a pipe each way; every message is JSON</pre></figure>
+<p>The messages are the JSON of the lesson on JSON, written into a pipe as in the lesson on pipes. Each question carries a number, and the answer carries the same number, so many can be under way at once. Lines are counted from 0 in the messages: <code>line = 8</code> is line 9 on your screen. Because any editor can write such messages and any server can answer them, one server serves every editor, and Neovim needs no knowledge of Python.</p>
+<p>The config&#x27;s part is small. The plugin nvim-lspconfig is a folder of tables, one for each server: the command that starts it, the file types it reads, and the names that mark a project&#x27;s top folder. <code>vim.lsp.enable</code> tells Neovim to use a table. <code>:checkhealth vim.lsp</code> shows the servers that run now and all five tables.</p>
+<p>That top folder matters. A server looks upwards from your file for a marker such as <code>.git</code>. If it finds one, the folder is the project, and questions such as &quot;where is this used?&quot; cover every file below it. If not, the server knows only the files you have open.</p>
+<p>On this PC the five differ in what they can do. The Bash server gives help and completion but marks no problems, because the checker it would call is not installed. The Rust server needs a project made by cargo. The Lua server reads a file as plain Lua, so in Neovim&#x27;s own Lua files it warns that <code>vim</code> is an undefined global.</p>
+<p>Saving is one more question. The config&#x27;s format plugin asks the server to tidy the buffer before each <code>:w</code>. The servers for C, Rust and Lua do it, so those files are re-indented when you save; those for Python and Bash do not. <code>:ConformInfo</code> shows what applies to the buffer you are in.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Open <code>look.py</code>. At the end, type the four lines of the example&#x27;s last block. Predict, then check: how many diagnostics does the status line count? Jump between them with <code>]d</code> and <code>[d</code>.</li><li>Save with <code>:w</code> and run with <code>:!python3 %</code>. Predict first: which line stops the program, the marked one or the first of the three that fail?</li><li>Delete the four lines again and save. Put the cursor on <code>prices</code> in line 1 and rename it to <code>amounts</code> with <code>grn</code>. How many places changed? Predict, then try: does <code>u</code> undo all of them?</li><li>A project of two files. In a new folder <code>~/code/nvim/shop</code>, run <code>git init</code>. Write <code>prices.py</code> with the two lines of the function <code>total</code> from <code>trip.py</code>. Write <code>main.py</code> with <code>from prices import total</code>, an empty line, and <code>print(total([3, 4]))</code>. Run <code>python3 main.py</code>.</li><li>Open <code>nvim main.py</code>, put the cursor on a <code>total</code> with <code>/total</code>, and rename it to <code>add_up</code>. Type <code>:ls</code>. What does it show about <code>prices.py</code>, a file you never opened? Predict what <code>:w</code> followed by <code>:!python3 %</code> would print. Then type <code>:wa</code> instead, and run the program.</li><li>Change one thing, in your head: the folder has no <code>.git</code>. What would step 5 have changed, and what would <code>python3 main.py</code> say afterwards?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2: Python runs lines in order and stops at the first one
+that fails. For step 5: a rename is an edit to buffers, and other
+programs read files. For step 6: with no marker, the server knows
+only the files that are open.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One: Diag E1, on print(len(nights, 2)). The other two lines
+   are right in form and wrong only in their values.
+
+2. The marked line, because it comes first of the three:
+   TypeError: len() takes exactly one argument (2 given)
+   Remove it, and the next run stops at print(nights[5]) with
+   IndexError: list index out of range. The server found one of
+   three mistakes; running the program finds them one at a time.
+
+3. Two places: the name in the brackets of line 1 and its use in
+   line 2. One u undoes both: a rename arrives as one change.
+
+4. python3 main.py prints 7.
+
+5. :ls lists prices.py with h and +: the server said that the
+   name is defined there, so Neovim loaded that file into a
+   hidden buffer and changed it. Both buffers are changed and
+   neither file is. :w would write main.py alone, and python3
+   would stop with
+
+   ImportError: cannot import name &#x27;add_up&#x27; from &#x27;prices&#x27;
+
+   because the file prices.py would still say total. :wa writes
+   both, and :!python3 % prints 7.
+
+6. Without .git the server would know only main.py. The rename
+   would change the two lines of main.py and leave prices.py
+   alone, even after :wa. python3 would stop with the same
+   ImportError as in step 5, and no :w could repair it: the
+   definition would have to be renamed by hand.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Neovim, a misspelt function name in a Python file is marked as &quot;not defined&quot; before the file is saved or run. Python itself was not started. What found the mistake, and how did it get the text?</p><details><summary>show answer</summary><p>A language server, a separate program that Neovim started as a child process. Neovim sends it the buffer&#x27;s text when the file is opened and every change after that, as messages through a pipe. The server reads that copy as the language would and sends back the problems it finds.</p></details></div>
+<div class="quiz"><p>A language server marks <code>len(names, 2)</code> as an error but puts no mark on <code>names[5]</code>, although the list has three items and both lines fail when run. Why the difference?</p><details><summary>show answer</summary><p>The server reads the code and never runs it. That <code>len</code> takes one argument follows from its definition, which the server has read. Whether index 5 exists depends on the value the list holds at that moment, and values exist only while the program runs.</p></details></div>
+<div class="quiz"><p>In Neovim, why is renaming a function with the language server&#x27;s <code>grn</code> safer than <code>:%s/total/add_up/g</code>?</p><details><summary>show answer</summary><p>The substitute changes letters: it also hits the same letters in strings, comments and longer names. The server knows which words in the text are that one name, by the rules of the language, changes only those, and does so in every file of the project.</p></details></div>
+<div class="quiz"><p>After a rename with a language server in Neovim, a second file that was never opened appears in <code>:ls</code> with a <code>+</code>. You save with <code>:w</code>, run the program, and get an import error. What happened and what is missing?</p><details><summary>show answer</summary><p>The name was also used in that file, so Neovim loaded it into a hidden buffer and changed it there. A rename edits buffers, and the program reads files. <code>:w</code> wrote only the buffer in the window, so one file has the new name and the other the old. <code>:wa</code> writes all changed buffers; then the files agree again.</p></details></div>
+<div class="quiz"><p>One Python language server works with many different editors, and one editor works with servers for many languages. What makes that possible?</p><details><summary>show answer</summary><p>They talk in an agreed form of messages: JSON, written through pipes, with questions such as &quot;definition of the name at this place&quot; and numbered answers. An editor needs to know the messages, not the language; a server needs to know the language, not the editor.</p></details></div>
+<div class="quiz"><p>A language server finds every use of a function when the file lies in a git repository, but only the uses in open files when it lies in a plain folder. Why?</p><details><summary>show answer</summary><p>A server looks upwards from the file for a marker of a project&#x27;s top folder, such as <code>.git</code>. With a marker, it reads all files below that folder. Without one, it has no project and knows only the texts the editor has sent it.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Taking &quot;no marks&quot; for &quot;no mistakes&quot;. The server checks names, calls and kinds of value, not what the program does with its data. Run the program and its tests.</li><li>Pressing <code>K</code> or <code>grn</code> in a text file and getting nothing useful. Those keys ask a server, and none reads plain text. They work in files of the five languages.</li><li>Renaming across files and saving with <code>:w</code>. That writes one buffer. The other files are changed buffers that were never written, and the program fails on the old name. Type <code>:wa</code>.</li><li>Typing a new name after <code>grn</code> without clearing the old one. The prompt starts with the old name in it, and the result is both joined. Press <code>Ctrl+U</code> first.</li><li>Being surprised that a C, Rust or Lua file looks different after <code>:w</code>. The server tidied it on the way. That is the config at work, and <code>u</code> shows what changed.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A language server is a separate process that reads code as its language does; Neovim starts it and exchanges JSON messages with it through pipes.</li><li>Neovim sends it the buffer&#x27;s text and every change, so problems are marked while you type, before saving or running.</li><li><code>K</code>, <code>Ctrl+]</code>, <code>grr</code>, <code>grn</code>, <code>]d</code> and <code>Ctrl+W d</code> are questions to the server; the answers respect the language&#x27;s rules for names.</li><li>The server reads and never runs: mistakes that depend on values show only when the program runs.</li><li>A marker such as <code>.git</code> tells the server where the project begins, and so how far its answers reach.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a whole coding session, where the finder, the server, a test, the diff and a commit each do one part of a single loop.</p><button class="finish" data-id="nvim-lsp" data-after="nvim-daily-keys"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

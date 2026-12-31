@@ -2,17 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Arrays: side by side, and one past the end</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Arrays: side by side, and one past the end</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many bytes does a <code>char</code> take? <span class="from">· <a href="c-types.html">Types: how many bytes, and what they mean</a></span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>Fill the gap: [[ ___ $ref ]] asks whether a file is there. <span class="from">· <a href="web-publish.html">Your site as plain files</a></span></p><details><summary>show answer</summary><p>-e</p></details></div><div class="quiz"><p>Which clause makes one answer row for each author? <span class="from">· <a href="proj-minutes.html">&quot;Project: minutes by author&quot;</a></span></p><details><summary>show answer</summary><p>GROUP BY</p></details></div><h2 id="idea">idea</h2>
-<p>An array is many values of one type, side by side in memory. <code>int scores[5]</code> asks for 5 ints in a row: 5 times 4, so 20 bytes. Its size is fixed once it is made.</p>
-<p class="term"><dfn>array</dfn> values of one type side by side in memory, each reached by its number, like <code>scores[0]</code>.</p>
-<p class="term"><dfn>array index</dfn> the number in the brackets: how many values from the start.</p>
-<p>The index counts from the start, so the first is <code>scores[0]</code> and the last is <code>scores[4]</code>. There is no <code>scores[5]</code>. <code>sizeof scores</code> is the whole array&#x27;s bytes; divided by one value&#x27;s bytes, it gives the count.</p>
-<p>A <code>for</code> loop has three parts: <code>for (start; test; step)</code>. The example starts <code>i</code> at 0, runs while <code>i &lt; 5</code>, and <code>i++</code> adds 1 to <code>i</code> after each turn.</p>
-<p><code>scores[i]</code> is plain arithmetic: the address of <code>scores[0]</code> plus <code>i</code> times 4. Nothing checks <code>i</code>. A Python list knows its length and stops you at the end. A C array does not: <code>scores[5]</code> reads whatever lies in the next 4 bytes. That is undefined behaviour, and one of the commonest security holes there are.</p>
-<p class="term"><dfn>out of bounds</dfn> an index before the start or past the end of an array. Undefined in C.</p>
-<p>Your gcc line catches it while you learn. AddressSanitizer guards each array with poisoned bytes around it, a red zone; touch one and the program stops. UBSan checks indexes it can see the size of.</p>
+<main><article><p class="label">programming · 26 min</p><h1>Arrays: side by side, and one past the end</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In C, a <code>uint8_t</code> holds 255 and 1 is added to it. What does it hold afterwards, and why? <span class="from">· <a href="c-types.html">Types: how many bytes, and what they mean</a></span></p><details><summary>show answer</summary><p>0. 256 needs nine bits and the type has eight, so the ninth bit is lost. For unsigned types C defines this wrap, so the result is the same on every computer.</p></details></div><div class="quiz"><p>Fill the gap: [[ ___ $ref ]] asks whether a file is there. <span class="from">· <a href="web-publish.html">Your site as plain files</a></span></p><details><summary>show answer</summary><p>-e</p></details></div><div class="quiz"><p>Which clause makes one answer row for each author? <span class="from">· <a href="proj-minutes.html">&quot;Project: minutes by author&quot;</a></span></p><details><summary>show answer</summary><p>GROUP BY</p></details></div><h2 id="idea">idea</h2>
+<p>One box holds one value. A week of practice is seven values, and seven separate names cannot be walked by a loop. In Python you would make a list. C has something much plainer.</p>
+<p class="term"><dfn>array</dfn> boxes of one type in a row in memory, with no gaps between them and a count that never changes. <code>int scores[5]</code> is five ints side by side: 20 bytes.</p>
+<p class="term"><dfn>index</dfn> the number in the square brackets. It says how many boxes from the start, so the first box is <code>scores[0]</code> and the last of five is <code>scores[4]</code>.</p>
+<p><code>scores[i]</code> is plain arithmetic: take the address of the first box, add <code>i</code> times the size of one box, and read or write there. That is the whole mechanism. It is why an index counts from 0: it is a distance from the start.</p>
+<p>Two things are missing that a Python list has. The array does not store its own length, and nothing checks the index. <code>sizeof scores</code> still gives 20, because the compiler knows the type, and <code>sizeof scores / sizeof scores[0]</code> gives the count, 5. Both work only in the function where the array was made.</p>
+<p>The name alone, <code>scores</code>, gives the address of the first box.</p>
+<p>A <code>for</code> loop walks an array. It has three parts in its brackets: <code>for (int i = 0; i &lt; 5; i++)</code> starts <code>i</code> at 0, goes round while <code>i &lt; 5</code>, and adds 1 to <code>i</code> after each round. <code>i++</code> means &quot;add 1 to <code>i</code>&quot;, and <code>total += x</code> means &quot;add <code>x</code> to <code>total</code>&quot;, as in Python.</p>
+<p>The values in braces fill the boxes: <code>{3, 1, 4, 1, 5}</code>. An array made with no braces at all holds whatever bytes were there before.</p>
+<p class="term"><dfn>out of bounds</dfn> an index before the first box or past the last one. C does the arithmetic all the same and uses whatever lies at that address. It is undefined behaviour.</p>
+<p>Python stops you with an IndexError. C does not stop you: <code>scores[5]</code> is the four bytes after the array, whoever they belong to. This one missing check is behind many of the security holes found in programs written in C. The checkers in your gcc line put it back while you learn.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>arrays.c</code>: five scores in one array, added up in a loop.</p>
+<p>In <code>~/code/c</code>, make <code>arrays.c</code>. Before you run it, predict how far apart the addresses will be:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 int main(void)
@@ -20,53 +22,125 @@ int main(void)
     int scores[5] = {3, 1, 4, 1, 5};
     int total = 0;
     for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;scores[%d] at %p: %d\n&quot;, i, (void *)&amp;scores[i], scores[i]);
         total += scores[i];
     }
-    printf(&quot;first %d, last %d\n&quot;, scores[0], scores[4]);
-    printf(&quot;%zu scores in %zu bytes, total %d\n&quot;,
+    printf(&quot;scores itself is %p\n&quot;, (void *)scores);
+    printf(&quot;%zu boxes in %zu bytes, total %d\n&quot;,
            sizeof scores / sizeof scores[0], sizeof scores, total);
     return 0;
 }</pre></figure>
 <p>Build it with your gcc line, ending in <code>-o arrays arrays.c</code>, and run <code>./arrays</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>first 3, last 5
-5 scores in 20 bytes, total 14</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Make <code>arrays.c</code> hold a week of practice: <code>int minutes[7] = {25, 30, 0, 25, 28, 30, 25};</code>. Print the total, then the best day, numbered from 1, and only these two lines:</p>
-<figure class="code"><figcaption>text</figcaption><pre>total 163 minutes
-best day 2: 30 minutes</pre></figure>
-<p>Two days have 30; keep the first.</p>
-<p>Then a puzzle. Copy the example into <code>past.c</code>, but write <code>i &lt;= 5</code> in the loop. Predict: does it build? What happens when it runs?</p>
-<details class="hint"><summary>show hint</summary><pre>Keep the best index in `int best = 0;`. In the loop: `if (minutes[i] &gt; minutes[best]) { best = i; }`. Print `best + 1`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>arrays.c:
-
-#include &lt;stdio.h&gt;
+<figure class="code"><figcaption>output</figcaption><pre>scores[0] at 0x7f8df5c00020: 3
+scores[1] at 0x7f8df5c00024: 1
+scores[2] at 0x7f8df5c00028: 4
+scores[3] at 0x7f8df5c0002c: 1
+scores[4] at 0x7f8df5c00030: 5
+scores itself is 0x7f8df5c00020
+5 boxes in 20 bytes, total 14</pre></figure>
+<p>Your addresses differ, and differ again on the next run. The steps do not: each box starts 4 bytes after the one before, because an <code>int</code> is 4 bytes. In hex, 8 plus 4 is c, and c plus 4 is 10. The name <code>scores</code> printed the address of <code>scores[0]</code>.</p>
+<p>Now the case that surprises. Make <code>next.c</code>, with two arrays and an index one too far:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 int main(void)
 {
-    int minutes[7] = {25, 30, 0, 25, 28, 30, 25};
-    int total = 0;
-    int best = 0;
-    for (int i = 0; i &lt; 7; i++) {
-        total += minutes[i];
-        if (minutes[i] &gt; minutes[best]) {
-            best = i;
-        }
-    }
-    printf(&quot;total %d minutes\n&quot;, total);
-    printf(&quot;best day %d: %d minutes\n&quot;, best + 1, minutes[best]);
+    int mon[4] = {25, 30, 0, 25};
+    int tue[4] = {10, 10, 10, 10};
+    printf(&quot;mon at %p, tue at %p\n&quot;, (void *)mon, (void *)tue);
+    printf(&quot;mon[4] is %d\n&quot;, mon[4]);
+    mon[4] = 99;
+    printf(&quot;tue[0] is %d\n&quot;, tue[0]);
     return 0;
-}
+}</pre></figure>
+<p>Build it once without the two checkers. This shorter command is called the plain flags from here on:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o next next.c
+./next</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>mon at 0x7ffed8b47f80, tue at 0x7ffed8b47f90
+mon[4] is 10
+tue[0] is 99</pre></figure>
+<p>gcc said nothing, and the program ran to its end. <code>mon</code> has no box number 4. The arithmetic gave the address 16 bytes after the start of <code>mon</code>, and on this PC that is where gcc had put <code>tue</code>. So <code>mon[4]</code> read Tuesday&#x27;s first value, and the line <code>mon[4] = 99;</code> changed an array it never names. No message, a wrong number, and the mistake is in another line than the one that shows it.</p>
+<p>Now build the same file with your gcc line and run it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>mon at 0x7f267bc00020, tue at 0x7f267bc00040
+next.c:8:33: runtime error: index 4 out of bounds for type &#x27;int [4]&#x27;</pre></figure>
+<p>The checker stopped at line 8, column 33, before the read happened, and <code>echo $?</code> shows 1.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is <code>scores</code> as the first run showed it. The index is a number of steps, and each step is the size of one box:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> address of scores[i]  =  address of scores[0]  +  i * 4
 
-The &gt; (not &gt;=) keeps the first of two equal days.
+            +-----+-----+-----+-----+-----+ - - - +
+            |  3  |  1  |  4  |  1  |  5  |   ?   |
+            +-----+-----+-----+-----+-----+ - - - +
+ index         0     1     2     3     4     5
+ address     ..20  ..24  ..28  ..2c  ..30  ..34
 
-past.c builds. The run stops: UBSan says &quot;index 5 out of bounds for type &#x27;int [5]&#x27;&quot; and names the line. Without -fsanitize it would run and quietly add whatever lies past the end.</pre></details>
+ the array ends here ---------------------^
+ scores[5] is 4 bytes that belong to something else</pre></figure>
+<p>Compare a Python list. The lesson on names showed that a list holds arrows to objects, and Python also keeps the list&#x27;s length beside them. Every <code>a[i]</code> first compares <code>i</code> with that length, which is where IndexError comes from. A C array holds the values themselves, and no length exists at run time to compare with. That is one comparison saved on every access, and it is one of the reasons C is fast. The price is that the check is now your job: every loop over an array needs the right count.</p>
+<p>A negative index shows the difference. In Python <code>a[-1]</code> is the last value. In C <code>scores[-1]</code> is the four bytes before the array.</p>
+<p>What lies past the end is the compiler&#x27;s choice. In the plain build it was the next array; it could be another variable, or bytes gcc itself needs. Nothing in C promises any of it, so the result can change with the compiler, the flags, or one more variable.</p>
+<p>The two builds of <code>next.c</code> also show how the checkers work. In the plain build the arrays were 16 bytes apart: they touch. In the checked build they were 32 apart. AddressSanitizer puts bytes that nobody may touch around every array, and stops the program when one is touched. The second checker, for undefined behaviour, compares an index with the array&#x27;s size wherever it can see that size. Both only see what a run really does: a wrong index in a branch that never ran is not reported.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Write <code>practice.c</code>. Start with <code>int minutes[7] = {25, 30, 0, 25, 28, 30, 25};</code>, a week of practice. Print the total, then the best day, numbered from 1. Two days have 30; keep the first. It must print <code>total 163 minutes</code> and <code>best day 2: 30 minutes</code>.</li><li>Predict first: if <code>minutes[0]</code> is at an address ending in <code>20</code>, where is <code>minutes[3]</code>? Add a line that prints both addresses, and check.</li><li>Change one thing and predict again: write <code>i &lt;= 7</code> in the loop. Build with the plain flags, ending in <code>-o practice practice.c</code>, and run it twice. Then build with your gcc line and run. What does each build do? Put <code>i &lt; 7</code> back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Keep the index of the best day in `int best = 0;`. In the loop:
+`if (minutes[i] &gt; minutes[best]) { best = i; }`, and print
+`best + 1`. For step 2, three boxes of 4 bytes are 12 bytes, and
+12 is c in hex. For step 3, count the rounds: which index does the
+last one use?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. practice.c:
+
+   #include &lt;stdio.h&gt;
+
+   int main(void)
+   {
+       int minutes[7] = {25, 30, 0, 25, 28, 30, 25};
+       int total = 0;
+       int best = 0;
+       for (int i = 0; i &lt; 7; i++) {
+           total += minutes[i];
+           if (minutes[i] &gt; minutes[best]) {
+               best = i;
+           }
+       }
+       printf(&quot;total %d minutes\n&quot;, total);
+       printf(&quot;best day %d: %d minutes\n&quot;, best + 1, minutes[best]);
+       printf(&quot;first box at %p, fourth at %p\n&quot;, (void *)&amp;minutes[0],
+              (void *)&amp;minutes[3]);
+       return 0;
+   }
+
+   total 163 minutes
+   best day 2: 30 minutes
+   first box at 0x7fb2a5e00020, fourth at 0x7fb2a5e0002c
+
+   The &gt; (not &gt;=) keeps the first of two equal days. The fourth box
+   is three steps of 4 bytes on: 20 plus c is 2c in hex.
+
+3. With i &lt;= 7 the loop makes an eighth round and reads minutes[7],
+   which does not exist. The plain build runs to the end with a
+   wrong answer that changes from run to run, such as
+
+   total 32800 minutes
+   best day 8: 32637 minutes
+
+   It added four bytes that belong to something else, and they
+   happened to be larger than every real day. The gcc line build
+   stops at the read:
+
+   practice.c:9:25: runtime error: index 7 out of bounds for type
+   &#x27;int [7]&#x27;</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In <code>int scores[5]</code>, what is the last index?</p><details><summary>show answer</summary><p>4</p></details></div>
-<div class="quiz"><p>How many bytes does <code>int scores[5]</code> take?</p><details><summary>show answer</summary><p>20: five ints of 4 bytes.</p></details></div>
-<div class="quiz"><p>What are AddressSanitizer&#x27;s guard bytes around an array called?</p><details><summary>show answer</summary><p>A red zone.</p></details></div>
+<div class="quiz"><p>In C, <code>int scores[5]</code> is an array whose first box is at address 1000, and an int takes 4 bytes. At which address is <code>scores[3]</code>, and how does the program find it?</p><details><summary>show answer</summary><p>At 1012. The program takes the address of the first box and adds the index times the size of one box: 1000 + 3 * 4. No searching and no checking is involved.</p></details></div>
+<div class="quiz"><p>A C program reads <code>scores[5]</code> from an array of five ints, built without any checker. What happens, and why is there no error?</p><details><summary>show answer</summary><p>It reads the four bytes that lie directly after the array, whatever they belong to, and goes on with that number. An array stores no length and the index is only arithmetic on an address, so nothing exists that could notice the index is too large.</p></details></div>
+<div class="quiz"><p>Python raises IndexError for <code>a[5]</code> on a list of five items, and C does not for an array of five. What does Python have that C lacks, and what does C gain by lacking it?</p><details><summary>show answer</summary><p>A Python list stores its length and compares every index with it before the access. A C array is only the values in a row. C saves that comparison on every access, which makes it faster, and leaves the checking to the programmer.</p></details></div>
+<div class="quiz"><p>In a C function, <code>int scores[5]</code> was made and <code>sizeof scores / sizeof scores[0]</code> is printed. What does it print, and why does this work although an array stores no length?</p><details><summary>show answer</summary><p>5. <code>sizeof</code> is worked out by the compiler from the type <code>int [5]</code>: 20 bytes divided by 4. Nothing is looked up while the program runs, which is also why it only works where the compiler can see the array&#x27;s type.</p></details></div>
+<div class="quiz"><p>A C loop over <code>int days[7]</code> is written <code>for (int i = 0; i &lt;= 7; i++)</code>. How many rounds does it make, and what is wrong with the last one?</p><details><summary>show answer</summary><p>Eight rounds, with i from 0 to 7. The last one uses <code>days[7]</code>, one box past the end, which is undefined behaviour. The test must be <code>i &lt; 7</code>.</p></details></div>
+<div class="quiz"><p>A C program writes to <code>mon[4]</code> in an array of four ints, and afterwards a different array holds a wrong value. How can a write to one array change another?</p><details><summary>show answer</summary><p><code>mon[4]</code> is the address directly past the end of <code>mon</code>. If the compiler placed the other array directly after it in memory, that address is the other array&#x27;s first box, so the write lands there.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>scores[5]</code> in a 5-long array. The last one is <code>scores[4]</code>.</li><li>Writing <code>i &lt;= 5</code> in the loop. That is one turn too many; write <code>i &lt; 5</code>.</li><li>Taking <code>sizeof</code> of an array that was handed to a function. There it gives the size of an address, 8, not the array&#x27;s. Pass the count along with the array.</li></ul>
+<ul><li>Using <code>scores[5]</code> as the last of five boxes. The last one is <code>scores[4]</code>; the index is the distance from the start.</li><li>Writing <code>i &lt;= 5</code> in the loop. That is one round too many. The usual form is <code>i &lt; count</code>.</li><li>Believing that a program which printed the right answer has no out of bounds access. The bytes past the end may hold a harmless value today. Only a checked build tells you.</li><li>Taking <code>sizeof</code> of an array inside a function that was handed the array. There it measures an address, 8 bytes, as the lesson on pointers explains. Pass the count along with the array.</li><li>Leaving an array without values and reading it. <code>int scores[5];</code> holds leftover bytes. Write <code>int scores[5] = {0};</code> to set every box to 0.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An array is boxes of one type side by side. <code>a[i]</code> is the address of the first box plus <code>i</code> times the size of one box.</li><li>The array stores no length, and C checks no index. An index out of bounds reads or writes memory that belongs to something else.</li><li>The mistake may show no message at all, or show up in another line as a wrong value.</li><li>The name of an array gives the address of its first box, and <code>sizeof a / sizeof a[0]</code> gives the count where the array was made.</li><li>Your gcc line stops the program at an index out of bounds; the plain flags do not.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, strings: text in C is an array of bytes that ends in a zero byte.</p><button class="finish" data-id="c-arrays" data-after="c-types"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, strings: text in C is an array of bytes, and only a zero byte says where it ends.</p><button class="finish" data-id="c-arrays" data-after="c-types"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

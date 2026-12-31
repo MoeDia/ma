@@ -36,24 +36,27 @@ A translation done once must know everything in advance. Three rules of the text
 A compiler that reads the whole file first can find mistakes before anything runs. gcc does so when asked, and in this track you always ask.
 
 ## example
-Make the folder for this track and two small files in it:
+Make the folder for this track, and look at two small settings files that are already in your home folder:
 
 ```bash
 mkdir -p ~/code/c && cd ~/code/c
-echo "-std=c23" > compile_flags.txt
-nvim .clang-format
+cat ~/.config/clangd/config.yaml ~/.clang-format
 ```
 
-Type these four lines into `.clang-format` and save:
-
-```text
+```output
+# C files are read as C23, the C the course writes (bool, nullptr).
+If:
+  PathMatch: .*\.[ch]
+CompileFlags:
+  Add: [-std=c23]
+# How a C file is laid out when the editor formats it on save.
 IndentWidth: 4
 BreakBeforeBraces: Linux
 AllowShortFunctionsOnASingleLine: None
 SortIncludes: Never
 ```
 
-Both files are for clangd, the language server Neovim uses for C. It marks mistakes while you type and formats a C file each time you save. `compile_flags.txt` tells it which C to expect; without it, clangd marks words of the newest C as errors. `.clang-format` sets the layout: four spaces a level, a function's `{` on a line of its own, a short function not folded into one line, `#include` lines left in your order. With it a saved file keeps the layout printed here, so the line numbers in error messages agree. Both files count for this folder and every folder inside it.
+Both files are for clangd, the language server Neovim uses for C. It marks mistakes while you type and formats a C file each time you save. The first file tells it which C to expect in files that end in `.c` or `.h`; without it, clangd marks words of the newest C as errors. The second sets the layout: four spaces a level, a function's `{` on a line of its own, a short function not folded into one line, `#include` lines left in your order. With it a saved file keeps the layout printed here, so the line numbers in error messages agree. `.clang-format` counts for the folder it is in and every folder inside it, so in your home folder it covers all your C.
 
 Now `nvim hello.c`. Type the program by hand:
 

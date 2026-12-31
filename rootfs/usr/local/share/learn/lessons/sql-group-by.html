@@ -1,60 +1,171 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>count, sum and avg; GROUP BY and HAVING</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>&quot;GROUP BY: one row for each group&quot;</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>count, sum and avg; GROUP BY and HAVING</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A table books has four rows and a table authors has three. For <code>FROM books b JOIN authors a ON a.id = b.author_id</code>, how many pairs of rows are there to consider, and what decides how many are in the answer? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>Twelve: each of the four books beside each of the three authors. ON is tested on every pair, and only the pairs where it is true are kept. A book with one existing author is in exactly one kept pair.</p></details></div><div class="quiz"><p>A SELECT has the parts FROM, WHERE, the list after SELECT, ORDER BY and LIMIT. In which order are they worked out, and what does that say about LIMIT? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>FROM, WHERE, the list, ORDER BY, LIMIT. LIMIT is last, so it cuts the answer after it was filtered and sorted, never the table. With no ORDER BY it cuts an answer in no promised order.</p></details></div><div class="quiz"><p><code>lua use.lua</code> works in the program&#x27;s folder, but <code>lua code/lua/use.lua</code> from the home folder stops with &quot;module &#x27;shapes&#x27; not found&quot;. Why? <span class="from">· <a href="lua-modules-require.html">Lua modules and require</a></span></p><details><summary>show answer</summary><p><code>require</code> searches the patterns in <code>package.path</code>, and the one that finds your own files is <code>./?.lua</code>, which starts at the folder you stand in, not at the program&#x27;s folder. From home, <code>./shapes.lua</code> does not exist.</p></details></div><h2 id="idea">idea</h2>
-<p>An aggregate turns many rows into one value: <code>count(*)</code> counts rows, <code>sum</code> adds, <code>avg</code> is the mean, <code>min</code> and <code>max</code> find the ends. <code>GROUP BY author</code> makes one group for each author and one answer row for each group. <code>AS</code> gives an answer column a name you can sort by.</p>
-<p class="term"><dfn>GROUP BY</dfn> GROUP BY column: one answer row for each different value in that column.</p>
-<p class="term"><dfn>HAVING</dfn> HAVING condition: keeps or drops whole groups, after they are counted.</p>
-<p>Every column in the <code>SELECT</code> must be grouped or inside an aggregate: a group of three Soseki books has no single title. Grouping by a primary key is the one exception, because each group is then one row of that table.</p>
-<p><code>WHERE</code> keeps rows before they are grouped; <code>HAVING</code> keeps groups after. The parts run in this order, whatever order they are written in: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. So <code>WHERE</code> cannot use <code>count(*)</code>: when it runs, nothing is counted yet. <code>ORDER BY</code> comes after <code>SELECT</code>, so it can use a name made with <code>AS</code>.</p>
-<p><code>count(year)</code> counts only the rows where year is not NULL; <code>count(*)</code> counts every row. <code>avg</code> also skips NULL: the mean is of the values that are there.</p>
+<main><article><p class="label">programming · 28 min</p><h1>&quot;GROUP BY: one row for each group&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A table books has four rows and a table authors has three. For <code>FROM books b JOIN authors a ON a.id = b.author_id</code>, how many pairs of rows are there to consider, and what decides how many are in the answer? <span class="from">· <a href="sql-joins.html">JOIN puts two tables side by side</a></span></p><details><summary>show answer</summary><p>Twelve: each of the four books beside each of the three authors. ON is tested on every pair, and only the pairs where it is true are kept. A book with one existing author is in exactly one kept pair.</p></details></div><div class="quiz"><p>A SELECT has the parts FROM, WHERE, the list after SELECT, ORDER BY and LIMIT. In which order are they worked out, and what does that say about LIMIT? <span class="from">· <a href="sql-order-limit.html">ORDER BY sorts, LIMIT keeps the first few</a></span></p><details><summary>show answer</summary><p>FROM, WHERE, the list, ORDER BY, LIMIT. LIMIT is last, so it cuts the answer after it was filtered and sorted, never the table. With no ORDER BY it cuts an answer in no promised order.</p></details></div><div class="quiz"><p>In Lua, <code>(&quot;café au lait&quot;):gmatch(&quot;%a+&quot;)</code> gives the pieces &quot;caf&quot;, &quot;au&quot; and &quot;lait&quot;. Where did the é go? <span class="from">· <a href="proj-wordfreq.html">Project: the word counter</a></span></p><details><summary>show answer</summary><p><code>%a</code> tests single bytes and accepts only the letters a to z and A to Z. In UTF-8, é is two bytes that are not among them, so they are treated like a space or a comma: they end the word.</p></details></div><h2 id="idea">idea</h2>
+<p>Every query so far answered with one row for each row it kept. Many questions want one row for many: how many books has each author, and how many pages in all? In Python you answered such a question with a dictionary. One loop went through the votes, and <code>counts[vote] = counts.get(vote, 0) + 1</code> kept one number for each different choice. SQL has the same idea in two parts.</p>
+<p class="term"><dfn>aggregate</dfn> a function that takes one value from each of many rows and gives a single value back: <code>count(*)</code> counts the rows, <code>sum(pages)</code> adds, <code>avg(pages)</code> is the mean, <code>min</code> and <code>max</code> find the two ends.</p>
+<p class="term"><dfn>GROUP BY</dfn> <code>GROUP BY column</code>: the rows are sorted into groups, one group for each different value of the column, and each group becomes exactly one row of the answer.</p>
+<p>&quot;Each group becomes one row&quot; is the whole rule, and it explains what the list may hold. Every item of the list needs one value for the whole group. Two kinds of item have that. A column you grouped by has it, because every row of the group holds the same value there. An aggregate has it, because it folds the group&#x27;s many values into one. A bare <code>title</code> has neither: a group of three books has three titles, and the answer row has one cell. The server does not pick one for you. It refuses the query.</p>
+<p>With no GROUP BY, an aggregate treats all the rows as a single group, so the answer is one row.</p>
+<p class="term"><dfn>HAVING</dfn> <code>HAVING condition</code>: tests each group after it is formed and keeps the groups for which the condition is true. It may use aggregates, such as <code>HAVING count(*) &gt; 1</code>.</p>
+<p>Two new parts join the order of working out:</p>
+<figure class="code"><figcaption>text</figcaption><pre>written:      SELECT list  FROM  WHERE  GROUP BY  HAVING  ORDER BY  LIMIT
+worked out:   FROM  WHERE  GROUP BY  HAVING  list  ORDER BY  LIMIT</pre></figure>
+<p>WHERE tests single rows, before any group exists, so it cannot use <code>count(*)</code>: nothing is counted yet. HAVING tests whole groups, after.</p>
+<p>Aggregates skip NULL. <code>count(year)</code> counts the rows that have a year, while <code>count(*)</code> counts rows. <code>avg</code> is the mean of the values that are there. GROUP BY itself treats NULL as a value: all rows with NULL in the grouping column form one group.</p>
 <h2 id="example">example</h2>
-<p>How many books, and the oldest year, for each author:</p>
-<figure class="code"><figcaption>sql</figcaption><pre>CREATE TABLE books (title text, author text, year int);
+<p>Authors and their books again, now with a year and a number of pages for each book. One author has no book here, and the tale has no author and no year. In <code>~/code/sql</code>, save this as <code>group.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS books, authors;
+CREATE TABLE authors (id int PRIMARY KEY, name text NOT NULL);
+CREATE TABLE books (
+  id        int PRIMARY KEY,
+  title     text NOT NULL,
+  year      int,
+  pages     int NOT NULL,
+  author_id int REFERENCES authors (id)
+);
+INSERT INTO authors VALUES
+  (1, &#x27;Natsume Soseki&#x27;), (2, &#x27;Osamu Dazai&#x27;),
+  (3, &#x27;Ryunosuke Akutagawa&#x27;), (4, &#x27;Yukio Mishima&#x27;);
 INSERT INTO books VALUES
-  (&#x27;No Longer Human&#x27;, &#x27;Osamu Dazai&#x27;, 1948),
-  (&#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;, 1914),
-  (&#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;, 1906),
-  (&#x27;I Am a Cat&#x27;, &#x27;Natsume Soseki&#x27;, 1905),
-  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915);
-SELECT author, count(*) AS n, min(year) AS first
+  (1, &#x27;Kokoro&#x27;, 1914, 248, 1),
+  (2, &#x27;Botchan&#x27;, 1906, 176, 1),
+  (3, &#x27;I Am a Cat&#x27;, 1905, 470, 1),
+  (4, &#x27;No Longer Human&#x27;, 1948, 177, 2),
+  (5, &#x27;Rashomon&#x27;, 1915, 32, 3),
+  (6, &#x27;The Tale of the Bamboo Cutter&#x27;, NULL, 96, NULL);
+SELECT author_id, count(*) AS n, sum(pages) AS pages
 FROM books
-GROUP BY author
-ORDER BY n DESC, author;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>       author        | n | first
----------------------+---+-------
- Natsume Soseki      | 3 |  1905
- Osamu Dazai         | 1 |  1948
- Ryunosuke Akutagawa | 1 |  1915
+GROUP BY author_id
+ORDER BY author_id;</pre></figure>
+<p>Six books go in. Guess the number of rows that come out, then run it. If psql cannot connect, start the server first with <code>sudo sv up postgresql18</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f group.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> author_id | n | pages
+-----------+---+-------
+         1 | 3 |   894
+         2 | 1 |   177
+         3 | 1 |    32
+           | 1 |    96
+(4 rows)</pre></figure>
+<p>Four rows, because <code>author_id</code> holds four different values: 1, 2, 3 and NULL. The three books of author 1 were folded into one row: <code>count(*)</code> counted them and <code>sum(pages)</code> added 248, 176 and 470. The tale&#x27;s NULL made a group of its own, shown as an empty cell.</p>
+<p>Now the case that surprises. Type <code>psql</code> and ask for the titles as well:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT author_id, title FROM books GROUP BY author_id;</pre></figure>
+<p>The long line is folded here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  column &quot;books.title&quot; must appear in the GROUP BY clause
+        or be used in an aggregate function
+LINE 1: SELECT author_id, title FROM books GROUP BY author_id;
+                          ^</pre></figure>
+<p>The row for author 1 would need Kokoro, Botchan and I Am a Cat in one cell. The message names the two ways out, and they are the two kinds of item the rule allows.</p>
+<p>A number says little; a name is better. FROM may be a join, and the groups are then made from its wide rows. HAVING keeps the groups you want:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT a.name, count(*) AS n, min(b.year) AS first
+FROM authors a JOIN books b ON b.author_id = a.id
+GROUP BY a.name
+HAVING count(*) &gt; 1;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      name      | n | first
+----------------+---+-------
+ Natsume Soseki | 3 |  1905
+(1 row)</pre></figure>
+<p>The join gave five wide rows, since the tale has no partner. GROUP BY made three groups of them, and HAVING kept the one group with more than one row.</p>
+<h2 id="deeper">deeper</h2>
+<p>The last query, part by part:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> FROM authors a JOIN books b ...    5 wide rows
+   |
+ GROUP BY a.name                    3 groups
+   |    Natsume Soseki       Kokoro 1914, Botchan 1906,
+   |                         I Am a Cat 1905
+   |    Osamu Dazai          No Longer Human 1948
+   |    Ryunosuke Akutagawa  Rashomon 1915
+   |
+ HAVING count(*) &gt; 1                1 group: Natsume Soseki
+   |
+ SELECT a.name, count(*),           1 row:
+        min(b.year)                 Natsume Soseki | 3 | 1905</pre></figure>
+<p>The list is worked out once for each group, where it used to be worked out once for each row. That is why HAVING cannot use the name <code>n</code>: the list has not been worked out when HAVING runs. ORDER BY comes after the list and can.</p>
+<p>The picture says what the answer must be. The server does not build the groups as lists of rows. Ask it:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>EXPLAIN (COSTS OFF)
+SELECT author_id, count(*) FROM books GROUP BY author_id;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>       QUERY PLAN
+-------------------------
+ HashAggregate
+   Group Key: author_id
+   -&gt;  Seq Scan on books
 (3 rows)</pre></figure>
+<p>It reads <code>books</code> once. For each row it looks the <code>author_id</code> up in a hash table and adds to the running count kept there. That is the dictionary of counts from Python, line for line, and it is why a million rows take one pass and only as much memory as there are groups.</p>
+<p>One exception to the rule is safe. When you group by a table&#x27;s primary key, the list may use any column of that table: <code>GROUP BY a.id</code> allows <code>a.name</code>, because one id means one row and so one name. It is also the better grouping. Two authors who share a name are one group under <code>GROUP BY a.name</code>, and two under <code>GROUP BY a.id</code>.</p>
+<p>The empty case follows from the rule too. An aggregate with no GROUP BY always answers with one row, even when WHERE kept nothing: the single group is empty, its count is 0 and its sum is NULL. With GROUP BY and no rows there are no groups, so there are no answer rows.</p>
 <h2 id="exercise">exercise</h2>
-<p>List each author with more than one book: the author and how many.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter. Type <code>nvim prolific.sql</code> and press Enter, then <code>i</code>. Start with <code>DROP TABLE IF EXISTS books;</code> so the file can run again, then copy the example&#x27;s <code>CREATE TABLE</code> and <code>INSERT</code>. Last, write your <code>SELECT</code>. Press Esc, type <code>:wq</code> and press Enter. Run it with <code>psql -f prolific.sql</code>.</p>
-<p>Then predict, and try: add <code>WHERE year &gt; 1910</code> before the <code>GROUP BY</code>. Does Soseki still have more than one book?</p>
-<details class="hint"><summary>show hint</summary><pre>A condition on a count goes in HAVING, not WHERE.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>prolific.sql:
+<p>Work in <code>~/code/sql</code>.</p>
+<ol><li>Copy the file with <code>cp group.sql prolific.sql</code>. Change the query so that it lists each author who has more than one book: the name and the number of books. Run <code>psql -q -f prolific.sql</code>.</li><li>Predict, then change one thing: add <code>WHERE b.year &gt; 1910</code> before GROUP BY. Is Soseki still in the answer?</li><li>In psql, predict the three numbers: <code>SELECT count(*), count(year), max(year) FROM books;</code></li><li>Predict the number of rows of each: <code>SELECT count(*), sum(pages) FROM books WHERE year &gt; 2000;</code> and the same query with <code>GROUP BY author_id</code> at the end.</li><li>List every author with the number of their books, the authors with none too. Predict what this shows for Mishima in each of the two counts:</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT a.name, count(*) AS n, count(b.id) AS books
+FROM authors a LEFT JOIN books b ON b.author_id = a.id
+GROUP BY a.id
+ORDER BY a.name;</pre></figure>
+<ol start="6"><li>Write a query that shows each author&#x27;s name and pages in all, the most pages first, only for authors with 100 pages or more.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A test on a count or a sum goes in HAVING; a test on one book
+goes in WHERE and runs first. count(*) counts rows, also a row
+that LEFT JOIN filled with NULLs. count(column) skips NULL.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The query of prolific.sql:
 
-DROP TABLE IF EXISTS books;
-CREATE TABLE books (title text, author text, year int);
-INSERT INTO books VALUES
-  (&#x27;No Longer Human&#x27;, &#x27;Osamu Dazai&#x27;, 1948),
-  (&#x27;Kokoro&#x27;, &#x27;Natsume Soseki&#x27;, 1914),
-  (&#x27;Botchan&#x27;, &#x27;Natsume Soseki&#x27;, 1906),
-  (&#x27;I Am a Cat&#x27;, &#x27;Natsume Soseki&#x27;, 1905),
-  (&#x27;Rashomon&#x27;, &#x27;Ryunosuke Akutagawa&#x27;, 1915);
-SELECT author, count(*) FROM books GROUP BY author HAVING count(*) &gt; 1;
+   SELECT a.name, count(*) AS n
+   FROM authors a JOIN books b ON b.author_id = a.id
+   GROUP BY a.name
+   HAVING count(*) &gt; 1;
 
-psql shows one row: Natsume Soseki | 3.
+   One row: Natsume Soseki | 3.
 
-With WHERE year &gt; 1910, Soseki keeps only Kokoro, so no group has more than one book: 0 rows.</pre></details>
+2. No rows. WHERE runs before the groups are made and removes
+   Botchan (1906) and I Am a Cat (1905). Soseki&#x27;s group then
+   holds only Kokoro, and HAVING drops a group of one.
+
+3. 6, 5 and 1948. count(*) counts the six rows. count(year)
+   skips the tale, whose year is NULL. max skips it too.
+
+4. One row, holding 0 and an empty cell: with no GROUP BY the
+   rows are one group, here an empty one. Its count is 0 and
+   its sum is NULL. With GROUP BY author_id: no rows at all,
+   because no row is left to start a group.
+
+5.         name         | n | books
+   ---------------------+---+-------
+    Natsume Soseki      | 3 |     3
+    Osamu Dazai         | 1 |     1
+    Ryunosuke Akutagawa | 1 |     1
+    Yukio Mishima       | 1 |     0
+   (4 rows)
+
+   LEFT JOIN keeps Mishima as one wide row with NULL in every
+   column of books. count(*) counts that row. count(b.id)
+   counts the rows where b.id is not NULL: none. GROUP BY a.id
+   may show a.name, because id is the primary key.
+
+6. SELECT a.name, sum(b.pages) AS pages
+   FROM authors a JOIN books b ON b.author_id = a.id
+   GROUP BY a.name
+   HAVING sum(b.pages) &gt;= 100
+   ORDER BY pages DESC;
+
+         name      | pages
+   ----------------+-------
+    Natsume Soseki |   894
+    Osamu Dazai    |   177
+   (2 rows)
+
+   Akutagawa&#x27;s 32 pages fail the HAVING. ORDER BY may use the
+   name pages; HAVING may not, so the sum is written again.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which clause makes one answer row for each different value?</p><details><summary>show answer</summary><p>GROUP BY</p></details></div>
-<div class="quiz"><p>Which clause keeps or drops whole groups after counting?</p><details><summary>show answer</summary><p>HAVING</p></details></div>
-<div class="quiz"><p>The values 2, 4 and NULL. What is avg of them, and what is count(*)?</p><details><summary>show answer</summary><p>avg is 3 (NULL is skipped); count(*) is 3 (every row counts).</p></details></div>
+<div class="quiz"><p>A SQL table books has the columns title and author. Why is <code>SELECT author, title FROM books GROUP BY author;</code> refused?</p><details><summary>show answer</summary><p>GROUP BY makes one answer row for each author. An author with several books has several titles, and one row has one cell for them. Every item of the list must be a grouped column or an aggregate such as count(*), so that it has a single value for the group.</p></details></div>
+<div class="quiz"><p>In SQL, why can HAVING use <code>count(*)</code> while WHERE cannot?</p><details><summary>show answer</summary><p>The parts are worked out as FROM, WHERE, GROUP BY, HAVING. WHERE tests single rows before any group exists, so there is nothing to count. HAVING tests each finished group and can use its count or sum.</p></details></div>
+<div class="quiz"><p>A SQL column holds the values 2, 4 and NULL in three rows. What are <code>count(*)</code>, <code>count(column)</code> and <code>avg(column)</code>, and why?</p><details><summary>show answer</summary><p>3, 2 and 3. count(*) counts rows. count(column) and avg skip NULL, so the mean is of 2 and 4 only: the missing value is left out, not counted as zero.</p></details></div>
+<div class="quiz"><p><code>FROM authors a LEFT JOIN books b ON b.author_id = a.id GROUP BY a.id</code> with <code>count(*)</code> shows 1 for an author who has no book. Why, and what gives 0?</p><details><summary>show answer</summary><p>LEFT JOIN keeps that author as one wide row with NULL in the columns of books, and count(*) counts rows. <code>count(b.id)</code> counts only the rows where b.id is not NULL, so it gives 0.</p></details></div>
+<div class="quiz"><p>A WHERE keeps no row at all. How many rows does <code>SELECT count(*) FROM books WHERE ...</code> answer with, and how many when <code>GROUP BY author_id</code> is added?</p><details><summary>show answer</summary><p>One row, holding 0: with no GROUP BY all rows are one group, even an empty one. With GROUP BY the answer has no rows, because a group exists only where a row has that value.</p></details></div>
+<div class="quiz"><p>How can PostgreSQL count the books of each author in a table of a million rows by reading the table only once?</p><details><summary>show answer</summary><p>It keeps a hash table with one entry for each author_id and adds to that entry&#x27;s running count as each row passes, as a Python dictionary of counts does. It never stores the groups as lists of rows.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>WHERE count(*) &gt; 1</code>: PostgreSQL says aggregate functions are not allowed in WHERE. Put the condition in <code>HAVING</code>.</li><li>Selecting <code>title</code> while grouping by <code>author</code>: the error says title must appear in the GROUP BY clause or be used in an aggregate function. Group by it too, or leave it out.</li><li>Writing <code>count(column)</code> when you meant <code>count(*)</code>: rows with NULL in that column are not counted. Use <code>count(*)</code> to count rows.</li></ul>
+<ul><li><code>WHERE count(*) &gt; 1</code>. The server answers <code>aggregate functions are not allowed in WHERE</code>, because WHERE runs before the groups exist. A test on a group goes in HAVING.</li><li>A column in the list that is neither grouped nor inside an aggregate. The error says it must appear in the GROUP BY clause or be used in an aggregate function. Decide which you mean: one row for each value of it, or one value folded from the group.</li><li><code>count(*)</code> after a LEFT JOIN to count partners. A row without a partner still counts as one. Count a column of the right table: <code>count(b.id)</code>.</li><li><code>HAVING n &gt; 1</code> with a name from the list. HAVING is worked out before the list, so the name does not exist yet. Write <code>HAVING count(*) &gt; 1</code>.</li><li>A test in HAVING that needs no aggregate, such as <code>HAVING author_id = 1</code>. It works, but every group is built first and most are thrown away. Put it in WHERE, and the rows never reach a group.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An aggregate folds the values of many rows into one value; with no GROUP BY, all the rows are one group and the answer is one row.</li><li>GROUP BY makes one answer row for each different value, so every item of the list must be a grouped column or an aggregate.</li><li>The order is FROM, WHERE, GROUP BY, HAVING, the list, ORDER BY, LIMIT: WHERE removes rows before the groups, HAVING removes groups after.</li><li>Aggregates skip NULL: <code>count(*)</code> counts rows, <code>count(column)</code> counts values.</li><li>The server groups in one pass with a hash table of running totals, as a dictionary of counts does.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: an index, and <code>EXPLAIN</code>, which shows how the database finds your rows.</p><button class="finish" data-id="sql-group-by" data-after="sql-joins"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a query inside a query, so that the answer to one question, such as the average number of pages, can be used in the next.</p><button class="finish" data-id="sql-group-by" data-after="sql-joins"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

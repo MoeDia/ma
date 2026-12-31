@@ -14,16 +14,20 @@
 <p><code>printf</code> prints. A <code>%d</code> in its text is a gap for a whole number, filled by the next argument. <code>\n</code> ends the line, because <code>printf</code> adds no line end by itself. <code>#include &lt;stdio.h&gt;</code> at the top tells the compiler what <code>printf</code> is.</p>
 <p>A compiler that reads the whole file first can find mistakes before anything runs. gcc does so when asked, and in this track you always ask.</p>
 <h2 id="example">example</h2>
-<p>Make the folder for this track and two small files in it:</p>
+<p>Make the folder for this track, and look at two small settings files that are already in your home folder:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/c &amp;&amp; cd ~/code/c
-echo &quot;-std=c23&quot; &gt; compile_flags.txt
-nvim .clang-format</pre></figure>
-<p>Type these four lines into <code>.clang-format</code> and save:</p>
-<figure class="code"><figcaption>text</figcaption><pre>IndentWidth: 4
+cat ~/.config/clangd/config.yaml ~/.clang-format</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre># C files are read as C23, the C the course writes (bool, nullptr).
+If:
+  PathMatch: .*\.[ch]
+CompileFlags:
+  Add: [-std=c23]
+# How a C file is laid out when the editor formats it on save.
+IndentWidth: 4
 BreakBeforeBraces: Linux
 AllowShortFunctionsOnASingleLine: None
 SortIncludes: Never</pre></figure>
-<p>Both files are for clangd, the language server Neovim uses for C. It marks mistakes while you type and formats a C file each time you save. <code>compile_flags.txt</code> tells it which C to expect; without it, clangd marks words of the newest C as errors. <code>.clang-format</code> sets the layout: four spaces a level, a function&#x27;s <code>{</code> on a line of its own, a short function not folded into one line, <code>#include</code> lines left in your order. With it a saved file keeps the layout printed here, so the line numbers in error messages agree. Both files count for this folder and every folder inside it.</p>
+<p>Both files are for clangd, the language server Neovim uses for C. It marks mistakes while you type and formats a C file each time you save. The first file tells it which C to expect in files that end in <code>.c</code> or <code>.h</code>; without it, clangd marks words of the newest C as errors. The second sets the layout: four spaces a level, a function&#x27;s <code>{</code> on a line of its own, a short function not folded into one line, <code>#include</code> lines left in your order. With it a saved file keeps the layout printed here, so the line numbers in error messages agree. <code>.clang-format</code> counts for the folder it is in and every folder inside it, so in your home folder it covers all your C.</p>
 <p>Now <code>nvim hello.c</code>. Type the program by hand:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 

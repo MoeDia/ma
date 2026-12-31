@@ -2,70 +2,198 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua in Neovim: autocommands and commands</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua in Neovim: autocommands and commands</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is <code>vim.o.shiftwidth = 2</code> the same as? <span class="from">· <a href="lua-nvim-options-keymaps.html">Lua in Neovim: options and keymaps</a></span></p><details><summary>show answer</summary><p><code>:set shiftwidth=2</code></p></details></div><div class="quiz"><p>What do the <code>%</code> and the <code>g</code> do in Neovim&#x27;s <code>:%s/old/new/g</code>, and what happens when each is left out? <span class="from">· <a href="nvim-search-replace.html">Find and change across a file</a></span></p><details><summary>show answer</summary><p><code>%</code> is the range &quot;every line&quot;; without it the command works on the cursor&#x27;s line only. <code>g</code> is the flag &quot;every match on a line&quot;; without it only the first match on each line is replaced.</p></details></div><div class="quiz"><p>In a bash function, what is the difference between <code>return 1</code> and <code>exit 1</code>? <span class="from">· <a href="bash-functions-args.html">A function in a script, with arguments</a></span></p><details><summary>show answer</summary><p><code>return 1</code> ends the function with code 1 and the script goes on after the call. <code>exit 1</code> ends the whole process, so inside a function it stops the script at once.</p></details></div><h2 id="idea">idea</h2>
-<p>Some things should happen by themselves: when a file is saved, when a window opens, when a file of some type is loaded. Neovim calls those moments events, and a function can wait for one.</p>
-<p class="term"><dfn>Neovim autocommand</dfn> a function Neovim calls each time an event happens, made with <code>nvim_create_autocmd</code>.</p>
-<p>The first argument is the event, such as <code>BufWritePre</code> (just before a file is saved), <code>FileType</code>, or <code>User</code>, which only your own code fires. The second is a table: <code>pattern</code> says which files or names, <code>callback</code> is the function. Neovim hands the function one table about the event, with fields such as <code>ev.match</code>, <code>ev.file</code> and <code>ev.buf</code>.</p>
-<p class="term"><dfn>augroup</dfn> a named bucket of autocommands; making it again with <code>clear = true</code> empties it first, so nothing runs twice.</p>
-<p>Without a group, loading the same file twice would add the callback twice, and it would then run twice.</p>
-<p class="term"><dfn>Neovim user command</dfn> a colon command of your own, made with <code>nvim_create_user_command</code>; its name starts with a capital letter.</p>
-<p><code>nargs = 1</code> means the command takes one word. Its function receives a table; <code>o.args</code> is the text typed after the name.</p>
-<p class="term"><dfn>API</dfn> the functions a program offers for other code to call.</p>
-<p>These calls are Neovim&#x27;s API, under <code>vim.api</code>. They exist only inside Neovim, so these files run with <code>nvim -l</code>, not with <code>lua</code>. Keep the real work in a module&#x27;s function and let the autocommand or command only call it; the next lesson&#x27;s plugin is built that way. See <code>:help nvim_create_autocmd()</code> and <code>:help autocmd-events</code>.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Lua in Neovim: autocommands and commands</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Neovim&#x27;s Lua, a key is bound with <code>vim.keymap.set(&quot;n&quot;, &quot;&lt;leader&gt;c&quot;, function() n = n + 1 end)</code>, where <code>n</code> is a local of the file. The file finished running long ago. Why can pressing the key still change <code>n</code>? <span class="from">· <a href="lua-nvim-options-keymaps.html">Lua in Neovim: options and keymaps</a></span></p><details><summary>show answer</summary><p>The function is a closure: it keeps the local <code>n</code> it was written next to as an upvalue. Neovim stored the function in its keymap table and calls it at every press, so the function and its <code>n</code> live as long as the entry does, long after the file&#x27;s last line ran.</p></details></div><div class="quiz"><p>After a failed <code>git merge</code>, a file holds lines that begin with <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>|||||||</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. In Neovim, <code>:g/^[&lt;|=&gt;]\{7}/d</code> removes them. When is that the right repair, and when is it not? <span class="from">· <a href="proj-diary.html">Project: a diary on a branch</a></span></p><details><summary>show answer</summary><p>It is right when the text of both sides should stay, in the order git wrote it, as with two diary entries. It only deletes the marker lines. When one side must go or the answer is a new text, the lines between the markers must be edited by hand.</p></details></div><div class="quiz"><p>A bash script holds <code>dir=backup</code> and later <code>rm -r &quot;$dri/old&quot;</code>, with the name mistyped. What does <code>rm</code> receive without <code>set -u</code>, and what happens with it? <span class="from">· <a href="bash-strict-mode.html">A script that stops at the first failure</a></span></p><details><summary>show answer</summary><p>Without it, <code>$dri</code> is empty text, so rm receives <code>/old</code>, a path at the top of the tree. With <code>set -u</code>, bash stops the script at that line with &quot;dri: unbound variable&quot; before rm starts.</p></details></div><h2 id="idea">idea</h2>
+<p>A key runs your function when you press it. That covers what you remember to do. It does not cover what should happen every time, without you: tidy a file before each save, set the indent whenever a Lua file opens, redraw a status line when a server attaches. For those you would have to stand watch. Neovim can watch for you, because it already announces what it does.</p>
+<p class="term"><dfn>event</dfn> a named moment in Neovim&#x27;s work. <code>BufWritePre</code> comes before a buffer is written to its file, <code>BufWritePost</code> after it, <code>FileType</code> when a buffer&#x27;s kind of file becomes known. <code>:help autocmd-events</code> lists them all.</p>
+<p class="term"><dfn>autocommand</dfn> a function that Neovim calls each time an event happens. <code>vim.api.nvim_create_autocmd(event, options)</code> makes one. In the options, <code>pattern</code> narrows it to some files and <code>callback</code> is the function.</p>
+<p>So an autocommand is the keymap of the last lesson with one part changed. There the entry said: on these keys, call this function. Here it says: on this event, call this function. Neovim keeps the entries in a table for each event and walks through it when the event comes. The callback gets one argument, a table about the event, with fields such as <code>file</code> and <code>buf</code>.</p>
+<p>There is a third way to be called: by name.</p>
+<p class="term"><dfn>user command</dfn> a colon command of your own. <code>vim.api.nvim_create_user_command(name, action, options)</code> makes one, and the name must begin with a capital letter, which keeps it apart from Neovim&#x27;s own commands.</p>
+<p>Key, event, name: three tables in Neovim, and each entry holds a function of yours. The work itself belongs in one plain function. The key, the autocommand and the command are three thin ways to reach it.</p>
+<p>One more word is needed, because entries pile up.</p>
+<p class="term"><dfn>augroup</dfn> a named group of autocommands. Making the group again with <code>clear = true</code> removes what it held, so a file that runs twice does not leave every autocommand in the table twice.</p>
+<p><code>vim.api</code> is Neovim&#x27;s API: the functions it offers for other code to call. Their names all begin with <code>nvim_</code>, and <code>:help</code> knows each one with brackets: <code>:help nvim_create_autocmd()</code>.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/lua</code>, open <code>nvim events.lua</code> and type:</p>
-<figure class="code"><figcaption>lua</figcaption><pre>local group = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })
-vim.api.nvim_create_autocmd(&quot;User&quot;, {
+<p>The job: cut the spaces at the ends of lines, before every save of a text file. In <code>~/code/lua</code>, write <code>events.lua</code>. The last lines play the user: they open two files, fill them and save.</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local function trim()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for i, line in ipairs(lines) do
+    lines[i] = line:gsub(&quot;%s+$&quot;, &quot;&quot;)
+  end
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+end
+
+local group = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })
+
+vim.api.nvim_create_autocmd(&quot;BufWritePre&quot;, {
   group = group,
-  pattern = &quot;Ping&quot;,
+  pattern = &quot;*.txt&quot;,
   callback = function(ev)
-    print(&quot;got &quot; .. ev.match)
+    print(&quot;before the write: &quot; .. ev.file .. &quot;, buffer &quot; .. ev.buf)
+    trim()
   end,
 })
-vim.api.nvim_create_user_command(&quot;Hello&quot;, function(o)
-  print(&quot;hello &quot; .. o.args)
-end, { nargs = 1 })
-vim.api.nvim_exec_autocmds(&quot;User&quot;, { pattern = &quot;Ping&quot; })
-vim.cmd(&quot;Hello world&quot;)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>nvim --clean -l events.lua 2&gt;&amp;1</pre></figure>
+
+vim.api.nvim_create_user_command(&quot;Trim&quot;, trim, { desc = &quot;cut spaces&quot; })
+
+vim.cmd(&quot;edit log.txt&quot;)
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { &quot;tea   &quot;, &quot;bread &quot; })
+vim.cmd(&quot;silent write&quot;)
+
+vim.cmd(&quot;edit log.md&quot;)
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { &quot;tea   &quot;, &quot;bread &quot; })
+vim.cmd(&quot;silent write&quot;)
+vim.cmd(&quot;Trim&quot;)
+print(&quot;[&quot; .. vim.api.nvim_get_current_line() .. &quot;]&quot;)</pre></figure>
+<p><code>trim</code> shows what a buffer is to Lua: a list of strings, one for each line. <code>nvim_buf_get_lines(0, 0, -1, false)</code> returns that list. The first <code>0</code> means the current buffer, and <code>0, -1</code> means from the first line to the last. <code>line:gsub(&quot;%s+$&quot;, &quot;&quot;)</code> replaces a piece that fits a pattern: <code>%s+</code> is one or more blanks, and <code>$</code> ties it to the end of the string. Predict what the two files hold afterwards, then run it and look with <code>cat -A</code>, which shows each line&#x27;s end as <code>$</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>nvim --clean -l events.lua
+cat -A log.txt log.md</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>before the write: log.txt, buffer 1
+[tea]
+tea$
+bread$
+tea   $
+bread $</pre></figure>
+<p>One save, one call: the pattern <code>*.txt</code> let the event through for <code>log.txt</code> and held it back for <code>log.md</code>. The callback ran before the write, as <code>Pre</code> says, so the file on the disk never had the spaces. <code>log.md</code> was written with them. <code>:Trim</code> then cleaned the buffer, as the line in brackets shows, but nothing saved after it, and the file kept its spaces: a buffer is not its file.</p>
+<p>Now the case that surprises. A config is run more than once in practice, and a function that sets things up may be called twice. Write <code>twice.lua</code> and predict how many lines it prints:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local function setup()
+  vim.api.nvim_create_autocmd(&quot;User&quot;, {
+    pattern = &quot;Ping&quot;,
+    callback = function(ev)
+      print(&quot;got &quot; .. ev.match)
+    end,
+  })
+end
+
+setup()
+setup()
+vim.api.nvim_exec_autocmds(&quot;User&quot;, { pattern = &quot;Ping&quot; })</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>nvim --clean -l twice.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>got Ping
-hello world</pre></figure>
-<p><code>nvim_exec_autocmds</code> fires the event by hand; <code>vim.cmd</code> runs a colon command. To see what waits on an event in the real editor, type <code>:autocmd BufWritePre</code> inside Neovim. This PC&#x27;s config formats code on save, so you will find an entry there.</p>
+got Ping</pre></figure>
+<p>One event, two lines. <code>User</code> is an event that Neovim never fires itself. It is there for code to fire by hand with <code>nvim_exec_autocmds</code>, under a name of its choosing in <code>pattern</code>. Each <code>setup()</code> added an entry, and Neovim called both. With a save in place of a print, every save would do its work twice. The exercise repairs it.</p>
+<h2 id="deeper">deeper</h2>
+<p>What Neovim does when you type <code>:w</code> in a text file, with the example&#x27;s entry in place:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> :w
+  |
+  v
+ event BufWritePre -----&gt; table of entries for BufWritePre
+  |                        group    pattern   callback
+  |                        Conform  *         format on save  &lt;- called
+  |                        mine     *.txt     your function   &lt;- called
+  v
+ the buffer&#x27;s lines are written to the file
+  |
+  v
+ event BufWritePost ----&gt; its entries, in the order they were made
+  |
+  v
+ &quot;log.txt&quot; 2L, 10B written</pre></figure>
+<p>Every entry whose pattern fits is called, in the order the entries were made, and each is handed a table like this one, printed with <code>vim.inspect</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>{
+  buf = 1,
+  event = &quot;BufWritePre&quot;,
+  file = &quot;log.txt&quot;,
+  group = 26,
+  id = 43,
+  match = &quot;/home/you/code/lua/log.txt&quot;,
+  win = 1000
+}</pre></figure>
+<p><code>match</code> is what the pattern was tested against. For file events that is the full path, and for <code>FileType</code> it is the kind of file, such as <code>lua</code>. <code>buf</code> is the buffer&#x27;s number from <code>:ls</code>. Because the callback is a closure, it also has every local of the file that made it.</p>
+<p>The first row of the picture is real. In your editor, <code>:autocmd BufWritePre</code> lists an entry in the group <code>Conform</code> with the words <code>[Format on save]</code>: that is all &quot;format on save&quot; is. <code>:autocmd LspAttach</code> shows the status line waiting for a server, to draw its <code>LSP +</code>. A running Neovim with your config holds about 330 such entries, and most of what feels built in is one of them. <code>FileType</code> entries are how a Python buffer gets a shift width of 4 while a text buffer keeps the global value.</p>
+<p>An error inside a callback does not stop the rest. Neovim prints <code>Error in BufWritePre Autocommands</code> with the Lua message and the line, goes on to the next entry, and then writes the file. That is the right order for an editor, and it means a broken callback can fail at every save without stopping you, so read the message once.</p>
+<p>This is the idea of <code>trap</code> from the lesson on bash&#x27;s strict mode, made general. There, bash called your commands on one event, the script&#x27;s end. Here a program with hundreds of events lets you put a function on any of them.</p>
+<p>Two limits. A callback runs inside the editor, and nothing else happens until it returns: a slow one makes every save slow. And a callback that changes the buffer inside an event about changes can set off itself. Keep callbacks short, and let them call a function that does one thing.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, predict: a file makes a group, one autocommand in it on <code>User</code> with pattern <code>X</code> that prints <code>x</code>, and fires the event once. How many times does <code>x</code> print? Write the three lines and run them.</p>
-<p>Then write <code>cmds.lua</code>. Make an augroup <code>&quot;mine&quot;</code>. In it, an autocommand on the <code>User</code> event with pattern <code>&quot;Saved&quot;</code> whose callback prints <code>saved</code>. Make the user command <code>Greet</code> with <code>nargs = 1</code> that prints <code>&quot;hi &quot; .. o.args</code>. Fire the event with <code>vim.api.nvim_exec_autocmds</code>, then run <code>vim.cmd(&quot;Greet ada&quot;)</code>. Run it with <code>nvim --clean -l cmds.lua 2&gt;&amp;1</code>.</p>
-<p>Last, fire the event twice. Does <code>saved</code> print twice? Then what does <code>clear = true</code> protect you from?</p>
-<details class="hint"><summary>show hint</summary><pre>The autocommand: `vim.api.nvim_create_autocmd(&quot;User&quot;, { group = g, pattern = &quot;Saved&quot;, callback = function() print(&quot;saved&quot;) end })`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The warm-up prints x once: one event, one call.
+<ol><li>Predict: in <code>twice.lua</code>, the first line of <code>setup</code> becomes <code>local group = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })</code>, and the autocommand gets <code>group = group</code>. How many lines print now? Do it and run.</li><li>Change one thing: <code>clear = false</code>. Predict, run, and put <code>true</code> back.</li><li>Add an autocommand to the group, inside <code>setup</code>: on <code>FileType</code> with the pattern <code>&quot;lua&quot;</code>, its callback sets <code>vim.bo.shiftwidth = 2</code> and prints <code>&quot;a &quot; .. ev.match .. &quot; file: &quot; .. ev.file</code>. After the lines that fire <code>Ping</code>, add <code>vim.cmd(&quot;edit x.lua&quot;)</code> and a print of <code>vim.bo.filetype</code> and <code>vim.bo.shiftwidth</code>, then the same two lines for <code>x.txt</code>. Predict the output. The two files are never written, so none appears on the disk.</li><li>Make a user command <code>Greet</code> that takes one word and prints <code>&quot;hi &quot;</code> and the word: give it the options <code>{ nargs = 1 }</code>, and read the word as <code>o.args</code> in a function with one parameter <code>o</code>. Run it with <code>vim.cmd(&quot;Greet you&quot;)</code>.</li><li>Predict what each of these prints, then add them: <code>print(pcall(vim.cmd, &quot;Greet&quot;))</code> and <code>print(pcall(vim.api.nvim_create_user_command, &quot;greet&quot;, print, {}))</code>.</li><li>In your real editor, type <code>:autocmd BufWritePre</code>. Which group and which words in square brackets do you find? Then type <code>:lua vim.api.nvim_create_user_command(&quot;Hi&quot;, function() print(&quot;hi&quot;) end, {})</code> and <code>:Hi</code>. Close Neovim, open it, and type <code>:Hi</code> again. What happens, and why?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, clear = false makes the group if it is missing and
+otherwise leaves it as it is. For step 5, pcall returns false and
+the message when the call raises an error. For step 6, ask when
+the line ran and where it was written down.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One line: got Ping. The second setup() made the group again
+   with clear = true, which removed the first entry before the
+   new one was added.
 
-cmds.lua:
+2. Two lines again. The group exists, nothing is removed, and
+   the second entry is added beside the first. A group helps
+   only when it is cleared.
 
-local g = vim.api.nvim_create_augroup(&quot;mine&quot;, { clear = true })
-vim.api.nvim_create_autocmd(&quot;User&quot;, {
-  group = g,
-  pattern = &quot;Saved&quot;,
-  callback = function()
-    print(&quot;saved&quot;)
-  end,
-})
-vim.api.nvim_create_user_command(&quot;Greet&quot;, function(o)
-  print(&quot;hi &quot; .. o.args)
-end, { nargs = 1 })
-vim.api.nvim_exec_autocmds(&quot;User&quot;, { pattern = &quot;Saved&quot; })
-vim.cmd(&quot;Greet ada&quot;)
+3. and 4. The file, twice.lua:
 
-It prints:
-saved
-hi ada
+   local function setup()
+     local group = vim.api.nvim_create_augroup(&quot;mine&quot;,
+       { clear = true })
+     vim.api.nvim_create_autocmd(&quot;User&quot;, {
+       group = group,
+       pattern = &quot;Ping&quot;,
+       callback = function(ev)
+         print(&quot;got &quot; .. ev.match)
+       end,
+     })
+     vim.api.nvim_create_autocmd(&quot;FileType&quot;, {
+       group = group,
+       pattern = &quot;lua&quot;,
+       callback = function(ev)
+         vim.bo.shiftwidth = 2
+         print(&quot;a &quot; .. ev.match .. &quot; file: &quot; .. ev.file)
+       end,
+     })
+   end
 
-Firing the event twice prints saved twice: two events, two calls. That is right. clear = true matters only when the group is made again, for example when you reload the file: it removes the old autocommands first, so the callback is not added a second time.</pre></details>
+   setup()
+   setup()
+   vim.api.nvim_exec_autocmds(&quot;User&quot;, { pattern = &quot;Ping&quot; })
+
+   vim.cmd(&quot;edit x.lua&quot;)
+   print(vim.bo.filetype, vim.bo.shiftwidth)
+   vim.cmd(&quot;edit x.txt&quot;)
+   print(vim.bo.filetype, vim.bo.shiftwidth)
+
+   vim.api.nvim_create_user_command(&quot;Greet&quot;, function(o)
+     print(&quot;hi &quot; .. o.args)
+   end, { nargs = 1 })
+   vim.cmd(&quot;Greet you&quot;)
+
+   It prints:
+
+   got Ping
+   a lua file: x.lua
+   lua 2
+   text 8
+   hi you
+
+   Opening x.lua fired FileType with the match lua, and the
+   callback set that buffer&#x27;s shift width. x.txt is of the kind
+   text, the pattern did not fit, and its buffer kept Neovim&#x27;s
+   default of 8.
+
+5. Two lines, each wider than this box:
+
+   false [string &quot;?&quot;]:480: nvim_exec2(), line 1: Vim:E471:
+   Argument required: Greet
+   false Invalid command name (must start with uppercase):
+   &#x27;greet&#x27;
+
+   With nargs = 1 the command insists on its one word. And a
+   name in small letters is refused when the command is made.
+
+6. The group Conform, with [Format on save]. When a language
+   server is attached there is a second entry, made by Neovim
+   for the server. :Hi prints hi. After a restart, :Hi gives
+   E492: Not an editor command: Hi. The :lua line ran in that
+   one editor and was written nowhere. To keep a command, its
+   line must be in init.lua, which runs at every start.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>clear = true</code> do?</p><details><summary>show answer</summary><p>It empties the group before it is filled again, so reloading a file does not add every autocommand twice.</p></details></div>
-<div class="quiz"><p>What is passed to an autocommand&#x27;s callback?</p><details><summary>show answer</summary><p>One table about the event, with fields such as <code>match</code>, <code>file</code> and <code>buf</code>.</p></details></div>
-<div class="quiz"><p>How must a user command&#x27;s name start?</p><details><summary>show answer</summary><p>With a capital letter.</p></details></div>
+<div class="quiz"><p>A Neovim config makes an autocommand on <code>BufWritePre</code> with no group. The config file is run a second time in the same session. What happens at the next save, and what prevents it?</p><details><summary>show answer</summary><p>The callback runs twice, because the second run added a second entry beside the first. Putting the autocommand in an augroup made with <code>clear = true</code> prevents it: making the group again removes its old entries first.</p></details></div>
+<div class="quiz"><p>In Neovim, a keymap, an autocommand and a user command can all run the same Lua function. What differs between the three?</p><details><summary>show answer</summary><p>Only what sets the call off. A keymap calls the function when its keys are pressed, an autocommand when its event happens, a user command when its name is typed after a colon. Each is an entry in one of Neovim&#x27;s tables that holds the function.</p></details></div>
+<div class="quiz"><p>A Neovim autocommand on <code>BufWritePre</code> removes the spaces at line ends. Why does the saved file never contain them, although the user typed them into the buffer?</p><details><summary>show answer</summary><p><code>BufWritePre</code> is announced before the buffer is written. The callback changes the buffer&#x27;s lines first, and then Neovim writes the buffer, already changed, to the file. On <code>BufWritePost</code> the file would have been written with the spaces.</p></details></div>
+<div class="quiz"><p>An autocommand in Neovim is made with <code>pattern = &quot;*.txt&quot;</code> on a file event. The user saves <code>notes.md</code>. Is the callback called? What is the pattern compared with?</p><details><summary>show answer</summary><p>No. For file events the pattern is compared with the file&#x27;s name, and <code>notes.md</code> does not fit <code>*.txt</code>. For other events the pattern means something else: for <code>FileType</code> it is the kind of file, such as <code>lua</code>.</p></details></div>
+<div class="quiz"><p>In a running Neovim, a user command is made by typing a <code>:lua</code> line, and it works. After a restart it is gone. Why, and where must the line go?</p><details><summary>show answer</summary><p>A typed <code>:lua</code> line runs once in that editor and is stored nowhere. The table of commands is rebuilt at every start from what the config runs. The line belongs in <code>init.lua</code>, or in a module that <code>init.lua</code> requires.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Leaving out the group, or making it with <code>clear = false</code>. Reloading the file runs every callback twice. Always use a group with <code>clear = true</code>.</li><li>Naming a user command in lower case. Neovim refuses it: the name must start with a capital letter.</li><li>Forgetting <code>nargs</code>. The command then refuses any argument. Set <code>nargs = 1</code>, or <code>&quot;*&quot;</code> for any number.</li></ul>
+<ul><li>Making autocommands without a group, or with <code>clear = false</code>. Each further run of the file adds every entry again, and the work is done twice, then three times.</li><li>Using <code>BufWritePost</code> to change what is saved. The file is on the disk by then. The change stays in the buffer and marks it as changed again. Use <code>BufWritePre</code>.</li><li>Doing slow work in a callback. The editor waits for it at every event. Keep callbacks short.</li><li>Naming a user command in small letters. Neovim refuses the name: it must begin with a capital.</li><li>Forgetting <code>nargs</code>. Without it the command takes no argument and answers a word with <code>E488: Trailing characters</code>. Use <code>nargs = 1</code>, or <code>&quot;*&quot;</code> for any number of words.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An autocommand is an entry in a table: on this event, for files that fit this pattern, call this function.</li><li>The callback gets a table about the event: <code>file</code>, <code>buf</code>, <code>match</code> and more.</li><li>An augroup made with <code>clear = true</code> keeps a file that runs twice from adding its autocommands twice.</li><li>A user command is a function reached by a name with a capital letter; <code>o.args</code> holds what was typed after it.</li><li>Put the work in one plain function; keys, events and commands only call it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a small Neovim plugin of your own, tested without a screen.</p><button class="finish" data-id="lua-nvim-autocmds-commands" data-after="lua-nvim-options-keymaps"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: you put this to work in a plugin of your own, a Lua module that Neovim finds on its runtime path and that you test without the editor.</p><button class="finish" data-id="lua-nvim-autocmds-commands" data-after="lua-nvim-options-keymaps"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

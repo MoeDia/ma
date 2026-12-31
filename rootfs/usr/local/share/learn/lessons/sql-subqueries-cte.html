@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A question inside a question</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>A question inside a question</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A SQL table books has the columns title and author. Why is <code>SELECT author, title FROM books GROUP BY author;</code> refused? <span class="from">· <a href="sql-group-by.html">&quot;GROUP BY: one row for each group&quot;</a></span></p><details><summary>show answer</summary><p>GROUP BY makes one answer row for each author. An author with several books has several titles, and one row has one cell for them. Every item of the list must be a grouped column or an aggregate such as count(*), so that it has a single value for the group.</p></details></div><div class="quiz"><p>In SQL you run <code>DELETE FROM reading;</code> with no WHERE. What happens, and which habit protects you from doing it by mistake? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>Every row is removed, and the server does not ask first: with no WHERE every row passes. Write the WHERE in a SELECT first, look at the rows it finds, and only then use that same WHERE in the DELETE.</p></details></div><div class="quiz"><p>In Lua, <code>io.open(&quot;nothing.txt&quot;)</code> on a missing file does not raise an error. What does it do, and what does that say about how Lua treats failures? <span class="from">· <a href="lua-errors-pcall.html">Lua errors and pcall</a></span></p><details><summary>show answer</summary><p>It returns <code>nil</code> and a message. Failures a correct program must expect are returned as <code>nil</code> for the caller to test. <code>error</code> is for a program that is wrong or cannot go on. <code>assert(io.open(name))</code> turns the first kind into the second.</p></details></div><h2 id="idea">idea</h2>
+<p>Which books are longer than the average book? That is two questions: what is the average, and which books lie above it. The direct way, <code>WHERE pages &gt; avg(pages)</code>, is refused, as the last lesson said: WHERE runs before anything is added up. You could ask for the average, read 199.83 from the screen, and type it into a second query. But a number typed in is a copy, and it is wrong after the next INSERT.</p>
+<p>The way out comes from the first SQL lesson: the answer to a query is a table. So a query can stand inside another one, and the outer query uses the answer of the inner.</p>
+<p class="term"><dfn>subquery</dfn> a SELECT in round brackets inside another statement. The server uses its answer, a table, in the place where the brackets stand. That table exists only while the one statement runs.</p>
+<p>The shape of the answer decides where a subquery may stand. One row with one column is a value, and may stand wherever a value may: <code>pages &gt; (SELECT avg(pages) FROM books)</code>. One column of many rows is a list for IN: <code>id IN (SELECT author_id FROM books)</code>. Any shape at all may stand in FROM as a table, with a short name after it.</p>
+<p class="term"><dfn>EXISTS</dfn> <code>EXISTS (subquery)</code> is true when the subquery answers with at least one row. What the rows hold does not matter, so the list is often written <code>SELECT 1</code>.</p>
+<p class="term"><dfn>correlated subquery</dfn> a subquery that uses a column of the row the outer query is looking at. Its answer differs from row to row, so it is worked out again for each outer row, like a function called in a loop with the row as its argument.</p>
+<p class="term"><dfn>WITH</dfn> <code>WITH name AS (subquery) SELECT ...</code>: gives a subquery a name before the main query, which then uses the name like a table. The name lasts for that one statement.</p>
+<p>A query with brackets is read from the inside out: the innermost SELECT first, because the outer one reads its answer. WITH turns that round. The steps stand in the order you think them, top to bottom, each with a name.</p>
+<h2 id="example">example</h2>
+<p>Start with the tables of the last lesson, fresh:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f group.sql
+psql</pre></figure>
+<p>The books above the average. Guess how many of the six there are:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title, pages FROM books
+WHERE pages &gt; (SELECT avg(pages) FROM books)
+ORDER BY pages DESC;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>   title    | pages
+------------+-------
+ I Am a Cat |   470
+ Kokoro     |   248
+(2 rows)</pre></figure>
+<p>The brackets hold a whole query with one answer, 199.83. The outer WHERE then tests each book against it. Add a long book, and the same statement moves the line by itself.</p>
+<p>Now the case that surprises. Which authors have no book? One list holds every <code>author_id</code> in use, and Mishima&#x27;s id, 4, is not in it:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT name FROM authors
+WHERE id NOT IN (SELECT author_id FROM books);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> name
+------
+(0 rows)</pre></figure>
+<p>Nobody. The list is 1, 1, 1, 2, 3 and the tale&#x27;s NULL. <code>4 NOT IN (...)</code> means: 4 differs from every value of the list. Whether 4 differs from a value that is not known is unknown, so the whole test is unknown, and WHERE keeps only true. One NULL in the list empties the answer of every NOT IN. EXISTS asks a question that has no such hole:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT name FROM authors a
+WHERE NOT EXISTS (SELECT 1 FROM books b WHERE b.author_id = a.id);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>     name
+---------------
+ Yukio Mishima
+(1 row)</pre></figure>
+<p>The subquery names <code>a.id</code>, a column of the outer row: it is correlated. For each author it asks &quot;is there a book with this author&#x27;s id?&quot;, and a row is there or it is not. The tale&#x27;s NULL matches no author and does no harm.</p>
+<p>Last, a question GROUP BY alone cannot answer: the longest book of each author. <code>max(pages)</code> gives the number for each group, but the title beside it is refused, as you saw. Two steps do it: first the largest number for each author, then the books that have that number. Leave psql with <code>\q</code> and save this as <code>longest.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>WITH longest AS (
+  SELECT author_id, max(pages) AS pages
+  FROM books
+  GROUP BY author_id
+)
+SELECT a.name, b.title, b.pages
+FROM longest l
+JOIN books b ON b.author_id = l.author_id AND b.pages = l.pages
+JOIN authors a ON a.id = b.author_id
+ORDER BY b.pages DESC;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>psql -q -f longest.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>        name         |      title      | pages
+---------------------+-----------------+-------
+ Natsume Soseki      | I Am a Cat      |   470
+ Osamu Dazai         | No Longer Human |   177
+ Ryunosuke Akutagawa | Rashomon        |    32
+(3 rows)</pre></figure>
+<p><code>longest</code> is a table of four rows: an author&#x27;s id and a number of pages. The main query joins <code>books</code> to it on both columns, which keeps the book that has its author&#x27;s largest number. The fourth row is the tale&#x27;s group, with a NULL id. It joins to nothing, so the tale is not in the answer.</p>
+<h2 id="deeper">deeper</h2>
+<p>The shape of the inner answer, and the place it fits:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the inner query answers with      it may stand
+
+ one row, one column    199.83     where a value may stand:
+                                   pages &gt; ( ... )
+
+ one column, many rows  1          after IN:
+                        2          id IN ( ... )
+                        3
+
+ rows and columns       1 | 470    in FROM with a name, or
+                        2 | 177    named ahead by WITH
+                        3 |  32
+
+ any rows, or none      yes / no   after EXISTS</pre></figure>
+<p>The server checks the shape as it runs. A subquery used as a value must give one row:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT title FROM books
+WHERE year = (SELECT year FROM books WHERE author_id = 1);</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>ERROR:  more than one row returned by a subquery used as an expression</pre></figure>
+<p>Author 1 has three books, so three years came back where one value was wanted. When such a subquery gives no row at all, the value is NULL, the comparison is unknown, and the outer query quietly keeps nothing.</p>
+<p>Names are looked up from the inside out, like the scopes of nested functions in Python. A subquery may use the tables of the query around it; that is what makes it correlated. The outer query sees nothing of the inner one except the columns of its answer. A name is tried in the inner tables first, so give every table a short name and write <code>b.author_id = a.id</code> in full. With a bare <code>author_id = id</code>, both names mean columns of <code>books</code>.</p>
+<p>&quot;Once for each outer row&quot; says what the answer must be, as &quot;every pair&quot; did for a join. Put <code>EXPLAIN (COSTS OFF)</code> before the NOT EXISTS query:</p>
+<figure class="code"><figcaption>output</figcaption><pre>            QUERY PLAN
+-----------------------------------
+ Hash Right Anti Join
+   Hash Cond: (b.author_id = a.id)
+   -&gt;  Seq Scan on books b
+   -&gt;  Hash
+         -&gt;  Seq Scan on authors a
+(5 rows)</pre></figure>
+<p>No query is run for each author. The server reads <code>authors</code> into a hash table, reads <code>books</code> once, and keeps the authors that no book matched: an anti join. It is the hash join you know, keeping the rows that found no partner. You described the rows, and the server chose the way.</p>
+<p>A name made by WITH is gone when its statement ends. <code>SELECT * FROM longest;</code> as a statement of its own answers <code>relation &quot;longest&quot; does not exist</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in psql, with the tables of <code>group.sql</code>.</p>
+<ol><li>Predict the title: <code>SELECT title FROM books WHERE year = (SELECT min(year) FROM books);</code></li><li>Predict, then change one thing: <code>min</code> becomes <code>max</code>. Does the tale, whose year is NULL, disturb either answer?</li><li>Write the query twice, once with IN and once with EXISTS: the names of the authors who have a book from before 1910.</li><li>Predict which books this keeps. Soseki&#x27;s three have 248, 176 and 470 pages; every other author has one book.</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT b.title, b.pages FROM books b
+WHERE b.pages &gt; (SELECT avg(pages) FROM books
+                 WHERE author_id = b.author_id);</pre></figure>
+<ol start="5"><li>Predict the answer of this statement, in which one name is used twice. The four sums are 894, 177, 32 and 96.</li></ol>
+<figure class="code"><figcaption>sql</figcaption><pre>WITH totals AS (
+  SELECT author_id, sum(pages) AS pages
+  FROM books GROUP BY author_id
+)
+SELECT author_id, pages FROM totals
+WHERE pages &gt; (SELECT avg(pages) FROM totals);</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>Work out the innermost brackets first and write their answer
+down: one value, a list, or a small table. Then read the outer
+query with that answer in place of the brackets. In step 4 the
+brackets have a different answer for each book.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. I Am a Cat. The brackets answer 1905, and the outer query
+   keeps the book of that year.
+
+2. No Longer Human, from 1948. The tale disturbs neither: min
+   and max skip NULL, and in the outer WHERE the tale&#x27;s own
+   test is unknown.
+
+3. SELECT name FROM authors
+   WHERE id IN (SELECT author_id FROM books WHERE year &lt; 1910);
+
+   SELECT name FROM authors a
+   WHERE EXISTS (SELECT 1 FROM books b
+                 WHERE b.author_id = a.id AND b.year &lt; 1910);
+
+   Both answer Natsume Soseki. IN without NOT is safe with a
+   NULL in the list: a value that is in the list is found, and
+   for any other the test is unknown, which WHERE drops, as it
+   would drop false.
+
+4. One row: I Am a Cat, 470. The subquery is correlated, so
+   each book is tested against its own author&#x27;s mean. For
+   Soseki that is 298, and only 470 is above it. A book that
+   is its author&#x27;s only book equals the mean and is not above
+   it. For the tale, author_id = NULL matches no row, the mean
+   of no rows is NULL, and the test is unknown.
+
+5.  author_id | pages
+   -----------+-------
+            1 |   894
+   (1 row)
+
+   totals has four rows. Their mean is 299.75, and only 894 is
+   above it. The name totals is used in FROM and again inside
+   the brackets: a WITH name can be read as often as needed,
+   where a subquery in FROM would have to be written twice.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In SQL, <code>WHERE pages &gt; avg(pages)</code> is refused. How does <code>WHERE pages &gt; (SELECT avg(pages) FROM books)</code> get round that, and why is it better than typing the average in as a number?</p><details><summary>show answer</summary><p>The brackets hold a whole query of their own, which is worked out to one value before the outer WHERE tests any row. Because it is worked out at every run, it follows the table; a typed number is a copy that goes stale with the next change.</p></details></div>
+<div class="quiz"><p><code>SELECT name FROM authors WHERE id NOT IN (SELECT author_id FROM books);</code> answers with no rows, though one author has no book. One book has NULL in author_id. Why is the answer empty, and what should be written?</p><details><summary>show answer</summary><p>NOT IN is true only if the id differs from every value of the list. Compared with the NULL the result is unknown, so the whole test is unknown for every author, and WHERE keeps only true. Write <code>WHERE NOT EXISTS (SELECT 1 FROM books b WHERE b.author_id = a.id)</code>.</p></details></div>
+<div class="quiz"><p>A SQL subquery is used as a value: <code>WHERE author_id = (SELECT id FROM authors WHERE ...)</code>. What happens when the subquery answers with two rows, and what when it answers with none?</p><details><summary>show answer</summary><p>With two rows the statement fails: more than one row returned by a subquery used as an expression. With no row the value is NULL, the comparison is unknown, and the outer query returns nothing without any error.</p></details></div>
+<div class="quiz"><p>What makes a SQL subquery correlated, and what does that change about how it is worked out?</p><details><summary>show answer</summary><p>It uses a column of the row the outer query is looking at, such as <code>b.author_id = a.id</code>. Its answer then depends on that row, so it is worked out again for each outer row, where a plain subquery is worked out once.</p></details></div>
+<div class="quiz"><p>A statement begins <code>WITH totals AS (SELECT ...)</code>. Where can the name totals be used, and what happens to it afterwards?</p><details><summary>show answer</summary><p>Anywhere in that one statement, like a table, and more than once. When the statement ends the name is gone: nothing was stored, and a later <code>SELECT * FROM totals;</code> fails with relation does not exist.</p></details></div>
+<div class="quiz"><p><code>GROUP BY author_id</code> with <code>max(pages)</code> gives the size of each author&#x27;s longest book, but not its title. How do you get the title?</p><details><summary>show answer</summary><p>In two steps. A subquery or WITH makes a table of author_id and the largest number of pages. Then books is joined to that table on both columns, which keeps the book that has its author&#x27;s largest number, title and all.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>NOT IN with a subquery whose column can hold NULL. One NULL makes the test unknown for every row, and the answer is empty with no error. Use NOT EXISTS.</li><li>A subquery as a value that can give several rows, such as an author found by a name that two people share. It works until the day a second row appears. Compare with a key, or use IN.</li><li>Bare column names in a correlated subquery. <code>WHERE author_id = id</code> is read with both names from the inner table, and the test no longer looks at the outer row. Give each table a short name and use it.</li><li>Using a WITH name in the next statement. It is gone, and the server says the relation does not exist. Put the WITH in front of every statement that needs it.</li><li>Brackets nested four deep. Each level is correct, and nobody can read it. Name the steps with WITH, one under the other.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A subquery is a SELECT in brackets whose answer, a table, is used by the statement around it and exists only for that statement.</li><li>The shape decides the place: one value where a value may stand, one column after IN, any table in FROM, any rows after EXISTS.</li><li>A correlated subquery uses the outer row and is worked out for each one; the server is free to do it as a join.</li><li>NOT IN breaks on a NULL in the list; NOT EXISTS does not.</li><li>WITH names a step before the main query, so a long query reads from top to bottom.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: indexes, and EXPLAIN read closely: how the server finds one row among a hundred thousand without reading them all.</p><button class="finish" data-id="sql-subqueries-cte" data-after="sql-group-by"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,57 +2,139 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>pg_dump keeps a copy, psql puts it back</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>pg_dump keeps a copy, psql puts it back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which statement keeps every change since BEGIN? <span class="from">· <a href="sql-transactions.html">&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</a></span></p><details><summary>show answer</summary><p>COMMIT</p></details></div><div class="quiz"><p>An album has many songs, and each song is on one album. Which of the two SQL tables gets the foreign key column, and why can it not be the other one? <span class="from">· <a href="sql-design.html">One fact in one place: designing tables</a></span></p><details><summary>show answer</summary><p>The songs table: each song row has one cell for its one album. An album row would need to hold many song keys, and a cell holds one value.</p></details></div><div class="quiz"><p>In Lua, a string is not a table, yet <code>(&quot;moon&quot;):upper()</code> works. Through what does the lookup of <code>upper</code> go? <span class="from">· <a href="lua-iterators-metatables.html">Lua iterators and metatables</a></span></p><details><summary>show answer</summary><p>Through the metatable that all strings share. Its <code>__index</code> is the table <code>string</code>, so reading the key <code>upper</code> on a string ends at <code>string.upper</code>, and the colon passes the string as the first argument.</p></details></div><h2 id="idea">idea</h2>
-<p><code>pg_dump</code> writes a database, or with <code>-t</code> one table, as a file of SQL: the <code>CREATE TABLE</code>, the rows, then the keys. Reading that file with psql makes it all again. <code>createdb</code> makes a new, empty database and <code>dropdb</code> removes one; <code>psql -d</code> chooses which database to talk to. Inside psql, <code>\!</code> runs the rest of the line in the shell, so the example stays in one psql.</p>
-<p class="term"><dfn>pg_dump</dfn> pg_dump -t table -f file.sql: the table, written as SQL into a file.</p>
-<p class="term"><dfn>restore</dfn> psql -d database -f file.sql: run a dump to make its tables again.</p>
-<p>A backup you never put back is a hope, not a backup. Restoring into a new database is the proof.</p>
-<p>The file holds the table as it was the moment <code>pg_dump</code> began, even if rows change while it writes: it reads inside one transaction. Near the top come <code>SET</code> lines that make the restore act the same everywhere. A <code>\restrict</code> line opens the file and <code>\unrestrict</code> ends it: between them, psql obeys no other backslash command. The rows come as one <code>COPY</code>, much faster than an <code>INSERT</code> for each, and the primary key is added after them.</p>
-<p><code>pg_dump -Fc</code> writes a compressed file instead, read back by <code>pg_restore</code>. The plain SQL file is one you can read in Neovim.</p>
+<main><article><p class="label">programming · 28 min</p><h1>pg_dump keeps a copy, psql puts it back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A program moves money with two SQL UPDATEs, one that takes from an account and one that gives to another. What can go wrong without a transaction, and what does BEGIN ... COMMIT change? <span class="from">· <a href="sql-transactions.html">&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</a></span></p><details><summary>show answer</summary><p>If the program or the PC stops between the two, or the second UPDATE is refused, the first has already been kept: money is gone or made from nothing. Inside one transaction both are kept together at COMMIT, or neither is.</p></details></div><div class="quiz"><p>A table has <code>returned date CHECK (returned &gt;= lent)</code>. A new loan goes in with returned NULL. Does the CHECK refuse it, and why is that what you want? <span class="from">· <a href="proj-lending.html">Project: who has my book</a></span></p><details><summary>show answer</summary><p>No. With a NULL the test is unknown, and a CHECK refuses only what is false. So a loan can be stored before the book is back, and the rule starts to bite at the moment a real date is put in.</p></details></div><div class="quiz"><p>A Neovim plugin is listed in <code>init.lua</code>, yet <code>:Lazy</code> shows it as not loaded after start. How can its keys still work? <span class="from">· <a href="nvim-his-config.html">Your editor&#x27;s config, line by line</a></span></p><details><summary>show answer</summary><p>The plugin manager made the keys at start without loading the plugin. The first press of one of those keys loads the plugin&#x27;s folder and then runs the command. Plugins that are rarely used cost no start-up time that way.</p></details></div><h2 id="idea">idea</h2>
+<p>A transaction guards the data against a crash. It does not guard it against you. A <code>DELETE</code> with a wrong WHERE, committed, is as lasting as any other change, and a dead disk takes everything at once. The cure is the one for your own files: a second copy, made at a known moment, kept apart, and proven by bringing it back.</p>
+<p>But the copy cannot be made with <code>cp</code>. The tables are files under <code>/var/lib/postgresql18</code> that belong to the user <code>postgres</code>. The server changes them while it runs, so files copied one after another would show different moments. And they fit only the same version of PostgreSQL. The way through is the one you always use: ask the server.</p>
+<p class="term"><dfn>pg_dump</dfn> a client program, like psql. It connects, reads one database, and writes a file of SQL statements that build that database again: the tables, their rows, their keys. <code>-f</code> names the file and <code>-t</code> picks a single table.</p>
+<p class="term"><dfn>restore</dfn> bringing data back from a backup. For a dump it means running the file with psql in an empty database.</p>
+<p class="term"><dfn>COPY</dfn> the statement a dump uses to load rows: <code>COPY table (columns) FROM stdin;</code>, then one line for each row with tabs between the values, then a line <code>\.</code> to end. It loads many rows much faster than one INSERT for each.</p>
+<p>A server holds many databases, each a world of its own. <code>createdb name</code> makes an empty one, <code>dropdb name</code> removes one with all it holds, and <code>psql -d name</code> connects to it. So a dump can be tried out beside the real data, without touching it.</p>
+<p>A dump you have never restored is a hope. The proof is a second database, built from nothing but the file, that answers your queries as the first one does.</p>
 <h2 id="example">example</h2>
-<p>Dump a table to a file, then put it back into a new, empty database:</p>
-<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS books;
-CREATE TABLE books (id int PRIMARY KEY, title text NOT NULL, year int);
-INSERT INTO books VALUES (1, &#x27;Kokoro&#x27;, 1914), (2, &#x27;Botchan&#x27;, 1906);
-\! pg_dump -t books -f books-backup.sql
-\! dropdb --if-exists restored
-\! createdb restored
-\! psql -X -q -d restored -f books-backup.sql &gt;/dev/null
-\! psql -X -d restored -c &#x27;SELECT * FROM books&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre> id |  title  | year
-----+---------+------
-  1 | Kokoro  | 1914
-  2 | Botchan | 1906
+<p>Start with one table, to see what a dump is. <code>grep -v</code> shows the lines that do not match, and each <code>-e</code> gives one more pattern: here the comments, the empty lines, and the lines that only prepare the connection.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f wallets.sql
+pg_dump -t wallets -f wallets-backup.sql
+grep -v -e &#x27;^--&#x27; -e &#x27;^$&#x27; -e &#x27;^SET&#x27; -e &#x27;^SELECT&#x27; wallets-backup.sql</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>\restrict tpcSOBhPDpRfRGBiTBjfkctmYALycZx07MdatH9ZauyiQbeqQyUlSaFn7CKuc5y
+CREATE TABLE public.wallets (
+    name text NOT NULL,
+    coins integer NOT NULL,
+    CONSTRAINT wallets_coins_check CHECK ((coins &gt;= 0))
+);
+ALTER TABLE public.wallets OWNER TO you;
+COPY public.wallets (name, coins) FROM stdin;
+Aiko	100
+Ken	20
+\.
+ALTER TABLE ONLY public.wallets
+    ADD CONSTRAINT wallets_pkey PRIMARY KEY (name);
+\unrestrict tpcSOBhPDpRfRGBiTBjfkctmYALycZx07MdatH9ZauyiQbeqQyUlSaFn7CKuc5y</pre></figure>
+<p>It is the table, written as the statements that make it: the columns and the CHECK, the two rows, and last the primary key. <code>public.wallets</code> is the table&#x27;s full name; a later lesson says what <code>public</code> is. The first and last lines are for psql: between them it obeys none of its own backslash orders, so a dump cannot make psql run a program or read another file. The long word is random and differs in every dump.</p>
+<p>Now lose the table, and bring it back from the file:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>psql -c &quot;DROP TABLE wallets&quot;
+psql -q -f wallets-backup.sql
+psql -c &quot;SELECT * FROM wallets ORDER BY name&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>DROP TABLE
+ set_config
+------------
+
+(1 row)
+
+ name | coins
+------+-------
+ Aiko |   100
+ Ken  |    20
 (2 rows)</pre></figure>
+<p>The small table headed <code>set_config</code> is the answer to one of the preparing lines, not an error. Next, the whole database, restored into a new one. <code>&gt; /dev/null</code> throws the answers away; errors travel on stderr and would still show.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>pg_dump -f backup.sql
+createdb restored
+psql -q -d restored -f backup.sql &gt; /dev/null
+psql -d restored -c &quot;SELECT count(*) FROM readings&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> count
+--------
+ 100000
+(1 row)</pre></figure>
+<p>No error, and the largest table is complete in a database that did not exist a minute ago. <code>psql -d restored</code> and <code>\dt</code> show every table.</p>
+<p>Now the case that surprises. Run the same restore a second time, and count the lines that say ERROR. Then count the rows of two tables. Guess both counts first.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>psql -q -d restored -f backup.sql 2&gt;&amp;1 | grep -c ERROR
+psql -d restored -c &quot;SELECT count(*) FROM wallets&quot;
+psql -d restored -c &quot;SELECT count(*) FROM readings&quot;</pre></figure>
+<p>The first number depends on your tables; here it was 39. The counts:</p>
+<figure class="code"><figcaption>output</figcaption><pre> count
+-------
+     2
+(1 row)
+
+ count
+--------
+ 200000
+(1 row)</pre></figure>
+<p>psql goes on after an error, as it always has. Every CREATE TABLE was refused, because the table exists. For <code>wallets</code> the COPY was refused too: its primary key found the names already there. <code>readings</code> has no key, so nothing stopped 100000 rows from going in a second time. A restore into a database that is not empty is not refused, and it is not right.</p>
+<h2 id="deeper">deeper</h2>
+<p>A dump of a whole database is written in an order, and each part of the order has a reason:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> backup.sql
+
+ 1  CREATE TABLE ...       every table, bare: columns, types, CHECK
+ 2  COPY ... FROM stdin    the rows of every table
+ 3  ADD CONSTRAINT ...     primary keys and UNIQUE
+    CREATE INDEX ...       your own indexes
+ 4  ADD CONSTRAINT ...     foreign keys, last of all</pre></figure>
+<p>The keys come after the rows because of what an index costs. Putting each row into the tree as it arrives is the slow way. Building the whole tree once, from all the rows, is far cheaper. The foreign keys come last so that the order of the tables does not matter: you had to make <code>authors</code> before <code>books</code>, and the dump would have to sort every table that way. With the rule added at the end, all rows are there when it is first checked.</p>
+<p>pg_dump does its reading inside one transaction, and asks the server to keep showing it the database as it was at the moment it began. Other connections go on working meanwhile, and nothing they commit reaches the file. So the file shows one moment, and a book in it never points at an author who came later. pg_dump only reads, and a reader never waits and holds nobody up.</p>
+<p>The second restore went wrong halfway. A transaction prevents that: <code>psql -1 -d restored -f backup.sql</code> runs the whole file as one transaction. The first error then undoes everything, and the database is left as it was.</p>
+<p>What the file does not hold: the server&#x27;s other databases, and its list of users. <code>pg_dumpall</code> writes everything the server has. And because the file is plain SQL, a newer PostgreSQL can read it, which the files in <code>/var/lib/postgresql18</code> do not allow. The usual way to a new major version is a dump and a restore.</p>
+<p><code>backup.sql</code> lies on the same disk as the database. It guards against a wrong DELETE and not against the death of the disk. Copy it where your other backups go.</p>
 <h2 id="exercise">exercise</h2>
-<p>Make a table of five books with a script, back it up, and prove the backup by restoring it into a new database.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter.</p>
-<ol><li><code>nvim five.sql</code>: write <code>DROP TABLE IF EXISTS books;</code>, then a <code>books</code> table with an <code>id</code> primary key, a <code>title</code> and a <code>year</code>, and an <code>INSERT</code> of five books. Save with Esc, <code>:wq</code>, Enter.</li><li><code>nvim backup.sh</code>: on one line <code>psql -X -q -f five.sql</code>, on the next a <code>pg_dump</code> of <code>books</code> into <code>books-backup.sql</code>. Save, then run <code>bash backup.sh</code>.</li><li>Prove it, each line followed by Enter: <code>dropdb --if-exists restored</code>, <code>createdb restored</code>, <code>psql -d restored -f books-backup.sql</code>, and last <code>psql -d restored -c &quot;SELECT count(*) FROM books&quot;</code>.</li></ol>
-<p>Then predict, and try: run <code>psql -f books-backup.sql</code> into your own database, where <code>books</code> is still there. What does the restore say?</p>
-<details class="hint"><summary>show hint</summary><pre>-d restored tells psql which database to read the dump into. A count of 5 is the proof.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>five.sql:
+<p>Work in <code>~/code/sql</code>. Start with a clean copy: <code>dropdb restored</code>, <code>createdb restored</code>, then <code>psql -q -d restored -f backup.sql &gt; /dev/null</code>.</p>
+<ol><li>Predict the number, then check it against <code>\dt</code> in psql: <code>grep -c &#x27;^COPY&#x27; backup.sql</code></li><li>Prove the restore with a query that needs keys and rows to fit: <code>psql -q -d restored -f longest.sql</code>. Predict the answer.</li><li>The accident: <code>psql -c &quot;UPDATE wallets SET coins = 0&quot;</code>. Predict what <code>psql -d restored -c &quot;SELECT * FROM wallets&quot;</code> shows now.</li><li>Predict, then try to repair your own database with <code>psql -q -f wallets-backup.sql</code>. How many coins has Aiko afterwards? Then repair it properly.</li><li>Predict the count, then change one thing: restore <code>backup.sql</code> into <code>restored</code> once more, this time with <code>-1</code> after <code>psql</code>. Then run <code>psql -d restored -c &quot;SELECT count(*) FROM flat&quot;</code>. The table <code>flat</code> has no key and holds three songs.</li><li>Remove the proof with <code>dropdb restored</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A database is a world of its own: a change in one never shows
+in another. A dump only adds: it makes tables and loads rows,
+and it removes nothing that is already there. With -1 the file
+is one transaction.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One COPY for each table, also for an empty one: the same
+   number as the rows of \dt. Here it was 12.
 
-DROP TABLE IF EXISTS books;
-CREATE TABLE books (id int PRIMARY KEY, title text NOT NULL, year int);
-INSERT INTO books VALUES
-  (1, &#x27;Musashi&#x27;, 1935), (2, &#x27;Kokoro&#x27;, 1914), (3, &#x27;Botchan&#x27;, 1906),
-  (4, &#x27;I Am a Cat&#x27;, 1905), (5, &#x27;Rashomon&#x27;, 1915);
+2. The three rows you know: Natsume Soseki with I Am a Cat,
+   470; Osamu Dazai with No Longer Human, 177; Ryunosuke
+   Akutagawa with Rashomon, 32. The join works in restored, so
+   the rows and the ids they point at came through together.
 
-backup.sh:
+3. Aiko 100 and Ken 20. restored is another database, built
+   from the file. Nothing done in your own database reaches it.
 
-psql -X -q -f five.sql
-pg_dump -t books -f books-backup.sql
+4. Three errors, and Aiko still has 0:
 
-The last command answers count 5.
+   ERROR:  relation &quot;wallets&quot; already exists
+   ERROR:  duplicate key value violates unique constraint
+           &quot;wallets_pkey&quot;
+   ERROR:  multiple primary keys for table &quot;wallets&quot; are not
+           allowed
 
-Restoring into your own database, where books still exists, gives errors: relation &quot;books&quot; already exists, duplicate key value, and multiple primary keys for table &quot;books&quot; are not allowed. All three have one cause: the table is already there.</pre></details>
+   The table was there, so its rows with coins 0 were in the
+   way of the rows from the file. Remove it first:
+
+   psql -c &quot;DROP TABLE wallets&quot;
+   psql -q -f wallets-backup.sql
+
+   Now Aiko has 100 and Ken 20.
+
+5. Still 3. The first statement that fails is the CREATE TABLE
+   of the first table. Every later statement answers &quot;current
+   transaction is aborted&quot;, and at the end everything is
+   rolled back. Without -1 the count would be 6.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which program writes a table out as a file of SQL?</p><details><summary>show answer</summary><p>pg_dump</p></details></div>
-<div class="quiz"><p>Which program makes a new, empty database?</p><details><summary>show answer</summary><p>createdb</p></details></div>
-<div class="quiz"><p>Which short psql option chooses the database to talk to?</p><details><summary>show answer</summary><p>-d</p></details></div>
+<div class="quiz"><p>Why is a PostgreSQL database not backed up by copying the server&#x27;s files with cp while the server runs?</p><details><summary>show answer</summary><p>The server changes those files all the time, so files copied one after another show different moments and do not fit together. They also belong to another user and suit only the same version. pg_dump asks the server instead and gets the state of one moment as SQL.</p></details></div>
+<div class="quiz"><p>What does the file written by pg_dump contain, and how is it turned back into a database?</p><details><summary>show answer</summary><p>SQL statements that build the database again: CREATE TABLE for each table, COPY with the rows, then the keys, indexes and foreign keys. Running the file with psql in an empty database, <code>psql -d name -f file.sql</code>, makes it all anew.</p></details></div>
+<div class="quiz"><p>A pg_dump file is restored with psql into a database that already holds the same tables. Why is the result worse than a plain failure?</p><details><summary>show answer</summary><p>psql goes on after each error. CREATE TABLE is refused, and COPY is refused where a key catches the repeated rows, but a table with no key takes all its rows a second time. The database ends up half changed. Restore into a new, empty database, or with <code>psql -1</code>.</p></details></div>
+<div class="quiz"><p>In a pg_dump file the rows of each table are loaded first, and the primary keys and foreign keys are added only afterwards. Give the reason for each.</p><details><summary>show answer</summary><p>A key&#x27;s index is built once from all the rows, which is much cheaper than changing it for every row loaded. Foreign keys come last so that the tables can be loaded in any order: when the rule is added, every row it points at is already there.</p></details></div>
+<div class="quiz"><p>Other programs write to a database while pg_dump is reading it. Can the file hold a book whose author was not yet dumped, and does pg_dump block those programs?</p><details><summary>show answer</summary><p>No to both. pg_dump reads inside one transaction that keeps seeing the database as it was when the dump began, so the file shows a single moment. It only reads, and readers neither wait nor make writers wait.</p></details></div>
+<div class="quiz"><p>You have a dump file in the same folder tree as your work, on the PC&#x27;s only disk. Which accidents does it cover, and which not?</p><details><summary>show answer</summary><p>It covers a wrong DELETE or DROP TABLE: the data can be rebuilt from the file. It does not cover the loss of the disk or the PC, which takes the file as well. A backup must also be kept apart from the original.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Restoring into a database that still has the table: three errors appear, &quot;already exists&quot;, &quot;duplicate key value&quot; and &quot;multiple primary keys&quot;. Restore into a new database, or dump with <code>--clean --if-exists</code> so the file drops the table first.</li><li>Taking a row reading <code>set_config</code> during a restore for an error: it is one of the dump&#x27;s own <code>SET</code> lines. <code>psql -q</code> does not hide it; <code>&gt;/dev/null</code> does.</li><li>Seeing &quot;pg_dump: error: no matching tables were found&quot; and trying again: the name after <code>-t</code> is not a table in this database. Look with <code>psql -c &#x27;\dt&#x27;</code>.</li></ul>
+<ul><li>Never restoring. A dump that was cut short, or made from the wrong database, looks like any other file. Restore it into a new database and run a query there.</li><li>Restoring into a database that still has the tables. Errors scroll past, and tables without a key take their rows twice. Use a new database, or drop the table first.</li><li>Reading the small <code>set_config</code> table during a restore as an error. It is the answer to one of the dump&#x27;s own preparing lines. Errors start with <code>ERROR:</code>.</li><li>A wrong name after <code>-t</code>. pg_dump says <code>no matching tables were found</code> and writes no file. <code>psql -c &#x27;\dt&#x27;</code> lists the names.</li><li>Thinking one dump holds everything. It holds one database, and none of the server&#x27;s users. <code>pg_dumpall</code> writes them all.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>pg_dump asks the server for one database as it is at one moment and writes it as a file of SQL: tables, rows, then keys.</li><li><code>psql -d name -f file.sql</code> in a new, empty database builds it again; that restore is the proof of the backup.</li><li>A dump only adds. In a database that is not empty it half fails and may load rows twice; <code>psql -1</code> makes the restore all or nothing.</li><li>The file is plain SQL, readable by you and by a newer PostgreSQL.</li><li>Keep a copy of the file away from the disk the database is on.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: psycopg, which talks to PostgreSQL from Python, with the values kept apart from the SQL.</p><button class="finish" data-id="sql-backups" data-after="sql-transactions"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: psycopg, with which a Python program sends its own SQL to the server and keeps the values apart from the statement.</p><button class="finish" data-id="sql-backups" data-after="sql-transactions"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

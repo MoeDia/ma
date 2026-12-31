@@ -1,0 +1,5 @@
+# How a C file is laid out when the editor formats it on save.
+IndentWidth: 4
+BreakBeforeBraces: Linux
+AllowShortFunctionsOnASingleLine: None
+SortIncludes: Never

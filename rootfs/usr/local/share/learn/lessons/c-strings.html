@@ -2,17 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Strings: bytes that end in a zero</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Strings: bytes that end in a zero</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In <code>int scores[5]</code>, what is the last index? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>4</p></details></div><div class="quiz"><p>Which keyword hands one widget to Textual? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p>yield</p></details></div><div class="quiz"><p>In Python, <code>talk.recv(1024)</code> on a connected socket returns <code>b&quot;&quot;</code>. What does that mean, and what should the program do? <span class="from">· <a href="sockets.html">Two programs talk: sockets</a></span></p><details><summary>show answer</summary><p>The other end closed the connection: no more bytes will ever come. It is the socket&#x27;s &quot;end of file&quot;. The program should stop reading and close its own socket.</p></details></div><h2 id="idea">idea</h2>
-<p>C has no string type. A string is an array of <code>char</code>, one byte a letter, and a zero byte marks its end. <code>&quot;Kyoto&quot;</code> is 5 letters but 6 bytes: C adds the zero for you.</p>
-<p class="term"><dfn>C string</dfn> an array of <code>char</code> that ends in a zero byte, written <code>&#x27;\0&#x27;</code>.</p>
-<p><code>char name[] = &quot;Kyoto&quot;;</code> leaves out the size, so C counts it: 6. <code>%s</code> prints bytes until it meets the zero. <code>strlen</code> from <code>&lt;string.h&gt;</code> counts them the same way, and leaves the zero out.</p>
-<p class="term"><dfn>strlen</dfn> counts the bytes before the zero byte. The zero itself is not counted.</p>
-<p>So the zero is the only end a string has. Put <code>&#x27;\0&#x27;</code> at <code>name[3]</code> and every tool sees &quot;Kyo&quot;, though all 6 bytes are still there. Forget the zero, and printf and strlen keep reading past the array: an out of bounds read.</p>
-<p><code>size_t</code> is the type <code>sizeof</code> and <code>strlen</code> give back: a count of bytes, never below zero. A loop over bytes uses it for <code>i</code>.</p>
-<p class="term"><dfn>size_t</dfn> an unsigned whole-number type for sizes and counts. printf shows it with <code>%zu</code>.</p>
-<p>Letters are numbers by an old agreement, ASCII: <code>&#x27;K&#x27;</code> is 75, <code>&#x27;a&#x27;</code> is 97, and a capital is 32 less than its small letter. UTF-8, the way files on this PC store text, keeps those same numbers and gives other scripts, such as Arabic, two or more bytes a letter.</p>
+<main><article><p class="label">programming · 26 min</p><h1>Strings: bytes that end in a zero</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In C, <code>int scores[5]</code> is an array whose first box is at address 1000, and an int takes 4 bytes. At which address is <code>scores[3]</code>, and how does the program find it? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>At 1012. The program takes the address of the first box and adds the index times the size of one box: 1000 + 3 * 4. No searching and no checking is involved.</p></details></div><div class="quiz"><p>Which keyword hands one widget to Textual? <span class="from">· <a href="textual-first-app.html">A first Textual app</a></span></p><details><summary>show answer</summary><p>yield</p></details></div><div class="quiz"><p>In Python, <code>talk.recv(1024)</code> on a connected socket returns <code>b&quot;&quot;</code>. What does that mean, and what should the program do? <span class="from">· <a href="sockets.html">Two programs talk: sockets</a></span></p><details><summary>show answer</summary><p>The other end closed the connection: no more bytes will ever come. It is the socket&#x27;s &quot;end of file&quot;. The program should stop reading and close its own socket.</p></details></div><h2 id="idea">idea</h2>
+<p>Text is bytes: the lesson on ASCII and UTF-8 showed that <code>Kyoto</code> is the five numbers 75, 121, 111, 116, 111. So in C a word is an array of <code>char</code>. That brings back the problem of the last lesson. An array stores no length. When <code>printf</code> is handed a word, how does it know where the word ends?</p>
+<p>C&#x27;s answer is a mark in the data itself.</p>
+<p class="term"><dfn>C string</dfn> an array of <code>char</code> in which a byte of value 0 follows the last letter. The zero byte is written <code>&#x27;\0&#x27;</code>. Everything that handles strings reads on until it meets that byte.</p>
+<p><code>char name[] = &quot;Kyoto&quot;;</code> makes such an array. The size is left out, so the compiler counts: five letters and the zero byte it adds for you, 6 bytes. The gap <code>%s</code> in <code>printf</code> prints bytes from the start until the zero.</p>
+<p class="term"><dfn>strlen</dfn> a function from <code>&lt;string.h&gt;</code> that counts the bytes before the zero byte. The zero itself is not counted. It finds the length by walking the string, every time it is called.</p>
+<p class="term"><dfn>size_t</dfn> the type of a size or a count of bytes: a whole number that is never below zero, 8 bytes on this PC. <code>sizeof</code> and <code>strlen</code> give this type, and <code>printf</code> shows it with <code>%zu</code>.</p>
+<p>So <code>strlen(name)</code> is 5 and <code>sizeof name</code> is 6. The first is about the text, the second about the box.</p>
+<p>The zero byte is the only end a string has, and two things follow. Write a zero into the middle and the string is shorter for every function, though the array has not changed. Lose the zero and every function reads on, out of the array, until some zero byte happens to turn up.</p>
+<p>The other functions of <code>&lt;string.h&gt;</code> walk to the zero as well. <code>strcmp(a, b)</code> compares two strings byte by byte and gives 0 when they are equal. You need it because <code>a == b</code> on two arrays would compare their addresses, not their letters. <code>strcpy(to, from)</code> copies bytes up to and including the zero. It is told nothing about the size of the array it writes into.</p>
+<p>A <code>while</code> loop is written as in Python, with the test in round brackets and the body in braces. <code>!=</code> means &quot;is not equal&quot;, <code>&amp;&amp;</code> means &quot;and&quot;, <code>||</code> means &quot;or&quot;.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>strings.c</code>: a word, its bytes, and a zero put in the middle.</p>
+<p>In <code>~/code/c</code>, make <code>strings.c</code>. Predict the row of numbers before you run it:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
 
@@ -20,54 +22,133 @@ int main(void)
 {
     char name[] = &quot;Kyoto&quot;;
     printf(&quot;%s: %zu letters, %zu bytes\n&quot;, name, strlen(name), sizeof name);
-    printf(&quot;%d&quot;, name[0]);
-    for (size_t i = 1; i &lt; sizeof name; i++) {
-        printf(&quot; %d&quot;, name[i]);
+    for (size_t i = 0; i &lt; sizeof name; i++) {
+        printf(&quot;%d &quot;, name[i]);
     }
     printf(&quot;\n&quot;);
     name[3] = &#x27;\0&#x27;;
-    printf(&quot;%s\n&quot;, name);
+    printf(&quot;%s: %zu letters, %zu bytes\n&quot;, name, strlen(name), sizeof name);
     return 0;
 }</pre></figure>
 <p>Build it with your gcc line, ending in <code>-o strings strings.c</code>, and run <code>./strings</code>:</p>
 <figure class="code"><figcaption>output</figcaption><pre>Kyoto: 5 letters, 6 bytes
-75 121 111 116 111 0
-Kyo</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Make <code>strings.c</code> count a word&#x27;s letters without <code>strlen</code>. Start with <code>char word[] = &quot;Linux&quot;;</code> and <code>size_t n = 0;</code>, then a <code>while</code> loop that adds 1 to <code>n</code> until <code>word[n]</code> is <code>&#x27;\0&#x27;</code>. Then turn each small letter into a capital. Print exactly these two lines:</p>
-<figure class="code"><figcaption>text</figcaption><pre>Linux: 5 letters, 6 bytes
-LINUX</pre></figure>
-<p>Then a puzzle: change the start to <code>char word[5] = &quot;Linux&quot;;</code>. Is there room for the zero? Build, run, and read what gcc or AddressSanitizer says. Put the old line back afterwards.</p>
-<details class="hint"><summary>show hint</summary><pre>`while (word[n] != &#x27;\0&#x27;) { n++; }` counts. A small letter lies between `&#x27;a&#x27;` and `&#x27;z&#x27;`: `if (word[i] &gt;= &#x27;a&#x27; &amp;&amp; word[i] &lt;= &#x27;z&#x27;) { word[i] = word[i] - 32; }`. In C, `&amp;&amp;` means and.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>strings.c:
-
-#include &lt;stdio.h&gt;
+75 121 111 116 111 0 
+Kyo: 3 letters, 6 bytes</pre></figure>
+<p>The loop ran over all six boxes, and the sixth holds 0: the end mark. After <code>name[3] = &#x27;\0&#x27;;</code> the array is still 6 bytes, and the letters <code>t</code> and <code>o</code> are still in boxes 3 and 4. No function will ever reach them, because each one stops at the first zero.</p>
+<p>Now the case that surprises: a string that has lost its zero. Make <code>nozero.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
 
 int main(void)
 {
-    char word[] = &quot;Linux&quot;;
-    size_t n = 0;
-    while (word[n] != &#x27;\0&#x27;) {
-        n++;
-    }
-    printf(&quot;%s: %zu letters, %zu bytes\n&quot;, word, n, sizeof word);
-    for (size_t i = 0; i &lt; n; i++) {
-        if (word[i] &gt;= &#x27;a&#x27; &amp;&amp; word[i] &lt;= &#x27;z&#x27;) {
-            word[i] = word[i] - 32;
-        }
-    }
-    printf(&quot;%s\n&quot;, word);
+    char code[] = &quot;secret&quot;;
+    char name[] = &quot;Kyoto&quot;;
+    name[5] = &#x27;!&#x27;;
+    printf(&quot;%s\n&quot;, name);
+    printf(&quot;%zu letters\n&quot;, strlen(name));
+    printf(&quot;%s\n&quot;, code);
     return 0;
-}
+}</pre></figure>
+<p><code>name[5]</code> is inside the array: it is the sixth box, the one that held the zero. Build with the plain flags, ending in <code>-o nozero nozero.c</code>, and predict the first line before you run it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto!secret
+12 letters
+secret</pre></figure>
+<p><code>printf</code> was asked for <code>name</code> and printed another variable too. With the zero gone, it read on past the end of <code>name</code>. On this PC gcc had put <code>code</code> directly behind it, so the next bytes were <code>secret</code>, and the first zero it met was the one that ends <code>code</code>. <code>strlen</code> walked the same way and counted 12. This is how programs leak data they were never asked to show: a missing zero, and the bytes that follow go out with the text.</p>
+<p>Build the same file with your gcc line and run it. The report is long; these are the lines that matter:</p>
+<figure class="code"><figcaption>output</figcaption><pre>==14757==ERROR: AddressSanitizer: stack-buffer-overflow on address ...
+READ of size 7 at 0x7fd1b5200026 thread T0
+    #0 0x7fd1b7e69d94  (/usr/lib/libasan.so.8+0x69d94)
+    #1 0x55565792e399 in main /home/you/code/c/nozero.c:9
+  ...
+  This frame has 2 object(s):
+    [32, 38) &#x27;name&#x27; (line 7) &lt;== Memory access at offset 38 overflows
+    [64, 71) &#x27;code&#x27; (line 6)</pre></figure>
+<p>Read it in three steps. The <code>ERROR</code> line names the kind of mistake: a read or write past an array that lives in a function. The lines with <code>#</code> are the calls that led there, the innermost first. <code>#0</code> is inside the checker&#x27;s own library; the first line that names your file, <code>nozero.c:9</code>, is the <code>printf</code>. The last part names the variable: <code>name</code> takes bytes 32 to 38 of the function&#x27;s memory, and the access at 38 is the first byte past it. The long numbers differ on every run.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the memory of the plain build while <code>printf</code> walked it:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> name (6 bytes)                 code (7 bytes)
+ +---+---+---+---+---+---+ +---+---+---+---+---+---+----+
+ | K | y | o | t | o | ! | | s | e | c | r | e | t | \0 |
+ +---+---+---+---+---+---+ +---+---+---+---+---+---+----+
+   0   1   2   3   4   5
+                       ^
+                       the zero was here
 
-With char word[5], five letters fill all five bytes and the zero has no room. C allows this, so what you see depends on the gcc version (gcc --version shows it). Newer gcc warns that the initializer &quot;truncates NUL terminator&quot;, and -Werror stops the build. Older gcc builds it; then the loop and printf read past the array, and AddressSanitizer stops the run with a stack-buffer-overflow.</pre></details>
+ %s starts at box 0 and stops only at this zero -----^</pre></figure>
+<p>Why does C mark the end in the data, when a stored length would be safer? Because of what an array&#x27;s name gives: one address. With the end marked inside the bytes, that one address is everything a function needs to be handed a text of any length. The next lesson builds on exactly this.</p>
+<p>The design has three costs, and each is worth knowing.</p>
+<p>Length is not free. <code>strlen</code> walks the whole string, so its work grows with the length: O(n), in the words of the lesson on how work grows. Python&#x27;s <code>len</code> reads a number that is stored with the string. Calling <code>strlen</code> in the test of a loop walks the string again on every round.</p>
+<p>A zero byte cannot be part of the text, since it would end it. So a C string cannot hold arbitrary bytes, such as the contents of a picture.</p>
+<p>A byte is not a letter. <code>strlen(&quot;café&quot;)</code> is 5: in UTF-8 the <code>é</code> is two bytes, as the lesson on text showed. C counts bytes and knows nothing of characters.</p>
+<p>The largest cost is the copy. <code>strcpy</code> writes until it has copied the zero, whether or not the destination has room. A string longer than its array overwrites what lies behind it, as <code>mon[4] = 99</code> did. Never copy a string into an array without knowing that it fits. <code>snprintf(to, sizeof to, &quot;%s&quot;, from)</code> is the bounded way: it writes at most <code>sizeof to</code> bytes, cuts the text if it must, and always ends it with a zero.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Write <code>word.c</code>. Start with <code>char word[] = &quot;Linux&quot;;</code>. Count its letters without <code>strlen</code>: a <code>size_t n</code> that starts at 0, and a <code>while</code> loop that adds 1 while <code>word[n]</code> is not <code>&#x27;\0&#x27;</code>. Print the word, <code>n</code> and <code>sizeof word</code>. Then turn every small letter into a capital and print the word again. A capital is 32 less than its small letter.</li><li>Predict first: <code>char cafe[] = &quot;café&quot;;</code>. What are <code>strlen(cafe)</code> and <code>sizeof cafe</code>? Add a line that prints both.</li><li>Add a test with <code>strcmp</code>: print <code>the same text</code> when <code>word</code> now equals <code>&quot;LINUX&quot;</code>.</li><li>Change one thing and predict again: before <code>return 0;</code>, add <code>char small[4];</code>, then <code>strcpy(small, word);</code>, then print <code>small</code>. How many bytes does <code>strcpy</code> write, and how many boxes does <code>small</code> have? Build with your gcc line, run, and read the report as the example showed. Take the three lines out again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A small letter lies between &#x27;a&#x27; and &#x27;z&#x27;:
+if (word[i] &gt;= &#x27;a&#x27; &amp;&amp; word[i] &lt;= &#x27;z&#x27;) { word[i] = word[i] - 32; }
+é is two bytes in UTF-8. strcmp gives 0 for equal strings, so the
+test is strcmp(word, &quot;LINUX&quot;) == 0. strcpy copies the zero too.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 to 3. word.c:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;string.h&gt;
+
+   int main(void)
+   {
+       char word[] = &quot;Linux&quot;;
+       size_t n = 0;
+       while (word[n] != &#x27;\0&#x27;) {
+           n++;
+       }
+       printf(&quot;%s: %zu letters, %zu bytes\n&quot;, word, n, sizeof word);
+       for (size_t i = 0; i &lt; n; i++) {
+           if (word[i] &gt;= &#x27;a&#x27; &amp;&amp; word[i] &lt;= &#x27;z&#x27;) {
+               word[i] = word[i] - 32;
+           }
+       }
+       printf(&quot;%s\n&quot;, word);
+       char cafe[] = &quot;café&quot;;
+       printf(&quot;%zu letters? %zu bytes\n&quot;, strlen(cafe), sizeof cafe);
+       if (strcmp(word, &quot;LINUX&quot;) == 0) {
+           printf(&quot;the same text\n&quot;);
+       }
+       return 0;
+   }
+
+   Linux: 5 letters, 6 bytes
+   LINUX
+   5 letters? 6 bytes
+   the same text
+
+   The while loop is strlen, written by hand. café has four letters
+   and five bytes before the zero, because é takes two; with the
+   zero the array is 6 bytes.
+
+4. strcpy writes 6 bytes, L I N U X and the zero, into an array of
+   4. The run stops:
+
+   ERROR: AddressSanitizer: stack-buffer-overflow on address ...
+   WRITE of size 6 at 0x7f97ad200034 thread T0
+       #1 0x56164b7208bf in main /home/you/code/c/word.c:24
+     This frame has 3 object(s):
+       [48, 52) &#x27;small&#x27; (line 23) &lt;== Memory access at offset 52
+
+   It is a WRITE this time, and line 24 is the strcpy. Built with
+   the plain flags the program prints LINUX and ends: two bytes
+   were written past small into memory that belongs to something
+   else, and nothing showed it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many bytes does <code>&quot;cat&quot;</code> take, the zero included?</p><details><summary>show answer</summary><p>4</p></details></div>
-<div class="quiz"><p>Which byte ends every C string, as C writes it?</p><details><summary>show answer</summary><p><code>&#x27;\0&#x27;</code></p></details></div>
-<div class="quiz"><p>Which printf gap prints a string?</p><details><summary>show answer</summary><p><code>%s</code></p></details></div>
+<div class="quiz"><p>In C, <code>char name[] = &quot;Kyoto&quot;;</code> is declared. What are <code>strlen(name)</code> and <code>sizeof name</code>, and why do they differ?</p><details><summary>show answer</summary><p>5 and 6. The compiler adds a zero byte after the five letters, so the array is 6 bytes. <code>strlen</code> counts the bytes before the zero; <code>sizeof</code> gives the size of the whole array.</p></details></div>
+<div class="quiz"><p>In a C program, <code>name</code> holds the string &quot;Kyoto&quot; and the line <code>name[3] = &#x27;\0&#x27;;</code> runs. What does printing <code>name</code> with <code>%s</code> show, and what happened to the other letters?</p><details><summary>show answer</summary><p>It shows <code>Kyo</code>. Every string function stops at the first zero byte. The letters <code>t</code> and <code>o</code> are still in the array&#x27;s memory, but nothing that treats the array as a string reaches them.</p></details></div>
+<div class="quiz"><p>A C program overwrites the zero byte at the end of a char array and then prints the array with <code>%s</code>. The output shows the text followed by the contents of another variable. Explain how.</p><details><summary>show answer</summary><p><code>%s</code> prints bytes until it meets a zero byte. With the end mark gone it reads on past the array into whatever lies next in memory, here the other variable, and stops only at that variable&#x27;s zero.</p></details></div>
+<div class="quiz"><p>Why is <code>strlen</code> in C slower on a long string than on a short one, while <code>len</code> in Python takes the same time for both?</p><details><summary>show answer</summary><p>A C string stores no length, so <code>strlen</code> must walk byte by byte to the zero: its work grows with the length. Python keeps the length as a number beside the string and only reads it.</p></details></div>
+<div class="quiz"><p>In C, two char arrays <code>a</code> and <code>b</code> both hold the text &quot;tea&quot;. Why is <code>a == b</code> the wrong way to ask whether the texts are equal, and what is the right way?</p><details><summary>show answer</summary><p>The name of an array gives its address, so <code>a == b</code> would compare two addresses, which differ. <code>strcmp(a, b)</code> compares the bytes one by one and gives 0 when the texts are equal.</p></details></div>
+<div class="quiz"><p>A C program copies a string of 5 letters into <code>char small[4]</code> with <code>strcpy</code>. How many bytes are written, and where do they go?</p><details><summary>show answer</summary><p>Six: the five letters and the zero byte. <code>strcpy</code> is not told the size of the destination, so the last two bytes are written past the end of the array into memory that belongs to something else.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>char word[5] = &quot;Linux&quot;;</code>. There is no room for the zero. Leave the size out and let C count.</li><li>Taking <code>sizeof</code> for the number of letters. It counts the zero too; <code>strlen</code> does not.</li><li>Comparing strings with <code>==</code>. It compares where they are in memory, not their letters. <code>strcmp</code> from <code>&lt;string.h&gt;</code> compares the letters and gives 0 when they match.</li></ul>
+<ul><li>Giving an array exactly as many bytes as the text has letters. There is no room for the zero. Leave the size out and let the compiler count, or add one.</li><li>Taking <code>sizeof</code> for the length of the text. It gives the size of the array, zero byte included, and inside a function that was handed the string it gives 8. Use <code>strlen</code> for the text.</li><li>Comparing strings with <code>==</code>. That compares addresses. With your gcc line the build stops; use <code>strcmp(a, b) == 0</code>.</li><li>Copying with <code>strcpy</code> into an array whose size you have not compared with the text. Use <code>snprintf(to, sizeof to, &quot;%s&quot;, from)</code>.</li><li>Calling <code>strlen</code> in the test of a loop, as in <code>i &lt; strlen(s)</code>. The string is walked again on every round. Take the length once, before the loop.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A C string is an array of <code>char</code> with a zero byte after the last letter. Nothing else marks its end.</li><li><code>strlen</code>, <code>%s</code>, <code>strcmp</code> and <code>strcpy</code> all walk from the first byte to the zero byte.</li><li>A zero in the middle shortens the string; a missing zero makes every function read on into the memory behind the array.</li><li>C counts bytes, not letters, and a copy must be told how much room there is.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, pointers: the address of a value, kept in a variable of its own.</p><button class="finish" data-id="c-strings" data-after="c-arrays"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, pointers: an address kept in a variable of its own, which is how a string or an array is handed to a function.</p><button class="finish" data-id="c-strings" data-after="c-arrays"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

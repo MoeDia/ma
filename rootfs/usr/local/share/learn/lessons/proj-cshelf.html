@@ -2,14 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the shelf in C</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: the shelf in C</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which sign reaches a field through a pointer? <span class="from">· <a href="c-structs.html">Structs: your own types, fields side by side</a></span></p><details><summary>show answer</summary><p><code>-&gt;</code></p></details></div><div class="quiz"><p>A C program&#x27;s <code>main</code> ends with <code>return 3;</code>. What does bash see, and what does <code>./prog &amp;&amp; echo ok</code> print? <span class="from">· <a href="c-first-program.html">A first C program</a></span></p><details><summary>show answer</summary><p>The value main returns becomes the program&#x27;s exit code, so <code>$?</code> is 3. <code>&amp;&amp;</code> runs its right side only after an exit code of 0, so <code>ok</code> is not printed.</p></details></div><div class="quiz"><p>Which element holds a piece that stands on its own, like one day of a log? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p><code>article</code></p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build your shelf in C from what you know. A struct is a book, and an array holds three. Functions take pointers, and a string is walked to its zero byte.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: the shelf in C</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In C, <code>struct session copy = week[0];</code> is followed by <code>copy.minutes = 99;</code>. Does <code>week[0].minutes</code> change? How does this differ from <code>copy = week[0]</code> on a Python list of dictionaries? <span class="from">· <a href="c-structs.html">Structs: your own types, fields side by side</a></span></p><details><summary>show answer</summary><p>No. Assigning a struct copies all its bytes into a second box, and the change is made to that box. In Python the assignment would give the same object a second name, so the change would show through both.</p></details></div><div class="quiz"><p>A C program&#x27;s <code>main</code> ends with <code>return 3;</code>. What does bash see, and what does <code>./prog &amp;&amp; echo ok</code> print? <span class="from">· <a href="c-first-program.html">A first C program</a></span></p><details><summary>show answer</summary><p>The value main returns becomes the program&#x27;s exit code, so <code>$?</code> is 3. <code>&amp;&amp;</code> runs its right side only after an exit code of 0, so <code>ok</code> is not printed.</p></details></div><div class="quiz"><p>In HTML, what is a block element, and how does <code>em</code> or <code>a</code> behave differently? <span class="from">· <a href="html-structure.html">The parts of a page</a></span></p><details><summary>show answer</summary><p>A block starts on a new line and takes the full width of the element it sits in: <code>p</code>, <code>h1</code>, <code>div</code>, <code>header</code>. <code>em</code> and <code>a</code> are not blocks. They run along inside a line of text, only as wide as their words.</p></details></div><h2 id="idea">idea</h2>
+<p>Nothing new here: you build one program from what the C lessons taught, and each part has a reason.</p>
+<p>The task: a shelf of three books. Each has a title, a number of pages, and the pages read so far. The program records some reading, prints how far each book is in percent, and names the longest title. In Python you would use a list of dictionaries. Here you decide where every byte lies.</p>
 <p>Build it in four pieces, and build and run after each one:</p>
-<ol><li>The type: <code>struct book</code>, a title of 16 chars, its pages, and the pages read.</li><li>The shelf: an array of three books, each with designated initializers.</li><li>The change: <code>read_pages(struct book *b, int n)</code> adds pages, but never past the last page.</li><li>The answers: each book&#x27;s percent, then the longest title and its letters, counted by a function that walks to <code>&#x27;\0&#x27;</code>.</li></ol>
-<p>In <code>printf</code>, <code>%%</code> prints one percent sign.</p>
-<p>The shelf is one block of memory: three books side by side, 24 bytes each. Each book is 16 bytes of title, then two ints of 4 bytes. <code>&amp;shelf[2]</code> is the address of the third book, 48 bytes from the start. <code>read_pages</code> gets that address, so <code>b-&gt;read</code> changes the book in the array, not a copy of it.</p>
+<ol><li>The type: <code>struct book</code> with <code>char title[16]</code>, <code>int pages</code> and <code>int read</code>.</li><li>The shelf: an array of books, filled by field names.</li><li>The change: <code>read_pages</code> adds pages to one book, and never lets <code>read</code> pass <code>pages</code>.</li><li>The answers: <code>percent</code> for one book, <code>letters</code> to count a title, and a loop that prints the shelf and finds the longest title.</li></ol>
+<p>Five decisions are worth noticing before you type.</p>
+<p>The title lies inside the struct. A book is then one box of 24 bytes that can be copied and stored whole. The price is a fixed limit: 16 bytes hold 15 letters and the zero byte.</p>
+<p><code>read_pages</code> takes a <code>struct book *</code>, because it must change the caller&#x27;s book. <code>percent</code> takes a <code>const struct book *</code>: it only reads, and the type says so.</p>
+<p><code>percent</code> multiplies before it divides. Both numbers are ints, and int division drops the remainder.</p>
+<p>The count of books is worked out, not typed: <code>sizeof shelf / sizeof shelf[0]</code>. Add a book to the braces and every loop still fits.</p>
+<p>The loop walks the shelf with a pointer. <code>b</code> starts at <code>shelf</code>, the address of the first book, and <code>b++</code> moves it one whole book on. It stops when <code>b</code> reaches <code>shelf + count</code>, the address directly after the last book. That address may be worked out and compared. It must never be followed.</p>
+<p>Two small things: <code>%%</code> in <code>printf</code> prints one percent sign, and <code>a ? b : c</code> is Python&#x27;s <code>b if a else c</code>.</p>
 <h2 id="example">example</h2>
-<p>One book as a struct, changed through a pointer, then printed:</p>
+<p>First one book alone. In <code>~/code/c</code>, make <code>book.c</code>. It prints the percent twice, with the multiplication in two places. Predict both lines:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 struct book {
@@ -27,19 +33,51 @@ int main(void)
 {
     struct book kokoro = {.title = &quot;Kokoro&quot;, .pages = 248, .read = 100};
     read_pages(&amp;kokoro, 24);
-    printf(&quot;%s: %d of %d, %d %%\n&quot;, kokoro.title, kokoro.read, kokoro.pages, kokoro.read * 100 / kokoro.pages);
+    printf(&quot;%s: %d of %d pages\n&quot;, kokoro.title, kokoro.read, kokoro.pages);
+    printf(&quot;%d %%\n&quot;, kokoro.read * 100 / kokoro.pages);
+    printf(&quot;%d %%\n&quot;, kokoro.read / kokoro.pages * 100);
+    printf(&quot;one book: %zu bytes\n&quot;, sizeof kokoro);
     return 0;
 }</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Kokoro: 124 of 248, 50 %</pre></figure>
+<p>Build it with your gcc line, ending in <code>-o book book.c</code>, and run <code>./book</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro: 124 of 248 pages
+50 %
+0 %
+one book: 24 bytes</pre></figure>
+<p><code>read_pages</code> was given the address of <code>kokoro</code>, so <code>b-&gt;read += n</code> changed the book in <code>main</code>: 100 became 124.</p>
+<p>The two percent lines hold the same numbers and the same signs. C works them out from left to right. In the first, 124 times 100 is 12400, and 12400 divided by 248 is 50. In the second, 124 divided by 248 comes first. Both are ints, the true answer is one half, and the half is dropped: 0. Then 0 times 100 is 0. No warning, no checker: this is correct C that answers a different question. When whole numbers are divided, multiply first.</p>
+<p>One book is 16 + 4 + 4 bytes. The title ends at a multiple of 4, so there is no padding.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the shelf of the finished program in memory: one block of 72 bytes, with the loop&#x27;s pointer on the second book.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> shelf                 shelf+1               shelf+2         shelf+3
+ |                     |                     |                     |
+ v                     v                     v                     v
+ +----------+----+----++----------+----+----++----------+----+----+
+ | Kokoro   |248 |124 || Musashi  |970 |194 || Spring.. |175 |175 |
+ +----------+----+----++----------+----+----++----------+----+----+
+ 0          16   20    24         40   44    48         64   68    72
+                       ^
+                       b    b-&gt;title is here, b-&gt;pages 16 bytes on,
+                            b-&gt;read 20 bytes on; b++ adds 24
+
+ the numbers under the boxes are bytes from the start of the shelf</pre></figure>
+<p>Everything in the loop is arithmetic on one address. <code>b++</code> adds 24, the size of a book, because pointer arithmetic counts in boxes of the type pointed at. <code>b-&gt;pages</code> reads 4 bytes at <code>b</code> plus 16. <code>b &lt; shelf + count</code> compares two addresses. <code>longest = b</code> keeps an address, 8 bytes, and copies no book.</p>
+<p><code>shelf + 3</code> is byte 72: the first byte that is not the shelf. C allows a pointer to stand there so that a loop has something to compare with. Reading <code>b-&gt;pages</code> at that address would be the out of bounds read of the lesson on arrays.</p>
+<p>Compare the Python shelf. A list of dictionaries is a row of arrows to objects that lie anywhere in memory, and every <code>book[&quot;pages&quot;]</code> looks a key up in a hash table. It can hold a title of any length and a new field at any time. The C shelf is 72 bytes in one piece with every distance known before the run. It is small and fast, and it is rigid: a title of 16 letters does not fit, and a fourth book needs a new build.</p>
+<p>Both limits come from sizes fixed in the text. The next lessons lift them with memory that is asked for while the program runs.</p>
 <h2 id="exercise">exercise</h2>
-<p>First predict: Spring Snow has 175 pages, and you read 200 of them at once. Without the check in <code>read_pages</code>, what percent would it print?</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/c &amp;&amp; cd ~/code/c</code> and press Enter. Type <code>nvim reading.c</code>, press Enter, then <code>i</code>.</p>
-<p>Pieces 1 and 2: copy the example&#x27;s struct. In <code>main</code>, make <code>struct book shelf[3]</code>: Kokoro 248 pages, 124 read; Musashi 970 pages, 97 read; Spring Snow 175 pages, 0 read.</p>
-<p>Piece 3: in <code>read_pages</code>, after the <code>+=</code>, add an <code>if</code>: when <code>b-&gt;read</code> is more than <code>b-&gt;pages</code>, set it to <code>b-&gt;pages</code>. In <code>main</code>, read 97 pages of <code>shelf[1]</code> and 200 of <code>shelf[2]</code>, passing their addresses with <code>&amp;</code>.</p>
-<p>Piece 4: write <code>int letters(const char *s)</code>, which counts until <code>s[n]</code> is <code>&#x27;\0&#x27;</code>. Loop over the shelf: print each title and its percent, and keep the index of the longest title. Print a last line like <code>longest title: Spring Snow, 11 letters</code>. Save with Esc and <code>:wq</code>, then build and run:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o reading reading.c &amp;&amp; ./reading</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>A string needs one byte more than its letters: the zero byte at the end. 16 is room for 15 letters.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Without the check: 114 %.
+<p>First predict: Spring Snow has 175 pages, and you read 200 of them at once. Without the check in <code>read_pages</code>, what percent would the program print for it?</p>
+<ol><li>Pieces 1 and 2. In <code>~/code/c</code>, make <code>reading.c</code> with the <code>struct book</code> of the example. In <code>main</code>, make <code>struct book shelf[]</code> with three books: Kokoro, 248 pages, 124 read; Musashi, 970 pages, 97 read; Spring Snow, 175 pages, 0 read. Under it, put the count into <code>size_t count</code>. Build.</li><li>Piece 3. Write <code>read_pages</code> as in the example, and add the check: when <code>b-&gt;read</code> is more than <code>b-&gt;pages</code>, set it to <code>b-&gt;pages</code>. In <code>main</code>, read 97 pages of the second book and 200 of the third.</li><li>Piece 4. Write <code>int percent(const struct book *b)</code> and <code>int letters(const char *s)</code>, which counts until <code>s[n]</code> is <code>&#x27;\0&#x27;</code>. Loop over the shelf with a pointer. For each book print the title and the percent, and <code>, finished</code> behind it when every page is read. Keep a pointer to the book with the longest title, and print that title and its letters at the end. Build with your gcc line and run.</li><li>Predict, then print: how many bytes is the shelf, and how far apart are the addresses of the first and the third book?</li><li>Change one thing and predict again: add a fourth book, <code>The Sound of Waves</code>, 182 pages, 0 read. Count its letters first. What does gcc say? Then shorten the title to <code>Sound of Waves</code> and run. Which lines of <code>main</code> did you have to change for the fourth book?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The loop: for (const struct book *b = shelf; b &lt; shelf + count; b++)
+Start the longest one as const struct book *longest = &amp;shelf[0];
+and replace it when letters(b-&gt;title) is greater. The finished mark
+is one more %s in the printf, filled by
+b-&gt;read == b-&gt;pages ? &quot;, finished&quot; : &quot;&quot;</pre></details>
+<details class="answer"><summary>show answer</summary><pre>Without the check: 114 %. 200 * 100 / 175 is 114, a percent that
+cannot be. read_pages is the one place that changes read, so the
+check there keeps every book sensible.
+
+reading.c:
 
 #include &lt;stdio.h&gt;
 
@@ -57,6 +95,11 @@ void read_pages(struct book *b, int n)
     }
 }
 
+int percent(const struct book *b)
+{
+    return b-&gt;read * 100 / b-&gt;pages;
+}
+
 int letters(const char *s)
 {
     int n = 0;
@@ -68,36 +111,61 @@ int letters(const char *s)
 
 int main(void)
 {
-    struct book shelf[3] = {
+    struct book shelf[] = {
         {.title = &quot;Kokoro&quot;, .pages = 248, .read = 124},
         {.title = &quot;Musashi&quot;, .pages = 970, .read = 97},
         {.title = &quot;Spring Snow&quot;, .pages = 175, .read = 0},
     };
+    size_t count = sizeof shelf / sizeof shelf[0];
     read_pages(&amp;shelf[1], 97);
     read_pages(&amp;shelf[2], 200);
-    int longest = 0;
-    for (int i = 0; i &lt; 3; i++) {
-        printf(&quot;%s: %d %%\n&quot;, shelf[i].title, shelf[i].read * 100 / shelf[i].pages);
-        if (letters(shelf[i].title) &gt; letters(shelf[longest].title)) {
-            longest = i;
+    const struct book *longest = &amp;shelf[0];
+    for (const struct book *b = shelf; b &lt; shelf + count; b++) {
+        printf(&quot;%s: %d %%%s\n&quot;, b-&gt;title, percent(b),
+               b-&gt;read == b-&gt;pages ? &quot;, finished&quot; : &quot;&quot;);
+        if (letters(b-&gt;title) &gt; letters(longest-&gt;title)) {
+            longest = b;
         }
     }
-    printf(&quot;longest title: %s, %d letters\n&quot;, shelf[longest].title, letters(shelf[longest].title));
+    printf(&quot;longest title: %s, %d letters\n&quot;, longest-&gt;title,
+           letters(longest-&gt;title));
+    printf(&quot;shelf: %zu bytes\n&quot;, sizeof shelf);
+    printf(&quot;book 1 at %p, book 3 at %p\n&quot;, (void *)&amp;shelf[0],
+           (void *)&amp;shelf[2]);
     return 0;
 }
 
-It prints:
 Kokoro: 50 %
 Musashi: 20 %
-Spring Snow: 100 %
-longest title: Spring Snow, 11 letters</pre></details>
+Spring Snow: 100 %, finished
+longest title: Spring Snow, 11 letters
+shelf: 72 bytes
+book 1 at 0x7fa87d300030, book 3 at 0x7fa87d300060
+
+4. Three books of 24 bytes are 72. The two addresses differ by
+   0x30, which is 48: two books. Your addresses differ; the
+   distance does not.
+
+5. The Sound of Waves has 18 letters, and the title has room for
+   15. gcc stops the build:
+
+   error: initializer-string for array of &#x27;char&#x27; is too long
+
+   With Sound of Waves, 14 letters, it builds, the shelf is 96
+   bytes, and the longest title is now that one. Only the one new
+   line in the braces was needed: count is worked out from the
+   array, and every loop uses count.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many bytes does a string of 11 letters need?</p><details><summary>show answer</summary><p>12: one more for the zero byte.</p></details></div>
-<div class="quiz"><p>Which sign gives the address of shelf[2]?</p><details><summary>show answer</summary><p>&amp;</p></details></div>
-<div class="quiz"><p>What does %% print in printf?</p><details><summary>show answer</summary><p>One percent sign.</p></details></div>
+<div class="quiz"><p>A C program works out a percentage from two ints as <code>read / pages * 100</code>, with read 124 and pages 248. What does it give, and how should it be written?</p><details><summary>show answer</summary><p>0. C works from left to right: 124 / 248 is an int division whose true answer is one half, and the half is dropped. 0 times 100 is 0. Multiply first: <code>read * 100 / pages</code> gives 50.</p></details></div>
+<div class="quiz"><p>In C, <code>b</code> is a pointer to a struct of 24 bytes inside an array of such structs. What does <code>b++</code> do to the address in <code>b</code>, and why?</p><details><summary>show answer</summary><p>It adds 24. Pointer arithmetic counts in boxes of the type pointed at, so one step moves a whole struct on, to the next element of the array.</p></details></div>
+<div class="quiz"><p>A C loop over an array <code>shelf</code> of three structs runs <code>for (b = shelf; b &lt; shelf + 3; b++)</code>. <code>shelf + 3</code> is not an element of the array. Why is the loop still correct?</p><details><summary>show answer</summary><p><code>shelf + 3</code> is the address directly after the last element. C allows that address to be worked out and compared, so it can mark where to stop. The loop never follows it: the body runs only while <code>b</code> is below it.</p></details></div>
+<div class="quiz"><p>A C struct keeps a book&#x27;s title as <code>char title[16]</code> inside the struct. Name one thing this choice buys and one thing it costs.</p><details><summary>show answer</summary><p>It buys a struct that is one box: copied whole, stored side by side in an array, with no second place to look after. It costs a fixed limit: a title of more than 15 letters does not fit, since one byte is needed for the zero.</p></details></div>
+<div class="quiz"><p>In a C program, one function <code>percent</code> is declared with a <code>const struct book *</code> and another, <code>read_pages</code>, with a plain <code>struct book *</code>. What does the difference tell a reader, and who enforces it?</p><details><summary>show answer</summary><p><code>percent</code> only reads the book; <code>read_pages</code> may change it. The compiler enforces the <code>const</code>: a write through that pointer stops the build.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Passing <code>shelf[1]</code> in place of <code>&amp;shelf[1]</code>: gcc refuses, because a book is not the address of a book. Pass the address.</li><li>A title array exactly as long as its letters: there is no room for the zero byte, and <code>letters</code> walks past the end. Give every string one byte more.</li><li>One <code>%</code> before the newline in <code>printf</code>&#x27;s text: with <code>-Wall -Werror</code> gcc refuses it as an unknown conversion. Write <code>%%</code>.</li></ul>
+<ul><li>Passing <code>shelf[1]</code> where <code>&amp;shelf[1]</code> is meant. A book is not the address of a book, and gcc refuses. Pass the address.</li><li>Dividing before multiplying in whole numbers. <code>read / pages * 100</code> is 0 for every unfinished book. Write <code>read * 100 / pages</code>.</li><li>Typing the count of books as a number in several places. Add a book and one loop still says 3. Work the count out once from <code>sizeof</code>.</li><li>Writing the loop test as <code>b &lt;= shelf + count</code>. The last round then follows the address after the shelf. The test is <code>&lt;</code>.</li><li>One <code>%</code> before the newline in <code>printf</code>&#x27;s text. gcc reports an unknown conversion and the build stops. Write <code>%%</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A struct, an array of it, and functions that take a pointer to one element are the plan of most small C programs.</li><li>A function that changes a struct takes a pointer; one that only reads takes a <code>const</code> pointer.</li><li>A pointer walks an array in steps of one element, up to the address directly after the last, which is compared and never followed.</li><li>Fixed sizes make the data small, fast and rigid. With whole numbers, multiply before you divide.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the stack and the heap: where your variables live, and for how long.</p><button class="finish" data-id="proj-cshelf" data-after="c-structs"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the stack and the heap: where variables live, how long they live, and what a pointer is worth after its target is gone.</p><button class="finish" data-id="proj-cshelf" data-after="c-structs"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -3,104 +3,245 @@ id: lua-nvim-options-keymaps
 title: Lua in Neovim: options and keymaps
 part: programming
 order: 790
-minutes: 20
+minutes: 25
 needs: [lua-iterators-metatables, nvim-daily-keys]
 ---
 ## idea
-Neovim runs Lua itself, so the language you just learnt now changes the editor. A setting is one assignment; a key is one call.
+You have read your editor's config, and you know that a key is an entry in a table. So far both were things to look at. The next step is to make them: a setting the way you want it, a key that does a job of yours. The question each time is the same. Which Lua line does it, and what does Neovim keep after the line has run?
 
-`vim.o` is the table of Neovim's options: `vim.o.shiftwidth = 2` is the same as `:set shiftwidth=2`. Strings, numbers and true or false go in as they are. For an option that is a list, `vim.opt` takes a Lua table and gives it methods: `vim.opt.listchars:get()` reads it back as a table.
+Two things in `vim` cover most of a config.
 
-`vim.g` holds global variables. `vim.g.mapleader` is the one Neovim reads when it meets `<leader>` in a key, so set it before any key that uses it.
-
-```term Neovim keymap
-one key, or a few, bound to an action with `vim.keymap.set(mode, key, action, options)`.
+```term vim.o
+the table through which Lua reads and sets Neovim's options. `vim.o.shiftwidth = 2` does what `:set shiftwidth=2` does. It stores nothing itself: its metatable passes every read and write on to Neovim.
 ```
 
-The mode is a letter: `"n"` normal, `"i"` insert, `"x"` selection; a table of letters binds several. The action is a string of keys, like `"<Cmd>write<CR>"`, or a Lua function. The options table can hold `desc`, the words a key finder shows (on this PC, `:FzfLua keymaps` lists every key with its `desc`). Write one, always.
+```term vim.keymap.set
+the function that makes one entry in a keymap table. It takes the mode, the keys, the action, and a table of extras such as `desc`, the entry's description.
+```
 
-This PC's own `~/.config/nvim/init.lua` works exactly this way. Its first line sets the leader to Space; then it sets options with `vim.o`, such as `number`, `relativenumber` and `shiftwidth = 4`. Open it and read it: you can now follow every line of that part.
+The mode is a letter, `"n"` for normal and `"i"` for insert, or a list of letters. The keys are written as in the config: `<leader>` for the leader, `<C-s>` for Ctrl+S, `<CR>` for Enter. The action is one of two things. It can be a string of keys, as if you typed them. Or it can be a Lua function, and then Neovim keeps the function and calls it at every press. A function that is handed over to be called later is a callback, and since it can use the locals around it, it is the closure from the lesson on closures, put to daily use.
 
-One catch: Neovim's Lua is LuaJIT, which speaks Lua 5.1 plus a few extras, not the Lua 5.4 of the `lua` command. In Neovim, `//`, `&` and `|`, `<const>`, `<close>`, the `utf8` library and `math.type` are missing. In plain `lua` there is no `vim` table at all. See `:help lua-vim-options` and `:help vim.keymap.set()`.
+A line of Lua can reach Neovim in three ways, and they differ in when it runs:
+
+- Typed after `:lua` in a running Neovim, it runs now, and is forgotten when Neovim closes. `:lua =vim.o.shiftwidth` prints a value.
+- Written into `~/.config/nvim/init.lua`, it runs at every start.
+- Written into a file of its own and run with `nvim -l`, it runs in a Neovim with no screen, which then ends. That is how these lessons practise.
+
+```term nvim -l
+`nvim -l file.lua` runs a Lua file inside Neovim without opening a screen, and then exits. With `--clean` in front, your config is left out, so the file starts from Neovim's own defaults.
+```
+
+Neovim's Lua is not the `lua` of the last lessons. It is LuaJIT, a fast Lua of the older 5.1 kind, built into the editor. The files look the same, and a handful of things differ. The deeper part lists them.
 
 ## example
-`nvim -l` runs a Lua file with no screen; `--clean` leaves out this PC's own config, so you start from Neovim's defaults. In `~/code/lua`, open `nvim opts.lua` and type:
+In `~/code/lua`, write `opts.lua`. Guess each printed line before you run it:
 
 ```lua
+print(vim.o.shiftwidth, vim.o.number)
 vim.o.shiftwidth = 2
-vim.opt.listchars = { tab = "> ", trail = "-" }
-print(vim.o.shiftwidth .. " " .. vim.opt.listchars:get().trail)
+vim.o.number = true
+print(vim.o.shiftwidth, vim.o.number)
+print(rawget(vim.o, "shiftwidth"))
+
 vim.g.mapleader = " "
-vim.keymap.set("n", "<leader>w", "<Cmd>write<CR>", { desc = "save the file" })
-local k = vim.fn.maparg(" w", "n", false, true)
-print(k.lhs .. " " .. k.desc)
+local presses = 0
+vim.keymap.set("n", "<leader>c", function()
+  presses = presses + 1
+  print("pressed " .. presses)
+end, { desc = "count the presses" })
+
+local entry = vim.fn.maparg("<Space>c", "n", false, true)
+print(entry.lhs, entry.desc, type(entry.callback))
+vim.cmd.normal(" c")
+vim.cmd.normal(" c")
 ```
 
-Run it. Headless Neovim writes its messages to the error stream, so `2>&1` brings them to the terminal:
-
 ```bash
-nvim --clean -l opts.lua 2>&1
+nvim --clean -l opts.lua
 ```
 
 ```output
-2 -
-<Space>w save the file
+8 false
+2 true
+nil
+<Space>c count the presses function
+pressed 1
+pressed 2
 ```
 
-`vim.fn` calls any of Neovim's built-in functions; `maparg` looks up what a key does.
+The first line shows Neovim's own defaults, since `--clean` left your config out. The two assignments changed the options, as the second line shows. The third line is the metatable at work: `rawget` reads the table without its hooks and finds nothing in it. The value lives in Neovim.
+
+`vim.fn.maparg` looks one entry up and returns it as a table. Its `lhs`, the keys, reads `<Space>c`: the word `<leader>` was replaced by the leader when the entry was made. Its `callback` is your function. `vim.cmd.normal(" c")` presses Space and c as if typed in normal mode, twice. Neovim found the entry and called the function each time, and the function still had its `presses`, though the line that made it had long finished.
+
+While you type this file, Neovim puts a warning on every line with `vim`: `Undefined global vim`. The Lua server reads the file as plain Lua, and for plain Lua the warning is true. Try it:
+
+```bash
+lua opts.lua
+```
+
+```output
+lua: opts.lua:1: attempt to index a nil value (global 'vim')
+stack traceback:
+	opts.lua:1: in main chunk
+	[C]: in ?
+```
+
+The table `vim` exists only inside Neovim. Saving also re-indents the file with four spaces, as the lesson on language servers said. The listings here keep two.
+
+Now the case that surprises. An option is not always one value. Add these lines to the file, and predict the last two prints:
+
+```lua
+vim.cmd("edit one.txt")
+vim.bo.shiftwidth = 4
+vim.cmd("edit two.txt")
+print(vim.bo.shiftwidth)
+vim.cmd("buffer one.txt")
+print(vim.bo.shiftwidth)
+```
+
+```output
+2
+4
+```
+
+`shiftwidth` belongs to a buffer. `vim.bo` sets it for the buffer you are in and for no other, so `two.txt` still had the 2 from above, and `one.txt` kept its 4.
+
+## deeper
+Where an option's value lives decides which table sets it:
+
+```picture
+ Neovim
+ +-- global values ------------  vim.o.name    like :set
+ |     scrolloff = 6, ignorecase = true, ...
+ |
+ +-- buffer one.txt -----------  vim.bo.name   like :setlocal
+ |     shiftwidth = 4, expandtab, filetype
+ +-- buffer two.txt
+ |     shiftwidth = 2, ...
+ |
+ +-- window 1 -----------------  vim.wo.name   like :setlocal
+       number, relativenumber, cursorline
+
+ keymap table, normal mode
+   keys        action                      extras
+   <Space>c    function (your closure)     desc = "count the presses"
+   <Space>q    "<Cmd>quit<CR>"             desc = "quit"
+```
+
+Some options are one value for the whole editor. Others exist once for each buffer, or once for each window, with a global value that new buffers and windows start from. `vim.o` sets the global value and the one of the place you are in, as `:set` does. `vim.bo` and `vim.wo` set only the local one. This is how a Python file can indent by four and another file by two in the same Neovim. For an option that is a list, `vim.opt` takes and gives a Lua table: `vim.opt.rtp:prepend(path)` in the config is such a call.
+
+An entry in the keymap table is a small record: mode, keys, action, extras. `vim.keymap.set` writes one, replacing any entry with the same mode and keys, and `vim.keymap.del(mode, keys)` removes one. With `buffer = 0` among the extras, the entry exists for the current buffer only. Neovim makes the `K` of the language server that way at the moment a server attaches, which is why `K` shows no box in a plain text file.
+
+What differs in Neovim's Lua, on this PC, from the `lua` command:
+
+- Every number is a float. `10 / 2` prints `5`, and `3.0` prints as `3`. Whole numbers are exact only up to 2 to the power 53. There is no `math.type`, `math.tointeger` or `math.maxinteger`.
+- `//` does not exist. Write `math.floor(a / b)`.
+- `<const>` and `<close>` do not exist.
+- The library `utf8` and the function `string.pack` do not exist.
+- `string.format("%d", 2.5)` gives `2`, where `lua` raises an error.
+- `print(a, b)` puts a space between the values, where `lua` puts a tab.
+
+A line that uses none of these runs the same in both. That is worth keeping in mind for the last lesson of this part, where a module is tested with one and used in the other.
 
 ## exercise
-First, predict: `vim.o.number = true` is the Lua form of which `:set` command?
-
-Then write `keys.lua`. Set the leader to Space and `shiftwidth` to 4. Bind `<leader>q` in normal mode to `"<Cmd>quit<CR>"` with `desc = "quit"`. Look the key up with `vim.fn.maparg(" q", "n", false, true)` and print the shift width and the key's `desc` on one line. Run it with `nvim --clean -l keys.lua 2>&1`.
-
-Last, add a key bound in both normal and insert mode: `Ctrl+S` (written `<C-s>`) runs `"<Cmd>write<CR>"` with `desc = "save"`. Before you run it, predict what `print(vim.fn.maparg("<C-s>", "i", false, true).desc)` prints.
+1. Predict: `vim.o.number = true` is the Lua form of which `:set` command? And which `:lua` line shows the value of `scrolloff` in your running editor? Try the second in a Neovim started the usual way.
+2. In a running Neovim with a file open, type `:lua vim.o.relativenumber = false`. What changes on the screen? Close Neovim and open it again. Is the change still there? Why?
+3. Write `maps.lua`. Set the leader to Space and `shiftwidth` to 4. Bind `<leader>q` in normal mode to the string `"<Cmd>quit<CR>"` with `desc = "quit"`. Look the entry up with `vim.fn.maparg("<Space>q", "n", false, true)` and print the shift width and the entry's `lhs`, `rhs` and `desc` on one line. Run it with `nvim --clean -l maps.lua`.
+4. Add a key for two modes at once: `<C-s>` in normal and insert mode runs `"<Cmd>write<CR>"`, with `desc = "save"`. Predict what `vim.fn.maparg("<C-s>", "i", false, true).desc` prints, and whether `vim.fn.maparg("<C-s>", "x")`, asked for the mode of marked text, is the empty string.
+5. Change one thing: move the leader line below the `vim.keymap.set` for `<leader>q`. Predict what `entry.lhs` would be if you looked it up as `"\\q"`, and what the lookup of `"<Space>q"` gives now.
+6. Predict, then add to the file and run: `print(7 / 2, 10 / 2, math.floor(7 / 2), utf8)`. What would `lua` print for the same line?
 
 ```hint
-Both modes at once: `vim.keymap.set({ "n", "i" }, "<C-s>", "<Cmd>write<CR>", { desc = "save" })`.
+For step 2, think of when init.lua runs. For step 4, a list of
+modes makes one entry in each of those tables and in no other.
+For step 5, the word <leader> is replaced when the line runs, by
+the leader of that moment, and the default leader is a backslash.
 ```
 
 ```answer
-vim.o.number = true is :set number.
+1. :set number. :lua =vim.o.scrolloff prints 6, the value your
+   config set.
 
-keys.lua:
+2. The numbers at the left become plain line numbers at once. In
+   a new Neovim they are relative again: the :lua line changed
+   the running editor only, and init.lua ran again at the start
+   and set relativenumber to true.
 
-vim.g.mapleader = " "
-vim.o.shiftwidth = 4
-vim.keymap.set("n", "<leader>q", "<Cmd>quit<CR>", { desc = "quit" })
-local k = vim.fn.maparg(" q", "n", false, true)
-print(vim.o.shiftwidth .. " " .. k.desc)
-vim.keymap.set({ "n", "i" }, "<C-s>", "<Cmd>write<CR>", { desc = "save" })
-print(vim.fn.maparg("<C-s>", "i", false, true).desc)
+3. and 4. maps.lua:
 
-nvim --clean -l keys.lua 2>&1 prints:
-4 quit
-save
+   vim.g.mapleader = " "
+   vim.o.shiftwidth = 4
+   vim.keymap.set("n", "<leader>q", "<Cmd>quit<CR>",
+     { desc = "quit" })
+   local k = vim.fn.maparg("<Space>q", "n", false, true)
+   print(vim.o.shiftwidth, k.lhs, k.rhs, k.desc)
 
-To keep a key of your own in the real editor, add the same vim.keymap.set line at the end of ~/.config/nvim/init.lua and restart Neovim.
+   vim.keymap.set({ "n", "i" }, "<C-s>", "<Cmd>write<CR>",
+     { desc = "save" })
+   print(vim.fn.maparg("<C-s>", "i", false, true).desc)
+   print(vim.fn.maparg("<C-s>", "x") == "")
+
+   nvim --clean -l maps.lua prints:
+
+   4 <Space>q <Cmd>quit<CR> quit
+   save
+   true
+
+   The entry was made in the tables for normal and insert mode.
+   The table for marked text has none, and maparg gives "" for a
+   key with no entry.
+
+5. The entry is made with the leader of that moment, which is
+   the default backslash: its lhs is \q. The lookup of <Space>q
+   gives an empty table, so k.lhs is nil and the print shows
+   4 nil nil nil. Setting the leader afterwards changes no entry
+   that exists.
+
+6. Neovim prints 3.5 5 3 nil: one kind of number, so 10 / 2
+   shows as 5, and there is no utf8 table. lua prints
+   3.5	5.0	3	table: 0x... with tabs between, a float for the
+   division, and the utf8 library as a table.
 ```
 
 ## quiz
 ```quiz
-q: What is `vim.o.shiftwidth = 2` the same as?
-a: `:set shiftwidth=2`
+q: In Neovim's Lua, a key is bound with `vim.keymap.set("n", "<leader>c", function() n = n + 1 end)`, where `n` is a local of the file. The file finished running long ago. Why can pressing the key still change `n`?
+a: The function is a closure: it keeps the local `n` it was written next to as an upvalue. Neovim stored the function in its keymap table and calls it at every press, so the function and its `n` live as long as the entry does, long after the file's last line ran.
 ```
 
 ```quiz
-q: Which call binds a key?
-a: `vim.keymap.set(mode, key, action, options)`
+q: In Neovim, what is the difference between typing `:lua vim.o.scrolloff = 10` in the running editor and writing `vim.o.scrolloff = 10` into `init.lua`?
+a: The first runs now and changes the running editor; at the next start it is gone. The second changes nothing now, because `init.lua` already ran, and takes effect at every start from the next one on. The line is the same; when it runs differs.
 ```
 
 ```quiz
-q: Why set `vim.g.mapleader` first?
-a: Keys that use `<leader>` read it when they are made. Keys made earlier keep the old leader.
+q: In Neovim's Lua, `vim.bo.shiftwidth = 4` is run while one file is shown. A second file is opened and still indents by 2. Why did the setting not carry over?
+a: `shiftwidth` is an option that exists once for each buffer, and `vim.bo` sets it for the current buffer only. The second buffer started from the global value. `vim.o.shiftwidth = 4` would set the global value as well, as `:set` does.
+```
+
+```quiz
+q: A Lua file runs correctly with `nvim -l` but fails with `lua`: "attempt to index a nil value (global 'vim')". Another runs with `lua` but fails in Neovim at a line with `//`. What explains both?
+a: They are two different Lua programs. The table `vim` exists only inside Neovim. And Neovim's Lua is LuaJIT, of the older 5.1 kind, which has one number type and no `//` operator, while the `lua` command is 5.4. A file must fit the Lua that runs it.
+```
+
+```quiz
+q: In Neovim, `vim.fn.maparg("<Space>w", "n", false, true)` returns a table for an entry that was made with the keys `"<leader>w"`. Why does the table say `<Space>w` and not `<leader>w`?
+a: `<leader>` is not stored. When `vim.keymap.set` runs, it replaces the word with the leader key of that moment and stores the result. That is also why the leader must be set before the keys that use it.
 ```
 
 ## mistakes
-- Setting `vim.g.mapleader` after the keymaps. Those keys keep the old leader. Put it at the top, as this PC's `init.lua` does.
-- Making a key with no `desc`. A key finder shows it blank, and in a month you will not know what it does.
-- Running `nvim -l` without `2>&1` and seeing nothing. Headless Neovim writes its messages to the error stream.
-- Using `//` or `utf8` in Neovim's Lua. LuaJIT does not have them; use `math.floor(a / b)` instead of `a // b`.
+- Setting an option with `vim.o` and expecting other buffers to follow, or with `vim.bo` and expecting all buffers to follow. Know where the option lives: `:help 'name'` says global, local to buffer, or local to window in its first lines.
+- Making a key without `desc`. It works, and in a month `:FzfLua keymaps` shows a function with no words beside it. Write the description, always.
+- Passing the result of a call as the action: `vim.keymap.set("n", "<leader>c", count())`. That runs `count` once, now, and binds what it returned. Pass the function itself, without brackets.
+- Testing a file for Neovim with `lua`, or the other way round. The two differ: `vim` exists in one, `//` and `utf8` in the other.
+- Binding a key that Neovim already uses, such as a plain `s` or `d`. The entry hides the built-in command. Ask first with `:verbose nmap` and the keys, and read `:help` for the key.
+
+## recap
+- `vim.o.name = value` sets an option; the table stores nothing and passes the write to Neovim. `vim.bo` and `vim.wo` set an option for one buffer or window.
+- `vim.keymap.set(mode, keys, action, extras)` writes one entry into a keymap table; the action is a string of keys or a Lua function that Neovim calls at each press.
+- A function given as an action is a closure, and keeps its locals for as long as the entry exists.
+- The same line runs now with `:lua`, at every start in `init.lua`, and without a screen with `nvim -l`.
+- Neovim's Lua is LuaJIT: floats only, no `//`, no `utf8`, and a `vim` table that plain `lua` lacks.
 
 ## next
-Next, autocommands and commands of your own.
+Next: autocommands and commands of your own, where Neovim calls your function when something happens, not when a key is pressed.

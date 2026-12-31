@@ -2,63 +2,162 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word shows the plan without running the query? <span class="from">· <a href="sql-indexes-explain.html">An index, and EXPLAIN showing the plan</a></span></p><details><summary>show answer</summary><p>EXPLAIN</p></details></div><div class="quiz"><p>In SQL, which two rules does PRIMARY KEY combine, and what would go wrong in a table without one? <span class="from">· <a href="sql-keys.html">Keys and the rules a table keeps</a></span></p><details><summary>show answer</summary><p>NOT NULL and UNIQUE: every row has a key, and no two rows share it. Without one, the same row can be stored twice, and then no WHERE can pick one of the two: an UPDATE or DELETE meant for one hits both.</p></details></div><div class="quiz"><p>In Lua, <code>io.open(&quot;nothing.txt&quot;)</code> on a missing file does not raise an error. What does it do, and what does that say about how Lua treats failures? <span class="from">· <a href="lua-errors-pcall.html">Lua errors and pcall</a></span></p><details><summary>show answer</summary><p>It returns <code>nil</code> and a message. Failures a correct program must expect are returned as <code>nil</code> for the caller to test. <code>error</code> is for a program that is wrong or cannot go on. <code>assert(io.open(name))</code> turns the first kind into the second.</p></details></div><h2 id="idea">idea</h2>
-<p>A transaction is a group of statements that happens all at once or not at all. <code>BEGIN</code> starts one. <code>COMMIT</code> keeps every change in it; <code>ROLLBACK</code> throws them all away, as if none had run. Until <code>COMMIT</code>, the changes are seen only inside the transaction: another psql window still sees the old rows.</p>
-<p class="term"><dfn>transaction</dfn> a group of statements that happens all at once or not at all</p>
-<p class="term"><dfn>COMMIT</dfn> COMMIT: keep every change since BEGIN, for everyone to see.</p>
-<p class="term"><dfn>ROLLBACK</dfn> ROLLBACK: forget every change since BEGIN.</p>
-<p>Without <code>BEGIN</code>, each statement is a transaction of its own and is kept as soon as it ends. Inside one, an error spoils the rest: every statement after it is refused with &quot;current transaction is aborted&quot;, and <code>COMMIT</code> then does a <code>ROLLBACK</code>. That is the point. Moving coins from Aiko to Ken is two <code>UPDATE</code>s, and either both happen or neither does. If only one happened, coins would be lost or made from nothing.</p>
-<p>A <code>COMMIT</code> is safe on disk before it returns: PostgreSQL writes each change to its write-ahead log first. A power cut just after <code>COMMIT</code> keeps it all; one just before keeps none of it.</p>
-<p>In psql the prompt shows where you are: <code>=#</code> outside a transaction, <code>*#</code> inside one, <code>!#</code> inside one that failed.</p>
+<main><article><p class="label">programming · 30 min</p><h1>&quot;BEGIN, COMMIT, ROLLBACK: all or nothing&quot;</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PostgreSQL table has a million rows and an index on its id column. Why does <code>WHERE id = 500</code> need only a handful of page reads? <span class="from">· <a href="sql-indexes-explain.html">An index, and EXPLAIN showing the plan</a></span></p><details><summary>show answer</summary><p>The index holds the ids in sorted order as a tree of pages. The search starts at the root, and each page names the one page below that can hold the value, so three or four pages lead to the place of the row. It is binary search with hundreds of ways to go at each step.</p></details></div><div class="quiz"><p>An album has many songs, and each song is on one album. Which of the two SQL tables gets the foreign key column, and why can it not be the other one? <span class="from">· <a href="sql-design.html">One fact in one place: designing tables</a></span></p><details><summary>show answer</summary><p>The songs table: each song row has one cell for its one album. An album row would need to hold many song keys, and a cell holds one value.</p></details></div><div class="quiz"><p>During <code>git rebase main</code> on your branch, a conflict shows <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> above one version. Whose version is that, and why? <span class="from">· <a href="git-rebase.html">Replaying a branch on newer work</a></span></p><details><summary>show answer</summary><p>main&#x27;s side, not yours. A rebase builds the new line starting at main&#x27;s newest commit and brings your commits in one at a time, so <code>HEAD</code> is the new line so far and the other side is your commit.</p></details></div><h2 id="idea">idea</h2>
+<p>One statement is all or nothing: you saw an INSERT of several rows refused whole because of one bad row. But some changes take several statements. Moving 30 coins from Aiko to Ken is two UPDATEs, one that takes and one that gives. If the program, the connection or the power fails between the two, 30 coins have left one wallet and reached no other. No constraint can catch that, because each row on its own looks fine.</p>
+<p class="term"><dfn>transaction</dfn> a run of statements that the server treats as one change: all of them happen, or none does. <code>BEGIN;</code> starts one.</p>
+<p class="term"><dfn>COMMIT</dfn> ends a transaction and makes all its changes real at one moment: lasting, and visible to everybody.</p>
+<p class="term"><dfn>ROLLBACK</dfn> ends a transaction and throws all its changes away, as if none of its statements had run.</p>
+<p>A transaction makes three promises.</p>
+<p>All or nothing. If a statement inside fails, the server refuses every later statement of the transaction, and a COMMIT at its end is answered with ROLLBACK. If the connection dies before COMMIT, the server rolls back by itself.</p>
+<p>Nobody sees the half. Until COMMIT, the changes show only in the connection that made them. Every other connection sees the rows as the last commit left them, never the state between the two UPDATEs.</p>
+<p>What is committed stays. Once the server has answered COMMIT, the change survives a crash or a power cut one second later.</p>
+<p>With no BEGIN, each statement is a transaction of its own, committed the moment it ends. That is the &quot;all or nothing&quot; of a single statement, and it is why everything you did so far was kept at once.</p>
+<p>The prompt of psql shows where you stand: <code>=#</code> outside a transaction, <code>*#</code> inside one, and <code>!#</code> inside one that has failed.</p>
 <h2 id="example">example</h2>
-<p>Delete every row inside a transaction, look, then take it back:</p>
-<figure class="code"><figcaption>sql</figcaption><pre>CREATE TABLE wallets (name text PRIMARY KEY, coins int CHECK (coins &gt;= 0));
-INSERT INTO wallets VALUES (&#x27;Aiko&#x27;, 100), (&#x27;Ken&#x27;, 20);
-BEGIN;
-DELETE FROM wallets;
-SELECT count(*) FROM wallets;
-ROLLBACK;
+<p>Two wallets, and a rule that no wallet goes below zero. In <code>~/code/sql</code>, save this as <code>wallets.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS wallets;
+CREATE TABLE wallets (
+  name  text PRIMARY KEY,
+  coins int NOT NULL CHECK (coins &gt;= 0)
+);
+INSERT INTO wallets VALUES (&#x27;Aiko&#x27;, 100), (&#x27;Ken&#x27;, 20);</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f wallets.sql
+psql</pre></figure>
+<p>Try to move 500 coins from Aiko, who has 100, and give to Ken first. Guess what Ken has at the end:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>BEGIN;
+UPDATE wallets SET coins = coins + 500 WHERE name = &#x27;Ken&#x27;;
+UPDATE wallets SET coins = coins - 500 WHERE name = &#x27;Aiko&#x27;;
+SELECT * FROM wallets;
+COMMIT;
 SELECT * FROM wallets ORDER BY name;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre> count
--------
-     0
-(1 row)
-
+<p>The long lines are folded here:</p>
+<figure class="code"><figcaption>output</figcaption><pre>BEGIN
+UPDATE 1
+ERROR:  new row for relation &quot;wallets&quot; violates check constraint
+        &quot;wallets_coins_check&quot;
+DETAIL:  Failing row contains (Aiko, -400).
+ERROR:  current transaction is aborted, commands ignored until end
+        of transaction block
+ROLLBACK
  name | coins
 ------+-------
  Aiko |   100
  Ken  |    20
 (2 rows)</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>transfer.sql</code>. It moves 30 coins from Aiko to Ken in a transaction that is kept. Then it tries to move 500 coins, adding to Ken first. Aiko has too few, so her <code>UPDATE</code> breaks the <code>CHECK</code>. End that one with <code>COMMIT</code> too. Last, show the wallets.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter, then <code>nvim transfer.sql</code> and Enter, then <code>i</code>. Start with <code>DROP TABLE IF EXISTS wallets;</code> and copy the example&#x27;s <code>CREATE TABLE</code> and <code>INSERT</code>. Write the two moves and the <code>SELECT</code>. Press Esc, type <code>:wq</code>, press Enter, and run <code>psql -f transfer.sql</code>.</p>
-<p>Predict first: how many coins does each have at the end? Then try it without <code>BEGIN</code> and <code>COMMIT</code> around the second move. How many coins does Ken have now?</p>
-<details class="hint"><summary>show hint</summary><pre>Each move is BEGIN; an UPDATE that takes from Aiko; an UPDATE that gives to Ken; COMMIT. One UPDATE looks like: UPDATE wallets SET coins = coins - 30 WHERE name = &#x27;Aiko&#x27;;</pre></details>
-<details class="answer"><summary>show answer</summary><pre>transfer.sql:
-
-DROP TABLE IF EXISTS wallets;
-CREATE TABLE wallets (name text PRIMARY KEY, coins int CHECK (coins &gt;= 0));
-INSERT INTO wallets VALUES (&#x27;Aiko&#x27;, 100), (&#x27;Ken&#x27;, 20);
-BEGIN;
+<p>Ken&#x27;s 500 were given: the server said <code>UPDATE 1</code>. Then Aiko&#x27;s UPDATE broke the CHECK. From there the transaction was lost, the SELECT inside it was refused, and COMMIT was answered with ROLLBACK. Ken has 20 again. Without BEGIN he would have kept 520, coins made from nothing.</p>
+<p>Now the case that surprises: two connections. Stay in this psql and start a transfer, but do not finish it:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>BEGIN;
 UPDATE wallets SET coins = coins - 30 WHERE name = &#x27;Aiko&#x27;;
-UPDATE wallets SET coins = coins + 30 WHERE name = &#x27;Ken&#x27;;
-COMMIT;
-BEGIN;
-UPDATE wallets SET coins = coins + 500 WHERE name = &#x27;Ken&#x27;;
-UPDATE wallets SET coins = coins - 500 WHERE name = &#x27;Aiko&#x27;;
-COMMIT;
-SELECT * FROM wallets ORDER BY name;
+SELECT * FROM wallets ORDER BY name;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>BEGIN
+UPDATE 1
+ name | coins
+------+-------
+ Aiko |    70
+ Ken  |    20
+(2 rows)</pre></figure>
+<p>Press Super+Enter for a second terminal, type <code>psql</code> there, and ask the same question. Guess first:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT * FROM wallets ORDER BY name;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> name | coins
+------+-------
+ Aiko |   100
+ Ken  |    20
+(2 rows)</pre></figure>
+<p>The second connection sees 100. The 70 exists, but it is not committed. Still in the second terminal, take 50 from Aiko:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>UPDATE wallets SET coins = coins - 50 WHERE name = &#x27;Aiko&#x27;;</pre></figure>
+<p>Nothing comes back, not even a prompt: the statement waits. Go to the first terminal and finish the transfer:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>UPDATE wallets SET coins = coins + 30 WHERE name = &#x27;Ken&#x27;;
+COMMIT;</pre></figure>
+<p>At that moment the second terminal answers <code>UPDATE 1</code>. Ask it for the wallets again:</p>
+<figure class="code"><figcaption>output</figcaption><pre> name | coins
+------+-------
+ Aiko |    20
+ Ken  |    50
+(2 rows)</pre></figure>
+<p>Aiko has 100 - 30 - 50. The second UPDATE waited for the first transaction to end and then took its 50 from the committed 70. Neither change was lost.</p>
+<h2 id="deeper">deeper</h2>
+<p>How can one row show 70 to one connection and 100 to another? You met the mechanism with ORDER BY: an UPDATE never changes a row where it lies. It writes a new copy and leaves the old one in place. Each copy carries the number of the transaction that wrote it, and a reader accepts only copies whose transaction has committed.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> first connection       copies of Aiko&#x27;s row      second connection
 
-After the first move Aiko has 70 and Ken 50. The second move fails at Aiko&#x27;s UPDATE, psql answers the COMMIT with ROLLBACK, and Ken&#x27;s 500 are taken back: still Aiko 70, Ken 50.
+ BEGIN;                 100   committed
+ UPDATE ... - 30        100   committed      --&gt;  SELECT sees 100
+                         70   by 868, open
+ SELECT sees 70                                   UPDATE ... - 50
+                                                  waits for 868
+ COMMIT;                100   dead
+                         70   by 868, committed   wakes: 70 - 50
+                         20   by 869, committed   SELECT sees 20</pre></figure>
+<p>COMMIT copies nothing. It records one fact, &quot;transaction 868 committed&quot;, and from then on every statement accepts that transaction&#x27;s copies. That is why all its changes appear at one moment. ROLLBACK is as cheap: the copies stay unaccepted for ever. The number is a hidden column of every row:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>SELECT xmin, name, coins FROM wallets;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> xmin | name | coins
+------+------+-------
+  868 | Aiko |    70
+  868 | Ken  |    50
+(2 rows)</pre></figure>
+<p>This was asked after one transfer of 30. Both copies were written by one transaction. Your numbers differ.</p>
+<p>A reader never waits, since an accepted copy is always there. A writer waits only for a row that an open transaction has changed, until that transaction ends. So an open transaction should be short: a <code>BEGIN</code> left open in a forgotten terminal holds up every program that needs those rows.</p>
+<p>Lasting is the promise that costs most. You know that written text first waits in a buffer in memory, and that the kernel keeps written pages in memory for a while. A power cut loses both. So the server keeps a second file, the write-ahead log, to which it only adds at the end. At COMMIT it adds a record of the transaction&#x27;s changes there, asks the kernel to put it on the disk itself, and answers only when that is done. The table&#x27;s own files are brought up to date later. After a power cut the server reads the log at its next start and repeats whatever the table files lack. Changes with no commit record in the log stay unaccepted.</p>
+<p>A test server that was stopped dead, with one transfer committed and another still open, wrote <code>database system was not properly shut down; automatic recovery in progress</code> into its log at the next start. The committed transfer was there, and nothing of the open one.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/sql</code>.</p>
+<ol><li>Copy the file with <code>cp wallets.sql transfer.sql</code> and add two transfers, each between BEGIN and COMMIT. The first moves 30 coins from Aiko to Ken. The second moves 500 and gives to Ken first. End with <code>SELECT * FROM wallets ORDER BY name;</code>. Predict the coins of both, then run <code>psql -f transfer.sql</code>, without <code>-q</code>, and read every line.</li><li>Predict, then change one thing: take the BEGIN and the COMMIT away from the second transfer and run the file again. How many coins has Ken?</li><li>Put them back and run the file. In psql, predict whether the table is there at the end: <code>BEGIN;</code> then <code>DROP TABLE wallets;</code> then <code>ROLLBACK;</code></li><li>Predict the count at the end. In psql: <code>BEGIN;</code> then <code>DELETE FROM wallets;</code> then <code>SELECT count(*) FROM wallets;</code>. Leave with <code>\q</code>, with no COMMIT. Start psql again and count.</li><li>With two terminals: in the first, <code>BEGIN;</code> and <code>DELETE FROM wallets;</code>. Predict what <code>SELECT count(*) FROM wallets;</code> answers in the second. Then end the first with <code>ROLLBACK;</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A transfer is BEGIN; one UPDATE that takes; one UPDATE that
+gives; COMMIT. After an error inside a transaction, nothing of
+it is kept, also what worked before the error. Outside a
+transaction, each statement is kept or refused alone.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The lines added to transfer.sql:
 
-Without BEGIN and COMMIT, Ken&#x27;s UPDATE is kept on its own and only Aiko&#x27;s fails: Ken has 550. Coins made from nothing.</pre></details>
+   BEGIN;
+   UPDATE wallets SET coins = coins - 30 WHERE name = &#x27;Aiko&#x27;;
+   UPDATE wallets SET coins = coins + 30 WHERE name = &#x27;Ken&#x27;;
+   COMMIT;
+   BEGIN;
+   UPDATE wallets SET coins = coins + 500 WHERE name = &#x27;Ken&#x27;;
+   UPDATE wallets SET coins = coins - 500 WHERE name = &#x27;Aiko&#x27;;
+   COMMIT;
+   SELECT * FROM wallets ORDER BY name;
+
+   The screen shows BEGIN, UPDATE 1, UPDATE 1, COMMIT for the
+   first transfer. For the second: BEGIN, UPDATE 1, the ERROR
+   of wallets_coins_check with the failing row (Aiko, -430),
+   and ROLLBACK as the answer to COMMIT. Then:
+
+    name | coins
+   ------+-------
+    Aiko |    70
+    Ken  |    50
+   (2 rows)
+
+   The first transfer is kept, the second is undone whole.
+
+2. Ken has 550 and Aiko 70. Each UPDATE is now a transaction
+   of its own. Ken&#x27;s was committed as it ended, and only
+   Aiko&#x27;s was refused: 500 coins from nothing.
+
+3. The table is there, with its rows. In PostgreSQL even
+   DROP TABLE and CREATE TABLE are part of the transaction and
+   are undone by ROLLBACK.
+
+4. Inside the transaction the count is 0. After psql is
+   started again it is 2. The connection ended with the
+   transaction still open, so the server rolled it back.
+
+5. 2. The DELETE is not committed, so the second connection
+   still accepts the old copies of both rows. After the
+   ROLLBACK nothing has changed for anybody.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which statement keeps every change since BEGIN?</p><details><summary>show answer</summary><p>COMMIT</p></details></div>
-<div class="quiz"><p>Which statement throws away every change since BEGIN?</p><details><summary>show answer</summary><p>ROLLBACK</p></details></div>
-<div class="quiz"><p>A statement inside the transaction failed. What does psql answer to COMMIT?</p><details><summary>show answer</summary><p>ROLLBACK</p></details></div>
+<div class="quiz"><p>A program moves money with two SQL UPDATEs, one that takes from an account and one that gives to another. What can go wrong without a transaction, and what does BEGIN ... COMMIT change?</p><details><summary>show answer</summary><p>If the program or the PC stops between the two, or the second UPDATE is refused, the first has already been kept: money is gone or made from nothing. Inside one transaction both are kept together at COMMIT, or neither is.</p></details></div>
+<div class="quiz"><p>In PostgreSQL, the second of three statements inside a transaction fails. What happens to the third, and what does the server answer to COMMIT?</p><details><summary>show answer</summary><p>The third is refused with &quot;current transaction is aborted&quot;, and COMMIT is answered with ROLLBACK. Nothing of the transaction is kept, also not the first statement, which had worked.</p></details></div>
+<div class="quiz"><p>Connection A has changed a row inside a transaction and has not committed. What does connection B get when it reads that row, and what when it tries to UPDATE it?</p><details><summary>show answer</summary><p>Reading, B sees the row as it was at the last commit, at once: the new copy is not accepted until A commits. Its UPDATE waits until A&#x27;s transaction ends, then works from whatever was committed.</p></details></div>
+<div class="quiz"><p>PostgreSQL has answered COMMIT, and one second later the power fails. Is the change kept, and what did the server do to be sure?</p><details><summary>show answer</summary><p>It is kept. Before answering, the server added a record of the transaction to its write-ahead log and had it put on the disk itself, not left in memory. At the next start it reads the log and repeats what the table files lack.</p></details></div>
+<div class="quiz"><p>You never typed BEGIN, and an UPDATE that should change a thousand rows fails at row 900. Are the first 899 rows changed?</p><details><summary>show answer</summary><p>No. Without BEGIN each statement is a transaction of its own: it is committed whole when it ends, or rolled back whole when it fails.</p></details></div>
+<div class="quiz"><p>A psql window is left open overnight with a transaction that has updated some rows and was never committed. What do other programs notice, and why?</p><details><summary>show answer</summary><p>Reads work and show the old values. But any program that tries to change one of those rows waits, for hours: a writer must wait until the transaction that changed the row ends. Keep transactions short and end each one.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing on after an error inside a transaction: every statement says &quot;current transaction is aborted, commands ignored until end of transaction block&quot;. Type <code>ROLLBACK;</code> and start again.</li><li>Leaving a <code>BEGIN</code> without a <code>COMMIT</code>: when psql ends, the open transaction is rolled back and the changes are gone. Finish with <code>COMMIT;</code>.</li><li>Running <code>psql -c &quot;UPDATE a; UPDATE b&quot;</code> and expecting the first to stay if the second fails: one <code>-c</code> string runs as one transaction, so one error keeps none of it. Use separate <code>-c</code> options or a file if that is not what you want.</li></ul>
+<ul><li>Typing on after an error inside a transaction. Every statement is refused with <code>current transaction is aborted</code>. Type <code>ROLLBACK;</code> and start again from BEGIN.</li><li>Leaving a transaction open. The prompt <code>*#</code> says so. Nobody else sees the changes, the rows are held against other writers, and when psql ends without COMMIT everything is rolled back.</li><li>A file with BEGIN and no COMMIT. psql reaches the end of the file and leaves, the server rolls back, and no error is shown. Count: one COMMIT for each BEGIN.</li><li>Expecting ROLLBACK to undo a COMMIT. After COMMIT the change is real for everybody, and ROLLBACK only says there is no transaction in progress. Try a risky change inside BEGIN, look with SELECT, and decide then.</li><li>Putting two statements that belong together outside a transaction because each &quot;works&quot;. Each is then kept alone, and a failure between them leaves half a change.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A transaction is a run of statements between BEGIN and COMMIT that happens completely or not at all; ROLLBACK, an error or a lost connection undoes all of it.</li><li>Until COMMIT, only the connection that made the changes sees them; all others see the last committed state.</li><li>A reader never waits. A writer waits for a row that an open transaction has changed.</li><li>COMMIT answers only after a record of the changes is on the disk in the write-ahead log, so a committed change survives a power cut.</li><li>Without BEGIN, every statement is its own transaction.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: <code>pg_dump</code>, which writes a whole table to a file, and psql, which puts it back.</p><button class="finish" data-id="sql-transactions" data-after="sql-indexes-explain"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: pg_dump, which writes a whole database into one file of SQL, and the proof that the file can build it again.</p><button class="finish" data-id="sql-transactions" data-after="sql-indexes-explain"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

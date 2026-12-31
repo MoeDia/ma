@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>What C does not promise</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>What C does not promise</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C program frees a heap block, asks <code>malloc</code> for a new block of the same size, writes 7 into the new one, and then reads through the old pointer. A plain build prints 7. Explain where the 7 comes from. <span class="from">· <a href="c-memory-bugs.html">Memory bugs: ASan and valgrind catch them</a></span></p><details><summary>show answer</summary><p>The freed block went onto the free list and the next <code>malloc</code> handed out the same block again. The old pointer still holds that address, so reading through it reads the new variable&#x27;s data. It is a use after free that happens to give a value and no crash.</p></details></div><div class="quiz"><p>A C function <code>void reset(int n) { n = 0; }</code> is called as <code>reset(total)</code>. Why is <code>total</code> unchanged afterwards, and how must the function be written to change it? <span class="from">· <a href="c-pointers.html">Pointers: a value that is an address</a></span></p><details><summary>show answer</summary><p>C hands a function a copy of each argument, so <code>n</code> is a separate box that held a copy of the value. To change the caller&#x27;s variable the function must take its address, <code>void reset(int *n)</code>, write <code>*n = 0;</code>, and be called as <code>reset(&amp;total)</code>.</p></details></div><div class="quiz"><p><code>grid-template-rows: auto ___ auto;</code> makes the middle row take the space left over. What goes in the gap? <span class="from">· <a href="css-grid.html">The whole page on a grid</a></span></p><details><summary>show answer</summary><p><code>1fr</code></p></details></div><h2 id="idea">idea</h2>
+<p>You have met the words undefined behaviour five times: adding 1 to the largest <code>int</code>, an index past an array, following <code>nullptr</code>, reading a freed block, using a variable never written. Each time a checker stopped the run, and it was easy to think of these as &quot;the program reads some junk&quot;. The last lesson already showed more than that: one use after free printed 7 in a plain run and 1230 under valgrind. This lesson explains how one program can give two answers, and why it is worse than junk.</p>
+<p>C&#x27;s rules say, for every operation, what it does. For a list of cases they say nothing at all. Those cases are undefined behaviour, and the important part is what that means for the two sides.</p>
+<p>You, the programmer, promise that it never happens. The compiler is allowed to rely on that promise. It does not have to check it, and it may build the program as if the case were impossible. If you break the promise, whatever the program does is correct as far as C is concerned: a wrong number, a crash, an endless loop, or the answer you hoped for.</p>
+<p>Why would a language leave holes like this? For speed. A check before every sum and every index costs instructions, and C was made to produce the instructions you asked for and no others. And a compiler that may assume &quot;this sum never overflows&quot; can make the code shorter.</p>
+<p class="term"><dfn>optimisation</dfn> work the compiler does to make a program faster or smaller without changing what a correct program does. <code>-O2</code> asks gcc for a great deal of it. <code>-O0</code>, the default and what your builds used so far, asks for none: each statement is translated by itself, as written.</p>
+<p>The words &quot;a correct program&quot; carry the weight. With <code>-O2</code>, gcc reasons about the whole function and uses your promises in that reasoning. A program that keeps them behaves the same at every level. A program that breaks one can change its answer with a flag, a compiler update or another PC.</p>
+<p class="term"><dfn>UBSan</dfn> the second checker in your gcc line, built in by <code>-fsanitize=undefined</code>. Before each operation that could be undefined it tests the real values, and stops the run with <code>runtime error:</code> and the line.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/c</code>, make <code>more.c</code>. <code>can_grow</code> should say whether a counter has room for one more:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;limits.h&gt;
+#include &lt;stdio.h&gt;
+
+bool can_grow(int n)
+{
+    int next = n + 1;
+    return next &gt; n;
+}
+
+int main(void)
+{
+    printf(&quot;can 5 grow? %d\n&quot;, can_grow(5));
+    printf(&quot;can the top grow? %d\n&quot;, can_grow(INT_MAX));
+    return 0;
+}</pre></figure>
+<p><code>INT_MAX</code> from <code>&lt;limits.h&gt;</code> is the largest <code>int</code>. Build with the plain flags and run. Then build once more with <code> -O2</code> added, and run again:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o more more.c
+./more
+gcc -std=c23 -Wall -Wextra -Werror -g -O2 -o more more.c
+./more</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>can 5 grow? 1
+can the top grow? 0
+can 5 grow? 1
+can the top grow? 1</pre></figure>
+<p>One file, two answers, and gcc was silent both times. Without optimisation the processor did the sum, the bits wrapped round to a negative number, and the comparison said no. That looked like a working test. With <code>-O2</code>, gcc reasoned: <code>n + 1</code> on an <code>int</code> never overflows, the programmer promised. Then <code>n + 1</code> is always greater than <code>n</code>, the function always returns <code>true</code>, and no sum is needed. Both programs are correct translations, because the second call broke the promise.</p>
+<p>Now build with your gcc line and run:</p>
+<figure class="code"><figcaption>output</figcaption><pre>can 5 grow? 1
+more.c:6:9: runtime error: signed integer overflow: 2147483647 + 1 cannot
+be represented in type &#x27;int&#x27;</pre></figure>
+<p>The message is one line on the screen. UBSan tested the two real numbers before the sum and stopped. The honest test asks before the step, not after it: <code>return n &lt; INT_MAX;</code> is defined for every <code>n</code>, and gives the same answer at every level.</p>
+<p>Now the case that surprises. Make <code>find.c</code>. <code>table</code> is written outside every function, so it lives for the whole run. <code>has</code> should say whether a value is in it, and its loop goes one round too far:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+int table[4] = {3, 1, 4, 1};
+
+bool has(int value)
+{
+    for (int i = 0; i &lt;= 4; i++) {
+        if (table[i] == value) {
+            return true;
+        }
+    }
+    return false;
+}
+
+int main(void)
+{
+    printf(&quot;has 4: %d\n&quot;, has(4));
+    printf(&quot;has 9: %d\n&quot;, has(9));
+    return 0;
+}</pre></figure>
+<p>Build and run it both ways, as you did with <code>more.c</code>. Predict the second pair of lines:</p>
+<figure class="code"><figcaption>output</figcaption><pre>has 4: 1
+has 9: 0
+has 4: 1
+has 9: 1</pre></figure>
+<p>With <code>-O2</code> the program says that 9 is in a table of 3, 1, 4 and 1. Follow the compiler&#x27;s reasoning. The loop can only end in two ways: a match returns <code>true</code>, or <code>i</code> reaches 4 and <code>table[4]</code> is read. Reading <code>table[4]</code> is undefined, so it never happens, so a match is always found first. The function therefore always returns <code>true</code>, and that is all the machine code of <code>has</code> now does. The plain build read the four bytes behind the table, found something that was not 9, and gave the answer you expected, by luck. With your gcc line the run stops:</p>
+<figure class="code"><figcaption>output</figcaption><pre>has 4: 1
+find.c:8:18: runtime error: index 4 out of bounds for type &#x27;int [4]&#x27;</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>C sorts every operation into one of three kinds, and you have seen all three:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> kind              example                      the compiler
+
+ defined           255 + 1 in a uint8_t is 0    must do exactly this,
+                   7 / 2 is 3                   at every -O level
+
+ the system&#x27;s      an int has 4 bytes here      picks one answer and
+ choice            the low byte comes first     keeps to it
+
+ undefined         INT_MAX + 1                  may assume it never
+                   table[4] of four boxes       happens, and build
+                   *p after free(p)             on that
+                   a variable never written</pre></figure>
+<p>The third row is not &quot;gives a random value&quot;. The compiler reasons from it, and the reasoning spreads: in <code>find.c</code> one bad read in the last round removed the whole loop, including rounds that were fine. A deleted test or a loop that never ends can sit far from the line that broke the promise. This is why such a bug must be fixed even when the program seems to work: it works with this compiler, at this level, today.</p>
+<p>The three guards differ in what they can see. Warnings read the text and catch what is visible there. They see further with <code>-O2</code>, because gcc then studies the program more closely: the <code>after.c</code> of the last lesson, which built with the plain flags, stops at <code>-O2</code> with <code>pointer &#x27;best&#x27; may be used after &#x27;free&#x27;</code>. UBSan and ASan check real values while the program runs, so they catch what no reading of the text can know, and miss every path a run does not take. valgrind covers what neither marks, such as a variable never written.</p>
+<p>The same trade stands behind Python, turned round. Python defines everything: a sum that grows too large gets more bytes, an index too far raises IndexError. The checks that make this true run at every step, which is a large part of why Python is slower. C leaves the checks out and hands the duty to you.</p>
+<p>Where the simple story ends: the checkers cost speed, so a program that is finished is often built with <code>-O2</code> and without them. All the testing has to come first. Build with your gcc line while you work, run everything you can think of, and only then build the fast version.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Type this into <code>dbl.c</code>. It doubles a number until it stops being positive. Predict what it prints with the plain flags, then build and run.</li></ol>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int steps = 0;
+    for (int n = 1; n &gt; 0; n *= 2) {
+        steps++;
+    }
+    printf(&quot;%d steps\n&quot;, steps);
+    return 0;
+}</pre></figure>
+<ol start="2"><li>Change one thing and predict again: build with <code> -O2</code> added to the plain flags, and run. If nothing appears, <code>Ctrl+C</code> ends the program. Explain what gcc concluded about the test <code>n &gt; 0</code>.</li><li>Build with your gcc line and run. Which operation is reported, and with which two numbers?</li><li>Repair it with a type whose wrap is defined: make <code>n</code> an <code>unsigned int</code> and the test <code>n != 0</code>. Build with the plain flags, with <code>-O2</code>, and with your gcc line. Do the three agree?</li><li>Predict, then try: build <code>uninit.c</code> from the last lesson with <code>-O2</code> added to the plain flags. What does it print for day 6, and why that number?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>At -O0 the sum is really done: after 1073741824 the next doubling
+does not fit and the bits come out negative. At -O2, ask what the
+compiler may assume about a positive int that is only ever doubled.
+For step 5: when is minutes allowed to be read?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 31 steps. n runs through 1, 2, 4 and so on up to 1073741824.
+   The next doubling does not fit in an int; the bits that result
+   are a negative number on this PC, and the loop ends.
+
+2. Nothing is printed and the program never ends. gcc reasoned: n
+   starts positive, and doubling an int never overflows, because
+   that was promised. So n stays positive, n &gt; 0 is always true,
+   and the test can go. What is left is a loop with no way out.
+
+3. dbl.c:6:30: runtime error: signed integer overflow:
+   1073741824 * 2 cannot be represented in type &#x27;int&#x27;
+
+   The multiplication in the loop&#x27;s third part, in round 31.
+
+4. All three print 32 steps. An unsigned int wraps round by rule:
+   after 2147483648 the next doubling is 0, and the loop ends.
+   Nothing is undefined, so the compiler has nothing to assume and
+   every build must do the same.
+
+5. day 2: 25 minutes
+   day 6: 25 minutes
+
+   Reading minutes is only allowed after it was written, and it is
+   written only in the branch that sets 25. So gcc may assume that
+   branch always ran, and it built a function that returns 25. The
+   plain build printed a leftover number; this one prints a number
+   that looks right. Neither is correct, and no warning appeared.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In C, what does &quot;undefined behaviour&quot; mean for the programmer, and what does it mean for the compiler?</p><details><summary>show answer</summary><p>The programmer promises that the operation never happens. The compiler may rely on that: it need not check, and it may build the program as if the case were impossible. If it happens anyway, any result is allowed.</p></details></div>
+<div class="quiz"><p>A C function tests for overflow with <code>int next = n + 1; return next &gt; n;</code>. Built with <code>-O2</code> it returns true even for the largest int. Why, and how is the test written correctly?</p><details><summary>show answer</summary><p>Signed overflow is undefined, so the compiler assumes <code>n + 1</code> never overflows. Then <code>n + 1 &gt; n</code> is always true and the comparison is removed. Ask before the step: <code>return n &lt; INT_MAX;</code> uses no operation that can be undefined.</p></details></div>
+<div class="quiz"><p>The same C file prints one answer when built with <code>-O0</code> and another with <code>-O2</code>, and gcc gives no warning either time. What does that tell you about the program?</p><details><summary>show answer</summary><p>That it contains undefined behaviour. Optimisation must not change what a correct program does. A difference means the program breaks a promise, and each build is one of the many results C allows for it.</p></details></div>
+<div class="quiz"><p>A C loop searches an array of four ints with <code>for (int i = 0; i &lt;= 4; i++)</code> and returns true on a match, false after the loop. Built with <code>-O2</code>, the function returns true for every value. Follow the compiler&#x27;s reasoning.</p><details><summary>show answer</summary><p>The loop ends either by a match or by reaching i = 4, where it reads one past the array. That read is undefined, so the compiler assumes it never happens. Then a match must always come first, and the function can return true without looking.</p></details></div>
+<div class="quiz"><p>In C, adding 1 to the largest <code>unsigned int</code> gives 0 at every optimisation level, while adding 1 to the largest <code>int</code> may give different results. What is the difference?</p><details><summary>show answer</summary><p>Unsigned arithmetic is defined to wrap round, so every build must produce 0. Signed overflow is undefined, so the compiler may assume it never happens and build on that, and the result depends on what it made of the rest of the code.</p></details></div>
+<div class="quiz"><p>A C program passes all its tests when built with <code>-fsanitize=undefined</code>. Why is that still no proof that it is free of undefined behaviour?</p><details><summary>show answer</summary><p>The checker tests the real values of the operations a run carries out. A path that no test takes, or values that no test supplies, are never examined. It finds what happens, not what could happen.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Saying &quot;it works, so it is fine&quot; of a program with undefined behaviour. It works with this compiler and these flags. <code>-O2</code>, an update or another PC may give a different program.</li><li>Testing for overflow after the sum, as in <code>if (n + 1 &lt; n)</code>. The sum is the undefined step, and the compiler may delete the test. Compare before: <code>if (n == INT_MAX)</code>.</li><li>Expecting undefined behaviour to give a random value in one place. The compiler reasons from it, and a test or a loop far from the faulty line can change.</li><li>Trying a program only with the plain flags at <code>-O0</code>. Build with your gcc line, and build once with <code>-O2</code> as well: the warnings see more there.</li><li>Turning <code>-Werror</code> off because a new warning is in the way. The warning is gcc telling you what it noticed. Read it and fix the line.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Undefined behaviour is a promise: the programmer says it never happens, and the compiler builds the program on that.</li><li>A correct program behaves the same at <code>-O0</code> and <code>-O2</code>. One that breaks a promise can change its answer, lose a test, or never end.</li><li>C defines some things exactly, such as unsigned wrap, leaves some to the system, such as the size of an <code>int</code>, and leaves some undefined, such as signed overflow and every use of memory that is not yours.</li><li>Warnings read the text, UBSan and ASan check the values of a real run, and valgrind watches every byte. Each sees what the others miss, and none sees a path that never ran.</li><li>Ask before the step: compare with the limit before adding, and with the count before indexing.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, preprocess, compile, link: what gcc really does in its steps, and how several files become one program.</p><button class="finish" data-id="c-undefined-behaviour" data-after="c-memory-bugs"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

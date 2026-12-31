@@ -2,18 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Stack and heap: where values live, how long</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Stack and heap: where values live, how long</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many bytes does a string of 11 letters need? <span class="from">· <a href="proj-cshelf.html">Project: the shelf in C</a></span></p><details><summary>show answer</summary><p>12: one more for the zero byte.</p></details></div><div class="quiz"><p>What does 255 + 1 give in a <code>uint8_t</code>? <span class="from">· <a href="c-types.html">Types: how many bytes, and what they mean</a></span></p><details><summary>show answer</summary><p>0. An unsigned type wraps round.</p></details></div><div class="quiz"><p>Does img have a closing tag? <span class="from">· <a href="html-links-images.html">Links and pictures</a></span></p><details><summary>show answer</summary><p>No. It holds no text, only attributes.</p></details></div><h2 id="idea">idea</h2>
-<p>A variable lives somewhere in RAM, and for a while. C has three places that matter: the stack, static memory and the heap.</p>
-<p>The stack holds a function&#x27;s own variables. Each call gets a fresh frame on top; when the function returns, its frame is gone. So <code>fresh</code> in the example starts at 0 on every call.</p>
-<p class="term"><dfn>stack</dfn> memory for each call&#x27;s own variables. A frame is added on a call and gone on its return.</p>
-<p>A <code>static</code> variable lives in static memory: it is made once, before main, and lasts the whole run. So <code>count</code> keeps counting.</p>
-<p class="term"><dfn>static</dfn> a variable made once that lasts the whole run, even when it is written inside a function.</p>
-<p>The heap is memory you ask for while the program runs. <code>malloc</code> gives you bytes there and their address; they stay until you hand them back with <code>free</code>. Both come from <code>&lt;stdlib.h&gt;</code>. <code>sizeof *kept</code> asks for exactly the size of what kept points to. malloc can fail and give <code>nullptr</code>, so check it.</p>
-<p class="term"><dfn>heap</dfn> memory asked for while the program runs. It stays until it is freed.</p>
-<p>The stack is small and fast: about 8 MB on Linux (<code>ulimit -s</code> says 8192, in KB). A function that calls itself with no end fills it, and the program dies of a stack overflow. The heap can use the free RAM, but each <code>malloc</code> must find room and needs its own <code>free</code>.</p>
-<p>Python decides all this for you and cleans up after you. C makes you choose, which is why it is fast and why it is easy to get wrong. The classic slip: handing back the address of a stack variable. Its frame is gone, so the address points at whatever the next call puts there.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Stack and heap: where values live, how long</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C program works out a percentage from two ints as <code>read / pages * 100</code>, with read 124 and pages 248. What does it give, and how should it be written? <span class="from">· <a href="proj-cshelf.html">Project: the shelf in C</a></span></p><details><summary>show answer</summary><p>0. C works from left to right: 124 / 248 is an int division whose true answer is one half, and the half is dropped. 0 times 100 is 0. Multiply first: <code>read * 100 / pages</code> gives 50.</p></details></div><div class="quiz"><p>A byte in memory has all eight bits set to 1. A C program prints it once as a <code>uint8_t</code> and once as an <code>int8_t</code>. What are the two numbers, and how can one byte give both? <span class="from">· <a href="c-types.html">Types: how many bytes, and what they mean</a></span></p><details><summary>show answer</summary><p>255 and -1. The bits are the same; the type decides how they are read. Unsigned, every place counts upwards and the sum is 255. Signed, the top place is worth -128, and -128 + 127 is -1.</p></details></div><div class="quiz"><p>Why should an <code>&lt;img&gt;</code> element carry <code>width</code> and <code>height</code> attributes, when the browser can read the size from the picture file? <span class="from">· <a href="html-links-images.html">Links and pictures</a></span></p><details><summary>show answer</summary><p>The file arrives after the page is first drawn. Without the two attributes the browser does not know how much room to keep, draws the text, and then pushes it down when the picture comes. With them the place is kept free from the start and nothing jumps.</p></details></div><h2 id="idea">idea</h2>
+<p>Every variable so far was made inside a function, and you never asked how long it exists. Python never made you ask either: a value lives as long as some name points at it. In C a variable&#x27;s life is fixed by where it lies in memory, and there are three places. A pointer can outlive the thing it points at, so the question now matters.</p>
+<p class="term"><dfn>stack</dfn> the stretch of memory where every call that is running keeps its own variables. It is the call stack you know from Python, made of real bytes.</p>
+<p class="term"><dfn>frame</dfn> the piece of the stack that belongs to one call: its arguments and the variables made inside the function. It is taken when the call starts and given back when the function returns.</p>
+<p>So a variable made inside a function lives exactly as long as its call. The next call of the same function gets a new frame, and the variable starts again.</p>
+<p class="term"><dfn>static</dfn> a variable that is made once, before <code>main</code> starts, and lives for the whole run at one fixed address. A variable becomes static by the word <code>static</code> in front of it, or by being written outside every function.</p>
+<p>A <code>static</code> variable inside a function keeps its value from one call to the next, and only that function can use its name.</p>
+<p class="term"><dfn>heap</dfn> memory the program asks for while it runs. <code>malloc(n)</code> gives the address of <code>n</code> fresh bytes, and they stay yours until you hand that address to <code>free</code>, whichever function is running by then.</p>
+<p><code>malloc</code> and <code>free</code> come from <code>&lt;stdlib.h&gt;</code>. <code>malloc</code> gives <code>nullptr</code> when it has no memory to give, so its result is compared before it is used. <code>malloc(sizeof *kept)</code> asks for exactly the size of the thing <code>kept</code> points at.</p>
+<p>One rule follows, and it has no counterpart in Python: a pointer does not keep its target alive. The address of a local variable is worth nothing once the function has returned. The frame is given back, and the next call uses the same bytes for something else.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>stack.c</code>: three values with three lifetimes. One per call, one for the whole run, one until you free it.</p>
+<p>In <code>~/code/c</code>, make <code>stack.c</code>: one variable of each kind, each printed with its address.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
@@ -23,7 +23,8 @@ int visit(void)
     int fresh = 0;
     count++;
     fresh++;
-    printf(&quot;count %d, fresh %d\n&quot;, count, fresh);
+    printf(&quot;count %d at %p, fresh %d at %p\n&quot;, count, (void *)&amp;count, fresh,
+           (void *)&amp;fresh);
     return count;
 }
 
@@ -36,69 +37,185 @@ int main(void)
         return 1;
     }
     *kept = visit();
-    printf(&quot;kept %d on the heap\n&quot;, *kept);
+    printf(&quot;kept %d at %p\n&quot;, *kept, (void *)kept);
     free(kept);
     return 0;
 }</pre></figure>
-<p>Build it with your gcc line, ending in <code>-o stack stack.c</code>, and run <code>./stack</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>count 1, fresh 1
-count 2, fresh 1
-count 3, fresh 1
-kept 3 on the heap</pre></figure>
-<p>The kernel can show you where a running program keeps them. This asks for grep&#x27;s own memory map; find <code>[heap]</code>, low, and <code>[stack]</code>, high:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>grep -E &#x27;heap|stack&#x27; /proc/self/maps</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Make <code>stack.c</code> hand out numbers. Write <code>int next_id(void)</code> that gives 1, then 2, then 3 on each call, using a <code>static</code>. Then write <code>int *new_score(int value)</code> that puts <code>value</code> in a malloc&#x27;d int and returns its address. In main, print three ids, then make a score of 42, print it, and free it. Print exactly:</p>
-<figure class="code"><figcaption>text</figcaption><pre>id 1
-id 2
-id 3
-score 42 on the heap</pre></figure>
-<p>Then a puzzle. In <code>gone.c</code>, write <code>int *make(void)</code> that returns <code>&amp;n</code> for a local <code>int n = 5;</code>, and let main return <code>*make()</code>. Predict: does it build?</p>
-<details class="hint"><summary>show hint</summary><pre>In next_id: `static int id = 0; id++; return id;`. In new_score: `int *score = malloc(sizeof *score);`, the nullptr check, `*score = value;`, `return score;`. In main keep it, `int *score = new_score(42);`, and `free(score);` after printing.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>stack.c:
+<p>Build it with the plain flags, ending in <code>-o stack stack.c</code>. The checkers keep variables in places of their own to guard them, and here you want to see where things really lie. Run <code>./stack</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>count 1 at 0x5631ea74a034, fresh 1 at 0x7ffc72b03eb4
+count 2 at 0x5631ea74a034, fresh 1 at 0x7ffc72b03eb4
+count 3 at 0x5631ea74a034, fresh 1 at 0x7ffc72b03eb4
+kept 3 at 0x563225ba82b0</pre></figure>
+<p><code>count</code> was made once and counts on. <code>fresh</code> is 1 every time, because each call writes 0 into it anew. Now read the addresses. <code>fresh</code> is at the same address in all three calls: each call got the bytes the last one had given back. <code>count</code> lies far away at a low address, and the heap block lies above it, still far below the stack. Your numbers differ on every run; the pattern does not.</p>
+<p>Now the case that surprises: an address that outlives its variable. Make <code>gone.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-
-int next_id(void)
+int *make(void)
 {
-    static int id = 0;
-    id++;
-    return id;
+    int n = 5;
+    int *p = &amp;n;
+    return p;
 }
 
-int *new_score(int value)
+void other(void)
 {
-    int *score = malloc(sizeof *score);
-    if (score == nullptr) {
-        return nullptr;
-    }
-    *score = value;
-    return score;
+    int m = 77;
+    printf(&quot;other ran, m is %d\n&quot;, m);
 }
 
 int main(void)
 {
-    for (int i = 0; i &lt; 3; i++) {
-        printf(&quot;id %d\n&quot;, next_id());
-    }
-    int *score = new_score(42);
-    if (score == nullptr) {
-        return 1;
-    }
-    printf(&quot;score %d on the heap\n&quot;, *score);
-    free(score);
+    int *kept = make();
+    printf(&quot;kept points at %d\n&quot;, *kept);
+    other();
+    printf(&quot;kept points at %d\n&quot;, *kept);
     return 0;
+}</pre></figure>
+<p>Build it with the plain flags and predict the two <code>kept</code> lines before you run it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>kept points at 5
+other ran, m is 77
+kept points at 22045</pre></figure>
+<p>The first read looked fine, and that is the trap. <code>n</code> stopped existing when <code>make</code> returned, but nothing wiped its bytes, so the 5 was still lying there. Then <code>other</code> and <code>printf</code> were called, their frames took the same stretch of the stack, and they wrote their own data over it. The last number is whatever they left, and it changes from run to run. <code>main</code> did nothing wrong between the two lines except call a function.</p>
+<p>Build <code>gone.c</code> with your gcc line and run it. The checker stops at the first read, line 19, where the plain build still looked right. These are the lines of its report that matter:</p>
+<figure class="code"><figcaption>output</figcaption><pre>==19491==ERROR: AddressSanitizer: stack-use-after-return on address ...
+READ of size 4 at 0x7fe975500020 thread T0
+    #0 0x560577114374 in main /home/you/code/c/gone.c:19
+  ...
+Address 0x7fe975500020 is located in stack of thread T0 at offset 32
+in frame
+    #0 0x5605771141d8 in make /home/you/code/c/gone.c:4</pre></figure>
+<p>It names both ends: the read in <code>main</code>, and <code>make</code>, the function whose frame the address belonged to.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the memory of the first run, with its own addresses:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> high addresses
+ +--------------------------+
+ | stack                    |  0x7ffc72b03eb4   fresh
+ |   main&#x27;s frame           |
+ |   visit&#x27;s frame          |  taken at each call, given back at
+ |           |              |  each return; grows downwards
+ |           v              |
+ |                          |
+ |    (a very large gap)    |
+ |                          |
+ |           ^              |
+ |           |              |  grows upwards with each malloc
+ | heap                     |  0x563225ba82b0   the block kept has
+ +--------------------------+
+ | static variables         |  0x5631ea74a034   count
+ +--------------------------+
+ | the program&#x27;s own code   |
+ +--------------------------+
+ low addresses</pre></figure>
+<p>The stack needs almost no bookkeeping. The processor keeps one number, the address of the top of the stack. A call moves it down by the size of the new frame, and a return moves it back. Nothing is cleared and nothing is searched. That is why a frame costs next to nothing, why <code>fresh</code> got the same address three times, and why the 5 in <code>gone.c</code> survived until another call wrote over it.</p>
+<p>The stack is small. <code>ulimit -s</code> prints 8192: 8 MB on this PC. Every call that has not returned holds a frame, so a function that calls itself too deeply runs off the end, and the kernel ends the process. Python&#x27;s <code>RecursionError</code> after 1000 calls is a guard placed in front of this limit. A large array as a local variable hits it too: <code>int big[4000000];</code> asks for 16 MB of stack.</p>
+<p>The heap can grow as far as the PC&#x27;s memory allows, and a block lives across any number of calls. The price is the bookkeeping the stack did for you: every <code>malloc</code> needs exactly one <code>free</code>, and you place it.</p>
+<p>The kernel puts the stack, the heap and the program at different addresses on every run, on purpose: an attacker who cannot guess an address has a harder time. <code>grep -E &#x27;heap|stack&#x27; /proc/self/maps</code> shows the two stretches for <code>grep</code> itself.</p>
+<p>Where the simple story ends: gcc catches the plainest form of the mistake. <code>return &amp;n;</code> stops the build with <code>function returns address of local variable</code>. Through a second pointer, as in <code>gone.c</code>, the same mistake builds, and only the checker sees it.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Write <code>ids.c</code>. <code>int next_id(void)</code> gives 1, then 2, then 3 on each call, with a <code>static</code>. <code>int *new_score(int value)</code> puts <code>value</code> into a heap block of one int and returns its address, or <code>nullptr</code> if <code>malloc</code> failed. In <code>main</code>, print three ids, then make a score of 42, print it and free it. Build with your gcc line.</li><li>Predict first, then type this into <code>deep.c</code>, build with the plain flags and run: do the addresses go up or down from level to level, by how much each time, and does the second <code>down(1, 3)</code> get the same addresses as the first?</li></ol>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+void down(int level, int last)
+{
+    int here = level;
+    if (level &lt;= 3 || level % 50000 == 0) {
+        printf(&quot;level %d: here at %p\n&quot;, here, (void *)&amp;here);
+    }
+    if (level &lt; last) {
+        down(level + 1, last);
+    }
 }
 
-gone.c does not build. gcc says &quot;function returns address of local variable&quot;, and -Werror stops it: n&#x27;s frame is gone the moment make returns.</pre></details>
+int main(void)
+{
+    down(1, 3);
+    down(1, 3);
+    return 0;
+}</pre></figure>
+<ol start="3"><li>Change one thing and predict again: make the first call <code>down(1, 1000000)</code>. With the step you measured and a stack of 8 MB, about which level can it reach? Build with the plain flags and run.</li><li>In <code>gone.c</code>, change <code>make</code> so that it returns <code>&amp;n</code> directly. Does it build?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In next_id: static int id = 0; id++; return id;
+In new_score: int *score = malloc(sizeof *score); then the nullptr
+check, then *score = value; and return score;
+For step 3, divide 8,388,608 bytes by the bytes one level takes.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ids.c:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;stdlib.h&gt;
+
+   int next_id(void)
+   {
+       static int id = 0;
+       id++;
+       return id;
+   }
+
+   int *new_score(int value)
+   {
+       int *score = malloc(sizeof *score);
+       if (score == nullptr) {
+           return nullptr;
+       }
+       *score = value;
+       return score;
+   }
+
+   int main(void)
+   {
+       for (int i = 0; i &lt; 3; i++) {
+           printf(&quot;id %d\n&quot;, next_id());
+       }
+       int *score = new_score(42);
+       if (score == nullptr) {
+           return 1;
+       }
+       printf(&quot;score %d on the heap\n&quot;, *score);
+       free(score);
+       return 0;
+   }
+
+   id 1
+   id 2
+   id 3
+   score 42 on the heap
+
+   new_score returns an address, as make did in gone.c, and this
+   time it is right: a heap block lives until free, not until the
+   function returns.
+
+2. level 1: here at 0x7ffe0574a464
+   level 2: here at 0x7ffe0574a434
+   level 3: here at 0x7ffe0574a404
+   level 1: here at 0x7ffe0574a464
+   level 2: here at 0x7ffe0574a434
+   level 3: here at 0x7ffe0574a404
+
+   Down, by 0x30 each time: 48 bytes for one frame of down. The
+   second call reuses the addresses of the first, because all three
+   frames were given back in between.
+
+3. 8,388,608 / 48 is about 174,000. The run prints levels 50000,
+   100000 and 150000 and then bash reports
+
+   Segmentation fault
+
+   The stack was full, the next frame reached memory that does not
+   belong to the program, and the kernel ended it.
+
+4. No: error: function returns address of local variable. gcc sees
+   this plain form. Put the pointer p back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which keyword makes a variable inside a function last the whole run?</p><details><summary>show answer</summary><p><code>static</code></p></details></div>
-<div class="quiz"><p>Which call gives back memory from <code>malloc</code>?</p><details><summary>show answer</summary><p><code>free</code></p></details></div>
-<div class="quiz"><p>Which one is cleared when a function returns, the stack frame or the heap block?</p><details><summary>show answer</summary><p>The stack frame. A heap block stays until it is freed.</p></details></div>
+<div class="quiz"><p>A C function contains <code>int fresh = 0;</code> and <code>static int count = 0;</code>, and adds 1 to both on each call. After three calls, what do the two hold, and why?</p><details><summary>show answer</summary><p><code>fresh</code> holds 1 and <code>count</code> holds 3. <code>fresh</code> lives in the call&#x27;s frame: each call gets a new one and sets it to 0 again. <code>count</code> is static: it is made once before the program starts and keeps its value between calls.</p></details></div>
+<div class="quiz"><p>A C function returns the address of one of its own local variables, and the caller reads through that pointer. The first read gives the right value, and a read after calling another function gives a different one. Explain both.</p><details><summary>show answer</summary><p>The variable&#x27;s frame was given back when the function returned, but its bytes were not wiped, so the old value was still there at first. The next call took the same stretch of the stack for its own frame and wrote over it.</p></details></div>
+<div class="quiz"><p>In C, what decides how long a heap block from <code>malloc</code> exists, and how does that differ from a local variable?</p><details><summary>show answer</summary><p>A heap block exists from the <code>malloc</code> that made it until it is passed to <code>free</code>, no matter which functions start or return in between. A local variable exists only while its call runs, because it lies in that call&#x27;s frame.</p></details></div>
+<div class="quiz"><p>A C program prints the address of a local variable in a function that calls itself. Each deeper level prints an address 48 bytes lower. What does that show about the stack?</p><details><summary>show answer</summary><p>Each call that has not returned holds its own frame, here 48 bytes, and a new frame is placed below the one before: the stack grows towards lower addresses. Enough levels will use up the whole stack.</p></details></div>
+<div class="quiz"><p>Why does a recursion that goes a million levels deep end a C program with <code>Segmentation fault</code>, while Python raises <code>RecursionError</code> after about 1000?</p><details><summary>show answer</summary><p>Every level needs a frame, and the stack is limited, 8 MB on this PC. When it is full the next frame lies in memory the program does not own, and the kernel ends the process. Python counts its calls and stops with an error long before the real stack runs out.</p></details></div>
+<div class="quiz"><p>Why is taking a frame on the stack much cheaper than getting a block from the heap?</p><details><summary>show answer</summary><p>The stack needs only one number, the address of its top: a call moves it down and a return moves it back. The heap has to find a free block of the right size, remember it, and take it back later in any order.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Returning <code>&amp;</code> of a local variable. Its frame is gone; gcc refuses. Use the heap, or let the caller pass a pointer in.</li><li>A <code>malloc</code> with no <code>free</code>. The bytes stay taken until the program ends; AddressSanitizer reports the leak at exit.</li><li>Using a malloc&#x27;d pointer without checking it for <code>nullptr</code>.</li></ul>
+<ul><li>Keeping the address of a local variable after its function has returned. The frame is reused by the next call. Return the value itself, put it on the heap, or let the caller pass in a pointer to a variable of its own.</li><li>Trusting a wrong program because the first run printed the right number. Bytes that were given back hold their old value until something writes there.</li><li>Using the result of <code>malloc</code> without comparing it with <code>nullptr</code>.</li><li>Making a very large array as a local variable. The stack has 8 MB. Large or growing data belongs on the heap.</li><li>Reaching for <code>static</code> to keep a value between calls when two callers must not share it. There is only one such variable, for the whole program.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A variable lives in one of three places: a frame on the stack for the length of one call, static memory for the whole run, or the heap from <code>malloc</code> to <code>free</code>.</li><li>A frame is taken at the call and given back at the return. Nothing is wiped, and the next call reuses the same bytes.</li><li>A pointer does not keep its target alive: the address of a local is worth nothing after the return.</li><li>The stack is fast and small, 8 MB here. The heap is large, lives across calls, and every block needs its <code>free</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, malloc and free in full: memory you ask for, use and give back, and a list that grows.</p><button class="finish" data-id="c-stack-heap" data-after="proj-cshelf"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, malloc and free in full: blocks whose size is decided while the program runs, how they grow, and who has to give each one back.</p><button class="finish" data-id="c-stack-heap" data-after="proj-cshelf"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

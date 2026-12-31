@@ -168,9 +168,9 @@ after line 4.
    thursday: rain again, museum
    >>>>>>> thursday
 
-   The code after ||||||| differs on your PC. In Neovim, :g/^[<|=>]\{7}/d and :wq leave the four days in
-   order. Then git add diary.txt and
-   git commit -m "merge thursday".
+   The code after ||||||| differs on your PC. In Neovim,
+   :g/^[<|=>]\{7}/d and :wq leave the four days in order. Then
+   git add diary.txt and git commit -m "merge thursday".
 
 4. /forty and Enter put the cursor on the word; ciw, fifty, Esc
    change it; :wq. The rebase prints

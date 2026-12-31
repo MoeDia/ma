@@ -2,57 +2,152 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>An index, and EXPLAIN showing the plan</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>An index, and EXPLAIN showing the plan</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which clause makes one answer row for each different value? <span class="from">· <a href="sql-group-by.html">count, sum and avg; GROUP BY and HAVING</a></span></p><details><summary>show answer</summary><p>GROUP BY</p></details></div><div class="quiz"><p>In SQL you run <code>DELETE FROM reading;</code> with no WHERE. What happens, and which habit protects you from doing it by mistake? <span class="from">· <a href="sql-tables-types.html">Tables with types; rows that change</a></span></p><details><summary>show answer</summary><p>Every row is removed, and the server does not ask first: with no WHERE every row passes. Write the WHERE in a SELECT first, look at the rows it finds, and only then use that same WHERE in the DELETE.</p></details></div><div class="quiz"><p>In Lua, <code>(&quot;café au lait&quot;):gmatch(&quot;%a+&quot;)</code> gives the pieces &quot;caf&quot;, &quot;au&quot; and &quot;lait&quot;. Where did the é go? <span class="from">· <a href="proj-wordfreq.html">Project: the word counter</a></span></p><details><summary>show answer</summary><p><code>%a</code> tests single bytes and accepts only the letters a to z and A to Z. In UTF-8, é is two bytes that are not among them, so they are treated like a space or a comma: they end the word.</p></details></div><h2 id="idea">idea</h2>
-<p><code>EXPLAIN</code> shows the plan: how the database will find the rows, without running the query. A <strong>Seq Scan</strong> reads every row and keeps the ones that pass the Filter. An index is a sorted list of one column&#x27;s values, each pointing at its row. An <strong>Index Scan</strong> looks the value up and reads only that row.</p>
-<p class="term"><dfn>database index</dfn> CREATE INDEX name ON table (column): a sorted lookup for that column.</p>
-<p class="term"><dfn>EXPLAIN</dfn> EXPLAIN query shows the plan; EXPLAIN ANALYZE query runs it and adds the real rows and times.</p>
-<p>In the example, <code>generate_series(1, 100000)</code> makes the numbers 1 to 100000, one row each; <code>n % 40</code> is the remainder after dividing by 40. <code>ANALYZE</code> looks over the table&#x27;s rows, a sample when there are many, so the planner guesses well how many rows a condition keeps. <code>COSTS OFF</code> hides the planner&#x27;s cost guesses, so the plan stays short.</p>
-<p>An index is not free. Every <code>INSERT</code> and <code>UPDATE</code> must change it too, and it takes room on disk. When most rows match, as in <code>WHERE id &gt; 50</code>, the planner reads the whole table instead: one pass is cheaper than a lookup for each row. A <code>PRIMARY KEY</code> and a <code>UNIQUE</code> column get an index of their own; you only make the others.</p>
+<main><article><p class="label">programming · 30 min</p><h1>An index, and EXPLAIN showing the plan</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In SQL, <code>WHERE pages &gt; avg(pages)</code> is refused. How does <code>WHERE pages &gt; (SELECT avg(pages) FROM books)</code> get round that, and why is it better than typing the average in as a number? <span class="from">· <a href="sql-subqueries-cte.html">A question inside a question</a></span></p><details><summary>show answer</summary><p>The brackets hold a whole query of their own, which is worked out to one value before the outer WHERE tests any row. Because it is worked out at every run, it follows the table; a typed number is a copy that goes stale with the next change.</p></details></div><div class="quiz"><p>In SQL, which two rules does PRIMARY KEY combine, and what would go wrong in a table without one? <span class="from">· <a href="sql-keys.html">Keys and the rules a table keeps</a></span></p><details><summary>show answer</summary><p>NOT NULL and UNIQUE: every row has a key, and no two rows share it. Without one, the same row can be stored twice, and then no WHERE can pick one of the two: an UPDATE or DELETE meant for one hits both.</p></details></div><div class="quiz"><p>In Lua, a string is not a table, yet <code>(&quot;moon&quot;):upper()</code> works. Through what does the lookup of <code>upper</code> go? <span class="from">· <a href="lua-iterators-metatables.html">Lua iterators and metatables</a></span></p><details><summary>show answer</summary><p>Through the metatable that all strings share. Its <code>__index</code> is the table <code>string</code>, so reading the key <code>upper</code> on a string ends at <code>string.upper</code>, and the colon passes the string as the first argument.</p></details></div><h2 id="idea">idea</h2>
+<p>To find one row, the server has so far done what a Python loop does: read every row and test it. That is O(n). A hundred thousand rows are a hundred thousand tests for one answer. You know the cure from binary search: in a sorted list, each look at the middle throws half of the rest away. But the rows of a table lie in its file in no order. A table could be kept sorted by one column at most, and you search by several.</p>
+<p>So the order is kept beside the table.</p>
+<p class="term"><dfn>index</dfn> a second structure beside a table: the values of one column in sorted order, each with the place of its row. <code>CREATE INDEX name ON table (column);</code> builds one, and the server keeps it right at every INSERT, UPDATE and DELETE.</p>
+<p class="term"><dfn>B-tree</dfn> the shape of an index in PostgreSQL, shown as <code>btree</code>: a tree whose nodes are pages of a file, each holding hundreds of values in order. A search starts at the root page, and every page names the one page below it that can hold the value.</p>
+<p>You never name an index in a query. The query still only describes rows, and one part of the server decides how to fetch them.</p>
+<p class="term"><dfn>planner</dfn> the part of the server that decides how a query is carried out. It works out several ways, estimates the cost of each from its notes about the tables, and takes the cheapest.</p>
+<p class="term"><dfn>EXPLAIN</dfn> <code>EXPLAIN query</code> prints the plan the planner chose, and does not run the query. With <code>ANALYZE</code> in brackets the query is really run, and the plan also shows what happened: the rows, and the pages that were read.</p>
+<p>Two ways of reading a table appear in plans.</p>
+<p class="term"><dfn>Seq Scan</dfn> a sequential scan: read every page of the table from first to last and test every row.</p>
+<p class="term"><dfn>Index Scan</dfn> walk down the index to the value, then fetch only the rows whose places it names.</p>
+<p>The planner&#x27;s notes come from <code>ANALYZE readings;</code>, a statement of its own: the server looks over a sample of the table and writes down how many rows it has and how the values are spread. It also does this by itself after many changes.</p>
+<p>An index is not always the cheaper way, and the planner then leaves it alone.</p>
 <h2 id="example">example</h2>
-<p>A table of 100000 readings, asked for one row: first without an index, then with one.</p>
-<figure class="code"><figcaption>sql</figcaption><pre>CREATE TABLE readings (id int, temp int);
-INSERT INTO readings SELECT n, n % 40 FROM generate_series(1, 100000) n;
-ANALYZE readings;
-EXPLAIN (COSTS OFF) SELECT temp FROM readings WHERE id = 500;
-CREATE INDEX readings_id ON readings (id);
-EXPLAIN (COSTS OFF) SELECT temp FROM readings WHERE id = 500;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>      QUERY PLAN
-----------------------
- Seq Scan on readings
-   Filter: (id = 500)
-(2 rows)
-
-                QUERY PLAN
-------------------------------------------
- Index Scan using readings_id on readings
-   Index Cond: (id = 500)
-(2 rows)</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>find.sql</code>: it makes the readings, adds an index named <code>readings_id</code> on <code>id</code>, and shows the plan for the temp of id 500.</p>
-<p>If <code>sudo sv status postgresql18</code> says down, start it with <code>sudo sv up postgresql18</code>. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/sql &amp;&amp; cd ~/code/sql</code> and press Enter. Type <code>nvim find.sql</code> and press Enter, then <code>i</code>. Start with <code>DROP TABLE IF EXISTS readings;</code>, then copy the example&#x27;s <code>CREATE TABLE</code>, <code>INSERT</code> and <code>ANALYZE</code>. Add the index, then the <code>EXPLAIN (COSTS OFF)</code>. Press Esc, type <code>:wq</code>, press Enter, and run <code>psql -f find.sql</code>.</p>
-<p>Then predict, and try: ask <code>EXPLAIN</code> about <code>WHERE id &gt; 50</code> instead. Does the database still use the index, when nearly every row matches?</p>
-<details class="hint"><summary>show hint</summary><pre>The index comes after the rows are in, and the EXPLAIN after the index.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>find.sql:
-
-DROP TABLE IF EXISTS readings;
+<p>A table of 100000 readings: a number and a temperature. In <code>~/code/sql</code>, save this as <code>find.sql</code>:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>DROP TABLE IF EXISTS readings;
 CREATE TABLE readings (id int, temp int);
-INSERT INTO readings SELECT n, n % 40 FROM generate_series(1, 100000) n;
-ANALYZE readings;
-CREATE INDEX readings_id ON readings (id);
-EXPLAIN (COSTS OFF) SELECT temp FROM readings WHERE id = 500;
+INSERT INTO readings
+  SELECT n, n % 40 FROM generate_series(1, 100000) AS n;
+ANALYZE readings;</pre></figure>
+<p>An INSERT may take its rows from a query in place of VALUES. <code>generate_series(1, 100000)</code> answers with a table of the numbers 1 to 100000, one in each row, and <code>n % 40</code> is the remainder after dividing by 40, as in Python. Run the file, then start psql and ask for the plan of a search for one row:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/sql
+psql -q -f find.sql
+psql</pre></figure>
+<figure class="code"><figcaption>sql</figcaption><pre>EXPLAIN SELECT temp FROM readings WHERE id = 500;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>                        QUERY PLAN
+-----------------------------------------------------------
+ Seq Scan on readings  (cost=0.00..1693.00 rows=1 width=4)
+   Filter: (id = 500)
+(2 rows)</pre></figure>
+<p>A Seq Scan, with the WHERE as its Filter. The brackets hold estimates. <code>cost</code> is the work until the first row and until the last, counted in page reads: 443 for the table&#x27;s pages, and the rest for testing 100000 rows. <code>rows=1</code> is the guess of how many rows come out, and <code>width</code> is their size in bytes.</p>
+<p>Now have it run. <code>COSTS OFF</code> hides the estimates and <code>TIMING OFF</code> hides the clock of each step. Type the statement twice and read the second answer; the first may have extra lines about loading.</p>
+<figure class="code"><figcaption>sql</figcaption><pre>EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF)
+SELECT temp FROM readings WHERE id = 500;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>                   QUERY PLAN
+-------------------------------------------------
+ Seq Scan on readings (actual rows=1.00 loops=1)
+   Filter: (id = 500)
+   Rows Removed by Filter: 99999
+   Buffers: shared hit=443
+ Planning Time: 0.005 ms
+ Execution Time: 1.732 ms
+(6 rows)</pre></figure>
+<p>One row was found and 99999 were read and thrown away. <code>Buffers</code> counts pages of 8 kB: all 443 pages of the table. The times differ from PC to PC and from run to run. Build the index, and guess the number of pages before you ask again, twice:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>CREATE INDEX readings_id ON readings (id);
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF)
+SELECT temp FROM readings WHERE id = 500;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>                             QUERY PLAN
+---------------------------------------------------------------------
+ Index Scan using readings_id on readings (actual rows=1.00 loops=1)
+   Index Cond: (id = 500)
+   Index Searches: 1
+   Buffers: shared hit=3
+ Planning Time: 0.005 ms
+ Execution Time: 0.002 ms
+(6 rows)</pre></figure>
+<p>Three pages in place of 443, and no row thrown away. The query is word for word the same.</p>
+<p>Now the case that surprises. The index is there, and this search uses the indexed column:</p>
+<figure class="code"><figcaption>sql</figcaption><pre>EXPLAIN SELECT temp FROM readings WHERE id &gt; 50;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>                          QUERY PLAN
+---------------------------------------------------------------
+ Seq Scan on readings  (cost=0.00..1693.00 rows=99948 width=4)
+   Filter: (id &gt; 50)
+(2 rows)</pre></figure>
+<p>A Seq Scan again. Look at <code>rows</code>: the planner expects nearly every row to pass, and your number is close to this one. An index saves work by skipping rows. Where nothing can be skipped, reading the table once is the least work.</p>
+<h2 id="deeper">deeper</h2>
+<p>The three pages of the Index Scan:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> index readings_id: 276 pages           table readings: 443 pages
 
-The plan&#x27;s first line reads: Index Scan using readings_id on readings.
+          root page
+    +---------------------+             page 0   ids 1 to 226
+    | 1 | 367 | 733 | ... |             page 1   ids 227 to 452
+    +-|-----|-----|-------+             page 2   ids 453 to 678
+      v     v     v                              row 48: id 500 &lt;-+
+ +-------+ +-----------+                page 3   ...              |
+ | 1     | | 367       | ...                                      |
+ | ...   | | ...       |                                          |
+ | 366   | | 500 ------|------ &quot;page 2, row 48&quot; ------------------+
+ +-------+ | ...       |
+           | 732       |
+           +-----------+
+  274 leaf pages: every id in order, each with the place of its row</pre></figure>
+<p>The root page holds the first value of each leaf page. The server finds the right entry there by binary search, reads that one leaf, finds 500 in it the same way, and reads the one table page it names. A page holds 366 of these values, so each step cuts the rest to a 366th, not to a half. Two levels are enough for 100000 rows, and three for tens of millions. That is the log n of binary search with a much larger base, chosen because the cost that counts is pages read.</p>
+<p>The planner prices an Index Scan by the row: each row found may lie on another page of the table. For <code>id &gt; 50</code> that would be all 443 pages of the table and the leaf pages as well, more than the Seq Scan reads.</p>
+<p>The index is sorted by the column&#x27;s own values. <code>WHERE id + 0 = 500</code> gets a Seq Scan: the server would have to work out <code>id + 0</code> for every row to compare it, and no list is sorted by that. Keep the column bare on one side of the comparison.</p>
+<p>The order pays in ways a hash table cannot. All the ids from 500 to 520 lie side by side in one leaf, so a range is one walk down and a short read along. <code>ORDER BY id</code> needs no sorting: the leaves are read in order.</p>
+<p>An index is paid for at every write, because each new row must also be put into its place in the tree. On this PC, filling the table took 24 ms without the index and 62 ms with it. It also takes room: <code>\di+ readings_id</code> shows 2208 kB, and <code>\dt+ readings</code> shows 3568 kB for the table.</p>
+<p>PRIMARY KEY and UNIQUE build their index themselves, as <code>\d books</code> showed. A foreign key column gets none: <code>books.author_id</code> is searched by Seq Scan until you index it.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in psql, with <code>readings</code> and its index. Use <code>EXPLAIN (COSTS OFF)</code> and predict the first line of each plan before you look.</p>
+<ol><li><code>SELECT temp FROM readings WHERE id BETWEEN 500 AND 520;</code></li><li><code>SELECT id FROM readings WHERE temp = 7;</code></li><li><code>SELECT temp FROM readings WHERE id + 0 = 500;</code> and then the same with <code>WHERE id = 250 * 2</code>.</li><li><code>SELECT id, temp FROM readings ORDER BY id DESC LIMIT 3;</code> and then the same with <code>ORDER BY temp DESC</code>. Which of the two plans has a Sort in it?</li><li>Leave psql, run <code>psql -q -f group.sql</code> so that <code>books</code> is fresh, and start psql again. Predict the plan of <code>SELECT title FROM books WHERE id = 3;</code>, a table of six rows with a primary key. Then run <code>ANALYZE books;</code> and ask again.</li><li>Change one thing: <code>DROP INDEX readings_id;</code> removes the index. Predict the plan and the Buffers line of the search for id 500, then check with the long form of EXPLAIN.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Ask of each query: is the tested column the indexed one, bare?
+How many rows will pass? Would rows read in the order of the
+index already be in the order wanted? For step 5: the planner
+decides from its notes about a table, not from the table.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Index Scan using readings_id on readings, with
+   Index Cond: ((id &gt;= 500) AND (id &lt;= 520)).
+   The 21 ids are neighbours in one leaf of the tree.
 
-For WHERE id &gt; 50 the plan is a Seq Scan again: nearly every row matches, so reading the table once is cheaper.
+2. Seq Scan on readings, Filter: (temp = 7). The index is
+   sorted by id and says nothing about temp. An index helps
+   only searches by its own column.
 
-To see the difference in time, open psql and run EXPLAIN ANALYZE on the query before and after the index. Without it, Rows Removed by Filter is 99999; with it, the Execution Time drops to a small fraction.</pre></details>
+3. id + 0 = 500: Seq Scan, Filter: ((id + 0) = 500). The
+   column is not bare.
+   id = 250 * 2: Index Scan, Index Cond: (id = 500). The sum
+   is on the other side. It is worked out once, before the
+   search, and the bare column is compared with the result.
+
+4. ORDER BY id DESC:
+    Limit
+      -&gt;  Index Scan Backward using readings_id on readings
+   The leaves are read from the far end and the server stops
+   after three rows. Nothing is sorted.
+   ORDER BY temp DESC:
+    Limit
+      -&gt;  Sort
+            Sort Key: temp DESC
+            -&gt;  Seq Scan on readings
+   No index knows the order of temp, so every row is read and
+   the three largest are kept.
+
+5. First: Index Scan using books_pkey on books. A table that
+   was never looked over has no notes, and the planner assumes
+   it may be large. After ANALYZE books:
+    Seq Scan on books
+      Filter: (id = 3)
+   Now the notes say six rows on one page. Reading that page
+   is less work than going through an index to it.
+
+6. Seq Scan on readings, Rows Removed by Filter: 99999,
+   Buffers: shared hit=443. Without the index every page is
+   read again. CREATE INDEX readings_id ON readings (id);
+   brings it back.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word shows the plan without running the query?</p><details><summary>show answer</summary><p>EXPLAIN</p></details></div>
-<div class="quiz"><p>Which plan reads every row of the table?</p><details><summary>show answer</summary><p>Seq Scan</p></details></div>
-<div class="quiz"><p>Which statement makes a sorted lookup for one column?</p><details><summary>show answer</summary><p>CREATE INDEX</p></details></div>
+<div class="quiz"><p>A PostgreSQL table has a million rows and an index on its id column. Why does <code>WHERE id = 500</code> need only a handful of page reads?</p><details><summary>show answer</summary><p>The index holds the ids in sorted order as a tree of pages. The search starts at the root, and each page names the one page below that can hold the value, so three or four pages lead to the place of the row. It is binary search with hundreds of ways to go at each step.</p></details></div>
+<div class="quiz"><p>A table has an index on id, but EXPLAIN shows a Seq Scan for <code>WHERE id &gt; 50</code>, which nearly every row passes. Is the planner wrong?</p><details><summary>show answer</summary><p>No. An index saves work by skipping rows, and here almost none can be skipped. Fetching nearly all rows through the index would read every page of the table and the index pages too. Reading the table once from start to end is cheaper.</p></details></div>
+<div class="quiz"><p>In PostgreSQL, what is the difference between <code>EXPLAIN query</code> and <code>EXPLAIN (ANALYZE) query</code>, and why does it matter for a DELETE?</p><details><summary>show answer</summary><p>Plain EXPLAIN shows the plan with estimates and runs nothing. With ANALYZE the statement is really run, and the plan shows the real rows and pages. An <code>EXPLAIN (ANALYZE) DELETE ...</code> deletes the rows.</p></details></div>
+<div class="quiz"><p>A table has an index on the column id. Why does <code>WHERE id + 0 = 500</code> not use it, while <code>WHERE id = 499 + 1</code> does?</p><details><summary>show answer</summary><p>The index is sorted by the values of id itself. <code>id + 0</code> would have to be worked out for every row before it could be compared, and nothing is sorted by that. <code>499 + 1</code> is worked out once to 500, and the bare column is then looked up.</p></details></div>
+<div class="quiz"><p>With an index on id, <code>ORDER BY id DESC LIMIT 3</code> on a large table is answered almost at once and its plan has no Sort. Why?</p><details><summary>show answer</summary><p>The index already holds the ids in order. The server reads the index backwards from its far end, fetches the first three rows it names, and stops. No other row is read and nothing needs sorting.</p></details></div>
+<div class="quiz"><p>An index makes searches faster. Why not put one on every column of every table?</p><details><summary>show answer</summary><p>Each index must be changed at every INSERT, DELETE and UPDATE of its table, which slows every write, and each takes room on disk. An index earns that only on a column that searches, joins or sorts really use.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>WHERE id + 0 = 500</code>: the index is on <code>id</code>, not on <code>id + 0</code>, so the plan is a Seq Scan again. Keep the column bare in the condition.</li><li>Treating a Seq Scan on a table of five rows as a bug: the whole table fits in one disk page, so reading it all is the fastest way. Indexes pay off on big tables.</li><li>Running <code>EXPLAIN ANALYZE</code> on an <code>UPDATE</code> or <code>DELETE</code> to look at it: it really runs the query and changes the rows. Use plain <code>EXPLAIN</code>, or wrap it in <code>BEGIN</code> and <code>ROLLBACK</code>.</li></ul>
+<ul><li>Wrapping the indexed column in a calculation, such as <code>WHERE id + 0 = 500</code>. The plan is a Seq Scan, because the index is sorted by the bare column. Move the calculation to the other side.</li><li>Taking a Seq Scan for a fault. For a small table, or a condition most rows pass, it is the least work. Look at <code>rows</code> in the plan before you blame the planner.</li><li><code>EXPLAIN (ANALYZE)</code> on an UPDATE or DELETE to look at it. The statement really runs and the rows are changed. Use plain EXPLAIN there.</li><li>Reading the times of one run. The first run loads pages from the disk and the next finds them in memory, shown as <code>read</code> and <code>hit</code>. Run it twice, and compare pages and rows before milliseconds.</li><li>An index for every column in case it helps. Each one slows all writes to the table and is used by none of the queries you have. Add an index when a plan shows a slow Seq Scan on a big table.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An index keeps one column&#x27;s values sorted in a tree of pages, each value with the place of its row; a lookup reads a page for each level, about log n.</li><li>The planner chooses between reading the whole table and going through an index, from its notes about the table. The query never changes.</li><li>EXPLAIN shows the chosen plan and its estimates; with ANALYZE it runs the query and shows real rows and pages.</li><li>An index is left unused when most rows pass, when the column is wrapped in a calculation, or when the table is small.</li><li>Every index is paid for at each write and in disk room.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: <code>BEGIN</code>, <code>COMMIT</code> and <code>ROLLBACK</code>, so a change of several steps happens all at once or not at all.</p><button class="finish" data-id="sql-indexes-explain" data-after="sql-group-by"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: BEGIN, COMMIT and ROLLBACK, which make a change of several statements happen completely or not at all.</p><button class="finish" data-id="sql-indexes-explain" data-after="sql-subqueries-cte"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

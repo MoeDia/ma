@@ -2,24 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Memory bugs: ASan and valgrind catch them</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Memory bugs: ASan and valgrind catch them</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which call gives memory with every byte set to 0? <span class="from">· <a href="c-malloc-free.html">malloc and free: ask, use, give back</a></span></p><details><summary>show answer</summary><p><code>calloc</code></p></details></div><div class="quiz"><p>Which byte ends every C string, as C writes it? <span class="from">· <a href="c-strings.html">Strings: bytes that end in a zero</a></span></p><details><summary>show answer</summary><p><code>&#x27;\0&#x27;</code></p></details></div><div class="quiz"><p>Fill the gap: <code>margin-left: ___;</code> pushes an item to the right end. <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p><code>auto</code></p></details></div><h2 id="idea">idea</h2>
-<p>Four memory bugs cause most of C&#x27;s trouble, and a large share of the serious security holes in big C and C++ programs:</p>
-<ul><li>Overflow: reading or writing past the end of a block.</li><li>Use after free: touching a block after its <code>free</code>.</li><li>Double free: freeing one block twice.</li><li>Leak: never freeing a block.</li></ul>
-<p>The first three may do nothing visible for weeks, then break something far away. So you build with a checker that stops at the first wrong byte.</p>
-<p>Your gcc line has one. <code>-fsanitize=address</code> builds AddressSanitizer, ASan, into the program: every load and store is checked. On Void it needs the <code>libsanitizer-devel</code> package (<code>sudo xbps-install libsanitizer-devel</code>); gcc does not pull it in by itself. The <code>ERROR</code> line of its report names the bug: <code>heap-buffer-overflow</code>, <code>heap-use-after-free</code> or <code>attempting double-free</code>. The first <code>#</code> line naming your file gives the function and line. At exit it lists blocks never freed: <code>Direct leak of 4 byte(s)</code>.</p>
-<p class="term"><dfn>AddressSanitizer</dfn> a checker gcc builds in with <code>-fsanitize=address</code>. It stops at the first bad memory access.</p>
-<p>gcc catches some bugs before the run: <code>free(p)</code> then <code>p[0]</code> in one function is a <code>-Wuse-after-free</code> warning, and <code>-Werror</code> stops it. ASan catches the rest, across functions.</p>
-<p>valgrind is a second checker. It runs a build without <code>-fsanitize</code> on a simulated CPU, many times slower. It does not stop: it reports every bug, and with <code>--leak-check=full</code> the bytes &quot;definitely lost&quot;.</p>
-<p class="term"><dfn>valgrind</dfn> runs an unchanged program on a simulated CPU and reports every bad access and leak, slowly.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Memory bugs: ASan and valgrind catch them</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In C, why is <code>p = realloc(p, size);</code> a mistake, and what is written in its place? <span class="from">· <a href="c-malloc-free.html">malloc and free: ask, use, give back</a></span></p><details><summary>show answer</summary><p>When <code>realloc</code> fails it gives <code>nullptr</code> and leaves the old block alone. The assignment then overwrites the only copy of the old address, so the block can never be used or freed again. Keep the result in a second pointer, and replace <code>p</code> only when it is not <code>nullptr</code>.</p></details></div><div class="quiz"><p>In a C program, <code>name</code> holds the string &quot;Kyoto&quot; and the line <code>name[3] = &#x27;\0&#x27;;</code> runs. What does printing <code>name</code> with <code>%s</code> show, and what happened to the other letters? <span class="from">· <a href="c-strings.html">Strings: bytes that end in a zero</a></span></p><details><summary>show answer</summary><p>It shows <code>Kyo</code>. Every string function stops at the first zero byte. The letters <code>t</code> and <code>o</code> are still in the array&#x27;s memory, but nothing that treats the array as a string reaches them.</p></details></div><div class="quiz"><p>Fill the gap: <code>margin-left: ___;</code> pushes an item to the right end. <span class="from">· <a href="css-flexbox.html">A row with flexbox</a></span></p><details><summary>show answer</summary><p><code>auto</code></p></details></div><h2 id="idea">idea</h2>
+<p>Each of the last lessons ended at a way to touch memory that is not yours. C stops none of them, and a plain build often shows nothing at all. There are five such bugs, and each is one broken rule:</p>
+<ul><li>Overflow: reading or writing before the start or past the end of an array or a block.</li><li>Use after free: following an address whose block has been freed, or whose frame has returned.</li><li>Double free: freeing one block twice.</li><li>Leak: losing the last pointer to a block that was never freed.</li><li>Uninitialised read: using bytes you never wrote.</li></ul>
+<p>What makes them hard is distance. The wrong line runs without a sign. The symptom, a strange number or a crash, appears later and somewhere else, and it may come and go from run to run. So you need a tool that stops at the cause. This PC has two, and they work in opposite ways.</p>
+<p class="term"><dfn>AddressSanitizer</dfn> the checker that <code>-fsanitize=address</code> builds into your program, ASan for short. It keeps a map of which bytes the program may touch, puts forbidden bytes around every array and block, keeps freed blocks forbidden for a while, and stops at the first access to a forbidden byte.</p>
+<p class="term"><dfn>valgrind</dfn> a program that runs your plain build on a processor simulated in software and watches every read and write. It knows of each byte whether it belongs to you and whether it was ever written. It does not stop at a mistake: it reports it and goes on.</p>
+<p>ASan needs a build of its own and makes the program about twice as slow. valgrind needs no special build, only <code>-g</code> for the line numbers, and makes it twenty to fifty times slower. Each sees things the other cannot, so both are worth knowing.</p>
+<p>Both reports are read the same way. First comes the kind of mistake. Then come the calls that led to it; the first line that names your file is where it happened. For a heap block there follows where the block was made, and where it was freed.</p>
 <h2 id="example">example</h2>
-<p>A habit that makes two bugs harmless: free through the pointer&#x27;s address and leave <code>nullptr</code> behind. In <code>~/code/c</code>, make <code>drop.c</code>:</p>
+<p>One bug, run three ways. In <code>~/code/c</code>, make <code>after.c</code>:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
-void drop(int **p)
+void done(int *score)
 {
-    free(*p);
-    *p = nullptr;
+    free(score);
 }
 
 int main(void)
@@ -29,18 +27,96 @@ int main(void)
         return 1;
     }
     *best = 1230;
+    done(best);
+    int *other = malloc(sizeof *other);
+    if (other == nullptr) {
+        return 1;
+    }
+    *other = 7;
     printf(&quot;best %d\n&quot;, *best);
-    drop(&amp;best);
-    drop(&amp;best);
-    printf(&quot;best is %s\n&quot;, best == nullptr ? &quot;gone&quot; : &quot;still here&quot;);
+    free(other);
     return 0;
 }</pre></figure>
-<p>Build it with your gcc line, ending in <code>-o drop drop.c</code>, and run <code>./drop</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>best 1230
-best is gone</pre></figure>
-<p>The second <code>drop</code> frees <code>nullptr</code>, which does nothing. <code>int **p</code> is the address of a pointer, so drop can change the caller&#x27;s own pointer. <code>c ? a : b</code> is Python&#x27;s <code>a if c else b</code>. Delete the line <code>*p = nullptr;</code>, build and run again: ASan stops with <code>attempting double-free</code>.</p>
+<p>Line 22 reads <code>*best</code> after line 16 gave the block away. Predict what a plain build prints, then build with the plain flags, ending in <code>-o after after.c</code>, and run <code>./after</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>best 7</pre></figure>
+<p>Neither 1230 nor a crash. <code>free</code> put the block on the free list, the next <code>malloc</code> handed the same block to <code>other</code>, and <code>*other = 7;</code> wrote into it. <code>best</code> still holds the old address, which is now someone else&#x27;s int. This is a use after free: the read works, and gives another variable&#x27;s data.</p>
+<p>Now run that same plain build under valgrind. <code>-q</code> leaves out its opening and closing lines:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>valgrind -q ./after</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>==21964== Invalid read of size 4
+==21964==    at 0x40011D8: main (after.c:22)
+==21964==  Address 0x4a5c040 is 0 bytes inside a block of size 4 free&#x27;d
+==21964==    at 0x484B78B: free (vg_replace_malloc.c:989)
+==21964==    by 0x4001170: done (after.c:6)
+==21964==    by 0x40011AD: main (after.c:16)
+==21964==  Block was alloc&#x27;d at
+==21964==    at 0x48487C4: malloc (vg_replace_malloc.c:446)
+==21964==    by 0x4001185: main (after.c:11)
+==21964== 
+best 1230</pre></figure>
+<p>The whole story is there: an invalid read at line 22, of a block freed by <code>done</code> at line 6, called from line 16, and made at line 11. The number at the left is the process ID and differs. Then the program went on, and it printed 1230, not 7: valgrind brings its own <code>malloc</code>, which does not hand a freed block out again so soon. Same program, another answer.</p>
+<p>Third, build with your gcc line and run <code>./after</code>. The lines that matter:</p>
+<figure class="code"><figcaption>output</figcaption><pre>==24746==ERROR: AddressSanitizer: heap-use-after-free on address ...
+READ of size 4 at 0x502000000010 thread T0
+    #0 0x559fc219c366 in main /home/you/code/c/after.c:22
+  ...
+freed by thread T0 here:
+    #1 0x559fc219c1e0 in done /home/you/code/c/after.c:6
+    #2 0x559fc219c27f in main /home/you/code/c/after.c:16
+  ...
+previously allocated by thread T0 here:
+    #1 0x559fc219c1f5 in main /home/you/code/c/after.c:11</pre></figure>
+<p>The same three places, and this time the program stopped at the read and printed no <code>best</code> line at all.</p>
+<p>Now the case that surprises. Make <code>uninit.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+int pick(int day)
+{
+    int minutes;
+    if (day &lt; 5) {
+        minutes = 25;
+    }
+    return minutes;
+}
+
+int main(void)
+{
+    printf(&quot;day 2: %d minutes\n&quot;, pick(2));
+    printf(&quot;day 6: %d minutes\n&quot;, pick(6));
+    return 0;
+}</pre></figure>
+<p>For day 6 nothing is ever written into <code>minutes</code>. Build it with your gcc line, with every warning and both checkers, and run it:</p>
+<figure class="code"><figcaption>output</figcaption><pre>day 2: 25 minutes
+day 6: 32722 minutes</pre></figure>
+<p>gcc said nothing and the checkers said nothing. The second number is whatever lay in that part of the stack, and it changes from run to run. ASan guards the edges of boxes; reading inside your own box is allowed, written or not. Build with the plain flags and ask valgrind, with <code>--track-origins=yes</code> to learn where the bytes came from. It reports several findings for line 15, each with this ending:</p>
+<figure class="code"><figcaption>output</figcaption><pre>==21808==    by 0x4001195: main (uninit.c:15)
+==21808==  Uninitialised value was created by a stack allocation
+==21808==    at 0x4001139: pick (uninit.c:4)</pre></figure>
+<p>valgrind does not complain when unwritten bytes are copied, only when they are used to decide something, here inside <code>printf</code> at line 15. The origin line points at <code>pick</code>, whose frame held the variable.</p>
+<h2 id="deeper">deeper</h2>
+<p>The two tools see the same block in different ways:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> int *days = malloc(5 * sizeof *days);
+
+ plain build
+ +------+--------------------+------+--------------
+ | note |  days: 20 bytes    | note | next block ...
+ +------+--------------------+------+--------------
+
+ your gcc line: ASan&#x27;s map
+ +----------+--------------------+----------+
+ | red zone |  days: 20 bytes    | red zone |      any touch of a
+ +----------+--------------------+----------+      red byte stops
+                                                   the program
+ after free(days): all red, and kept out of use for a while
+ +----------+--------------------+----------+
+ | red zone |  red: freed block  | red zone |
+ +----------+--------------------+----------+</pre></figure>
+<p>ASan adds a check in front of every read and write the compiler produces: is this byte red on the map? That is cheap, and it explains what ASan cannot see. An index that jumps over the red zone into another block looks fine. So does a read of your own unwritten bytes.</p>
+<p>valgrind takes the other road. It does for machine code what <code>python3</code> does for Python: it reads each instruction of your program and carries it out itself. That is why it is slow, and why it can keep two facts for every byte: does it belong to the program, and has it been written? The second fact is what found <code>uninit.c</code>. Its weak spot is the stack: it does not know where one local array ends and the next begins, so the <code>mon[4]</code> of the lesson on arrays passes unseen.</p>
+<p>Both tools report only what a run really does. A bug on a path that today&#x27;s input never takes stays hidden, so run the checked build with unusual input too: nothing, too much, the wrong kind.</p>
+<p>A plain build sometimes notices a bug by itself. Free a block twice, and the C library may stop with <code>free(): double free detected</code> when it finds its own notes damaged. It sees only a few cases, and only after the damage is done.</p>
+<p>Why bother with a leak, when the kernel takes everything back at the end? Because servers, editors and games run for days. A block lost on each request adds up until the PC has no memory left, and then the OOM killer from the lesson on memory ends a process.</p>
 <h2 id="exercise">exercise</h2>
-<p>This program has three memory bugs. Type it into <code>scores.c</code>, and copy it with <code>cp scores.c broken.c</code> for later. Build and run <code>scores.c</code>. Fix the bug ASan reports, build, run, and repeat until ASan says nothing.</p>
+<p>This program has three memory bugs. Type it into <code>tally.c</code> in <code>~/code/c</code>, and keep a copy for later with <code>cp tally.c broken.c</code>.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
@@ -79,64 +155,108 @@ int main(void)
     printf(&quot;goal %d met\n&quot;, *goal);
     return 0;
 }</pre></figure>
-<p>It must print exactly:</p>
-<figure class="code"><figcaption>text</figcaption><pre>total 150 minutes
-first day 20 minutes
-goal 150 met</pre></figure>
-<p>Last, build <code>broken.c</code> without the checker, <code>gcc -std=c23 -Wall -Wextra -g -o broken broken.c</code>, and run <code>valgrind --leak-check=full ./broken</code>. Find all three bugs in one report.</p>
-<details class="hint"><summary>show hint</summary><pre>ASan reports one at a time: first a heap-buffer-overflow in week (look at the loop&#x27;s test), then a heap-use-after-free in main (who freed days?), then a leak of 4 bytes.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The loop stops at 4, total only reads, and main frees each block once, after its last use.
+<ol><li>Predict first: read the program and name the three bugs, each with its line. Who owns the block that <code>week</code> makes?</li><li>Build <code>tally.c</code> with your gcc line and run it. Fix the one bug that is reported, build and run again, and repeat until nothing is reported. It must then print <code>total 150 minutes</code>, <code>first day 20 minutes</code> and <code>goal 150 met</code>.</li><li>Change the tool and predict again: build <code>broken.c</code> with the plain flags, ending in <code>-o broken broken.c</code>. Run <code>./broken</code> twice. Then run <code>valgrind -q --leak-check=full ./broken</code>. How many of the three bugs does one run of valgrind show?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>ASan stops at the first bug it meets, so you see one for each run:
+look at the loop in week, then ask which function freed days before
+main read it, then count which blocks are never freed. A function
+that only reads a block should take a const pointer and must not
+free it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Line 10: i &lt;= 5 writes days[5], one past the block (overflow).
+   Line 22: total frees a block it was only lent, and line 35 in
+   main reads it (use after free). And goal is never freed (leak).
+   week hands its block to main, so main owns it and must free it.
 
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
+2. The three runs report, in turn:
 
-int *week(void)
-{
-    int *days = malloc(5 * sizeof *days);
-    if (days == nullptr) {
-        return nullptr;
-    }
-    for (int i = 0; i &lt; 5; i++) {
-        days[i] = 20 + i * 5;
-    }
-    return days;
-}
+   ERROR: AddressSanitizer: heap-buffer-overflow ...
+   WRITE of size 4 ...
+       #0 ... in week /home/you/code/c/tally.c:11
 
-int total(const int *days)
-{
-    int sum = 0;
-    for (int i = 0; i &lt; 5; i++) {
-        sum += days[i];
-    }
-    return sum;
-}
+   ERROR: AddressSanitizer: heap-use-after-free ...
+   READ of size 4 ...
+       #0 ... in main /home/you/code/c/tally.c:35
+   freed by thread T0 here:
+       #1 ... in total /home/you/code/c/tally.c:22
 
-int main(void)
-{
-    int *days = week();
-    int *goal = malloc(sizeof *goal);
-    if (days == nullptr || goal == nullptr) {
-        free(days);
-        free(goal);
-        return 1;
-    }
-    *goal = 150;
-    printf(&quot;total %d minutes\n&quot;, total(days));
-    printf(&quot;first day %d minutes\n&quot;, days[0]);
-    printf(&quot;goal %d met\n&quot;, *goal);
-    free(days);
-    free(goal);
-    return 0;
-}
+   ERROR: LeakSanitizer: detected memory leaks
+   Direct leak of 20 byte(s) in 1 object(s) allocated from:
+       #1 ... in week /home/you/code/c/tally.c:6
+   Direct leak of 4 byte(s) in 1 object(s) allocated from:
+       #1 ... in main /home/you/code/c/tally.c:28
 
-valgrind on broken shows &quot;Invalid write of size 4&quot;, &quot;Invalid read of size 4&quot; and &quot;definitely lost: 4 bytes in 1 blocks&quot;, and the three lines print anyway.</pre></details>
+   Taking the free out of total cures the second bug and leaves
+   days without any free: now two blocks leak. The fixed program:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;stdlib.h&gt;
+
+   int *week(void)
+   {
+       int *days = malloc(5 * sizeof *days);
+       if (days == nullptr) {
+           return nullptr;
+       }
+       for (int i = 0; i &lt; 5; i++) {
+           days[i] = 20 + i * 5;
+       }
+       return days;
+   }
+
+   int total(const int *days)
+   {
+       int sum = 0;
+       for (int i = 0; i &lt; 5; i++) {
+           sum += days[i];
+       }
+       return sum;
+   }
+
+   int main(void)
+   {
+       int *days = week();
+       int *goal = malloc(sizeof *goal);
+       if (days == nullptr || goal == nullptr) {
+           free(days);
+           free(goal);
+           return 1;
+       }
+       *goal = 150;
+       printf(&quot;total %d minutes\n&quot;, total(days));
+       printf(&quot;first day %d minutes\n&quot;, days[0]);
+       printf(&quot;goal %d met\n&quot;, *goal);
+       free(days);
+       free(goal);
+       return 0;
+   }
+
+   The loop stops at 4, total only reads, and main, the owner,
+   frees each block once after its last use, on the early way out
+   too. free(nullptr) does nothing, so that path is safe whichever
+   of the two failed.
+
+3. ./broken runs to the end with exit code 0 and prints a first day
+   that is nonsense and changes, such as 1556286330: the freed
+   block was reused. valgrind shows all three in one run, because
+   it does not stop:
+
+   Invalid write of size 4
+      at ...: week (broken.c:11)
+   Invalid read of size 4
+      at ...: main (broken.c:35)
+   4 bytes in 1 blocks are definitely lost in loss record 1 of 1
+      by ...: main (broken.c:29)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which kind of memory bug is touching a block after its <code>free</code>?</p><details><summary>show answer</summary><p>Use after free.</p></details></div>
-<div class="quiz"><p>Which checker runs an unchanged program on a simulated CPU?</p><details><summary>show answer</summary><p>valgrind</p></details></div>
-<div class="quiz"><p>Which flag adds AddressSanitizer to a gcc build?</p><details><summary>show answer</summary><p><code>-fsanitize=address</code></p></details></div>
+<div class="quiz"><p>A C program frees a heap block, asks <code>malloc</code> for a new block of the same size, writes 7 into the new one, and then reads through the old pointer. A plain build prints 7. Explain where the 7 comes from.</p><details><summary>show answer</summary><p>The freed block went onto the free list and the next <code>malloc</code> handed out the same block again. The old pointer still holds that address, so reading through it reads the new variable&#x27;s data. It is a use after free that happens to give a value and no crash.</p></details></div>
+<div class="quiz"><p>A C program reads a local <code>int</code> that was never given a value. Built with AddressSanitizer it runs without any report. Why does ASan miss this, and which tool finds it?</p><details><summary>show answer</summary><p>ASan checks whether a byte may be touched at all: it guards the edges of arrays and blocks and freed memory. A variable&#x27;s own bytes may be touched, written or not. valgrind also records for every byte whether it was ever written, so it reports the use of an uninitialised value.</p></details></div>
+<div class="quiz"><p>A memory checker reports a use after free in a C program and names three places in the code. What are the three, and which one usually holds the mistake?</p><details><summary>show answer</summary><p>The line that used the block, the line that freed it, and the line that made it. The mistake is usually at the free: a function freed a block that another part of the program still owned and went on using.</p></details></div>
+<div class="quiz"><p>valgrind runs an unchanged program and still sees every memory access. How, and what does that cost?</p><details><summary>show answer</summary><p>It does not let the processor run the program directly. It reads each machine instruction and carries it out itself on a simulated processor, checking every read and write on the way. The program runs twenty to fifty times slower.</p></details></div>
+<div class="quiz"><p>A C program with a memory bug passes all its runs under AddressSanitizer without a report. Why does that not prove the bug is gone?</p><details><summary>show answer</summary><p>A checker sees only what a run really does. If the faulty line is on a path that the inputs of those runs never take, it is never executed and nothing is reported. Runs with unusual input, such as none or far too much, are needed as well.</p></details></div>
+<div class="quiz"><p>In C, why can writing one value past the end of a heap block go unnoticed for a long time in a plain build and then crash the program in a different function?</p><details><summary>show answer</summary><p>The write lands on memory behind the block, often on notes that <code>malloc</code> keeps for the next block. Nothing checks it at that moment. The damage shows only when a later <code>malloc</code> or <code>free</code> reads the broken note, far from the line that wrote it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading only the last lines of an ASan report. The <code>ERROR</code> line says what; the first <code>#</code> line with your file says where.</li><li>Freeing inside a helper that should only read. The caller still uses the block; free it where it was made, after its last use.</li><li>Running valgrind on an ASan build. The two get in each other&#x27;s way; build without <code>-fsanitize</code> first.</li></ul>
+<ul><li>Reading a report from the bottom. The first line gives the kind of mistake, and the first line that names your file gives the place. The rest is detail.</li><li>Freeing inside a function that was only lent the pointer. The caller still uses the block. Free where the owner is, after the last use.</li><li>Running valgrind on a build made with your gcc line. The two checkers get in each other&#x27;s way, and the program refuses to start. Build with the plain flags for valgrind.</li><li>Calling a program correct because the plain build printed the right numbers. Three of the five bugs usually show nothing in a plain run.</li><li>Leaving a pointer as it is after <code>free(p)</code>. It still holds the old address. Set it to <code>nullptr</code>: a later use then fails at once, and a second <code>free</code> does nothing.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Five memory bugs: overflow, use after free, double free, leak, uninitialised read. Each is one broken rule about which bytes are yours, and for how long.</li><li>The line that is wrong and the place where it shows are far apart, and a plain run may show nothing. A checker stops at the cause.</li><li>ASan is built in with your gcc line, is fast, and stops at the first bad access. valgrind runs a plain build slowly, goes on after each report, and also finds bytes that were never written.</li><li>A report names the kind of mistake, the line of your file where it happened, and for a heap block where it was made and freed.</li><li>Both see only the paths a run takes.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, preprocess, compile, link: headers and two files that make one program.</p><button class="finish" data-id="c-memory-bugs" data-after="c-malloc-free"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, what C does not promise: these bugs are cases of undefined behaviour, and the compiler is allowed to rely on your never causing it.</p><button class="finish" data-id="c-memory-bugs" data-after="c-malloc-free"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

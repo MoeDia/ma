@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>malloc and free: ask, use, give back</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>malloc and free: ask, use, give back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which keyword makes a variable inside a function last the whole run? <span class="from">· <a href="c-stack-heap.html">Stack and heap: where values live, how long</a></span></p><details><summary>show answer</summary><p><code>static</code></p></details></div><div class="quiz"><p>How many bytes does <code>int scores[5]</code> take? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>20: five ints of 4 bytes.</p></details></div><div class="quiz"><p>Which element in head joins a page to its stylesheet? <span class="from">· <a href="css-first-rules.html">A first stylesheet</a></span></p><details><summary>show answer</summary><p><code>link</code>, with <code>rel=&quot;stylesheet&quot;</code>.</p></details></div><h2 id="idea">idea</h2>
-<p>An array&#x27;s size is fixed when you write the code. The heap lets the run decide: five games today, fifty tomorrow.</p>
-<p><code>malloc(n)</code> gives you n bytes and their address, or <code>nullptr</code> when there is no room. The bytes hold leftovers until you write them. For n ints, ask for <code>n * sizeof *p</code>: the size of what p points to, so the line stays right if the type changes.</p>
-<p class="term"><dfn>malloc</dfn> asks the heap for bytes and gives their address, or nullptr. They hold leftovers until written.</p>
-<p><code>calloc(count, size)</code> does the same for count things of one size, and sets every byte to 0. <code>realloc(p, size)</code> makes a block bigger or smaller. It may have to move it: then it copies your values to the new place, frees the old one, and gives the new address. If it fails, it gives <code>nullptr</code> and the old block is still yours. So keep the old address until realloc succeeds; that is why the example writes into <code>bigger</code> first.</p>
-<p class="term"><dfn>realloc</dfn> resizes a heap block, moving and copying it when it must. On failure the old block stays as it was.</p>
-<p>Every block gets exactly one <code>free</code>, after its last use. <code>free(nullptr)</code> does nothing, so a pointer set to <code>nullptr</code> and never filled is safe to free.</p>
-<p>Doubling the room, not adding one, keeps the copies rare: five scores cost two reallocs, a thousand cost nine.</p>
-<p>malloc lives in the C library, glibc, not in the kernel. It asks the kernel for memory in big pieces and cuts them into your blocks. Next to each block it keeps a few bytes of its own, such as the block&#x27;s size for <code>free</code>. Writing past your block lands on that record, and the program breaks later, somewhere else.</p>
+<main><article><p class="label">programming · 28 min</p><h1>malloc and free: ask, use, give back</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C function contains <code>int fresh = 0;</code> and <code>static int count = 0;</code>, and adds 1 to both on each call. After three calls, what do the two hold, and why? <span class="from">· <a href="c-stack-heap.html">Stack and heap: where values live, how long</a></span></p><details><summary>show answer</summary><p><code>fresh</code> holds 1 and <code>count</code> holds 3. <code>fresh</code> lives in the call&#x27;s frame: each call gets a new one and sets it to 0 again. <code>count</code> is static: it is made once before the program starts and keeps its value between calls.</p></details></div><div class="quiz"><p>A C program reads <code>scores[5]</code> from an array of five ints, built without any checker. What happens, and why is there no error? <span class="from">· <a href="c-arrays.html">Arrays: side by side, and one past the end</a></span></p><details><summary>show answer</summary><p>It reads the four bytes that lie directly after the array, whatever they belong to, and goes on with that number. An array stores no length and the index is only arithmetic on an address, so nothing exists that could notice the index is too large.</p></details></div><div class="quiz"><p>Which element in head joins a page to its stylesheet? <span class="from">· <a href="css-first-rules.html">A first stylesheet</a></span></p><details><summary>show answer</summary><p><code>link</code>, with <code>rel=&quot;stylesheet&quot;</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>Every size so far was typed into the text: five scores, sixteen bytes of title. A real program learns its sizes while it runs: the lines of a file, the games played this week. An array cannot grow, and a frame is gone at the return. The heap is the answer to both: a block there has a size worked out during the run, and it lives until you say otherwise.</p>
+<p class="term"><dfn>malloc</dfn> <code>malloc(n)</code> asks for <code>n</code> bytes of heap and gives their address, or <code>nullptr</code> when it cannot. The bytes hold leftovers until you write them. For several values, ask for <code>count * sizeof *p</code>.</p>
+<p><code>calloc(count, size)</code> does the same for <code>count</code> things of <code>size</code> bytes each, and sets every byte to 0.</p>
+<p class="term"><dfn>realloc</dfn> <code>realloc(p, n)</code> changes the size of the block at <code>p</code> to <code>n</code> bytes and gives the block&#x27;s address, which may be a new one: if the block cannot grow where it is, a new block is made, the old bytes are copied, and the old block is freed. On failure it gives <code>nullptr</code> and the old block stays as it was.</p>
+<p class="term"><dfn>free</dfn> <code>free(p)</code> gives the block at <code>p</code> back to the heap. From then on that address must not be used. <code>free(nullptr)</code> does nothing.</p>
+<p>Because <code>realloc</code> may move the block, its result goes into a second pointer first. Only when that is not <code>nullptr</code> does it replace the old one. And <code>realloc(nullptr, n)</code> behaves like <code>malloc(n)</code>.</p>
+<p>Python frees an object by itself when no name points at it any more. C frees nothing by itself. Each block needs exactly one <code>free</code>, after its last use, and something has to be responsible for it.</p>
+<p class="term"><dfn>owner</dfn> the part of a program whose job it is to free a block. Every block has exactly one owner at any moment. C knows nothing of owners: it is a rule people keep, written into names and comments.</p>
+<p>A function that returns a fresh block hands the ownership to its caller. A function that is only lent a pointer must not free it. Most memory bugs are a broken version of this rule: no owner, two owners, or a pointer used after the owner has freed the block.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>grow.c</code>: a list of scores that starts with room for two and doubles when it is full.</p>
+<p>In <code>~/code/c</code>, make <code>grow.c</code>: a list of scores that starts with room for two and doubles its room when it is full.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
@@ -23,6 +24,7 @@ int main(void)
     if (scores == nullptr) {
         return 1;
     }
+    printf(&quot;room for %zu at %p\n&quot;, room, (void *)scores);
     int games[] = {1200, 1208, 1215, 1199, 1230};
     for (size_t i = 0; i &lt; 5; i++) {
         if (count == room) {
@@ -33,65 +35,149 @@ int main(void)
                 return 1;
             }
             scores = bigger;
-            printf(&quot;room for %zu\n&quot;, room);
+            printf(&quot;room for %zu at %p\n&quot;, room, (void *)scores);
         }
-        scores[count++] = games[i];
+        scores[count] = games[i];
+        count++;
     }
     printf(&quot;%zu scores, last %d\n&quot;, count, scores[count - 1]);
     free(scores);
     return 0;
 }</pre></figure>
-<p>Build it with your gcc line, ending in <code>-o grow grow.c</code>, and run <code>./grow</code>:</p>
-<figure class="code"><figcaption>output</figcaption><pre>room for 4
-room for 8
+<p>Build it with the plain flags, ending in <code>-o grow grow.c</code>, so that you see the real heap, and run <code>./grow</code>. Predict how many times the address changes:</p>
+<figure class="code"><figcaption>output</figcaption><pre>room for 2 at 0x5633de8902a0
+room for 4 at 0x5633de8902a0
+room for 8 at 0x5633de8912d0
 5 scores, last 1230</pre></figure>
-<p><code>ldd ./grow</code> lists the libraries the program loads. Your gcc line added <code>libasan</code>: AddressSanitizer brings its own malloc and free, which watch every byte.</p>
-<h2 id="exercise">exercise</h2>
-<p>Write <code>join.c</code> with <code>char *join(const char *first, const char *last)</code>. It gives a new string on the heap: first, a space, then last. <code>const</code> says join only reads through those pointers. Measure both with <code>strlen</code>, malloc exactly what is needed (do not forget the byte for <code>&#x27;\0&#x27;</code>), and copy with <code>memcpy</code>, all from <code>&lt;string.h&gt;</code>. In main, join <code>&quot;green&quot;</code> and <code>&quot;tea&quot;</code>, print the result and its length, then free it. Print exactly:</p>
-<figure class="code"><figcaption>text</figcaption><pre>green tea
-length 9</pre></figure>
-<p>Before you start, a prediction: in <code>grow.c</code>, what would print if <code>room</code> started at 1?</p>
-<details class="hint"><summary>show hint</summary><pre>With two lengths a and b, the new string needs `a + 1 + b + 1` bytes. `memcpy(name, first, a);`, then `name[a] = &#x27; &#x27;;`, then `memcpy(name + a + 1, last, b);`, then `name[a + 1 + b] = &#x27;\0&#x27;;`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>join.c:
-
-#include &lt;stdio.h&gt;
+<p><code>count</code> is how many scores are stored and <code>room</code> is how many fit; they differ on purpose. The first growth kept the address: there was unused space behind the block, and <code>realloc</code> only made the block longer. The second growth moved it. By then something else lay behind the block, so <code>realloc</code> made a new one, copied the four scores and freed the old one. After the line <code>scores = bigger;</code> the old address is dead, and any copy of it you had kept elsewhere would be too. Your addresses differ, and so may the round in which the block moves.</p>
+<p><code>main</code> owns the block from the <code>malloc</code> to the <code>free</code> at the end, and on the one path that leaves early it frees first.</p>
+<p>Now the case that surprises. Make <code>left.c</code>: a block is filled and freed, and then two new ones are asked for.</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
-#include &lt;string.h&gt;
-
-char *join(const char *first, const char *last)
-{
-    size_t a = strlen(first), b = strlen(last);
-    char *name = malloc(a + 1 + b + 1);
-    if (name == nullptr) {
-        return nullptr;
-    }
-    memcpy(name, first, a);
-    name[a] = &#x27; &#x27;;
-    memcpy(name + a + 1, last, b);
-    name[a + 1 + b] = &#x27;\0&#x27;;
-    return name;
-}
 
 int main(void)
 {
-    char *name = join(&quot;green&quot;, &quot;tea&quot;);
-    if (name == nullptr) {
+    int *old = malloc(8 * sizeof *old);
+    if (old == nullptr) {
         return 1;
     }
-    printf(&quot;%s\n&quot;, name);
-    printf(&quot;length %zu\n&quot;, strlen(name));
-    free(name);
-    return 0;
-}
+    for (int i = 0; i &lt; 8; i++) {
+        old[i] = 1230;
+    }
+    printf(&quot;old at %p\n&quot;, (void *)old);
+    free(old);
 
-grow.c from 1 prints: room for 2, room for 4, room for 8, then 5 scores, last 1230.</pre></details>
+    int *fresh = malloc(8 * sizeof *fresh);
+    int *clean = calloc(8, sizeof *clean);
+    if (fresh == nullptr || clean == nullptr) {
+        return 1;
+    }
+    printf(&quot;fresh at %p holds %d\n&quot;, (void *)fresh, fresh[7]);
+    printf(&quot;clean at %p holds %d\n&quot;, (void *)clean, clean[7]);
+    free(fresh);
+    free(clean);
+    return 0;
+}</pre></figure>
+<p>Build it with the plain flags and predict what <code>fresh[7]</code> holds, a value the program never wrote there:</p>
+<figure class="code"><figcaption>output</figcaption><pre>old at 0x55a51ed9e2a0
+fresh at 0x55a51ed9e2a0 holds 1230
+clean at 0x55a51ed9f2e0 holds 0</pre></figure>
+<p><code>fresh</code> got the very block that <code>old</code> had given back, with the old numbers still in it. <code>free</code> wipes nothing, and <code>malloc</code> hands out a block that was freed a moment ago before it takes untouched memory. That is what &quot;leftovers&quot; means, and why a value read from a new block before you wrote it is not a value at all. Build the same file with your gcc line and <code>fresh[7]</code> is -1094795586: the checker fills every new block with a byte pattern of its own, so that such a read stands out.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>malloc</code> is not part of the kernel. It is ordinary code in the C library that every program shares. It asks the kernel for memory in large pieces, by system call, and cuts them into the blocks you ask for. To do that it keeps notes inside the heap itself, between your blocks:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the heap after   a = malloc(1);  b = malloc(1);  c = malloc(100);
+
+       a                    b                    c
+       |                    |                    |
+       v                    v                    v
+ +----+---------------+----+---------------+----+---------- - -
+ |size| your bytes    |size| your bytes    |size| your bytes
+ +----+---------------+----+---------------+----+---------- - -
+       &lt;---- 32 bytes -----&gt;</pre></figure>
+<p>The size written in front of each block is how <code>free(p)</code> knows how much to take back, though you pass it only an address. On this PC two blocks of 1 byte lie 32 bytes apart: every block is rounded up, and the note takes room. So a thousand blocks of one byte cost 32,000 bytes. Many small blocks are wasteful; one array is not.</p>
+<p>A freed block goes onto a list of free blocks of its size, and the next <code>malloc</code> of that size takes it from there. This is what <code>left.c</code> showed.</p>
+<p>The picture also explains the worst heap bug. Bytes written far enough past the end of your block land on the size note of the next one. Nothing happens at that moment. The damage shows later, inside some unrelated <code>malloc</code> or <code>free</code> that reads the broken note.</p>
+<p>Doubling the room is what makes growing cheap. Growing by one would copy the block at almost every step. With doubling, most additions find room, and all the copies together stay in proportion to the number of values. A Python list grows in a similar way when you <code>append</code>.</p>
+<p>When a process ends, the kernel takes all its memory back, freed or not. A missing <code>free</code> therefore harms a program that keeps running: a block is lost on every round, and its memory use climbs until the PC has none left.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>.</p>
+<ol><li>Predict first: in <code>grow.c</code>, what does the program print if <code>room</code> starts at 1? Try it, then set it back to 2.</li><li>Write <code>join.c</code> with <code>char *join(const char *first, const char *last)</code>. It returns a new string on the heap: <code>first</code>, a space, <code>last</code>. Work out the size with <code>strlen</code>, ask for exactly that many bytes, and fill them with <code>snprintf(both, size, &quot;%s %s&quot;, first, last)</code>. In <code>main</code>, join <code>&quot;green&quot;</code> and <code>&quot;tea&quot;</code>, print the result and its length, and free it. Build with your gcc line. Who owns the block, and from which line on?</li><li>Change one thing and predict again: delete the <code>free</code> line in <code>main</code>. Build with your gcc line and run. What is reported, and when? Put the line back.</li><li>Predict, then measure. Write <code>blocks.c</code>: ask for three blocks with <code>malloc(1)</code>, <code>malloc(1)</code> and <code>malloc(100)</code>, and print the three addresses. Free the second, ask for one more byte, and print that address too. Free everything. Build with the plain flags. How far apart are the first two? Where does the last block lie?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The new string needs strlen(first) + 1 + strlen(last) + 1 bytes: a
+space between, and the zero byte at the end. join returns the
+address; the caller keeps it in a char * and frees it. For step 4,
+look at the picture: what does malloc do with a block that was
+freed a moment ago?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. room for 1, room for 2, room for 4, room for 8, then
+   5 scores, last 1230. Three growths in place of two, and still
+   far fewer than five.
+
+2. join.c:
+
+   #include &lt;stdio.h&gt;
+   #include &lt;stdlib.h&gt;
+   #include &lt;string.h&gt;
+
+   char *join(const char *first, const char *last)
+   {
+       size_t size = strlen(first) + 1 + strlen(last) + 1;
+       char *both = malloc(size);
+       if (both == nullptr) {
+           return nullptr;
+       }
+       snprintf(both, size, &quot;%s %s&quot;, first, last);
+       return both;
+   }
+
+   int main(void)
+   {
+       char *name = join(&quot;green&quot;, &quot;tea&quot;);
+       if (name == nullptr) {
+           return 1;
+       }
+       printf(&quot;%s\n&quot;, name);
+       printf(&quot;length %zu\n&quot;, strlen(name));
+       free(name);
+       return 0;
+   }
+
+   green tea
+   length 9
+
+   The block is 10 bytes: 5 + 1 + 3 and the zero. join makes it and
+   returns it, so from the return on main owns it and must free it.
+   join itself must not: the caller still needs the text.
+
+3. The program prints both lines, and at the very end the checker
+   adds a report and makes the exit code 1:
+
+   ERROR: LeakSanitizer: detected memory leaks
+   Direct leak of 10 byte(s) in 1 object(s) allocated from:
+       #1 0x55dd74ac8251 in join /home/you/code/c/join.c:8
+       #2 0x55dd74ac82b8 in main /home/you/code/c/join.c:18
+
+   A block with no free is found only when the program ends, and
+   the report names the line that made it, not a line that is wrong.
+
+4. a 0x55b7cae3c2a0
+   b 0x55b7cae3c2c0
+   c 0x55b7cae3c2e0
+   e 0x55b7cae3c2c0
+
+   The first two are 0x20 apart: 32 bytes for a block of one byte.
+   The last block has the address of the freed second one: malloc
+   gave the same block out again.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which call gives memory with every byte set to 0?</p><details><summary>show answer</summary><p><code>calloc</code></p></details></div>
-<div class="quiz"><p>Which call makes a heap block bigger, moving it if it must?</p><details><summary>show answer</summary><p><code>realloc</code></p></details></div>
-<div class="quiz"><p>What does <code>free(nullptr)</code> do?</p><details><summary>show answer</summary><p>Nothing. It is safe.</p></details></div>
+<div class="quiz"><p>In C, why is <code>p = realloc(p, size);</code> a mistake, and what is written in its place?</p><details><summary>show answer</summary><p>When <code>realloc</code> fails it gives <code>nullptr</code> and leaves the old block alone. The assignment then overwrites the only copy of the old address, so the block can never be used or freed again. Keep the result in a second pointer, and replace <code>p</code> only when it is not <code>nullptr</code>.</p></details></div>
+<div class="quiz"><p>A C program frees a block of 32 bytes and at once asks <code>malloc</code> for 32 bytes. It reads the new block before writing to it and finds the values of the old one. Why?</p><details><summary>show answer</summary><p><code>free</code> only marks the block as free; it wipes nothing. The next <code>malloc</code> of that size takes the block that was freed a moment ago, so the old bytes are still in it. A new block holds leftovers until it is written, which is why <code>calloc</code> exists.</p></details></div>
+<div class="quiz"><p>In C, a function <code>char *join(...)</code> returns the address of a string it made with <code>malloc</code>. Who must call <code>free</code> for it, and why not the function itself?</p><details><summary>show answer</summary><p>The caller. The function hands the block, and the duty to free it, to whoever receives the address. If the function freed it before returning, the caller would get the address of a block that no longer exists.</p></details></div>
+<div class="quiz"><p><code>free(p)</code> in C is given only an address. How does it know how many bytes to take back?</p><details><summary>show answer</summary><p><code>malloc</code> keeps a note with the block&#x27;s size in the heap, directly in front of the block. <code>free</code> reads that note. This is also why writing past the end of a block is so harmful: it overwrites the note of the next block.</p></details></div>
+<div class="quiz"><p>A C program stores values in a heap block and doubles the block&#x27;s room each time it is full. Why double it, when growing by one would waste no memory?</p><details><summary>show answer</summary><p>Each growth may have to copy every value into a new block. Growing by one copies at almost every addition. Doubling makes growths rare, so the total copying stays in proportion to the number of values.</p></details></div>
+<div class="quiz"><p>After <code>scores = realloc(...)</code> moved a heap block in a C program, another pointer that was set earlier to <code>&amp;scores[0]</code> is used. What is wrong?</p><details><summary>show answer</summary><p>That pointer still holds the old address. The old block was freed when the data moved, so the pointer leads to memory that no longer belongs to the program&#x27;s list. Every copy of an address dies when the block moves.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>malloc(n)</code> for n ints. That is n bytes. Write <code>n * sizeof *p</code>.</li><li>Writing <code>p = realloc(p, size);</code>. When realloc fails, the old block is lost and never freed. Keep the result in a second pointer first.</li><li>Forgetting the byte for <code>&#x27;\0&#x27;</code> when a string goes on the heap.</li></ul>
+<ul><li>Asking for <code>malloc(n)</code> when you mean room for <code>n</code> ints. That is <code>n</code> bytes. Write <code>n * sizeof *p</code>.</li><li>Writing <code>p = realloc(p, size);</code>. If it fails, the old block is lost. Use a second pointer.</li><li>Forgetting the byte for the zero when a string goes on the heap. <code>strlen</code> does not count it; add 1.</li><li>Reading a block from <code>malloc</code> before writing it. It holds leftovers. Write first, or use <code>calloc</code>.</li><li>Leaving it unclear who frees a block. Decide the owner when you write the <code>malloc</code>, and say in the function&#x27;s name or a comment when a function hands a block to its caller.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A heap block has a size chosen while the program runs and lives from <code>malloc</code> to <code>free</code>.</li><li><code>malloc</code> gives leftovers, <code>calloc</code> gives zeros, and <code>realloc</code> may move the block: keep its result apart until you know it worked.</li><li>Every block has one owner who frees it exactly once, after its last use. C does not check this.</li><li><code>free</code> wipes nothing and the block is soon handed out again, so an old address may lead into someone else&#x27;s data.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, memory bugs: writing past the end, using freed memory, freeing twice, forgetting to free, and the tools that catch each one.</p><button class="finish" data-id="c-malloc-free" data-after="c-stack-heap"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, memory bugs: what exactly goes wrong when these rules are broken, and how two checkers show it.</p><button class="finish" data-id="c-malloc-free" data-after="c-stack-heap"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

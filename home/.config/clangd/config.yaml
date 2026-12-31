@@ -1,0 +1,5 @@
+# C files are read as C23, the C the course writes (bool, nullptr).
+If:
+  PathMatch: .*\.[ch]
+CompileFlags:
+  Add: [-std=c23]

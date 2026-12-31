@@ -2,15 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The parts of a page</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>The parts of a page</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A browser receives the text of an HTML page. What does it build from the text before it draws anything, and why does that matter when a page looks wrong? <span class="from">· <a href="html-first-page.html">A first page, by hand</a></span></p><details><summary>show answer</summary><p>A tree of elements, the DOM. The browser draws the tree, not the text. When a page looks wrong, the tree (in Firefox&#x27;s Inspector) shows what the browser really understood, which can differ from what the file seems to say.</p></details></div><div class="quiz"><p>Which word does psycopg run when a with block ends without an error? <span class="from">· <a href="sql-psycopg.html">&quot;psycopg 3: PostgreSQL from Python, safely&quot;</a></span></p><details><summary>show answer</summary><p>COMMIT</p></details></div><div class="quiz"><p>In Neovim you open a second file with <code>:e</code> while the first has unsaved changes. What happens to those changes, and how do you see which buffers still need saving? <span class="from">· <a href="nvim-use-cases.html">Editing real files</a></span></p><details><summary>show answer</summary><p>Nothing is lost. The first buffer stays in memory, hidden, with its changes and its undo history. <code>:ls</code> lists all buffers and marks a changed one with <code>+</code>. <code>:wa</code> writes them all.</p></details></div><h2 id="idea">idea</h2>
-<p>Five elements name the big parts of a page. They draw nothing. They say what each part is for, the way <code>h1</code> and <code>p</code> do for smaller parts.</p>
-<ul><li><code>&lt;header&gt;</code> is the top: the site&#x27;s name, often the nav.</li><li><code>&lt;nav&gt;</code> holds the main ways around the site.</li><li><code>&lt;main&gt;</code> is what this page is about. A page has one.</li><li><code>&lt;article&gt;</code> is a piece that stands on its own: a post, one day of a log.</li><li><code>&lt;footer&gt;</code> is the end: who made it, when.</li></ul>
-<p class="term"><dfn>landmark</dfn> a big named part of a page (header, nav, main, footer) that a screen reader can jump to.</p>
-<p class="term"><dfn>article</dfn> an element for a piece that would still make sense alone, copied to another site.</p>
-<p><code>&lt;h2&gt;</code> is the heading one step under <code>h1</code>: the title of a part. A page has one <code>h1</code> and as many <code>h2</code> as it has parts.</p>
-<p>A browser turns these parts into landmarks. A screen reader lists them, and its user jumps straight to main or to the nav. A sighted reader does the same with the eye: the top, the middle, the end. A plain <code>&lt;div&gt;</code> is a box with no meaning; nobody can jump to it. Use it only when no named part fits.</p>
+<main><article><p class="label">programming · 24 min</p><h1>The parts of a page</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A browser receives the text of an HTML page. What does it build from the text before it draws anything, and why does that matter when a page looks wrong? <span class="from">· <a href="html-first-page.html">A first page, by hand</a></span></p><details><summary>show answer</summary><p>A tree of elements, the DOM. The browser draws the tree, not the text. When a page looks wrong, the tree (in Firefox&#x27;s Inspector) shows what the browser really understood, which can differ from what the file seems to say.</p></details></div><div class="quiz"><p>Which word does psycopg run when a with block ends without an error? <span class="from">· <a href="sql-psycopg.html">&quot;psycopg 3: PostgreSQL from Python, safely&quot;</a></span></p><details><summary>show answer</summary><p>COMMIT</p></details></div><div class="quiz"><p>In Neovim, why is renaming a function with the language server&#x27;s <code>grn</code> safer than <code>:%s/total/add_up/g</code>? <span class="from">· <a href="nvim-lsp.html">The editor understands code: language servers</a></span></p><details><summary>show answer</summary><p>The substitute changes letters: it also hits the same letters in strings, comments and longer names. The server knows which words in the text are that one name, by the rules of the language, changes only those, and does so in every file of the project.</p></details></div><h2 id="idea">idea</h2>
+<p>Your page is a tree with two branches under <code>body</code>: a heading and paragraphs. A real page has more: a top with the site&#x27;s name, a way around the site, the content itself, a line at the end. To the browser so far they would all be paragraphs. The problem: the tree does not say which branch is which, so nothing that reads the tree can find &quot;the content&quot; or &quot;the way around&quot;.</p>
+<p>Five elements name the big branches.</p>
+<ul><li><code>&lt;header&gt;</code> is the top: the site&#x27;s name, often the nav.</li><li><code>&lt;nav&gt;</code> holds the main ways around the site.</li><li><code>&lt;main&gt;</code> is what this page is about. A page has one.</li><li><code>&lt;article&gt;</code> is a piece that stands alone: a post, one day of a log.</li><li><code>&lt;footer&gt;</code> is the end: who made it, when.</li></ul>
+<p class="term"><dfn>landmark</dfn> a big named part of a page (header, nav, main, footer) that a program reading the tree can find and jump to.</p>
+<p class="term"><dfn>article</dfn> an element for a piece that would still make sense alone, copied to another page.</p>
+<p>They draw nothing of their own. Each one is a plain block.</p>
+<p class="term"><dfn>block</dfn> an element that starts on a new line and is as wide as the element it sits in. <code>h1</code>, <code>p</code> and the five parts are blocks. <code>em</code> and <code>a</code> are not: they run along inside a line of text.</p>
+<p><code>&lt;h2&gt;</code> is the heading one step below <code>h1</code>: the title of a part. A page has one <code>h1</code>, and as many <code>h2</code> as it has parts. The numbers are levels, as in a book&#x27;s contents, not sizes.</p>
+<p><code>&lt;div&gt;</code> is a block with no name. It says nothing about what is inside it.</p>
+<p>Who reads the names? A screen reader lists the landmarks, and its user jumps straight to the main part without hearing the top again. Firefox&#x27;s reader view looks for the content. A stylesheet, soon, will say &quot;the links inside <code>nav</code>&quot;. And you, when you open the file next month.</p>
 <h2 id="example">example</h2>
-<p>A page cut into named parts:</p>
+<p>In <code>~/code/web</code>, save this page as <code>parts.html</code> and open it with <code>firefox parts.html</code>:</p>
 <figure class="code"><figcaption>html</figcaption><pre>&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
@@ -20,12 +24,16 @@
 &lt;body&gt;
   &lt;header&gt;
     &lt;h1&gt;My shelf&lt;/h1&gt;
-    &lt;nav&gt;&lt;a href=&quot;books.html&quot;&gt;Books&lt;/a&gt; &lt;a href=&quot;notes.html&quot;&gt;Notes&lt;/a&gt;&lt;/nav&gt;
+    &lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&lt;/nav&gt;
   &lt;/header&gt;
   &lt;main&gt;
     &lt;article&gt;
-      &lt;h2&gt;The C Programming Language&lt;/h2&gt;
-      &lt;p&gt;Read slowly, one exercise a night.&lt;/p&gt;
+      &lt;h2&gt;Kokoro&lt;/h2&gt;
+      &lt;p&gt;Read slowly, one chapter a night.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;article&gt;
+      &lt;h2&gt;The Sound of Waves&lt;/h2&gt;
+      &lt;p&gt;Next on the pile.&lt;/p&gt;
     &lt;/article&gt;
   &lt;/main&gt;
   &lt;footer&gt;
@@ -33,27 +41,86 @@
   &lt;/footer&gt;
 &lt;/body&gt;
 &lt;/html&gt;</pre></figure>
-<p>In Firefox the page looks almost the same as before: the five new tags draw nothing.</p>
 <figure class="code"><figcaption>output</figcaption><pre>My shelf
 
-Books Notes
+Home
 
-The C Programming Language
+Kokoro
 
-Read slowly, one exercise a night.
+Read slowly, one chapter a night.
+
+The Sound of Waves
+
+Next on the pile.
 
 Written by hand.</pre></figure>
-<p>To count the elements of a page, how many times each tag opens:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>grep -o &#x27;&lt;[a-z][a-z0-9]*&#x27; index.html | sort | uniq -c</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>In <code>~/code/web</code>, open <code>index.html</code>. Give it its parts:</p>
-<ul><li>Put <code>&lt;header&gt;</code> above the <code>h1</code> and <code>&lt;/header&gt;</code> below it.</li><li>Inside the header, under the <code>h1</code>, add <code>&lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&lt;/nav&gt;</code>. Copy the link as it stands: links come in the next lesson.</li><li>Wrap both paragraphs in <code>&lt;main&gt;</code> and <code>&lt;/main&gt;</code>.</li><li>Inside main, under them, add an article with <code>&lt;h2&gt;Day 1&lt;/h2&gt;</code> and <code>&lt;p&gt;My page has its parts now: header, nav, main and footer.&lt;/p&gt;</code>.</li><li>After main, add a footer holding <code>&lt;p&gt;Made by hand in Neovim.&lt;/p&gt;</code>.</li></ul>
-<p>Before you reload Firefox, guess: does anything new show for the header itself?</p>
-<p>Then a bug: a friend&#x27;s log has three articles, and each sits inside its own <code>&lt;main&gt;</code>. How many mains does their page have, and how many may it have?</p>
-<details class="hint"><summary>show hint</summary><pre>The five parts are names, not looks.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Nothing new shows for header, main or footer themselves: they are names, not looks. Only the new words show.
+<p>The <code>h2</code> headings are bold and smaller than the <code>h1</code>, and Home is a link, which the next lesson explains. Nothing marks where the header ends or the footer begins. Count how often each tag opens. <code>grep -o</code> prints each match alone on a line, and the pattern matches a <code>&lt;</code> with a name after it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -o &#x27;&lt;[a-z][a-z0-9]*&#x27; parts.html | sort | uniq -c | sort -rn | head -n 4</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>      3 &lt;p
+      2 &lt;h2
+      2 &lt;article
+      1 &lt;title</pre></figure>
+<p>Now the case that surprises. Make a copy in which every one of the five parts is a <code>div</code>. sed takes several commands with <code>;</code> between them, and <code>header&gt;</code> matches the end of both <code>&lt;header&gt;</code> and <code>&lt;/header&gt;</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sed &#x27;s/header&gt;/div&gt;/g; s/nav&gt;/div&gt;/g; s/main&gt;/div&gt;/g;
+     s/article&gt;/div&gt;/g; s/footer&gt;/div&gt;/g&#x27; parts.html &gt; divs.html
+firefox divs.html</pre></figure>
+<p>Switch between the two tabs. Not one dot on the screen differs. The two pages are the same picture and different trees: in one, a program can ask for the main part; in the other there are six boxes without names.</p>
+<h2 id="deeper">deeper</h2>
+<p>The look of an element comes from a small stylesheet built into the browser. It makes <code>h1</code> big and bold and gives <code>p</code> a space above and below. For <code>header</code>, <code>main</code> and <code>footer</code> it says only &quot;block&quot;, and for <code>div</code> the same. That is the whole reason the two pages look alike.</p>
+<p>From the DOM the browser builds a second, smaller tree for programs that read a page aloud. In it every element has a role:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the DOM                    the role a screen reader is given
 
-index.html:
+ body
+ ├── header                 landmark: the top of the page
+ │   ├── h1                 heading, level 1
+ │   └── nav                landmark: navigation
+ │       └── a              link
+ ├── main                   landmark: main
+ │   └── article            article
+ │       ├── h2             heading, level 2
+ │       └── p              paragraph
+ └── footer                 landmark: about the page</pre></figure>
+<p>A <code>div</code> has no role. In <code>divs.html</code> the headings and the link still have theirs, and the three landmarks are gone.</p>
+<p>The role depends on the place in the tree, like a file&#x27;s meaning depends on its folder. A <code>header</code> directly inside <code>body</code> is the top of the page. A <code>header</code> inside an <code>article</code> is only the top of that article, and no landmark. The same holds for <code>footer</code>.</p>
+<p>The heading levels form the page&#x27;s outline: <code>h1</code>, under it the <code>h2</code> parts, under an <code>h2</code> its <code>h3</code> parts. A screen reader can list the headings and jump by level, so a level left out, an <code>h4</code> straight under an <code>h2</code>, reads like a missing chapter.</p>
+<p>Where the simple story ends: an element&#x27;s name is a promise, and nothing checks it. The browser accepts a <code>nav</code> full of poems and three <code>main</code> elements, as it accepts every mistake. The programs that trust the names are then misled.</p>
+<h2 id="exercise">exercise</h2>
+<p>In <code>~/code/web</code>, open <code>index.html</code> and give it its parts.</p>
+<ol><li>Put <code>&lt;header&gt;</code> above the <code>h1</code> and <code>&lt;/header&gt;</code> below it. Inside the header, under the <code>h1</code>, add <code>&lt;nav&gt;&lt;a href=&quot;index.html&quot;&gt;Home&lt;/a&gt;&lt;/nav&gt;</code>. Copy the link as it stands: links come in the next lesson.</li><li>Put both paragraphs inside <code>&lt;main&gt;</code> and <code>&lt;/main&gt;</code>. Inside main, under them, add an article with <code>&lt;h2&gt;Day 1&lt;/h2&gt;</code> and <code>&lt;p&gt;My page has its parts now: header, nav, main and footer.&lt;/p&gt;</code>.</li><li>After main, add a footer that holds <code>&lt;p&gt;Made by hand in Neovim.&lt;/p&gt;</code>.</li><li>Predict before you reload Firefox: what is new on the page, and does anything show for the header itself?</li><li>Predict the output, then run the <code>grep</code> count of the example on <code>index.html</code> without the <code>sort -rn | head -n 4</code> at the end. How many elements does the tree have?</li><li>Change one thing and predict. Put a <code>&lt;header&gt;</code> with an <code>&lt;h2&gt;</code> and no <code>nav</code> inside the article. Does the page have two landmarks for its top now? Remove it again.</li><li>A friend&#x27;s log has three articles, and each sits inside its own <code>&lt;main&gt;</code>. How many mains does the page have, how many should it have, and who is misled?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The five parts are names, not looks: only new words can show. In step 5 the doctype line is not counted, because ! is not a letter. In step 6, ask what the header&#x27;s parent is.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>4. The new words show: the link Home under the heading, the
+   heading Day 1 with its paragraph, and the footer&#x27;s line.
+   Nothing shows for header, main or footer themselves.
+
+5.    1 &lt;a
+      1 &lt;article
+      1 &lt;body
+      1 &lt;em
+      1 &lt;footer
+      1 &lt;h1
+      1 &lt;h2
+      1 &lt;head
+      1 &lt;header
+      1 &lt;html
+      1 &lt;main
+      1 &lt;meta
+      1 &lt;nav
+      4 &lt;p
+      1 &lt;title
+
+   Eighteen elements.
+
+6. No. A header inside an article is the top of that article.
+   Only a header whose parent is body is the page&#x27;s top. The
+   page looks no different apart from the new heading.
+
+7. Three, and it should have one that holds all three articles:
+   together they are what the page is about. The browser shows
+   the page as before. A screen reader&#x27;s user who jumps to
+   &quot;main&quot; is misled: there are three, and none is the whole
+   content.
+
+index.html at the end:
 
 &lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
@@ -78,16 +145,18 @@ index.html:
     &lt;p&gt;Made by hand in Neovim.&lt;/p&gt;
   &lt;/footer&gt;
 &lt;/body&gt;
-&lt;/html&gt;
-
-The friend&#x27;s page has three mains and may have one. One main should hold all three articles, since together they are what the page is about.</pre></details>
+&lt;/html&gt;</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which element holds the main ways around the site?</p><details><summary>show answer</summary><p><code>nav</code></p></details></div>
-<div class="quiz"><p>Which element holds who made the page, at its end?</p><details><summary>show answer</summary><p><code>footer</code></p></details></div>
-<div class="quiz"><p>Which element holds a piece that stands on its own, like one day of a log?</p><details><summary>show answer</summary><p><code>article</code></p></details></div>
+<div class="quiz"><p>Two HTML pages look exactly the same in the browser. One uses <code>header</code>, <code>nav</code>, <code>main</code> and <code>footer</code>; the other uses a <code>div</code> for each. What is the difference, and who notices it?</p><details><summary>show answer</summary><p>The trees differ. The named elements are landmarks with a role, and a <code>div</code> has none. A screen reader can list the landmarks and jump to the main part, a stylesheet can pick the parts by name, and a person reading the file sees what each block is for. With <code>div</code> all of that is lost.</p></details></div>
+<div class="quiz"><p>Why do the HTML elements <code>header</code>, <code>main</code> and <code>footer</code> change nothing in how a page looks?</p><details><summary>show answer</summary><p>The browser&#x27;s built-in stylesheet gives them no look of their own. It only makes them blocks: each starts on a new line and is as wide as its parent. They exist to name parts of the tree, not to draw anything.</p></details></div>
+<div class="quiz"><p>In HTML, what is a block element, and how does <code>em</code> or <code>a</code> behave differently?</p><details><summary>show answer</summary><p>A block starts on a new line and takes the full width of the element it sits in: <code>p</code>, <code>h1</code>, <code>div</code>, <code>header</code>. <code>em</code> and <code>a</code> are not blocks. They run along inside a line of text, only as wide as their words.</p></details></div>
+<div class="quiz"><p>An HTML page has a <code>header</code> directly inside <code>body</code> and another <code>header</code> inside each <code>article</code>. How many page-top landmarks does it have, and what rule decides?</p><details><summary>show answer</summary><p>One. A <code>header</code> is the page&#x27;s top only when it belongs to the body. Inside an <code>article</code> it is the top of that article and no landmark. The role of the element depends on where it sits in the tree.</p></details></div>
+<div class="quiz"><p>A page uses <code>h1</code> for its title and then <code>h4</code> for each part, because <code>h4</code> has the size the author likes. What is wrong with that, and what should be done?</p><details><summary>show answer</summary><p>The numbers are levels in the page&#x27;s outline, not sizes. A jump from 1 to 4 reads like missing chapters to anyone who moves through the page by its headings. Use <code>h2</code> for the parts and set the size with a stylesheet.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Two main elements on one page: the standard allows one shown main. Put every article inside the one main.</li><li>main inside an article or a header: main is the page&#x27;s middle, never a part of a part.</li><li>A <code>&lt;div&gt;</code> where a part has a name: nobody can jump to it. Use header, nav, main, article or footer when one fits.</li></ul>
+<ul><li>Choosing an element for its look, such as <code>h3</code> because it is small. The look is the stylesheet&#x27;s work. Choose by what the part is.</li><li>More than one <code>main</code> on a page. A page has one main part. Put every article inside the one <code>main</code>.</li><li><code>main</code> inside an <code>article</code> or a <code>header</code>. Main is the page&#x27;s middle, never a part of a part.</li><li>A <code>&lt;div&gt;</code> where a part has a name. Nobody can jump to it. Use <code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code> or <code>footer</code> when one fits, and <code>div</code> only when none does.</li><li>An <code>article</code> for every paragraph. An article is a piece that could stand alone on another page, with its own heading.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code> and <code>footer</code> name the big branches of the tree and draw nothing.</li><li>They are blocks: each starts on a new line and is as wide as its parent.</li><li>The browser builds a second tree of roles from the DOM, and programs that read a page aloud find their way by it.</li><li>Heading numbers are levels of an outline, not sizes.</li><li>A <code>div</code> is a block without a name: use it only when no named part fits.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, links between your pages, and a picture that says what it shows.</p><button class="finish" data-id="html-structure" data-after="html-first-page"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: links between your pages, and a picture that says what it shows.</p><button class="finish" data-id="html-structure" data-after="html-first-page"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
