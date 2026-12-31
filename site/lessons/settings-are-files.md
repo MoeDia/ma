@@ -84,7 +84,7 @@ The two copies, drawn:
         swaymsg gaps inner all set 24 --+   changes this copy only
 ```
 
-A running program learns of a changed file in one of three ways. Most never do: they must be started again, as foot and bash are with each new window. Some read again when told, as Sway does at its reload key; many services do the same when they are sent the signal HUP. A few ask the kernel to tell them when a file changes, and act by themselves, as eww does.
+A running program learns of a changed file in one of three ways. Most never do: they must be started again, as foot and bash are with each new window. Some read again when told, as Sway does at its reload key; many services answer the signal HUP by reading their file again instead of ending. A few ask the kernel to tell them when a file changes, and act by themselves, as eww does.
 
 Which file is read? There are two schemes. In the first, the program takes the first file it finds and reads no other. Sway looks for `~/.config/sway/config` and then for `/etc/sway/config`, the file its package ships. Your file therefore replaces the package's as a whole, and if yours is missing Sway starts with the package's keys and none of this PC's. In the second scheme the files are read one after another and a later line replaces an earlier one. bash works like this: `~/.bashrc` first, then `~/.bashrc.local`, so what you write there wins.
 

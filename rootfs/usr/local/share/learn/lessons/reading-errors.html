@@ -2,41 +2,108 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Read the error, not the panic</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Read the error, not the panic</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a folder with no folder named <code>japan</code>, you run <code>mv plan.txt japan</code>. What is the result, and what would it be if a folder <code>japan</code> existed? <span class="from">· <a href="copy-move-remove.html">Copy, move, remove</a></span></p><details><summary>show answer</summary><p>With no such folder, the file is renamed: it is now a file called <code>japan</code>. If the folder exists, the file moves into it and keeps its name. The second path is a folder to go into when one exists, and a new name otherwise.</p></details></div><div class="quiz"><p>The sound is muted with Super+0, and then Super+= is pressed once. After unmuting, how loud is it compared with before, and why? <span class="from">· <a href="volume-and-brightness.html">Volume and brightness</a></span></p><details><summary>show answer</summary><p>5 % louder. Mute is a separate switch beside the volume. The volume key changed the number while the switch stayed on, so nothing was heard until the unmute.</p></details></div><h2 id="idea">idea</h2>
-<p>When a command fails, two things tell you. The <code>$</code> in the next prompt turns red. And the command usually prints one line that says what went wrong. That line is a short sentence with three parts: who spoke, what it could not use, and why.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>Read the error, not the panic</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a folder with no folder named <code>japan</code>, you run <code>mv plan.txt japan</code>. What is the result, and what would it be if a folder <code>japan</code> existed? <span class="from">· <a href="copy-move-remove.html">Copy, move, remove</a></span></p><details><summary>show answer</summary><p>With no such folder, the file is renamed: it is now a file called <code>japan</code>. If the folder exists, the file moves into it and keeps its name. The second path is a folder to go into when one exists, and a new name otherwise.</p></details></div><div class="quiz"><p>The sound is muted with Super+0, and then Super+= is pressed once. After unmuting, how loud is it compared with before, and why? <span class="from">· <a href="volume-and-brightness.html">Volume and brightness</a></span></p><details><summary>show answer</summary><p>5 % louder. Mute is a separate switch beside the volume. The volume key changed the number while the switch stayed on, so nothing was heard until the unmute.</p></details></div><h2 id="idea">idea</h2>
+<p>In the last lesson <code>rmdir</code> and <code>cp</code> refused to do something and each printed one line. A command that fails cannot stop and explain itself at length. It has one line to tell you what went wrong. The problem is to get everything out of that line.</p>
+<p>Almost every error line is one short sentence in three parts:</p>
 <figure class="code"><figcaption>text</figcaption><pre>mv: cannot stat &#x27;japn&#x27;: No such file or directory</pre></figure>
-<p><code>mv</code> spoke. <code>japn</code> is the name it could not find. <code>No such file or directory</code> is the reason. Fix the name, not the reason: here the folder is <code>japan</code>, misspelt.</p>
-<p class="term"><dfn>exit code</dfn> a number every command leaves behind when it ends: 0 means it went well, anything else means it failed</p>
-<p>The shell keeps the last exit code in <code>$?</code>. <code>echo $?</code> prints it, and the red <code>$</code> is drawn from it. A few codes come back often: <code>1</code> is a plain failure, <code>2</code> usually means the command was called the wrong way, and <code>127</code> means bash found no program by that name.</p>
-<p><code>command not found</code> has two causes. Either you misspelt the name, or the program is not installed. To find out which package holds it, search Void&#x27;s package list:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -Rs &lt;name&gt;</pre></figure>
-<p>Read the first error, not the last. One mistake often causes more lines below it, and those only repeat the first.</p>
-<p>Errors travel on their own channel, called stderr, so they still reach your screen when a command&#x27;s normal output goes into a file.</p>
+<p>First who spoke: <code>mv</code>. Then what it tried and on which name: it could not look up <code>japn</code>. Last the reason. Fix the name, not the reason: here the folder is <code>japan</code>, misspelt.</p>
+<p>The reasons are few, and every program uses the same ones:</p>
+<table class="keys"><tr><td><kbd>No such file or directory</kbd></td><td>a name on the path is not there</td></tr><tr><td><kbd>Not a directory</kbd></td><td>the path goes through something that is a file</td></tr><tr><td><kbd>Is a directory</kbd></td><td>a file was needed, and the name is a folder</td></tr><tr><td><kbd>File exists</kbd></td><td>something of that name is already there</td></tr><tr><td><kbd>Directory not empty</kbd></td><td>the folder still holds something</td></tr><tr><td><kbd>Permission denied</kbd></td><td>it is there, but you may not do this to it</td></tr></table>
+<p>Besides the line, every command leaves a number behind.</p>
+<p class="term"><dfn>exit code</dfn> a number every command hands to the shell when it ends: 0 means it went well, anything else means it did not</p>
+<p>The shell keeps the last exit code under the name <code>$?</code>. <code>echo $?</code> prints it, and the red <code>$</code> of the prompt is drawn from it. Which number a program uses for which failure is its own choice. Three come from bash itself: <code>127</code> means no program of that name was found, <code>126</code> means it was found but could not be run, and <code>130</code> means you stopped it with <code>Ctrl+C</code>.</p>
+<p><code>command not found</code> has two causes: the name is misspelt, or the program is not installed. Void&#x27;s package list tells which:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -Rs cowsay</pre></figure>
+<p>A line that starts with <code>[*]</code> is a package that is installed; <code>[-]</code> is one Void has and this PC does not.</p>
+<p>When a command prints many lines of errors, read the first. One mistake often causes the lines below it.</p>
 <h2 id="example">example</h2>
-<p>Two failures, and the code each leaves.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mv japn japan-old
-echo $?
-pfetchh
-echo $?</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>mv: cannot stat &#x27;japn&#x27;: No such file or directory
+<p>Work in <code>~/Documents/trips</code> from the last lesson. Two failures, and the number each leaves:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ mv japn japan-old
+mv: cannot stat &#x27;japn&#x27;: No such file or directory
+trips $ echo $?
 1
+trips $ pfetchh
 bash: pfetchh: command not found
-127</pre></figure>
+trips $ echo $?
+127
+trips $ echo $?
+0</pre></figure>
+<p><code>mv</code> spoke for itself and ended with 1. For <code>pfetchh</code> it was bash that spoke: no program was ever started, so only the shell could report it. Then the surprise: the second <code>echo $?</code> printed 0. <code>$?</code> holds the code of the last command, and by then the last command was the first <code>echo</code>, which went well. Read the code at once, or it is gone.</p>
+<p>Now ask four programs for a file that is not there:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ rm nothing.txt
+rm: cannot remove &#x27;nothing.txt&#x27;: No such file or directory
+trips $ wc -l nothing.txt
+wc: nothing.txt: No such file or directory
+trips $ cat nothing.txt
+[bat error]: &#x27;nothing.txt&#x27;: No such file or directory (os error 2)
+trips $ ls nothing.txt
+&quot;nothing.txt&quot;: No such file or directory (os error 2)</pre></figure>
+<p>The beginnings differ. <code>cat</code> is answered by bat, the program that name runs on this PC, and <code>ls</code> gives no name at all. But the name of the file and the reason are in every line, and the reason is the same sentence each time. Two of the lines even show a number for it: 2.</p>
+<h2 id="deeper">deeper</h2>
+<p>The four programs agree because none of them wrote that sentence. A program cannot touch a file by itself. It asks the system, and the system does the work or answers with a number that says why not:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> rm nothing.txt
+
+   rm  -- &quot;take away the name nothing.txt&quot; --&gt;  the system
+                                                walks the path,
+   rm  &lt;------------- &quot;no: 2&quot; ----------------  finds no such name
+
+   rm prints    rm: cannot remove &#x27;nothing.txt&#x27;: No such file or directory
+                |   |                            |
+                who what it tried, on which name the sentence for number 2
+
+   rm ends, and hands the shell its exit code: 1</pre></figure>
+<p>Number 2 always reads <code>No such file or directory</code>, 13 reads <code>Permission denied</code>, 20 reads <code>Not a directory</code>. The sentences come from one list that all programs share, which is why learning six of them covers nearly every failure with files. The walk is the one from the lesson on paths: the system follows the path name by name, and the number says how the walk failed.</p>
+<p>Do not mix up the two numbers. The system&#x27;s number explains why one request failed. The exit code is the program&#x27;s own summary when it ends. For the same missing file, <code>rm</code> ended with 1 and <code>ls</code> with 2.</p>
+<p>A program may also do part of its work and still fail:</p>
+<figure class="code"><figcaption>output</figcaption><pre>trips $ wc -l note.txt nothing.txt
+1 note.txt
+wc: nothing.txt: No such file or directory
+1 total
+trips $ echo $?
+1</pre></figure>
+<p>One file was counted, one was not, and the exit code reports the failure. The answer lines and the error line come out mixed here, but they travel separately, and a later lesson uses that to keep them apart.</p>
+<p>Here the simple story ends: an exit code other than 0 does not always mean that something broke. <code>grep</code> prints the lines of a file that hold a word. When no line does, it prints nothing and ends with 1, and the <code>$</code> turns red. Nothing is wrong: 1 is how <code>grep</code> says &quot;none found&quot;. What a number means is written in each program&#x27;s manual, the subject of the next lesson.</p>
 <h2 id="exercise">exercise</h2>
-<p>Type <code>cat nothing.txt</code> in your home and read the error. Who spoke? It is not called <code>cat</code>. Then find out whether a program named <code>cowsay</code> is installed, and if not, whether Void has a package for it. Do not install it.</p>
-<details class="hint"><summary>show hint</summary><pre>Remember the aliases from the last lesson: cat on this PC is another program. To check if a command exists, just run it and read what bash says.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cat nothing.txt     [bat error]: &#x27;nothing.txt&#x27;: No such file or directory (os error 2)
-                    bat spoke, because cat is an alias for bat here.
-cowsay              bash: cowsay: command not found  (and echo $? prints 127)
-xbps-query -Rs cowsay
-                    a line such as  [-] cowsay-3.04_1  Configurable talking cow
-                    [-] means Void has it and it is not installed; [*] would mean installed.</pre></details>
+<p>Work in <code>~/Documents/trips</code>, where the folder <code>japan</code> holds two files.</p>
+<ol><li>Predict the reason each of these will give, then run them: <code>mkdir japan</code>, <code>rmdir japan</code>, <code>mkdir /usr/mine</code>.</li><li>Run <code>cat japan</code>. Who speaks, and what is wrong?</li><li>Predict the two numbers: run <code>rm japan</code>, then <code>echo $?</code>, then <code>echo $?</code> again.</li><li>Find out whether a program named <code>cowsay</code> is installed, and if not, whether Void has a package for it. Do not install it.</li><li>Change one thing: run <code>ls japan/plan.txt/x</code>. Predict the reason first. It is not &quot;No such file or directory&quot;.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask what is already there, and whose folder /usr is. For step 4, run the name and read who answers; then search the package list. For step 5, walk the path name by name: what kind of thing is plan.txt?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. mkdir: cannot create directory ‘japan’: File exists
+   rmdir: failed to remove &#x27;japan&#x27;: Directory not empty
+   mkdir: cannot create directory ‘/usr/mine’: Permission denied
+   The first two name what is in the way. The third: /usr is there,
+   but it belongs to the system, and you may not add to it.
+
+2. [bat error]: &#x27;japan&#x27; is a directory.
+   bat speaks, because cat runs bat on this PC. A file was needed
+   and the name is a folder.
+
+3. rm: cannot remove &#x27;japan&#x27;: Is a directory
+   1
+   0
+   The first echo printed rm&#x27;s code. The second printed the code of
+   the first echo, which went well.
+
+4. cowsay
+   bash: cowsay: command not found      (echo $? prints 127)
+   xbps-query -Rs cowsay
+   [-] cowsay-3.8.4_1     Configurable speaking/thinking cow ...
+   bash spoke, so no program was started. [-] means Void has the
+   package and it is not installed. The version may differ.
+
+5. &quot;japan/plan.txt/x&quot;: Not a directory (os error 20)
+   The walk reached plan.txt, which is there but is a file, and a
+   path cannot go on through a file.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In &quot;mv: cannot stat &#x27;japn&#x27;: No such file or directory&quot;, which word do you fix?</p><details><summary>show answer</summary><p>japn, the name it could not find.</p></details></div>
-<div class="quiz"><p>Which exit code means a command went well?</p><details><summary>show answer</summary><p>0</p></details></div>
-<div class="quiz"><p>bash says &quot;command not found&quot; for a real program. How do you find the package that holds it?</p><details><summary>show answer</summary><p>xbps-query -Rs and its name</p></details></div>
+<div class="quiz"><p>A command prints &quot;mv: cannot stat &#x27;japn&#x27;: No such file or directory&quot;. What are the three parts of this line, and which one do you fix?</p><details><summary>show answer</summary><p>Who spoke (<code>mv</code>), what it tried and on which name (it could not look up <code>japn</code>), and the reason (no such file or directory). You fix the name: check its spelling and the folder you are in.</p></details></div>
+<div class="quiz"><p>In bash a command fails. You run <code>echo $?</code> and it prints 1. You run <code>echo $?</code> again and it prints 0. Why?</p><details><summary>show answer</summary><p><code>$?</code> holds the exit code of the last command only. The second time, the last command was the first <code>echo</code>, which went well, so the code is 0.</p></details></div>
+<div class="quiz"><p>Different programs, such as rm, wc and ls, end their error with the very same words, &quot;No such file or directory&quot;. Why?</p><details><summary>show answer</summary><p>A program asks the system to do the work on a file, and the system answers a failure with a number. The sentence for each number comes from one list that all programs share, so the wording is the same whoever prints it.</p></details></div>
+<div class="quiz"><p>bash answers &quot;frobnicate: command not found&quot;. What are the two possible causes, and how do you tell them apart on Void?</p><details><summary>show answer</summary><p>The name is misspelt, or the program is not installed. <code>xbps-query -Rs frobnicate</code> searches Void&#x27;s package list: <code>[*]</code> marks an installed package, <code>[-]</code> one that exists but is not installed, and no line means no such package.</p></details></div>
+<div class="quiz"><p><code>grep Tokyo plan.txt</code> prints nothing and the $ of the prompt turns red. Is something broken?</p><details><summary>show answer</summary><p>No. The red <code>$</code> only says the exit code was not 0. <code>grep</code> ends with 1 when no line holds the word. What a code means is each program&#x27;s own choice, written in its manual.</p></details></div>
+<div class="quiz"><p>Which exit code means that a command went well?</p><details><summary>show answer</summary><p>0. Any other number means it did not, and the program chooses which.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading only the last line of a long error: the first one is usually the cause. Scroll up with <code>Shift+PageUp</code>.</li><li>Changing the command&#x27;s options when the error names a file: the name is what to fix.</li><li>Running a command again and again hoping it works: read the message once, slowly, and change one thing.</li></ul>
+<ul><li>Reading only the last line of a long error. The first line is usually the cause and the rest follow from it. Scroll up with the mouse wheel.</li><li>Changing the command&#x27;s options when the error names a file. The name, or the folder you are in, is what to fix. Run <code>pwd</code> and <code>ls</code>.</li><li>Running the command again and again, hoping. The same line gives the same error. Read the message once, slowly, and change one thing.</li><li>Reading <code>$?</code> after another command. It then holds that command&#x27;s code. Print it straight after the command you care about.</li><li>Blaming the program you typed when another one answered. <code>bash:</code> in front means no program was started; <code>[bat error]</code> means <code>cat</code> ran bat.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An error line says who spoke, what it tried on which name, and why; fix the name first.</li><li>The reasons are a short shared list, because the system answers every failed request with a number and all programs print the same sentence for it.</li><li>Every command ends with an exit code: 0 for success, and <code>$?</code> holds the last one only.</li><li><code>127</code> from bash means no such program: a misspelling, or a package that <code>xbps-query -Rs</code> can find.</li><li>A red <code>$</code> means &quot;not 0&quot;, and for some programs that is an answer, not a breakage.</li></ul>
 <h2 id="next">next</h2>
 <p>Next you learn where every command explains itself: its help, its manual and short examples.</p><button class="finish" data-id="reading-errors" data-after="copy-move-remove"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

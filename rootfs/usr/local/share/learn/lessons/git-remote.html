@@ -2,58 +2,146 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Sharing a repository, with a key</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Sharing a repository, with a key</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In git you have edited a tracked file and also created a brand-new file. You run <code>git stash</code>. Which of the two is still in the folder afterwards, and why? <span class="from">· <a href="git-stash-tags.html">Put work aside, and name a moment</a></span></p><details><summary>show answer</summary><p>The new file. A stash takes changes to files git tracks. The new file was never added, so git does not track it and leaves it where it is. <code>git stash -u</code> includes untracked files.</p></details></div><div class="quiz"><p>A long program gives a wrong final answer. You add one print in the middle, and the value it shows there is what you expected. What have you learned, and where do you look next? <span class="from">· <a href="proj-bughunt.html">Project: the trip that is too slow</a></span></p><details><summary>show answer</summary><p>Everything before that point did its work, so the mistake is after it. Put the next print in the middle of the second half. Each print rules out about half of what is left.</p></details></div><div class="quiz"><p>Which key shows btop&#x27;s help with every key? <span class="from">· <a href="btop.html">btop, what the PC is doing</a></span></p><details><summary>show answer</summary><p>F1 (or ?)</p></details></div><h2 id="idea">idea</h2>
-<p>A remote is a second copy of your repository, somewhere else: on a server, or on another disk. If your disk dies, the history lives on.</p>
-<p class="term"><dfn>remote</dfn> another copy of a repository that yours sends commits to and fetches them from; usually on a server.</p>
-<p><code>git remote add origin ../remote.git</code> gives the copy a short name. <code>origin</code> is the usual first name. <code>git remote -v</code> lists the names and where each points.</p>
-<p class="term"><dfn>push</dfn> sending your new commits to a remote, so its branch has them too.</p>
-<p><code>git push -u origin main</code> sends main&#x27;s commits to <code>origin</code>. <code>-u</code> also remembers the pair: after it, a plain <code>git push</code> or <code>git pull</code> knows where to go. <code>git pull</code> is the other way: it fetches new commits from the remote and merges them into your branch. A remote made with <code>git init --bare</code> holds only the history, no files to edit.</p>
-<p>Here the remote is a folder on this PC, so it works offline. A real server differs only in its address, such as <code>git@host:you/proj.git</code>, and in proving who you are. Over ssh it asks for no account password: it checks a key pair.</p>
-<p class="term"><dfn>private key</dfn> the half of a key pair that stays on your machine and proves you are you; never shared, with anyone.</p>
-<p class="term"><dfn>public key</dfn> the half of a key pair you hand out, in the file ending <code>.pub</code>; it can check a proof, never make one.</p>
-<p>The public key goes to the server once. Then on each push, ssh proves you hold the private key, without sending it. A passphrase, if you set one, guards the key itself. Anyone with your private key is you: it never goes in a repository, a chat or a note.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Sharing a repository, with a key</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In git you have edited a tracked file and also created a brand-new file. You run <code>git stash</code>. Which of the two is still in the folder afterwards, and why? <span class="from">· <a href="git-stash-tags.html">Put work aside, and name a moment</a></span></p><details><summary>show answer</summary><p>The new file. A stash takes changes to files git tracks. The new file was never added, so git does not track it and leaves it where it is. <code>git stash -u</code> includes untracked files.</p></details></div><div class="quiz"><p>A long program gives a wrong final answer. You add one print in the middle, and the value it shows there is what you expected. What have you learned, and where do you look next? <span class="from">· <a href="proj-bughunt.html">Project: the trip that is too slow</a></span></p><details><summary>show answer</summary><p>Everything before that point did its work, so the mistake is after it. Put the next print in the middle of the second half. Each print rules out about half of what is left.</p></details></div><div class="quiz"><p>Firefox is open while an update replaces Firefox&#x27;s files. Why does the open Firefox keep working, and when does the new version run? <span class="from">· <a href="updates.html">Updates happen when you ask</a></span></p><details><summary>show answer</summary><p>The running process holds the old files open, and a removed file&#x27;s contents stay on the disk until the last open use ends. The new version runs the next time Firefox is started.</p></details></div><h2 id="idea">idea</h2>
+<p>Everything git knows about a project is in one <code>.git</code> folder on one disk. If that disk dies, the history dies with it. And nobody else can work on the project, nor can you from a second machine. The problem is to have the same history in two places and to move new commits between them.</p>
+<p>Git&#x27;s answer is that a repository can know other repositories.</p>
+<p class="term"><dfn>remote</dfn> another repository that yours knows by a short name and an address. The usual name of the first one is <code>origin</code>.</p>
+<p class="term"><dfn>clone</dfn> a new repository made as a copy of another, with its whole history. <code>git clone</code> makes it and records where it came from as <code>origin</code>.</p>
+<p class="term"><dfn>push</dfn> sending commits the remote lacks, then moving the remote&#x27;s branch to your newest commit.</p>
+<p class="term"><dfn>fetch</dfn> getting commits you lack from the remote, and noting where its branches are now.</p>
+<p>Copying is simple because of how commits are named. A commit&#x27;s name is a hash of its content, so the same commit has the same name in every repository. Two repositories only need to compare names to know what the other lacks.</p>
+<p><code>git remote add origin ADDRESS</code> gives a remote its name. <code>git push -u origin main</code> sends <code>main</code> there. <code>-u</code> also records that your <code>main</code> belongs with origin&#x27;s <code>main</code>, so that afterwards plain <code>git push</code> and <code>git pull</code> know where to go.</p>
+<p><code>git fetch</code> never touches your branch or your files. It only updates <code>origin/main</code>, your repository&#x27;s note of where the remote&#x27;s <code>main</code> was when you last asked. <code>git pull</code> is a fetch followed by a merge of <code>origin/main</code> into your branch.</p>
+<p>A remote that people push to is made with <code>git init --bare</code>: it holds the history and has no working tree, because nobody edits files there.</p>
+<p>In this lesson the remote is a folder on this PC, so everything works offline. A remote on a server differs in two ways only: its address, such as <code>git@host:you/proj.git</code>, and the need to prove who you are. Over ssh that proof is a key pair, as in the lesson on hashes and keys. The server holds your public key. Your private key stays on this PC and answers the server&#x27;s test without ever being sent.</p>
 <h2 id="example">example</h2>
-<p>Make an empty bare repository next to <code>proj</code>, and push to it:</p>
+<p>Make a bare repository next to <code>proj</code>, and push to it:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git
-git init -q --bare -b main remote.git
+git init -q --bare remote.git
 cd proj
 git remote add origin ../remote.git
-git push -q -u origin main
-git rev-parse --abbrev-ref main@{upstream}</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>origin/main</pre></figure>
-<p><code>main</code> now follows <code>origin/main</code>, the remote&#x27;s main. Ask the remote for its newest commit:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>git -C ../remote.git log --oneline -n 1</pre></figure>
-<p>It shows your newest commit, the same code and message as in <code>proj</code>.</p>
-<p>A key pair, made in a throw-away folder, to see its two files. <code>-N &quot;&quot;</code> means no passphrase, fine only for this look:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd &quot;$(mktemp -d)&quot; &amp;&amp; ssh-keygen -q -t ed25519 -N &quot;&quot; -C test -f key &amp;&amp; ls &amp;&amp; cat key.pub</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>key  key.pub
-ssh-ed25519 AAAA... test</pre></figure>
-<p>The long middle part of the last line differs every time.</p>
+git push -u origin main</pre></figure>
+<p>After a few lines of counting, the output ends with:</p>
+<figure class="code"><figcaption>output</figcaption><pre>To ../remote.git
+ * [new branch]      main -&gt; main
+branch &#x27;main&#x27; set up to track &#x27;origin/main&#x27;.</pre></figure>
+<p>Now play a second person, or yourself on another machine. Clone the remote, commit in the clone, and push from there:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git
+git clone -q remote.git copy
+cd copy
+echo &#x27;echo &quot;good night&quot;&#x27; &gt;&gt; greet.sh
+git commit -q -am &quot;say good night&quot;
+git push -q</pre></figure>
+<p>The clone knew where to push: <code>git clone</code> set up <code>origin</code> and the pairing of <code>main</code> by itself. Now the case that surprises. Go back to <code>proj</code> and ask whether it is up to date. Predict the answer:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/git/proj
+git status
+git fetch -q
+git status</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>On branch main
+Your branch is up to date with &#x27;origin/main&#x27;.
+
+nothing to commit, working tree clean
+On branch main
+Your branch is behind &#x27;origin/main&#x27; by 1 commit, and can be fast-forwarded.
+  (use &quot;git pull&quot; to update your local branch)
+
+nothing to commit, working tree clean</pre></figure>
+<p>The first answer was wrong, and git was not lying. <code>git status</code> never contacts the remote. It compares <code>main</code> with <code>origin/main</code>, the note from the last contact, and that note was a commit old. <code>git fetch</code> renewed the note, and the same question got a true answer. <code>git pull</code> now moves <code>main</code> forward:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git pull -q
+tail -n 1 greet.sh</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>echo &quot;good night&quot;</pre></figure>
+<p><code>tail -n 1</code> prints a file&#x27;s last line. Last, look at a key pair, made in a throw-away folder. <code>-N &quot;&quot;</code> means no passphrase, which is fine only for this look:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd &quot;$(mktemp -d)&quot;
+ssh-keygen -q -t ed25519 -N &quot;&quot; -C test -f key
+ls -l
+cat key.pub</pre></figure>
+<p>Two files appear. <code>key</code> has the bits <code>rw-------</code> and is the private half. <code>key.pub</code> has <code>rw-r--r--</code> and holds one line that starts with <code>ssh-ed25519 AAAA</code> and ends with <code>test</code>. The long middle part differs every time.</p>
+<h2 id="deeper">deeper</h2>
+<p>Three repositories, at the moment <code>copy</code> had pushed and <code>proj</code> had not yet fetched:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> proj (yours)             remote.git (bare)        copy (a clone)
+
+ main         d09ff53     main  30374df  &lt;--push-- main         30374df
+ origin/main  d09ff53                              origin/main  30374df
+      ^
+      what proj remembers of the remote&#x27;s main:
+      one commit out of date until git fetch asks again</pre></figure>
+<p><code>origin/main</code> is a small file like every branch, <code>.git/refs/remotes/origin/main</code>. You cannot commit on it. Only a fetch or a push moves it. The name and address of the remote, and the pairing that <code>-u</code> made, are plain lines in <code>.git/config</code>: a settings file, like the ones in the lesson on settings.</p>
+<p>A push does two things: it sends commits, and it asks the remote to move its branch. The remote agrees only if that is a fast-forward, the move from the lesson on branches where a name slides forward along one line. A push never merges. So when the remote has a commit you lack, the push is refused with <code>! [rejected] main -&gt; main (fetch first)</code>. Nothing is broken. Bring the remote&#x27;s commits in first, with <code>git fetch</code> and then <code>git merge origin/main</code>, and push again. Your merge commit has the remote&#x27;s commit as a parent, so the move is a fast-forward once more.</p>
+<p>On this PC plain <code>git pull</code> does both steps only when it can fast-forward. If you and the remote each have new commits, it stops and asks how to join them. <code>git pull --no-rebase</code> joins them with a merge.</p>
+<p>This also shows why the lesson on undoing said not to amend or reset commits you have shared. The remote still holds the old commits. Your branch no longer leads to them, so your push is not a fast-forward and is refused.</p>
+<p>Two things are not sent unless you ask. Tags: <code>git push origin v1.0</code> sends one. And the stash, the reflog and uncommitted work never leave your disk.</p>
+<p>About keys: on a real server the public key is given once, through the server&#x27;s own page. A passphrase guards the private key file itself. Whoever holds your private key is you, as far as every server is concerned. It never goes into a repository, a message or a note.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: you commit twice and never push. Your disk dies. How many of those commits does the remote have?</p>
-<p>Then, in <code>~/code/git/try</code>, do the same as the example with a second bare repository, <code>try-remote.git</code>: add it as <code>origin</code>, check with <code>git remote -v</code>, push <code>main</code> with <code>-u</code>, and read <code>git status</code>. Did anything ask for a password?</p>
-<p>Last, choose and say why. A website asks you to paste a key, and you have two files: <code>id_ed25519</code> and <code>id_ed25519.pub</code>. Which one goes in? A friend keeps the other file in their project&#x27;s repository, &quot;so it is backed up&quot;. What can anyone who clones that repository do?</p>
-<details class="hint"><summary>show hint</summary><pre>Read the two key boxes again: which half is for handing out?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>None: only pushed commits are on the remote.
+<ol><li>Predict first: you make two commits and never push. Your disk dies. How many of those commits does the remote have?</li><li>In <code>~/code/git</code>, make a second bare repository <code>try-remote.git</code>. In <code>try</code>, add it as <code>origin</code>, check with <code>git remote -v</code>, push <code>main</code> with <code>-u</code>, and read <code>git status</code>. Did anything ask for a password?</li><li>Clone <code>try-remote.git</code> as <code>try2</code>. In <code>try2</code>, make a file with <code>echo &quot;b&quot; &gt; b.txt</code>, commit it with the message <code>add b</code>, and push.</li><li>Predict, then try: back in <code>try</code>, write <code>five</code> into <code>a.txt</code>, commit, and run <code>git push</code>. What does git say, and why?</li><li>Change one thing and predict again: run <code>git fetch</code>, then <code>git merge --no-edit origin/main</code>, and push once more. Why does it work now? Look at <code>git log --oneline --graph -n 4</code>.</li><li>Choose and say why. A website asks you to paste a key, and you have two files: <code>id_ed25519</code> and <code>id_ed25519.pub</code>. Which one goes in? A friend keeps the other file in their project&#x27;s repository, &quot;so it is backed up&quot;. What can anyone who clones that repository do?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A push only slides the remote&#x27;s branch forward. In step 4 the remote
+has a commit that try lacks. In step 6, the file ending in .pub is
+the half made for handing out.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. None. A commit exists only in your .git until you push.
 
-cd ~/code/git
-git init --bare -b main try-remote.git
-cd try
-git remote add origin ../try-remote.git
-git remote -v                 origin twice, for fetch and for push
-git push -u origin main       * [new branch] main -&gt; main, and a line that main now tracks origin/main
-git status                    Your branch is up to date with &#x27;origin/main&#x27;.
+2. cd ~/code/git
+   git init -q --bare try-remote.git
+   cd try
+   git remote add origin ../try-remote.git
+   git remote -v            origin twice: for fetch and for push
+   git push -u origin main  ends: branch &#x27;main&#x27; set up to track
+                            &#x27;origin/main&#x27;.
+   git status               Your branch is up to date with
+                            &#x27;origin/main&#x27;.
 
-Nothing asked for a password: the remote is a folder on this PC.
+   Nothing asked for a password: the remote is a folder you own.
 
-id_ed25519.pub goes in. Anyone who clones the friend&#x27;s repository holds the private key, so servers take them for the friend: they can push, delete and read whatever the key opens. The key must be replaced at once: make a new pair and remove the old public key from every server.</pre></details>
+3. cd ~/code/git
+   git clone -q try-remote.git try2
+   cd try2
+   echo &quot;b&quot; &gt; b.txt
+   git add b.txt
+   git commit -q -m &quot;add b&quot;
+   git push -q
+
+4. cd ../try
+   echo &quot;five&quot; &gt; a.txt
+   git commit -q -am &quot;make it five&quot;
+   git push
+
+    ! [rejected]        main -&gt; main (fetch first)
+
+   The remote&#x27;s main is at &quot;add b&quot;, a commit try does not have.
+   Moving it to &quot;make it five&quot; would not be a fast-forward: it
+   would drop &quot;add b&quot;. A push never merges, so it is refused.
+
+5. git fetch
+   git merge --no-edit origin/main
+   git push
+   git log --oneline --graph -n 4
+
+   *   88573f3 (HEAD -&gt; main, origin/main) Merge remote-tracking ...
+   |\  
+   | * 3e97bc6 add b
+   * | b42179c make it five
+   |/  
+   * bace787 Revert &quot;make it four&quot;
+
+   The merge commit has &quot;add b&quot; as one parent, so the remote&#x27;s
+   main can slide forward to it. The two changes were in different
+   files, so the merge needed no help.
+
+6. id_ed25519.pub goes in. Anyone who clones the friend&#x27;s
+   repository holds the private key, so every server takes them
+   for the friend: they can read, push and delete whatever that
+   key opens. The pair must be replaced at once: make a new one
+   and remove the old public key from every server.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command sends main&#x27;s commits to <code>origin</code> and remembers the pair?</p><details><summary>show answer</summary><p><code>git push -u origin main</code></p></details></div>
-<div class="quiz"><p>Which file of a key pair goes to the server, by its ending?</p><details><summary>show answer</summary><p>The one ending <code>.pub</code>.</p></details></div>
-<div class="quiz"><p>Which command lists a repository&#x27;s remotes and where each points?</p><details><summary>show answer</summary><p><code>git remote -v</code></p></details></div>
+<div class="quiz"><p><code>git status</code> says &quot;Your branch is up to date with &#x27;origin/main&#x27;&quot;. Does that prove the remote has no commits you lack? Explain.</p><details><summary>show answer</summary><p>No. <code>git status</code> does not contact the remote. It compares your branch with <code>origin/main</code>, your repository&#x27;s note of where the remote&#x27;s branch was at the last fetch or push. Run <code>git fetch</code> first; then the answer is current.</p></details></div>
+<div class="quiz"><p><code>git push</code> is refused with &quot;rejected ... (fetch first)&quot;. What is the cause, and what do you do?</p><details><summary>show answer</summary><p>The remote&#x27;s branch has a commit you do not have, so moving it to your commit would not be a fast-forward, and a push never merges. Fetch, merge <code>origin/main</code> into your branch, then push again.</p></details></div>
+<div class="quiz"><p>What is the difference between <code>git fetch</code> and <code>git pull</code>?</p><details><summary>show answer</summary><p><code>git fetch</code> only gets the remote&#x27;s new commits and updates <code>origin/main</code>; your branch and your files do not change. <code>git pull</code> does a fetch and then merges <code>origin/main</code> into the branch you are on.</p></details></div>
+<div class="quiz"><p>Two git repositories on different machines hold the same project. How can they find out quickly which commits the other one lacks?</p><details><summary>show answer</summary><p>By comparing names. A commit&#x27;s name is a hash of its content, so the same commit has the same name everywhere. A name the other side does not know is a commit it lacks.</p></details></div>
+<div class="quiz"><p>An ssh key pair is two files, for example <code>id_ed25519</code> and <code>id_ed25519.pub</code>. Which one do you give to a server, and what happens if the other one leaks?</p><details><summary>show answer</summary><p>The <code>.pub</code> file, the public key, goes to the server. The other is the private key: whoever holds it can prove to be you on every server that has your public key. If it leaks, make a new pair and remove the old public key everywhere.</p></details></div>
+<div class="quiz"><p>You tagged a commit <code>v1.0</code> in git and ran <code>git push</code>. A colleague clones the remote and finds no tag. Why?</p><details><summary>show answer</summary><p>A plain push sends the branch and its commits, not tags. Tags are sent when named: <code>git push origin v1.0</code>.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Thinking a commit is on the server before <code>git push</code>. It is only on your disk until you push.</li><li>Pasting the file without <code>.pub</code> into a website. That is the private key. Make a new pair and use the <code>.pub</code> file.</li><li>Typing your account password for a push over ssh. The key pair is the proof; check that your public key is on the server.</li></ul>
+<ul><li>Thinking a commit is safe on the remote before <code>git push</code>. A commit is on your disk only, until you push it.</li><li>Trusting &quot;up to date&quot; without a fetch. It reports the state at the last contact. Fetch, then read the status.</li><li>Answering a refused push with <code>git push --force</code>. That makes the remote drop the commits you lack, which are someone&#x27;s work. Fetch and merge instead.</li><li>Pasting the file without <code>.pub</code> into a website. That is the private key. Treat the pair as burnt: make a new one and give out its <code>.pub</code> file.</li><li>Typing an account password for a push over ssh. The key pair is the proof. If the server refuses, check that your public key is the one it holds.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A remote is another repository with a name and an address; commits are copied between the two and keep their names.</li><li><code>git push</code> sends commits and slides the remote&#x27;s branch forward; it never merges, so it is refused when the remote has commits you lack.</li><li><code>git fetch</code> updates <code>origin/main</code>, your note of the remote&#x27;s branch; <code>git pull</code> fetches and then merges.</li><li><code>git status</code> compares with that note, not with the live remote.</li><li>Over ssh the server holds your public key; the private key never leaves this PC.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: how to open Neovim and leave it, so you are never stuck in the editor.</p><button class="finish" data-id="git-remote" data-after="git-stash-tags"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: inside <code>.git</code>, where three kinds of object and a few files of names explain every git lesson so far.</p><button class="finish" data-id="git-remote" data-after="git-stash-tags"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

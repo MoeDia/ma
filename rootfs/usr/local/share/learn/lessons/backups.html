@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A copy somewhere else: backups</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>A copy somewhere else: backups</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Void, <code>sudo xbps-pkgdb -a</code> finishes and prints nothing at all. What did it do, and what does the silence mean? <span class="from">· <a href="keeping-it-healthy.html">A short routine keeps it healthy</a></span></p><details><summary>show answer</summary><p>It compared every file of every installed package with the hash recorded at install, and checked the dependencies. It reports only problems, so no output means every file is present and unchanged.</p></details></div><div class="quiz"><p>This PC&#x27;s monitor is switched off with the button on the monitor itself, not by the lock screen. Do the case lights go dark? Why? <span class="from">· <a href="lights-and-cooler.html">The lights follow the monitor</a></span></p><details><summary>show answer</summary><p>No. The lights daemon does not watch the monitor. It acts only when it is told through its socket, and only the lock script and the sleep scripts tell it.</p></details></div><div class="quiz"><p>Somebody gives you a file photos.tar. What should you do before extracting it, and why? <span class="from">· <a href="archives.html">Many files in one: tar and compression</a></span></p><details><summary>show answer</summary><p>List it with <code>bsdtar -tf photos.tar</code>. The paths come out exactly as stored: if they have no folder of their own, the files land loose where you stand and replace files of the same name. Extract into a new folder with -C.</p></details></div><h2 id="idea">idea</h2>
+<p>The routine of the last lesson guards the system&#x27;s files, and it ended on a gap: nothing on this PC checks or copies your own. The two kinds of file are not equally at risk. The system can be built again from the installer&#x27;s stick, because every package is still in Void&#x27;s repository. Your notes, pictures and code exist once, on one disk. A disk can fail without warning, <code>rm</code> asks no question, and a PC can be stolen. The problem is that one accident takes everything that exists only once.</p>
+<p class="term"><dfn>backup</dfn> a second copy of your files, made at a known moment and kept apart from the first, from which they can be brought back.</p>
+<p class="term"><dfn>restore</dfn> to bring files back from a backup. A backup is worth exactly as much as the restore it allows.</p>
+<p>Each part of that definition answers one kind of loss.</p>
+<ul><li><strong>Apart.</strong> A copy on the same disk dies with the disk. A copy on a USB drive in the same room burns or is stolen with the PC. So the old rule asks for three copies: the one you work on, one on a drive at home, and one kept somewhere else.</li><li><strong>At a known moment.</strong> A mistake is often found days later. If the backup is one copy that is replaced each time, the mistake has replaced the good version by then. So keep several, with the date in the name.</li><li><strong>Brought back.</strong> A backup that was never restored is a hope. Restore one file now and then, and compare it with the original.</li></ul>
+<p>What is worth keeping is what you made and cannot download again: <code>~/Documents</code>, <code>~/Pictures</code>, <code>~/code</code>, <code>~/notes.md</code>, and your settings in <code>~/.config</code>. Leave out the system, <code>~/.cache</code>, and games, which Steam can fetch again.</p>
+<p>The tools are ones you know. <code>bsdtar</code> packs a folder into one archive file and unpacks it again, as in the lesson on archives. <code>cp -a</code> copies a folder with its dates and permission bits. <code>sha256sum</code> tells whether two files hold the same bytes.</p>
+<p>Two things look like backups and are not. A second copy on the same disk guards against a slip of the hand, not against the disk. And a copy that follows every change at once is a mirror: delete or spoil a file here, and it is deleted or spoiled there in the same moment.</p>
+<h2 id="example">example</h2>
+<p>Practise with a small folder first. A folder named <code>drive</code> stands in for the USB drive.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/backup &amp;&amp; cd ~/try/backup
+mkdir notes drive
+echo &quot;Kyoto, 3 nights&quot; &gt; notes/trip.txt
+echo &quot;passport, charger&quot; &gt; notes/packing.txt
+bsdtar -czf drive/notes-2026-12-30.tar.gz notes
+bsdtar -tzf drive/notes-2026-12-30.tar.gz</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>notes/
+notes/packing.txt
+notes/trip.txt</pre></figure>
+<p><code>-czf</code> creates an archive, compressed, in the named file. <code>-tzf</code> lists what an archive holds without unpacking it. The date in the name is typed by hand: it says which moment this copy shows.</p>
+<p>Now the case that surprises. The next day you spoil a file without noticing, and make the day&#x27;s backup in two ways: a plain copy, and a new dated archive. Predict what the plain copy on the drive holds afterwards.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &quot;Osaka&quot; &gt; notes/trip.txt
+cp -a notes drive/
+bsdtar -czf drive/notes-2026-12-31.tar.gz notes
+cat drive/notes/trip.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Osaka</pre></figure>
+<p>The plain copy holds the mistake. It did its job exactly: it made the drive look like the folder, and the folder was already wrong. Any backup that keeps only the newest state has this fault. The good line still exists in one place, the archive from the day before. Restore that one file into a separate folder; <code>-x</code> unpacks, <code>-C</code> says where, and the name at the end picks the file.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir restore
+bsdtar -xzf drive/notes-2026-12-30.tar.gz -C restore notes/trip.txt
+cat restore/notes/trip.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto, 3 nights</pre></figure>
+<p>The older archive gave the file back. Restoring into <code>restore</code>, not over <code>notes</code>, lets you look before you replace anything.</p>
+<p>Last, prove that a backup holds what you think. Restore the other file from the newest archive and compare hashes:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>bsdtar -xzf drive/notes-2026-12-31.tar.gz -C restore notes/packing.txt
+sha256sum notes/packing.txt restore/notes/packing.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5ec465b0ce19f963...6fcc977c4d  notes/packing.txt
+5ec465b0ce19f963...6fcc977c4d  restore/notes/packing.txt</pre></figure>
+<p>The hashes are shortened here. They are equal, so the two files are the same, byte for byte.</p>
+<h2 id="deeper">deeper</h2>
+<p>Ask of each copy what it survives:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                     the working    a drive      a drive kept
+ what happens        copy           at home      somewhere else
+ -----------------   -----------    ---------    --------------
+ a wrong rm          lost           kept         kept
+ the disk fails      lost           kept         kept
+ fire or theft       lost           lost         kept
+ a mistake found     spoiled        an older     an older
+   a week later                     archive      archive</pre></figure>
+<p>No single copy covers every row. That is the whole reason for three copies and for dates.</p>
+<p>Why an archive, and not a plain <code>cp -a</code>, on a USB drive? The lesson on drives showed that most sticks carry FAT, which has no place for owners, permission bits or links. <code>cp -a</code> cannot keep on the stick what the stick cannot store. An archive is one ordinary file. The names, bits, dates and links of everything inside travel in the file itself, and come back when it is unpacked on a real filesystem.</p>
+<p>The same lesson showed that the kernel writes to a drive late. An archive is on the stick only after the eject has returned. For a backup, go one step further. Record the hash when you make the archive, then eject, plug the stick in again, and check: now <code>sha256sum</code> reads what the stick really holds, not what memory remembers.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd drive
+sha256sum *.tar.gz &gt; SHA256SUMS
+sha256sum -c SHA256SUMS</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>notes-2026-12-30.tar.gz: OK
+notes-2026-12-31.tar.gz: OK</pre></figure>
+<p><code>-c</code> reads the list, hashes each named file again, and compares. A stick that has started to lose data answers <code>FAILED</code> for that file, months before you need it.</p>
+<p>For your real home, the same lines with real paths, typed in the stick&#x27;s folder under <code>/run/media</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>bsdtar -czf home-2026-12-31.tar.gz --exclude .cache --exclude Steam -C ~ .</pre></figure>
+<p><code>-C ~ .</code> means &quot;go to the home folder and pack everything there&quot;, and each <code>--exclude</code> leaves out every folder of that name.</p>
+<p>The copy that leaves your house can be lost or found by a stranger. <code>gpg -c FILE</code> asks for a passphrase and writes an encrypted <code>FILE.gpg</code>, with the symmetric encryption from the lesson on keys. Without the passphrase nobody reads it, and that includes you.</p>
+<p>The limit of all this: a backup holds the files as they were when it was made. Work done since is not in it. How often you make one decides how much you can lose.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/try/backup</code>, after the example.</p>
+<ol><li>Predict first: after the example, which archive holds <code>Kyoto, 3 nights</code> and which holds <code>Osaka</code>? Check both without unpacking over anything: <code>bsdtar -xOzf ARCHIVE notes/trip.txt</code> prints one file from an archive to the screen (<code>O</code> is a capital letter).</li><li>Make the list of hashes and check it, as in the deeper part.</li><li>Change one thing. Add a line to the end of the older archive with <code>echo x &gt;&gt; notes-2026-12-30.tar.gz</code>. Predict what <code>sha256sum -c SHA256SUMS</code> prints now, then run it.</li><li>Predict: which of your three practice copies would survive <code>rm -r ~/try</code>? What does that say about a folder named <code>drive</code> on the same disk?</li><li>Clean up with <code>cd</code> and <code>rm -r ~/try/backup</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>An archive is a file like any other: one changed byte, a new hash. For step 4, ask where the folder drive is stored.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. bsdtar -xOzf drive/notes-2026-12-30.tar.gz notes/trip.txt
+
+   Kyoto, 3 nights
+
+   bsdtar -xOzf drive/notes-2026-12-31.tar.gz notes/trip.txt
+
+   Osaka
+
+   Each archive shows the folder as it was on its day. The mistake
+   is in the newer one only.
+
+2. cd drive
+   sha256sum *.tar.gz &gt; SHA256SUMS
+   sha256sum -c SHA256SUMS
+
+   notes-2026-12-30.tar.gz: OK
+   notes-2026-12-31.tar.gz: OK
+
+3. echo x &gt;&gt; notes-2026-12-30.tar.gz
+   sha256sum -c SHA256SUMS
+
+   notes-2026-12-30.tar.gz: FAILED
+   notes-2026-12-31.tar.gz: OK
+   sha256sum: WARNING: 1 computed checksum did NOT match
+
+   Two added bytes gave the file a different hash. The check does
+   not know what changed, only that the file is no longer the one
+   that was recorded.
+
+4. None. notes, drive and restore are all folders on the PC&#x27;s one
+   disk, inside ~/try. A copy on the same disk shares every danger
+   of the original except a slip that hits one of them alone. A real
+   backup is on another device.
+
+5. cd
+   rm -r ~/try/backup</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>Every evening a script copies your documents folder over yesterday&#x27;s copy on a USB drive. On Monday you spoil a file by accident and notice on Thursday. Can the drive give the good version back? Why?</p><details><summary>show answer</summary><p>No. Each evening&#x27;s copy replaced the one before, so since Monday evening the drive holds the spoiled file too. Only a backup that keeps older, dated copies can return a version from before the mistake.</p></details></div>
+<div class="quiz"><p>Why is a second copy of your files in another folder on the same disk not a backup?</p><details><summary>show answer</summary><p>It shares the fate of the disk. If the disk fails or the PC is stolen, both copies are gone together. It protects only against a mistake that touches one copy and not the other.</p></details></div>
+<div class="quiz"><p>You made a backup archive on a USB stick months ago. How can you find out whether the stick still holds it undamaged, without unpacking it?</p><details><summary>show answer</summary><p>Compare hashes. Record the archive&#x27;s SHA-256 hash when it is made, and later let <code>sha256sum -c</code> compute it again from the stick. One changed byte gives a different hash, and the check prints FAILED.</p></details></div>
+<div class="quiz"><p>The system files of this Void PC are not part of the backup of the home folder. Why is that a sound choice?</p><details><summary>show answer</summary><p>They can be built again: the installer fetches every package from Void&#x27;s repository. Your own files exist nowhere else, so the room on the backup drive goes to them.</p></details></div>
+<div class="quiz"><p>A folder is copied with <code>cp -a</code> to a FAT-formatted USB stick and back. The files&#x27; permission bits have changed. Why, and what avoids it?</p><details><summary>show answer</summary><p>FAT has no place to store owners or permission bits, so they are lost on the stick and made up again when read. Packing the folder into a tar archive avoids it: the bits are written inside the archive file and return when it is unpacked.</p></details></div>
+<div class="quiz"><p>Someone says: &quot;My files are synced to a second device the moment I change them, so I need no backup.&quot; What kind of loss does that leave open?</p><details><summary>show answer</summary><p>Their own mistakes, and any damage to a file. A sync repeats every change at once, a deletion or a spoiled file included, so both copies are wrong together. A backup is a copy from an earlier moment that later changes cannot touch.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Keeping one backup and overwriting it each time. A mistake you have not noticed is copied over the last good version. Give every archive a date and keep several.</li><li>Never restoring anything. An archive that cannot be unpacked, or that leaves out the one folder you needed, is found on the worst day. Restore one file into a spare folder after each backup.</li><li>Pulling the stick out when the command returns. The kernel may still hold part of the archive in memory. Eject first, as the lesson on drives showed.</li><li>Leaving the only backup beside the PC. Fire and theft take both. One copy belongs in another place.</li><li>Packing a large home into one archive on a FAT stick and getting &quot;File too large&quot;. One file there must stay under 4 GiB. Leave large folders such as <code>~/Videos</code> out with <code>--exclude</code> and copy them on their own.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The system can be installed again; your own files exist once. A backup is a dated second copy, kept apart, that you can restore from.</li><li>Three copies cover what one cannot: the working copy, a drive at home, a drive somewhere else.</li><li>Keep several dated archives, because a mistake found late has already reached the newest copy.</li><li>An archive carries names, bits and dates inside one file, so it survives a stick that cannot store them.</li><li>A backup is proven only by a restore and a matching hash.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the doors this PC has open to the network, and who may knock on them.</p><button class="finish" data-id="backups" data-after="keeping-it-healthy"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Where the system writes what happened: logs</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>Where the system writes what happened: logs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Under runit you stop a service&#x27;s program with <code>kill</code>, and a second later it is running again with a new PID. Why, and how do you stop it so that it stays stopped? <span class="from">· <a href="services-runit.html">Services start and stop with runit</a></span></p><details><summary>show answer</summary><p>Its supervisor, <code>runsv</code>, is its parent: it was told that the child ended and started it again. <code>sv down</code> asks the supervisor itself to stop the program and keep it down.</p></details></div><div class="quiz"><p>Where does mpd look for your music? <span class="from">· <a href="music-mpd-rmpc.html">Music with mpd and rmpc</a></span></p><details><summary>show answer</summary><p>~/Music</p></details></div><div class="quiz"><p>On Void you edit a settings file in /etc that came from a package. Later an update carries a new default version of that file. What happens to your edit, and why? <span class="from">· <a href="what-void-is.html">What Void is, and where things live</a></span></p><details><summary>show answer</summary><p>It stays. xbps compares the old default, your file and the new default; because yours differs from the old default it keeps yours, and saves the new default beside it as file.new-VERSION.</p></details></div><h2 id="idea">idea</h2>
+<p>A program you start in a terminal tells you what it is doing: it prints. A service has no terminal. When dhcpcd is given an address, or fails to get one, in the middle of the night, where does it say so? And when it is not one program but twenty, and the kernel too, who keeps their lines in order, marks the time, and stops the pile from filling the disk?</p>
+<p class="term"><dfn>log</dfn> a file that grows by one line for each thing that happened, with the time. Lines are only ever added at the end.</p>
+<p>On this PC one service collects every line. A program hands its line to the system log with two labels. The facility says what kind of sender it is: <code>daemon</code> for services, <code>auth</code> for logins and sudo, <code>kern</code> for the kernel, <code>user</code> for ordinary programs. The priority says how serious the line is: <code>debug</code>, <code>info</code>, <code>notice</code>, <code>warn</code>, <code>err</code>. The service <code>socklog-unix</code> receives the lines, and its partner <code>svlogd</code> writes each one, with the time, into folders under <code>/var/log/socklog</code>:</p>
+<ul><li><code>daemon</code>: what the services say.</li><li><code>kernel</code>: what the kernel says.</li><li><code>secure</code>: logins and every use of sudo.</li><li><code>xbps</code>: every package installed, updated or removed.</li><li><code>errors</code>: lines of priority <code>err</code> or worse, from any sender.</li><li><code>everything</code>: all of it in one place.</li></ul>
+<p>One line can land in several folders. In each folder the file <code>current</code> holds the newest lines.</p>
+<p>The kernel is a special case, because it speaks before any disk is ready.</p>
+<p class="term"><dfn>ring buffer</dfn> a store of fixed size in memory, in which each new line takes the place of the oldest. The kernel keeps its messages in one, and <code>sudo dmesg</code> prints it.</p>
+<p>A small service, <code>nanoklogd</code>, copies the kernel&#x27;s lines into the system log, so they reach the <code>kernel</code> folder and are still there after a restart.</p>
+<p>The folders are closed to other users and open to the group <code>socklog</code>. You were put in that group at install, so you read the logs without <code>sudo</code>. Four tools are enough:</p>
+<ul><li><code>tail -n 20 FILE</code> prints the last 20 lines. A log is in time order, so the news is at the end.</li><li><code>tail -f FILE</code> stays, and prints new lines as they arrive, until <code>Ctrl+C</code>.</li><li><code>grep WORD FILE</code> prints only the lines that hold the word. <code>-i</code> ignores capitals, <code>-c</code> counts the lines.</li><li><code>less FILE</code> lets you scroll. <code>G</code> jumps to the end, <code>q</code> quits.</li></ul>
+<p><code>svlogtail daemon</code> joins two of them: it prints the whole <code>daemon</code> log, then follows it.</p>
+<h2 id="example">example</h2>
+<p>Write a line of your own into the system log, then find it. <code>logger</code> hands a line to the log, and <code>-t</code> sets the tag, the name in front of the text. Unless told otherwise it uses the facility <code>user</code> and the priority <code>notice</code>. Predict first: which folder will hold the line?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>logger -t course &quot;it works&quot;
+tail -n 1 /var/log/socklog/user/current</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2026-12-31T04:14:35.64616 user.notice: Dec 31 08:14:35 course: it works</pre></figure>
+<figure class="code"><figcaption>picture</figcaption><pre> 2026-12-31T04:14:35.64616 user.notice: Dec 31 08:14:35 course: it works
+ |                         |    |       |               |       |
+ when svlogd wrote it,     |    |       when the sender |       the text
+ in UTC                    |    |       sent it, by     the tag:
+                           |    |       this PC&#x27;s clock who says it
+                    facility    priority</pre></figure>
+<p>Look at the two times. They are four hours apart, and both are right. The first is stamped by <code>svlogd</code> in UTC, the one time that is the same everywhere. The second was written by the sender in this PC&#x27;s own time, which is four hours ahead. The next lesson explains both. Your line stays in the log; it does no harm, and nothing needs undoing.</p>
+<p>Now a real question: what has dhcpcd said? Its lines are in <code>daemon</code>, among those of every other service. <code>grep</code> picks them out. The <code>|</code> passes them on to <code>tail</code>, which keeps the last two, and <code>cut -c 40-</code> drops the first 39 characters of each line, the first stamp and the labels, so that the lines fit this page.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -c dhcpcd /var/log/socklog/daemon/current
+grep leased /var/log/socklog/daemon/current | tail -n 2 | cut -c 40-</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>189
+Dec 23 15:47:00 dhcpcd[745]: enp8s0: leased 192.168.1.20 for 86400 seconds
+Dec 31 07:25:55 dhcpcd[745]: enp8s0: leased 192.168.1.20 for 86400 seconds</pre></figure>
+<p>dhcpcd has written 189 lines since this log file began, and twice it was given this PC&#x27;s network address. The number in square brackets is its PID. Your lines will differ; the lesson on the network reads them in full.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> dhcpcd  --prints--&gt; vlogger --+
+ chronyd --prints--&gt; vlogger --+
+ sudo, xbps, logger -----------+--&gt; /dev/log --&gt; socklog --&gt; svlogd
+ kernel --&gt; ring buffer --&gt; nanoklogd --+                      |
+                                                               v
+      /var/log/socklog/   daemon/current      each folder&#x27;s config
+                          kernel/current      file says which lines
+                          secure/current      it takes
+                          everything/current</pre></figure>
+<p>A service does not know about any of this. It prints to its standard output, as any program does. Its folder in <code>/etc/sv</code> holds a second, smaller service in a folder named <code>log</code>, and runit joins the output of the first to the input of the second with a pipe, the same channel that <code>|</code> makes at the prompt. For dhcpcd the logger is <code>vlogger -t dhcpcd -p daemon</code>: it tags each line and hands it to the system log. This is the second process that <code>sudo sv status dhcpcd</code> shows as <code>log</code>.</p>
+<p><code>/dev/log</code> is not a file on the disk. It is a meeting point that the kernel keeps, where any program can leave a line for <code>socklog</code> to pick up.</p>
+<p>The logs cannot fill the disk. When a <code>current</code> file reaches about a million bytes, <code>svlogd</code> puts it aside under a name that starts with <code>@</code> and begins a new one. It keeps ten old files for each folder and removes the oldest. So a log holds the recent past, not all of it.</p>
+<p>Three limits. Kernel lines carry no date of their own: <code>[ 9289.666746]</code> counts seconds since the kernel started, and that count stands still while the PC sleeps. To find them by time, search for the first stamp, the one in UTC. Second, the priority is the sender&#x27;s own opinion. Some programs call harmless things errors, and a PC that works well still has lines in <code>errors</code>. Third, the desktop keeps a log apart from these: what Sway and the programs it starts complain about goes to <code>~/.local/state/sway.log</code>, which is written new at every login.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Predict first: the line <code>logger -p user.err -t course &quot;something failed&quot;</code> has the facility <code>user</code> and the priority <code>err</code>. In which of these folders will it appear: <code>user</code>, <code>daemon</code>, <code>errors</code>, <code>everything</code>? Send it, then ask with <code>grep -l &quot;something failed&quot; /var/log/socklog/*/current</code>. <code>-l</code> prints only the names of the files that hold the words.</li><li>Change one thing and predict again: the same with <code>-p user.info</code> and the text <code>&quot;all is well&quot;</code>.</li><li>Which package was the last one that xbps changed on this PC? Find its line.</li><li>If you have a USB stick: plug it in, wait five seconds, and read the last three lines the kernel wrote.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Each folder takes lines by their labels: user takes the facility user, errors takes the priority err from any facility, everything takes all. For step 3 there is a folder for xbps alone, and the news is at the end of a log.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. logger -p user.err -t course &quot;something failed&quot;
+   grep -l &quot;something failed&quot; /var/log/socklog/*/current
+
+   /var/log/socklog/errors/current
+   /var/log/socklog/everything/current
+   /var/log/socklog/user/current
+
+   Not daemon: that folder takes only the facility daemon.
+
+2. logger -p user.info -t course &quot;all is well&quot;
+   grep -l &quot;all is well&quot; /var/log/socklog/*/current
+
+   /var/log/socklog/everything/current
+   /var/log/socklog/messages/current
+   /var/log/socklog/user/current
+
+   Not errors now: info is below err. The folder messages takes
+   info, notice and warn, so the line is there in its place.
+
+3. tail -n 1 /var/log/socklog/xbps/current
+   The line ends like this (yours names another package):
+   xbps-install: Installed `gthumb-3.12.8.2_2&#x27; successfully (rootdir: /).
+
+4. tail -n 3 /var/log/socklog/kernel/current
+   Among the lines, after the first stamp:
+  kern.info: [ 9289.666685]  sda: sda1 sda2
+  kern.notice: [ 9289.666746] sd 6:0:0:0: [sda] Attached SCSI removable disk
+
+   The kernel found a disk, named it sda, and found two parts on it.
+   Your names and numbers will differ.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On this PC a service has no window. It started and stopped again at once, and you want to know why. Where did its words go, and how do you see only its lines?</p><details><summary>show answer</summary><p>Its output is passed to the system log with the facility <code>daemon</code>, so it is in <code>/var/log/socklog/daemon/current</code>. <code>grep NAME</code> on that file keeps only its lines, and <code>tail</code> shows the newest.</p></details></div>
+<div class="quiz"><p>A line in this PC&#x27;s system log begins with <code>2026-12-31T04:14:35</code> and also holds <code>Dec 31 08:14:35</code>. Why are there two times, and why do they differ?</p><details><summary>show answer</summary><p>The first is stamped by <code>svlogd</code> in UTC when it writes the line. The second was put there by the sender in the PC&#x27;s local time, which is four hours ahead of UTC here. Both name the same moment.</p></details></div>
+<div class="quiz"><p>Services on this PC write log lines for years. Why can the logs under <code>/var/log/socklog</code> never fill the disk?</p><details><summary>show answer</summary><p><code>svlogd</code> starts a new <code>current</code> file when the old one reaches about a million bytes, and keeps only ten old files for each folder, removing the oldest. The price is that very old lines are gone.</p></details></div>
+<div class="quiz"><p>The kernel keeps its messages in a ring buffer. What does that mean for a message from early in the day on a busy PC, and why can this PC still show it?</p><details><summary>show answer</summary><p>The buffer has a fixed size, so new lines push the oldest out, and <code>dmesg</code> no longer shows them. Here <code>nanoklogd</code> copied every line into the system log as it appeared, so it is still in <code>/var/log/socklog/kernel</code>.</p></details></div>
+<div class="quiz"><p>You read <code>/var/log/socklog/secure/current</code> without <code>sudo</code>. A second user account made on the same PC could not. What decides it?</p><details><summary>show answer</summary><p>The folder belongs to root and to the group <code>socklog</code>, with read access for the group and none for others. You are a member of that group; a new account is not, until it is added.</p></details></div>
+<div class="quiz"><p>A line in the log has the priority <code>err</code>. Does that prove something is broken?</p><details><summary>show answer</summary><p>No. The priority is the sender&#x27;s own judgement, and some programs call harmless things errors. Compare with the lines the log holds on a day when all is well.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading a log from the top. The oldest lines come first, thousands of them. Start at the end: <code>tail</code>, or <code>G</code> in <code>less</code>.</li><li>Looking only when something has broken. Then every odd line looks like the cause. Read the logs once on a good day, so that you know what is normal.</li><li>Searching the kernel&#x27;s lines for the time on the wall clock. They carry only the first stamp, in UTC, four hours behind this PC&#x27;s clock. Search for that one.</li><li>Thinking the terminal is stuck after <code>tail -f</code> or <code>svlogtail</code>. They wait for new lines for ever. <code>Ctrl+C</code> ends them.</li><li>Opening a log in an editor to tidy it. A log is a record: lines are added at the end and never changed. Read it with <code>less</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Services and the kernel have no window; their lines go to <code>/var/log/socklog</code>, sorted into folders by sender and by priority.</li><li>The newest lines are at the end of each folder&#x27;s <code>current</code>: <code>tail</code> shows them, <code>grep</code> picks out a service or a word.</li><li>Every line starts with a stamp in UTC; the sender&#x27;s own time, where there is one, is local.</li><li>Old lines are removed by design, so the logs stay small.</li><li>You may read them because you are in the group <code>socklog</code>.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the two times in every line: what UTC is, and how this PC knows what time it is.</p><button class="finish" data-id="logs" data-after="services-runit"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

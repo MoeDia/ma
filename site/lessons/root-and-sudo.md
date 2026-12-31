@@ -61,10 +61,10 @@ sudo sv status dhcpcd
 you
 [sudo] password for you:
 root
-run: dhcpcd: (pid 701) 5410s
+run: dhcpcd: (pid 701) 5410s; run: log: (pid 698) 5410s
 ```
 
-Nothing shows while you type the password. The same program, `whoami`, gave two answers: the second one ran as UID 0. The fourth line did not ask again, and `sv` could open the folder. Your PID and seconds will differ.
+Nothing shows while you type the password. The same program, `whoami`, gave two answers: the second one ran as UID 0. The fourth line did not ask again, and `sv` could open the folder. It reports two processes: the service, and the small one beside it that writes its log. Your PIDs and seconds will differ.
 
 Read what you are allowed:
 

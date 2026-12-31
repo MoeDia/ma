@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Many files in one: tar and compression</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 25 min</p><h1>Many files in one: tar and compression</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A disk is only a row of numbered blocks. Which three layers lie between it and a path such as /home/you/plan.txt, and what does each add? <span class="from">· <a href="disks-and-filesystems.html">From a disk to a folder: partitions and mounts</a></span></p><details><summary>show answer</summary><p>A partition marks a slice of the blocks. A filesystem on the partition adds the bookkeeping: inodes, folders and which blocks hold which file. A mount attaches that filesystem at a folder of the one tree.</p></details></div><div class="quiz"><p>sudo is an ordinary program file that you start yourself. How can it then do things your user is not allowed to do? <span class="from">· <a href="root-and-sudo.html">Root, and borrowing its rights with sudo</a></span></p><details><summary>show answer</summary><p>The file belongs to root and has the s bit (set-user-ID). A process started from such a file runs as the file&#x27;s owner, so sudo runs as UID 0, checks its rules and your password, and starts the command as its child.</p></details></div><div class="quiz"><p>On this PC you rename the folder Pictures to Photos in the file manager and then take a screenshot. Where does the screenshot go, and why? <span class="from">· <a href="home-folders.html">Your home, kept in order</a></span></p><details><summary>show answer</summary><p>Into a new folder <code>Pictures/Screenshots</code>. The screenshot script asks where pictures go, and the answer comes from a line in <code>~/.config/user-dirs.dirs</code> that still says <code>Pictures</code>, so the script makes that folder again. The line must be changed too.</p></details></div><h2 id="idea">idea</h2>
+<p>A folder of two thousand files is awkward to send or to keep. Each file must be copied on its own, with its name, its permission bits and its date. And text wastes room, because the same words come again and again. These are two different problems, and two different tools solve them. They are often used together and often mixed up.</p>
+<p class="term"><dfn>archive</dfn> one file that holds many files and folders: for each one its path, its bits, its owner and its date, followed by its bytes. Nothing is made smaller.</p>
+<p class="term"><dfn>compression</dfn> writing bytes in a shorter form from which the exact original can be built again. It works by finding what repeats.</p>
+<p><code>tar</code> is the format for archives. <code>gzip</code>, <code>zstd</code> and <code>xz</code> are three methods of compression. A <code>.tar.gz</code> is a tar archive that was then compressed as one piece: two layers, and an ending for each. A <code>.zip</code> does both jobs in one format, and compresses each file on its own.</p>
+<p>The three methods trade time for size. zstd is the quick one, gzip the old one that every system reads, and xz the one that makes the smallest files and takes longest.</p>
+<p>The tool on this PC is <code>bsdtar</code>. It writes and reads all of these, and it reads 7z, rar and iso too. One letter says what to do, and <code>f</code> says that the archive&#x27;s name follows:</p>
+<ul><li><code>bsdtar -cf trip.tar trip</code> creates an archive of the folder <code>trip</code>.</li><li><code>bsdtar -a -cf trip.tar.zst trip</code> does the same, and <code>-a</code> picks the format and the compression from the ending.</li><li><code>bsdtar -tf FILE</code> lists what an archive holds.</li><li><code>bsdtar -xf FILE -C FOLDER</code> extracts it into a folder that exists.</li></ul>
+<p>When it reads, bsdtar goes by the first bytes of the file, not by the ending, as the desktop did when it opened a file.</p>
+<p>One habit follows from what an archive is: list before you extract. The paths come out exactly as they were stored, and a file of the same name that is in the way is replaced.</p>
+<p>Thunar&#x27;s <strong>Unpack here</strong> and <strong>Pack as zip</strong> run these same commands.</p>
+<h2 id="example">example</h2>
+<p>Make a folder with three kinds of content: a word, a long list of numbers, and a million random bytes.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/arch/trip &amp;&amp; cd ~/try/arch
+echo Kyoto &gt; trip/plan.txt
+seq 1 200000 &gt; trip/numbers.txt
+head -c 1000000 /dev/urandom &gt; trip/noise.bin
+bsdtar -cf trip.tar trip
+bsdtar -tvf trip.tar</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>drwxr-xr-x  0 you    you         0 Dec 31 10:52 trip/
+-rw-r--r--  0 you    you   1000000 Dec 31 10:52 trip/noise.bin
+-rw-r--r--  0 you    you   1288895 Dec 31 10:52 trip/numbers.txt
+-rw-r--r--  0 you    you         6 Dec 31 10:52 trip/plan.txt</pre></figure>
+<p><code>seq</code> wrote the numbers 1 to 200000, one on each line, and <code>head -c</code> copied the first million bytes it was given. <code>-t</code> lists the archive and <code>-v</code> adds the facts stored with each path: the bits, the owner, the size and the date. The folder itself is an entry too.</p>
+<p>Now the same folder in four more forms. Predict first which will be smallest, and by how much.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>bsdtar -a -cf trip.tar.gz trip
+bsdtar -a -cf trip.tar.zst trip
+bsdtar -a -cf trip.tar.xz trip
+bsdtar -a -cf trip.zip trip
+ls -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>drwxr-xr-x    - you 31 Dec 10:52 trip
+.rw-r--r-- 2.3M you 31 Dec 10:52 trip.tar
+.rw-r--r-- 1.4M you 31 Dec 10:52 trip.tar.gz
+.rw-r--r-- 1.1M you 31 Dec 10:52 trip.tar.xz
+.rw-r--r-- 1.1M you 31 Dec 10:52 trip.tar.zst
+.rw-r--r-- 1.4M you 31 Dec 10:52 trip.zip</pre></figure>
+<p>The plain archive is 2.3M: the three files and a little bookkeeping. The compressed ones are smaller, but none is below one megabyte. Something in there refuses to shrink. Compress the two large files one at a time to find it; <code>-k</code> keeps the original.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gzip -k trip/numbers.txt trip/noise.bin
+ls -l trip
+rm trip/*.gz</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.rw-r--r-- 1.0M you 31 Dec 10:52 noise.bin
+.rw-r--r-- 1.0M you 31 Dec 10:52 noise.bin.gz
+.rw-r--r-- 1.3M you 31 Dec 10:52 numbers.txt
+.rw-r--r-- 428k you 31 Dec 10:52 numbers.txt.gz
+.rw-r--r--    6 you 31 Dec 10:52 plan.txt</pre></figure>
+<p>The numbers fell to a third. The random bytes did not lose one kilobyte. Compression needs repeats, and random bytes have none: each one is a surprise. <code>numbers.txt</code> is made of only eleven different bytes, the ten digits and the line end, in an order that is easy to describe.</p>
+<h2 id="deeper">deeper</h2>
+<p>A tar archive is a plain row. For each file there is a block of 512 bytes with its path, bits, owner, size and date, and then the file&#x27;s bytes:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> trip.tar
+ +--------+--------+---------+--------+---------+--------+-------+
+ | header | header | bytes   | header | bytes   | header | bytes |
+ | trip/  | noise  | 1000000 | numbers| 1288895 | plan   | 6     |
+ +--------+--------+---------+--------+---------+--------+-------+
+
+ trip.tar.gz   the whole row above, compressed as one piece
+ trip.zip      each file compressed alone, and a list at the end</pre></figure>
+<p>The facts in the headers are those of the inode. That is why an archive keeps the x bit of a script and the date of a photo. A plain copy onto a FAT stick loses the bits. When you extract as yourself, the files become yours, and the bits and dates come back.</p>
+<p>A compressor reads along and remembers what it has seen. Where bytes repeat, it writes a short note in their place: &quot;the same 12 bytes as 300 bytes back&quot;. Then it gives the commonest bytes the shortest codes. Decompression follows the notes and rebuilds every byte. Nothing is lost: <code>cmp</code> on the original and the extracted file finds no difference.</p>
+<p>What comes out has no repeats left: it looks like random bytes. So a second pass finds nothing and only adds its own header. Pictures in JPEG or PNG, films, music and zip files are compressed already, and packing them saves almost nothing.</p>
+<p>The trade between time and size, measured on this PC with the 2438 entries of <code>/usr/include</code>, which is program text:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> method     command                 time      size
+
+ none       bsdtar -cf              0.02 s    24M
+ zstd       bsdtar --zstd -cf       0.06 s    4.5M
+ gzip       bsdtar --gzip -cf       0.33 s    4.5M
+ xz         bsdtar --xz -cf         3.3 s     3.1M</pre></figure>
+<p>xz looks further back for repeats and tries harder, which costs time when packing and little when unpacking. It suits a file that is made once and fetched many times. zstd suits what you pack often.</p>
+<p><code>.tar.gz</code> and <code>.zip</code> differ in a way the picture shows. Compressing the whole row finds repeats across files, so many small, similar files pack better: the same folder is 4.5M as <code>.tar.gz</code> and 6.1M as <code>.zip</code>. But to reach the last file, everything before it must be decompressed. A zip keeps a list at its end and can hand out one file directly.</p>
+<p>Where the simple story ends: a weak method can leave a little for a stronger one, so now and then a second pass does win something. It is never worth it. Use the stronger method once.</p>
+<h2 id="exercise">exercise</h2>
+<p>Go on in <code>~/try/arch</code>.</p>
+<ol><li>Predict what <code>bsdtar -xf trip.tar.zst -C out</code> does when there is no folder <code>out</code>. Try it. Then make the folder and extract.</li><li>Run <code>cmp trip/noise.bin out/trip/noise.bin</code>. Predict what it prints, and say what that proves.</li><li>Run <code>bsdtar -cf loose.tar -C trip .</code>, which packs the contents of <code>trip</code> without the folder. List it. Where would a plain <code>bsdtar -xf loose.tar</code> put the three files? Extract it safely instead.</li><li>Change one thing: pack program text with <code>bsdtar --xz -cf inc.tar.xz -C /usr include</code>, then compress the result again with <code>gzip -k inc.tar.xz</code>. Predict the second size, then compare with <code>stat -c &#x27;%s %n&#x27; inc.tar.xz inc.tar.xz.gz</code>.</li><li>Tidy up with <code>cd</code> and <code>rm -r ~/try/arch</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>-C names a folder to work in, and bsdtar does not make it. An archive&#x27;s paths come out as they were stored, starting in the folder where you extract. For step 4: what is left to find in bytes that are compressed already?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. bsdtar -xf trip.tar.zst -C out
+   bsdtar: could not chdir to &#x27;out&#x27;
+
+   mkdir out
+   bsdtar -xf trip.tar.zst -C out
+
+   Now out/trip holds the three files. bsdtar saw from the first
+   bytes that the archive was compressed with zstd.
+
+2. It prints nothing. cmp compares two files byte by byte and
+   speaks only when they differ. A million random bytes went
+   through tar and zstd and came back the same.
+
+3. bsdtar -tf loose.tar
+   ./
+   ./noise.bin
+   ./numbers.txt
+   ./plan.txt
+
+   There is no folder in the paths, so the files would land
+   loose in the folder you stand in, and replace files there
+   with the same names. Give them a folder of their own:
+
+   mkdir loose
+   bsdtar -xf loose.tar -C loose
+
+4. 3133632 inc.tar.xz
+   3134141 inc.tar.xz.gz
+
+   The second file is about 500 bytes larger. xz left no repeats
+   for gzip to find, and gzip added its own header. Your sizes
+   will differ a little.
+
+5. cd
+   rm -r ~/try/arch</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>What is the difference between an archive and compression, and which of the two does tar do?</p><details><summary>show answer</summary><p>An archive puts many files, with their paths, bits and dates, into one file and makes nothing smaller. Compression writes bytes in a shorter form that can be turned back exactly. tar only archives; gzip, zstd or xz compress the result.</p></details></div>
+<div class="quiz"><p>A megabyte of random bytes and a megabyte of numbers counted upwards are compressed with gzip. Only one of them shrinks. Which, and why?</p><details><summary>show answer</summary><p>The numbers. Compression replaces what repeats with short notes, and a list of numbers is full of repeats. Random bytes have none, so there is nothing to replace and the file stays the same size.</p></details></div>
+<div class="quiz"><p>Somebody gives you a file photos.tar. What should you do before extracting it, and why?</p><details><summary>show answer</summary><p>List it with <code>bsdtar -tf photos.tar</code>. The paths come out exactly as stored: if they have no folder of their own, the files land loose where you stand and replace files of the same name. Extract into a new folder with -C.</p></details></div>
+<div class="quiz"><p>You pack a folder of JPEG photos into a zip and it is as large as the folder. Why did it not get smaller?</p><details><summary>show answer</summary><p>JPEG pictures are compressed already, so their bytes look random and hold no repeats for a second compression to find. The zip only gathers them into one file.</p></details></div>
+<div class="quiz"><p>On one folder, xz makes an archive a third smaller than zstd but takes fifty times as long to pack. When is each the right choice?</p><details><summary>show answer</summary><p>xz for something packed once and then stored or fetched many times, where size matters most. zstd for things you pack often, where waiting costs more than a little room.</p></details></div>
+<div class="quiz"><p>A file is named data.bin, but it is really a tar archive compressed with gzip. Can <code>bsdtar -tf data.bin</code> list it?</p><details><summary>show answer</summary><p>Yes. When reading, bsdtar looks at the first bytes of the file to learn the format and the compression. The name&#x27;s ending is only a label.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Extracting without listing first. An archive with no top folder spills its files into the folder you stand in and replaces files of the same name. Run <code>bsdtar -tf FILE</code>, then extract with <code>-C</code> into a new folder.</li><li>Writing <code>bsdtar -cf trip.tar.gz trip</code> and thinking it is compressed. Without <code>-a</code> the ending is only a name, and the file is a plain tar. Add <code>-a</code>, or name the method: <code>--gzip</code>, <code>--zstd</code>, <code>--xz</code>.</li><li>Packing photos, films or other archives to save room. They are compressed already, and the time is spent for nothing.</li><li>Asking <code>tar</code> for a <code>.tar.zst</code>. <code>tar</code> is installed too and takes the same letters, but it starts an outside program to compress, and this PC has none for zstd. <code>bsdtar</code> has the methods built in.</li><li>Giving <code>-C</code> a folder that does not exist. bsdtar stops with &quot;could not chdir&quot;. Make the folder first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>An archive joins many files into one and keeps their paths, bits and dates; compression makes bytes shorter. <code>.tar.gz</code> is one after the other.</li><li><code>bsdtar -cf</code> creates, <code>-tf</code> lists, <code>-xf FILE -C FOLDER</code> extracts; <code>-a</code> picks the compression from the ending.</li><li>List before you extract, and extract into a folder of its own.</li><li>Compression lives on repeats: text shrinks, random and already compressed bytes do not.</li><li>zstd is quick, xz is small and slow, gzip is read everywhere.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you leave the file tree for the browser, and learn to drive Firefox from the keyboard.</p><button class="finish" data-id="archives" data-after="disks-and-filesystems"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

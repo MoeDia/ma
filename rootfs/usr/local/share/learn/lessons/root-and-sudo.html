@@ -29,8 +29,8 @@ sudo sv status dhcpcd</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>you
 [sudo] password for you:
 root
-run: dhcpcd: (pid 701) 5410s</pre></figure>
-<p>Nothing shows while you type the password. The same program, <code>whoami</code>, gave two answers: the second one ran as UID 0. The fourth line did not ask again, and <code>sv</code> could open the folder. Your PID and seconds will differ.</p>
+run: dhcpcd: (pid 701) 5410s; run: log: (pid 698) 5410s</pre></figure>
+<p>Nothing shows while you type the password. The same program, <code>whoami</code>, gave two answers: the second one ran as UID 0. The fourth line did not ask again, and <code>sv</code> could open the folder. It reports two processes: the service, and the small one beside it that writes its log. Your PIDs and seconds will differ.</p>
 <p>Read what you are allowed:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>sudo -l</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>User you may run the following commands on yourpc:

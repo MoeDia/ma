@@ -2,41 +2,111 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>cd, ls and cat, a little smarter</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>cd, ls and cat, a little smarter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You know a file&#x27;s name contains &quot;invoice&quot;. Another time you know only that a file contains the word &quot;invoice&quot;. Which tool answers each question on this PC, and why are two tools needed? <span class="from">· <a href="fzf-fd-ripgrep.html">Find a file, a word, a name</a></span></p><details><summary>show answer</summary><p><code>fd invoice</code> for the name, <code>rg invoice</code> for the word inside. <code>fd</code> tests the names of files and never opens them; <code>rg</code> reads the lines inside files and does not look at names.</p></details></div><div class="quiz"><p>A PC has 12 CPUs and 300 processes. How can all 300 seem to run at once? <span class="from">· <a href="processes.html">Programs while they run: processes</a></span></p><details><summary>show answer</summary><p>Nearly all of them are sleeping: they wait for a key, the clock or data, and use no processor time. The scheduler in the kernel shares the cores among the few that are ready, switching every few thousandths of a second.</p></details></div><div class="quiz"><p>While a menu is open on this PC, the frames of the windows behind it are grey. What happened to those windows? <span class="from">· <a href="menus-all-together.html">One kind of menu</a></span></p><details><summary>show answer</summary><p>Nothing but the colour of the frame. The helper asks Sway to paint the focused frame grey while a menu is in front, and green again afterwards. The windows keep their place and content, and their programs keep running.</p></details></div><h2 id="idea">idea</h2>
-<p>Three commands you type every day work a little better on this PC. You type the old names; newer tools answer.</p>
-<p class="term"><dfn>zoxide</dfn> a tool that remembers the folders you visit and jumps to the best match for a word you type</p>
-<p class="term"><dfn>eza</dfn> a file lister: like the classic <code>ls</code>, with folders first, colours and readable sizes</p>
-<p class="term"><dfn>bat</dfn> a file reader: like the classic <code>cat</code>, with colours and line numbers</p>
-<p><strong>cd is zoxide.</strong> <code>~/.bashrc</code> starts zoxide with <code>--cmd cd</code>, so <code>cd</code> itself learns. A real path works as always: <code>cd ~/Documents</code>. A word that is not a folder here becomes a search: <code>cd docu</code> jumps to the folder you visit most whose own name contains <code>docu</code>, in capitals or not. <code>cd -</code> goes back to the folder before. <code>cdi</code> opens an fzf list of every folder zoxide knows, to pick by hand. zoxide only knows folders you have visited once.</p>
-<p><strong>ls is eza.</strong> Four short names are set in <code>~/.bashrc</code>:</p>
-<ul><li><code>ls</code>: names, folders first.</li><li><code>ll</code>: one per line, with sizes, dates and git state.</li><li><code>la</code>: the same, with hidden files too.</li><li><code>tree</code>: a tree two levels deep.</li></ul>
-<p><strong>cat is bat.</strong> <code>cat file</code> prints the file in colour, with line numbers and a header, and never stops to page. <code>bat file</code> does the same in a pager: scroll, then press <code>q</code>. When you pipe bat into another command, it prints plain text, so pipes still work.</p>
-<p>Manual pages are shown through bat too, which is why <code>man</code> has colours.</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>cd, ls and cat, a little smarter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You know a file&#x27;s name contains &quot;invoice&quot;. Another time you know only that a file contains the word &quot;invoice&quot;. Which tool answers each question on this PC, and why are two tools needed? <span class="from">· <a href="fzf-fd-ripgrep.html">Find a file, a word, a name</a></span></p><details><summary>show answer</summary><p><code>fd invoice</code> for the name, <code>rg invoice</code> for the word inside. <code>fd</code> tests the names of files and never opens them; <code>rg</code> reads the lines inside files and does not look at names.</p></details></div><div class="quiz"><p>A PC has 12 CPUs and 300 processes. How can all 300 seem to run at once? <span class="from">· <a href="processes.html">Programs while they run: processes</a></span></p><details><summary>show answer</summary><p>Nearly all of them are sleeping: they wait for a key, the clock or data, and use no processor time. The scheduler in the kernel shares the cores among the few that are ready, switching every few thousandths of a second.</p></details></div><div class="quiz"><p>While a menu is open on this PC, the frames of the windows behind it are grey. What happened to those windows? <span class="from">· <a href="menus-all-together.html">One kind of menu</a></span></p><details><summary>show answer</summary><p>Nothing but the colour of the frame. The helper asks Sway to paint the focused frame grey while a menu is in front, and green again afterwards. The windows keep their place and content, and their programs keep running.</p></details></div><h2 id="idea">idea</h2>
+<p><code>cd</code>, <code>ls</code> and <code>cat</code> are the three commands you type most, and each has a weak spot. <code>cd</code> wants the path every time, though you work in the same few folders. <code>ls</code> prints bare names and tells you nothing about them. <code>cat</code> pours a file onto the screen without a mark of where a line begins. The problem is to mend all three without learning three new names.</p>
+<p>You know the mechanism that allows it: before bash looks for a program, it checks its aliases and functions. On this PC <code>~/.bashrc</code> puts a newer tool behind each old name.</p>
+<p class="term"><dfn>zoxide</dfn> a program that keeps notes on the folders you visit, with a score for each, and answers a few typed letters with the folder that fits best.</p>
+<p><strong>cd is zoxide.</strong> A real path works as always: <code>cd ~/Documents</code>. Words that name no folder where you stand become a question to the notes: <code>cd docu</code> goes to the best-scoring folder whose own name holds <code>docu</code>, in capitals or not. zoxide knows only folders you have been in. <code>cd -</code> goes back to the folder before. <code>cdi</code> opens an fzf list of all the folders in the notes.</p>
+<p class="term"><dfn>eza</dfn> a program that lists a folder as <code>ls</code> does, with colours, and with sizes and dates that are easy to read.</p>
+<p><strong>ls is eza.</strong> Four short names are aliases for it:</p>
+<ul><li><code>ls</code>: the names, folders first.</li><li><code>ll</code>: one line each, with kind, size, owner and date.</li><li><code>la</code>: the same, hidden names included.</li><li><code>tree</code>: the folders below you as a drawing, two levels deep.</li></ul>
+<p class="term"><dfn>bat</dfn> a program that shows a file as <code>cat</code> does, and can add colours for the language the file is written in, line numbers and a frame.</p>
+<p><strong>cat is bat.</strong> <code>cat file</code> runs <code>bat -pp</code>: the contents in colour, with no frame, no numbers and no stopping. <code>bat file</code> gives the full view: a frame, the file&#x27;s name, a number before every line, and a pager when the file is longer than the window. Manual pages pass through bat too, which is why <code>man</code> shows colours.</p>
 <h2 id="example">example</h2>
-<p>Teach zoxide a folder, leave, and jump back by a part of its name.</p>
+<p>Teach zoxide a folder, leave, and come back by a piece of its name.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/Documents
 cd /
 cd docu
 pwd</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>/home/you/Documents</pre></figure>
-<p><code>you</code> stands for your user name. zoxide matched <code>docu</code> to the folder you just visited.</p>
+<p>From <code>/</code>, <code>docu</code> names no folder, so the notes were asked, and <code>Documents</code> was in them from the first line.</p>
+<p>Now the case that surprises. Try a folder you have never opened in a terminal, then visit it once and try again.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd templ
+cd ~/Templates
+cd /
+cd templ
+pwd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>zoxide: no match found
+/home/you/Templates</pre></figure>
+<p>The folder was there all along. zoxide does not search the disk: it reads its notes, and a folder gets into the notes only by your standing in it.</p>
+<p>Next, the listing and the two ways to read a file.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/try
+ll notes
+tree
+cat notes/todo.txt
+bat notes/todo.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.rw-r--r-- 23 you 31 Dec 08:14 study.txt
+.rw-r--r-- 19 you 31 Dec 08:14 todo.txt
+.
+├── books
+│   └── chess.txt
+└── notes
+    ├── study.txt
+    └── todo.txt
+buy rice
+call home
+─────┬──────────────────────────────────────────────────────
+     │ File: notes/todo.txt
+─────┼──────────────────────────────────────────────────────
+   1 │ buy rice
+   2 │ call home
+─────┴──────────────────────────────────────────────────────</pre></figure>
+<p>In <code>ll</code>, the first sign is the kind: <code>.</code> for a file, <code>d</code> for a folder. The letters after it say who may read and change it, which a later lesson explains. Then come the size in bytes, the owner, the date of the last change and the name. Your dates differ, and bat&#x27;s frame is as wide as your window.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>type cd</code> shows that <code>cd</code> is a function. This is what it does:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type   cd docu
+               |
+ the function: is &quot;docu&quot; a folder from here?   yes --&gt; go there
+               | no
+               v
+ zoxide query docu        reads the notes in ~/.local/share/zoxide
+               |             8.0  /home/you/Documents   &lt;-- best fit
+               |             4.0  /home/you/try
+               v
+ prints /home/you/Documents
+               |
+ bash&#x27;s own builtin moves the shell there</pre></figure>
+<p>zoxide is a separate program, so it cannot change the folder of your shell; only bash can. It prints a path, and the function hands that path to the builtin. Run <code>zoxide query docu</code> yourself and you get the path and stay where you are.</p>
+<p>How do folders get into the notes? <code>echo $PROMPT_COMMAND</code> prints <code>_prompt; history -a;__zoxide_hook</code>. That variable holds what bash runs before every prompt, and here it is three things you have met: draw the prompt with its green or red <code>$</code>, add the last command to the history file, and tell zoxide where you now stand.</p>
+<p>The score is the count of your visits, weighted by how fresh the last one is: multiplied by 4 within the last hour, by 2 within a day, halved within a week, and divided by 4 after that. <code>zoxide query -ls</code> prints every folder with its score. With several words, as in <code>cd try no</code>, each must appear in the path in that order, and the last one in the folder&#x27;s own name.</p>
+<p>bat and eza both ask one question before they print: is my output a terminal? A colour is bytes too: the byte 27 and a short code, which a terminal obeys and does not draw. In a file or a pipe those bytes would be rubbish. So when the output goes anywhere else, both write plain text, and <code>bat notes/todo.txt | head -n 1</code> gives <code>buy rice</code> with no frame.</p>
+<p>Two limits. Aliases exist only in the shell you type in: a script that says <code>ls</code> or <code>cat</code> gets the old programs. And zoxide&#x27;s answer is a guess: a short word can fit a folder you did not mean.</p>
 <h2 id="exercise">exercise</h2>
-<p>Visit <code>~/try/notes</code> (from the previous lesson) once with its full path. Then go to <code>/tmp</code>, and get back to it by typing only one short word. Once there, list it with sizes and dates, and print <code>todo.txt</code> with line numbers.</p>
-<details class="hint"><summary>show hint</summary><pre>The word only has to match part of the folder&#x27;s own name. Look at the four `ls` names above for the one with sizes.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cd ~/try/notes
-cd /tmp
-cd notes
-ll
-cat todo.txt
+<ol><li>Go to <code>~/try/notes</code> by its full path, then to <code>/tmp</code>. Predict where <code>cd notes</code> takes you from there, and try.</li><li>Predict the size of <code>todo.txt</code> in bytes before you look: it holds the lines <code>buy rice</code> and <code>call home</code>. Check with <code>ll</code>.</li><li>Show <code>todo.txt</code> once without and once with line numbers.</li><li>Predict what <code>cd no try</code> does from <code>/tmp</code>, and what <code>cd try no</code> does. Try both.</li><li>Change one thing: run <code>zoxide query -ls</code> and find <code>notes</code>. Leave and come back to it twice more with <code>cd /tmp</code> and <code>cd notes</code>, and predict its new score before you look again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Count every character of the two lines, the spaces and the ends of the lines too. For step 4, the words must appear in the path in the order you type them. For step 5, each arrival counts as one visit, and a visit within the last hour counts four times.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cd ~/try/notes
+   cd /tmp
+   cd notes           the prompt reads notes $, and pwd prints
+                      /home/you/try/notes: /tmp holds no folder named
+                      notes, so zoxide&#x27;s notes were asked.
 
-`cd notes` lands in ~/try/notes because zoxide has seen it. `ll` shows the two files with size and date. `cat` (bat) prints &quot;buy rice&quot; and &quot;call home&quot; with 1 and 2 beside them.</pre></details>
+2. 19. &quot;buy rice&quot; is 8 bytes and &quot;call home&quot; is 9, and each line ends
+   with a newline byte: 8 + 1 + 9 + 1.
+   ll                 .rw-r--r-- 19 you 31 Dec 08:14 todo.txt
+
+3. cat todo.txt       the two lines, plain: cat is bat -pp
+   bat todo.txt       the same lines in a frame, numbered 1 and 2
+
+4. cd /tmp
+   cd no try          zoxide: no match found
+   cd try no          lands in /home/you/try/notes
+   The path holds &quot;try&quot; before &quot;no&quot;, not after it.
+
+5. Each return adds one visit, and each visit of the last hour counts
+   four times. If the line read 12.0 /home/you/try/notes, it reads
+   20.0 after two more arrivals. Your numbers differ.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You type <code>cd music</code> and there is no folder called music where you are. What happens?</p><details><summary>show answer</summary><p>zoxide jumps to the folder you visit most whose own name contains &quot;music&quot;, if it knows one.</p></details></div>
-<div class="quiz"><p>Which command shows hidden files too, one per line?</p><details><summary>show answer</summary><p>la</p></details></div>
-<div class="quiz"><p>Which command lets you pick a remembered folder from a list?</p><details><summary>show answer</summary><p>cdi</p></details></div>
+<div class="quiz"><p>The program zoxide runs as a separate process. Why can it not move your shell into another folder, and how does <code>cd</code> on this PC still end up there?</p><details><summary>show answer</summary><p>A process can change only its own working folder. zoxide only prints the path of the best match; <code>cd</code> is a shell function that takes that path and gives it to bash&#x27;s own builtin, which moves the shell.</p></details></div>
+<div class="quiz"><p>You have never opened <code>~/Videos</code> in a terminal. From <code>/</code> you type <code>cd vid</code> on this PC. What happens, and why?</p><details><summary>show answer</summary><p><code>zoxide: no match found</code>. zoxide does not search the disk. It reads its notes of folders you have stood in, and <code>Videos</code> is not in them yet. Visit it once by its path.</p></details></div>
+<div class="quiz"><p>On this PC <code>cat</code> is the program bat, which can print colours and frames. Why does <code>cat list.txt | wc -l</code> still count the lines correctly?</p><details><summary>show answer</summary><p>bat checks whether its output is a terminal. Into a pipe or a file it writes only the plain bytes of the file, with no colour codes and no frame.</p></details></div>
+<div class="quiz"><p>Two folders fit <code>cd rep</code>. One you visited 30 times, the last time two weeks ago. The other you visited twice, both in the last hour. Which does zoxide choose?</p><details><summary>show answer</summary><p>The second. The score is the number of visits weighted by freshness: 30 divided by 4 is 7.5 for a last visit more than a week old, and 2 multiplied by 4 is 8 for one within the hour.</p></details></div>
+<div class="quiz"><p>On this PC, what is the difference between <code>cat notes.txt</code> and <code>bat notes.txt</code>?</p><details><summary>show answer</summary><p>Both are bat. <code>cat</code> is an alias for <code>bat -pp</code>: plain contents, never paged. <code>bat</code> alone adds a frame, the file&#x27;s name and line numbers, and uses a pager when the file is longer than the window.</p></details></div>
+<div class="quiz"><p>After each command, before the prompt appears, bash on this PC runs what is stored in <code>PROMPT_COMMAND</code>. Name one thing that would stop working if that variable were emptied.</p><details><summary>show answer</summary><p>Any of three: the prompt would no longer be redrawn with the folder&#x27;s name and the red or green <code>$</code>, commands would no longer be added to the history file at once, and zoxide would no longer learn the folders you visit.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Expecting zoxide to find a folder you have never opened: it does not know it yet. Visit it once with its full path.</li><li>Typing a very short word such as <code>cd n</code>: it may match a folder you did not mean. Look at the prompt, which shows the folder&#x27;s name, after you jump.</li><li>Reading a long file with <code>cat</code> and losing the top: <code>cat</code> never pages. Use <code>bat file</code> and scroll, then <code>q</code>.</li></ul>
+<ul><li>Expecting zoxide to find a folder you have never opened. It has no note of it. Go there once by its path.</li><li>Typing a very short word, such as <code>cd n</code>. It may fit a folder you did not mean. Read the prompt after a jump, or use <code>cdi</code> and pick.</li><li>Expecting line numbers from <code>cat</code>. Here <code>cat</code> is the plain view. <code>bat file</code> shows the numbers.</li><li>Reading a long file with <code>cat</code> and losing the top. <code>cat</code> never pages. Use <code>bat file</code>, scroll, and leave with <code>q</code>.</li><li>Copying a command with <code>ls</code> or <code>cat</code> into a script and expecting the look of your terminal. Scripts do not have the aliases and run the old programs.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>On this PC <code>cd</code> is a function around zoxide, <code>ls</code>, <code>ll</code>, <code>la</code> and <code>tree</code> are aliases for eza, and <code>cat</code> is an alias for <code>bat -pp</code>.</li><li>zoxide notes every folder you stand in and scores it by visits and freshness; <code>cd word</code> jumps to the best fit, and a real path always wins.</li><li>zoxide only prints a path; bash&#x27;s builtin does the moving.</li><li>bat and eza write colours to a terminal and plain text to a pipe or a file.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you look at what Void is and where its files live.</p><button class="finish" data-id="zoxide-eza-bat" data-after="fzf-fd-ripgrep"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: <code>*</code>, <code>?</code> and braces, the signs with which bash writes lists of file names for you before any program starts.</p><button class="finish" data-id="zoxide-eza-bat" data-after="fzf-fd-ripgrep"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
