@@ -35,7 +35,7 @@ The programs this leads to:
 
 In the terminal, `xdg-open FILE` runs the same three lookups.
 
-Thunar's right-click menu also holds two actions made for this PC. **Unpack here**, on an archive such as a zip, unpacks it into a new folder beside it. **Pack as zip**, on a selection, packs it into one zip beside it.
+Thunar's right-click menu also holds three actions made for this PC. **Unpack here**, on an archive such as a zip, unpacks it into a new folder beside it. **Pack as zip**, on a selection, packs it into one zip beside it. **Paste picture here**, on a folder, or `Ctrl+Shift+V`, saves a copied picture, such as a screenshot, as a file named after the moment. Plain `Ctrl+V` pastes files only, so with a picture on the clipboard it does nothing.
 
 ## example
 Make a small text file and a picture, then do the three lookups by hand.

@@ -60,7 +60,7 @@ What the system is and why, as it stands, with the design's measurements.
 | Notifications | fnott, in the bar's look: IBM Plex Mono 13 px, solid black, no frame, 12 px inside, title and text on two lines, 240–360 px wide (owner, 21 Dec 2026) |
 | Screen sync | adaptive sync (VRR) stays off at 144 Hz: the steadiest picture (owner, 31 Dec 2026) |
 | Lock | gtklock, styled; swayidle only turns the monitor off while locked. While Caps Lock is on, one red line under the field says so; the field does not move (owner, 31 Dec 2026) |
-| Files | Thunar, with unpack and pack actions, and thumbnails (tumbler) |
+| Files | Thunar, with unpack and pack actions, an action that saves a copied picture into the open folder (Paste picture here, Ctrl+Shift+V: owner, 31 Dec 2026, "harden this part"), and thumbnails (tumbler) |
 | Sound | PipeWire with WirePlumber, the Pulse bridge and ALSA; wiremix |
 | Steam | Void's package (multilib) |
 | Video / pictures | mpv / gThumb, which also rotates, crops and resizes (owner, 22 Dec 2026: imv crashed too often) |

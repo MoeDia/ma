@@ -23,4 +23,13 @@
 	<audio-files/>
 	<video-files/>
 </action>
+<action>
+	<icon>image-x-generic</icon>
+	<name>Paste picture here</name>
+	<unique-id>paste-picture</unique-id>
+	<command>wl-paste -l | grep -qx image/png &amp;&amp; wl-paste -t image/png &gt; %f/"$(date +%%Y-%%m-%%d_%%H-%%M-%%S).png"</command>
+	<description>Save the copied picture as a file in this folder</description>
+	<patterns>*</patterns>
+	<directories/>
+</action>
 </actions>

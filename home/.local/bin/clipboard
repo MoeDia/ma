@@ -1,6 +1,6 @@
 #!/bin/sh
 # Clipboard history in rofi, by the arrows alone: Enter copies an entry back, D forgets it,
-# Shift+D forgets all of them. There is no typing field: typing changes nothing. Pictures show as thumbnails, made once and kept while the picture is in the history.
+# Shift+D forgets all of them. There is no typing field: typing changes nothing. Pictures show as sharp thumbnails with a thin frame, 128 px, made once and kept while the picture is in the history.
 set -eu
 thumbs=${XDG_RUNTIME_DIR:?}/clipboard
 mkdir -p "$thumbs"
@@ -10,7 +10,7 @@ entries() {   # each entry's text, a picture as its kind and size with its thumb
         $2 ~ /^\[\[ binary data .* (png|jpe?g|bmp|webp) / {
             f = d "/" $1 ".png"
             if (system("test -f \"" f "\"") != 0)
-                system("printf %s \"" $1 "\" | cliphist decode | magick - -thumbnail 96x96 png:\"" f "\"")
+                system("printf %s \"" $1 "\" | cliphist decode | magick - -filter Lanczos -thumbnail 126x126 -unsharp 0x0.75 -bordercolor \"#4a4a4a\" -border 1 png:\"" f "\"")
             n = split($2, w, " ")
             printf "picture, %s\0icon\x1f%s\x1finfo\x1f%s\x1fpermanent\x1ftrue\n", w[n - 1], f, $1
             next

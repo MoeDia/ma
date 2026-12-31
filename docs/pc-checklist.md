@@ -85,7 +85,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 |---|---|---|---|
 | Super+Enter | terminal | [ ] | [ ] |
 | Super+D | launcher: programs as you type; a sum and Enter gives the answer in green (`gold` = 1 g of 24k in AED), Enter again copies it; `n:text` adds a note to ~/notes.md | [ ] | [ ] |
-| Super+V | clipboard with 96 px pictures; Enter copies the chosen one back; typing does nothing | [ ] | [ ] |
+| Super+V | clipboard with 128 px pictures; Enter copies the chosen one back; typing does nothing | [ ] | [ ] |
 | Super+/ | the keys list, aligned, in plain words | [ ] | [ ] |
 | Super+S | pick a region → satty opens; saved in ~/Pictures/Screenshots and copied | [ ] | [ ] |
 | Super+Shift+S | whole screen saved and copied | [ ] | [ ] |
