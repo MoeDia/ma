@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Looking ahead: checks, captures, threats</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">chess · 30 min</p><h1>Looking ahead: checks, captures, threats</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In chess, a square is attacked by one of your pieces and guarded by one enemy piece, yet capturing there wins material. Name two reasons the guard may not really be guarding. <span class="from">· <a href="chess-remove-defender.html">Remove the guard: deflection and overload</a></span></p><details><summary>show answer</summary><p>It may be overloaded, with a second job that it has to give up if it captures back. Or it may be pinned to its king, so that capturing back is not a legal move. In both cases the count says one guard and the true number is none.</p></details></div><div class="quiz"><p>White has two rooks, one behind the other on an open file, aimed at a square on Black&#x27;s back rank that one black rook defends. Black&#x27;s king sits behind three unmoved pawns. What happens, and why does the count decide it? <span class="from">· <a href="chess-mating-patterns.html">Mating patterns: back rank, smothered, queen and helper</a></span></p><details><summary>show answer</summary><p>White captures on that square with check, Black&#x27;s rook captures back, and White&#x27;s second rook captures again: mate. The square was attacked twice and defended once, so the last piece to land there is White&#x27;s and nothing can take it.</p></details></div><div class="quiz"><p>An agent&#x27;s answer is wrong because it never saw the real error message. Someone switches to the largest model at the highest effort and asks again. Why will that probably not help? <span class="from">· <a href="agents-models.html">Model, effort and the usage limit</a></span></p><details><summary>show answer</summary><p>A model knows only what is in its context. The missing fact is missing for a larger model too, so it produces a more elaborate guess. The fix is to put the error text into the context. More depth helps when the facts were there and the reasoning was not good enough.</p></details></div><h2 id="idea">idea</h2>
+<p>The lessons so far showed patterns: the fork, the pin, the guard that can be removed. Each came with a board where the pattern was known to be there. In a game nobody says so. A middlegame position has thirty or forty legal moves, each has thirty or forty answers, and looking at all of them is impossible. Looking ahead is a way to pick the few moves worth following and to know when to stop.</p>
+<p class="term"><dfn>candidate move</dfn> a move you have decided to look at before choosing. Looking ahead starts with a short list of candidates, written in your head before any of them is followed.</p>
+<p class="term"><dfn>forcing move</dfn> a move that leaves the opponent few sensible answers: a check, a capture, or a threat to win something on the next move.</p>
+<p>The method has four steps.</p>
+<ol><li><strong>List the candidates in a fixed order: checks, then captures, then threats.</strong> The order is not a ranking of how good the moves are. It is the order of how cheap they are to look at. A check has a handful of legal answers, so its line is short to follow. A quiet move has every answer.</li><li><strong>For each candidate, find the opponent&#x27;s best answer.</strong> Use the same order for them: their checks, their captures, their threats. Assume they find the move you hope they miss.</li><li><strong>Stop when the position is quiet.</strong></li></ol>
+<p class="term"><dfn>quiet position</dfn> a position where neither side has a check or a capture that changes the count. Only there is it safe to stop looking and count the pieces.</p>
+<ol start="4"><li><strong>Count, in points.</strong> A pawn is 1, a knight or a bishop 3, a rook 5, a queen 9. Compare what each side has lost along the line.</li></ol>
+<p>One more step comes before your hand moves. Take the move you have chosen and ask the three questions for the other side once more: after it, what are their checks, captures and threats? Most lost pieces are lost in the answer to that question, and it was never asked.</p>
+<h2 id="example">example</h2>
+<p>The game began <code>1. e4 d6 2. Nf3 Bg4 3. Bc4 Nd7</code>. White is to move and has 33 legal moves.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r . . q k b n r
+7  p p p n p p p p
+6  . . . p . . . .
+5  . . . . . . . .
+4  . . B . P . b .
+3  . . . . . N . .
+2  P P P P . P P P
+1  R N B Q K . . R
+   a b c d e f g h
+
+r2qkbnr/pppnpppp/3p4/8/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4</pre></figure>
+<p>Step 1. Checks: one, <code>4. Bxf7+</code>. Captures: one, the same move. So the first candidate costs almost nothing to find. Before reading on, follow it yourself as far as you can.</p>
+<p>Step 2. After <code>4. Bxf7+</code> Black has exactly one legal move, <code>4... Kxf7</code>: the king&#x27;s other squares hold its own pieces. White has given a bishop for a pawn and needs more. Checks again: <code>5. Ng5+</code>. The knight leaves f3, and that opens the line of the queen on d1 to the bishop on g4. It is the discovered attack of an earlier lesson, made with a check. Black&#x27;s answers: the king can go to e8, f6 or g6, and nothing can take the knight, because the pawn on e7 blocks the queen&#x27;s way from d8 to g5. After any of the three, <code>6. Qxg4</code>.</p>
+<p>Step 3. Is it quiet? Black has no check and no capture. Stop.</p>
+<p>Step 4. White lost a bishop, 3. White took a pawn and a bishop, 4. White is one pawn ahead, and Black&#x27;s king has moved and can never castle.</p>
+<p>The whole look, drawn:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>4. Bxf7+ ── Kxf7 (only move) ── 5. Ng5+ ─┬─ Ke8 ── 6. Qxg4   +1
+                                         ├─ Kf6 ── 6. Qxg4   +1
+                                         └─ Kg6 ── 6. Qxg4   +1</pre></figure>
+<p>Now the case that surprises. Another game began <code>1. e4 e5 2. Nf3 d6 3. Bc4 Bg4</code>. The bishops and the knight stand as before.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n . q k b n r
+7  p p p . . p p p
+6  . . . p . . . .
+5  . . . . p . . .
+4  . . B . P . b .
+3  . . . . . N . .
+2  P P P P . P P P
+1  R N B Q K . . R
+   a b c d e f g h
+
+rn1qkbnr/ppp2ppp/3p4/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4</pre></figure>
+<p>The same idea: <code>4. Bxf7+ Kxf7 5. Ng5+</code>. Step 2 again, Black&#x27;s captures first: <code>5... Qxg5</code>. The pawn that blocked the queen in the first game has gone from e7 to e5, and the queen takes the knight. White has lost a bishop and a knight for one pawn. The pattern was the same in both boards. Only the answer to &quot;what is their best reply?&quot; was different, and only looking found it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why forcing moves first? Count the tree. From the starting position there are 20 first moves, 400 ways to play one move each, 8,902 ways to play the first three moves, and 197,281 ways to play two moves each. Nobody looks at that. After <code>4. Bxf7+</code> the tree had one branch, and after <code>5. Ng5+</code> three. A forcing line is narrow, so it can be followed many moves deep. This is the tree a recursive function walks in the programming lessons, and the quiet position is its base case: the place where the function stops calling itself and returns a number.</p>
+<p>Stopping too early is the usual error. A position with a capture still to come has not returned its number yet.</p>
+<p>Counting an exchange on one square is the smallest tree, and it has rules of its own. White is to move here:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r . . . . . k .
+7  p p . . . p p p
+6  . . . . b n . .
+5  . . . p . . . .
+4  . . . . . . . .
+3  . B N . . . . .
+2  P P . . . P P P
+1  . . . R . . K .
+   a b c d e f g h
+
+r5k1/pp3ppp/4bn2/3p4/8/1BN5/PP3PPP/3R2K1 w - - 0 1</pre></figure>
+<p>The pawn on d5 is attacked by the knight, the bishop and the rook, and guarded by the knight on f6 and the bishop on e6.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>move          takes     White&#x27;s balance
+1. Nxd5       pawn          +1
+1... Nxd5     knight        -2
+2. Bxd5       knight        +1
+2... Bxd5     bishop        -2
+3. Rxd5       bishop        +1</pre></figure>
+<p>Three attackers against two guards: the last capture is White&#x27;s, and White wins a pawn. Two rules sit behind the table. Each side captures with its cheapest piece first, because the piece that captures is the next one to be lost. And either side may stop: nobody is forced to make the next capture, so each side takes the best balance it can reach.</p>
+<p>That is where &quot;one more attacker than guards&quot; stops being true. Put Black&#x27;s bishop on e7 and a black pawn on e6, so the guards of d5 are a pawn and a knight. Still three against two. But <code>1. Nxd5 exd5 2. Bxd5 Nxd5 3. Rxd5</code> gives +1, -2, -1, -4, -1. White loses a point, because the cheap pawn captured first and White&#x27;s pieces paid for it. The count of attackers says who captures last. The points say whether it was worth starting.</p>
+<h2 id="exercise">exercise</h2>
+<p>Use the second board of the example, after <code>1. e4 e5 2. Nf3 d6 3. Bc4 Bg4</code>, with White to move. Besides the check on f7 there is one capture, <code>4. Nxe5</code>.</p>
+<ol><li>Predict: <code>4. Nxe5</code> takes a pawn that is attacked once and guarded once. What do you expect Black to answer, and what would White then play?</li><li>Now do step 2 properly. List Black&#x27;s captures after <code>4. Nxe5</code>. There are two. Follow each to a quiet position and count.</li><li>Decide: is <code>4. Nxe5</code> a good move?</li><li>Change one thing. In a third game White first played <code>4. Nc3</code> and Black answered <code>4... g6</code>. Predict whether <code>5. Nxe5</code> is good now, then follow both of Black&#x27;s captures again.</li></ol>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n . q k b n r
+7  p p p . . p . p
+6  . . . p . . p .
+5  . . . . p . . .
+4  . . B . P . b .
+3  . . N . . N . .
+2  P P P P . P P P
+1  R . B Q K . . R
+   a b c d e f g h
+
+rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>The knight on f3 stands between Black&#x27;s bishop and White&#x27;s queen.
+When it moves, two lines open at once: the queen&#x27;s line to g4, and
+the bishop&#x27;s line to d1. In step 4, look for a check after the
+check: which square can the knight on c3 jump to?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The expected line is 4... dxe5 5. Qxg4. White gave a knight
+   (3) and took a pawn and a bishop (4): one pawn ahead.
+
+2. Black&#x27;s two captures are 4... dxe5 and 4... Bxd1.
+   4... dxe5 5. Qxg4: quiet, White +1, as above.
+   4... Bxd1: Black takes the queen. White&#x27;s checks: 5. Bxf7+
+   Ke7 (the only move), and there is no further check that leads
+   anywhere. White has lost a queen (9) and taken two pawns, and
+   can still take the bishop on d1: 9 against 5. Black is far
+   ahead.
+
+3. No. A move is as good as the opponent&#x27;s best answer to it,
+   and the best answer is 4... Bxd1.
+
+4. Now it works. 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5#. The king on
+   e7 is attacked by the knight on d5, and every square around it
+   is held by a white piece or filled by a black one. The knight
+   on c3 added one check to the end of the line, and that check
+   is mate. And 5... dxe5 6. Qxg4 is the pawn again. So Black&#x27;s
+   best is to lose a pawn, and 5. Nxe5 is good.
+
+   The two boards differ by one white piece and one wasted black
+   move. The capture is the same. The tree under it is not.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In chess, players are told to look at checks first, then captures, then threats. Why that order, when a check is often a bad move?</p><details><summary>show answer</summary><p>The order is about cost, not quality. A check leaves the opponent only a few legal answers, so its line is short and can be followed deep. A quiet move allows every answer. Looking at the cheap lines first finds forced wins quickly and loses little time when they fail.</p></details></div>
+<div class="quiz"><p>A pawn is attacked by a knight, a bishop and a rook, and guarded by a pawn and a knight. There are more attackers than guards. Why does capturing it still lose material?</p><details><summary>show answer</summary><p>The first capture is answered by the cheap pawn, so the attacker gives a piece worth 3 for a pawn before anything else happens. The count of attackers only says who makes the last capture. The points of the pieces lost on the way decide whether the exchange pays.</p></details></div>
+<div class="quiz"><p>When you look ahead in chess, at what kind of position may you stop and count material, and what goes wrong if you stop earlier?</p><details><summary>show answer</summary><p>At a quiet position, where neither side has a check or capture that changes the count. If you stop while a capture or check is still there, the count is wrong, because the line has not finished: the opponent may take back or give a check that wins something.</p></details></div>
+<div class="quiz"><p>You have found a move that wins a pawn if the opponent recaptures. What must you check before playing it?</p><details><summary>show answer</summary><p>The opponent&#x27;s other answers, in the same order: their checks, their captures, their threats. A move is only as good as the best reply to it. If one reply wins more than your pawn, the move is bad, however natural the recapture looks.</p></details></div>
+<div class="quiz"><p>In an exchange of several captures on one square, why does each side capture with its cheapest piece first?</p><details><summary>show answer</summary><p>The piece that captures now stands on the square and is the next one to be taken. Putting the cheapest piece there loses the least if the exchange goes on, and either side may also stop capturing when going on would lose points.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Following only the answer you hope for. <code>4. Nxe5</code> looks fine against <code>4... dxe5</code>. List all the opponent&#x27;s captures and checks before you follow any one of them.</li><li>Trusting a pattern without looking. <code>Bxf7+</code> and <code>Ng5+</code> won a pawn in one position and lost two pieces in its twin. A known pattern is a candidate, not a result.</li><li>Stopping the look in the middle of an exchange. Count only when no check or capture is left.</li><li>Counting attackers and guards without the points. More attackers than guards means the last capture is yours, not that the exchange wins.</li><li>Looking ahead on your own moves only. The last question before every move belongs to the other side: what are their checks, captures and threats now?</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>List candidates in the order checks, captures, threats, because forcing lines are narrow and can be followed to the end.</li><li>For every candidate, find the opponent&#x27;s best answer with the same three questions.</li><li>Stop only at a quiet position, then count in points: 1, 3, 3, 5, 9.</li><li>In an exchange on one square the cheapest piece captures first, and either side may stop.</li><li>Before you move, ask what the other side&#x27;s checks, captures and threats will be.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the first moves of a game, where no tactic exists yet, and why the usual opening advice follows from time and the centre.</p><button class="finish" data-id="chess-calculation" data-after="chess-remove-defender"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,34 +2,120 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Endgame basics: opposition and key squares</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 25 min</p><h1>Endgame basics: opposition and key squares</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What makes a pawn passed? <span class="from">· <a href="chess-pawn-structure.html">Pawn structure basics</a></span></p><details><summary>show answer</summary><p>No enemy pawn stands in front of it on its own file or on either neighbouring file.</p></details></div><div class="quiz"><p>White: queen d1, king e1. Black: king g8, rook a8, nothing else. White to move. Which queen move forks king and rook? FEN r5k1/8/8/8/8/8/8/3QK3 w - - 0 1 <span class="from">· <a href="chess-forks.html">Forks</a></span></p><details><summary>show answer</summary><p>1. Qd5+. The queen checks g8 along the diagonal d5-g8 and attacks a8 along the diagonal d5-a8. After the king moves, 2. Qxa8.</p></details></div><div class="quiz"><p>An agent&#x27;s answer is wrong because it never saw the real error message. Someone switches to the largest model at the highest effort and asks again. Why will that probably not help? <span class="from">· <a href="agents-models.html">Model, effort and the usage limit</a></span></p><details><summary>show answer</summary><p>A model knows only what is in its context. The missing fact is missing for a larger model too, so it produces a more elaborate guess. The fix is to put the error text into the context. More depth helps when the facts were there and the reasoning was not good enough.</p></details></div><h2 id="idea">idea</h2>
-<p>With few pieces left, the king becomes a fighting piece. The simplest endgame, king and one pawn against a king, teaches two ideas you will use in every endgame.</p>
-<p><strong>The opposition.</strong> Two kings stand in opposition when they face each other on the same file (or rank) with exactly one square between them. Neither may step onto the squares between, so whoever has to move must give way. The side that is *not* to move &quot;has the opposition&quot;. In king and pawn endings, the side with the opposition often decides the result.</p>
-<p><strong>Key squares.</strong> For each pawn there are squares where, if the attacking king reaches one, the pawn promotes whatever the defender does. For a pawn on its 2nd, 3rd or 4th rank (not on the a- or h-file), the key squares are the three squares two ranks in front of it. A white pawn on e4 has the key squares d6, e6 and f6; a pawn on e2 has d4, e4 and f4.</p>
-<p>So the attacker&#x27;s task is to reach a key square, and the defender&#x27;s task is to keep the attacking king out of all of them. The opposition is the tool for both: the defender takes the opposition in front of the key squares, and the attacker tries to make the defender give way.</p>
-<p>Two more facts worth knowing:</p>
-<ul><li>A king on the 6th rank directly in front of its own pawn (not an a- or h-pawn) wins, whoever is to move.</li><li>An a- or h-pawn is drawn if the defending king reaches the corner in front of it: the attacker runs into stalemate.</li></ul>
+<main><article><p class="label">chess · 30 min</p><h1>Endgame basics: opposition and key squares</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a chess position where no capture or check wins anything, what two questions lead to a plan? <span class="from">· <a href="chess-planning.html">When there is no tactic: a plan</a></span></p><details><summary>show answer</summary><p>What is the target, and which of my pieces is worst? The target is read from the pawns: a weak pawn, a hole, an open file, a king without cover. The worst piece is the one that reaches least. The plan is the few moves that bring that piece to bear on that target.</p></details></div><div class="quiz"><p>Why is a king move the only answer to a double check in chess? <span class="from">· <a href="chess-discovered-attacks.html">Discovered attacks</a></span></p><details><summary>show answer</summary><p>Two pieces attack the king along two different lines. One move can capture one of them or block one line, and the other check would remain. Moving the king off both lines is the only move that ends both attacks, so if the king has no safe square it is mate.</p></details></div><div class="quiz"><p>In a terminal window on Sway, bash&#x27;s places 0, 1 and 2 point at <code>/dev/pts/0</code>, not at a keyboard or a screen. What is at the other end, and how does a typed key get to bash? <span class="from">· <a href="harmony-stack-map.html">Harmony, one map of the whole stack</a></span></p><details><summary>show answer</summary><p>The other end is held by the terminal program, foot, as <code>/dev/ptmx</code>: the two are the ends of a pseudo-terminal kept by the kernel. The key goes from the keyboard to the kernel, to Sway, over the Wayland socket to foot, and foot writes it into its end. bash reads it from place 0.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson ended with a pawn ahead and the pieces exchanged. What is left is a king and a pawn against a king, and the question is whether the pawn can be made a queen. In the middlegame such a question gets an opinion. Here it gets an answer: with so few pieces every position is known to be a win or a draw, and a few rules give the answer without looking ahead more than a move or two.</p>
+<p>Two facts from the basic mates carry over. The king is now a strong piece, because nothing is left to attack it. And the lesson on mating with a rook used facing kings: two kings on one file with one square between them take from each other the three squares in between.</p>
+<p class="term"><dfn>opposition</dfn> the kings face each other with one square between, and it is the other side&#x27;s turn. Chess has no passing, so that side&#x27;s king must step aside or back, and your king may advance. You have the opposition when the kings face and you have just moved.</p>
+<p class="term"><dfn>zugzwang</dfn> a position where the side to move would be fine if it could pass, and every move it has makes things worse. The opposition is the simplest case.</p>
+<p>The opposition is a means. The end is a square.</p>
+<p class="term"><dfn>key square</dfn> a square for the attacking king from which the pawn promotes whatever the defender does and whoever is to move, as long as the pawn cannot simply be captured first. For a pawn on its second, third or fourth rank, and not on the a- or h-file, the key squares are the three squares two ranks in front of it.</p>
+<p>A white pawn on e4 has the key squares d6, e6 and f6. So the play has a clear shape. The attacker&#x27;s king walks in front of its pawn towards a key square. The defender&#x27;s king stands in the way, and uses the opposition to keep the attacker out of all three. The pawn stays behind until the king has done its work.</p>
+<p>The third rule is for a pawn that runs alone, with its own king too far away to help.</p>
+<p class="term"><dfn>square of the pawn</dfn> the square on the board with the pawn at one corner and the promotion square at another. If the defending king is inside it, or can step inside on its move, it catches the pawn. If not, the pawn promotes.</p>
 <h2 id="example">example</h2>
-<p>Kings in opposition on the e-file, White&#x27;s pawn on e4:</p>
-<figure class="code"><figcaption>text</figcaption><pre>8/4k3/8/4K3/4P3/8/8/8 b - - 0 1</pre></figure>
-<p><strong>Black to move loses.</strong> White has the opposition. After <code>1... Kd7</code>, White steps to the key square: <code>2. Kf6</code>, and the pawn will promote. After <code>1... Kf7</code>, <code>2. Kd6</code> does the same.</p>
-<p><strong>White to move draws.</strong> Change <code>b</code> to <code>w</code> in the FEN. Now Black has the opposition and keeps it: <code>1. Kd5 Kd7 2. e5 Ke7 3. e6 Ke8! 4. Kd6 Kd8 5. e7+ Ke8 6. Ke6</code>, and it is stalemate.</p>
-<figure class="code"><figcaption>text</figcaption><pre>8/4k3/8/4K3/4P3/8/8/8 w - - 0 1</pre></figure>
+<p>White&#x27;s king stands in front of its pawn, and the kings face each other.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . . .
+7  . . . . k . . .
+6  . . . . . . . .
+5  . . . . K . . .
+4  . . . . P . . .
+3  . . . . . . . .
+2  . . . . . . . .
+1  . . . . . . . .
+   a b c d e f g h
+
+8/4k3/8/4K3/4P3/8/8/8 b - - 0 1</pre></figure>
+<p>Black to move. White has the opposition. Before reading on: which squares does White&#x27;s king want, and which of them can Black still guard after moving?</p>
+<p>Black must step aside. After <code>1... Kd7</code> White goes the other way, <code>2. Kf6</code>, onto a key square. The rest is the main line: <code>2... Ke8 3. Ke6 Kd8 4. Kf7 Kd7 5. e5 Kd8 6. e6 Kc7 7. e7 Kd7 8. e8=Q+</code>. The king led, and the pawn followed only when the squares in front of it were held. After <code>1... Kf7</code> the same happens on the other side with <code>2. Kd6</code>.</p>
+<p>Now the same board with White to move.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . . .
+7  . . . . k . . .
+6  . . . . . . . .
+5  . . . . K . . .
+4  . . . . P . . .
+3  . . . . . . . .
+2  . . . . . . . .
+1  . . . . . . . .
+   a b c d e f g h
+
+8/4k3/8/4K3/4P3/8/8/8 w - - 0 1</pre></figure>
+<p>Black has the opposition and it is a draw. White&#x27;s king cannot reach d6, e6 or f6: whichever way it steps, Black faces it again. The main line is <code>1. Kd5 Kd7 2. e5 Ke7 3. e6 Ke8 4. Kd6 Kd8 5. e7+ Ke8 6. Ke6</code>, and Black has no legal move and is not in check. Stalemate.</p>
+<p>One move in that line is the only one. After <code>3. e6</code> Black has four king moves, and <code>3... Ke8</code> is the single one that draws. The king steps straight back, so that whichever side White&#x27;s king comes to, Black can face it. <code>3... Kd8</code> loses to <code>4. Kd6</code>, when White has the opposition with the pawn on the sixth rank.</p>
+<p>The pawn alone. White&#x27;s king is too far away to matter.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  8  . . + + + + + .      the square of the pawn on g4:
+  7  . . + + + + + .      from g4 up to g8, and as many
+  6  . . + + + + + .      files to the side, c to g
+  5  . k + + + + + .
+  4  . . + + + + P .
+  3  . . . . . . . .
+  2  . . . . . . . .
+  1  K . . . . . . .
+     a b c d e f g h
+
+  8/8/8/1k6/6P1/8/8/K7</pre></figure>
+<p>Black&#x27;s king on b5 is one step outside. If it is Black&#x27;s move, <code>1... Kc5</code>, <code>1... Kc4</code> or <code>1... Kc6</code> steps inside and the pawn is caught: <code>1... Kc5 2. g5 Kd6 3. g6 Ke7 4. g7 Kf7 5. g8=Q+ Kxg8</code>. If it is White&#x27;s move, <code>1. g5</code> makes the square smaller, from d5 to g8, the king is two files outside, and the pawn promotes.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why are the key squares two ranks ahead and not one? Take the first board and move the pawn back one square, to e3, with White to move. The kings face each other and White must move, which was a draw with the pawn on e4. Now White plays <code>1. e4</code>. The pawn has moved, the kings have not, and it is Black&#x27;s turn: the first board, which White wins. A pawn behind its king is a waiting move held in reserve, the same idea the rook used in the basic mates. A king two ranks in front of its pawn always has that spare move, so the opposition can always be taken. A king one rank in front has none.</p>
+<p>The rule changes as the pawn advances, because less room is left for the defender:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>pawn on              key squares (pawn on the e-file)
+2nd, 3rd, 4th rank   three squares two ranks ahead
+5th rank             six: d6 e6 f6 and d7 e7 f7
+6th rank             d7 e7 f7; from d6 or f6 it depends on the move</pre></figure>
+<p>So a king on the sixth rank in front of its pawn on the fifth wins whoever is to move: it already stands on a key square.</p>
+<p>The edge of the board breaks all of this. With an a-pawn or an h-pawn, a defending king that reaches the corner in front of the pawn cannot be driven out. There is no file on the far side for the attacker&#x27;s king to go round, and pushing the pawn ends in stalemate: with White&#x27;s king on b6, the pawn on a5 and Black&#x27;s king on a8, <code>1. a6 Kb8 2. a7+ Ka8 3. Ka6</code> leaves Black no move. Every such position is a draw.</p>
+<p>The square of the pawn is the big-O counting of the programming lessons: nobody plays the race out, they compare two distances. A king moves diagonally as fast as straight, so its distance to the promotion square is the larger of the files and the ranks between them. The pawn&#x27;s distance is its ranks to go. One detail: a pawn on its second rank may jump two squares, so draw its square as if it stood on the third.</p>
+<p>These results are exact, and they are the reason the middlegame advice to exchange pieces when ahead needs a second look before the last exchange: one pawn more is a win only if the king gets to a key square.</p>
 <h2 id="exercise">exercise</h2>
-<p>White&#x27;s pawn is on e2, White&#x27;s king on e3, Black&#x27;s king on e5. What is the result with White to move, and with Black to move?</p>
-<figure class="code"><figcaption>text</figcaption><pre>8/8/8/4k3/8/4K3/4P3/8 w - - 0 1</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>Find the key squares of a pawn on e2, then see who guards them.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The key squares of the e2 pawn are d4, e4 and f4. Black&#x27;s king on e5 guards all three.
-White to move: a draw. White must give way and cannot reach a key square.
-Black to move: White wins. Black must step aside, for example 1... Kd5, and White&#x27;s king walks to a key square with 2. Kf4.
-Both results agree with endgame tablebases (complete computer databases of these positions).</pre></details>
+<p>White&#x27;s king is in front of its pawn, and the pawn has not moved yet.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . . .
+7  . . . . . . . .
+6  . . . . . . . .
+5  . . . . k . . .
+4  . . . . . . . .
+3  . . . . K . . .
+2  . . . . P . . .
+1  . . . . . . . .
+   a b c d e f g h
+
+8/8/8/4k3/8/4K3/4P3/8 w - - 0 1</pre></figure>
+<ol><li>Name the key squares of the pawn on e2. Which of them does Black&#x27;s king guard?</li><li>Predict the result with White to move, and with Black to move. Then give White&#x27;s first two moves in the case that wins.</li><li>Change one thing: Black&#x27;s king stands on e6, not e5, and White is to move. Which first moves win, and why does the opposition not matter here?</li><li>A new board: White&#x27;s king on a1, a white pawn on h4, Black&#x27;s king on c5. Draw the square of the pawn. What is the result with White to move, and with Black to move?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A pawn on e2 has its key squares on the fourth rank. A king
+guards a square when it stands next to it. In step 4 the square
+has corners h4, h8, d8 and d4.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. d4, e4 and f4. Black&#x27;s king on e5 stands next to all three.
+
+2. White to move: a draw. White&#x27;s king cannot step onto d4, e4
+   or f4, and the spare pawn moves do not help because Black
+   answers each by keeping the kings facing.
+   Black to move: White wins. Black must give way, for example
+   1... Kd5, and 2. Kf4 steps onto a key square on the other
+   side. The main line goes on 2... Ke6 3. Ke4 Kd6 4. Kf5, with
+   the king always in front of the pawn, and the pawn promotes
+   on move 13.
+
+3. 1. Kd4, 1. Ke4 and 1. Kf4 all win, and no other move does.
+   Each puts the king on a key square, and from a key square
+   the result no longer depends on whose move it is. That is
+   what the word means. The opposition is only the way to get
+   there when the defender is in the way.
+
+4. The square runs from h4 to h8 and four files to the left, to
+   d. The king on c5 is one file outside.
+   White to move: 1. h5, the square shrinks to e5, and the king
+   cannot catch the pawn. White wins.
+   Black to move: 1... Kd4, Kd5 or Kd6 steps inside, and the
+   pawn is caught. A draw.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Two kings face each other on the d-file with one square between. Who has the opposition?</p><details><summary>show answer</summary><p>The side that is not to move.</p></details></div>
-<div class="quiz"><p>Name the key squares of a white pawn on c3.</p><details><summary>show answer</summary><p>b5, c5 and d5, the three squares two ranks in front of it.</p></details></div>
-<div class="quiz"><p>Why is an a-pawn often a draw even with your king nearby?</p><details><summary>show answer</summary><p>If the defending king reaches the corner in front of the pawn, it cannot be driven out without stalemate.</p></details></div>
+<div class="quiz"><p>In a chess endgame with king and pawn against king, the kings face each other with one square between. Why does it matter so much whose move it is?</p><details><summary>show answer</summary><p>Chess has no passing. The side that must move has to take its king off the facing square, and the other king may then advance past it. The side that does not have to move has the opposition, and it decides whether the attacker&#x27;s king reaches a key square.</p></details></div>
+<div class="quiz"><p>A white pawn stands on c3 with the kings somewhere near. Which squares must White&#x27;s king reach to be sure of promoting, and why is the pawn itself not pushed first?</p><details><summary>show answer</summary><p>b5, c5 or d5, the three squares two ranks in front of the pawn. A pawn pushed early runs ahead of its king, the defender blocks it, and the king can no longer get in front. Kept back, the pawn is also a spare move that hands the turn to the defender.</p></details></div>
+<div class="quiz"><p>White has a king and an h-pawn against a lone king that already stands on h8. Why can White not win, however close the white king is?</p><details><summary>show answer</summary><p>The defender shuttles in the corner and cannot be driven out, because there is no file beyond the h-file for the attacking king to go round. When the pawn reaches the seventh rank the defender has no legal move and is not in check, which is stalemate.</p></details></div>
+<div class="quiz"><p>A white pawn on b5 runs for promotion with no king near it except Black&#x27;s on f6, and it is Black&#x27;s move. Does the king catch it? Use the square of the pawn.</p><details><summary>show answer</summary><p>Yes. The pawn has three moves to b8, so its square runs from b5 to b8 and three files across, to the e-file. The king on f6 is one file outside and steps inside with its move, for example to e6 or e7, so it reaches the pawn or the promotion square in time.</p></details></div>
+<div class="quiz"><p>White&#x27;s king stands on e6, a white pawn on e5, Black&#x27;s king on e8. Why does White win whether or not it is White&#x27;s move?</p><details><summary>show answer</summary><p>A pawn on the fifth rank has six key squares, the three in front of it on the sixth rank and the three on the seventh. White&#x27;s king already stands on one of them, and from a key square the pawn promotes whoever is to move.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Pushing the pawn too early.</strong> The pawn runs ahead of its king and the defender blocks it. In these endings, the king leads and the pawn follows.</li><li><strong>Forgetting stalemate.</strong> With the pawn on the 7th rank, a careless king move can leave the defender no legal move. Near the end, check before each move that the defending king can still move.</li><li><strong>Defending from the side instead of the front.</strong> The attacking king walks onto a key square. Stand in front of the pawn and keep the opposition.</li></ul>
+<ul><li>Pushing the pawn first. The pawn gets ahead of its king, the defender stands in front of it, and the key squares can no longer be reached. King first, pawn after.</li><li>Stepping to the side as the defender. <code>3... Kd8</code> in the example loses and <code>3... Ke8</code> draws. Go straight back, so you can face the attacking king on either side.</li><li>Forgetting stalemate with the pawn on the seventh rank. If the pawn reaches the seventh with check, it is usually a draw. Arrange to reach it without check.</li><li>Counting the race move by move. Draw the square of the pawn and see whether the king is in it. Remember a pawn on its second rank counts as on its third.</li><li>Exchanging the last pieces without asking this lesson&#x27;s question. A pawn ahead with the king unable to reach a key square is a draw.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>With king and pawn against king the result is known exactly, and it turns on whether the attacking king reaches a key square.</li><li>Key squares are the three squares two ranks in front of a pawn on its second to fourth rank; a king on one wins whoever is to move.</li><li>The opposition, kings facing with the other side to move, is how a king forces its way to a key square or keeps the other out.</li><li>A pawn running alone is judged by its square: a king inside it, or able to step in, catches the pawn.</li><li>An a-pawn or h-pawn does not win against a king in the corner.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn how to look back at your own games and learn from them.</p><button class="finish" data-id="chess-endgame-basics" data-after="chess-pawn-structure"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the endings that come up most often, a rook and pawn against a rook, and the two positions that decide almost all of them.</p><button class="finish" data-id="chess-endgame-basics" data-after="chess-planning"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

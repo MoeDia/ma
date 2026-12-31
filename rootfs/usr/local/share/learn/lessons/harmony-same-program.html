@@ -2,45 +2,185 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, one program in five languages</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 20 min</p><h1>Harmony, one program in five languages</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which layer owns the pipe between echo and wc? <span class="from">· <a href="harmony-stack-map.html">Harmony, one map of the whole stack</a></span></p><details><summary>show answer</summary><p>The kernel.</p></details></div><div class="quiz"><p>After an agent&#x27;s turn you run <code>git restore .</code> to throw its work away, and <code>git status</code> still lists a file with <code>??</code>. Why is it still there, and what removes it? <span class="from">· <a href="agents-rewind.html">Undo, and what it cannot take back</a></span></p><details><summary>show answer</summary><p><code>git restore</code> puts tracked files back to their committed content. A file the agent newly made is untracked: it is in no commit, so git has nothing to restore it to and leaves it. <code>git clean -n</code> lists such files and <code>git clean -f</code> removes them.</p></details></div><div class="quiz"><p>A git history has a commit that holds only a new test, which fails, and the code that makes it pass comes in the next commit. What is the cost of saving it that way? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>The project does not run at that commit. Anyone who visits it meets a failure that is no bug, and <code>git bisect run</code>, which tests commits by a command&#x27;s exit code, can be sent the wrong way. Commit the test together with the code that makes it pass.</p></details></div><h2 id="idea">idea</h2>
-<p>A program cannot touch the screen or a file by itself. It asks the kernel, and such a request is a system call.</p>
-<p class="term"><dfn>syscall</dfn> a system call: a request a program makes to the kernel, such as write or openat</p>
-<p class="term"><dfn>strace</dfn> a tool that prints every system call another program makes</p>
-<p class="term"><dfn>descriptor</dfn> a file descriptor: the small number the kernel gives an open file; 0 is input, 1 output, 2 errors</p>
-<p>strace shows each call as its name, the arguments in brackets, and the kernel&#x27;s answer after the equals sign. <code>write(1, &quot;hi\n&quot;, 3) = 3</code> says: write to file descriptor 1, the standard output, these 3 bytes (h, i and a newline). The kernel answers 3: all three written.</p>
-<p>The same one line, hi, in five languages:</p>
-<ul><li>C: <code>puts(&quot;hi&quot;)</code> in <code>hi.c</code>, built with gcc.</li><li>Rust: <code>println!(&quot;hi&quot;)</code> in <code>hi.rs</code>, built with rustc.</li><li>Python: <code>print(&quot;hi&quot;)</code> in <code>hi.py</code>, run by python3.</li><li>Lua: <code>print(&quot;hi&quot;)</code> in <code>hi.lua</code>, run by lua.</li><li>Bash: <code>echo hi</code> in <code>hi.sh</code>, run by bash.</li></ul>
-<p>Five spellings. Run strace on each, and the same line shows in every one: <code>write(1, &quot;hi\n&quot;, 3)</code>. The languages differ in the work around it. C and Rust are compiled, so the work is in your own program, and they make few calls. Python, Lua and Bash text is run by a program, which loads its own libraries and reads your file first, so they make many more.</p>
-<p>strace is not installed on this PC. <code>sudo xbps-install -S strace</code> adds it for this lesson, and <code>sudo xbps-remove strace</code> takes it away again.</p>
+<main><article><p class="label">projects · 28 min</p><h1>Harmony, one program in five languages</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Linux, a Python program, a Rust program and a Bash script each print a line. What do the three have in common at the moment the line leaves the process? <span class="from">· <a href="harmony-stack-map.html">Harmony, one map of the whole stack</a></span></p><details><summary>show answer</summary><p>Each ends in the same system call, <code>write</code> to place 1, made through libc. <code>python3</code> and bash are programs in machine code that make the call for the text they read; the Rust program makes it itself. The kernel sees only a descriptor and bytes, never the language.</p></details></div><div class="quiz"><p>After an agent&#x27;s turn you run <code>git restore .</code> to throw its work away, and <code>git status</code> still lists a file with <code>??</code>. Why is it still there, and what removes it? <span class="from">· <a href="agents-rewind.html">Undo, and what it cannot take back</a></span></p><details><summary>show answer</summary><p><code>git restore</code> puts tracked files back to their committed content. A file the agent newly made is untracked: it is in no commit, so git has nothing to restore it to and leaves it. <code>git clean -n</code> lists such files and <code>git clean -f</code> removes them.</p></details></div><div class="quiz"><p>A git history has a commit that holds only a new test, which fails, and the code that makes it pass comes in the next commit. What is the cost of saving it that way? <span class="from">· <a href="proj-captures.html">The captures project, told in commits</a></span></p><details><summary>show answer</summary><p>The project does not run at that commit. Anyone who visits it meets a failure that is no bug, and <code>git bisect run</code>, which tests commits by a command&#x27;s exit code, can be sent the wrong way. Commit the test together with the code that makes it pass.</p></details></div><h2 id="idea">idea</h2>
+<p>The map says that every language ends in the same system calls. If that were the whole story, the choice of language would not matter. It does matter, and the problem of this lesson is to see where: what does each language do between your text and the door?</p>
+<p>You can measure that with tools you already have. <code>strace</code> counts the trips through the door. <code>time</code> gives the seconds, split into <code>user</code>, the program&#x27;s own work, and <code>sys</code>, the kernel&#x27;s work for it. <code>ls -l</code> gives the size of a file. So write one program five times and measure each.</p>
+<p>The five differ in who does the work, and when.</p>
+<ul><li><strong>C and Rust</strong> are translated once, before the run, by <code>gcc</code> and <code>rustc</code>. What starts is machine code that does only what you wrote.</li><li><strong>Python, Lua and Bash</strong> are text. What starts is <code>python3</code>, <code>lua</code> or <code>bash</code>, and that program reads your file and acts it out. Each of the three does this differently, and it shows.</li></ul>
+<p class="term"><dfn>start-up cost</dfn> the work a program does before the first line of your code runs: the loader maps its libraries, and an interpreter also prepares itself and reads your file. It is paid again on every run.</p>
+<p class="term"><dfn>cost per step</dfn> the work one small step of your code takes while it runs, such as one addition or one round of a loop. It is paid once for every round.</p>
+<p>These two costs are separate, and a language can be good at one and poor at the other. A program that prints one line and ends is all start-up. A loop of three million rounds is all steps. So the lesson measures two programs: <code>hi</code>, which prints two letters, and <code>sum</code>, which adds three million small numbers.</p>
+<p>One rule to predict with: work that is decided before the run costs nothing during the run. The compiler knows that <code>total</code> is a 64-bit number and puts it in a register. An interpreter finds out what <code>total</code> is each time it meets the name.</p>
 <h2 id="example">example</h2>
-<p>A C program prints hi, and strace shows it asking the kernel to write.</p>
+<p>In <code>~/code/harmony</code>, make the five spellings of <code>hi</code>. <code>hi.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    puts(&quot;hi&quot;);
+    return 0;
+}</pre></figure>
+<p><code>hi.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    println!(&quot;hi&quot;);
+}</pre></figure>
+<p><code>hi.py</code> and <code>hi.lua</code> both hold the one line <code>print(&quot;hi&quot;)</code>, and <code>hi.sh</code> holds <code>echo hi</code>. Build the two that need it, optimised, without the checkers:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/harmony
-printf &#x27;#include &lt;stdio.h&gt;\nint main(void){puts(&quot;hi&quot;);return 0;}\n&#x27; &gt; hi.c
-gcc -o hi_c hi.c
-strace -e trace=write ./hi_c &gt; /dev/null</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>write(1, &quot;hi\n&quot;, 3)                     = 3
-+++ exited with 0 +++</pre></figure>
-<p>The program&#x27;s own hi went to <code>/dev/null</code>, where bytes vanish. strace writes to the error stream, so its lines still reach the screen.</p>
+gcc -std=c23 -Wall -Wextra -Werror -O2 -o hi_c hi.c
+rustc -O -o hi_rs hi.rs</pre></figure>
+<p>Now trace all five with one script, <code>calls.sh</code>. <code>$cmd</code> stands without quotes on purpose, so that bash splits <code>lua hi.lua</code> into a command and its argument:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+for cmd in ./hi_c ./hi_rs &quot;lua hi.lua&quot; &quot;bash hi.sh&quot; &quot;python3 hi.py&quot;; do
+    strace -o trace.txt $cmd &gt; /dev/null
+    echo &quot;$(wc -l &lt; trace.txt) lines: $cmd&quot;
+    grep &#x27;write(1&#x27; trace.txt
+done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>37 lines: ./hi_c
+write(1, &quot;hi\n&quot;, 3)                     = 3
+63 lines: ./hi_rs
+write(1, &quot;hi\n&quot;, 3)                     = 3
+72 lines: lua hi.lua
+write(1, &quot;hi\n&quot;, 3)                     = 3
+161 lines: bash hi.sh
+write(1, &quot;hi\n&quot;, 3)                     = 3
+349 lines: python3 hi.py
+write(1, &quot;hi\n&quot;, 3)                     = 3</pre></figure>
+<p>The line that does the job is the same five times, letter for letter. The kernel cannot tell the five apart by it. Everything else is start-up: 36 lines for C and 348 for Python. The counts differ a little from PC to PC.</p>
+<p>Time the start-up. One run is too short to measure, so <code>start.sh</code> runs each a hundred times:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+for cmd in ./hi_c ./hi_rs &quot;lua hi.lua&quot; &quot;bash hi.sh&quot; &quot;python3 hi.py&quot;; do
+    echo &quot;100 times: $cmd&quot;
+    time (for n in {1..100}; do $cmd; done &gt; /dev/null)
+done</pre></figure>
+<p>Here each label is put beside its <code>real</code> line, from the PC this was written on. Your times will differ; the order should not:</p>
+<figure class="code"><figcaption>output</figcaption><pre>100 times: ./hi_c          real    0m0.015s
+100 times: ./hi_rs         real    0m0.020s
+100 times: lua hi.lua      real    0m0.035s
+100 times: bash hi.sh      real    0m0.089s
+100 times: python3 hi.py   real    0m0.608s</pre></figure>
+<p>One start of <code>python3</code> costs about 6 thousandths of a second here, forty times a start of the C program. You would never notice it once. A script that starts <code>python3</code> a thousand times in a loop spends six seconds on start-up alone.</p>
+<p>Now the case that surprises. The second program adds up <code>i % 7</code> for <code>i</code> from 1 to 3 000 000. In Bash, as <code>sum.sh</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>total=0
+i=1
+while [ &quot;$i&quot; -le 3000000 ]; do
+    total=$((total + i % 7))
+    i=$((i + 1))
+done
+echo &quot;$total&quot;</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>time bash sum.sh
+strace -c -o count.txt bash sum.sh
+tail -n 1 count.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>8999997
+
+real    0m6.132s
+user    0m6.122s
+sys     0m0.001s
+8999997
+100.00    0.000000           0       158        18 total</pre></figure>
+<p>Six seconds, and 158 system calls: about as many as <code>hi.sh</code> made. Three million rounds did not go through the door once. All the time is <code>user</code>. A slow program is not always one that asks the kernel a lot; this one is slow entirely inside bash.</p>
+<h2 id="deeper">deeper</h2>
+<p>The exercise builds <code>sum</code> in the other four languages. These are all the numbers from the PC this was written on:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>           hi: lines   100 starts   sum: 3 million   file you run
+           of strace                rounds
+ C             37       0.015 s        0.002 s       20 352 bytes
+ Rust          63       0.020 s        0.002 s      445 512 bytes
+ Lua           72       0.035 s        0.011 s       12 bytes of text
+ Bash         161       0.089 s        6.1 s          8 bytes of text
+ Python       349       0.608 s        0.15 s        12 bytes of text</pre></figure>
+<p>Each column has its own reason.</p>
+<p><strong>Lines of strace.</strong> C&#x27;s 37 are the loader mapping libc. Rust adds its own preparation: places to handle signals and a guard for the stack, so that an overflow ends in a clear message. <code>lua</code> opens six files, one of them yours. <code>bash</code> reads tables for the character set and looks for its messages in your language. <code>python3</code> makes 27 <code>openat</code> calls: its own large library, the same tables, the folders of its modules, and the first modules written in Python, which it loads before your first line.</p>
+<p><strong>Round of the loop.</strong> In C and Rust one round is a few instructions on registers, as the lesson on assembly showed. Python runs bytecode: for each small step it looks at what kind of value <code>total</code> is, finds the addition for that kind, and makes a new object for the answer. Lua also runs bytecode, but its numbers are plain values, not objects on the heap, so a round is short. Bash has no bytecode and no numbers. Its variables are text: each round turns <code>&quot;8999990&quot;</code> into a number, adds, and turns the answer back into text.</p>
+<p><strong>Size.</strong> The Rust file is twenty times the C file because Rust&#x27;s standard library is copied into every executable, while C&#x27;s stays in the shared <code>libc.so.6</code>. The three texts are tiny, but they cannot run without their program: <code>lua</code> is 285 thousand bytes, <code>bash</code> 1.5 million, and <code>python3</code> loads a library of 5.8 million.</p>
+<p>This is the buffer of the lesson on system calls seen from further away. There a million trips through the door were the cost. Here it is a million trips through an interpreter.</p>
+<p>Where the simple story ends: the order in the table belongs to this loop, not to the languages for ever. A Python program that spends its time inside <code>sorted</code> or <code>json.load</code> is running C, because those are built into <code>python3</code> as machine code. And a Bash script that spends its time inside <code>sort</code> and <code>grep</code> is running C too. A language is slow only for the work done in it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Make the other four programs and trace each one. Then count all their calls.</p>
-<p>In <code>~/code/harmony</code>, type each line and press <code>Enter</code>:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;fn main(){println!(&quot;hi&quot;);}\n&#x27; &gt; hi.rs
-printf &#x27;print(&quot;hi&quot;)\n&#x27; &gt; hi.py
-printf &#x27;print(&quot;hi&quot;)\n&#x27; &gt; hi.lua
-printf &#x27;echo hi\n&#x27; &gt; hi.sh
-rustc -o hi_rs hi.rs</pre></figure>
-<p>Predict which part of strace&#x27;s lines will be the same. Then run <code>strace -e trace=write ./hi_rs &gt; /dev/null</code>, and the same with <code>python3 hi.py</code>, <code>lua hi.lua</code> and <code>bash hi.sh</code> in place of <code>./hi_rs</code>.</p>
-<p>Last, <code>strace -c ./hi_c &gt; /dev/null</code> prints a table whose last row is the total number of calls. Predict which of the five makes the most, then count them all.</p>
-<details class="hint"><summary>show hint</summary><pre>gcc and rustc say nothing when all is well. &quot;No such file&quot; means a build line was skipped.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>All five show the same line, letter for letter: write(1, &quot;hi\n&quot;, 3) = 3.
-In the counts, C makes the fewest calls and Python the most, many times as many as C. python3 loads its own libraries and reads hi.py before it prints. The exact numbers depend on the versions on this PC.</pre></details>
+<p>Work in <code>~/code/harmony</code>. Each step asks for a guess before the run.</p>
+<ol><li>Write <code>sum.c</code>, <code>sum.rs</code>, <code>sum.py</code> and <code>sum.lua</code>: the same sum as <code>sum.sh</code>, printing 8999997. Use <code>long</code> in C and <code>i64</code> in Rust for the total. In Lua a counting loop is <code>for i = 1, 3000000 do ... end</code>. Build the C and Rust ones as you built <code>hi_c</code> and <code>hi_rs</code>.</li><li>Predict the order of the four from fastest to slowest, then <code>time</code> each one.</li><li>Predict the number in the last line of <code>strace -c -o count.txt python3 sum.py</code>, knowing that tracing <code>hi.py</code> gave 349 lines. Look with <code>tail -n 1 count.txt</code>.</li><li>Change one thing and predict again: in <code>sum.rs</code> make the limit <code>300_000_000</code>, build it once with <code>rustc -O -o big sum.rs</code> and once with <code>rustc -o big_plain sum.rs</code>. How do the two times compare, and which earlier lesson named the reason?</li><li>From your numbers, work out how long <code>sum.py</code> would take for 300 million rounds, without running it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, C&#x27;s loop is for (long i = 1; i &lt;= 3000000; i++), and
+Rust&#x27;s is for i in 1..=3_000_000. For step 3, ask whether adding
+numbers needs the kernel. For step 4, rustc without -O leaves a
+test in after every addition.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. sum.c:
+
+   #include &lt;stdio.h&gt;
+
+   int main(void)
+   {
+       long total = 0;
+       for (long i = 1; i &lt;= 3000000; i++) {
+           total += i % 7;
+       }
+       printf(&quot;%ld\n&quot;, total);
+       return 0;
+   }
+
+   sum.rs:
+
+   fn main() {
+       let mut total: i64 = 0;
+       for i in 1..=3_000_000 {
+           total += i % 7;
+       }
+       println!(&quot;{total}&quot;);
+   }
+
+   sum.py:
+
+   total = 0
+   for i in range(1, 3_000_001):
+       total += i % 7
+   print(total)
+
+   sum.lua:
+
+   local total = 0
+   for i = 1, 3000000 do
+       total = total + i % 7
+   end
+   print(total)
+
+   gcc -std=c23 -Wall -Wextra -Werror -O2 -o sum_c sum.c
+   rustc -O -o sum_rs sum.rs
+
+2. On the PC this was written on, the real lines were:
+
+   ./sum_c          0m0.002s
+   ./sum_rs         0m0.002s
+   lua sum.lua      0m0.011s
+   python3 sum.py   0m0.152s
+
+   C and Rust cannot be told apart: both are too short for time
+   to measure well. Lua is a few times slower, Python about a
+   hundred times, and Bash, at 6 seconds, some thousands of times.
+
+3. About 348, the same as for hi.py. The loop works on Python&#x27;s
+   own memory and never asks the kernel for anything. All the
+   calls are start-up and the one write.
+
+4. big:        real 0m0.154s
+   big_plain:  real 0m0.584s
+
+   About four times slower. Without -O, rustc keeps every value
+   in memory and tests each addition for overflow, as the lesson
+   on the first Rust program said. It is the difference between
+   cargo build and cargo build --release.
+
+5. A hundred times the rounds takes a hundred times as long:
+   about 15 seconds for Python on this PC, against 0.15 seconds
+   for the optimised Rust. Start-up no longer counts at that
+   size; the cost per step is everything.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does write(1, &quot;hi\n&quot;, 3) = 3 mean?</p><details><summary>show answer</summary><p>Write 3 bytes to the standard output; the kernel wrote all 3.</p></details></div>
-<div class="quiz"><p>Which of the five languages end in the same write call?</p><details><summary>show answer</summary><p>All of them.</p></details></div>
-<div class="quiz"><p>Why does Python make far more calls than C before it prints?</p><details><summary>show answer</summary><p>python3 loads its libraries and reads the script first.</p></details></div>
+<div class="quiz"><p>A C program, a Python script and a Bash script each print the two letters hi. Under strace the C program shows about 37 lines and the Python script about 350, yet one line is the same in all three. Which line, and what are the others?</p><details><summary>show answer</summary><p><code>write(1, &quot;hi\n&quot;, 3) = 3</code> is the same: the one request that does the job. The others are start-up. For C that is the loader mapping libc. <code>python3</code> also opens and reads dozens of its own library files and then the script before the first line of it runs.</p></details></div>
+<div class="quiz"><p>A Bash loop that adds numbers three million times runs for six seconds, yet <code>strace -c</code> counts no more system calls than for a script that prints one word. Where does the time go?</p><details><summary>show answer</summary><p>Into bash itself, in user space. Each round bash reads the text of its variables, turns it into numbers, adds, and turns the result back into text. None of that needs the kernel, so <code>time</code> shows it all as <code>user</code> and almost nothing as <code>sys</code>.</p></details></div>
+<div class="quiz"><p>Why does one round of a loop that adds two numbers take about a hundred times longer in Python than in C built with <code>-O2</code>?</p><details><summary>show answer</summary><p>The C compiler decided before the run that the values are 64-bit numbers and keeps them in registers, so a round is a few instructions. Python decides during the run: each step of bytecode checks what kind of value it has, finds the right addition, and makes a new object for the result.</p></details></div>
+<div class="quiz"><p>A Rust program that prints one line is about 445 000 bytes on the disk, and the same program in C is about 20 000. Both use libc. Why the difference?</p><details><summary>show answer</summary><p>Rust&#x27;s standard library is copied into every executable it builds, while a C program only records the names it needs from the shared file <code>libc.so.6</code>, which is mapped at start. The C file is small because most of its code is in a file that every program shares.</p></details></div>
+<div class="quiz"><p>A script calls <code>python3 tool.py</code> once for each of 2000 files, and each call does very little work. It takes 12 seconds. What is the time spent on, and how would you cut it?</p><details><summary>show answer</summary><p>On start-up: each start of <code>python3</code> costs several thousandths of a second for loading its libraries and reading the script, paid 2000 times. Start <code>python3</code> once and loop over the files inside the script, so the start-up is paid once.</p></details></div>
+<div class="quiz"><p>A Python program spends nearly all its time in one call, <code>sorted(lines)</code>, on a million lines. Would rewriting the program in C make it a hundred times faster, as it would for a loop written in Python?</p><details><summary>show answer</summary><p>No. <code>sorted</code> is built into <code>python3</code> as machine code written in C, so the sorting already runs at C&#x27;s speed. Python is slow only for the steps Python itself acts out. A rewrite gains little where the time is spent inside such built-in functions.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Thinking the language decides what the kernel sees: the kernel sees system calls, whoever made them.</li><li>Reading strace&#x27;s lines as the program&#x27;s output: strace prints on the error stream, the program on the output stream. Send the program&#x27;s output to <code>/dev/null</code> to tell them apart.</li><li>Forgetting <code>-f</code> for a script that starts other programs: strace then shows only the script&#x27;s own calls. Add <code>-f</code> to follow the children.</li></ul>
+<ul><li>Timing a program under strace. The tracing takes most of the time. Count with <code>strace -c</code>, time with <code>time</code>, in separate runs.</li><li>Measuring the plain build. <code>gcc</code> without <code>-O2</code> and <code>rustc</code> without <code>-O</code> make slow code with tests left in, and the comparison says nothing about the language.</li><li>Reading one short <code>time</code> as a fact. Under a hundredth of a second the number is mostly noise. Run the thing a hundred times, or make the job bigger.</li><li>Concluding that Bash is slow at everything. Its loop is slow; starting <code>sort</code> on a million lines is not, because the work is then done in <code>sort</code>.</li><li>Quoting <code>&quot;$cmd&quot;</code> in the measuring loop. bash then looks for one program whose name is <code>lua hi.lua</code>, with the space in it, and finds none. Here the splitting is wanted.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>All five languages end in the same <code>write</code> call; they differ in the work done before it and around it.</li><li>Start-up cost is paid once a run: a few dozen system calls for C, a few hundred for Python.</li><li>Cost per step is paid every round: a few instructions in C and Rust, an interpreter&#x27;s work in Lua and Python, text handling in Bash.</li><li>Slow does not have to mean system calls: a loop can spend all its time in user space, and <code>time</code> shows which.</li><li>A language is slow only for the work done in it; built-in functions and the programs a script starts run as machine code.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, data between programs: the bytes under text, UTF-8 and JSON.</p><button class="finish" data-id="harmony-same-program" data-after="harmony-stack-map"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, data between programs: the same list handed over through a pipe, a file, JSON, a socket and a database, and what each way keeps and costs.</p><button class="finish" data-id="harmony-same-program" data-after="harmony-stack-map"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

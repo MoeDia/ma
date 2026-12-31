@@ -2,28 +2,122 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pawn structure basics</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 20 min</p><h1>Pawn structure basics</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which four squares make up the centre? <span class="from">· <a href="chess-opening-principles.html">Opening principles</a></span></p><details><summary>show answer</summary><p>d4, d5, e4 and e5.</p></details></div><div class="quiz"><p>In the chess ending king and queen against king, why is the queen placed a knight&#x27;s jump from the enemy king? <span class="from">· <a href="chess-basic-mates.html">Mate with king and queen, king and rook</a></span></p><details><summary>show answer</summary><p>A knight&#x27;s jump is on none of the queen&#x27;s lines, so she gives no check and the king cannot attack her, and from there she takes five of its eight squares. The three left all lead away from her, so the king is driven towards the edge without the help of her own king.</p></details></div><div class="quiz"><p>In Claude Code you rewind only the files to an earlier point and keep the conversation. Why can the next answers of the model be confused? <span class="from">· <a href="agents-rewind.html">Undo, and what it cannot take back</a></span></p><details><summary>show answer</summary><p>The context still holds the tool calls and results that say the edits were made. The files on the disk say otherwise, and the model knows a file only through what is in its context. Say that the files were put back, have them read again, or rewind the conversation too.</p></details></div><h2 id="idea">idea</h2>
-<p>Pawns cannot move backwards, so every pawn move changes the position for good. The pattern the pawns make, the <strong>pawn structure</strong>, often decides where the pieces belong and who stands better in the endgame. A few words describe most of it:</p>
-<ul><li><strong>Pawn island:</strong> a group of pawns on neighbouring files, with no pawns of the same colour on the files beside the group. Fewer islands is usually better: pawns in one group can defend each other.</li><li><strong>Isolated pawn:</strong> a pawn with no pawn of its own colour on either neighbouring file. No pawn can ever defend it, so it needs pieces to guard it, and the square in front of it is a good home for an enemy piece.</li><li><strong>Doubled pawns:</strong> two pawns of one colour on the same file. The front one blocks the back one, and they cannot defend each other.</li><li><strong>Backward pawn:</strong> a pawn whose neighbours have moved further forward, so it cannot be defended by a pawn, and the square in front of it is controlled by the enemy.</li><li><strong>Passed pawn:</strong> a pawn with no enemy pawn in front of it on its own file or on either neighbouring file. Only pieces can stop it from promoting. Passed pawns grow stronger as the endgame nears.</li><li><strong>Pawn chain:</strong> pawns on a diagonal, each defending the next, such as d4 and e5 for White. The front pawns are protected; the base of the chain is the point to attack.</li></ul>
-<p>None of these is good or bad in itself. An isolated pawn can give space and open lines; doubled pawns can open a file for a rook. But they are the first things to look at when you judge a position.</p>
+<main><article><p class="label">chess · 25 min</p><h1>Pawn structure basics</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a chess opening, why is moving the same piece twice usually a mistake? <span class="from">· <a href="chess-opening-principles.html">Opening principles</a></span></p><details><summary>show answer</summary><p>Each turn is one unit of time, a tempo, and the opening is a race to bring pieces out. A second move by a piece that is already out develops nothing, so the opponent gets a new piece into play for free. It is right only when the move wins something or stops a threat.</p></details></div><div class="quiz"><p>A chess knight is pinned to its king by a bishop, and a pawn now attacks the knight. Why can the knight usually not be saved? <span class="from">· <a href="chess-pins.html">Pins</a></span></p><details><summary>show answer</summary><p>Saving it takes two moves: one to end the pin, by moving the king or blocking the line, and one to move the knight away. The defender has one move before the pawn captures. A pinned piece cannot run, so a second attack on it wins it.</p></details></div><div class="quiz"><p>In a diff from a coding agent you see a call to a library function you have never heard of. The code reads naturally. Why should you look the name up, and how? <span class="from">· <a href="agents-verify.html">Reading an agent&#x27;s work: the summary is a claim</a></span></p><details><summary>show answer</summary><p>A model writes likely text, and a function name that ought to exist is as likely as one that does, so invented names look exactly like real ones. Ask the library itself, for example with <code>dir()</code> on the module or its documentation, and run one real call. A test that never reaches the line will not show the fault.</p></details></div><h2 id="idea">idea</h2>
+<p>A knight that went to a bad square can come back next move. A pawn cannot. Pawns move only forwards, so every pawn move is final, and every pawn capture moves a pawn to another file for good. Pieces come and go around the pawns, and the pawns stay. That makes them the part of a position you can read and plan from.</p>
+<p class="term"><dfn>pawn structure</dfn> the squares the pawns of both sides stand on. It changes only by a pawn move or a capture, and never back.</p>
+<p>The reason structure matters is the counting from the lesson on removing the guard. A pawn is the cheapest guard there is: whatever a pawn guards cannot be taken by a piece without loss. But a pawn guards only the two squares diagonally in front of it. Each time it steps forward it stops guarding two squares, and it will never guard them again. The words of this lesson all describe what the pawns can and cannot guard.</p>
+<p class="term"><dfn>pawn island</dfn> a group of pawns of one colour on files next to each other, with no pawn of that colour on the files beside the group. Pawns inside an island can guard each other. Islands cannot help each other.</p>
+<p class="term"><dfn>isolated pawn</dfn> a pawn with no pawn of its colour on either neighbouring file. No pawn can ever guard it, so pieces must.</p>
+<p class="term"><dfn>doubled pawns</dfn> two pawns of one colour on one file. They cannot guard each other, and the front one blocks the back one.</p>
+<p class="term"><dfn>passed pawn</dfn> a pawn with no enemy pawn in front of it on its own file or on the two neighbouring files. No pawn can stop or capture it on its way, so a piece has to.</p>
+<p class="term"><dfn>backward pawn</dfn> a pawn whose neighbours have all gone further forward, and which cannot follow because an enemy pawn attacks the square in front of it. Nothing can guard it from behind.</p>
+<p class="term"><dfn>hole</dfn> a square that no pawn of yours can ever guard again, because the pawns on the two neighbouring files are gone or have passed it. An enemy piece on a hole cannot be driven off by a pawn.</p>
+<p>None of these is good or bad in itself. Each is a fact about guards, and the pieces decide what the fact is worth.</p>
 <h2 id="example">example</h2>
-<figure class="code"><figcaption>text</figcaption><pre>4k3/pp3ppp/8/3P4/8/8/P4PPP/4K3 w - - 0 1</pre></figure>
-<p>White&#x27;s pawns: a2, d5, f2, g2, h2. Black&#x27;s pawns: a7, b7, f7, g7, h7.</p>
-<ul><li>White has <strong>three islands</strong>: a2; d5; f2-g2-h2. Black has <strong>two</strong>: a7-b7; f7-g7-h7.</li><li>d5 is <strong>isolated</strong>: White has no pawn on the c- or e-file.</li><li>d5 is also <strong>passed</strong>: no black pawn on the c-, d- or e-file stands in front of it.</li><li>Black&#x27;s a- and b-pawns form a majority on the queenside, two against one, which can one day create a passed pawn of their own.</li></ul>
+<p>White to move. Only kings and pawns are shown, so that the structure is all there is.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . k . . .
+7  p p . . . p p p
+6  . . . . . . . .
+5  . . . P . . . .
+4  . . . . . . . .
+3  . . . . . . . .
+2  P . . . . P P P
+1  . . . . K . . .
+   a b c d e f g h
+
+4k3/pp3ppp/8/3P4/8/8/P4PPP/4K3 w - - 0 1</pre></figure>
+<p>Read it file by file.</p>
+<ul><li>Islands. White has three: a2, then d5, then f2, g2 and h2. Black has two: a7 and b7, then f7, g7 and h7.</li><li>The pawn on d5 is isolated: White has no pawn on the c-file or the e-file.</li><li>It is also passed: Black has no pawn on the c-, d- or e-file at all.</li><li>The pawn on a2 is isolated too, and not passed: a7 stands in front of it.</li><li>On the queenside Black has two pawns against one. If they advance together, one of them gets past: a majority can make a passed pawn.</li></ul>
+<p>So the same pawn on d5 is a weakness, because pieces must guard it, and a strength, because pieces must stop it. Which one counts depends on whose pieces are better placed around it.</p>
+<p>Now watch one pawn move change a structure for ever. Black is to move, and plays the e-pawn two squares.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . k .
+7  p p . . p p p p
+6  . . . p . . . .
+5  . . . . . . . .
+4  . . . . P . . .
+3  . . . . . . . .
+2  P P P . . P P P
+1  . . . . . . K .
+   a b c d e f g h
+
+6k1/pp2pppp/3p4/8/4P3/8/PPP2PPP/6K1 b - - 0 1</pre></figure>
+<p>Predict: after <code>1... e5</code>, which square has Black given up, and which black pawn has become weak?</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . k .
+7  p p . . . p p p
+6  . . . p . . . .
+5  . . . . p . . .
+4  . . . . P . . .
+3  . . . . . . . .
+2  P P P . . P P P
+1  . . . . . . K .
+   a b c d e f g h
+
+6k1/pp3ppp/3p4/4p3/4P3/8/PPP2PPP/6K1 w - e6 0 2</pre></figure>
+<p>Before the move, a black pawn on e6 could have guarded d5. Now the e-pawn has passed that rank and there is no black c-pawn, so d5 is a hole: no black pawn will ever attack a white piece that lands there. The pawn on d6 is backward. Its only neighbour stands ahead of it on e5, and if it steps to d5 the white pawn on e4 takes it. Black got something for this: the pawn on e5 guards d4 and f4 and takes those squares from White&#x27;s pieces. The move is a trade of squares, and it cannot be taken back.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each word above is a test you could write as a loop, in the way the programming lessons write a rule. For a white pawn on file f and rank r:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>passed      no black pawn on files f-1, f, f+1 on a rank above r
+isolated    no white pawn on files f-1, f+1 on any rank
+doubled     another white pawn on file f
+hole at s   no pawn of the defender on the files beside s that is
+            still behind s, seen from the defender&#x27;s side</pre></figure>
+<p>The tests explain the surprises. A pawn can be isolated and passed at once, as d5 was, because the two tests look at different colours. And &quot;passed&quot; looks at three files, not one: a pawn with a clear file in front of it is still not passed while an enemy pawn on a neighbouring file can capture it as it goes by.</p>
+<p>The files tell the rooks where to go, and they are read off the pawns in the same way.</p>
+<p class="term"><dfn>open file</dfn> a file with no pawn of either colour. A file with no pawn of yours but a pawn of the enemy is half-open for you: your rook on it looks straight at that pawn.</p>
+<p>In the second example the d-file is half-open for White and the backward pawn on d6 stands at the end of it. A weak pawn on a half-open file is the usual target of a game, because a rook can attack it from the front and no pawn can guard it. The c-file is half-open for Black in the same way.</p>
+<p>Captures explain how structures get damaged. A pawn that captures changes file, so it can leave one file empty and double the pawns on the next. That is the price to ask about before every pawn capture and before every exchange a pawn will have to take back.</p>
+<p>The simple story stops here: a weak pawn is weak only if it can be attacked. An isolated pawn in the centre often gives its owner open files and good squares for the pieces while many pieces are on the board, and becomes a burden as they are exchanged. Structure says where to look. The counting of attackers and guards says what is really there.</p>
 <h2 id="exercise">exercise</h2>
-<p>Describe the pawn structure: which pawns are doubled, how many islands each side has, and whether any pawn is passed.</p>
-<figure class="code"><figcaption>text</figcaption><pre>4k3/p1p2ppp/1p6/8/2P5/2P5/P4PPP/4K3 w - - 0 1</pre></figure>
-<details class="answer"><summary>show answer</summary><pre>Doubled: White&#x27;s c3 and c4.
-Islands: White has three (a2; c3-c4; f2-g2-h2). Black has two (a7-b6-c7; f7-g7-h7).
-Passed pawns: none. White&#x27;s c4 faces Black&#x27;s b6 and c7 ahead of it; Black&#x27;s a7 faces White&#x27;s a2; the kingside pawns face each other.
-Also isolated: White&#x27;s a2 (no white pawn on the b-file) and the doubled c-pawns (no white pawns on the b- or d-file).</pre></details>
+<p>White to move.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . k . . .
+7  p . p . . p p p
+6  . p . . . . . .
+5  . . . . . . . .
+4  . . P . . . . .
+3  . . P . . . . .
+2  P . . . . P P P
+1  . . . . K . . .
+   a b c d e f g h
+
+4k3/p1p2ppp/1p6/8/2P5/2P5/P4PPP/4K3 w - - 0 1</pre></figure>
+<ol><li>Predict, then check with the tests: how many islands has each side, which pawns are doubled, which are isolated, and is any pawn passed?</li><li>White plays <code>1. c5</code> and Black takes, <code>1... bxc5</code>. Describe both structures again. Who gained?</li><li>Change one thing. Go back to the board, and let it be Black&#x27;s move: Black plays <code>1... c5</code>. Name every square that could have been guarded by a black pawn before the move and never can be again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, a black pawn guards the two squares diagonally below
+it. Ask which squares the c-pawn could have guarded from c7 or
+from c6, and whether any other black pawn can still reach a file
+next to those squares.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. White: three islands (a2; c3 and c4; f2, g2, h2). Black: two
+   (a7, b6, c7; f7, g7, h7). Doubled: c3 and c4. Isolated: a2,
+   c3 and c4, since White has no b-pawn and no d-pawn. Passed:
+   none. Each white pawn has a black pawn in front on its own
+   file or a neighbouring one, and the same holds for Black.
+
+2. After 1. c5 bxc5 White has a2 and c3, both isolated, and is a
+   pawn down. Black has a7, then c7 and c5, then the kingside:
+   three islands, doubled and isolated c-pawns, an isolated
+   a-pawn. No pawn is passed: c3 still faces c5 and c7. White
+   gave a pawn to break Black&#x27;s healthy group into the same
+   kind of weaknesses White had. That is a real gain in
+   structure at the price of a pawn, and whether it pays is a
+   question for the pieces, which this board does not have.
+
+3. d6 and d5. From c7 the pawn guarded d6, and from c6 it could
+   have guarded d5. Black has no d-pawn and no e-pawn, so after
+   1... c5 no black pawn can ever attack those two squares:
+   both are holes. b6 and b5 lost the c-pawn as well, but the
+   a-pawn can still guard b6 from a7 and b5 from a6. In return
+   the pawn on c5 guards b4 and d4. One move, four squares
+   changed hands, none of it can be undone.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What makes a pawn passed?</p><details><summary>show answer</summary><p>No enemy pawn stands in front of it on its own file or on either neighbouring file.</p></details></div>
-<div class="quiz"><p>Why are fewer pawn islands usually better?</p><details><summary>show answer</summary><p>Pawns in one group can defend each other; every extra island is a pawn group that only pieces can defend.</p></details></div>
-<div class="quiz"><p>Where do you attack a pawn chain?</p><details><summary>show answer</summary><p>At its base, the rearmost pawn, which no pawn defends.</p></details></div>
+<div class="quiz"><p>In chess, why is the structure of the pawns treated as the lasting part of a position?</p><details><summary>show answer</summary><p>Pawns only move forwards, and a capture moves a pawn to another file for good. Every other piece can return to a square it left. So a square a pawn has stopped guarding stays unguarded by that pawn for the rest of the game.</p></details></div>
+<div class="quiz"><p>A white pawn stands on e5. The e-file in front of it is empty, but Black has a pawn on f7. Is the white pawn passed, and why?</p><details><summary>show answer</summary><p>No. A passed pawn has no enemy pawn in front of it on its own file or on either neighbouring file. The pawn on f7 can capture it when it reaches e6, or guard squares on its path, so a pawn can still stop it.</p></details></div>
+<div class="quiz"><p>Can one pawn be both isolated and passed? What does that mean for the player who owns it?</p><details><summary>show answer</summary><p>Yes. Isolated asks about pawns of its own colour on the neighbouring files, passed asks about enemy pawns in front. Such a pawn must be guarded by pieces because no pawn can guard it, and must be stopped by enemy pieces because no pawn can stop it. Its worth depends on whose pieces are better placed.</p></details></div>
+<div class="quiz"><p>In chess, what is a hole, and why does a knight like to stand on one?</p><details><summary>show answer</summary><p>A hole is a square that the defender&#x27;s pawns can never guard again, because the pawns on the neighbouring files are gone or have moved past it. A pawn is the only cheap way to drive a piece off, so a knight on a hole in the enemy&#x27;s half can stay for the rest of the game.</p></details></div>
+<div class="quiz"><p>Why is a backward pawn on a half-open file a typical target?</p><details><summary>show answer</summary><p>No pawn can guard it, because its neighbours are ahead of it, and it cannot advance because an enemy pawn attacks the square in front. On a half-open file the attacker has no pawn of its own in the way, so a rook attacks the pawn directly. Pieces must be tied to guarding it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Pushing pawns without a reason.</strong> Every push leaves squares behind that no pawn can guard again. Move a pawn for a purpose: the centre, space, opening a line, or making room for a piece.</li><li><strong>Trading into an endgame with a bad structure.</strong> Weak pawns matter most when the pieces are gone. Before trading pieces, compare the pawn structures.</li><li><strong>Ignoring a passed pawn.</strong> It can cost a whole piece late in the game. Block it early, ideally with a knight or bishop on the square in front.</li></ul>
+<ul><li>Pushing a pawn because no other move comes to mind. The two squares it guarded are given up for ever. Before a pawn move, name the squares it stops guarding and who can use them.</li><li>Capturing with a pawn without looking at the files. The capture can leave an isolated pawn or doubled pawns behind. Ask what the structure is after the pawn has changed file.</li><li>Calling a pawn weak without counting. An isolated pawn that nothing can attack costs nothing. Count its attackers and guards before you spend moves on it.</li><li>Leaving an enemy passed pawn free to walk. Only a piece can stop it, and the further it goes the more that piece is tied down. Put a piece on the square in front of it early.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Pawns never go back, so the squares they stop guarding stay given up.</li><li>Isolated, doubled and backward pawns are pawns that no pawn can guard; a passed pawn is one that no pawn can stop.</li><li>A hole is a square the defender&#x27;s pawns can never attack again, and a piece can live there.</li><li>Open and half-open files are read off the pawns and tell the rooks where to stand.</li><li>Structure shows where to look; counting attackers and guards shows what it is worth.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn the first endgame ideas: the opposition and key squares in king and pawn endings.</p><button class="finish" data-id="chess-pawn-structure" data-after="chess-opening-principles"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: how to choose a move when nothing can be won by force, by asking which of your pieces is worst and what the pawns offer as a target.</p><button class="finish" data-id="chess-pawn-structure" data-after="chess-opening-principles"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

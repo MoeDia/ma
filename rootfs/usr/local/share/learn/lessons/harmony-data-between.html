@@ -2,42 +2,135 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, data between programs</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 15 min</p><h1>Harmony, data between programs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does write(1, &quot;hi\n&quot;, 3) = 3 mean? <span class="from">· <a href="harmony-same-program.html">Harmony, one program in five languages</a></span></p><details><summary>show answer</summary><p>Write 3 bytes to the standard output; the kernel wrote all 3.</p></details></div><div class="quiz"><p>A model is right at each step of a job four times in five, and a job has twenty steps with no check in between. Why is the job almost never right, and what changes that more than a better model? <span class="from">· <a href="agents-models.html">Model, effort and the usage limit</a></span></p><details><summary>show answer</summary><p>Every step must be right, so the chances multiply: 0.8 twenty times over is about one in ninety. Errors grow with the length of the job. A check after each step, such as a test the agent runs in its loop, lets a wrong step be seen and redone at once, so one slip no longer spoils the run. Shorter jobs help for the same reason.</p></details></div><div class="quiz"><p>A script tests a README by cloning the project into a temporary folder and running the README&#x27;s commands there. You correct a wrong command in the README, save the file, and the script still fails. Why? <span class="from">· <a href="proj-bookshelf.html">The bookshelf project and its README</a></span></p><details><summary>show answer</summary><p>A clone copies commits, and the corrected file is only in the working tree. The script tests what the last commit holds, which is what a visitor would get. Commit the correction and it passes.</p></details></div><h2 id="idea">idea</h2>
-<p>Programs hand each other bytes, and nothing else. Text is an agreement about which numbers mean which letters.</p>
-<p class="term"><dfn>byte</dfn> 8 bits: one small number from 0 to 255; memory and files are rows of them</p>
-<p class="term"><dfn>UTF-8</dfn> the usual way to store text as bytes on Linux: one to four bytes for each character</p>
-<p>In <code>café</code>, the c, a and f are one byte each: 63, 61, 66 in hex. The é takes two: c3 a9. Read with another agreement, the same two bytes show as Ã©. So bytes and letters are counted apart: <code>wc -c</code> counts bytes, <code>wc -m</code> counts characters.</p>
-<p>On one PC, bytes travel three ways. A pipe: one program&#x27;s output is the next one&#x27;s input, and the kernel carries it. A file: one program writes, another reads later. An exit code: one number, saying whether it worked.</p>
-<p class="term"><dfn>exit code</dfn> the number a command ends with: 0 when it worked, 1 to 255 when it did not; $? shows the last one</p>
-<p>JSON is the shape many programs share for data with parts.</p>
-<p class="term"><dfn>JSON</dfn> text with a fixed shape for data: braces for things, brackets for lists, quotes around words</p>
-<p>One program writes <code>{&quot;name&quot;:&quot;mochi&quot;,&quot;age&quot;:3}</code>. Another, in any language, reads it and takes out <code>name</code>. Bash is the glue: it starts the programs, joins them with pipes and reads their exit codes.</p>
-<p>In a pipe, <code>$?</code> holds only the last program&#x27;s code. The others are in <code>${PIPESTATUS[@]}</code>.</p>
+<main><article><p class="label">projects · 28 min</p><h1>Harmony, data between programs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C program, a Python script and a Bash script each print the two letters hi. Under strace the C program shows about 37 lines and the Python script about 350, yet one line is the same in all three. Which line, and what are the others? <span class="from">· <a href="harmony-same-program.html">Harmony, one program in five languages</a></span></p><details><summary>show answer</summary><p><code>write(1, &quot;hi\n&quot;, 3) = 3</code> is the same: the one request that does the job. The others are start-up. For C that is the loader mapping libc. <code>python3</code> also opens and reads dozens of its own library files and then the script before the first line of it runs.</p></details></div><div class="quiz"><p>A model is right at each step of a job four times in five, and a job has twenty steps with no check in between. Why is the job almost never right, and what changes that more than a better model? <span class="from">· <a href="agents-models.html">Model, effort and the usage limit</a></span></p><details><summary>show answer</summary><p>Every step must be right, so the chances multiply: 0.8 twenty times over is about one in ninety. Errors grow with the length of the job. A check after each step, such as a test the agent runs in its loop, lets a wrong step be seen and redone at once, so one slip no longer spoils the run. Shorter jobs help for the same reason.</p></details></div><div class="quiz"><p>A script tests a README by cloning the project into a temporary folder and running the README&#x27;s commands there. You correct a wrong command in the README, save the file, and the script still fails. Why? <span class="from">· <a href="proj-bookshelf.html">The bookshelf project and its README</a></span></p><details><summary>show answer</summary><p>A clone copies commits, and the corrected file is only in the working tree. The script tests what the last commit holds, which is what a visitor would get. Commit the correction and it passes.</p></details></div><h2 id="idea">idea</h2>
+<p>The map has one kind of line that goes across: bytes from one program to another, through something the kernel keeps. You have used four such things in four different tracks: a pipe in Bash, a file in Python, a socket, and a database. The problem of this lesson is how to choose between them, and what the two programs must agree on before the bytes mean anything.</p>
+<p>Two questions are hidden in &quot;how do I pass the data&quot;, and they have separate answers.</p>
+<p class="term"><dfn>channel</dfn> the thing the bytes travel through: a pipe, a file or a socket. It decides who can find the data, whether both programs must be running, and whether anything is kept afterwards.</p>
+<p class="term"><dfn>shape</dfn> the agreement about what the bytes mean: where one value ends and the next begins, which value is which, and whether <code>3</code> is a number or a letter. The channel knows nothing about it.</p>
+<p>The channels differ in three ways.</p>
+<ul><li><strong>A pipe</strong> has no name. The two programs get its ends from the shell that starts them both. Both must be running, the bytes flow one way, and nothing is kept.</li><li><strong>A file</strong> has a path. The writer can finish and end before the reader starts, even days before. The data is kept until someone removes it.</li><li><strong>A socket</strong> has an address and a port, or a path. The two programs start separately, both must be running, and bytes flow both ways.</li></ul>
+<p>A database is not a fourth channel. It is a program at the end of a socket that keeps data in files and answers questions about it.</p>
+<p>The shapes you know are fewer. Lines of text with a separator are the shape of the shell&#x27;s tools. JSON is text with marks for strings, numbers, lists and names, which is why it survives values that lines cannot hold. A table in a database has a type for every column, and the server checks it.</p>
+<p class="term"><dfn>jq</dfn> a program that reads JSON and prints the part you ask for. <code>.[3]</code> is the fourth item of a list, <code>.name</code> is the value under that name, and <code>add</code> sums a list.</p>
+<p>Any shape can travel through any channel. Choosing well means choosing each for its own reason.</p>
 <h2 id="example">example</h2>
-<p>The bytes behind one word with an accent.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;café&#x27; | od -An -tx1</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre> 63 61 66 c3 a9</pre></figure>
-<p><code>od</code> prints each byte as two hex digits: four letters, five bytes.</p>
-<h2 id="exercise">exercise</h2>
-<p>One file, two readers in two languages, and an exit code that tells you when the data is broken.</p>
-<p>In <code>~/code/harmony</code>, first predict, then type <code>printf &#x27;café\n&#x27; | wc -c</code> and the same with <code>wc -m</code>.</p>
-<p>Type <code>echo &#x27;{&quot;name&quot;:&quot;mochi&quot;,&quot;age&quot;:3}&#x27; &gt; pet.json</code> and <code>jq -r .name pet.json</code>. Then type <code>nvim age.py</code> and write:</p>
+<p>A trip has three stops. A Lua program knows them and a Python program adds the nights. In <code>~/code/harmony</code>, save <code>stops.lua</code>:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local stops = { { &quot;Kyoto&quot;, 3 }, { &quot;Osaka&quot;, 2 }, { &quot;Kobe&quot;, 1 } }
+for _, s in ipairs(stops) do
+    print(s[1] .. &quot; &quot; .. s[2])
+end</pre></figure>
+<p>And <code>nights.py</code>. A loop over <code>sys.stdin</code> gives one line of standard input each round:</p>
+<figure class="code"><figcaption>python</figcaption><pre>import sys
+
+total = 0
+for line in sys.stdin:
+    stop, nights = line.split()
+    total += int(nights)
+print(total, &quot;nights&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/harmony
+lua stops.lua | python3 nights.py
+lua stops.lua &gt; stops.txt
+python3 nights.py &lt; stops.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>6 nights
+6 nights</pre></figure>
+<p>The same two programs used two channels, and neither was changed: each only reads place 0 or writes place 1. With the pipe they ran together. With the file, <code>lua</code> had ended before <code>python3</code> began. The shape was the same both times: one stop to a line, a space, then the nights as text, which <code>int</code> turns into a number.</p>
+<p>Now the case that surprises. Add a fourth stop to the list in <code>stops.lua</code>, <code>{ &quot;Mount Koya&quot;, 1 }</code>, and run the pipe again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>Traceback (most recent call last):
+  File &quot;/home/you/code/harmony/nights.py&quot;, line 5, in &lt;module&gt;
+    stop, nights = line.split()
+    ^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)</pre></figure>
+<p>The error is in the reader, and the cause is in the writer. The shape said &quot;a space ends the name&quot;, and this name holds a space. Nothing in the pipe could have warned you: a channel carries bytes and checks nothing.</p>
+<p>JSON marks where a string ends, so a space inside it is harmless. Python has a writer for it. Save <code>stops.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import json
 
-with open(&quot;pet.json&quot;) as f:
-    print(json.load(f)[&quot;age&quot;])</pre></figure>
-<p>Save and quit, and type <code>python3 age.py</code>. Last, type <code>echo &#x27;{&quot;name&quot;&#x27; | jq .</code> and then <code>echo $?</code>. What number does jq leave when the shape is broken?</p>
-<details class="hint"><summary>show hint</summary><pre>The newline counts too, in both counts.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>wc -c prints 6 (c, a, f, two bytes for é, a newline); wc -m prints 5.
-jq -r .name prints mochi; python3 age.py prints 3. Two programs in two languages read one file.
-jq prints an error about the broken input, and echo $? prints 5: not 0, so it failed.</pre></details>
+stops = [
+    {&quot;stop&quot;: &quot;Kyoto&quot;, &quot;nights&quot;: 3},
+    {&quot;stop&quot;: &quot;Osaka&quot;, &quot;nights&quot;: 2},
+    {&quot;stop&quot;: &quot;Kobe&quot;, &quot;nights&quot;: 1},
+    {&quot;stop&quot;: &quot;Mount Koya&quot;, &quot;nights&quot;: 1},
+]
+print(json.dumps(stops))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 stops.py | jq -c &#x27;.[3]&#x27;
+python3 stops.py | jq &#x27;[.[].nights] | add&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>{&quot;stop&quot;:&quot;Mount Koya&quot;,&quot;nights&quot;:1}
+7</pre></figure>
+<p><code>jq</code> is written in C and never saw Python. It read the same marks: quotes around text, none around numbers. <code>[.[].nights]</code> collects the nights into a list and <code>add</code> sums them, with no <code>int</code>, because the shape says they are numbers.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre>            found by         both running?   keeps data   direction
+ pipe       the shell hands  yes             no           one way
+            both an end
+ file       a path           no              yes          write, then
+                                                          read later
+ socket     address + port,  yes             no           both ways
+            or a path
+ database   a socket         the server      yes, typed   questions
+                             always          and checked  and answers
+
+ shapes, for any of them:  lines + separator | JSON | rows of a table</pre></figure>
+<p>Under all four is what the lesson on system calls showed: <code>write</code> on a descriptor in one process, <code>read</code> in another, and the kernel in between. The table above is what is built on top.</p>
+<p>Each shape has a price. Lines are free to write and every tool reads them, but the shape lives only in the two programs&#x27; heads. JSON carries its own marks, but each language needs a parser: Python has one built in, <code>jq</code> is one, and Lua and C on this PC have none, so there you would write or fetch one. A table is checked by the server, and costs a server.</p>
+<p>What does the passing cost in time? One million numbers, summed, on the PC this was written on:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> lines through a pipe, summed by a Python loop       0.095 s
+ the same lines from a file                          0.096 s
+ one JSON list in a file, json.load, then sum        0.062 s
+ rows sent from the database to the Python loop      0.143 s
+ the database sums them itself (SELECT sum(n))       0.016 s</pre></figure>
+<p>Read it with the last lesson in mind. Pipe and file cost the same: the channel is not what takes the time. The loop in Python is. JSON wins because its parser is C inside <code>python3</code>. The last line is the fastest because the data never moved. Only the question and a one-line answer crossed the socket, and the adding was done in C beside the data. When the data is large, send the question to the data.</p>
+<p>Where the simple story ends: a file is not safe to read while another program writes it, because the reader may see half. A writer that matters writes to a new name and then renames it, which the kernel does in one step. A pipe holds about 64 KB and makes the writer wait. A socket is a stream with no borders between messages, so the two ends must agree on a mark, such as one JSON document to a line. The database handles all three for you, which is most of what its server is for.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/harmony</code>, with the fourth stop in <code>stops.lua</code>. If <code>psql</code> cannot connect, start the server with <code>sudo sv up postgresql18</code>.</p>
+<ol><li>Repair the shape and keep lines. In <code>stops.lua</code> put a tab, <code>&quot;\t&quot;</code>, between name and nights. In <code>nights.py</code> split with <code>line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;)</code>. Predict what <code>lua stops.lua | python3 nights.py</code> prints now.</li><li>Make a table: <code>psql -c &quot;CREATE TABLE stops (stop text, nights int)&quot;</code>. The psql order <code>\copy stops from stdin</code> reads lines with tabs between the values and adds them as rows. Predict what <code>lua stops.lua | psql -c &quot;\copy stops from stdin&quot;</code> answers, then run it.</li><li>Ask from Bash. <code>-A</code> and <code>-t</code> make psql print bare values with no frame. Run <code>n=$(psql -Atc &quot;SELECT sum(nights) FROM stops&quot;)</code> and <code>echo &quot;$((n + 1))&quot;</code>.</li><li>Predict, then change one thing: add a row whose nights is a word, with <code>psql -c &quot;INSERT INTO stops VALUES (&#x27;Nara&#x27;, &#x27;two&#x27;)&quot;</code>. What does the server do, and what did the pipe do with a wrong shape in the example?</li><li>See the channel under the database: run <code>strace -e trace=connect psql -Atc &quot;SELECT 1&quot;</code> and read the line that ends in <code>= 0</code>.</li><li>Clean up with <code>psql -c &quot;DROP TABLE stops&quot;</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, ask whether a tab can be part of a stop&#x27;s name here.
+For step 2, the Lua program does not know a database exists: what
+does psql read from its place 0? For step 4, compare who noticed
+the wrong shape, and when.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 7 nights. A tab ends the name now, and no name here holds a
+   tab. The shape is still an agreement in two heads: a name with
+   a tab in it would break it again.
+
+2. COPY 4
+
+   Three tracks in one line. Lua printed four lines to place 1,
+   the pipe carried them, and psql sent them through its socket
+   to the server, which stored four rows. Lines with tabs are
+   the shape \copy reads.
+
+3. 8. psql printed 7 and nothing else, $( ) caught it, and bash
+   did the arithmetic. The sum was worked out by the server.
+
+4. ERROR:  invalid input syntax for type integer: &quot;two&quot;
+   LINE 1: INSERT INTO stops VALUES (&#x27;Nara&#x27;, &#x27;two&#x27;)
+                                             ^
+
+   The server refuses the row, and psql ends with code 1. The
+   table is as it was. The pipe took any bytes, and the mistake
+   showed later, in the reader. Here the writer is told at once,
+   because the shape is kept by the server, not by two programs
+   that trust each other.
+
+5. connect(3, {sa_family=AF_UNIX,
+       sun_path=&quot;/tmp/.s.PGSQL.5432&quot;}, 110) = 0
+
+   strace prints it on one line. psql connected a socket to the
+   file the server listens at. Every statement and every row
+   then travels as bytes through that socket. Lines above it
+   that end in ENOENT are psql looking for a helper service this
+   PC does not run.
+
+6. DROP TABLE</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many bytes is é in UTF-8?</p><details><summary>show answer</summary><p>Two.</p></details></div>
-<div class="quiz"><p>In a pipe, whose exit code does $? hold?</p><details><summary>show answer</summary><p>Only the last program&#x27;s. The others are in ${PIPESTATUS[@]}.</p></details></div>
-<div class="quiz"><p>What carries the bytes from echo to jq in echo &#x27;{}&#x27; | jq .?</p><details><summary>show answer</summary><p>A pipe, kept by the kernel.</p></details></div>
+<div class="quiz"><p>A Lua program prints lines and a Python program reads them, once through a pipe and once from a file the Lua program wrote earlier. Neither program was changed between the two runs. Why does that work?</p><details><summary>show answer</summary><p>Each program only writes to place 1 or reads from place 0. The shell decided what those places lead to before the programs started. Pipe and file are two channels for the same bytes, and the shape of the bytes, one item to a line, was the same.</p></details></div>
+<div class="quiz"><p>A program prints <code>name nights</code> on each line, separated by a space, and a second program splits each line at spaces. It fails on the line <code>Mount Koya 1</code>. Which of the two programs is wrong, and what does a pipe do about it?</p><details><summary>show answer</summary><p>Neither alone: the shape they agreed on cannot hold a name with a space, so the fault is in the agreement. The pipe does nothing about it, because a channel carries bytes and checks no shape. Use a separator that cannot occur in the data, or a shape with marks, such as JSON.</p></details></div>
+<div class="quiz"><p>When would you pass data through a file and not through a pipe, though both carry the same bytes?</p><details><summary>show answer</summary><p>When the two programs do not run at the same time, or the data must be kept: a file has a path and stays until it is removed, so the reader can come later or come again. A pipe has no name, needs both programs running, and keeps nothing.</p></details></div>
+<div class="quiz"><p>A table of a million numbers sits in PostgreSQL. Summing them with <code>SELECT sum(n)</code> takes far less time than fetching all rows into a Python loop that adds them. Give two reasons.</p><details><summary>show answer</summary><p>With <code>sum</code> only the question and one number cross the socket, so a million rows are never turned into text, sent and parsed. And the adding runs in the server&#x27;s machine code beside the data, not as a million rounds of a Python loop.</p></details></div>
+<div class="quiz"><p>A Python program sends data as JSON to a program written in C. What does JSON save the two from agreeing on, and what does it cost the C program?</p><details><summary>show answer</summary><p>It saves them a private agreement about separators and kinds: JSON itself marks where a string ends, which values are numbers, and how lists and names nest. The cost is a parser. Python has one built in; the C program must bring one or write one.</p></details></div>
+<div class="quiz"><p>Is a PostgreSQL database another kind of channel beside pipes, files and sockets?</p><details><summary>show answer</summary><p>No. A client reaches it through a socket, and the server keeps the data in files. What it adds is a program in the middle: it checks every value against the type of its column, lets many programs read and write at once, and answers questions so that only the answer has to travel.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Counting letters with <code>wc -c</code>: it counts bytes, and é is two. Use <code>wc -m</code> for characters.</li><li>Ignoring the exit code: a tool can print something and still have failed. Check <code>$?</code>, or join commands with <code>&amp;&amp;</code>.</li><li>Taking <code>$?</code> for the whole pipe: it is only the last program&#x27;s code. Read <code>${PIPESTATUS[@]}</code>.</li></ul>
+<ul><li>Choosing a space or a comma as separator for data that may hold one. The reader then splits a value in two. Pick a separator the data cannot hold, such as a tab, or use JSON.</li><li>Treating a number from a pipe as a number. Everything in lines is text until the reader converts it; <code>&quot;10&quot; &lt; &quot;9&quot;</code> as text. Convert on reading, and expect the conversion to fail on bad input.</li><li>Fetching every row to count or sum them in a loop. The whole table crosses the socket for one number. Let the server do it with <code>count</code> or <code>sum</code>.</li><li>Reading a file that another program is still writing. You may get half of it. The writer should write to a new name and rename it over the old one when it is complete.</li><li>Looking for the fault only in the program that printed the traceback. With a wrong shape the reader fails and the writer caused it. Look at the bytes in between: <code>| head</code> or <code>| od -c</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Passing data is two choices: a channel that carries bytes, and a shape that says what they mean.</li><li>A pipe joins two running programs one way, a file keeps data for later, a socket joins separately started programs both ways.</li><li>A channel checks nothing. Lines keep the shape in the programs&#x27; heads, JSON carries marks, a database table is checked by the server.</li><li>A database is a server behind a socket that keeps typed data; asking it a question moves far less than fetching the rows.</li><li>The time goes into parsing and looping, not into the channel: measure before blaming the pipe.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the C ABI: how one language calls functions written in another.</p><button class="finish" data-id="harmony-data-between" data-after="harmony-same-program"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, the C ABI: the agreement that lets code in one language call a function written in another inside one process, with no channel between them.</p><button class="finish" data-id="harmony-data-between" data-after="harmony-same-program"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

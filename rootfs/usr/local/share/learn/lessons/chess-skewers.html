@@ -2,29 +2,91 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Skewers</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 15 min</p><h1>Skewers</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the difference between an absolute and a relative pin? <span class="from">· <a href="chess-pins.html">Pins</a></span></p><details><summary>show answer</summary><p>In an absolute pin the piece behind is the king, so moving the pinned piece is illegal. In a relative pin moving it is legal but loses the valuable piece behind.</p></details></div><div class="quiz"><p>Which key completes a file name in bash? <span class="from">· <a href="typing-code.html">Typing code</a></span></p><details><summary>show answer</summary><p>Tab.</p></details></div><div class="quiz"><p>A hook for Claude Code blocks every shell command that contains the words <code>rm -rf</code>. Claude writes a Python script that removes a folder and runs it. Is the removal blocked? Why? <span class="from">· <a href="agents-extend.html">Skills, hooks and MCP</a></span></p><details><summary>show answer</summary><p>No. The hook is given the text of the tool call, here <code>python3 clean.py</code>, and that text does not hold the words. What the script does when it runs is invisible to the hook. Hooks and rules check tool calls, not what programs do, so real walls need the kernel: permissions, another user.</p></details></div><h2 id="idea">idea</h2>
-<p>A <strong>skewer</strong> is a pin turned round. A bishop, rook or queen attacks a valuable piece, and behind it, on the same line, stands a less valuable piece. The valuable piece has to move out of the way, and the piece behind is lost.</p>
-<p>The most forceful skewer attacks the king. A check must be answered, and a king cannot hide behind another piece the way a queen or rook can, so it steps off the line and leaves the piece behind to be taken.</p>
-<p>Skewers often happen in the endgame, where kings come out into the open and long lines are empty. Look for them whenever the enemy king and another enemy piece stand on the same rank, file or diagonal with nothing between, or with only one piece you can remove.</p>
-<p>The difference from a pin, in one line:</p>
-<ul><li><strong>Pin:</strong> the less valuable piece is in front; it cannot move.</li><li><strong>Skewer:</strong> the more valuable piece is in front; it moves, and the one behind falls.</li></ul>
-<p>As with pins, only bishops, rooks and queens can skewer.</p>
-<p class="term"><dfn>skewer</dfn> An attack on a valuable piece that must move away, exposing a less valuable piece behind it on the same line.</p>
+<main><article><p class="label">chess · 22 min</p><h1>Skewers</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In chess, what is the difference between an absolute pin and a relative pin? <span class="from">· <a href="chess-pins.html">Pins</a></span></p><details><summary>show answer</summary><p>In an absolute pin the piece behind the pinned piece is the king, so moving off the line would leave the king attacked and is not legal. In a relative pin something else stands behind, so the move is legal and costs that piece. One is held by the rules, the other by a price.</p></details></div><div class="quiz"><p>In chess, a king moves one square and later moves back to where it started. May that side still castle, and why? <span class="from">· <a href="chess-pieces.html">How the pieces move</a></span></p><details><summary>show answer</summary><p>No. Castling is allowed only when the king and the rook have not moved at any time in the game. Standing on the starting square again does not undo the move.</p></details></div><div class="quiz"><p>Why does a headless run of a coding agent need a more complete request than the first message of a session? <span class="from">· <a href="agents-headless.html">Headless, Claude as a command</a></span></p><details><summary>show answer</summary><p>There is no second message. In a session the agent can ask, and you can correct it after the first step. A headless run gets one request and works from it to the end, so the goal, the place, the limits and the proof must all be in it, and every gap is filled by a guess.</p></details></div><h2 id="idea">idea</h2>
+<p>A pin lines up three pieces: your slider, a front piece, and something worth more behind it. The front piece stays, because moving would give up the piece behind. Turn the two enemy pieces round and the same line works the other way.</p>
+<p class="term"><dfn>skewer</dfn> a slider attacks a valuable enemy piece, and behind it on the same line stands a second enemy piece. The front piece has to move out of the attack, and the slider then captures the piece behind.</p>
+<p>In a pin the front piece cannot afford to move. In a skewer it cannot afford to stay. Staying loses the more valuable piece, so it steps off the line, and the attack that was aimed at it goes on to the next piece.</p>
+<p>The strongest skewer has the king in front. An attack on the king is a check, and a check must be answered at once. The king cannot solve it the way another piece might, by letting itself be defended: it has to leave the line, or the line has to be blocked, or the slider captured. If neither of the last two is possible, the king steps aside and the piece behind is lost. This is the line trick with the fork&#x27;s best feature, a check that takes the defender&#x27;s one move.</p>
+<p>As with every tactic so far, a skewer wins only if the sum comes out, and there are three questions:</p>
+<ol><li><strong>Must the front piece move?</strong> Yes if it is the king, or if it is worth more than your slider. A defended rook attacked by your queen can stay where it is.</li><li><strong>Is the back piece a real target?</strong> It must be undefended, or worth more than your slider.</li><li><strong>Can the front piece do anything useful as it leaves?</strong> It might step to a square from which it defends the back piece, or leave with a check and win a move.</li></ol>
+<p>Skewers belong to open boards. They need long empty lines, so they appear most when many pieces have been exchanged and the kings walk out into the open.</p>
 <h2 id="example">example</h2>
-<p>White to move:</p>
-<figure class="code"><figcaption>text</figcaption><pre>6q1/8/8/3k4/8/8/8/3BK3 w - - 0 1</pre></figure>
-<p>The black king on d5 and queen on g8 share the diagonal d5-e6-f7-g8. White plays <code>1. Bb3+</code>. The bishop checks along b3-c4-d5. The king must leave the diagonal (the queen cannot block, because the king stands between), for example <code>1... Kd4</code>, and White plays <code>2. Bxg8</code>.</p>
+<p>White to move on all three boards.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . . . q .       8  . . . r . . . .       8  . . . . . . . .
+7  p . . . . . . p       7  . . . . . . . .       7  . . . . . . . .
+6  . . . . . . . .       6  . . . . . . . .       6  . . . r . . . .
+5  . . . k . . . .       5  . . . . . . . .       5  . . . k . . . .
+4  . . . . . . . .       4  . . . k . . . .       4  . . . . . . . .
+3  . . . . . . . .       3  . . . . . . . .       3  . . . . . . . .
+2  P . . . . . P P       2  . . . . . . K .       2  . . . . . . K .
+1  . . . B K . . .       1  . . . . . . . R       1  . . . . . . . R
+   a b c d e f g h          a b c d e f g h          a b c d e f g h
+
+6q1/p6p/8/3k4/8/8/P5PP/3BK3 w - - 0 1
+3r4/8/8/8/3k4/8/6K1/7R w - - 0 1
+8/8/3r4/3k4/8/8/6K1/7R w - - 0 1</pre></figure>
+<p>Left. Black has a queen against a bishop. But the king on d5 and the queen on g8 stand on one diagonal, d5, e6, f7, g8, with nothing between. <code>1. Bb3+</code> puts the bishop on that diagonal from the other end. Go through the ways out of check. Capture: nothing attacks b3. The queen aims at it, but her own king is in the way. Block: the only square between is c4, and no black piece can reach it. So the king moves, and it has six squares, all off the diagonal. Whichever it picks, <code>2. Bxg8</code>. One check has won a queen.</p>
+<p>Middle. King and rook share the d-file. <code>1. Rd1+</code>, the king has six squares, none of them near d8, and <code>2. Rxd8</code>. With rook against a bare king, the earlier lesson finishes the game.</p>
+<p>Right. The same idea with the black rook two squares closer. <code>1. Rd1+</code> is still a check through the king at the rook. But now the king can step to c6, c5, e6 or e5, squares next to d6, and from there it defends its rook. If White takes the rook, the king takes back: the rooks are traded and nothing is won. The third question failed: the front piece left the line and guarded the back piece in one move.</p>
+<h2 id="deeper">deeper</h2>
+<p>Put the pin and the skewer on one drawing. The geometry is identical. Only the order of values differs, and with it which enemy piece is in trouble.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>   your slider  -----&gt;  front piece  -----&gt;  back piece
+
+   pin:     front worth less      front must stay, and is the target
+   skewer:  front worth more      front must go, back is the target</pre></figure>
+<p>The same picture explains why both need a slider: the attack has to carry on through the square the front piece leaves. Some players call that carried-on attack an x-ray.</p>
+<p>The sum for the back piece is the fork&#x27;s sum. If nothing defends it, you win its full value. If something defends it, you win its value minus your slider&#x27;s, which is a gain only when your slider is the cheaper piece. A bishop that skewers a queen and a defended rook wins 5 - 3. A queen doing the same wins nothing.</p>
+<p>What is new is the front piece&#x27;s choice of square. A forked piece leaves, and any safe square will do. A skewered piece leaves in a direction, and the right board showed that the direction can matter: a king is a short-range defender, so it can guard a back piece that stands within one square of where it lands, and nothing further away. Measure that distance before you count on the capture.</p>
+<p>Skewers are usually prepared, not found. The pieces rarely stand on one line by chance, but a move can force them there. A threat that must be answered by a capture on a certain square, or a check that leaves the king only one line to walk on, puts the front piece in place. The last step of the exercise is of that kind: White&#x27;s first move threatens something else entirely, and the reply that stops it sets the king and the rook on one rank.</p>
+<p>The limit is the same as for the fork: the three questions look one move ahead, and a line that is open now can be shut by a single pawn move.</p>
 <h2 id="exercise">exercise</h2>
-<p>White to move. Win the black rook.</p>
-<figure class="code"><figcaption>text</figcaption><pre>3r4/8/8/8/3k4/8/6K1/7R w - - 0 1</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>The black king and rook share a file.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>1. Rd1+. The rook checks the king on d4 along the d-file. The king must step off the file (c3, c4, c5, e3, e4 or e5), and then 2. Rxd8 wins the rook.</pre></details>
+<p>Work on paper or in your head. Predict before the hint and the answer.</p>
+<ol><li>White to move. A white bishop attacks a black rook, and behind the rook on the same diagonal stands Black&#x27;s queen. Pin or skewer? Now swap the rook and the queen. Which is it, and which black piece does White expect to capture in each case?</li><li>On the right board of the example, name the king moves after <code>1. Rd1+</code> that do not save the rook.</li><li>The board below, White to move. White&#x27;s pawn is one step from becoming a queen, but its own rook stands in the way, and Black&#x27;s rook attacks the pawn from behind. Predict what happens after <code>1. Rb8</code>. Then find the rook move that wins.</li></ol>
+<figure class="code"><figcaption>picture</figcaption><pre>8  R . . . . . . .
+7  P . . . . k . .
+6  . . . . . . . .
+5  . . . . . . . .
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . . . P K .
+1  r . . . . . . .
+   a b c d e f g h
+
+R7/P4k2/8/8/8/8/5PK1/r7 w - - 0 1</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>Step 3: when White&#x27;s rook leaves a8, the pawn threatens to promote,
+so Black has to capture it. After that capture, look at the 7th
+rank: which two black pieces stand on it? White&#x27;s rook needs a
+square from which its next move is a check along that rank.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Rook in front, queen behind: a pin. The rook is the target,
+   because it cannot move without giving up the queen. Queen in
+   front, rook behind: a skewer. The queen must move, and White
+   expects to capture the rook, if the queen cannot guard it from
+   her new square.
+
+2. Kc4 and Ke4. Both are two squares from d6, too far for a king to
+   defend it, so 2. Rxd6 wins the rook. The other four king moves,
+   to c6, c5, e6 and e5, all guard d6.
+
+3. 1. Rb8 Rxa7 and the pawn is gone for nothing. Rc8 and Rd8 end
+   the same way, and on e8, f8 or g8 the king takes the rook.
+   1. Rh8 wins. The threat is 2. a8=Q. So 1... Rxa7, and now
+   Black&#x27;s king on f7 and rook on a7 stand on the 7th rank with
+   nothing between: 2. Rh7+. The king has six moves and none of
+   them reaches a7. 3. Rxa7. White gave a pawn and won a rook,
+   5 - 1 = 4 points, and is left with rook and pawn against a bare
+   king. The first move did not skewer anything. It made a threat
+   whose only answer built the skewer.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In a skewer, which piece is in front: the more valuable or the less valuable?</p><details><summary>show answer</summary><p>The more valuable. It moves away and exposes the less valuable piece behind.</p></details></div>
-<div class="quiz"><p>Why is a skewer through the king the strongest kind?</p><details><summary>show answer</summary><p>The king must get out of check, so the opponent has no choice and no time to protect the piece behind.</p></details></div>
+<div class="quiz"><p>In chess, a pin and a skewer both put a slider and two enemy pieces on one line. What is the difference, and which enemy piece is lost in each?</p><details><summary>show answer</summary><p>The order of the two pieces. In a pin the less valuable one is in front: it cannot move without giving up the piece behind, so it is the target. In a skewer the more valuable one is in front: it has to move out of the attack, and the piece behind it is captured.</p></details></div>
+<div class="quiz"><p>Why is a chess skewer with the king as the front piece the hardest kind to answer?</p><details><summary>show answer</summary><p>The attack on the king is a check, and a check must be answered with the next move. If the slider cannot be captured and the line cannot be blocked, the king has to leave the line. That uses up the defender&#x27;s one move, so nothing can be done for the piece behind.</p></details></div>
+<div class="quiz"><p>A rook gives check to a king along a file, and behind the king on that file, one square beyond it, stands the king&#x27;s own rook. Why does this skewer probably win nothing?</p><details><summary>show answer</summary><p>The king can step to a square that is still next to its rook and defends it. Then capturing the rook loses the capturing rook to the king: an even trade. A skewer wins the back piece only if the front piece cannot guard it from the square it moves to.</p></details></div>
+<div class="quiz"><p>Your queen attacks an enemy queen, and behind her on the same line stands an enemy rook that a pawn defends. The enemy queen moves away. What do you win by taking the rook?</p><details><summary>show answer</summary><p>You lose points. Queen takes rook, pawn takes queen: 5 won, 9 lost. A defended back piece is a real target only for a slider worth less than it, such as a bishop taking a rook, which wins 5 - 3.</p></details></div>
+<div class="quiz"><p>In a chess endgame, why should a player avoid leaving the king and a rook on the same open rank, file or diagonal?</p><details><summary>show answer</summary><p>One check along that line by an enemy rook, bishop or queen is a skewer: the king must step off the line and the rook behind it is taken. With few pieces left the lines are long and empty, so nothing is there to block the check.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Leaving the king and a loose piece on one line in the endgame.</strong> A single check wins the piece. Keep your king and rooks off shared lines when enemy long-range pieces are around.</li><li><strong>Skewering a defended piece with a more valuable piece.</strong> If your queen skewers a king and a defended rook, you trade queen for rook. Count after the recapture.</li><li><strong>Mixing up pins and skewers.</strong> The answer to each is different: against a pin you break the line, against a skewer you move the front piece. Check which piece is in front.</li></ul>
+<ul><li>Skewering with a piece worth more than what stands behind, when that piece is defended. The front piece moves, and your capture loses points. Do the sum for the back piece.</li><li>Forgetting the king&#x27;s reach. A king that steps one square can guard a piece next to its new square. Count the distance from the king&#x27;s escape squares to the back piece.</li><li>Leaving your own king and a piece on one open line. In the endgame every such line is an invitation. Move one of them off it before the check comes.</li><li>Looking only for skewers that already exist. Ask which move would force two pieces onto one line: a threat of promotion, or a check with one answer.</li><li>Treating a pin as a skewer. Against a pin the answer is to block or to move the back piece; against a skewer it is to move the front piece somewhere useful. Look at which piece is in front first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A skewer is a pin with the pieces in the other order: the valuable piece is in front, it must move, and the piece behind is taken.</li><li>With the king in front the skewer is a check, and the check takes the defender&#x27;s one move.</li><li>The back piece must be a real target: undefended, or worth more than the slider.</li><li>The front piece chooses where it goes, so check whether it can guard the back piece from there or leave with a check.</li><li>Skewers come from open lines and are often set up by a threat that forces two pieces onto one line.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn discovered attacks: one piece moves and uncovers an attack from another.</p><button class="finish" data-id="chess-skewers" data-after="chess-pins"><kbd>enter</kbd>finish</button></article></main>
+<p>Next comes the discovered attack, where the line belongs to your own two pieces: one steps aside and the one behind it attacks.</p><button class="finish" data-id="chess-skewers" data-after="chess-pins"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

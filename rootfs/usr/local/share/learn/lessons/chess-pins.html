@@ -2,29 +2,112 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pins</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">chess · 15 min</p><h1>Pins</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Why is a fork that includes a check so strong? <span class="from">· <a href="chess-forks.html">Forks</a></span></p><details><summary>show answer</summary><p>The check must be answered first, so the opponent has no time to save the second piece.</p></details></div><div class="quiz"><p>When do you move to the next stage? <span class="from">· <a href="typing-daily.html">Practise a little every day</a></span></p><details><summary>show answer</summary><p>When the current stage feels easy: accuracy stays at 95% or higher across the stage and you no longer look at the keys.</p></details></div><div class="quiz"><p>Someone says: &quot;I use subagents for everything now, so my usage lasts longer.&quot; What is wrong with that? <span class="from">· <a href="agents-subagents.html">Subagents, a helper with its own room</a></span></p><details><summary>show answer</summary><p>A subagent sends its own requests to the model, and they count against the same usage as the main session. It saves room in the main context, not usage. For a small job, starting a helper costs more than doing the job directly.</p></details></div><h2 id="idea">idea</h2>
-<p>A <strong>pin</strong> happens when a bishop, rook or queen attacks an enemy piece, and behind that piece, on the same line, stands something more valuable. The front piece is stuck: if it moves, the piece behind is exposed.</p>
-<p>There are two kinds:</p>
-<ul><li><strong>Absolute pin:</strong> the piece behind is the king. Moving the pinned piece would put your own king in check, so the move is illegal. The pinned piece cannot move at all off the line.</li><li><strong>Relative pin:</strong> the piece behind is something valuable, such as the queen or a rook. Moving the pinned piece is legal, but it loses what stands behind.</li></ul>
-<p>A pinned piece is also a poor defender. It still attacks squares in the normal way, but if it captures out of the pin, it exposes what is behind.</p>
-<p>To use a pin, <strong>attack the pinned piece again</strong>, ideally with a pawn. The pinned piece cannot run, so it falls. To escape a pin, move the piece behind out of the line, block the line, or attack the pinning piece.</p>
-<p>Only pieces that move along lines can pin: bishops, rooks and queens. A knight, pawn or king cannot.</p>
-<p class="term"><dfn>pin</dfn> An attack on a piece that cannot move away without exposing a more valuable piece behind it on the same line.</p>
+<main><article><p class="label">chess · 25 min</p><h1>Pins</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In chess, why is a fork that gives check so hard to answer? <span class="from">· <a href="chess-forks.html">Forks</a></span></p><details><summary>show answer</summary><p>A fork works because the defender has one move for two threats. A check must be answered with that move, so the defender cannot use it to save the other piece, to defend it, or to make a new threat. After the king has dealt with the check, the second target is taken.</p></details></div><div class="quiz"><p>Which key completes a file name in bash? <span class="from">· <a href="typing-code.html">Typing code</a></span></p><details><summary>show answer</summary><p>Tab.</p></details></div><div class="quiz"><p>A hook for Claude Code blocks every shell command that contains the words <code>rm -rf</code>. Claude writes a Python script that removes a folder and runs it. Is the removal blocked? Why? <span class="from">· <a href="agents-extend.html">Skills, hooks and MCP</a></span></p><details><summary>show answer</summary><p>No. The hook is given the text of the tool call, here <code>python3 clean.py</code>, and that text does not hold the words. What the script does when it runs is invisible to the hook. Hooks and rules check tool calls, not what programs do, so real walls need the kernel: permissions, another user.</p></details></div><h2 id="idea">idea</h2>
+<p>A fork makes two threats in different directions. A slider can do something a knight cannot: aim at two pieces with one line, because its attack would go on if the first piece were not there. Three pieces stand on one rank, file or diagonal, with nothing else between them: your slider, an enemy piece in front, and a second enemy piece behind.</p>
+<p class="term"><dfn>pin</dfn> a slider attacks an enemy piece, and behind that piece on the same line stands something worth more. The front piece is pinned: if it leaves the line, the slider captures what was behind it.</p>
+<p>What stands behind decides how hard the pin holds.</p>
+<p class="term"><dfn>absolute pin</dfn> the piece behind is the king. Moving the front piece off the line would leave its own king attacked, so that move is not legal. The rules themselves hold the piece.</p>
+<p class="term"><dfn>relative pin</dfn> the piece behind is not the king. The front piece may legally move, at the price of the piece behind it.</p>
+<p>A pin does not win anything by existing. It wins because of two things the pinned piece can no longer do.</p>
+<p>It cannot run. A piece that is attacked normally steps away. A pinned piece that is attacked again has to stay and be taken, so the plan against a pin is to attack the pinned piece once more, best of all with a pawn, which is worth less than anything it takes.</p>
+<p>It cannot defend. A defender works by capturing back, and a capture is a move. If the pinned piece may not leave its line, the pieces and squares it seems to guard off that line are not guarded.</p>
+<p>Only rooks, bishops and queens can pin, because only they attack along a line through a piece. And only a piece that would leave the line is held: a pinned piece may still move along the line of the pin, and may capture the pinning piece if it moves that way.</p>
 <h2 id="example">example</h2>
-<p>White to move:</p>
-<figure class="code"><figcaption>text</figcaption><pre>4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1</pre></figure>
-<p>The bishop on b5 pins the knight on c6 to the king on e8, along b5-c6-d7-e8. The knight cannot move. White plays <code>1. d5</code>, attacking the knight with a pawn. If Black unpins with a king move such as <code>1... Ke7</code>, White takes the knight with <code>2. dxc6</code>. Black loses the knight either way.</p>
+<p>White to move on the first two boards.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  . . . . k . . .       8  . . . . k . . .       8  . . . . k . . .
+7  . . . . . . . .       7  . . . . . . . .       7  . . . . r . . .
+6  . . n . . . . .       6  . . n . . . . .       6  . . . . . . . .
+5  . B . . . . . .       5  . B . . p . . .       5  . . . . . . . .
+4  . . . P . . . .       4  . . . . . . . .       4  . . . . . . . .
+3  . . . . . . . .       3  . . . . . N . .       3  . . . . . . . .
+2  . . . . . . . .       2  . . . . . . . .       2  . . . . R . . .
+1  . . . . K . . .       1  . . . . K . . .       1  . . . . K . . .
+   a b c d e f g h          a b c d e f g h          a b c d e f g h
+
+4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1
+4k3/8/2n5/1B2p3/8/5N2/8/4K3 w - - 0 1
+4k3/4r3/8/8/8/8/4R3/4K3 b - - 0 1</pre></figure>
+<p>Left: it cannot run. The bishop on b5, the knight on c6 and the king on e8 stand on one diagonal, with d7 empty: an absolute pin. <code>1. d5</code> attacks the knight with a pawn. To save the knight Black would need two moves, one to take the king off the diagonal and one to move the knight, and has one. Black&#x27;s five legal moves are all king moves. After any of them White takes: <code>1... Ke7 2. dxc6</code>, or <code>1... Kd7 2. dxc6+</code>, where the king is still on the diagonal and the knight was still pinned.</p>
+<p>Middle: it cannot defend. The pawn on e5 looks defended by the knight. Count again: the knight may not leave the diagonal, so the pawn has no defender. <code>1. Nxe5</code> wins it, and Black has three legal moves, none of them a capture on e5.</p>
+<p>Right, Black to move: the line stays open to the pinned piece. The rook on e7 is pinned to its king by the rook on e2, yet it has five legal moves: e6, e5, e4, e3 and the capture <code>1... Rxe2+</code>. All of them stay on the e-file. A knight is the opposite case. Every knight move leaves every line the knight stands on, so a knight in an absolute pin has no move at all.</p>
+<p>Now the case that surprises. White to move, after <code>1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6</code>.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n . q k b n r       8  r n . q . b n r
+7  p p p . . p . p       7  p p p . k B . p
+6  . . . p . . p .       6  . . . p . . p .
+5  . . . . p . . .       5  . . . N N . . .
+4  . . B . P . b .       4  . . . . P . . .
+3  . . N . . N . .       3  . . . . . . . .
+2  P P P P . P P P       2  P P P P . P P P
+1  R . B Q K . . R       1  R . B b K . . R
+   a b c d e f g h          a b c d e f g h
+
+rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5
+rn1q1bnr/ppp1kB1p/3p2p1/3NN3/4P3/8/PPPP1PPP/R1BbK2R b KQ - 2 7</pre></figure>
+<p>Black&#x27;s bishop on g4 pins the knight on f3 to the queen on d1. It is a relative pin, and White moves the knight anyway: <code>5. Nxe5</code>. If Black collects the price, <code>5... Bxd1</code>, then <code>6. Bxf7+ Ke7 7. Nd5#</code> (right board). The king&#x27;s one legal move at move 6 was e7, and there three small pieces hold every square. If Black takes the knight instead, <code>5... dxe5</code>, then <code>6. Qxg4</code>, and White has won a pawn. The pin was a price, and White had something worth more than a queen to buy with it.</p>
+<h2 id="deeper">deeper</h2>
+<p>Draw the pin as a line and the two kinds become one rule.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>   your slider  ------&gt;  front piece  ------&gt;  back piece
+                         (cannot leave         (what the pin
+                          the line)             is really aimed at)
+
+   back piece is the king:   leaving the line is not legal
+   back piece is not:        leaving the line costs the back piece</pre></figure>
+<p>The absolute pin is nothing new. It is the rule from the lesson on check, seen from the other side: a move is thrown away if it leaves the mover&#x27;s own king attacked. The pinned piece is where that filter bites. And the same lesson showed the other half: a piece that may not move still attacks. A pinned knight still gives check, and the enemy king still may not step onto the squares it attacks. A pin takes away moves, not attacks.</p>
+<p>A relative pin is a sum, like the fork&#x27;s. Moving the front piece loses the back piece, so it is held as long as what the front piece can gain by moving is worth less than what stands behind. A check, a mate threat or a capture of something bigger can turn the sum round. Before trusting your own pin, ask what the pinned piece could take or threaten if it moved.</p>
+<p>The pinned piece is attacked, so the counting of the last two lessons applies to it, with one change: the defender behind it on the line does not count if capturing with it is the very thing the pin forbids. When attackers outnumber defenders, or the attacker is a pawn, the pinned piece falls.</p>
+<p>There are four ways out of a pin, and they are the three ways out of a check plus one. Move the back piece off the line. Block the line between the slider and the front piece, or between the front piece and the back one. Capture the pinning piece or drive it away. Or, in a relative pin, move the front piece with a threat big enough to pay for it.</p>
 <h2 id="exercise">exercise</h2>
-<p>A popular opening: <code>1. d4 Nf6 2. c4 e6 3. Nc3 Bb4</code>. Can White&#x27;s knight on c3 move now? Why or why not?</p>
-<figure class="code"><figcaption>text</figcaption><pre>rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4</pre></figure>
-<details class="answer"><summary>show answer</summary><pre>No. The bishop on b4 pins the knight on c3 to the king on e1, along b4-c3-d2-e1 (the d-pawn has left d2). It is an absolute pin, so any knight move is illegal. White usually answers with a move like Qc2, e3 or a3 and lives with the pin, or breaks it later by putting a piece on d2.</pre></details>
+<p>Work on paper or in your head. Predict before each hint and answer.</p>
+<ol><li>The board shows the position after <code>1. d4 Nf6 2. c4 e6 3. Nc3 Bb4</code>. White to move. Which white piece is pinned, by what, to what? Which knight moves does White have?</li><li>Change one thing: White&#x27;s bishop stands on d2, not c1. Is the knight on c3 still pinned?</li><li>In the surprising case of the example, change Black&#x27;s fourth move from <code>4... g6</code> to <code>4... Nc6</code>. Does <code>5. Nxe5</code> still work? Count it out.</li><li>A black bishop is pinned to its king along a diagonal by a white bishop. Can it move? Can it capture the white bishop?</li></ol>
+<figure class="code"><figcaption>picture</figcaption><pre>8  r n b q k . . r
+7  p p p p . p p p
+6  . . . . p n . .
+5  . . . . . . . .
+4  . b P P . . . .
+3  . . N . . . . .
+2  P P . . P P P P
+1  R . B Q K B N R
+   a b c d e f g h
+
+rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>Step 1: follow the diagonal from b4 towards White&#x27;s first rank and
+see which square the d-pawn has left empty. Step 3: after 5. Nxe5
+Black does not have to take the queen. Which black piece now attacks
+e5, and what did White&#x27;s mate need on move 7?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The knight on c3, by the bishop on b4, to the king on e1. The
+   diagonal runs b4, c3, d2, e1, and d2 is empty because the d-pawn
+   went to d4. It is an absolute pin: the knight on c3 has no legal
+   move. White&#x27;s only knight moves are Nf3 and Nh3 with the other
+   knight.
+
+2. No. A piece on d2 blocks the line between the front piece and the
+   king. The bishop on b4 now attacks a knight that the pawn on b2
+   and the bishop on d2 both defend, and the knight has five moves.
+
+3. No. 5. Nxe5 Nxe5. The knight from c6 takes the knight and now
+   defends the bishop on g4, so 6. Qxg4 Nxg4 would lose the queen.
+   White has given a knight for a pawn, 3 points for 1. In the
+   example the knight on e5 survived to guard the mating squares.
+   Here it is captured at once: the pinned piece had nothing big
+   enough to buy with the queen.
+
+4. It can move along the diagonal of the pin and nowhere else,
+   because those squares keep it between the white bishop and its
+   king. It can capture the white bishop: the pinning piece stands
+   on that same diagonal. A pin holds a piece on a line, not on a
+   square.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What is the difference between an absolute and a relative pin?</p><details><summary>show answer</summary><p>In an absolute pin the piece behind is the king, so moving the pinned piece is illegal. In a relative pin moving it is legal but loses the valuable piece behind.</p></details></div>
-<div class="quiz"><p>Which pieces can pin?</p><details><summary>show answer</summary><p>Bishops, rooks and queens, because they attack along lines.</p></details></div>
-<div class="quiz"><p>Your knight is pinned to your king by a bishop. Name two ways out.</p><details><summary>show answer</summary><p>Any two of: move the king off the line, put another piece between the bishop and the knight, attack or capture the bishop.</p></details></div>
+<div class="quiz"><p>In chess, what is the difference between an absolute pin and a relative pin?</p><details><summary>show answer</summary><p>In an absolute pin the piece behind the pinned piece is the king, so moving off the line would leave the king attacked and is not legal. In a relative pin something else stands behind, so the move is legal and costs that piece. One is held by the rules, the other by a price.</p></details></div>
+<div class="quiz"><p>A chess knight is pinned to its king by a bishop, and a pawn now attacks the knight. Why can the knight usually not be saved?</p><details><summary>show answer</summary><p>Saving it takes two moves: one to end the pin, by moving the king or blocking the line, and one to move the knight away. The defender has one move before the pawn captures. A pinned piece cannot run, so a second attack on it wins it.</p></details></div>
+<div class="quiz"><p>A pawn is attacked once and seems to be defended once, by a knight. The knight is pinned to its own king. Is the pawn defended?</p><details><summary>show answer</summary><p>No. Defending means capturing back, and the knight&#x27;s capture would take it off the line of the pin, which is not legal. The pawn can be taken for nothing. A piece in an absolute pin defends nothing that is off its line.</p></details></div>
+<div class="quiz"><p>Your bishop pins an enemy knight to the enemy queen. Why is it a mistake to treat that knight as unable to move?</p><details><summary>show answer</summary><p>It is a relative pin: the knight may legally move, and only the queen behind it is the price. If the knight can give mate, win something worth more, or start a forced attack on the king, the opponent pays the price gladly. Check what the knight could do before relying on the pin.</p></details></div>
+<div class="quiz"><p>A chess rook is pinned to its king along a file by an enemy rook. Which moves does the pinned rook still have?</p><details><summary>show answer</summary><p>Every move along that file, up to and including the capture of the pinning rook. Those moves keep it between the attacker and the king, or remove the attacker, so the king is never left attacked. Only moves off the file are illegal.</p></details></div>
+<div class="quiz"><p>Why can a knight, a king or a pawn never pin a piece in chess?</p><details><summary>show answer</summary><p>A pin needs an attack that would continue through the front piece to the piece behind it. Only rooks, bishops and queens attack along a line. A knight, king or pawn attacks single squares, so nothing stands behind its target.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><strong>Counting a pinned piece as a defender.</strong> It may not be able to recapture without losing more. Check which of your defenders are pinned.</li><li><strong>Taking with the pinned piece in a relative pin.</strong> You win a pawn and lose your queen behind it. Look along the line before you capture.</li><li><strong>Hurrying to break the pin.</strong> Some pins do no harm. Break a pin only when it costs material or the opponent can pile up on the pinned piece.</li></ul>
+<ul><li>Counting a pinned piece as a defender. Its capture may be illegal or may cost the piece behind. When you count the defenders of a square, leave out the pinned ones.</li><li>Waiting when you have a pin. The opponent will move the back piece or block the line. Attack the pinned piece again while it cannot run, with a pawn if one can reach.</li><li>Trusting a relative pin. The pinned piece can move if it gains more than it gives up. Look at its checks and captures first.</li><li>Capturing with your own pinned piece in a relative pin. You win what you took and lose what stood behind. Look along the line before you take.</li><li>Breaking every pin at once. A pin that nothing can add to does no harm. Spend a move on it when a second attacker is coming.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A pin is three pieces on one line: a slider, a front piece that cannot leave the line, and a more valuable piece behind.</li><li>Behind the front piece the king makes the pin absolute and leaving the line illegal; anything else makes it relative and leaving the line a price.</li><li>A pinned piece cannot run and cannot defend: attack it again, and do not count it as a guard.</li><li>It can still move along the line, capture the pinner there, and attack squares as before.</li><li>A relative pin breaks when the front piece can win more than the piece behind it is worth.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, learn the skewer, the pin turned the other way round.</p><button class="finish" data-id="chess-pins" data-after="chess-forks"><kbd>enter</kbd>finish</button></article></main>
+<p>Next comes the skewer, the same line with the two pieces in the other order: the valuable one in front.</p><button class="finish" data-id="chess-pins" data-after="chess-forks"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

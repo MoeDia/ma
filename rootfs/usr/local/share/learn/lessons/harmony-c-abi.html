@@ -2,50 +2,160 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Harmony, the C ABI</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">projects · 20 min</p><h1>Harmony, the C ABI</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many bytes is é in UTF-8? <span class="from">· <a href="harmony-data-between.html">Harmony, data between programs</a></span></p><details><summary>show answer</summary><p>Two.</p></details></div><div class="quiz"><p>Before starting three agents on three jobs, how do you decide whether the jobs are independent? Name the two things to compare. <span class="from">· <a href="agents-parallel.html">Several agents: divide the work, merge the results</a></span></p><details><summary>show answer</summary><p>The files each job writes, and the shared things each job changes that others read: the name of a function, a file format, a table, an option. Two jobs can write different files and still depend on each other through such a name. A job that changes a shared thing runs first and alone.</p></details></div><div class="quiz"><p>The MIT License sets one condition: the copyright notice and the permission stay in every copy. What does that condition achieve for a person who gets a copy from a copy? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>It is how they learn what they may do. The leave comes from the maker, whom they never met, and the notice in their copy is the only thing that tells them the leave exists and what it covers.</p></details></div><h2 id="idea">idea</h2>
-<p>A pipe joins two programs. A call joins two pieces of one program: numbers go into the processor&#x27;s registers, the function runs, a number comes back. For two pieces of machine code to call each other, they must agree on where the numbers go. That agreement is the ABI, and the one nearly every language speaks is C&#x27;s.</p>
-<p class="term"><dfn>ABI</dfn> the agreement between compiled pieces: where arguments go, where the answer comes back, what a name is</p>
-<p class="term"><dfn>library</dfn> a shared library: a file of compiled functions, ending in .so, that programs load when they start</p>
-<p class="term"><dfn>FFI</dfn> foreign function interface: the way a language calls a function written in another language</p>
-<p>C is the common tongue. Rust declares a function as <code>extern &quot;C&quot;</code> and calls it. Python&#x27;s <code>ctypes</code> opens the <code>.so</code> file and calls a name in it. Lua goes the other way: it is a C library made to be embedded, so a C program starts the Lua engine inside itself, hands it text and takes values back.</p>
-<p>Neovim is that last case: a C program with a Lua engine inside. It runs your <code>init.lua</code> that way.</p>
-<p>The price: the C ABI carries only what C has, numbers, pointers and structs of them. A string crosses as a pointer to bytes ending in 0. Who made it, and who frees it, the call does not say. The ABI checks nothing either: call with the wrong types and you get garbage or a crash.</p>
-<p>When a program starts, the loader finds its libraries again, in the system&#x27;s folders only. <code>LD_LIBRARY_PATH=.</code> adds the current folder for one run.</p>
+<main><article><p class="label">projects · 28 min</p><h1>Harmony, the C ABI</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Lua program prints lines and a Python program reads them, once through a pipe and once from a file the Lua program wrote earlier. Neither program was changed between the two runs. Why does that work? <span class="from">· <a href="harmony-data-between.html">Harmony, data between programs</a></span></p><details><summary>show answer</summary><p>Each program only writes to place 1 or reads from place 0. The shell decided what those places lead to before the programs started. Pipe and file are two channels for the same bytes, and the shape of the bytes, one item to a line, was the same.</p></details></div><div class="quiz"><p>Before starting three agents on three jobs, how do you decide whether the jobs are independent? Name the two things to compare. <span class="from">· <a href="agents-parallel.html">Several agents: divide the work, merge the results</a></span></p><details><summary>show answer</summary><p>The files each job writes, and the shared things each job changes that others read: the name of a function, a file format, a table, an option. Two jobs can write different files and still depend on each other through such a name. A job that changes a shared thing runs first and alone.</p></details></div><div class="quiz"><p>The MIT License sets one condition: the copyright notice and the permission stay in every copy. What does that condition achieve for a person who gets a copy from a copy? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>It is how they learn what they may do. The leave comes from the maker, whom they never met, and the notice in their copy is the only thing that tells them the leave exists and what it covers.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson passed data between two processes. That always costs the same things: the data is turned into bytes, crosses the kernel, and is parsed on the other side. Sometimes you want less than that. You want a Python program to use one fast function that already exists in C, a million times, with no second process at all. The problem: how can code written in one language call code written in another inside one process?</p>
+<p>Start from what a call is. The lesson on assembly showed it: the caller puts the first arguments in the registers <code>rdi</code>, <code>rsi</code>, <code>rdx</code> and so on, runs <code>call</code> with an address, and finds the answer in <code>rax</code>. Machine code holds no trace of the language it came from. So any code that puts the right values in the right registers can call any function, whoever compiled it.</p>
+<p class="term"><dfn>ABI</dfn> application binary interface: the agreement between compiled pieces of code about how a call is made. It says which registers carry the arguments, where the answer comes back, how wide each kind of value is, and what name a function has in the file. The one that every language on Linux can speak is C&#x27;s.</p>
+<p class="term"><dfn>shared library</dfn> a file of compiled functions with no <code>main</code>, ending in <code>.so</code>. A program maps it into its memory and calls the functions by name. <code>libc.so.6</code> is one.</p>
+<p>Each language has a way to speak the C ABI.</p>
+<ul><li><strong>Python</strong> has <code>ctypes</code>. <code>ctypes.CDLL(&quot;./libadd.so&quot;)</code> maps a library into the running <code>python3</code>, and <code>lib.add(2, 3)</code> puts 2 and 3 where C expects them and calls.</li><li><strong>Rust</strong> declares the function in an <code>extern &quot;C&quot;</code> block, and rustc compiles an ordinary call to it.</li><li><strong>Lua</strong> goes the other way round. Its engine is a C library, made to be mapped into a C program that then calls it. That is how Neovim runs your <code>init.lua</code>: <code>ldd /usr/bin/nvim</code> names <code>libluajit</code>, the Lua engine it uses.</li></ul>
+<p>Four things must match on both sides of such a call: the name, the number and kinds of the arguments, the kind of the answer, and who frees any memory that crosses. Nothing checks them. The compiler of one side never sees the other side, and the library file records names only, not types. A mismatch is not an error message. It is a wrong number.</p>
 <h2 id="example">example</h2>
-<p>Build one C function into a library and list what it offers to other programs.</p>
+<p>One C file with two functions. In <code>~/code/harmony</code>, save <code>add.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>int add(int a, int b)
+{
+    return a + b;
+}
+
+double half(double x)
+{
+    return x / 2;
+}</pre></figure>
+<p>Build it as a shared library and list the names it offers. <code>-shared</code> makes a library, not a program, and <code>-fPIC</code> makes code that works at whatever address it is mapped:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/harmony
-printf &#x27;int add(int a, int b) { return a + b; }\n&#x27; &gt; add.c
-gcc -shared -fPIC -o libadd.so add.c
-nm -D --defined-only --just-symbols libadd.so</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>add</pre></figure>
-<p><code>-shared</code> makes a library, not a program; <code>-fPIC</code> makes code that works wherever it is loaded.</p>
-<h2 id="exercise">exercise</h2>
-<p>Call the same C function from Python, then from Rust.</p>
-<p>In <code>~/code/harmony</code>, type <code>nvim abi.py</code> and write:</p>
+gcc -std=c23 -Wall -Wextra -Werror -O2 -shared -fPIC \
+    -o libadd.so add.c
+nm -D --defined-only libadd.so</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>0000000000001100 T add
+0000000000001110 T half</pre></figure>
+<p>Two names and two places in the file. That is all a caller can learn from it: nothing says that <code>add</code> takes two ints.</p>
+<p>Call it from Python. Save <code>abi.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import ctypes
 
 lib = ctypes.CDLL(&quot;./libadd.so&quot;)
 print(lib.add(2, 3))</pre></figure>
-<p>Save, quit, and run <code>python3 abi.py</code>. Then type <code>nvim m.rs</code> and write:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 abi.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5</pre></figure>
+<p><code>python3</code> never saw <code>add.c</code>, and no second process ran. <code>CDLL</code> mapped the file into its own memory, as the loader maps libc. The call put 2 in <code>edi</code> and 3 in <code>esi</code>, jumped to <code>add</code>, and read the answer from <code>eax</code>.</p>
+<p>The same from Rust. Save <code>call.rs</code>:</p>
 <figure class="code"><figcaption>rust</figcaption><pre>unsafe extern &quot;C&quot; {
     fn add(a: i32, b: i32) -&gt; i32;
+    fn half(x: f64) -&gt; f64;
 }
 
 fn main() {
-    println!(&quot;{}&quot;, unsafe { add(2, 3) });
+    let sum = unsafe { add(2, 3) };
+    let h = unsafe { half(3.0) };
+    println!(&quot;{sum} {h}&quot;);
 }</pre></figure>
-<p>Build it with <code>rustc -L . -l add m.rs</code> and run <code>LD_LIBRARY_PATH=. ./m</code>. Then run <code>./m</code> alone. Why does it fail without <code>LD_LIBRARY_PATH</code>, and why does Rust make you write <code>unsafe</code>?</p>
-<details class="hint"><summary>show hint</summary><pre>Building and running are two moments. Who looks for libadd.so at each, and where?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>python3 abi.py prints 5: Python never saw the C text, it opened a file of machine code and called a name in it.
-LD_LIBRARY_PATH=. ./m prints 5. ./m alone fails with an error that libadd.so cannot be found: rustc found it while building (-L .), but at start the loader looks only in the system&#x27;s folders. ldd m shows libadd.so =&gt; not found.
-unsafe is there because rustc cannot check code it never saw: you vouch for the types.</pre></details>
+<p><code>-L .</code> tells rustc to look for libraries in this folder, and <code>-l add</code> names <code>libadd.so</code>. A program looks for its libraries again each time it starts, and only in the system&#x27;s folders. The variable <code>LD_LIBRARY_PATH</code> adds a folder for one run:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc -O -L . -l add call.rs
+LD_LIBRARY_PATH=. ./call</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5 1.5</pre></figure>
+<p>The block states what you believe about the C side: <code>i32</code> for C&#x27;s <code>int</code>, <code>f64</code> for <code>double</code>. rustc cannot check it, so both the block and each call must be marked <code>unsafe</code>: here you vouch for what the compiler cannot see.</p>
+<p>Now the case that surprises. Add this line at the end of <code>abi.py</code> and run it. Half of 3 is 1.5:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(lib.half(3))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5
+0</pre></figure>
+<p>No error, and a wrong answer. Python was never told what <code>half</code> takes, and assumes ints. It put 3 in <code>edi</code> and read the answer from <code>eax</code>. But the ABI sends a <code>double</code> through another set of registers: <code>half</code> took its argument from <code>xmm0</code>, where nobody had put anything, and left its answer there, where nobody looked. The 0 is what happened to be in <code>eax</code>; another PC may show another number.</p>
+<p>Tell Python the truth and it works. Put these two lines before the <code>print</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>lib.half.argtypes = [ctypes.c_double]
+lib.half.restype = ctypes.c_double</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5
+1.5</pre></figure>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> Python                              Rust
+ lib.add(2, 3)                       unsafe { add(2, 3) }
+ ctypes, while running:              rustc, while building:
+   edi = 2, esi = 3, call              edi = 2, esi = 3, call
+              \                         /
+               v                       v
+       libadd.so   add:   lea (%rdi,%rsi,1),%eax
+                          ret
+               answer in eax, for either caller
+
+ half(double):   argument in xmm0, answer in xmm0
+ a caller that believes &quot;int&quot;:
+   writes edi    half never reads it
+   reads eax     half never wrote it</pre></figure>
+<p><code>objdump -d libadd.so</code> shows that <code>add</code> is the one <code>lea</code> instruction of the lesson on assembly. When Python calls it, the processor runs exactly that instruction. This is how a slow language gets a fast part: the standard library of Python is full of functions written in C and reached this way.</p>
+<p>The cost of the crossing can be measured. On the PC this was written on, a million calls of <code>lib.add</code> from a Python loop took 0.17 seconds: about a sixth of a millionth of a second each, nearly all of it Python&#x27;s own work around the call. Starting a C program took a thousand times longer than that, each time.</p>
+<p>The ABI carries only what C has: whole numbers, floating-point numbers, pointers, and structs of these. A Python list or a Rust <code>String</code> cannot cross. Text crosses as a pointer to bytes that end in a 0 byte, which is why Python passes <code>b&quot;Kyoto&quot;</code>, bytes, where C wants <code>const char *</code>.</p>
+<p>Names must match too. C keeps the name as written: <code>add</code>. Rust changes the names of its functions in the file, so that two modules can each have an <code>add</code>. To offer a function to C callers, Rust needs <code>#[unsafe(no_mangle)]</code>, which keeps the name, and <code>extern &quot;C&quot;</code>, which makes the function take its arguments the C way.</p>
+<p>Where the simple story ends: the call is not the hard part. A pointer that crosses the ABI says nothing about who made the memory behind it, how long it lives, or who frees it. Rust&#x27;s borrow checker and Python&#x27;s counting stop at the border. That is the subject of the next lesson.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/harmony</code>. Each step asks for a guess before the run.</p>
+<ol><li>libc is a shared library like any other. Predict what this prints, then save it as <code>libc.py</code> and run it: <code>import ctypes</code>, then <code>libc = ctypes.CDLL(&quot;libc.so.6&quot;)</code>, then <code>print(libc.strlen(b&quot;Kyoto&quot;))</code>.</li><li>Run <code>./call</code> without <code>LD_LIBRARY_PATH</code>. Predict what happens, then ask <code>ldd call | grep add</code> why.</li><li>Lie to rustc. Copy <code>call.rs</code> to <code>wrong.rs</code>, and in it declare only <code>fn half(x: i32) -&gt; i32;</code> and print <code>unsafe { half(3) }</code>. Predict: does it build? Run it twice with <code>LD_LIBRARY_PATH=. ./wrong</code>.</li><li>Now the other direction. Write <code>triple.rs</code> with one function, <code>pub extern &quot;C&quot; fn triple(x: i32) -&gt; i32</code>, that returns <code>x * 3</code>, with <code>#[unsafe(no_mangle)]</code> on the line above it. Build it with <code>rustc -O --crate-type cdylib -o libtriple.so triple.rs</code>, check the name with <code>nm -D --defined-only libtriple.so | grep triple</code>, and call <code>triple(14)</code> from Python.</li><li>Change one thing and predict: remove the <code>#[unsafe(no_mangle)]</code> line, build again, and run the <code>nm</code> line and the Python call again.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, building and starting are two moments: who looks for
+libadd.so at each, and where? For step 3, rustc can only check
+your declaration against itself. For step 5, a caller finds a
+function by its name in the file and by nothing else.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 5. strlen is a C function in libc.so.6, and python3 has that
+   file mapped already. ctypes passes b&quot;Kyoto&quot; as a pointer to
+   its bytes, which end in a 0 byte, and strlen counts up to it.
+
+2. ./call: error while loading shared libraries: libadd.so:
+   cannot open shared object file: No such file or directory
+
+   ldd call | grep add
+       libadd.so =&gt; not found
+
+   rustc found the library while building, because of -L. The
+   executable records only the name. At each start the loader
+   looks for that name in the system&#x27;s folders, and
+   ~/code/harmony is not one of them.
+
+3. It builds without a word: the declaration agrees with the
+   call. Two runs printed
+
+   1364306496
+   13007424
+
+   Your numbers will differ. half read xmm0, which held nothing
+   meant for it, and the caller read eax, which half never set.
+   This is why the block is unsafe: the types are your promise.
+
+4. triple.rs:
+
+   #[unsafe(no_mangle)]
+   pub extern &quot;C&quot; fn triple(x: i32) -&gt; i32 {
+       x * 3
+   }
+
+   nm prints one line ending in  T triple
+
+   three.py:
+
+   import ctypes
+
+   lib = ctypes.CDLL(&quot;./libtriple.so&quot;)
+   print(lib.triple(14))
+
+   python3 three.py
+   42
+
+   Python called machine
+   code that rustc made, through the C ABI, and neither side
+   knows the other&#x27;s language.
+
+5. nm prints nothing, and Python stops with
+
+   AttributeError: ./libtriple.so: undefined symbol: triple
+
+   Without no_mangle rustc does not put the plain name triple in
+   the library, so there is nothing for a caller to find.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What do Rust, Python and Lua agree on when they call a C library?</p><details><summary>show answer</summary><p>The C ABI.</p></details></div>
-<div class="quiz"><p>What does ctypes.CDLL open?</p><details><summary>show answer</summary><p>A shared library, a .so file.</p></details></div>
-<div class="quiz"><p>How does a string cross the C ABI?</p><details><summary>show answer</summary><p>As a pointer to bytes ending in 0.</p></details></div>
+<div class="quiz"><p>Python code calls a function in a C shared library through <code>ctypes</code>, with no second process and no pipe. What makes that possible, given that Python and C are different languages?</p><details><summary>show answer</summary><p>A compiled function is machine code that expects its arguments in fixed registers and leaves its answer in one. That agreement is the C ABI. <code>ctypes</code> maps the library into <code>python3</code>&#x27;s own memory, puts the values where the ABI says, and calls the address. The machine code holds no trace of C.</p></details></div>
+<div class="quiz"><p>A C library has <code>double half(double x)</code>. Python calls <code>lib.half(3)</code> through <code>ctypes</code> without declaring any types and gets 0, with no error. Why is the answer wrong, and why is there no error?</p><details><summary>show answer</summary><p>Undeclared, ctypes assumes ints: it passes 3 in an integer register and reads the answer from <code>eax</code>. The ABI passes and returns a <code>double</code> in the <code>xmm</code> registers, so the function never saw the 3 and the caller never saw its answer. There is no error because the library file holds names only, no types, so nothing can check.</p></details></div>
+<div class="quiz"><p>A Rust program that calls a C function builds with <code>rustc -L . -l add</code>, but running it fails with &quot;cannot open shared object file&quot;. What is missing, and why did the build work?</p><details><summary>show answer</summary><p>At build time rustc found <code>libadd.so</code> in the folder given with <code>-L</code>. The executable records only the library&#x27;s name, and at every start the loader looks for it in the system&#x27;s folders. Run it with <code>LD_LIBRARY_PATH=.</code> to add the folder, or put the library where the loader looks.</p></details></div>
+<div class="quiz"><p>Why must a Rust <code>extern &quot;C&quot;</code> block, and each call into it, be marked <code>unsafe</code>?</p><details><summary>show answer</summary><p>The block is a claim about code rustc never sees: the argument types, the return type, and what the function does with memory. rustc can check the calls against the claim but not the claim against the C code. <code>unsafe</code> marks the places where the programmer, not the compiler, vouches for it.</p></details></div>
+<div class="quiz"><p>What can cross the C ABI as an argument, and how does a piece of text cross?</p><details><summary>show answer</summary><p>Only what C has: whole numbers, floating-point numbers, pointers, and structs of them. Text crosses as a pointer to its bytes, ended by a 0 byte. A Python <code>str</code> or a Rust <code>String</code> is not passed as it is; the caller hands over a pointer to bytes laid out the C way.</p></details></div>
+<div class="quiz"><p>A Rust library defines <code>pub extern &quot;C&quot; fn triple(...)</code>, but a Python caller gets &quot;undefined symbol: triple&quot;. What is the likely cause?</p><details><summary>show answer</summary><p>The <code>#[unsafe(no_mangle)]</code> line is missing. Rust normally changes function names in the compiled file, so the plain name <code>triple</code> is not there. A caller finds a function only by its name in the file, and <code>no_mangle</code> keeps that name as written.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>-shared</code>: gcc tries to build a program and stops because there is no <code>main</code>. Add <code>-shared -fPIC</code>.</li><li>Calling with the wrong types: the ABI checks nothing, so you get garbage or a crash. Declare the exact types on both sides.</li><li>Expecting a string to cross by itself: only a pointer crosses. Agree on who frees the bytes; the next lesson is about that.</li></ul>
+<ul><li>Calling a function through <code>ctypes</code> without setting <code>argtypes</code> and <code>restype</code> when it takes or returns anything but an <code>int</code>. The result is a wrong number, not an error. Declare both for every function you call.</li><li>Trusting a clean build of an <code>extern &quot;C&quot;</code> block. The build only proves that the Rust side agrees with itself. Read the C header and copy each type.</li><li>Forgetting <code>-shared -fPIC</code>. gcc then tries to build a program and stops because there is no <code>main</code>.</li><li>Passing a Python <code>str</code> where C wants <code>char *</code>. ctypes passes it as wide characters, not as the bytes C expects. Pass bytes: <code>b&quot;Kyoto&quot;</code>, or <code>text.encode()</code>.</li><li>Expecting the loader to find a library in the current folder. It looks in the system&#x27;s folders; name the folder with <code>LD_LIBRARY_PATH</code> for a trial.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A call is values in registers and a jump; machine code does not remember its language, so any language that follows the C ABI can call any compiled function.</li><li><code>ctypes</code> maps a <code>.so</code> into <code>python3</code> and calls by name; Rust declares the function in <code>unsafe extern &quot;C&quot;</code> and calls it like any other.</li><li>The name, the argument kinds, the return kind and the ownership of memory must match on both sides, and nothing checks them.</li><li>Only numbers, pointers and structs of them cross; text goes as a pointer to bytes ending in 0.</li><li>A call across the ABI costs a tiny part of what starting a program costs, which is how slow languages borrow fast code.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, memory side by side: who owns a thing, and who frees it.</p><button class="finish" data-id="harmony-c-abi" data-after="harmony-data-between"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, memory side by side: who frees a value in Python, Lua, C and Rust, and what that means for a pointer that crosses between them.</p><button class="finish" data-id="harmony-c-abi" data-after="harmony-data-between"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
