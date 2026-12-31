@@ -79,7 +79,9 @@ step is the reminder to discuss updating (checklist § 13).
 - To ask the owner (cards): `tldr` has no pages until its first run with the network (the
   lesson says so; decisions.md says every lesson works offline), so fetch them when the ISO is
   built, or leave it; Firefox's toolbar hides the extensions' buttons, so uBlock's panel is
-  reached only through about:addons (keep, or show the button); a glossary page; a course map; 318 days and 20-30 minute lessons.
+  reached only through about:addons (keep, or show the button); the SQL lessons' sample data names three
+  real authors beside their books, as the release did (keep as public names of a lesson, or
+  invent names); a glossary page; a course map; 318 days and 20-30 minute lessons.
 - Still open in the walkthrough: calculator and clipboard ("we will get back"), then parts 4-8.
 
 ## Stress plan (each item: trigger on the test PC, screenshot or command output as proof)
