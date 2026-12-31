@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Context: what Claude knows right now</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">agents · 25 min</p><h1>Context: what Claude knows right now</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Claude Code reads a file named <code>CLAUDE.md</code> at the start of every session. What exactly happens to its text, and what does that say about how the model &quot;knows&quot; your rules? <span class="from">· <a href="agents-claude-md.html">CLAUDE.md, the page Claude reads first</a></span></p><details><summary>show answer</summary><p>The text is added to the context before your first message. The model knows the rules only as text in its input, in the same way it knows your messages. Nothing is stored in the model, so without the file a new session knows none of them.</p></details></div><div class="quiz"><p>Of three runs, which number do you keep? <span class="from">· <a href="proj-dupefind.html">The duplicate finder and its benchmark</a></span></p><details><summary>show answer</summary><p>The middle one.</p></details></div><div class="quiz"><p>A program&#x27;s settings are C code in a header that is compiled in, and one setting has the wrong type, a string where a number belongs. When is the mistake found, and how does that differ from a program that reads a settings file at start? <span class="from">· <a href="c-config-header.html">Settings in a header: config.h</a></span></p><details><summary>show answer</summary><p>At build time: the compiler refuses the header and names the line, so no faulty program exists. A program that reads a settings file can only notice a bad value while it runs, and needs its own code to check and complain.</p></details></div><h2 id="idea">idea</h2>
+<p>The context window has a largest size, and a session only ever adds to it. That is the problem of this lesson. A long job produces more text than fits. And well before the window is full, a crowded context costs you: every request carries all of it, and the model weighs all of it, including the three wrong attempts from an hour ago.</p>
+<p>Four things go into the context.</p>
+<ul><li>What is loaded at the start: Claude Code&#x27;s own instructions, the tools, your <code>CLAUDE.md</code> files.</li><li>Your messages and Claude&#x27;s answers.</li><li>Every file that is read.</li><li>The output of every command that is run.</li></ul>
+<p>The last two are the large ones. One read of a long file, or one <code>git log -p</code>, can outweigh an hour of conversation.</p>
+<p class="term"><dfn>compaction</dfn> replacing the conversation so far with a summary of it, to make room. Claude Code does it by itself when the context is nearly full, and <code>/compact</code> does it when you say so.</p>
+<p>The summary is written by the model. It is shorter than what it replaces, so something is left out, and you do not choose what, unless you say it: <code>/compact keep the check command and the list of changed files</code>.</p>
+<p>Two commands make room, and each has a price. A third shows where the room went.</p>
+<table class="keys"><tr><td><kbd>/compact</kbd></td><td>go on with the same job; details of the conversation are lost</td></tr><tr><td><kbd>/clear</kbd></td><td>start an empty conversation; the model knows nothing of the old</td></tr><tr><td><kbd>/context</kbd></td><td>show how full the context is, and with what</td></tr></table>
+<p>Better than making room is not filling it: ask for the ten lines that matter and not the whole file, and hand large searches to a helper with a context of its own, which a later lesson shows.</p>
+<p>One rule sorts what lasts from what does not. Whatever is on the disk survives everything: files, commits, <code>CLAUDE.md</code>. Whatever exists only in the conversation can be lost: a decision you reached together, a rule you typed, the reason for a choice. So before a long job goes on, and before every <code>/clear</code>, have the state written down: in a commit message, or in a notes file.</p>
+<p>The working habit that follows is one job for one session. A session that does one thing rarely fills its window. When the job changes, type <code>/clear</code>: the old conversation would only crowd the new job.</p>
+<h2 id="example">example</h2>
+<p>A model of the mechanism, small enough to read. In <code>~/code/agents</code>, write <code>window.py</code>. Its context is a list of items, its window is 1500 characters where the real one is far larger, and its summary is crude: the first 30 characters of each item.</p>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+from pathlib import Path
+
+LIMIT = 1500
+
+
+def size(context):
+    return sum(len(text) for _, text in context)
+
+
+def start():
+    &quot;&quot;&quot;What every session begins with: read from the disk each time.&quot;&quot;&quot;
+    return [(&quot;start&quot;, Path(&quot;CLAUDE.md&quot;).read_text())]
+
+
+def compact(context):
+    &quot;&quot;&quot;A stand-in summary: the first 30 characters of each item.&quot;&quot;&quot;
+    short = [text[:30] for kind, text in context if kind != &quot;start&quot;]
+    return start() + [(&quot;summary&quot;, &quot; / &quot;.join(short))]
+
+
+def add(context, kind, text):
+    context.append((kind, text))
+    print(f&quot;{kind:8}{len(text):6}   context: {size(context)}&quot;)
+    if size(context) &gt; LIMIT:
+        context[:] = compact(context)
+        print(f&quot;   over {LIMIT}, compacted to {size(context)}&quot;)
+
+
+context = start()
+add(context, &quot;you&quot;, &quot;Add a --max option to score.py that prints the &quot;
+                    &quot;highest mark. Leave average() alone, add no import.&quot;)
+add(context, &quot;file&quot;, Path(&quot;score.py&quot;).read_text())
+log = subprocess.run([&quot;git&quot;, &quot;log&quot;, &quot;-p&quot;], capture_output=True, text=True)
+add(context, &quot;output&quot;, log.stdout)
+add(context, &quot;claude&quot;, &quot;The option is added and the check prints 5.0.&quot;)
+for kind, text in context:
+    print(f&quot;{kind}: {text!r}&quot;[:72])
+print(&quot;rule still known:&quot;, any(&quot;no import&quot; in t for _, t in context))</pre></figure>
+<p>The program plays one short session: the notes are loaded, you ask, a file is read, a command is run, Claude reports. <code>add</code> puts each item into the context and compacts when the window is over its limit. Predict which item is the largest, and what the last line prints.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+python3 ~/code/agents/window.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>you         98   context: 374
+file       363   context: 737
+output    2207   context: 2944
+   over 1500, compacted to 372
+claude      45   context: 417
+start: &#x27;# Notes for this project\n\n- score.py prints the average of the
+summary: &#x27;Add a --max option to score.py / import sys\n\n\ndef average(m
+claude: &#x27;The option is added and the check prints 5.0.&#x27;
+rule still known: False</pre></figure>
+<p>Your numbers differ with your <code>score.py</code> and your commits. The command&#x27;s output is the largest item by far: here six times the file and more than twenty times your request. It pushed the window over its limit.</p>
+<p>After the compaction two things are true at once. The notes from <code>CLAUDE.md</code> are whole, because <code>start</code> read them from the disk again. Your request is cut: its goal is still there, and its limits are gone. The model would go on working with no trace of &quot;add no import&quot;, and it would not know that anything is missing.</p>
+<h2 id="deeper">deeper</h2>
+<p>The same event in a real session:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> before                               after compaction
+ +------------------------------+     +------------------------------+
+ | instructions, tools          |     | instructions, tools          |
+ | CLAUDE.md                    |     | CLAUDE.md   (read from disk) |
+ +------------------------------+     +------------------------------+
+ | your request, with limits    |     | summary of the conversation, |
+ | file score.py                | --&gt; | written by the model         |
+ | output of git log -p         |     +------------------------------+
+ | Claude&#x27;s answers             |     |                              |
+ | three more rounds ...        |     |      room for new work       |
+ +------------------------------+     +------------------------------+
+   full                                 files on the disk: unchanged</pre></figure>
+<p>Claude Code&#x27;s real summary is far better than thirty characters an item. It is written by the model, and it keeps your requests and the important pieces of code. It is still shorter than the original, and detailed instructions from early in the conversation are what tends to fall out. What is loaded at the start is handled apart: the instructions stay, and the project&#x27;s <code>CLAUDE.md</code> is read from the disk again. Notes that came in later, such as the <code>CLAUDE.md</code> of a subfolder, are part of the conversation and can be summarised away until that folder is read again.</p>
+<p>Why does a small session do better than a large one, even when the window is not full? There are three reasons, each from a rule you know.</p>
+<p>The model sees only its context, and it weighs all of it. A failed attempt that is still there is part of the text the next answer is built on.</p>
+<p>A file in the context is a copy from the moment of reading. The longer the session, the more of its copies are out of date.</p>
+<p>And every request carries the whole context. If each step adds about the same amount, step 50 sends fifty times what step 1 sent, so the total over a session grows with the square of its length, the growth you measured for a loop inside a loop. The service softens this by reusing its work on a start that did not change. The direction stays.</p>
+<p>The split between context and disk is one you have met. A program&#x27;s variables live in memory and are gone when it ends; what it wrote to a file stays. The context is the session&#x27;s memory. Treat it like memory: short-lived, limited, and no place for the only copy of anything.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/agents-demo</code> with <code>window.py</code>.</p>
+<ol><li>Move the rule to where it lasts: run <code>echo &quot;- Add no import to score.py.&quot; &gt;&gt; CLAUDE.md</code>. Predict the last line of <code>python3 ~/code/agents/window.py</code>, then run it. Undo the edit with <code>git restore CLAUDE.md</code>.</li><li>Change one thing: set <code>LIMIT = 5000</code>. Predict whether a compaction happens, the last line, and the final size of the context. What did the larger window cost?</li><li>Start <code>claude</code>. Type <code>/context</code> and note how much is in use before you have asked anything. Ask <code>show me what git log -p prints</code>. Type <code>/context</code> again. Which part grew?</li><li>Type <code>/compact keep the check command</code>, then <code>/context</code>. Then type <code>/clear</code>, then <code>/context</code>. After <code>/clear</code>, what is still listed, and why?</li><li>Type <code>/exit</code>. Name what of this session is left on the PC, and what a new <code>claude</code> would know of it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In the model, start() runs again at every compaction, and it
+reads the file as it is on the disk at that moment. For step 4,
+think of what every new conversation begins with.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. rule still known: True
+   The rule is now in CLAUDE.md, and the notes are read from the
+   disk again after the compaction. The same rule, typed into the
+   request, was cut away. This is the reason to move a rule you
+   keep repeating into the file.
+
+2. No compaction, and the last line is True: nothing was lost.
+   The final size is about 2990 where it was 417, and every later
+   request would carry all of it, the whole log included. A big
+   window loses less and costs more for each step.
+
+3. The context is not empty at the start: the instructions, the
+   tools and your CLAUDE.md are in it. After the question, the
+   part for messages and tool results has grown by the size of
+   the log, far more than by your one line.
+
+4. After /compact the conversation part is smaller: a summary
+   stands where the log was. After /clear it is empty, and what
+   remains is what every new conversation starts with: the
+   instructions, the tools, the notes. Those are loaded each time
+   and are not part of any conversation.
+
+5. On the PC: the project&#x27;s files, the commits, CLAUDE.md, and
+   the saved session, which claude -r can open again. A new
+   claude knows only what is loaded at the start. It can learn
+   the rest the way anyone can, by reading the files and the git
+   log.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In a long Claude Code session you typed an important rule early on: &quot;never change the public function names&quot;. Hours later Claude renames one. The rule was followed before. What probably happened, and where should the rule have been?</p><details><summary>show answer</summary><p>The context was compacted: the conversation was replaced by a shorter summary, and the rule was not in it. The model did not disobey; the rule was no longer in its input. A rule that must last belongs in the project&#x27;s <code>CLAUDE.md</code>, which is read from the disk again after a compaction.</p></details></div>
+<div class="quiz"><p>During a session with a coding agent, which usually takes more of the context: an hour of typed conversation, or one command whose output is four thousand lines? What follows for how you ask for things?</p><details><summary>show answer</summary><p>The command. Every tool result goes into the context as text, and a long output is far larger than typed messages. So ask for what you need: the failing test&#x27;s lines and not the whole run, a search and not a whole file.</p></details></div>
+<div class="quiz"><p>You finished fixing a bug in a Claude Code session and now want help with an unrelated feature. Should you type <code>/compact</code> or <code>/clear</code>, and why?</p><details><summary>show answer</summary><p><code>/clear</code>. A summary of the bug hunt is of no use to the new job, and it would still take room and pull the model&#x27;s answers towards the old topic. <code>/compact</code> is for going on with the same job when its context is too full.</p></details></div>
+<div class="quiz"><p>Before typing <code>/clear</code> in the middle of a large task, what should you make sure of, and why is asking the agent to &quot;remember&quot; not enough?</p><details><summary>show answer</summary><p>That the state of the task is written to the disk: a commit with a clear message, or a notes file with what is done and what is next. After <code>/clear</code> the model&#x27;s context is empty, and it has no other memory. Only what is in files can be read back.</p></details></div>
+<div class="quiz"><p>Two sessions do the same twenty small tasks. One does them all in a single conversation; the other clears the context after each task. Why does the first one send much more text in total?</p><details><summary>show answer</summary><p>Every request carries the whole context so far. In the single conversation the results of all earlier tasks ride along with every later request, so the total grows roughly with the square of the length. With a clear after each task, every request carries only one task&#x27;s text.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Letting Claude print whole files and full logs &quot;to be safe&quot;. Each one stays in the context for the rest of the session. Ask for the part you need.</li><li>Keeping the only copy of a decision in the conversation. A compaction or a <code>/clear</code> can remove it. Have it written into a file or a commit.</li><li>Typing <code>/clear</code> in the middle of a job with nothing written down. The files stay, but the plan and the reasons are gone. Save the state first, or use <code>/compact</code> with a line that says what to keep.</li><li>Going on in one session all day. Old attempts and old copies of files steer the new work. One job, one session.</li><li>Reading a compaction as a harmless tidy-up. The model cannot tell you what the summary left out. Repeat the limits that matter after it, or keep them in <code>CLAUDE.md</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The context holds what is loaded at the start, the conversation, every file read and every command&#x27;s output, and the last two fill it fastest.</li><li>When it is nearly full, the conversation is replaced by a summary. The summary is shorter, so something is lost, and you choose what only if you say so.</li><li>What is on the disk survives: files, commits, <code>CLAUDE.md</code>. What is only in the conversation does not.</li><li><code>/compact</code> continues a job with less detail, <code>/clear</code> starts empty, and <code>/context</code> shows what is using the room.</li><li>One job in one session keeps the context small, the answers sharp and the cost low.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: permission modes, the line between what Claude Code runs by itself and what it asks you about first.</p><button class="finish" data-id="agents-context" data-after="agents-claude-md"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

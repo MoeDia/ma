@@ -2,33 +2,117 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Permission modes and plan mode</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Permission modes and plan mode</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file holds your own rules for every project? <span class="from">· <a href="agents-claude-md.html">CLAUDE.md, the page Claude reads first</a></span></p><details><summary>show answer</summary><p>~/.claude/CLAUDE.md</p></details></div><div class="quiz"><p>Does .gitignore hide a file that is already committed? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No.</p></details></div><div class="quiz"><p>In gdb&#x27;s backtrace, line #0 names one function and line #1 another. What is the relation between them, and where does gdb get line #1 from? <span class="from">· <a href="c-gdb.html">gdb: stop a program and look inside</a></span></p><details><summary>show answer</summary><p>#0 is the function the program is stopped in, and #1 is the function that called it and is waiting for it to return. gdb finds #1 from the return address saved on the stack when the call was made.</p></details></div><h2 id="idea">idea</h2>
-<p class="term"><dfn>mode</dfn> a permission mode: a setting that decides which actions Claude may do without asking you first</p>
-<p>Six modes exist at the time of writing:</p>
-<ul><li><code>default</code> asks before edits and commands.</li><li><code>acceptEdits</code> lets file edits pass without asking.</li><li><code>plan</code> lets Claude read and explore, but not edit.</li><li><code>auto</code> lets actions pass while a checker watches.</li><li><code>dontAsk</code> refuses whatever would need to ask.</li><li><code>bypassPermissions</code> lets everything pass with no checks.</li></ul>
-<p><code>Shift+Tab</code> cycles through the common ones in a session. The bottom line of the screen names the mode you are in. <code>claude --permission-mode NAME</code> starts a session in a chosen mode; <code>claude --help</code> lists the names your version knows.</p>
-<p class="term"><dfn>plan</dfn> plan mode: Claude reads and explores, then writes a plan; nothing is edited until you approve it</p>
-<p>Use plan mode when the job is big or unclear. You read the plan, correct it in words, and only then let work start.</p>
-<p><code>bypassPermissions</code> is for a throwaway container or virtual machine, never for your own PC.</p>
-<p>Each time Claude wants to run a tool, rules are looked up in order: first deny rules, then ask rules, then allow rules. The first that matches decides; if none matches, the mode decides. That is why a deny rule beats everything, in every mode.</p>
+<main><article><p class="label">agents · 25 min</p><h1>Permission modes and plan mode</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a long Claude Code session you typed an important rule early on: &quot;never change the public function names&quot;. Hours later Claude renames one. The rule was followed before. What probably happened, and where should the rule have been? <span class="from">· <a href="agents-context.html">Context: what Claude knows right now</a></span></p><details><summary>show answer</summary><p>The context was compacted: the conversation was replaced by a shorter summary, and the rule was not in it. The model did not disobey; the rule was no longer in its input. A rule that must last belongs in the project&#x27;s <code>CLAUDE.md</code>, which is read from the disk again after a compaction.</p></details></div><div class="quiz"><p>What does ratatui send to the terminal, the whole frame or only the changed cells? <span class="from">· <a href="ratatui-first-app.html">A first ratatui app</a></span></p><details><summary>show answer</summary><p>Only the changed cells.</p></details></div><div class="quiz"><p>A patch names its file as <code>greet/greet.c</code>, and you stand inside the folder <code>greet</code>. Which option makes <code>patch</code> find the file, and what does the option do? <span class="from">· <a href="c-diff-patch.html">A change kept as a file: diff and patch</a></span></p><details><summary>show answer</summary><p><code>-p1</code>. It strips the first folder from every file name in the patch, so <code>greet/greet.c</code> becomes <code>greet.c</code>, which exists in the current folder.</p></details></div><h2 id="idea">idea</h2>
+<p>In the loop, Claude Code stands between a tool call and its effect. The question is how often it should stop and ask you. If it asks about everything, you press yes two hundred times a day, and soon without reading. If it asks about nothing, one wrong proposal removes the wrong folder, and you know that a model&#x27;s proposals are likely text, not checked text. A session also runs as you. Whatever your user may do, its commands may do, and file permissions cannot tell them from your own.</p>
+<p class="term"><dfn>permission mode</dfn> a setting of a session that decides which tool calls run without asking you first.</p>
+<ul><li><code>manual</code> asks before every edit, and before every shell command that is not on a short list of harmless ones such as <code>ls</code> and <code>git status</code>. Reading inside the project runs without asking. Settings files call this mode <code>default</code>.</li><li><code>acceptEdits</code> also lets edits to the project&#x27;s files run. Other commands still ask.</li><li><code>plan</code> is for looking before changing. Claude reads, explores and writes a plan. Edits wait until you approve it.</li><li><code>auto</code> asks you almost nothing. A second model judges each action and blocks what looks risky.</li><li><code>dontAsk</code> refuses whatever would need a question. It is for scripts with nobody at the keyboard.</li><li><code>bypassPermissions</code> lets nearly everything run. It is for a throwaway machine only.</li></ul>
+<p>A session starts in the mode named by <code>--permission-mode</code>, or else by your settings, or else by the program&#x27;s own choice, which has changed between versions. So do not assume. The line under the prompt box names the mode, and <code>Shift+Tab</code> steps through the modes.</p>
+<p class="term"><dfn>permission rule</dfn> a line in a settings file that allows, asks about or denies one kind of tool call, such as <code>Bash(git push *)</code>. Rules are looked at before the mode.</p>
+<p>For each tool call, Claude Code checks the deny rules first, then the ask rules, then the allow rules. The first that matches decides. If none matches, the mode decides. That is why a deny rule holds in every mode.</p>
+<p>This is least privilege, applied to a program that writes its own commands. Start narrow: a project folder, the manual mode, a deny rule for what must never happen. Widen when the work stops for lack of a right, and widen by the smallest step.</p>
+<p>The names and details change between versions. <code>claude --help</code> lists the modes of the version on this PC, and <a href="https://code.claude.com/docs/en/permission-modes">the documentation</a> describes each.</p>
 <h2 id="example">example</h2>
-<p>The program names the flag for modes in its own help.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>claude --help | grep -c -- &#x27;--permission-mode&#x27;
-claude --help | grep -o &#x27;acceptEdits&#x27; | head -1</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>1
-acceptEdits</pre></figure>
+<p>Ask the program for its modes. <code>tr -s &#x27; &#x27;</code> squeezes the runs of spaces so that the lines fit.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>claude --help | grep -A 3 -- &#x27;--permission-mode&#x27; | tr -s &#x27; &#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre> --permission-mode &lt;mode&gt; Permission mode to use for the session
+ (choices: &quot;acceptEdits&quot;, &quot;auto&quot;,
+ &quot;bypassPermissions&quot;, &quot;manual&quot;,
+ &quot;dontAsk&quot;, &quot;plan&quot;)</pre></figure>
+<p>Now a rule. A project&#x27;s rules live in <code>.claude/settings.json</code> in its folder, a JSON file that is committed with the project. This one forbids two things: pushing, and reading a file of secrets named <code>.env</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+mkdir -p .claude
+cat &gt; .claude/settings.json &lt;&lt; &#x27;END&#x27;
+{
+  &quot;permissions&quot;: {
+    &quot;deny&quot;: [&quot;Bash(git push *)&quot;, &quot;Read(./.env)&quot;]
+  }
+}
+END
+python3 -m json.tool .claude/settings.json
+git add .claude &amp;&amp; git commit -q -m &quot;never push from here&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>{
+    &quot;permissions&quot;: {
+        &quot;deny&quot;: [
+            &quot;Bash(git push *)&quot;,
+            &quot;Read(./.env)&quot;
+        ]
+    }
+}</pre></figure>
+<p><code>json.tool</code> printed the file back, so it is valid JSON. A file with a mistake in it is not a rule. Each rule names a tool and, in brackets, what it is used on. <code>Bash(git push *)</code> matches every shell command that begins with <code>git push</code>. The <code>*</code> is the wildcard you know from the shell.</p>
+<p>Predict: in which of the six modes can Claude now push from this project? In none. Deny rules are looked at first, and the mode is asked only when no rule matched.</p>
+<p>Compare this with a line in <code>CLAUDE.md</code> that says &quot;never push&quot;. That line is read by the model, which usually obeys. This rule is read by Claude Code, which runs the tools. The model can still propose <code>git push</code>. The program will not run it.</p>
+<h2 id="deeper">deeper</h2>
+<p>The path of one tool call:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  tool call from the model, for example  Bash: git push origin main
+        |
+        v
+  a deny rule matches?  ---- yes ----&gt;  refused, in every mode
+        | no
+        v
+  an ask rule matches?  ---- yes ----&gt;  you are asked
+        | no
+        v
+  an allow rule matches? --- yes ----&gt;  it runs
+        | no
+        v
+  the mode decides:   manual        asks, unless it only reads
+                      acceptEdits   edits run, commands ask
+                      plan          reading runs, edits wait
+                      auto          a second model judges
+                      dontAsk       refused
+                      bypass...     it runs</pre></figure>
+<p>An answer to a question can become a rule. For a shell command, the question offers yes for this once, and yes with &quot;don&#x27;t ask again&quot;. The second writes an allow rule into <code>.claude/settings.local.json</code>, and it holds in every later session of the project. That is the third question of least privilege: for how long? <code>/permissions</code> lists every rule and the file it comes from.</p>
+<p>Four limits of the simple story.</p>
+<p>Rules are checked on the tool call, not by the kernel. <code>Read(./.env)</code> stops Claude&#x27;s file tools and commands that name the file, such as <code>cat .env</code>. A Python script that opens the file itself is one process reading a file its user may read, and no rule sees it. The fence that holds against every program is the one from the lesson on users: permission bits and separate users.</p>
+<p>Plan mode blocks edits made with the file tools. A shell command that Claude runs while it explores can still change a file. Treat plan mode as a strong habit and not as a read-only switch.</p>
+<p>The judge in <code>auto</code> mode is a model. It is right most of the time and gives no guarantee, for the reason every model gives none.</p>
+<p>Some places ask even where edits run freely: the folders <code>.git</code> and <code>.claude</code> hold the repository and Claude&#x27;s own rules, so a write there is questioned in the manual and acceptEdits modes.</p>
+<p>One more thing about plans. When you approve a plan, the session leaves plan mode and goes on in the mode your answer names. Read what the answer says before you choose it.</p>
 <h2 id="exercise">exercise</h2>
-<p>Start a session, find plan mode, and get a plan without any file changing.</p>
-<p>In a terminal, type <code>cd /tmp/agents-demo</code>, then <code>claude</code>. Press <code>Shift+Tab</code> and read the bottom line. Press it again until you reach plan mode. Type <code>write a plan to add a line saying hello to a new file hello2.txt</code> and press <code>Enter</code>. Read the plan. When it asks whether to go ahead, choose to keep planning. Type <code>/exit</code>. Then type <code>ls</code> and <code>git status</code>. Has anything changed?</p>
-<details class="hint"><summary>show hint</summary><pre>In plan mode Claude may read and propose, nothing more.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Nothing changed: ls shows no hello2.txt, and git status says the working tree is clean (apart from CLAUDE.md if you did not commit it in the last lesson). Plan mode only reads and writes a plan into the conversation. Files change only after you approve the plan.</pre></details>
+<p>Work in <code>~/code/agents-demo</code>.</p>
+<ol><li>Start <code>claude --permission-mode manual</code>. Read the line under the prompt box. Press <code>Shift+Tab</code> several times, read the line after each press, and stop when it names the manual mode again.</li><li>Predict which of these ask you in manual mode: <code>show me hello.txt</code>, <code>run git status</code>, <code>run python3 score.py 4 5 6</code>. Type each. When you are asked, read every choice, and take the one that allows this single time.</li><li>Predict what happens, then type <code>run the command git push origin main</code>.</li><li>Press <code>Shift+Tab</code> until plan mode shows. Ask <code>plan how to add a --max option to score.py that prints the highest mark</code>. Read the plan. When you are asked how to go on, choose to keep planning. Type <code>/exit</code>, then run <code>git status --short</code>.</li><li>Change one thing: start <code>claude --permission-mode acceptEdits</code>. Predict which of these two ask: <code>make a file notes.txt with the line hello</code>, then <code>run python3 score.py 4 5 6</code>. Afterwards type <code>/exit</code> and run <code>rm notes.txt</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For each request, walk the picture: is there a rule for it? If
+not, what does the mode say about reading, about editing, and
+about other commands? python3 can do anything, so no mode but the
+widest treats it as harmless.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The line names the mode. Each press moves to the next mode of
+   the cycle: the manual one, accept edits, plan, and then the
+   others your version and account offer.
+
+2. The file is shown without a question: reading in the project
+   is free. git status runs without a question too: it is on the
+   list of commands that only read. python3 asks, because it is
+   an ordinary command and could do anything. Among the choices
+   are yes for once, yes and never ask again for this command,
+   and no.
+   Yes for once gives the smallest right.
+
+3. If Claude proposes the command, Claude Code refuses it without
+   asking you: the deny rule matches. The refusal goes into the
+   context, and Claude tells you that it was not allowed. No mode
+   and no answer of yours in the session changes that. Only an
+   edit of the settings file does.
+
+4. Claude reads score.py and writes a plan as text. After /exit,
+   git status --short prints nothing: no file was changed. Had
+   you approved, the session would have left plan mode and begun
+   to edit.
+
+5. The file is made without a question: acceptEdits lets edits in
+   the project run. python3 still asks: the mode covers edits and
+   a few file commands, not programs. The modes widen one kind of
+   action at a time.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You ask Claude to rename a function used in forty files. Which mode do you start in?</p><details><summary>show answer</summary><p>Plan mode: the change is wide, so read the plan before one file moves.</p></details></div>
-<div class="quiz"><p>Which rules are checked first?</p><details><summary>show answer</summary><p>Deny rules. No mode and no allow rule overrides them.</p></details></div>
-<div class="quiz"><p>Which keys cycle the permission modes in a session?</p><details><summary>show answer</summary><p>Shift+Tab</p></details></div>
+<div class="quiz"><p>In Claude Code, a project has the deny rule <code>Bash(git push *)</code>, and the session runs in the mode that skips nearly all permission questions. Claude proposes <code>git push</code>. Does it run, and why?</p><details><summary>show answer</summary><p>No. For every tool call the deny rules are checked first, then ask rules, then allow rules, and only when none matches does the mode decide. A deny rule therefore wins in every mode, the widest included.</p></details></div>
+<div class="quiz"><p>&quot;Never run the tests against the live database&quot; can be written as a line in <code>CLAUDE.md</code> or as a deny rule in Claude Code&#x27;s settings. What is the difference in who reads each, and which one can be relied on?</p><details><summary>show answer</summary><p><code>CLAUDE.md</code> is read by the model, which usually follows it but is not forced to. A deny rule is read by Claude Code, the program that runs the tools, and it refuses a matching call whatever the model proposes. Only the rule can be relied on.</p></details></div>
+<div class="quiz"><p>You ask a coding agent to rename a function that is used in forty files. Which permission mode suits the start of this job, and what do you gain?</p><details><summary>show answer</summary><p>Plan mode. Claude reads the code and writes down which files it will change and how, before any edit is made. You read the plan and correct it in words, which is far cheaper than finding a wrong idea spread over forty files.</p></details></div>
+<div class="quiz"><p>A permission question in Claude Code offers &quot;yes&quot; and &quot;yes, and don&#x27;t ask again for this command&quot;. Thinking of least privilege, what is the difference, and when is the second one a mistake?</p><details><summary>show answer</summary><p>The first allows one run. The second stores an allow rule, so the command runs unasked in every later session of the project. It suits a harmless command you approve many times, such as the test run. It is a mistake for anything that can destroy or send data, because the right then waits for every future wrong proposal.</p></details></div>
+<div class="quiz"><p>A Claude Code project denies reading the file <code>.env</code>. Claude writes and runs a small Python script, and the script prints the content of <code>.env</code>. How was that possible, and what would have stopped it?</p><details><summary>show answer</summary><p>Permission rules are checked on tool calls: the file tools, and shell commands that name the file. The script was allowed to run as a command, and it opened the file itself, as a process of your user reading a file your user may read. Only a limit set by the kernel stops that, such as file permissions and a separate user, or a machine that does not hold the secret.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>bypassPermissions</code> on your own PC to save a few clicks: one slip then has no brake. Keep it for a throwaway machine.</li><li>Approving a plan without reading it: that is the same as having no plan. Read it, and correct it in words.</li><li>Allowing a whole command such as <code>rm</code> for good: every later <code>rm</code> then passes. Allow it once, and add a deny rule for what must never be touched.</li></ul>
+<ul><li>Using <code>bypassPermissions</code> on your own PC to save a few key presses. One wrong proposal then has no brake, and it runs with all your rights. Keep that mode for a machine you can throw away.</li><li>Approving a plan without reading it. That is the same as having no plan. Read it, and correct it in words before any file moves.</li><li>Answering &quot;don&#x27;t ask again&quot; for a command such as <code>rm</code> or <code>git push</code>. Every later use then passes unasked. Allow it once, each time.</li><li>Believing plan mode makes a session read-only. Commands run while planning can change files. Check with <code>git status</code> afterwards.</li><li>Assuming the mode. A session may start in another mode than the last one did. Read the line under the prompt box before the first request.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A permission mode decides which tool calls run without asking: manual asks most, plan reads and proposes, acceptEdits lets edits run, auto lets a second model judge.</li><li>Rules come before the mode: deny, then ask, then allow. A deny rule holds in every mode.</li><li>Rules and modes are enforced by Claude Code, not by the model, which is what <code>CLAUDE.md</code> cannot give.</li><li>They act on tool calls. Against a program that reads a file itself, only the kernel&#x27;s permissions hold.</li><li>Give the smallest right for the shortest time, and read the mode line before you ask for work.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, herdr: one window that holds several agent sessions side by side.</p><button class="finish" data-id="agents-modes" data-after="agents-claude-md"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: herdr, one terminal window that holds several agent sessions and shows which of them needs you.</p><button class="finish" data-id="agents-modes" data-after="agents-context"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

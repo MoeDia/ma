@@ -2,42 +2,123 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>CLAUDE.md, the page Claude reads first</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>CLAUDE.md, the page Claude reads first</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You worked an hour on one job and now want help with something unrelated. /clear or /compact? <span class="from">· <a href="agents-session.html">Claude Code, one session from start to finish</a></span></p><details><summary>show answer</summary><p>/clear. A new job needs an empty context; /compact is for making room in the same job.</p></details></div><div class="quiz"><p>What is the licence file called? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>LICENSE</p></details></div><div class="quiz"><p>You change the compiler flags in a Makefile&#x27;s <code>CFLAGS</code> line and run <code>make</code>. It says the program is up to date. Why, and what do you do? <span class="from">· <a href="c-make.html">make: build only what changed</a></span></p><details><summary>show answer</summary><p>make compares the times of the targets with the prerequisites listed in the rules. The flags are not a file in any rule, and no listed file changed. Remove the old objects, usually with <code>make clean</code>, and build again.</p></details></div><h2 id="idea">idea</h2>
-<p>Claude starts each session knowing nothing of yesterday. <code>CLAUDE.md</code> is what it is told first, every time.</p>
-<p class="term"><dfn>CLAUDE.md</dfn> a plain text file that Claude Code reads at the start of every session in its folder</p>
-<p>Three places count:</p>
-<ul><li><code>~/.claude/CLAUDE.md</code> is yours, for every project on this PC.</li><li><code>CLAUDE.md</code> in a project folder is for that project, and can be shared through git.</li><li><code>CLAUDE.local.md</code> beside it is yours alone for that project, and stays out of git.</li></ul>
-<p>Put in it what is true in every session: how to build, how to test, where things live, what never to touch. Keep it under 200 lines; past that, each rule gets lost among the rest.</p>
-<p>A line such as <code>@docs/style.md</code> in <code>CLAUDE.md</code> pulls that file in too. That is an import.</p>
-<p class="term"><dfn>import</dfn> a line starting with @ and a path, which adds that file to what Claude reads first</p>
-<p><code>CLAUDE.md</code> is advice, not a lock. Claude treats it as context and usually follows it, but nothing forces it. To forbid an action for certain, use a permission deny rule or a hook; both come in later lessons.</p>
-<p>Inside a session, <code>/memory</code> lists the memory files that were loaded, so you can see what Claude was told.</p>
-<p>Never put a password, key or token in <code>CLAUDE.md</code>. Everything in it is sent to the model with every session.</p>
+<main><article><p class="label">agents · 25 min</p><h1>CLAUDE.md, the page Claude reads first</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You ask a coding agent to &quot;fix the crash&quot; and include a command with the exact output it must print when the work is right. What can the agent do with that command that it could not do without it? <span class="from">· <a href="agents-prompts.html">Asking well: a task with its proof</a></span></p><details><summary>show answer</summary><p>It can check its own work inside its loop: make the change, run the command, read the real output, and keep working while the output is wrong. Without such a check, the work ends when the model judges that it looks finished, and that judgement is only more text from the model.</p></details></div><div class="quiz"><p>What do you call a test of one function alone? <span class="from">· <a href="proj-snake.html">The snake game and make test</a></span></p><details><summary>show answer</summary><p>A unit test.</p></details></div><div class="quiz"><p>A shell runs <code>ls &gt; out.txt</code>. The program <code>ls</code> contains no code about files named out.txt. At which moment is the redirect done, and by whom? <span class="from">· <a href="c-fork-exec.html">How one program starts another: fork and exec</a></span></p><details><summary>show answer</summary><p>By the shell&#x27;s child, between fork and exec. It opens out.txt, makes descriptor 1 lead to it with <code>dup2</code>, and then execs <code>ls</code>. exec keeps the open descriptors, so <code>ls</code> writes to place 1 as always and the bytes land in the file.</p></details></div><h2 id="idea">idea</h2>
+<p>Every session starts with a new context, and the model keeps nothing from the last one. So whatever is true of your project in every session, you would have to type in every first request: how to check a change, what must not be touched, where things live. The problem is the same one bash has. A shell forgets everything when it ends, and <code>~/.bashrc</code> is the file that puts your settings back at every start.</p>
+<p class="term"><dfn>CLAUDE.md</dfn> a plain text file of standing notes for Claude. Claude Code reads it at the start of every session and adds its text to the context, before your first message.</p>
+<p>That is the whole mechanism: text from a file, placed at the start of the context. Nothing is learned and nothing is stored in the model. Remove the file, and the next session knows none of it.</p>
+<p>Three places count.</p>
+<ul><li><code>~/.claude/CLAUDE.md</code> is yours, for every project on this PC.</li><li><code>CLAUDE.md</code> in a project&#x27;s folder is for that project. It is committed, so it travels with the repository.</li><li><code>CLAUDE.local.md</code> beside it is yours alone for that project. Name it in <code>.gitignore</code> so it stays out of git.</li></ul>
+<p>All that are found are added, one after another. None replaces another.</p>
+<p>Put in what is true in every session and what Claude cannot find by reading the project: the command that checks a change, a rule you decided, a trap that cost you an hour. Leave out what is true only today, and what the code already says.</p>
+<p>Write each line so that it can be checked. &quot;Check every change with <code>python3 score.py 4 5 6</code>&quot; can be followed. &quot;Test properly&quot; cannot.</p>
+<p>Keep it short, under 200 lines. Every line is sent with every request of every session, and in a long file each rule gets lost among the others.</p>
+<p class="term"><dfn>import</dfn> a line in <code>CLAUDE.md</code> with <code>@</code> and a path, such as <code>@docs/style.md</code>. The named file is added to the context together with the file that names it.</p>
+<p>An import keeps a file tidy. It saves no room in the context, because the imported text is loaded all the same.</p>
+<p>Two warnings. <code>CLAUDE.md</code> is advice and not a lock: the model reads it as it reads your messages, and usually follows it, but nothing forces it to. And never write a password, a key or a token in it. Whatever is in the file leaves this PC with every request.</p>
+<p>Inside a session, <code>/memory</code> opens these files for editing, <code>/context</code> shows which were loaded, and <code>/init</code> writes a first <code>CLAUDE.md</code> from what Claude finds in the project.</p>
 <h2 id="example">example</h2>
-<p>Write a project page for Claude in the practice folder and read it back.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd /tmp/agents-demo
-printf &#x27;# Notes\n\nTests: bash tests/run.sh\nNever edit out/.\n&#x27; &gt; CLAUDE.md
-cat CLAUDE.md</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre># Notes
+<p>Write the notes for the practice project, and measure them.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+cat &gt; CLAUDE.md &lt;&lt; &#x27;END&#x27;
+# Notes for this project
 
-Tests: bash tests/run.sh
-Never edit out/.</pre></figure>
+- score.py prints the average of the marks given on the command line.
+- Check every change: python3 score.py 4 5 6 must print 5.0
+- Bad input ends in a message and exit code 2, never in a traceback.
+- Standard library only. Ask before adding a file.
+END
+wc -l -c CLAUDE.md
+git add CLAUDE.md &amp;&amp; git commit -q -m &quot;notes for Claude&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>  6 276 CLAUDE.md</pre></figure>
+<p>Six lines, 276 bytes: that is the price, paid in every request. The second line is the proof from the last lesson, written down once. The third and fourth are decisions that no reading of <code>score.py</code> would reveal.</p>
+<p>Which files does a session read at its start? Claude Code looks in the folder it was started in and in every folder above it. The rule is simple enough to copy. In <code>~/code/agents</code>, write <code>notes.sh</code>. <code>dirname</code> prints a path without its last part, which is the folder above.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+# the instruction files a session started in this folder reads at once
+set -euo pipefail
+d=$PWD
+while [ &quot;$d&quot; != / ]; do
+    for name in CLAUDE.md CLAUDE.local.md; do
+        if [ -f &quot;$d/$name&quot; ]; then echo &quot;$d/$name&quot;; fi
+    done
+    d=$(dirname &quot;$d&quot;)
+done
+if [ -f ~/.claude/CLAUDE.md ]; then echo ~/.claude/CLAUDE.md; fi</pre></figure>
+<p>Make a folder inside the project and give it notes of its own. Then predict what the script prints from the top of the project, and what it prints from inside <code>drafts</code>.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir drafts
+echo &quot;Drafts are rough. Never tidy them.&quot; &gt; drafts/CLAUDE.md
+echo &quot;a rough idea&quot; &gt; drafts/idea.txt
+bash ~/code/agents/notes.sh
+cd drafts
+bash ~/code/agents/notes.sh
+cd ..</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/home/you/code/agents-demo/CLAUDE.md
+/home/you/code/agents-demo/drafts/CLAUDE.md
+/home/you/code/agents-demo/CLAUDE.md</pre></figure>
+<p>The first line is the answer from the top. The other two are the answer from <code>drafts</code>: its own file, and the project&#x27;s, found by walking up. A session started in a subfolder still gets the project&#x27;s notes. Claude Code puts the highest folder first, so the nearest file is read last.</p>
+<p>The surprise is the first answer. From the top, the file in <code>drafts</code> is not read at the start, though it lies inside the project. Claude Code adds it later, at the moment Claude first reads a file in that folder. Notes about one corner of a project cost nothing until work goes there.</p>
+<h2 id="deeper">deeper</h2>
+<p>The context of a new session in this project, before you type:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> +-------------------------------------------------------------+
+ | Claude Code&#x27;s own instructions, the list of tools           |
+ +-------------------------------------------------------------+
+ | ~/.claude/CLAUDE.md                   yours, every project  |
+ | ~/code/agents-demo/CLAUDE.md          the project&#x27;s         |
+ | ~/code/agents-demo/CLAUDE.local.md    yours, this project   |
+ +-------------------------------------------------------------+
+ | your first message                                          |
+ +-------------------------------------------------------------+
+   later, when a file in drafts/ is read:  drafts/CLAUDE.md</pre></figure>
+<p>Why is it advice and not a lock? The notes reach the model as a message at the start of the conversation, the same kind of thing as your own words. The model writes what is likely, given all of its context. A clear, short rule near the start makes following it very likely. A rule in line 400, or one that another line contradicts, is followed less often. No part of Claude Code compares the model&#x27;s actions with the file. Where a rule must hold every time, the check has to be done by the program and not by the model: the lesson on permission modes shows rules that Claude Code itself enforces.</p>
+<p>This also explains the limit of 200 lines. It is not a limit the program sets. It is where experience says the lines start to crowd each other out.</p>
+<p>One thing does make these notes stronger than a rule typed into the conversation. When a long session is shortened to make room, the conversation is replaced by a summary, and your typed rule may fall out of it. The project&#x27;s <code>CLAUDE.md</code> is read from the disk again.</p>
+<p>You have seen this pattern twice: settings are files that a program reads when it starts, and a commit records a decision so that nobody has to remember it. <code>CLAUDE.md</code> is both, for the one reader who cannot remember.</p>
+<p>The simple story has an edge. Claude Code can also keep notes of its own, called auto memory: short files under <code>~/.claude/projects/</code> that it writes when you correct it or state a preference. A list of them is loaded at the start of later sessions in the same project. The mechanism is the same, text from a file added to the context. The difference is the writer, so read them now and then: <code>/memory</code> lists them.</p>
 <h2 id="exercise">exercise</h2>
-<p>Four lines are on offer for <code>CLAUDE.md</code>: the test command; today&#x27;s bug; the database password; the rule that a test comes before every fix. Decide which belong there and why. Then check what a session loads.</p>
-<p>In a terminal, type <code>cd /tmp/agents-demo</code>, then <code>claude</code>. Type <code>/memory</code> and read the list of files. Press <code>Esc</code>, then <code>/exit</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Ask of each line: is it still true tomorrow, and is it safe to send to a model every time?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The test command and the test-first rule belong in CLAUDE.md: they are true in every session.
-Today&#x27;s bug does not: it is stale tomorrow, so say it in the session&#x27;s first message.
-The password never goes in: CLAUDE.md is sent to the model in every session.
+<p>Work in <code>~/code/agents-demo</code>, with <code>drafts</code> from the example.</p>
+<ol><li>Five lines are on offer for <code>CLAUDE.md</code>: the check command; today&#x27;s bug; the password of a database; &quot;bad input exits with code 2&quot;; &quot;a new function gets a doc line&quot;. Predict which belong, then test each with two questions: is it true in every session, and is it safe to send away?</li><li>Predict what <code>bash ~/code/agents/notes.sh</code> prints when you run it in <code>~/code</code>. Run it.</li><li>Start <code>claude</code> in <code>~/code/agents-demo</code>. Type <code>/context</code> and find the notes among what was loaded. Then ask <code>how do I check a change in this project?</code>. Predict: does the answer need a tool call?</li><li>In the same session ask <code>what is in drafts/idea.txt?</code> and watch the screen. Which file is read besides the one you named, and why only now?</li><li>Change one thing: type <code>/exit</code>, then make a private note with <code>echo &quot;Answer me in short sentences.&quot; &gt; CLAUDE.local.md</code> and <code>echo CLAUDE.local.md &gt;&gt; .gitignore</code>. Predict what <code>notes.sh</code> prints now, and what <code>git status --short</code> shows. Clean up with <code>rm -r drafts</code>, and commit <code>.gitignore</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A line belongs if it is still true next month and if Claude could
+not find it by reading the code. For step 3, think of the loop:
+what is already in the context when the question arrives?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The check command, &quot;bad input exits with code 2&quot; and the rule
+   about doc lines belong: true in every session, and not written
+   anywhere in the code. Today&#x27;s bug does not: next week the line
+   is false and misleads every session. Say it in the request.
+   The password never goes in: the whole file is sent with every
+   request.
 
-/memory should list the CLAUDE.md you wrote in /tmp/agents-demo, and ~/.claude/CLAUDE.md if that file exists.</pre></details>
+2. Nothing. No CLAUDE.md lies in ~/code or above it. If you have
+   made ~/.claude/CLAUDE.md, that one line is printed, and it is
+   read in every project.
+
+3. /context lists the project&#x27;s CLAUDE.md among the loaded notes.
+   The answer needs no tool call: the line with the check command
+   was in the context before you typed, so Claude can answer at
+   once. It may still read a file to be thorough.
+
+4. Claude reads drafts/idea.txt, and a line on the screen says
+   that drafts/CLAUDE.md was loaded. It was not in the context at
+   the start. Claude Code added it when the first file in that
+   folder was read, so from now on Claude knows the rule about
+   drafts.
+
+5. notes.sh prints two lines at the top of the project:
+   /home/you/code/agents-demo/CLAUDE.md
+   /home/you/code/agents-demo/CLAUDE.local.md
+   git status --short shows &quot;?? .gitignore&quot; and &quot;?? drafts/&quot;,
+   and no CLAUDE.local.md: git ignores it, so your private note
+   is never committed. After rm -r drafts:
+   git add .gitignore &amp;&amp; git commit -q -m &quot;keep local notes out&quot;</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which file holds your own rules for every project?</p><details><summary>show answer</summary><p>~/.claude/CLAUDE.md</p></details></div>
-<div class="quiz"><p>Which command lists the memory files loaded in a session?</p><details><summary>show answer</summary><p>/memory</p></details></div>
-<div class="quiz"><p>Is CLAUDE.md a lock or advice?</p><details><summary>show answer</summary><p>Advice. A deny rule or a hook is the lock.</p></details></div>
+<div class="quiz"><p>Claude Code reads a file named <code>CLAUDE.md</code> at the start of every session. What exactly happens to its text, and what does that say about how the model &quot;knows&quot; your rules?</p><details><summary>show answer</summary><p>The text is added to the context before your first message. The model knows the rules only as text in its input, in the same way it knows your messages. Nothing is stored in the model, so without the file a new session knows none of them.</p></details></div>
+<div class="quiz"><p>A line in <code>CLAUDE.md</code> says &quot;never edit the folder out/&quot;. In a long session Claude edits a file there. Is the program broken? What should have been used for a rule that must never be broken?</p><details><summary>show answer</summary><p>It is not broken. <code>CLAUDE.md</code> is advice the model reads, not a lock, and the model writes what is likely given everything in its context, so a rule can lose. A rule that must always hold needs something Claude Code enforces itself, such as a permission rule that denies the action.</p></details></div>
+<div class="quiz"><p>Someone wants to put the day&#x27;s task, &quot;fix the login bug&quot;, into the project&#x27;s <code>CLAUDE.md</code>. Why is that the wrong place, and where does it belong?</p><details><summary>show answer</summary><p>The file is read in every session from then on. Tomorrow the line is out of date, and it steers every later session towards a bug that is gone. A task is true once, so it belongs in the request that starts the session.</p></details></div>
+<div class="quiz"><p>A project&#x27;s <code>CLAUDE.md</code> has grown to 700 lines. Each line is true. Why does Claude follow them less reliably than when the file had 60, and what are two costs of the length?</p><details><summary>show answer</summary><p>The model weighs everything in its context, so each rule competes with hundreds of others and is more easily lost. The costs: all 700 lines are sent with every request of every session, which uses up context and usage, and contradictions between far-apart lines become hard to see.</p></details></div>
+<div class="quiz"><p>You start Claude Code in the subfolder <code>src/api</code> of a project whose top folder holds a <code>CLAUDE.md</code>. Is that file read? Why?</p><details><summary>show answer</summary><p>Yes. Claude Code looks for the file in the folder it was started in and in every folder above it, and adds all it finds, the highest folder first. The project&#x27;s notes therefore apply wherever in the project the session starts.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Putting today&#x27;s task in <code>CLAUDE.md</code>: it is wrong tomorrow and misleads every later session. Say the task in the session instead.</li><li>A <code>CLAUDE.md</code> of 600 lines: rules drown each other. Keep it under 200 lines and move detail into imported files.</li><li>Treating <code>CLAUDE.md</code> as a lock: Claude can still do what it says not to. Use a deny rule or a hook for &quot;never&quot;.</li></ul>
+<ul><li>Putting today&#x27;s task in <code>CLAUDE.md</code>. It is false tomorrow and misleads every later session. Say the task in the request.</li><li>Letting the file grow without end. Rules drown each other, and every line is paid for in every request. Keep it under 200 lines, and remove a line when it stops being true.</li><li>Treating it as a lock. Claude can still do what the file forbids. For &quot;never&quot;, use a rule that Claude Code enforces.</li><li>Writing a secret into it. The file leaves this PC with every request, and a committed one goes wherever the repository goes.</li><li>Writing what the code already shows. Claude reads the code anyway. Spend the lines on what no file says: decisions, traps, the check command.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>CLAUDE.md</code> is text that Claude Code adds to the start of every session&#x27;s context. It is how a reader with no memory is told the standing facts.</li><li>The file in <code>~/.claude</code> is for all projects, the one in a project is committed with it, and <code>CLAUDE.local.md</code> is private. All that are found are added.</li><li>Write what is true in every session and cannot be read from the code, in lines that can be checked, and keep it short.</li><li>It is advice, not a lock, and it must never hold a secret.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, permission modes and plan mode: how much Claude may do before it asks you.</p><button class="finish" data-id="agents-claude-md" data-after="agents-session"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the context itself, what fills it during a session, and what is lost when it has to be made shorter.</p><button class="finish" data-id="agents-claude-md" data-after="agents-prompts"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

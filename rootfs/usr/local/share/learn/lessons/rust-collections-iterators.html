@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Vec, HashMap and iterators</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Vec, HashMap and iterators</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Rust, what does the <code>?</code> in <code>let x = text.parse::&lt;i32&gt;()?;</code> do in each of the two cases, and what must be true of the function it is written in? <span class="from">· <a href="rust-errors.html">Result and Option, errors as values</a></span></p><details><summary>show answer</summary><p>On <code>Ok(number)</code> it gives the number to <code>x</code> and the function goes on. On <code>Err(error)</code> the function returns that <code>Err</code> at once. The function must itself return a <code>Result</code>, so that it has a way to hand the failure to its caller.</p></details></div><div class="quiz"><p>You edit a Rust file <code>hello.rs</code>, save it, and run <code>./hello</code>. The old output appears. Why, and what is missing? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p><code>./hello</code> is the executable written by the last <code>rustc hello.rs</code>. It is machine code in a file of its own and does not read the <code>.rs</code> file. Build again with <code>rustc hello.rs</code>, then run.</p></details></div><div class="quiz"><p>A C program overwrites the zero byte at the end of a char array and then prints the array with <code>%s</code>. The output shows the text followed by the contents of another variable. Explain how. <span class="from">· <a href="c-strings.html">Strings: bytes that end in a zero</a></span></p><details><summary>show answer</summary><p><code>%s</code> prints bytes until it meets a zero byte. With the end mark gone it reads on past the array into whatever lies next in memory, here the other variable, and stops only at that variable&#x27;s zero.</p></details></div><h2 id="idea">idea</h2>
+<p>Python handed you a list and a dictionary that grow by themselves. In C you built the growing list by hand: an address, a count, a room, and <code>realloc</code> when it was full. Rust&#x27;s library has both collections ready, with the types of their contents fixed during the build and the ownership rules applied to them.</p>
+<p class="term"><dfn>Vec</dfn> a list that grows, holding values of one type: <code>Vec&lt;i32&gt;</code>. It is three numbers on the stack and a heap block, the list of <code>grow.c</code> as a type. <code>Vec::new()</code> is empty, <code>vec![3, 1, 4]</code> starts filled, <code>push</code> adds at the end. <code>scores[7]</code> panics past the end; <code>scores.get(7)</code> gives an <code>Option</code>.</p>
+<p class="term"><dfn>HashMap</dfn> Rust&#x27;s dictionary, a hash table: <code>HashMap&lt;&amp;str, u32&gt;</code> maps texts to numbers. <code>insert(key, value)</code> stores a pair. <code>get(key)</code> gives an <code>Option</code>, because the key may be missing, where Python raises a KeyError.</p>
+<p>A <code>for</code> loop over a collection has three forms, and they differ in ownership. <code>for x in &amp;list</code> lends each item for reading. <code>for x in &amp;mut list</code> lends each for writing. <code>for x in list</code> moves the whole list into the loop, which uses it up: the name cannot be used afterwards.</p>
+<p class="term"><dfn>iterator</dfn> a value that hands out items one at a time. It has a method <code>next</code> that gives <code>Some(item)</code>, and <code>None</code> when nothing is left. <code>list.iter()</code> makes one that lends the items. It is the <code>__next__</code> of Python, with <code>None</code> in place of StopIteration.</p>
+<p class="term"><dfn>closure</dfn> a function without a name, written between bars: <code>|score| score * 2</code>. It may use the variables around it. It is the <code>lambda</code> of Python.</p>
+<p>Iterators have methods that turn one iterator into another. <code>map(f)</code> gives each item changed by <code>f</code>. <code>filter(f)</code> keeps the items for which <code>f</code> says true. Neither does any work when it is called. Like a generator in Python, each is a step that waits to be asked.</p>
+<p>The work starts when something pulls: a <code>for</code> loop, or a method such as <code>sum()</code>, <code>count()</code>, <code>max()</code> or <code>collect()</code>. <code>collect()</code> builds a collection from the items, and the type on the left says which one.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/rust</code>, make <code>list.rs</code>. Predict how the room grows:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    let mut scores: Vec&lt;i32&gt; = Vec::new();
+    for n in [3, 1, 4, 1, 5] {
+        scores.push(n);
+        println!(&quot;{} scores, room {}&quot;, scores.len(), scores.capacity());
+    }
+    println!(&quot;{:?}&quot;, scores);
+    println!(&quot;{:?} {:?}&quot;, scores.get(1), scores.get(7));
+
+    let total: i32 = scores.iter().sum();
+    let big: Vec&lt;i32&gt; = scores
+        .iter()
+        .map(|score| score * 2)
+        .filter(|double| *double &gt; 5)
+        .collect();
+    println!(&quot;total {total}, big {:?}&quot;, big);
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc list.rs &amp;&amp; ./list</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1 scores, room 4
+2 scores, room 4
+3 scores, room 4
+4 scores, room 4
+5 scores, room 8
+[3, 1, 4, 1, 5]
+Some(1) None
+total 14, big [6, 8, 10]</pre></figure>
+<p>The first <code>push</code> asked for a block of four, and the fifth doubled it: <code>grow.c</code>, done for you. <code>get(7)</code> answered <code>None</code> where an index would have panicked. The chain reads from top to bottom as steps: lend each score, double it, keep the doubles above 5, collect what is left into a new <code>Vec</code>. <code>filter</code> lends each item to its test, so the closure follows the reference with <code>*</code>. In Python it is <code>[d for d in (s * 2 for s in scores) if d &gt; 5]</code>.</p>
+<p>Now the case that surprises. Make <code>lazy.rs</code>, where both closures print as they work. Predict the order of the lines:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    let scores = vec![3, 1, 4];
+    let steps = scores
+        .iter()
+        .map(|s| {
+            println!(&quot;  doubling {s}&quot;);
+            s * 2
+        })
+        .filter(|d| {
+            println!(&quot;  testing {d}&quot;);
+            *d &gt; 5
+        });
+    println!(&quot;the chain is built&quot;);
+    let big: Vec&lt;i32&gt; = steps.collect();
+    println!(&quot;{:?}&quot;, big);
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>the chain is built
+  doubling 3
+  testing 6
+  doubling 1
+  testing 2
+  doubling 4
+  testing 8
+[6, 8]</pre></figure>
+<p>Building the chain ran no closure at all. <code>collect</code> then pulled, and each score went through both steps before the next one started. There was never a list of doubles. This is the generator pipeline of Python: one item travels the whole chain at a time.</p>
+<p>Last, a dictionary. Make <code>days.rs</code>: minutes of reading, added up for each day.</p>
+<figure class="code"><figcaption>rust</figcaption><pre>use std::collections::HashMap;
+
+fn main() {
+    let log = [(&quot;mon&quot;, 25), (&quot;tue&quot;, 40), (&quot;mon&quot;, 20), (&quot;wed&quot;, 30)];
+    let mut minutes: HashMap&lt;&amp;str, u32&gt; = HashMap::new();
+    for (day, spent) in log {
+        *minutes.entry(day).or_insert(0) += spent;
+    }
+    println!(&quot;{:?}&quot;, minutes);
+    println!(&quot;{:?} {:?}&quot;, minutes.get(&quot;mon&quot;), minutes.get(&quot;sun&quot;));
+
+    let mut rows: Vec&lt;(&amp;str, u32)&gt; = minutes.into_iter().collect();
+    rows.sort();
+    for (day, spent) in rows {
+        println!(&quot;{day}: {spent}&quot;);
+    }
+}</pre></figure>
+<p>Run it twice and compare the first lines:</p>
+<figure class="code"><figcaption>output</figcaption><pre>{&quot;mon&quot;: 45, &quot;wed&quot;: 30, &quot;tue&quot;: 40}
+Some(45) None
+mon: 45
+tue: 40
+wed: 30</pre></figure>
+<p><code>entry(day).or_insert(0)</code> is Python&#x27;s <code>counts.get(day, 0)</code> and the store in one step: it finds the day&#x27;s box, putting a 0 there first if the day is new, and gives a <code>&amp;mut</code> to it. The <code>*</code> follows that reference to add. The first line differs from run to run: a <code>HashMap</code> has no order, and it is shuffled anew each time the program starts. For a fixed order the pairs are moved out with <code>into_iter()</code>, collected into a <code>Vec</code> and sorted. After that line <code>minutes</code> is gone: it was moved into the chain.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>for</code> is a short way of writing calls to <code>next</code>. You can make the calls yourself:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>    let scores = vec![3, 1, 4];
+    let mut it = scores.iter();
+    println!(&quot;{:?} {:?}&quot;, it.next(), it.next());
+    println!(&quot;{:?} {:?}&quot;, it.next(), it.next());</pre></figure>
+<p>It prints <code>Some(3) Some(1)</code> and then <code>Some(4) None</code>. The iterator over a <code>Vec</code> is two addresses: where it stands and where the block ends. <code>map</code> and <code>filter</code> each wrap the iterator below in a small struct that also holds the closure:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> scores.iter().map(...).filter(...)       16 bytes, on the stack
+
+ +- Filter ---------------------------+
+ |  the test |d| *d &gt; 5               |   next: ask Map until the
+ |  +- Map --------------------------+|         test says true
+ |  |  the step |s| s * 2            ||   next: ask Iter, apply
+ |  |  +- Iter ---------------------+||         the step
+ |  |  |  here o--&gt; [ 3 | 1 | 4 ]   |||   next: give the box, move
+ |  |  |  end                       |||         one box on
+ |  |  +----------------------------+||
+ |  +--------------------------------+|
+ +------------------------------------+</pre></figure>
+<p><code>collect</code> calls <code>next</code> on the outside, and each layer asks the one inside. That is the order you saw in <code>lazy.rs</code>. The whole chain is one value of 16 bytes with no heap block: the closures here use nothing from outside, so they take no room.</p>
+<p>In Python each generator is an object on the heap, and each <code>next</code> is a call made while the program runs. Here every type in the chain is known during the build. With <code>-O</code>, rustc places the calls inline, and what is left is one loop with a doubling and a comparison in it, the machine code a <code>for</code> with an <code>if</code> written by hand would give. The chain costs nothing over the loop.</p>
+<p>The borrow rules explain the three <code>for</code> forms. <code>push</code> may move the block, as <code>realloc</code> does, so it needs <code>&amp;mut</code> access to the <code>Vec</code>. A loop over <code>&amp;list</code> is a reader for as long as it runs. A <code>push</code> to the same list inside that loop is a writer beside a reader, and rustc refuses it. In Python the same loop runs, and the list grows under the loop&#x27;s feet.</p>
+<p>The shuffled order of a <code>HashMap</code> is deliberate. The lesson on hash tables showed that many keys in one bucket make a table slow. Someone who knew the hash function could send such keys on purpose, so each run mixes in a random number. Python&#x27;s <code>dict</code> keeps the order of insertion and Rust&#x27;s <code>HashMap</code> promises none. The library&#x27;s <code>BTreeMap</code> has the same methods and keeps its keys sorted.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Write <code>shelf.rs</code>. Start <code>main</code> with the list below. With iterator chains, work out the total number of pages (<code>book.1</code> is the second part of a pair), and collect the titles of the books with more than 200 pages into a <code>Vec&lt;&amp;str&gt;</code>. Print both. Predict them first.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let books = vec![
+        (&quot;Kokoro&quot;, 248),
+        (&quot;Musashi&quot;, 970),
+        (&quot;Botchan&quot;, 176),
+        (&quot;Spring Snow&quot;, 389),
+    ];</pre></figure>
+<ol start="2"><li><code>books.iter().max_by_key(|book| book.1)</code> finds the book with the most pages. Predict its type before you print it with <code>{:?}</code>. Why is it not a plain pair?</li><li>Make an empty <code>Vec&lt;String&gt;</code> called <code>titles</code>, and fill it in a <code>for</code> loop over <code>&amp;books</code> with <code>book.0.to_uppercase()</code>. In a second loop, <code>for title in titles</code>, print each title and its length. After the loop print <code>titles.len()</code>. Predict what rustc says, and repair it with one character.</li><li>Change one thing and predict again: inside the repaired loop, replace the print with <code>titles.push(title.clone());</code>. Which rule is broken?</li><li>Predict, then try: add the line <code>books.iter().map(|book| book.1 * 2);</code> at the end. What runs?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The total is a map to the page number and then sum(), with the
+type written on the left: let total: u32 = ...; For step 2, ask
+what the answer would be for an empty list. For step 3, look at
+the three forms of for in the idea.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 to 3. shelf.rs:
+
+   fn main() {
+       let books = vec![
+           (&quot;Kokoro&quot;, 248),
+           (&quot;Musashi&quot;, 970),
+           (&quot;Botchan&quot;, 176),
+           (&quot;Spring Snow&quot;, 389),
+       ];
+       let total: u32 = books.iter().map(|book| book.1).sum();
+       let long: Vec&lt;&amp;str&gt; = books
+           .iter()
+           .filter(|book| book.1 &gt; 200)
+           .map(|book| book.0)
+           .collect();
+       let longest = books.iter().max_by_key(|book| book.1);
+       println!(&quot;{total} pages, long: {:?}&quot;, long);
+       println!(&quot;{:?}&quot;, longest);
+
+       let mut titles: Vec&lt;String&gt; = Vec::new();
+       for book in &amp;books {
+           titles.push(book.0.to_uppercase());
+       }
+       for title in &amp;titles {
+           println!(&quot;{title} has {} letters&quot;, title.len());
+       }
+       println!(&quot;{} titles&quot;, titles.len());
+   }
+
+   1783 pages, long: [&quot;Kokoro&quot;, &quot;Musashi&quot;, &quot;Spring Snow&quot;]
+   Some((&quot;Musashi&quot;, 970))
+   KOKORO has 6 letters
+   MUSASHI has 7 letters
+   BOTCHAN has 7 letters
+   SPRING SNOW has 11 letters
+   4 titles
+
+2. It is an Option of a reference to a pair. An empty list has no
+   longest book, so the answer may be None. Python&#x27;s max raises a
+   ValueError for an empty list when the program runs.
+
+3. With for title in titles:
+
+   error[E0382]: borrow of moved value: `titles`
+   22 |     for title in titles {
+      |                  ------ `titles` moved due to this implicit
+      |                         call to `.into_iter()`
+   ...
+   25 |     println!(&quot;{} titles&quot;, titles.len());
+      |                           ^^^^^^ value borrowed here after
+      |                                  move
+   help: consider iterating over a slice of the `Vec&lt;String&gt;`&#x27;s
+         content to avoid moving into the `for` loop
+      |
+   22 |     for title in &amp;titles {
+      |                  +
+
+   The loop took the whole Vec and freed it at its end. The one
+   character is the &amp;.
+
+4. error[E0502]: cannot borrow `titles` as mutable because it is
+   also borrowed as immutable. The loop is a reader of titles
+   until it ends, and push is a writer: many readers or one
+   writer. A push could move the block the loop is walking.
+
+5. Nothing runs, and rustc warns:
+
+   warning: unused `Map` that must be used
+      = note: iterators are lazy and do nothing unless consumed
+
+   map only built a step. Nothing pulled an item through it.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Rust, <code>scores.iter().map(|s| s * 2)</code> is written on a line by itself, and nothing is doubled. Why, and what makes the work happen?</p><details><summary>show answer</summary><p><code>map</code> only wraps the iterator in another one. Iterators are lazy: a step runs when an item is asked for. Something must pull, such as a <code>for</code> loop, <code>sum()</code> or <code>collect()</code>. rustc warns about an iterator that is built and never used.</p></details></div>
+<div class="quiz"><p>A Rust loop <code>for title in titles</code> runs over a <code>Vec&lt;String&gt;</code>, and a later line that uses <code>titles</code> does not build. What happened, and which form of the loop keeps the list?</p><details><summary>show answer</summary><p><code>for title in titles</code> moves the whole <code>Vec</code> into the loop, which hands out each <code>String</code> and frees the list at the end. <code>for title in &amp;titles</code> only lends the items for reading, and the list stays with its owner.</p></details></div>
+<div class="quiz"><p>Rust refuses <code>scores.push(1)</code> inside a loop <code>for s in &amp;scores</code>. Which rule is that, and what could go wrong in a language that allows it?</p><details><summary>show answer</summary><p>Many readers or one writer. The loop holds a reader for as long as it runs, and <code>push</code> needs to write. A push may move the heap block to a new place, and the loop would go on reading the old, freed one. In Python the loop runs on over a list that grows beneath it.</p></details></div>
+<div class="quiz"><p>In Rust, <code>map.get(&quot;sun&quot;)</code> on a <code>HashMap</code> returns an <code>Option</code>, where Python&#x27;s <code>d[&quot;sun&quot;]</code> raises a KeyError for a missing key. What does the caller have to do in Rust, and when is a forgotten missing-key case found in each language?</p><details><summary>show answer</summary><p>The caller must handle both <code>Some(value)</code> and <code>None</code> before using the value, so a forgotten case is found during the build. In Python it is found when the program runs and the key happens to be missing.</p></details></div>
+<div class="quiz"><p>A Rust iterator chain with <code>map</code> and <code>filter</code> and a hand-written <code>for</code> loop with an <code>if</code> do the same job. How do they compare in speed in a build with <code>-O</code>, and why?</p><details><summary>show answer</summary><p>They are equal. Every type in the chain is known during the build, so the compiler places the calls to <code>next</code> and to the closures inline. What remains is one loop, the same kind of machine code as the hand-written one, with no heap block and no calls.</p></details></div>
+<div class="quiz"><p>A Rust program prints a <code>HashMap</code> with <code>{:?}</code>, and the order of the pairs changes from run to run. Why, and how do you print in a fixed order?</p><details><summary>show answer</summary><p>A <code>HashMap</code> promises no order, and each run mixes a fresh random number into its hash function so that nobody can craft keys that all land in one bucket. Collect the pairs into a <code>Vec</code> and sort it, or use a <code>BTreeMap</code>, which keeps its keys sorted.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Writing <code>for x in list</code> and using the list afterwards. The loop took it. Write <code>for x in &amp;list</code>.</li><li>Building a chain and never pulling from it. <code>map</code> and <code>filter</code> alone do nothing. End with <code>collect()</code>, <code>sum()</code> or a <code>for</code>.</li><li>Leaving out the type for <code>collect()</code> or <code>sum()</code>. rustc cannot know what to build, and asks for a type annotation. Write it on the left: <code>let big: Vec&lt;i32&gt; = ...</code>.</li><li>Indexing with <code>list[i]</code> when <code>i</code> may be too large. The program panics. Use <code>get(i)</code> and handle <code>None</code>.</li><li>Relying on the order of a <code>HashMap</code>. It differs on every run. Sort before printing or comparing.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>Vec&lt;T&gt;</code> is the growing heap list of C as a type; <code>HashMap&lt;K, V&gt;</code> is the dictionary. <code>get</code> returns an <code>Option</code> on both.</li><li><code>for x in &amp;list</code> reads, <code>for x in &amp;mut list</code> writes, <code>for x in list</code> uses the list up.</li><li>An iterator hands out items through <code>next</code>, which gives <code>Some(item)</code> or <code>None</code>.</li><li><code>map</code> and <code>filter</code> are lazy steps; <code>collect</code>, <code>sum</code> or a <code>for</code> pulls items through, one at a time.</li><li>A chain is built from types known during the build, and with <code>-O</code> it becomes one plain loop.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, traits and generics: one function for many types, with a promise the compiler checks.</p><button class="finish" data-id="rust-collections-iterators" data-after="rust-errors"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

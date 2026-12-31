@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A project that grows: modules, cargo and tests</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>A project that grows: modules, cargo and tests</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Rust function is declared <code>fn announce&lt;T: Summary&gt;(item: &amp;T)</code>. What does <code>&lt;T: Summary&gt;</code> say, and what happens when the function is called with a type that has no <code>impl Summary</code>? <span class="from">· <a href="rust-traits-generics.html">One function for many types: traits and generics</a></span></p><details><summary>show answer</summary><p>It says the function works for any type <code>T</code> that has promised the methods of the trait <code>Summary</code>. A call with a type that has not made the promise does not build: rustc names the call, the type and the bound.</p></details></div><div class="quiz"><p>Why does Rust forbid the old name after a <code>String</code> is moved, when C lets both pointers be used after <code>char *b = a;</code>? <span class="from">· <a href="rust-ownership.html">Ownership: one name frees each value</a></span></p><details><summary>show answer</summary><p>Both variables would hold the same address, and both would free the block when their scope ends: a double free. By allowing one name only, there is always exactly one owner responsible for the one free. C leaves that to a rule the programmer must keep.</p></details></div><div class="quiz"><p>In C, a function should add minutes to a <code>struct session</code> that belongs to its caller. Why must it take a <code>struct session *</code>, and how does it reach the field? <span class="from">· <a href="c-structs.html">Structs: your own types, fields side by side</a></span></p><details><summary>show answer</summary><p>A struct handed over directly is copied, and the function would change its own copy. With a pointer it works on the caller&#x27;s struct. The field is reached with an arrow, <code>s-&gt;minutes</code>, which means <code>(*s).minutes</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>One file and one <code>rustc</code> command were enough so far. A program that grows needs three more things: a way to cut it into files and say which parts of a file the others may use, a build command that knows all the files, and tests. In C that took headers with declarations, a Makefile, and a test program you wrote yourself. In Python the files were modules, and the tests needed pytest, a tool from outside the language. Rust ships one tool that does all three.</p>
+<p class="term"><dfn>cargo</dfn> Rust&#x27;s project tool. <code>cargo new pace</code> makes a project folder. Inside it, <code>cargo build</code> compiles, <code>cargo run</code> compiles and runs, <code>cargo check</code> only checks, and <code>cargo test</code> compiles and runs the tests. cargo calls rustc for you.</p>
+<p class="term"><dfn>Cargo.toml</dfn> the file that describes a project: its name, its version, the edition of the language, and the outside packages it needs. The projects of these lessons need none, so everything works without a network.</p>
+<p class="term"><dfn>module</dfn> a named part of a program. The line <code>mod pace;</code> in <code>src/main.rs</code> tells rustc to read <code>src/pace.rs</code> as the module <code>pace</code>. What it holds is reached with its name in front: <code>pace::days_left</code>.</p>
+<p>There are no headers and no declarations. rustc reads all files of the project together, so the function itself is all another file needs.</p>
+<p class="term"><dfn>pub</dfn> the word that makes a function, struct or field usable from outside its module. Without it, everything is private to the module it is written in.</p>
+<p>Private is the default, the reverse of Python, where everything in a module can be imported and a leading underscore is only a request. What is not <code>pub</code> can be changed later without breaking any other file, and the compiler guarantees it.</p>
+<p class="term"><dfn>#[test]</dfn> a mark on a function that makes <code>cargo test</code> run it. The test passes when the function returns and fails when it panics. <code>assert_eq!(a, b)</code> panics when the two differ, and shows both.</p>
+<p>Tests are written in the same file as the code, in a module of their own that is compiled only for <code>cargo test</code>.</p>
+<h2 id="example">example</h2>
+<p>Make a project and look at it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/rust
+cargo new pace
+cd pace
+cat Cargo.toml src/main.rs
+cargo run</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>    Creating binary (application) `pace` package
+[package]
+name = &quot;pace&quot;
+version = &quot;0.1.0&quot;
+edition = &quot;2024&quot;
+
+[dependencies]
+fn main() {
+    println!(&quot;Hello, world!&quot;);
+}
+   Compiling pace v0.1.0 (/home/you/code/rust/pace)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running `target/debug/pace`
+Hello, world!</pre></figure>
+<p>cargo also prints a note with a link to its manual. It wrote a first program, made the folder a git repository, and <code>cargo run</code> built <code>target/debug/pace</code> and started it. The times differ.</p>
+<p>Now a module. It answers one question: at so many pages a day, how many days until the book is done? Make <code>src/pace.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>pub fn days_left(pages: u32, per_day: u32) -&gt; Option&lt;u32&gt; {
+    if per_day == 0 {
+        return None;
+    }
+    Some(whole_days(pages, per_day))
+}
+
+fn whole_days(pages: u32, per_day: u32) -&gt; u32 {
+    pages / per_day
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_days() {
+        assert_eq!(days_left(90, 30), Some(3));
+    }
+
+    #[test]
+    fn rest_adds_a_day() {
+        assert_eq!(days_left(100, 30), Some(4));
+    }
+
+    #[test]
+    fn zero_never_ends() {
+        assert_eq!(days_left(100, 0), None);
+    }
+}</pre></figure>
+<p><code>#[cfg(test)]</code> says: compile the next item only for tests. <code>use super::*;</code> brings everything of the module around it within reach, the private <code>whole_days</code> too. Replace <code>src/main.rs</code> with:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>mod pace;
+
+fn main() {
+    for (pages, per_day) in [(248, 31), (248, 0)] {
+        match pace::days_left(pages, per_day) {
+            Some(days) =&gt; println!(&quot;{pages} pages: {days} days&quot;),
+            None =&gt; println!(&quot;{pages} pages: never, at 0 a day&quot;),
+        }
+    }
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>cargo run</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>   Compiling pace v0.1.0 (/home/you/code/rust/pace)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `target/debug/pace`
+248 pages: 8 days
+248 pages: never, at 0 a day</pre></figure>
+<p>It looks right: 8 days of 31 pages are 248. Now the case that surprises. Predict what the three tests say, then run them (two long lines are folded here):</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cargo test</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>running 3 tests
+test pace::tests::exact_days ... ok
+test pace::tests::zero_never_ends ... ok
+test pace::tests::rest_adds_a_day ... FAILED
+
+failures:
+
+---- pace::tests::rest_adds_a_day stdout ----
+
+thread &#x27;pace::tests::rest_adds_a_day&#x27; (25511) panicked at
+src/pace.rs:23:9:
+assertion `left == right` failed
+  left: Some(3)
+ right: Some(4)
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured;
+0 filtered out; finished in 0.00s</pre></figure>
+<p>The run by hand used numbers that divide evenly. The test asked about 100 pages at 30 a day: three days leave 10 pages over, so the answer is 4, and the code said 3. <code>left</code> is the first value given to <code>assert_eq!</code> and <code>right</code> the second. The message names the test and the line of the failed comparison, 23. A whole number has a method that divides and rounds up. In <code>whole_days</code>, write <code>pages.div_ceil(per_day)</code> and run <code>cargo test</code> again:</p>
+<figure class="code"><figcaption>output</figcaption><pre>running 3 tests
+test pace::tests::exact_days ... ok
+test pace::tests::rest_adds_a_day ... ok
+test pace::tests::zero_never_ends ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured;
+0 filtered out; finished in 0.00s</pre></figure>
+<p>The order of the lines can differ: the tests run at the same time. <code>cargo test rest</code> runs only the tests with <code>rest</code> in their name.</p>
+<p>Last, the wall around a module. As the first line of <code>main</code>, add <code>println!(&quot;{}&quot;, pace::whole_days(100, 30));</code> and run <code>cargo check</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0603]: function `whole_days` is private
+ --&gt; src/main.rs:4:26
+  |
+4 |     println!(&quot;{}&quot;, pace::whole_days(100, 30));
+  |                          ^^^^^^^^^^ private function
+  |
+note: the function `whole_days` is defined here
+ --&gt; src/pace.rs:8:1</pre></figure>
+<p><code>whole_days</code> has no <code>pub</code>, so only <code>pace</code> and the test module inside it may call it. Take the line out.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the project after a few builds:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> pace/
+   Cargo.toml          what the project is
+   Cargo.lock          the exact versions of outside packages:
+                       written by cargo, kept in git
+   .gitignore          holds /target: built files stay out of git
+   src/
+     main.rs           starts the program, says  mod pace;
+     pace.rs           the module pace, with its tests
+   target/
+     debug/pace        from cargo build: plain, with checks
+     release/pace      from cargo build --release: optimised</pre></figure>
+<p>cargo does the job of <code>make</code>. It knows which files belong to the project, and it rebuilds only when one of them changed: run <code>cargo build</code> twice, and the second run prints only the <code>Finished</code> line. <code>cargo build -v</code> shows the <code>rustc</code> command it runs. <code>cargo check</code> stops after the checking stage and writes no program, which makes it the quick question &quot;does it still build?&quot;.</p>
+<p>The two builds are the two ends you know from C. The <code>dev</code> profile is like <code>gcc -O0 -g</code>: fast to build, slow to run, overflow tests left in. <code>--release</code> is like <code>-O2</code>: the tests on sums are gone and the code is optimised. The difference is large for iterator chains, which rely on the compiler placing every small call inline. A loop of 50 million steps in the exercise takes 0.47 seconds in the debug build on this PC and 0.03 in the release build.</p>
+<p><code>cargo test</code> builds a second executable. It holds your code, the modules marked <code>#[cfg(test)]</code>, and a <code>main</code> written by cargo that runs each test function on a thread of its own and catches its panic. One failing test does not stop the others. When any test fails, <code>cargo test</code> ends with a code that is not 0, so a script can rely on it. The program built by <code>cargo build</code> holds no test code at all.</p>
+<p>Because the tests sit inside the module, they can call its private functions. A pytest file imports a module from outside and sees what any other file sees.</p>
+<p>In a cargo project the language server from the lesson on the editor works for Rust: mistakes are marked while you type, and saving tidies the file. <code>cargo fmt</code> does the same tidying from the terminal.</p>
+<p>Where the simple story ends: <code>[dependencies]</code> is where outside packages, called crates, are listed. cargo downloads them at the next build, which needs the network once, and <code>Cargo.lock</code> records the exact versions so that every later build uses the same ones. A later lesson uses one.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust/pace</code>.</p>
+<ol><li>Test first. In the <code>tests</code> module, add a test <code>share_is_rounded_up</code>: <code>pages_per_day(100, 3)</code> must be <code>Some(34)</code>, and <code>pages_per_day(100, 0)</code> must be <code>None</code>. Predict what <code>cargo test</code> says before the function exists, and run it.</li><li>Write <code>pub fn pages_per_day(pages: u32, days: u32) -&gt; Option&lt;u32&gt;</code> in <code>src/pace.rs</code>: the pages to read each day to finish in that many days, rounded up. Run <code>cargo test</code> until four tests pass. Use the function in <code>main</code> to print <code>248 pages in 7 days: 36 a day</code>.</li><li>Predict first: what does <code>git status --short</code> list in the project folder? Is <code>target</code> in the list?</li><li>Add the lines below at the end of <code>main</code>. <code>1..=50_000_000</code> is every whole number from 1 to 50 million, and it is an iterator. Run <code>cargo build</code> and <code>cargo build --release</code>, then <code>time ./target/debug/pace</code> and <code>time ./target/release/pace</code>. Predict which is faster, and by about how much.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let total: u64 = (1..=50_000_000)
+        .map(|pages| pace::days_left(pages, 30).unwrap_or(0) as u64)
+        .sum();
+    println!(&quot;{total} days for all sizes up to 50 million pages&quot;);</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>For step 1, the test module is compiled like any other code. What
+does rustc say about a name that does not exist? For step 2, the
+shape is that of days_left: a test for 0 first, then div_ceil.
+In main, if let Some(share) = ... { } is enough.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. It does not build, so no test runs:
+
+   error[E0425]: cannot find function `pages_per_day` in this scope
+
+   This is the failing test that comes before the code, as in the
+   lesson on writing tests first.
+
+2. In src/pace.rs:
+
+   pub fn pages_per_day(pages: u32, days: u32) -&gt; Option&lt;u32&gt; {
+       if days == 0 {
+           return None;
+       }
+       Some(pages.div_ceil(days))
+   }
+
+   and in the tests module:
+
+       #[test]
+       fn share_is_rounded_up() {
+           assert_eq!(pages_per_day(100, 3), Some(34));
+           assert_eq!(pages_per_day(100, 0), None);
+       }
+
+   test result: ok. 4 passed; 0 failed; ...
+
+   In main:
+
+       if let Some(share) = pace::pages_per_day(248, 7) {
+           println!(&quot;248 pages in 7 days: {share} a day&quot;);
+       }
+
+3. ?? .gitignore
+   ?? Cargo.lock
+   ?? Cargo.toml
+   ?? src/
+
+   cargo new made a repository with nothing committed yet. target
+   is not listed: .gitignore names it. Built files can be made
+   again from the source, so they do not belong in git.
+
+4. Both print
+   41666691666670 days for all sizes up to 50 million pages
+
+   debug:    real 0m0.476s
+   release:  real 0m0.028s
+
+   About 17 times faster on this PC; your numbers differ. In the
+   debug build every step of the chain is a real call, and every
+   sum is tested for overflow. In the release build the chain is
+   one tight loop.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In a Rust project, <code>src/main.rs</code> contains the line <code>mod pace;</code> and calls <code>pace::days_left(...)</code>. What does the <code>mod</code> line do, and what must be true of <code>days_left</code> for the call to build?</p><details><summary>show answer</summary><p><code>mod pace;</code> tells rustc to read <code>src/pace.rs</code> as the module <code>pace</code>. The function must be marked <code>pub</code> there. Without <code>pub</code> it is private to its module, and the call from <code>main.rs</code> stops the build.</p></details></div>
+<div class="quiz"><p>A Rust function works when tried by hand with one pair of numbers, and <code>cargo test</code> then reports <code>left: Some(3)</code> and <code>right: Some(4)</code> for an <code>assert_eq!</code>. What do the two lines mean, and what did the hand run miss?</p><details><summary>show answer</summary><p><code>left</code> is the first value given to <code>assert_eq!</code>, here what the code returned, and <code>right</code> the second, what the test expected. The hand run used numbers for which the code happens to be right. The test asked about a case the hand run did not try.</p></details></div>
+<div class="quiz"><p>Rust tests are functions marked <code>#[test]</code> inside a module marked <code>#[cfg(test)]</code>, in the same file as the code. What are two effects of that arrangement?</p><details><summary>show answer</summary><p>The tests can call the module&#x27;s private functions, because they are inside it. And the test module is compiled only for <code>cargo test</code>, so the program built by <code>cargo build</code> holds no test code.</p></details></div>
+<div class="quiz"><p><code>cargo build</code> and <code>cargo build --release</code> build the same Rust project. How do the two programs differ, and when do you use each?</p><details><summary>show answer</summary><p>The plain build is not optimised and keeps tests such as overflow checks: it builds fast and runs slowly, which suits daily work. The release build is optimised and drops those tests: it takes longer to build and runs much faster, so it is the one to measure and to hand out.</p></details></div>
+<div class="quiz"><p>In Python every name in a module can be imported by another file. In Rust a function in a module cannot be called from another file unless it is marked <code>pub</code>. What does the stricter default give you?</p><details><summary>show answer</summary><p>A guarantee from the compiler about what the rest of the program can depend on. Anything not marked <code>pub</code> can be renamed, changed or removed, and no other file can break, because no other file was able to use it.</p></details></div>
+<div class="quiz"><p>A cargo project folder holds <code>Cargo.toml</code>, <code>src/</code> and <code>target/</code>. Which of them are kept in git, which is not, and why?</p><details><summary>show answer</summary><p><code>Cargo.toml</code> and <code>src/</code> are the source of the project and are kept, with <code>Cargo.lock</code>. <code>target/</code> holds what the compiler built. It can be made again from the source at any time, so cargo lists it in <code>.gitignore</code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Making a new file in <code>src/</code> and never naming it with <code>mod</code>. rustc does not read files by itself: without <code>mod pace;</code> the file is not part of the program, and its mistakes are not even reported.</li><li>Marking everything <code>pub</code> to quiet E0603. The wall is the point. Make public only what other files really need.</li><li>Measuring or handing out the debug build. It can be many times slower. Use <code>cargo build --release</code> and the program in <code>target/release</code>.</li><li>Testing only the cases you had in mind when writing the code. Add the edges: zero, a rest after dividing, the largest value.</li><li>Running <code>rustc src/main.rs</code> inside a cargo project. It builds outside cargo&#x27;s folders and leaves a stray <code>main</code> in the project. Use <code>cargo build</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>cargo new</code> makes a project; <code>cargo run</code>, <code>cargo check</code>, <code>cargo test</code> and <code>cargo build --release</code> build it in the way each name says.</li><li>A file becomes a module when another file says <code>mod name;</code>. Everything in it is private unless marked <code>pub</code>.</li><li>A <code>#[test]</code> function passes if it returns and fails if it panics; <code>assert_eq!</code> shows both values when they differ.</li><li>Tests live in the module they test, are compiled only for <code>cargo test</code>, and may use private functions.</li><li>The debug build is for working, the release build for running: the same source, very different speed.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, a project: the pages left in a list of books, built from structs, an error enum, iterators and tests.</p><button class="finish" data-id="rust-modules-tests" data-after="rust-traits-generics"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

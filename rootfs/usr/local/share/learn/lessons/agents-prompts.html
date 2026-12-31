@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Asking well: a task with its proof</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">agents · 25 min</p><h1>Asking well: a task with its proof</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Claude Code, the model decides that a file must be edited. Which part actually writes the file, and why does that split matter to you? <span class="from">· <a href="agents-session.html">Claude Code, one session from start to finish</a></span></p><details><summary>show answer</summary><p>Claude Code, the program on your PC, writes it. The model only outputs a tool call, a request in text. Because the program stands between the proposal and the action, it can ask you first or refuse, and nothing happens on your disk that did not pass through it.</p></details></div><div class="quiz"><p>Does .gitignore hide a file that is already committed? <span class="from">· <a href="proj-habits.html">The habit tracker and its .gitignore</a></span></p><details><summary>show answer</summary><p>No.</p></details></div><div class="quiz"><p>A C program calls <code>printf</code> three times, each with a line ending in a newline. Under strace it shows three <code>write</code> calls when run on a terminal, and a single <code>write</code> when its output is redirected to a file. Why? <span class="from">· <a href="c-syscalls.html">Asking the kernel: system calls</a></span></p><details><summary>show answer</summary><p><code>printf</code> copies into the buffer of <code>stdout</code> and makes no system call by itself. The C library empties that buffer at every newline when place 1 is a terminal, but only when it is full or the program ends when place 1 is a file, so the three lines leave in one call.</p></details></div><h2 id="idea">idea</h2>
+<p>The model knows your project only through its context, and at the start of a session the context holds your request and little else. Whatever the request leaves out, the model fills with the likeliest guess, and a likely guess reads exactly like a fact. So the work can be no better than what you put in. The problem is the one you would have with a new colleague: able, quick, and never told what you decided, what you tried, or what &quot;done&quot; means here.</p>
+<p class="term"><dfn>prompt</dfn> the text you give a model to continue from. In a session, each message you type is a prompt, added to the context.</p>
+<p>A request that a colleague could act on has four parts.</p>
+<ul><li>The goal: what must be true afterwards, seen from outside. Not &quot;fix it&quot;, but what the program has to print or do.</li><li>The place: the file, the function, the command that shows the fault. Claude can search, but every search fills the context, and a wrong find costs more.</li><li>The limits: what must stay as it is, and what must not be added.</li><li>The proof: a command, with the output it must give, that shows the goal is reached.</li></ul>
+<p class="term"><dfn>proof</dfn> here, a command and its expected output that show a piece of work is done: a test that passes, an exit code, a line on the screen.</p>
+<p>The proof matters most. With it the loop can close: Claude makes the change, runs the command, reads the output, and goes on working if it is not right yet. Without it, the work ends when it looks finished, and looking finished is the one thing a language model always achieves.</p>
+<p>Hand over the thing itself, not your description of it. &quot;It crashes with a division error&quot; is your summary. The error text holds the file, the line and the exact words. In a session there are two short ways. A line that starts with <code>!</code> is run as a shell command by Claude Code, and its output goes into the context. An <code>@</code> followed by a path puts that file into your message. <code>Enter</code> sends a message; <code>Ctrl+J</code> starts a new line inside it.</p>
+<p>Leave out what Claude can read in the project. Say what it cannot find there: a decision, a preference between two reasonable ways, the thing you already tried.</p>
+<p>When Claude reports that it is done, the report is text from the model. Ask for the evidence, the command it ran and what was printed, and then read the change yourself.</p>
+<h2 id="example">example</h2>
+<p>A small program with faults to ask about. In <code>~/code/agents-demo</code>, write <code>score.py</code>. It prints the average of the marks given on the command line.</p>
+<figure class="code"><figcaption>python</figcaption><pre>import sys
+
+
+def average(marks):
+    return sum(marks) / len(marks)
+
+
+marks = [float(arg) for arg in sys.argv[1:]]
+print(f&quot;{average(marks):.1f}&quot;)</pre></figure>
+<p>Run it three ways. Predict the second and the third before you look.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+python3 score.py 4 5 6
+python3 score.py
+python3 score.py 4 five</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5.0
+Traceback (most recent call last):
+  File &quot;/home/you/code/agents-demo/score.py&quot;, line 9, in &lt;module&gt;
+    print(f&quot;{average(marks):.1f}&quot;)
+             ~~~~~~~^^^^^^^
+  File &quot;/home/you/code/agents-demo/score.py&quot;, line 5, in average
+    return sum(marks) / len(marks)
+           ~~~~~~~~~~~^~~~~~~~~~~~
+ZeroDivisionError: division by zero
+Traceback (most recent call last):
+  File &quot;/home/you/code/agents-demo/score.py&quot;, line 8, in &lt;module&gt;
+    marks = [float(arg) for arg in sys.argv[1:]]
+             ~~~~~^^^^^
+ValueError: could not convert string to float: &#x27;five&#x27;</pre></figure>
+<p>Two different crashes, in two different lines. Commit the program as it is, so that a later <code>git diff</code> shows only what an agent changed:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>git add score.py &amp;&amp; git commit -q -m &quot;a program that averages marks&quot;</pre></figure>
+<p>Here is a request many people would type:</p>
+<figure class="code"><figcaption>text</figcaption><pre>score.py crashes, fix it</pre></figure>
+<p>Read it as the colleague. Which crash? There are two, and you did not say how to make either happen. What should the program do in its place: print <code>0.0</code>, print a message, print nothing? May <code>average</code> be changed, or only the lines that call it? And when is the job done? Each open question will be answered by a guess, and the guess will be delivered as finished work.</p>
+<p>The same job, asked well:</p>
+<figure class="code"><figcaption>text</figcaption><pre>python3 score.py, with no marks given, ends in the traceback above.
+
+Goal: with no marks it prints &quot;no marks&quot; and exits with code 2.
+Place: score.py, in the lines that read the arguments.
+Limits: leave average() as it is. No new import, no new file.
+Proof: run these and show me their output:
+    python3 score.py; echo $?
+    python3 score.py 4 5 6
+The first must print &quot;no marks&quot; and 2. The second must print 5.0.</pre></figure>
+<p>Nothing in it is about how to write the code. Every line is something only you know: which fault, what you want in its place, what you care about keeping, and how both of you will know. The second proof command guards the case that works today, the same idea as a test that must stay green.</p>
+<p>Now the case that surprises: the longer request is the faster one. The short one costs a round of work on the wrong fault, your reading of it, and a second request that says what the first should have said.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why the four parts work follows from the loop.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  your request                        the loop
+  +-----------------------+
+  | goal    what is true  |          edit score.py
+  | place   where         | -----&gt;        |
+  | limits  what stays    |               v
+  | proof   command and   |          run the proof  &lt;-----+
+  |         its output    |               |               |
+  +-----------------------+               v               |
+                                   output as wanted? -- no, edit
+                                          |
+                                         yes: report, with the output</pre></figure>
+<p>Goal, place and limits are information that was nowhere in the context before. The proof is different in kind: it is a tool call whose result comes from this PC and not from the model. It turns &quot;I think this is right&quot; into an exit code. You met the idea twice already. A test states what must be true and lets a machine check it, and the method for bugs began with the smallest command that shows the fault. A good request carries both.</p>
+<p>The limits of the simple story:</p>
+<p>A proof checks only what it names. A program that prints <code>5.0</code> for every input passes the second command above. Claude rarely writes that, but the proof cannot tell you. The diff can, which is why reading it is part of the job and not a matter of trust.</p>
+<p>Words such as &quot;carefully&quot;, &quot;properly&quot; or &quot;make sure it works&quot; add nothing. They hold no fact about your project, so they change little in what comes next.</p>
+<p>Not every job can be stated sharply at the start. For a wide or unclear one, ask for the reverse: tell Claude to ask you questions until the goal, the limits and the proof are written down, and to change nothing before that. And when you are only looking around, a loose question such as &quot;what does this file do?&quot; is fine. Nothing is changed, so nothing needs a proof.</p>
+<p>A request is also a record. Because a session is saved, the text of what you asked sits beside what was done, and a sharp request makes that record readable later.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/agents-demo</code>.</p>
+<ol><li>Predict: name three different changes that would each &quot;fix&quot; the request <code>score.py crashes, fix it</code>, and that you would not want.</li><li>Start <code>claude --permission-mode manual</code>. Type <code>! python3 score.py</code> so that the traceback is in the context. Then send the sharp request from the example as one message, with <code>Ctrl+J</code> between its lines. Allow the edit to <code>score.py</code> and the two proof commands when you are asked.</li><li>Check the work as you would a colleague&#x27;s. Type <code>/exit</code>, run <code>git diff</code>, and run the two proof commands yourself. Which parts of your request can only the diff confirm?</li><li>Change one thing: write your own request for the other crash, <code>python3 score.py 4 five</code>. The program should print <code>not a number: five</code> and exit with code 2. Start a new session, send it, check it the same way, and commit.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, think of what a program could do in place of crashing
+that is technically no crash. For step 4, keep the four parts, and
+add a proof command for every case that must keep working: there
+are three now.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. For example: print 0.0 when no marks are given, which hides a
+   mistake as a result. Wrap everything in try and print nothing.
+   Skip words that are not numbers without saying so. Each one
+   stops the crash, and each is a decision you did not make.
+
+2. The line with ! runs here and shows the traceback. Claude then
+   proposes an edit to score.py, and after it the proof commands.
+   Their output is shown in the session.
+
+3. git diff shows the lines that changed. Run the proof:
+
+   python3 score.py; echo $?
+   no marks
+   2
+   python3 score.py 4 5 6
+   5.0
+
+   The proof confirms the goal. Only the diff confirms the
+   limits: that average() is untouched, that no import was added,
+   and that no line does more than you asked for. git status
+   --short shows whether a file was added.
+
+4. One request that works:
+
+   python3 score.py 4 five ends in &quot;ValueError: could not convert
+   string to float: &#x27;five&#x27;&quot;.
+   Goal: for a word that is not a number, print &quot;not a number: &quot;
+   and the word, and exit with code 2.
+   Place: score.py, where the arguments are turned into numbers.
+   Limits: leave average() as it is. No new import, no new file.
+   Proof: show me the output of
+       python3 score.py 4 five; echo $?
+       python3 score.py; echo $?
+       python3 score.py 4 5 6
+   They must print &quot;not a number: five&quot; and 2, &quot;no marks&quot; and 2,
+   and 5.0.
+
+   After your own check:
+   git commit -q -a -m &quot;score.py answers bad input with a message&quot;
+
+   Your diff will differ in detail from anyone else&#x27;s. The three
+   proof outputs must not.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>You ask a coding agent to &quot;fix the crash&quot; and include a command with the exact output it must print when the work is right. What can the agent do with that command that it could not do without it?</p><details><summary>show answer</summary><p>It can check its own work inside its loop: make the change, run the command, read the real output, and keep working while the output is wrong. Without such a check, the work ends when the model judges that it looks finished, and that judgement is only more text from the model.</p></details></div>
+<div class="quiz"><p>Why is pasting the full error text into a request to a coding agent better than writing &quot;it fails with some division error&quot;?</p><details><summary>show answer</summary><p>The model knows only what is in its context. The error text holds the file, the line number, the chain of calls and the exact message. A description is a summary that drops these, so the model must search for them or guess, and a guess reads the same as a fact.</p></details></div>
+<div class="quiz"><p>An agent reports &quot;done, both checks pass&quot;, and the two commands you gave as proof do print the right output. Why should you still read the diff?</p><details><summary>show answer</summary><p>A proof checks only what it names. The diff shows what the proof cannot: whether code you wanted left alone was changed, whether something was added that you did not ask for, and whether the change solves the problem or only the two sample cases.</p></details></div>
+<div class="quiz"><p>A request to a coding agent says &quot;refactor the parser carefully and make sure nothing breaks&quot;. Which of the four parts of a good request are missing, and what would you add?</p><details><summary>show answer</summary><p>All four are vague or missing. The goal: what should be different afterwards. The place: which file and functions. The limits: what must keep its behaviour and its name. The proof: the test command that must pass before and after. &quot;Carefully&quot; and &quot;make sure&quot; hold no fact about the project.</p></details></div>
+<div class="quiz"><p>You want an agent&#x27;s help with a change, but you cannot yet say what &quot;done&quot; means. What is a better first request than a vague order to start?</p><details><summary>show answer</summary><p>Ask it to question you until the goal, the limits and the proof are written down, and to change nothing before that. A model fills every gap with a likely guess, so the gaps are better closed by your answers than by its work.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Asking in five words and correcting three times. Each round costs a full turn and fills the context with wrong work. Write the four parts once.</li><li>Describing an error from memory. The model then works from your summary. Put the real text into the context with <code>!</code> and the command.</li><li>Giving no proof and accepting &quot;it works now&quot;. That sentence is text from the model. Name the command and the output, and ask to see them.</li><li>Trusting the proof alone. It checks the cases you named. Read the diff for what was changed beyond them.</li><li>Telling Claude how to type the code and leaving out what you want. It can find the how in the project. It cannot find your decision.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A model fills whatever a request leaves open with a likely guess, so say what only you know.</li><li>A request has four parts: the goal, the place, the limits, and the proof.</li><li>The proof is a command with its expected output. It lets the agent check itself, and it lets you check the agent.</li><li>Give the error text and the file, not a description of them.</li><li>When the work comes back, run the proof yourself and read the diff.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: <code>CLAUDE.md</code>, the file where the things you would otherwise repeat in every request are written once.</p><button class="finish" data-id="agents-prompts" data-after="agents-session"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

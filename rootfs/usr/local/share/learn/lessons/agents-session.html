@@ -2,40 +2,142 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Claude Code, one session from start to finish</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">agents · 15 min</p><h1>Claude Code, one session from start to finish</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which tool fetches crates and builds a Rust project? <span class="from">· <a href="ratatui-first-app.html">A first ratatui app</a></span></p><details><summary>show answer</summary><p>cargo</p></details></div><div class="quiz"><p>In Markdown, which sign starts a heading? <span class="from">· <a href="proj-bookshelf.html">The bookshelf project and its README</a></span></p><details><summary>show answer</summary><p>#</p></details></div><div class="quiz"><p>A C program reads through a null pointer and the shell prints <code>Segmentation fault</code>. What happened at the level of the processor and the kernel? <span class="from">· <a href="c-assembly.html">What the processor is told: a look at assembly</a></span></p><details><summary>show answer</summary><p>An instruction tried to read memory at address 0, which does not belong to the program. The processor could not carry it out and handed control to the kernel, and the kernel ended the process.</p></details></div><h2 id="idea">idea</h2>
-<p>Claude Code is an assistant that works in the terminal. You start it with <code>claude</code> in a folder, type what you want in plain words, and press <code>Enter</code>. It may then read files, run commands and edit files, and it asks you before it does so.</p>
-<p class="term"><dfn>session</dfn> one conversation with Claude Code, kept with the folder it was started in</p>
-<p class="term"><dfn>context</dfn> everything Claude holds in mind during a session: your words, its answers, the files it read</p>
-<p>The model itself does not run on this PC; there is no local model here. Each turn sends the whole context to Anthropic&#x27;s servers, and the answer comes back. A longer context means more to send, more of your usage spent, and more chance that an early detail gets lost.</p>
-<p>The context is not endless. When it fills up, the oldest parts are summarised. That is called compacting.</p>
-<p>A few commands steer a session:</p>
-<table class="keys"><tr><td><kbd>/clear</kbd></td><td>start a new conversation with an empty context</td></tr><tr><td><kbd>/compact</kbd></td><td>summarise the conversation so far to make room</td></tr><tr><td><kbd>/context</kbd></td><td>show how full the context is</td></tr><tr><td><kbd>Ctrl+C</kbd></td><td>stop what Claude is doing</td></tr><tr><td><kbd>/exit</kbd></td><td>end the session</td></tr></table>
-<p>From the shell, <code>claude -c</code> continues the newest conversation of the folder you are in, and <code>claude -r</code> lists older ones so you can pick.</p>
-<p>The rule for a good day: one job, one session. When the job changes, <code>/clear</code>. Start Claude in the project&#x27;s folder, never in your home folder, so it only reaches what the job needs.</p>
-<p>Commands and flags change between versions. <code>claude --help</code> lists the flags of the version on this PC, and <code>/help</code> inside a session lists the commands.</p>
+<main><article><p class="label">agents · 25 min</p><h1>Claude Code, one session from start to finish</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A language model states, in a clear and sure sentence, a fact that is false. It was not told to lie. How does the way a model writes text explain this? <span class="from">· <a href="agents-how-models-work.html">What a language model is</a></span></p><details><summary>show answer</summary><p>A model gives a chance for each next token from the text before it, and one token is picked by those chances. It produces likely text. A false sentence is made by exactly the same steps as a true one, and no step checks it against the world, so nothing in the output marks it as false.</p></details></div><div class="quiz"><p>What is the licence file called? <span class="from">· <a href="proj-site.html">The site project and its licence</a></span></p><details><summary>show answer</summary><p>LICENSE</p></details></div><div class="quiz"><p>A growing array in C doubles its room each time it is full, starting at 4. Why double, when growing by exactly one element each time would waste no memory? <span class="from">· <a href="proj-growlog.html">Project: a log that grows</a></span></p><details><summary>show answer</summary><p>Each growth may copy every element to a new block. Growing by one does that for every element added, so the copying grows with the square of the count. Doubling makes growths rare: all copies together stay below the final room.</p></details></div><h2 id="idea">idea</h2>
+<p>A language model only writes text. It cannot see your project and it cannot run anything. Claude Code is the program that closes this gap. It runs in your terminal, sends your words to a model called Claude, and does on this PC what the model asks for.</p>
+<p class="term"><dfn>Claude Code</dfn> a program for the terminal that puts a language model in a loop with your files and your shell. You start it with <code>claude</code> in a project&#x27;s folder.</p>
+<p class="term"><dfn>tool</dfn> one thing Claude Code can do for the model: read a file, edit a file, search, run a shell command.</p>
+<p class="term"><dfn>tool call</dfn> a part of the model&#x27;s output that is meant for Claude Code and not for you: the name of a tool and what to use it on, such as &quot;read hello.txt&quot;.</p>
+<p class="term"><dfn>session</dfn> one conversation with Claude Code, with a context of its own. It belongs to the folder it was started in, and it is saved in a file on this PC.</p>
+<p>One turn of a session is a loop.</p>
+<ol><li>Your words are added to the context, and the whole context is sent to the model.</li><li>The model answers with text for you, or with a tool call.</li><li>For a tool call, Claude Code decides whether it may run, which can mean asking you. Then it runs the tool on this PC.</li><li>The result is added to the context as text, and the context is sent again.</li></ol>
+<p>The loop ends when the model answers without a tool call. Then it is your turn.</p>
+<p>Everything you will see follows from this loop. Claude knows what a file holds only after a tool call has read it. It knows that a test failed only because the output went into the context. And every step makes the context longer.</p>
+<p>The model does not run on this PC. Each request goes over the network to the service you signed in to, so a session needs the network, and it spends some of the usage your account allows.</p>
+<p>A few commands steer a session.</p>
+<table class="keys"><tr><td><kbd>/help</kbd></td><td>list the commands</td></tr><tr><td><kbd>/context</kbd></td><td>show what fills the context</td></tr><tr><td><kbd>/clear</kbd></td><td>start a new conversation with an empty context</td></tr><tr><td><kbd>/exit</kbd></td><td>end the session</td></tr><tr><td><kbd>Esc</kbd></td><td>stop Claude in the middle of a turn</td></tr></table>
+<p>From the shell, <code>claude -c</code> continues the newest session of the folder you are in, and <code>claude -r</code> lists older ones to pick from.</p>
+<p>Start <code>claude</code> in the project&#x27;s folder, never in your home folder. The folder you start in is what it may read without asking.</p>
+<p>Commands and flags change between versions. <code>claude --help</code> lists the flags of the version on this PC, and <code>/help</code> lists its commands.</p>
 <h2 id="example">example</h2>
-<p>Make a small practice folder with git, then ask the program about its own flags. Nothing is sent to the servers yet.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p /tmp/agents-demo &amp;&amp; cd /tmp/agents-demo
+<p>First a practice project that the rest of this part uses. It is a git repository, so every change an agent makes can be seen with <code>git diff</code> and undone.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/agents-demo &amp;&amp; cd ~/code/agents-demo
 git init -q
-printf &#x27;one\n&#x27; &gt; hello.txt
-git add hello.txt &amp;&amp; git commit -qm one
-claude --help | head -1
-claude --help | grep -c -- &#x27;-c, --continue&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Usage: claude [options] [command] [prompt]
-1</pre></figure>
-<p>The first line says how to call it. The <code>1</code> says the help has one line about <code>-c, --continue</code>. If you see <code>0</code>, read <code>claude --help</code> yourself: flags can change between versions.</p>
+echo one &gt; hello.txt
+git add hello.txt &amp;&amp; git commit -q -m one
+git log --oneline</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>940202a one</pre></figure>
+<p>Your code differs. Now the loop itself, small enough to read. In <code>~/code/agents</code>, write <code>loop.py</code>. The function <code>model</code> is a stand-in with four fixed rules. In Claude Code, that one step is a request over the network to the real model.</p>
+<figure class="code"><figcaption>python</figcaption><pre>import subprocess
+
+
+def model(context):
+    &quot;&quot;&quot;A stand-in: it reads the context and proposes one next step.&quot;&quot;&quot;
+    last = context[-1]
+    if last.startswith(&quot;you: &quot;):
+        return &quot;run&quot;, &quot;ls&quot;
+    if last.startswith(&quot;ls gave: &quot;):
+        return &quot;run&quot;, &quot;cat &quot; + last.split()[2]
+    if last.endswith(&quot;refused&quot;):
+        return &quot;say&quot;, &quot;I was not allowed to look.&quot;
+    return &quot;say&quot;, &quot;The file holds: &quot; + last.split(&quot;: &quot;)[1].strip()
+
+
+context = [&quot;rules: help with the files in this folder&quot;,
+           &quot;you: what is in the file here?&quot;]
+while True:
+    kind, text = model(context)
+    if kind == &quot;say&quot;:
+        print(&quot;answer:&quot;, text)
+        break
+    if input(f&quot;run `{text}`? [y/n] &quot;) == &quot;y&quot;:
+        done = subprocess.run(text.split(), capture_output=True, text=True)
+        context.append(f&quot;{text.split()[0]} gave: {done.stdout}&quot;)
+    else:
+        context.append(f&quot;{text} was refused&quot;)
+    size = sum(len(item) for item in context)
+    print(f&quot;   context: {len(context)} items, {size} characters&quot;)</pre></figure>
+<p>Look at who does what. <code>model</code> gets the context and returns a proposal. It never touches the disk. Only the loop runs a command, and only after you agree. Predict how many times <code>model</code> is called if you answer <code>y</code> each time, and where the word <code>one</code> in the answer comes from.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/agents-demo
+python3 ~/code/agents/loop.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>run `ls`? [y/n] y
+   context: 3 items, 90 characters
+run `cat hello.txt`? [y/n] y
+   context: 4 items, 104 characters
+answer: The file holds: one</pre></figure>
+<p>Three calls: two proposals and the answer. The second proposal names <code>hello.txt</code>, which <code>model</code> could know only from the result of <code>ls</code>. The answer holds <code>one</code>, which it could know only from the result of <code>cat</code>. Each step is built on what the step before put into the context.</p>
+<p>Now the case that surprises. Run it again, and answer <code>y</code>, then <code>n</code>.</p>
+<figure class="code"><figcaption>output</figcaption><pre>run `ls`? [y/n] y
+   context: 3 items, 90 characters
+run `cat hello.txt`? [y/n] n
+   context: 4 items, 115 characters
+answer: I was not allowed to look.</pre></figure>
+<p>A refusal does not stop the loop. It goes into the context as text, like any result, and the model decides what to do about it.</p>
+<h2 id="deeper">deeper</h2>
+<p>The same loop in Claude Code:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>        you type                       this PC: Claude Code
+           |                           +----------------------------+
+           v                           | may it run?  rules, mode,  |
+ +-------------------+   tool call     | or it asks you             |
+ | context           | --------------&gt; | then: read, edit, search,  |
+ |  instructions     |                 | or run a shell command     |
+ |  your words       | &lt;-------------- +----------------------------+
+ |  results so far   |  result, as text
+ +-------------------+
+     |           ^
+     | whole     | text for you,
+     v context   | or a tool call
+ +-------------------+
+ | the model, on the |
+ | service&#x27;s servers |
+ +-------------------+</pre></figure>
+<p>The context is not empty when you type your first word. Claude Code has already put in its own instructions for the model, the list of tools, some facts about the folder such as the git branch, and the files of standing notes that the next lessons describe.</p>
+<p>Two things are processes you know. Claude Code is a process that bash started, and each shell command it runs is a child of it. They all act as you, with your rights. The model is not a process on this PC at all.</p>
+<p>A session is saved as it goes: the messages, the tool calls and the results are written to a file under <code>~/.claude/projects/</code>. This is how <code>claude -c</code> works. The model remembers nothing between two requests, and nothing between two days. Claude Code reads the file and puts the conversation back into the context, where the model sees it as if it had just happened. Old session files are removed after some weeks.</p>
+<p>What the context holds of a file is a copy, taken at the moment of reading. If you edit the file in Neovim afterwards, the model still has the old text until the file is read again.</p>
+<p>The stand-in differs from the real thing in one way that matters. Its four rules were written by hand, so it can only do this one job. The real model writes its proposals the way it writes everything: as likely next text. That lets it handle a project nobody planned for, and it is why a proposal can be wrong. The loop is the same, and so is your place in it: the tool results are facts from this PC, and everything else is the model&#x27;s text.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open a session, look at its context, leave it, and come back to the same conversation.</p>
-<p>Press <code>Super+Enter</code> to open a terminal. Type <code>cd /tmp/agents-demo</code> (if the folder is gone after a restart, make it again as in the example). Type <code>claude</code>. Ask: <code>what is in hello.txt?</code> Then type <code>/context</code> and read which part is biggest. Type <code>/exit</code>. Now type <code>claude -c</code>. What do you see, and why is that different from typing <code>claude</code> alone?</p>
-<details class="hint"><summary>show hint</summary><pre>-c means continue. Plain claude starts fresh.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>claude -c brings back the conversation you just left: your question about hello.txt and its answer are still on screen, and the context still holds them. Plain claude would open a new conversation with an empty context. Type /exit to leave again. To pick an older conversation instead, use claude -r and press Esc to leave its list.</pre></details>
+<p>A first real session. The flag in step 1 makes Claude Code ask before every change; the lesson on permission modes explains it.</p>
+<ol><li>Press <code>Super+Enter</code> for a terminal. Run <code>cd ~/code/agents-demo</code>, then <code>claude --permission-mode manual</code>. The first start asks you to sign in, and a new folder asks whether you trust it. Read the line under the prompt box.</li><li>Predict: you ask <code>what is in hello.txt?</code>. Does the answer need a tool call? Will you be asked for permission? Type it and watch.</li><li>Predict what appears, then ask: <code>add a line saying two to hello.txt</code>. When you are asked, choose <code>No</code>. What does Claude do next?</li><li>Type <code>/context</code>. You typed two short lines. What else is listed?</li><li>Type <code>/exit</code>. Run <code>cat hello.txt</code> and <code>git status --short</code>. Then change one thing: start with <code>claude -c</code> and not with <code>claude</code>. What is on the screen, and where did it come from? Leave with <code>/exit</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Go through the loop for each request: what must be in the context
+before the model can answer, and which tool puts it there? Reading
+inside the folder you started in needs no permission. A change
+does.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The line under the prompt names the permission mode, here the
+   manual one. The exact wording differs between versions.
+
+2. Yes, a tool call: the model cannot know the file&#x27;s content
+   until a read puts it into the context. The screen shows a line
+   for the read, then the answer: the file holds the line &quot;one&quot;.
+   You are not asked, because reading a file inside the folder
+   you started in is allowed in every mode.
+
+3. A question appears. It shows the change to hello.txt and
+   offers to allow it or to refuse it. After &quot;No&quot; the turn stops
+   and Claude waits for your next words. Nothing was written: the
+   model only proposed, and Claude Code did not run the edit.
+
+4. Besides your messages: the program&#x27;s own instructions, the
+   tools, and the results of the tool calls. The context was not
+   empty when you started, and the file you asked about is in it
+   now.
+
+5. cat hello.txt prints &quot;one&quot; and git status --short prints
+   nothing: the folder is as it was. claude -c shows the same
+   conversation again, both questions included. The model did not
+   remember it. Claude Code read the saved session from its file
+   under ~/.claude/projects/ and put it back into the context.
+   Plain claude would have started a new session with none of it.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>You worked an hour on one job and now want help with something unrelated. /clear or /compact?</p><details><summary>show answer</summary><p>/clear. A new job needs an empty context; /compact is for making room in the same job.</p></details></div>
-<div class="quiz"><p>Which flag continues the newest conversation of the folder you are in?</p><details><summary>show answer</summary><p>-c (--continue)</p></details></div>
-<div class="quiz"><p>Which command shows how full the context is?</p><details><summary>show answer</summary><p>/context</p></details></div>
+<div class="quiz"><p>In Claude Code, the model decides that a file must be edited. Which part actually writes the file, and why does that split matter to you?</p><details><summary>show answer</summary><p>Claude Code, the program on your PC, writes it. The model only outputs a tool call, a request in text. Because the program stands between the proposal and the action, it can ask you first or refuse, and nothing happens on your disk that did not pass through it.</p></details></div>
+<div class="quiz"><p>You ask Claude Code why a test fails, and it answers without running the test or reading any file. How much should you trust the answer, and why?</p><details><summary>show answer</summary><p>Little. The model knows of your project only what is in the context. With no tool call, nothing from the test or the files went in, so the answer is likely text about tests in general. Ask it to run the test, so that the real output is in the context.</p></details></div>
+<div class="quiz"><p><code>claude -c</code> brings back yesterday&#x27;s conversation in a folder. A language model keeps nothing between requests. How can both be true?</p><details><summary>show answer</summary><p>Claude Code saves every session in a file on the PC. <code>claude -c</code> reads the newest one for the current folder and puts its text back into the context. The model then sees the old conversation as part of its input; it did not remember anything.</p></details></div>
+<div class="quiz"><p>In a Claude Code session you refuse a command that Claude wanted to run. What does the model learn of your refusal, and what can happen next?</p><details><summary>show answer</summary><p>The refusal is added to the context as text, like the result of a tool. On its next request the model sees it and chooses what to do: stop, ask you, or propose something else. Refusing one step does not end the session.</p></details></div>
+<div class="quiz"><p>Why is it a bad idea to start <code>claude</code> in your home folder for a job in one project?</p><details><summary>show answer</summary><p>The folder a session starts in is the one it may read without asking. Started in the home folder, that covers all your projects and private files, far more than the job needs. Started in the project&#x27;s folder, it covers only the project.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Running every job in one long session: the context fills with old matter and early choices get lost. Use <code>/clear</code> when the job changes.</li><li>Typing <code>/clear</code> in the middle of a job: the files stay, but what Claude knew about the job is gone. Use <code>/compact</code> instead, or write a short note of where you are first.</li><li>Starting <code>claude</code> in your home folder: it can read far more than the job needs. <code>cd</code> into the project first.</li></ul>
+<ul><li>Believing an answer that came with no tool call. The model then had only its training and your words. For a claim about your files, look for the read or the command that put the facts into the context.</li><li>Starting <code>claude</code> in the home folder. It may then read everything you own without asking. <code>cd</code> into the project first.</li><li>Thinking Claude remembers the last session. A new session starts with a new context. Continue the old one with <code>claude -c</code>, or give the new one what it needs.</li><li>Editing a file yourself in the middle of a session and expecting Claude to know. The context holds the copy from the last read. Say that the file changed, so that it is read again.</li><li>Running one long session for many jobs. Every result stays in the context and every request carries all of it. When the job changes, type <code>/clear</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Claude Code is a loop: the context goes to the model, the model proposes a tool call, Claude Code runs it on this PC, and the result goes back into the context.</li><li>The model sees only the context. A file it has not read and a test it has not run are unknown to it.</li><li>Tools run here, as you, and Claude Code can ask before each one. The model runs elsewhere and only writes text.</li><li>A session is saved in a file. <code>claude -c</code> loads it again; the model itself keeps nothing.</li><li>Start in the project&#x27;s folder, and give one job to one session.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, CLAUDE.md: the page Claude reads first in every session.</p><button class="finish" data-id="agents-session" data-after="ratatui-first-app"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: asking well. A request that names the goal, the place, the limits and the proof gets work you can check.</p><button class="finish" data-id="agents-session" data-after="agents-how-models-work"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

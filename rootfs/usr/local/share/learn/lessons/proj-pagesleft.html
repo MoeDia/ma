@@ -2,89 +2,271 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: pages left, in Rust</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: pages left, in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Rust, what does the <code>?</code> in <code>let x = text.parse::&lt;i32&gt;()?;</code> do in each of the two cases, and what must be true of the function it is written in? <span class="from">· <a href="rust-errors.html">Result and Option, errors as values</a></span></p><details><summary>show answer</summary><p>On <code>Ok(number)</code> it gives the number to <code>x</code> and the function goes on. On <code>Err(error)</code> the function returns that <code>Err</code> at once. The function must itself return a <code>Result</code>, so that it has a way to hand the failure to its caller.</p></details></div><div class="quiz"><p>You edit a Rust file <code>hello.rs</code>, save it, and run <code>./hello</code>. The old output appears. Why, and what is missing? <span class="from">· <a href="rust-first-steps.html">Rust, from the first print</a></span></p><details><summary>show answer</summary><p><code>./hello</code> is the executable written by the last <code>rustc hello.rs</code>. It is machine code in a file of its own and does not read the <code>.rs</code> file. Build again with <code>rustc hello.rs</code>, then run.</p></details></div><div class="quiz"><p>A C program overwrites the zero byte at the end of a char array and then prints the array with <code>%s</code>. The output shows the text followed by the contents of another variable. Explain how. <span class="from">· <a href="c-strings.html">Strings: bytes that end in a zero</a></span></p><details><summary>show answer</summary><p><code>%s</code> prints bytes until it meets a zero byte. With the end mark gone it reads on past the array into whatever lies next in memory, here the other variable, and stops only at that variable&#x27;s zero.</p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build one small tool in Rust from what you know. It says how many pages are left in each book, and says plainly what is wrong with a bad line.</p>
-<p>Build it in four pieces, and build and run after each one:</p>
-<ol><li><code>number(text: &amp;str) -&gt; Option&lt;i32&gt;</code>, from the example.</li><li><code>left(pages: &amp;str, read: &amp;str) -&gt; Result&lt;i32, String&gt;</code>. It gives back the pages left, or an <code>Err</code> with the reason.</li><li><code>main</code>: three books as tuples of a title, the pages and the pages read, as text. It matches each answer.</li><li>A running total, in a variable that changes: the pages still to go.</li></ol>
-<p>The two functions only borrow the text, with <code>&amp;str</code>. <code>main</code> keeps it, so it can still print the title after the call.</p>
-<p><code>left</code> has three ways out: two early returns with an <code>Err</code>, and the <code>Ok</code> at the end. The match in <code>main</code> must name both <code>Ok</code> and <code>Err</code>, so no bad line slips through unseen.</p>
-<p class="term"><dfn>tuple</dfn> a few values held together, written (a, b, c); t.0 is the first, t.1 the second</p>
+<main><article><p class="label">programming · 40 min</p><h1>Project: pages left, in Rust</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a Rust project, <code>src/main.rs</code> contains the line <code>mod pace;</code> and calls <code>pace::days_left(...)</code>. What does the <code>mod</code> line do, and what must be true of <code>days_left</code> for the call to build? <span class="from">· <a href="rust-modules-tests.html">A project that grows: modules, cargo and tests</a></span></p><details><summary>show answer</summary><p><code>mod pace;</code> tells rustc to read <code>src/pace.rs</code> as the module <code>pace</code>. The function must be marked <code>pub</code> there. Without <code>pub</code> it is private to its module, and the call from <code>main.rs</code> stops the build.</p></details></div><div class="quiz"><p>A Rust function returns <code>Option&lt;u32&gt;</code>, and the caller writes <code>result + 1</code>. Why does this not build, and what would the same mistake do in C and in Python? <span class="from">· <a href="rust-structs-enums.html">Shapes for your data: structs, enums and match</a></span></p><details><summary>show answer</summary><p>An <code>Option&lt;u32&gt;</code> is <code>Some(number)</code> or <code>None</code>, not a number, so arithmetic on it is a type error; the caller must <code>match</code> first. In C a special value such as -1 would be added to without complaint. In Python <code>None + 1</code> raises a TypeError when that line runs.</p></details></div><div class="quiz"><p>A C loop over an array <code>shelf</code> of three structs runs <code>for (b = shelf; b &lt; shelf + 3; b++)</code>. <code>shelf + 3</code> is not an element of the array. Why is the loop still correct? <span class="from">· <a href="proj-cshelf.html">Project: the shelf in C</a></span></p><details><summary>show answer</summary><p><code>shelf + 3</code> is the address directly after the last element. C allows that address to be worked out and compared, so it can mark where to stop. The loop never follows it: the body runs only while <code>b</code> is below it.</p></details></div><h2 id="idea">idea</h2>
+<p>Nothing new here: you build one small program from what the Rust lessons taught, and each part has a reason.</p>
+<p>The task: each line of text describes a book as <code>title;pages;read</code>, such as <code>Kokoro;248;124</code>. The program prints how many pages are left in each book and the total still to read. Lines come from people, so some are wrong: a number is mistyped, a field is missing, or more pages were read than the book has. A wrong line is reported with its reason and skipped. It must never stop the program or slip into the total.</p>
+<p>The design rests on one decision: a line is checked once, at the border, and what comes out of the check is a type that cannot be wrong.</p>
+<ul><li><code>Book</code> is a struct with a public <code>title</code> and two private numbers, <code>pages</code> and <code>read</code>. Because they are private, no other file can build a <code>Book</code> by hand.</li><li><code>parse(line)</code> is the only door. It returns a <code>Result&lt;Book, LineError&gt;</code> and gives <code>Ok</code> only when <code>read</code> is not larger than <code>pages</code>.</li><li><code>left()</code> can then subtract without a test: every <code>Book</code> that exists has passed through the door.</li><li><code>LineError</code> is an enum with one case for each way a line can be wrong, and each case carries what the message needs.</li></ul>
+<p>Build it in four pieces as a cargo project, and run <code>cargo test</code> after each one:</p>
+<ol><li><code>src/book.rs</code>: the struct, <code>left</code>, and a first test. The example does this piece.</li><li>The error enum, and a private helper <code>number</code> that turns a text into a <code>u32</code> or a <code>LineError</code>.</li><li><code>parse</code>, with a test for a good line and one for each kind of bad line.</li><li><code>Display</code> for the error, and <code>main</code>: a loop over the lines, a <code>match</code> on each result, and a running total.</li></ol>
+<p>The tests come with each piece, in the module, so every later change is checked against all the earlier ones.</p>
 <h2 id="example">example</h2>
-<p>Two pieces of text, read as page numbers. A function turns the parse&#x27;s <code>Result</code> into an <code>Option</code>:</p>
-<figure class="code"><figcaption>rust</figcaption><pre>fn number(text: &amp;str) -&gt; Option&lt;i32&gt; {
-    match text.parse::&lt;i32&gt;() {
-        Ok(n) =&gt; Some(n),
-        Err(_) =&gt; None,
+<p>Make the project and its first piece:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/rust
+cargo new pagesleft
+cd pagesleft
+nvim src/book.rs</pre></figure>
+<figure class="code"><figcaption>rust</figcaption><pre>#[derive(Debug, PartialEq)]
+pub struct Book {
+    pub title: String,
+    pages: u32,
+    read: u32,
+}
+
+impl Book {
+    pub fn left(&amp;self) -&gt; u32 {
+        self.pages - self.read
     }
 }
 
-fn main() {
-    for text in [&quot;248&quot;, &quot;9x7&quot;] {
-        match number(text) {
-            Some(n) =&gt; println!(&quot;{} pages&quot;, n),
-            None =&gt; println!(&quot;{} is not a number&quot;, text),
-        }
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn left_is_pages_minus_read() {
+        let book = Book {
+            title: String::from(&quot;Kokoro&quot;),
+            pages: 248,
+            read: 124,
+        };
+        assert_eq!(book.left(), 124);
     }
 }</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>248 pages
-9x7 is not a number</pre></figure>
+<p>In <code>src/main.rs</code>, keep the <code>main</code> that cargo wrote and put <code>mod book;</code> above it. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cargo test</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>running 1 test
+test book::tests::left_is_pages_minus_read ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured;
+0 filtered out; finished in 0.00s</pre></figure>
+<p>The test sits inside the module, so it may fill the private fields. Now try the same from outside. Replace <code>main</code> with this, predict what <code>cargo check</code> says, and run it:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn main() {
+    let book = book::Book {
+        title: String::from(&quot;Spring Snow&quot;),
+        pages: 175,
+        read: 200,
+    };
+    println!(&quot;{}: {} pages left&quot;, book.title, book.left());
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0451]: fields `pages` and `read` of struct `Book` are private
+ --&gt; src/main.rs:6:9
+  |
+4 |     let book = book::Book {
+  |                ---------- in this type
+5 |         title: String::from(&quot;Spring Snow&quot;),
+6 |         pages: 175,
+  |         ^^^^^ private field
+7 |         read: 200,
+  |         ^^^^ private field</pre></figure>
+<p>That refusal is the design at work. This book has 175 pages and 200 read. If <code>main</code> could build it, <code>left</code> would work out 175 minus 200 in a <code>u32</code>: a panic in the debug build, and 4294967271 pages left in the release build. With private fields, the only code that can make a <code>Book</code> is code in <code>book.rs</code>, and the exercise puts a check there. Put the plain <code>main</code> back.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the path of one line through the finished program:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> &quot;Spring Snow;175;200&quot;       text from outside: anything may be in it
+          |
+          |  book::parse     the only door into the module
+          v
+ Result&lt;Book, LineError&gt;
+     |             |
+     | Ok          | Err     main must match both
+     v             v
+   Book          LineError   Fields(2), NotNumber(&quot;9x7&quot;) or
+   read &lt;= pages             PastEnd(200, 175): each case has
+   for certain               an arm that writes its message</pre></figure>
+<p>The idea has a short name: check at the border, then trust the type. Input is checked in one place, and the result of the check is not a <code>true</code> that someone may forget to look at. It is a value of a type that only the check can produce. Everything behind the door works with data that is known to be good, and needs no tests of its own.</p>
+<p>Sort the mistakes this program can meet by who catches them:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> caught during the build       a Book built outside its module
+                               a LineError case with no message
+                               a parse result used without a match
+                               a private helper called from main
+
+ caught by cargo test          wrong arithmetic in left or parse
+                               a message that changed by accident
+
+ handled while running         the faults of the input itself, each
+                               turned into a value and printed</pre></figure>
+<p>Only the last row costs anything at run time, and it is the row that has to: no compiler can know what a person will type.</p>
+<p>Compare the same project in the other two languages. In the shelf project in C, a book was a struct whose fields any function could write, and a C function that fails returns a special value that the caller has to remember to test. In Python the class would look tidy, and still any line anywhere could set <code>book.read = 999</code>, and a forgotten <code>except</code> would show itself on the day a bad line arrived. Both versions can be made correct. In neither does the language tell you when they stop being correct.</p>
+<p><code>parse</code> builds a <code>Vec</code> of the three fields for each line. That is a small heap block made and freed once for each line, and it is the plain way to write it. A program that reads millions of lines would take the fields from the iterator one at a time.</p>
+<p>Where the simple story ends: the wall stands around the module, not around the struct. The tests, and any other function you add to <code>book.rs</code>, can still fill the fields by hand. The smaller the module, the more its promise is worth.</p>
 <h2 id="exercise">exercise</h2>
-<p>First predict: Spring Snow has 175 pages, and the line says 200 read. Should <code>left</code> answer a number, or an <code>Err</code>?</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/rust &amp;&amp; cd ~/code/rust</code> and press Enter. Type <code>nvim left.rs</code>, press Enter, then <code>i</code>.</p>
-<p>Pieces 1 and 2: copy <code>number</code> from the example. Write <code>left</code>: match <code>number(pages)</code>, keep <code>n</code> in <code>p</code>, or return <code>Err(String::from(&quot;pages is not a number&quot;))</code>. Do the same for <code>read</code>, in <code>r</code>. If <code>r</code> is more than <code>p</code>, return <code>Err(String::from(&quot;read past the end&quot;))</code>. Otherwise give back <code>Ok(p - r)</code>.</p>
-<p>Pieces 3 and 4: in <code>main</code>, make <code>total</code>, a variable that changes, at 0. Loop over three tuples: <code>(&quot;Kokoro&quot;, &quot;248&quot;, &quot;124&quot;)</code>, <code>(&quot;Musashi&quot;, &quot;970&quot;, &quot;9x7&quot;)</code> and <code>(&quot;Spring Snow&quot;, &quot;175&quot;, &quot;200&quot;)</code>. Match <code>left(book.1, book.2)</code>. For <code>Ok(n)</code>, add <code>n</code> to <code>total</code> and print <code>Kokoro: 124 pages left</code>. For <code>Err(why)</code>, print the title and why. Last, print the total and <code>pages to go</code>. Save with Esc and <code>:wq</code>, then:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>rustc left.rs &amp;&amp; ./left</pre></figure>
-<details class="hint"><summary>show hint</summary><pre>A read past the last page is not a number of pages left. left says why, and main decides what to print.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The prediction: an Err, &quot;read past the end&quot;.
+<p>Work in <code>~/code/rust/pagesleft</code>. Predict first: the line <code>Spring Snow;175;200</code> says 200 pages read of 175. Should <code>parse</code> give <code>Ok</code> with 0 pages left, or an <code>Err</code>? Decide before you write piece 3.</p>
+<ol><li>Piece 2. In <code>src/book.rs</code>, add <code>pub enum LineError</code> with the cases <code>Fields(usize)</code> for a wrong number of fields, <code>NotNumber(String)</code> for the text that is no number, and <code>PastEnd(u32, u32)</code> for pages read and pages in the book. Derive <code>Debug</code> and <code>PartialEq</code> for it. Add a private <code>fn number(text: &amp;str) -&gt; Result&lt;u32, LineError&gt;</code> that parses a <code>u32</code>. <code>text.to_string()</code> makes the <code>String</code> for the error. <code>cargo test</code> warns that <code>number</code> is never used; the next piece uses it.</li><li>Piece 3. Write <code>pub fn parse(line: &amp;str) -&gt; Result&lt;Book, LineError&gt;</code>. <code>line.split(&#x27;;&#x27;)</code> is an iterator over the parts; collect it into a <code>Vec&lt;&amp;str&gt;</code>. Anything but three fields is an error. Get both numbers with <code>number(...)?</code>. Add four tests: <code>Kokoro;248;124</code> has 124 left, <code>Musashi;970;9x7</code> is <code>NotNumber</code>, <code>Spring Snow;175;200</code> is <code>PastEnd</code>, and <code>Botchan;176</code> is <code>Fields(2)</code>. Run <code>cargo test</code> until five tests pass.</li><li>Piece 4. Add <code>use std::fmt;</code> and write <code>impl fmt::Display for LineError</code>, with a message for each case. In <code>main</code>, loop over the five lines below. Print <code>Kokoro: 124 pages left</code> for a good line, and for a bad one the line and the reason. End with the total. Predict the total before <code>cargo run</code>.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let lines = [
+        &quot;Kokoro;248;124&quot;,
+        &quot;Musashi;970;9x7&quot;,
+        &quot;Spring Snow;175;200&quot;,
+        &quot;Botchan;176&quot;,
+        &quot;Snow Country;175;0&quot;,
+    ];</pre></figure>
+<ol start="4"><li>Change one thing and predict again. A line may have an empty title, as in <code>;100;5</code>. Add the case <code>NoTitle,</code> to the enum and run <code>cargo check</code> before you change anything else. Where does rustc stop? Finish the case: a message, the check in <code>parse</code> with <code>fields[0].is_empty()</code>, and a test.</li><li>All or nothing. <code>collect()</code> can build a <code>Result</code> that holds a <code>Vec</code>: it is <code>Ok</code> with every book when every line is good, and otherwise the first <code>Err</code>. Add the lines below to <code>main</code> and predict what they print.</li></ol>
+<figure class="code"><figcaption>rust</figcaption><pre>    let shelf: Result&lt;Vec&lt;book::Book&gt;, book::LineError&gt; =
+        lines.iter().map(|line| book::parse(line)).collect();
+    match shelf {
+        Ok(books) =&gt; println!(&quot;all {} lines are good&quot;, books.len()),
+        Err(why) =&gt; println!(&quot;first bad line: {why}&quot;),
+    }</pre></figure>
+<details class="hint"><summary>show hint</summary><pre>number is a match on text.parse::&lt;u32&gt;(): Ok(n) gives Ok(n), and
+Err(_) gives Err(LineError::NotNumber(text.to_string())). In
+parse, test fields.len() != 3 first, then the two numbers, then
+read &gt; pages. In a test, parse(...).unwrap() is the right tool: a
+panic there is a failed test. To compare an error, write
+assert_eq!(parse(&quot;...&quot;), Err(LineError::Fields(2))).</pre></details>
+<details class="answer"><summary>show answer</summary><pre>The prediction: an Err. 200 of 175 is a mistake in the line, not
+a finished book, and 0 would hide it in the total.
 
-fn number(text: &amp;str) -&gt; Option&lt;i32&gt; {
-    match text.parse::&lt;i32&gt;() {
-        Ok(n) =&gt; Some(n),
-        Err(_) =&gt; None,
-    }
-}
+src/book.rs, pieces 1 to 4:
 
-fn left(pages: &amp;str, read: &amp;str) -&gt; Result&lt;i32, String&gt; {
-    let p = match number(pages) {
-        Some(n) =&gt; n,
-        None =&gt; return Err(String::from(&quot;pages is not a number&quot;)),
-    };
-    let r = match number(read) {
-        Some(n) =&gt; n,
-        None =&gt; return Err(String::from(&quot;read is not a number&quot;)),
-    };
-    if r &gt; p {
-        return Err(String::from(&quot;read past the end&quot;));
-    }
-    Ok(p - r)
-}
+   use std::fmt;
 
-fn main() {
-    let mut total = 0;
-    for book in [(&quot;Kokoro&quot;, &quot;248&quot;, &quot;124&quot;), (&quot;Musashi&quot;, &quot;970&quot;, &quot;9x7&quot;), (&quot;Spring Snow&quot;, &quot;175&quot;, &quot;200&quot;)] {
-        match left(book.1, book.2) {
-            Ok(n) =&gt; {
-                total = total + n;
-                println!(&quot;{}: {} pages left&quot;, book.0, n);
-            }
-            Err(why) =&gt; println!(&quot;{}: {}&quot;, book.0, why),
-        }
-    }
-    println!(&quot;{} pages to go&quot;, total);
-}
+   #[derive(Debug, PartialEq)]
+   pub struct Book {
+       pub title: String,
+       pages: u32,
+       read: u32,
+   }
 
-It prints:
-Kokoro: 124 pages left
-Musashi: read is not a number
-Spring Snow: read past the end
-124 pages to go</pre></details>
+   impl Book {
+       pub fn left(&amp;self) -&gt; u32 {
+           self.pages - self.read
+       }
+   }
+
+   #[derive(Debug, PartialEq)]
+   pub enum LineError {
+       Fields(usize),
+       NotNumber(String),
+       PastEnd(u32, u32),
+   }
+
+   impl fmt::Display for LineError {
+       fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+           match self {
+               LineError::Fields(n) =&gt; write!(f, &quot;{n} fields, 3 wanted&quot;),
+               LineError::NotNumber(t) =&gt; write!(f, &quot;{t} is not a number&quot;),
+               LineError::PastEnd(r, p) =&gt; write!(f, &quot;page {r} of {p}&quot;),
+           }
+       }
+   }
+
+   fn number(text: &amp;str) -&gt; Result&lt;u32, LineError&gt; {
+       match text.parse::&lt;u32&gt;() {
+           Ok(n) =&gt; Ok(n),
+           Err(_) =&gt; Err(LineError::NotNumber(text.to_string())),
+       }
+   }
+
+   pub fn parse(line: &amp;str) -&gt; Result&lt;Book, LineError&gt; {
+       let fields: Vec&lt;&amp;str&gt; = line.split(&#x27;;&#x27;).collect();
+       if fields.len() != 3 {
+           return Err(LineError::Fields(fields.len()));
+       }
+       let pages = number(fields[1])?;
+       let read = number(fields[2])?;
+       if read &gt; pages {
+           return Err(LineError::PastEnd(read, pages));
+       }
+       Ok(Book {
+           title: fields[0].to_string(),
+           pages,
+           read,
+       })
+   }
+
+The tests, inside mod tests, after the first one:
+
+       #[test]
+       fn a_good_line() {
+           let book = parse(&quot;Kokoro;248;124&quot;).unwrap();
+           assert_eq!(book.title, &quot;Kokoro&quot;);
+           assert_eq!(book.left(), 124);
+       }
+
+       #[test]
+       fn a_bad_number() {
+           let wanted = LineError::NotNumber(&quot;9x7&quot;.to_string());
+           assert_eq!(parse(&quot;Musashi;970;9x7&quot;), Err(wanted));
+       }
+
+       #[test]
+       fn read_past_the_end() {
+           let wanted = LineError::PastEnd(200, 175);
+           assert_eq!(parse(&quot;Spring Snow;175;200&quot;), Err(wanted));
+       }
+
+       #[test]
+       fn too_few_fields() {
+           assert_eq!(parse(&quot;Botchan;176&quot;), Err(LineError::Fields(2)));
+       }
+
+src/main.rs, with the list of lines at the top of main:
+
+   mod book;
+
+   fn main() {
+       let lines = [ ... ];
+       let mut total = 0;
+       for line in lines {
+           match book::parse(line) {
+               Ok(book) =&gt; {
+                   total += book.left();
+                   println!(&quot;{}: {} pages left&quot;, book.title, book.left());
+               }
+               Err(why) =&gt; println!(&quot;skipped \&quot;{line}\&quot;: {why}&quot;),
+           }
+       }
+       println!(&quot;{total} pages to go&quot;);
+   }
+
+   Kokoro: 124 pages left
+   skipped &quot;Musashi;970;9x7&quot;: 9x7 is not a number
+   skipped &quot;Spring Snow;175;200&quot;: page 200 of 175
+   skipped &quot;Botchan;176&quot;: 2 fields, 3 wanted
+   Snow Country: 175 pages left
+   299 pages to go
+
+A \&quot; inside a text is a quote sign that does not end the text.
+The match on self in fmt works through a reference, so n, t, r
+and p are references to the insides, and write! follows them.
+
+4. rustc stops at the match in fmt:
+
+   error[E0004]: non-exhaustive patterns: `&amp;LineError::NoTitle`
+   not covered
+
+   It does not stop in main: main prints every error through
+   Display and never names the cases. The new arm is
+   LineError::NoTitle =&gt; write!(f, &quot;no title&quot;), and the check in
+   parse, after the test for three fields, is
+   if fields[0].is_empty() { return Err(LineError::NoTitle); }
+
+5. first bad line: 9x7 is not a number
+
+   collect stopped at the second line and never parsed the rest.
+   The loop above reports every bad line and keeps the good ones;
+   this form answers one question, whether the whole list is
+   good. The type on the left chose between them.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>How many ways out does left have?</p><details><summary>show answer</summary><p>Three: two early returns with an Err, and the Ok at the end.</p></details></div>
-<div class="quiz"><p>left takes &amp;str. Who still owns the text after the call?</p><details><summary>show answer</summary><p>main</p></details></div>
-<div class="quiz"><p>What does rustc say when total has no mut?</p><details><summary>show answer</summary><p>E0384: cannot assign twice to immutable variable</p></details></div>
+<div class="quiz"><p>A Rust struct <code>Book</code> has private fields <code>pages</code> and <code>read</code>, and the only public function that builds one refuses a line where <code>read</code> is larger than <code>pages</code>. Why can the method <code>left</code>, which works out <code>pages - read</code> in a <code>u32</code>, do without a test?</p><details><summary>show answer</summary><p>No code outside the module can build or change a <code>Book</code>, so every <code>Book</code> that exists came through the checking function and has <code>read</code> no larger than <code>pages</code>. The subtraction can never go below zero. The check was done once, and the type carries its result.</p></details></div>
+<div class="quiz"><p>A Rust program reads lines typed by people. A line with a mistyped number should be reported and skipped. Why is a <code>Result</code> with an error enum the right tool here, and a panic the wrong one?</p><details><summary>show answer</summary><p>Bad input is an expected event, not a bug in the program. A <code>Result</code> lets the caller print the reason and go on with the next line, and an enum lets it tell the kinds of mistake apart. A panic would end the whole program at the first bad line.</p></details></div>
+<div class="quiz"><p>In a Rust project, an error enum gets a new case. <code>cargo check</code> reports an error in the function that turns errors into messages, and none in <code>main</code>, which prints the errors. Why the difference?</p><details><summary>show answer</summary><p>The message function has a <code>match</code> with one arm for each case, and a <code>match</code> must cover every case. <code>main</code> only prints the error through the <code>Display</code> trait and never names a case, so nothing in it needs to change.</p></details></div>
+<div class="quiz"><p>In Rust, the same iterator of <code>Result</code> values can be collected into a <code>Vec</code> of results or into one <code>Result</code> that holds a <code>Vec</code>. What does the second form give, and when does it stop?</p><details><summary>show answer</summary><p>It gives <code>Ok</code> with all the values if every item is <code>Ok</code>, and otherwise the first <code>Err</code>. It stops pulling items at that first failure. It answers &quot;is the whole list good?&quot;, where the first form keeps every single outcome.</p></details></div>
+<div class="quiz"><p>The same small program checks its input in C, in Python and in Rust. In which of them does the language itself stop other code from building a book with more pages read than it has, and how?</p><details><summary>show answer</summary><p>Only in Rust. With private fields and one public function that builds the value, code outside the module cannot make or alter a <code>Book</code>, and the compiler enforces that. In C any function can write the struct&#x27;s fields, and in Python any line can assign to the object&#x27;s attributes.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>.unwrap()</code> on <code>number(read)</code>: the <code>9x7</code> line stops the whole program with a panic. Match it and return an <code>Err</code>.</li><li>Forgetting the <code>Err</code> arm in <code>main</code>: rustc refuses a match that leaves a case out. Add the arm that prints why.</li><li>Leaving out the <code>r &gt; p</code> check: Spring Snow then prints -25 pages left. Check it before giving back <code>Ok</code>.</li></ul>
+<ul><li>Making the fields <code>pub</code> so that <code>main</code> can build a <code>Book</code> quickly. The door is gone, and <code>left</code> can now meet a book that makes it panic. Keep the fields private and go through <code>parse</code>.</li><li>Using <code>.unwrap()</code> on the numbers inside <code>parse</code>. The first mistyped line ends the program. Pass the failure up with <code>?</code>.</li><li>Answering a wrong line with a made-up value, such as 0 pages left. The total looks fine and is wrong. Return an <code>Err</code> and let the caller decide.</li><li>Writing all of <code>book.rs</code> before the first <code>cargo test</code>. When ten things fail at once, the cause can be anywhere. Build and test one piece at a time.</li><li>Comparing error messages as text in the tests. A reworded message breaks them. Compare the enum values, which is why the enum derives <code>PartialEq</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Check input once, at the border, and let the check produce a type that cannot hold a wrong value.</li><li>Private fields and one public function that builds the value make the compiler guard that promise.</li><li>An error enum names every way the input can be wrong; <code>?</code> passes a failure up, and <code>main</code> decides what to do with it.</li><li>Tests live beside the code and are run after every piece.</li><li>The same iterator can be collected in more than one way; the type on the left decides.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: the word counter, rebuilt as a small tool in Rust that reads a file.</p><button class="finish" data-id="proj-pagesleft" data-after="rust-errors"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, a small tool: the word counter from the Python lessons again, this time reading a real file and its command line in Rust.</p><button class="finish" data-id="proj-pagesleft" data-after="rust-modules-tests"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

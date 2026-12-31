@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>One function for many types: traits and generics</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>One function for many types: traits and generics</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Rust, <code>scores.iter().map(|s| s * 2)</code> is written on a line by itself, and nothing is doubled. Why, and what makes the work happen? <span class="from">· <a href="rust-collections-iterators.html">Vec, HashMap and iterators</a></span></p><details><summary>show answer</summary><p><code>map</code> only wraps the iterator in another one. Iterators are lazy: a step runs when an item is asked for. Something must pull, such as a <code>for</code> loop, <code>sum()</code> or <code>collect()</code>. rustc warns about an iterator that is built and never used.</p></details></div><div class="quiz"><p>A Rust function declares <code>let minutes;</code>, sets it inside an <code>if</code> with no <code>else</code>, and then returns it. Why does this not build, when the same code in C builds and runs? <span class="from">· <a href="rust-variables.html">Variables and types in Rust</a></span></p><details><summary>show answer</summary><p>rustc follows every path through the function, and on the path where the <code>if</code> is false nothing was written to <code>minutes</code>. Reading a variable before it is written is a build error in Rust. C allows it and the read gives leftover bytes, which is undefined behaviour.</p></details></div><div class="quiz"><p>In C, an array of five ints is passed to a function, and inside the function <code>sizeof</code> of the parameter gives 8, not 20. Why? <span class="from">· <a href="c-pointers.html">Pointers: a value that is an address</a></span></p><details><summary>show answer</summary><p>The array is not copied. Its name gives the address of its first box, so the function receives a pointer, and a pointer is 8 bytes. The function cannot know the count from that, which is why the count is passed as a second argument.</p></details></div><h2 id="idea">idea</h2>
+<p>A function that prints a short description should work for a book and for a trip. Python makes that easy: a function may call <code>item.summary()</code> on anything, and it works for every object that has the method. That is duck typing, and its cost is that a wrong object is found when the line runs, with an AttributeError. C offers the <code>void *</code>, an address with the type thrown away, which is what <code>malloc</code> returns. A function that takes one accepts anything, and the compiler can check nothing about what it is given.</p>
+<p>Rust wants one function for many types as well, with the check done during the build. It needs a way to say what a type must be able to do.</p>
+<p class="term"><dfn>trait</dfn> a named list of methods that a type can promise to have: <code>trait Summary { fn summary(&amp;self) -&gt; String; }</code>. A type keeps the promise with <code>impl Summary for Book { ... }</code>, which holds the bodies.</p>
+<p class="term"><dfn>generic</dfn> written for a type to be named later. <code>fn announce&lt;T&gt;(item: &amp;T)</code> has a type parameter <code>T</code>, and each call fills it in with a real type. <code>Vec&lt;T&gt;</code> and <code>Option&lt;T&gt;</code> are generic types.</p>
+<p class="term"><dfn>bound</dfn> a condition on a type parameter: <code>&lt;T: Summary&gt;</code> reads &quot;any type T that has made the promise Summary&quot;. Inside the function, the methods of the bound are the only thing known about <code>T</code>.</p>
+<p>The check runs on both sides. A call with a type that lacks the trait does not build. And the function&#x27;s body may use only what the bound promises, so it is sure to work for every type that will ever be passed.</p>
+<p>You have used traits all along. A <code>{}</code> hole needs the trait <code>Display</code>, and <code>{:?}</code> needs <code>Debug</code>. <code>==</code> needs <code>PartialEq</code>, and <code>&gt;</code> needs <code>PartialOrd</code>. <code>.clone()</code> is the method of <code>Clone</code>. The move messages named <code>Copy</code>. An iterator is anything with the trait <code>Iterator</code>, whose one required method is <code>next</code>.</p>
+<p class="term"><dfn>derive</dfn> a line above a struct or enum that asks rustc to write an <code>impl</code> for it: <code>#[derive(Debug, Clone, PartialEq)]</code>. It works when every field has the trait already.</p>
+<p><code>format!</code> works like <code>println!</code> and gives the text back as a <code>String</code>.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/rust</code>, make <code>summary.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>struct Book {
+    title: String,
+    pages: u32,
+}
+
+struct Trip {
+    city: String,
+    nights: u32,
+}
+
+trait Summary {
+    fn summary(&amp;self) -&gt; String;
+}
+
+impl Summary for Book {
+    fn summary(&amp;self) -&gt; String {
+        format!(&quot;{} ({} pages)&quot;, self.title, self.pages)
+    }
+}
+
+impl Summary for Trip {
+    fn summary(&amp;self) -&gt; String {
+        format!(&quot;{} nights in {}&quot;, self.nights, self.city)
+    }
+}
+
+fn announce&lt;T: Summary&gt;(item: &amp;T) {
+    println!(&quot;new: {}&quot;, item.summary());
+}
+
+fn main() {
+    let book = Book {
+        title: String::from(&quot;Kokoro&quot;),
+        pages: 248,
+    };
+    let trip = Trip {
+        city: String::from(&quot;Kyoto&quot;),
+        nights: 3,
+    };
+    announce(&amp;book);
+    announce(&amp;trip);
+}</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>rustc summary.rs &amp;&amp; ./summary</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>new: Kokoro (248 pages)
+new: 3 nights in Kyoto</pre></figure>
+<p>One <code>announce</code>, two types. Each call filled in <code>T</code>: with <code>Book</code> in the first, with <code>Trip</code> in the second. Now pass something that made no promise. Add <code>announce(&amp;7);</code> as the last line of <code>main</code> and build:</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0277]: the trait bound `{integer}: Summary` is not satisfied
+  --&gt; summary.rs:42:14
+   |
+42 |     announce(&amp;7);
+   |     -------- ^^ the trait `Summary` is not implemented for
+   |     |           `{integer}`
+   |     required by a bound introduced by this call
+...
+note: required by a bound in `announce`
+  --&gt; summary.rs:27:16
+   |
+27 | fn announce&lt;T: Summary&gt;(item: &amp;T) {
+   |                ^^^^^^^ required by this bound in `announce`</pre></figure>
+<p>The message names the call, the type that lacks the trait, and the bound that asked for it. The same call in Python starts to run and fails inside the function: <code>&#x27;int&#x27; object has no attribute &#x27;summary&#x27;</code>. Take the line out.</p>
+<p>Now the case that surprises. Print the book itself: add <code>println!(&quot;{}&quot;, book);</code> and build.</p>
+<figure class="code"><figcaption>output</figcaption><pre>error[E0277]: `Book` doesn&#x27;t implement `std::fmt::Display`
+  --&gt; summary.rs:42:20
+   |
+42 |     println!(&quot;{}&quot;, book);
+   |               --   ^^^^ `Book` cannot be formatted with the
+   |               |         default formatter
+   |               required by this formatting parameter</pre></figure>
+<p>rustc can print a <code>u32</code> and a <code>String</code>, and still does not guess how a <code>Book</code> should look. The same goes for <code>==</code> and for <code>.clone()</code>: a new type can do nothing until it promises. Make <code>show.rs</code>, where three promises are derived and the fourth is written by hand:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+struct Book {
+    title: String,
+    pages: u32,
+}
+
+impl fmt::Display for Book {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        write!(f, &quot;{} ({} pages)&quot;, self.title, self.pages)
+    }
+}
+
+fn main() {
+    let book = Book {
+        title: String::from(&quot;Kokoro&quot;),
+        pages: 248,
+    };
+    let copy = book.clone();
+    println!(&quot;{book}&quot;);
+    println!(&quot;{:?}&quot;, copy);
+    println!(&quot;same? {}&quot;, book == copy);
+}</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kokoro (248 pages)
+Book { title: &quot;Kokoro&quot;, pages: 248 }
+same? true</pre></figure>
+<p><code>Display</code> has one method, <code>fmt</code>, which writes the value into the formatter <code>f</code> with <code>write!</code>, a third relative of <code>println!</code>. That is the <code>__str__</code> of Python. The derived <code>Debug</code> is its <code>__repr__</code>, the derived <code>PartialEq</code> its <code>__eq__</code>: two books are equal when all their fields are. In Python two objects of a class without <code>__eq__</code> compare as different, without any message. Here the comparison does not build until the promise is made.</p>
+<h2 id="deeper">deeper</h2>
+<p>A generic function is compiled once for each type it is used with. Make <code>largest.rs</code>:</p>
+<figure class="code"><figcaption>rust</figcaption><pre>fn largest&lt;T: PartialOrd&gt;(items: &amp;[T]) -&gt; &amp;T {
+    let mut best = &amp;items[0];
+    for item in items {
+        if item &gt; best {
+            best = item;
+        }
+    }
+    best
+}
+
+fn main() {
+    println!(&quot;{}&quot;, largest(&amp;[3, 1, 4, 1, 5]));
+    println!(&quot;{}&quot;, largest(&amp;[2.5, 9.75, 0.5]));
+    println!(&quot;{}&quot;, largest(&amp;[&quot;tea&quot;, &quot;water&quot;, &quot;milk&quot;]));
+}</pre></figure>
+<p>It prints 5, 9.75 and water. Build it with plain <code>rustc largest.rs</code> and list the names in the executable with the tool from the lesson on linking:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>nm -C largest | grep &quot;largest::largest&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>000000000000b860 t largest::largest::&lt;f64&gt;
+000000000000b920 t largest::largest::&lt;i32&gt;
+000000000000b7a0 t largest::largest::&lt;&amp;str&gt;</pre></figure>
+<p>Three functions in the machine code, from one in the text. Each is built for its type: the <code>i32</code> copy compares whole numbers, the <code>f64</code> copy compares numbers with a point, and the <code>&amp;str</code> copy compares texts byte by byte.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> one function in three languages
+
+ C       void *      one copy of machine code. It gets an address
+                     and is told sizes. Nothing checks the type.
+
+ Python  def f(x)    one copy. Each x.method() looks the name up
+                     in the object while the program runs.
+
+ Rust    fn f&lt;T&gt;     one copy for each type used, made during the
+                     build. Each call inside is direct.</pre></figure>
+<p>Because each copy knows its type, a call inside it is an ordinary call that the compiler can place inline. This is why the iterator chains of the last lesson cost nothing: <code>map</code> and <code>filter</code> are generic over the closure they hold. The price is a longer build and a larger executable.</p>
+<p>The freeing that rustc adds at a closing brace is a trait as well. <code>Drop</code> has one method, <code>drop</code>, which runs when a value&#x27;s owner goes out of scope. <code>String</code> and <code>Vec</code> use it to free their heap blocks, and the exercise uses it to watch ownership at work.</p>
+<p>Where the simple story ends: a generic call needs the real type during the build. A list that mixes books and trips has no single <code>T</code>. For that, Rust has <code>dyn Summary</code>: a reference that carries, beside the address of the value, the address of a table of that type&#x27;s methods, looked up while the program runs. It is Python&#x27;s way, chosen only where it is needed.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/rust</code>.</p>
+<ol><li>Type <code>largest.rs</code> from above, with the first line as <code>fn largest&lt;T&gt;(items: &amp;[T]) -&gt; &amp;T {</code>, without the bound. Predict what rustc objects to, then build. Apply the help it prints.</li><li>Predict how many lines <code>nm -C largest | grep -c &quot;largest::largest&quot;</code> counts if you add a fourth call, <code>largest(&amp;[7, 8])</code>. Try it.</li><li>Write <code>drop.rs</code>. A struct <code>Loud</code> has a field <code>name: String</code>. Give it the trait <code>Drop</code>: the method is <code>fn drop(&amp;mut self)</code> and prints <code>freeing</code> and the name. A function <code>take(item: Loud)</code> prints <code>take has</code> and the name. In <code>main</code>, make a <code>Loud</code> named <code>a</code> and one named <code>b</code>, call <code>take(a)</code>, then print <code>end of main, b is still here</code>, taking the <code>b</code> from <code>b.name</code>. Predict the order of all four lines before you run it.</li><li>Change one thing and predict again: make <code>take</code> borrow, with <code>item: &amp;Loud</code> and <code>take(&amp;a)</code>. In which order are <code>a</code> and <code>b</code> freed now?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, the body compares two values of type T. Which trait
+stands behind &gt; ? For step 3, a value is freed where its owner&#x27;s
+scope ends. Who owns a after the call, and where does that
+owner&#x27;s scope end?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. error[E0369]: binary operation `&gt;` cannot be applied to type
+   `&amp;T`
+     |
+   4 |         if item &gt; best {
+     |            ---- ^ ---- &amp;T
+     |            |
+     |            &amp;T
+     |
+   help: consider restricting type parameter `T` with trait
+         `PartialOrd`
+     |
+   1 | fn largest&lt;T: std::cmp::PartialOrd&gt;(items: &amp;[T]) -&gt; &amp;T {
+     |             ++++++++++++++++++++++
+
+   Without a bound nothing is known about T, so nothing may be
+   done with it. The body is checked once, against the bound, and
+   not again for each call. &lt;T: PartialOrd&gt; is enough: the short
+   name is known everywhere.
+
+2. Still 3. [7, 8] is an array of i32, and the copy for i32 exists
+   already. A copy is made for each type, not for each call.
+
+3. drop.rs:
+
+   struct Loud {
+       name: String,
+   }
+
+   impl Drop for Loud {
+       fn drop(&amp;mut self) {
+           println!(&quot;freeing {}&quot;, self.name);
+       }
+   }
+
+   fn take(item: Loud) {
+       println!(&quot;take has {}&quot;, item.name);
+   }
+
+   fn main() {
+       let a = Loud {
+           name: String::from(&quot;a&quot;),
+       };
+       let b = Loud {
+           name: String::from(&quot;b&quot;),
+       };
+       take(a);
+       println!(&quot;end of main, {} is still here&quot;, b.name);
+   }
+
+   take has a
+   freeing a
+   end of main, b is still here
+   freeing b
+
+   a moved into take, so it is freed at take&#x27;s closing brace,
+   before main goes on. b is freed at the end of main. Nothing is
+   printed for a there: main no longer owned it.
+
+4. take has a
+   end of main, b is still here
+   freeing b
+   freeing a
+
+   main kept both. They are freed at its closing brace in the
+   reverse of the order they were made.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Rust function is declared <code>fn announce&lt;T: Summary&gt;(item: &amp;T)</code>. What does <code>&lt;T: Summary&gt;</code> say, and what happens when the function is called with a type that has no <code>impl Summary</code>?</p><details><summary>show answer</summary><p>It says the function works for any type <code>T</code> that has promised the methods of the trait <code>Summary</code>. A call with a type that has not made the promise does not build: rustc names the call, the type and the bound.</p></details></div>
+<div class="quiz"><p>A Python function calls <code>item.summary()</code> on whatever it is given, and a Rust function takes <code>item: &amp;T</code> with <code>T: Summary</code>. Both are passed a number by mistake. When and where does each language report it?</p><details><summary>show answer</summary><p>Python reports it when the line runs, inside the function, as an AttributeError; a call that is never reached is never checked. Rust reports it during the build, at the call, because the number&#x27;s type has not implemented the trait.</p></details></div>
+<div class="quiz"><p>A generic Rust function <code>largest&lt;T: PartialOrd&gt;</code> is called with a slice of <code>i32</code>, a slice of <code>f64</code> and a slice of <code>&amp;str</code>. How many copies of it are in the executable, and what does that buy?</p><details><summary>show answer</summary><p>Three, one for each type, made by the compiler during the build. Each copy uses the right instructions for its type and calls other functions directly, so they can be placed inline. The cost is a larger program and a longer build.</p></details></div>
+<div class="quiz"><p>In Rust, printing a struct of your own with <code>println!(&quot;{}&quot;, book)</code> does not build, though its fields are a <code>String</code> and a <code>u32</code>. Why, and what are the two ways to make a struct printable?</p><details><summary>show answer</summary><p><code>{}</code> needs the trait <code>Display</code>, and a new type has no traits until it is given them. Write <code>impl fmt::Display for Book</code> with a <code>fmt</code> method for <code>{}</code>, or put <code>#[derive(Debug)]</code> above the struct and print with <code>{:?}</code>.</p></details></div>
+<div class="quiz"><p>Inside a Rust function <code>fn largest&lt;T&gt;(items: &amp;[T])</code> with no bound on <code>T</code>, the line <code>if item &gt; best</code> does not build, even if every caller passes numbers. Why is the body checked that way?</p><details><summary>show answer</summary><p>The body is checked once, for all types that could ever be passed, and without a bound nothing is known about <code>T</code>. The bound <code>T: PartialOrd</code> states the promise the body relies on. In return, a call that builds is sure to work inside the function.</p></details></div>
+<div class="quiz"><p>C&#x27;s <code>void *</code> and Rust&#x27;s generic <code>&lt;T&gt;</code> both let one function handle many types. What does each know about the type inside the function?</p><details><summary>show answer</summary><p>A <code>void *</code> is an address with the type thrown away: the function must be told sizes and trusts them, and the compiler checks nothing. A generic function is compiled separately for each real type, so inside each copy the type is fully known and checked.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Expecting a new struct to print, compare or clone by itself. Each of those is a trait. Derive <code>Debug</code>, <code>Clone</code> and <code>PartialEq</code>, and write <code>Display</code> by hand.</li><li>Using an operator or a method on a <code>T</code> without a bound for it. rustc stops and names the trait to add.</li><li>Deriving a trait for a struct that has a field without it. The derive fails and points at the field. Give the field&#x27;s type the trait first.</li><li>Writing <code>impl Book { fn summary ... }</code> when a trait was meant. The method exists, but the type has not promised <code>Summary</code>, and a generic function with that bound still refuses it. Write <code>impl Summary for Book</code>.</li><li>Reaching for <code>dyn</code> first. A generic function is checked more closely and runs faster. Use <code>dyn</code> when one collection must hold different types.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A trait is a promise of methods. <code>impl Trait for Type</code> keeps it, and <code>#[derive(...)]</code> lets rustc write the common ones.</li><li>A generic function with a bound, <code>&lt;T: Trait&gt;</code>, works for every type that made the promise, and is checked during the build at the call and in the body.</li><li>Each use with a new type compiles a separate copy, so generic code runs as fast as code written for one type.</li><li><code>{}</code>, <code>{:?}</code>, <code>==</code>, <code>&gt;</code>, <code>.clone()</code>, iterators and the freeing at a closing brace are all traits: <code>Display</code>, <code>Debug</code>, <code>PartialEq</code>, <code>PartialOrd</code>, <code>Clone</code>, <code>Iterator</code>, <code>Drop</code>.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, a project that grows: several files as modules, cargo to build them, and tests that live beside the code.</p><button class="finish" data-id="rust-traits-generics" data-after="rust-collections-iterators"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
