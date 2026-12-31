@@ -6,9 +6,9 @@ case $choice in
     Lock) exec lock ;;
     Sleep)   # wakes up locked; /etc/zzz.d turns the lights off and on, the cooler display needs 3 s
         lock &
-        lights soon || true
+        lights soon >/dev/null || true   # their reports are not for the session log
         sleep 3
-        exec sudo -n zzz ;;
+        exec sudo -n zzz >/dev/null ;;
     Restart) exec sudo -n reboot ;;
     "Power off") exec sudo -n poweroff ;;
 esac
