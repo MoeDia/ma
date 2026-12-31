@@ -66,10 +66,14 @@ step is the reminder to discuss updating (checklist § 13).
   about ten batches). All helpers stop when it is reached; their work is saved. A stopped helper
   is continued with a message; if its id is lost, start the batch again with the lessons left
   (`build-site.py --lint` names them). Run four at a time and tell them to work economically.
-- Batches running since 15:50 on 31 Dec: 17 (5 lessons left), 19, 20 (9 left), 23 (10 left).
-  Started, nothing written yet: 30, 31. Not started: 21 and 22 (after 20), 25 (after 23), 26-29
+- Batches running at 16:30 on 31 Dec: 19, 20 (9 left at 15:50), 25. Started, nothing written
+  yet: 30, 31. Not started: 21 and 22 (after 20), 26-29
   (start each with BRIEF.md, `notes.py N` and `batch.py N`; `review.py N` checks a finished one).
-- Batches done, reviewed and committed: 1-16, 18, 24.
+- Batches done, reviewed and committed: 1-18, 23, 24.
+- The editor's settings are being matched to the course (the batch 17 helper tests in its scratch
+  copy): Lua re-indented to 4 spaces on save while the lessons print 2; the Lua server warns
+  "Undefined global vim" in the editor's own Lua files. Done already: C (home/.clang-format,
+  home/.config/clangd/config.yaml).
 - Also done on the side: 17 new typing stages (32 in all); lists drawn with dashes; the logs,
   the package check and the calculator's package fixed (see lessons.md, 31 Dec).
 - After all batches: every `next` line names the real next lesson; "233" becomes the new count
@@ -80,7 +84,10 @@ step is the reminder to discuss updating (checklist § 13).
   built, or leave it; Firefox's toolbar hides the extensions' buttons, so uBlock's panel is
   reached only through about:addons (keep, or show the button); the SQL lessons' sample data names three
   real authors beside their books, as the release did (keep as public names of a lesson, or
-  invent names); a glossary page; a course map; 318 days and 20-30 minute lessons.
+  invent names); the editor's syntax plugin (nvim-treesitter) is installed but has no
+  parsers and is never started, so it colours nothing (make it work at install, or remove it);
+  the bash language server marks nothing without shellcheck, which is not shipped (ship it as a
+  learner's tool, or leave bash unmarked); a glossary page; a course map; 318 days and 20-30 minute lessons.
 - Still open in the walkthrough: calculator and clipboard ("we will get back"), then parts 4-8.
 
 ## Stress plan (each item: trigger on the test PC, screenshot or command output as proof)
