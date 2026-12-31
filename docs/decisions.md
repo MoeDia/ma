@@ -29,7 +29,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **Kernel (owner, 17 Dec 2026: "rock solid"):** held on the 6.18 long-term series (kernel.org LTS, projected end Dec 2028) as `linux6.18`; the `linux` meta package is ignored so an update never jumps series. 6.12 LTS is passed over because it likely predates the RX 9060 XT's driver (inference; unverified).
 - **Performance (owner, 17 Dec 2026: "squeeze out maximum performance"):**
   - CPU mitigations off (`mitigations=off`), accepting the security cost;
-  - the Ryzen's amd-pstate energy preference set to `performance` at boot (Void's `/etc/rc.local`);
+  - the Ryzen's amd-pstate energy preference set to `performance` at boot (`/etc/runit/core-services/90-cpu-performance.sh`);
   - a host-only initramfs (dracut), so boot loads only this PC's drivers, packed with lz4, which unpacks fastest;
   - the kernel's watchdog timers off (`nowatchdog nmi_watchdog=0`), for fewer interrupts (owner, 18 Dec 2026);
   - games: `split_lock_detect=off`, so the kernel does not slow games that do split locks, and `vm.max_map_count = 1048576` (`/etc/sysctl.d/10-games.conf`) (owner, 18 Dec 2026);

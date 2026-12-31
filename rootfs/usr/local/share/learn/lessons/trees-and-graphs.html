@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Things that point at things: trees and graphs</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 30 min</p><h1>Things that point at things: trees and graphs</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Merge sort on n values costs about n log n comparisons. Where does the n come from, and where the log n? <span class="from">· <a href="sorting-algorithms.html">How sorting works</a></span></p><details><summary>show answer</summary><p>The list is halved until the pieces hold one value, which takes log n levels. On each level of merging, all n values are taken once, at one comparison each at most. So the cost is n for each of log n levels.</p></details></div><div class="quiz"><p>In Python, how do you choose between raising a <code>ValueError</code> and a <code>TypeError</code>, for example for a page count? <span class="from">· <a href="errors-exceptions.html">A failure has a name</a></span></p><details><summary>show answer</summary><p>Ask whether another value of the same type would have worked. A count of 0 is a number, only a useless one: <code>ValueError</code>. Text where a number is needed is the wrong type altogether: <code>TypeError</code>.</p></details></div><div class="quiz"><p>In Python, <code>stock = {&quot;tea&quot;: 4}</code>. What does <code>stock.get(&quot;water&quot;, 0) &gt; 0</code> work out to, and what would <code>stock[&quot;water&quot;] &gt; 0</code> do instead? <span class="from">· <a href="review-1.html">Review: nothing new, all together</a></span></p><details><summary>show answer</summary><p>False: <code>.get</code> answers 0 for a missing key, and 0 &gt; 0 is false. <code>stock[&quot;water&quot;]</code> would stop the program with a KeyError, because square brackets require the key to be there.</p></details></div><h2 id="idea">idea</h2>
+<p>A list is a row, and a dictionary is a table of pairs. Much of what a program has to handle is neither. Folders hold folders. Towns are joined by roads. Pages link to pages, and a package needs other packages. The data is the connections, and the questions are about them: what is inside this folder, at any depth? Can I get from here to there, and in how few steps?</p>
+<p class="term"><dfn>graph</dfn> a set of things, called nodes, and the connections between them, called edges. Towns and roads are a graph, and so are pages and links.</p>
+<p class="term"><dfn>tree</dfn> a graph with one starting node, the root, in which every other node is reached from the root in exactly one way. The folders of a disk are a tree: each has one parent, and no path leads back to where it began.</p>
+<p>You need no new container to hold one. A dictionary of lists does it: each node is a key, and its value is the list of the nodes it points at. For a tree those are its children. For a map they are the neighbouring towns.</p>
+<p>To answer a question about connections, a program walks the graph: it starts at one node and visits every node it can reach. There are two orders to do that in, and each one rests on a lesson you have had.</p>
+<p class="term"><dfn>depth-first</dfn> a walk that follows one way as far as it goes before it turns back to try the next. Recursion does it: the call stack remembers the way back.</p>
+<p class="term"><dfn>breadth-first</dfn> a walk that visits everything one step from the start, then everything two steps away, and so on. A queue does it: nodes wait in the order they were found.</p>
+<p>A tree can be walked without care, because no path returns. A graph may hold a way round in a circle, called a cycle, and a walk that does not remember where it has been goes round it for ever. The cure is a set of the nodes already seen.</p>
+<p>Breadth-first has one more gift. Because it reaches nodes in order of distance, the first time it meets a node is by a way with the fewest steps.</p>
+<h2 id="example">example</h2>
+<p>A small tree of folders. In <code>~/code/python</code>, write <code>folders.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from collections import deque
+
+tree = {
+    &quot;home&quot;: [&quot;code&quot;, &quot;notes&quot;, &quot;music&quot;],
+    &quot;code&quot;: [&quot;python&quot;, &quot;site&quot;],
+    &quot;python&quot;: [&quot;find.py&quot;, &quot;sorts.py&quot;],
+    &quot;notes&quot;: [&quot;trip.txt&quot;],
+}
+
+
+def show(name, depth):
+    print(&quot;  &quot; * depth + name)
+    for child in tree.get(name, []):
+        show(child, depth + 1)
+
+
+def by_level(start):
+    order = []
+    queue = deque([start])
+    while len(queue) &gt; 0:
+        name = queue.popleft()
+        order.append(name)
+        for child in tree.get(name, []):
+            queue.append(child)
+    return order
+
+
+show(&quot;home&quot;, 0)
+print(&quot; &quot;.join(by_level(&quot;home&quot;)))</pre></figure>
+<p>Files and empty folders have no key of their own, so <code>tree.get(name, [])</code> gives an empty list for them. Guess in which order each function meets the nine names.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 folders.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>home
+  code
+    python
+      find.py
+      sorts.py
+    site
+  notes
+    trip.txt
+  music
+home code notes music python site trip.txt find.py sorts.py</pre></figure>
+<p><code>show</code> is depth-first. It went into <code>code</code>, then into <code>python</code>, and printed both files there before it came back for <code>site</code>, and it finished all of <code>code</code> before it looked at <code>notes</code>. Each call waits on the stack while its children are shown. <code>by_level</code> is breadth-first. It took <code>home</code>, then the three names inside it, then the three one level down, then the two files. The queue made that order: children join at the back, so every name of one level leaves before any name of the next.</p>
+<p>Now a map, where roads run both ways:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> Alder ----- Brook
+   |           |
+ Cliff ----- Dale
+   |           |
+  Elm ------ Ford ----- Glen</pre></figure>
+<p>Write <code>towns.py</code>. Each road is written down twice, once at each end:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from collections import deque
+
+roads = {
+    &quot;Alder&quot;: [&quot;Brook&quot;, &quot;Cliff&quot;],
+    &quot;Brook&quot;: [&quot;Alder&quot;, &quot;Dale&quot;],
+    &quot;Cliff&quot;: [&quot;Alder&quot;, &quot;Dale&quot;, &quot;Elm&quot;],
+    &quot;Dale&quot;: [&quot;Brook&quot;, &quot;Cliff&quot;, &quot;Ford&quot;],
+    &quot;Elm&quot;: [&quot;Cliff&quot;, &quot;Ford&quot;],
+    &quot;Ford&quot;: [&quot;Dale&quot;, &quot;Elm&quot;, &quot;Glen&quot;],
+    &quot;Glen&quot;: [&quot;Ford&quot;],
+}
+
+
+def visit(town, depth):
+    print(&quot;  &quot; * depth + town)
+    for nxt in roads[town]:
+        visit(nxt, depth + 1)
+
+
+visit(&quot;Alder&quot;, 0)</pre></figure>
+<p><code>visit</code> is <code>show</code> under another name. Guess what it prints, then look at the last line only:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 towns.py 2&gt;&amp;1 | tail -n 1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>RecursionError: maximum recursion depth exceeded</pre></figure>
+<p>It printed <code>Alder</code>, <code>Brook</code>, <code>Alder</code>, <code>Brook</code>, about a thousand times. Brook&#x27;s first neighbour is Alder, and Alder&#x27;s first neighbour is Brook. The walk has no memory, so the cycle caught it. Replace everything under the <code>roads</code> dictionary with a walk that remembers, and a breadth-first walk that counts steps. <code>x not in s</code> is the opposite of <code>x in s</code>.</p>
+<figure class="code"><figcaption>python</figcaption><pre>def visit(town, depth, seen):
+    seen.add(town)
+    print(&quot;  &quot; * depth + town)
+    for nxt in roads[town]:
+        if nxt not in seen:
+            visit(nxt, depth + 1, seen)
+
+
+def steps_from(start):
+    steps = {start: 0}
+    queue = deque([start])
+    while len(queue) &gt; 0:
+        town = queue.popleft()
+        for nxt in roads[town]:
+            if nxt not in steps:
+                steps[nxt] = steps[town] + 1
+                queue.append(nxt)
+    return steps
+
+
+visit(&quot;Alder&quot;, 0, set())
+for town, n in steps_from(&quot;Alder&quot;).items():
+    print(n, town)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Alder
+  Brook
+    Dale
+      Cliff
+        Elm
+          Ford
+            Glen
+0 Alder
+1 Brook
+1 Cliff
+2 Dale
+2 Elm
+3 Ford
+4 Glen</pre></figure>
+<p>The depth-first walk went seven towns deep along one winding way and reached Glen after six roads. Every call shares the one set <code>seen</code>, so no town is entered twice. The breadth-first walk says Glen is four roads away. In <code>steps_from</code> the dictionary does two jobs: it is the memory of the towns already found, and it holds the answer.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow the queue of <code>steps_from(&quot;Alder&quot;)</code>, one row for each town taken from the front:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> taken    queue afterwards     new towns, and their steps
+ Alder    Brook Cliff          Brook 1, Cliff 1
+ Brook    Cliff Dale           Dale 2
+ Cliff    Dale Elm             Elm 2
+ Dale     Elm Ford             Ford 3
+ Elm      Ford                 none: Cliff and Ford are known
+ Ford     Glen                 Glen 4
+ Glen     (empty)              none: the walk ends</pre></figure>
+<p>The towns in the queue are always in order of their steps: the 1s leave before the 2s, and the 2s before the 3s. So when a town is found for the first time, it is found from a town with the smallest count that can reach it, and its own count is the fewest roads possible. Elm found Ford again later, by a way of the same length, and was ignored. Depth-first makes no such promise. It found a way to Glen, and it was the long one.</p>
+<p>The two walks are closer than they look. Replace <code>popleft()</code> with <code>pop()</code> in a breadth-first walk and the newest node is taken, not the oldest. The queue has become a stack, and the walk is depth-first. The lesson on recursion said a loop can do recursion&#x27;s job by keeping its own stack in a list. This is that loop. Taking the oldest gives rings round the start, and taking the newest gives one long way.</p>
+<p>The cost is modest. Each node enters the queue once, and each edge is looked at once from each end, so a walk is O(nodes + edges). That holds only because <code>in</code> on a set or a dictionary is one look. With a list for <code>seen</code>, every check would be a walk of its own, and the whole thing quadratic.</p>
+<p>&quot;Fewest steps&quot; counts roads, not distance. If the roads had lengths, the way with the fewest roads might not be the shortest, and breadth-first would not be enough.</p>
+<p>You have met these shapes all over this PC. The file tree is a tree, and so is the family of processes, each with one parent. The commits of a git repository point at their parents and form a graph. Two modules that import each other, the trap in the lesson on modules, are a cycle.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>, with <code>towns.py</code> from the example.</p>
+<ol><li>Predict what <code>steps_from(&quot;Glen&quot;)</code> gives for Alder and for Elm. Then print the whole dictionary.</li><li>Write <code>route(start, goal)</code>. It walks breadth-first like <code>steps_from</code>, but its dictionary <code>came_from</code> records, for each new town, the town it was found from; the start is recorded with <code>None</code>. After the walk, begin at the goal and follow <code>came_from</code> back until you reach <code>None</code>, collecting the towns in a list. <code>path.reverse()</code> turns a list round in place. Return the list. Predict <code>route(&quot;Alder&quot;, &quot;Glen&quot;)</code> and <code>route(&quot;Glen&quot;, &quot;Brook&quot;)</code>, then print both.</li><li>Add two towns that join only each other: <code>roads[&quot;Holm&quot;] = [&quot;Isle&quot;]</code> and <code>roads[&quot;Isle&quot;] = [&quot;Holm&quot;]</code>. Predict <code>len(steps_from(&quot;Alder&quot;))</code>. What should <code>route(&quot;Alder&quot;, &quot;Isle&quot;)</code> return, and what does yours do? Make it return an empty list.</li><li>Predict, then change one thing in <code>folders.py</code>: write <code>queue.pop()</code> in place of <code>queue.popleft()</code>. In which order are the nine names printed now? Put it back.</li><li>Without running it: the <code>visit</code> with <code>seen</code> is called on the tree of folders in place of the map. Is the set needed there? Does it do harm?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 2, the loop is the loop of steps_from with one line
+changed: came_from[nxt] = town. Walking back is a while loop:
+start with town = goal, and while town is not None, append it and
+move to came_from[town]. For step 3, a town that was never found
+is not a key of came_from.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Alder is 4 and Elm is 2. The roads run both ways, so the count
+   from Glen to Alder equals the count from Alder to Glen.
+
+   {&#x27;Glen&#x27;: 0, &#x27;Ford&#x27;: 1, &#x27;Dale&#x27;: 2, &#x27;Elm&#x27;: 2, &#x27;Brook&#x27;: 3,
+   &#x27;Cliff&#x27;: 3, &#x27;Alder&#x27;: 4}   (one line on the screen)
+
+2 and 3. Added to towns.py:
+
+   def route(start, goal):
+       came_from = {start: None}
+       queue = deque([start])
+       while len(queue) &gt; 0:
+           town = queue.popleft()
+           for nxt in roads[town]:
+               if nxt not in came_from:
+                   came_from[nxt] = town
+                   queue.append(nxt)
+       if goal not in came_from:
+           return []
+       path = []
+       town = goal
+       while town is not None:
+           path.append(town)
+           town = came_from[town]
+       path.reverse()
+       return path
+
+
+   print(route(&quot;Alder&quot;, &quot;Glen&quot;))
+   print(route(&quot;Glen&quot;, &quot;Brook&quot;))
+
+   [&#x27;Alder&#x27;, &#x27;Brook&#x27;, &#x27;Dale&#x27;, &#x27;Ford&#x27;, &#x27;Glen&#x27;]
+   [&#x27;Glen&#x27;, &#x27;Ford&#x27;, &#x27;Dale&#x27;, &#x27;Brook&#x27;]
+
+   Four roads and three roads, the counts steps_from gave. There
+   is a second way from Alder to Glen of the same length, through
+   Cliff. The walk reports the one it found first.
+
+   With the two new towns, len(steps_from(&quot;Alder&quot;)) is still 7: a
+   walk reaches only what is connected to its start. Without the
+   two lines that begin with `if goal not in came_from`, the walk
+   back stops with KeyError: &#x27;Isle&#x27;, because Isle was never found.
+   With them, route(&quot;Alder&quot;, &quot;Isle&quot;) returns [].
+
+4. home music notes trip.txt code site python sorts.py find.py
+
+   Taking the newest name turns the queue into a stack, and the
+   walk is depth-first: all of music, then all of notes, then all
+   of code. The children come last one first, because the last one
+   added is the first one taken.
+
+5. It is not needed: in a tree no path leads back to a node, so
+   nothing is met twice. It does no harm. It costs one look and
+   one stored name for each node.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A map of towns is stored in Python as a dictionary of lists, each town with its neighbours. A recursive walk that calls itself for every neighbour stops with a RecursionError. What is wrong, and what is the cure?</p><details><summary>show answer</summary><p>The roads form cycles: a town&#x27;s neighbour has that town as a neighbour, so the walk goes back and forth for ever and fills the call stack. Keep a set of the towns already seen, and call only for neighbours that are not in it.</p></details></div>
+<div class="quiz"><p>What is the difference between a depth-first and a breadth-first walk of a graph, and which earlier structure drives each?</p><details><summary>show answer</summary><p>Depth-first follows one way to its end before it turns back for the next; a stack drives it, most simply the call stack of a recursion. Breadth-first visits everything one step away, then two steps, and so on; a queue drives it.</p></details></div>
+<div class="quiz"><p>Why does a breadth-first walk find the way with the fewest steps from the start to any node, when a depth-first walk does not?</p><details><summary>show answer</summary><p>Its queue hands out nodes in order of distance: all nodes one step away leave before any node two steps away. So the first time a node is found, it is found by a way with the fewest steps. Depth-first reports whatever way it happened to follow first.</p></details></div>
+<div class="quiz"><p>What makes a tree different from a graph in general, and what does a program gain from knowing its data is a tree?</p><details><summary>show answer</summary><p>In a tree every node is reached from the root in exactly one way, so there are no cycles. A walk of a tree needs no memory of the nodes it has seen, because it can never come back to one.</p></details></div>
+<div class="quiz"><p>A breadth-first walk keeps its waiting nodes in a deque and takes them with <code>popleft()</code>. What changes if it takes them with <code>pop()</code>?</p><details><summary>show answer</summary><p>It takes the newest node where it took the oldest, so the deque is used as a stack and the walk becomes depth-first. The order of visiting changes, and the first way found to a node is no longer one with the fewest steps.</p></details></div>
+<div class="quiz"><p>A graph walk records the nodes it has seen in a Python list and checks <code>if node not in seen</code> for every neighbour. Why is that slow on a large graph, and what should hold the seen nodes?</p><details><summary>show answer</summary><p><code>in</code> on a list walks the list, so each check costs up to as many steps as there are nodes, and the walk becomes quadratic. A set or a dictionary answers <code>in</code> in one look.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Walking a graph with no record of the nodes seen. On a cycle a recursion ends in a RecursionError and a queue grows for ever. Keep a set, or use the dictionary of results as the record.</li><li>Marking a node as seen only when it is taken from the queue. It can then be added many times while it waits. Mark it when it is added.</li><li>Writing a two-way road at one end only. The walk can then go from Alder to Brook and never back. List each connection in both nodes.</li><li>Reading <code>roads[town]</code> for a node that has no key. It stops with a KeyError. Give every node a key, or use <code>.get(town, [])</code> as the tree did.</li><li>Taking a depth-first way for the shortest one. It is only a way. Use breadth-first when the number of steps matters.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A graph is nodes and the edges between them; a dictionary of lists holds it, each node with the nodes it points at.</li><li>A tree is a graph where each node is reached in one way from the root, so it has no cycles.</li><li>Depth-first follows one way to its end and uses a stack; breadth-first goes ring by ring and uses a queue.</li><li>A walk of a graph must remember the nodes it has seen, in a set or a dictionary.</li><li>Breadth-first reaches every node by a way with the fewest steps.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: <code>try</code> and <code>except</code>, which catch an exception on its way up the call stack, so that one bad value or one missing file need not end the program.</p><button class="finish" data-id="trees-and-graphs" data-after="sorting-algorithms"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

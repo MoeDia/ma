@@ -107,7 +107,7 @@ What does `uv tool install` build? In the exercise you install a small project n
       |
       v
  ~/.local/share/uv/tools/greet/
-      bin/greet                a six-line Python file; its first line:
+      bin/greet                a small Python file; its first line:
         |                      #!/home/you/.local/share/uv/tools/
         |                         greet/bin/python
         v

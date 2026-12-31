@@ -21,13 +21,13 @@ Every request waits for the service's answer, sent after the devices took the ch
 
 ## How it follows the monitor
 
-The monitor goes off only through one rule: `lock`'s swayidle (`output * power off` 5 s
+The monitor goes off only through one rule: `lock`'s swayidle (`output * power off` 8 s
 after locking, `power on` on a key press, and `power on` after unlocking). So the lights are told
 in the same commands, not by watching Sway:
 
 ```sh
-swayidle -w timeout 2 'lights soon' resume 'lights on' \
-            timeout 5 'swaymsg "output * power off"; lights off' \
+swayidle -w timeout 5 'lights soon' resume 'lights on' \
+            timeout 8 'swaymsg "output * power off"; lights off' \
             resume  'swaymsg "output * power on"; lights on' &
 ...
 swaymsg "output * power on" >/dev/null

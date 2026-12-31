@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>How a name becomes an address: DNS</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>How a name becomes an address: DNS</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>One PC has one IP address, and a browser with ten tabs open to the same website. How does each answer from the site find the right tab? <span class="from">· <a href="ip-and-ports.html">Addresses and ports: who talks to whom</a></span></p><details><summary>show answer</summary><p>Each connection has four numbers: the two addresses and two ports. The site&#x27;s port is the same for all, but the kernel gave each of the browser&#x27;s connections a different port on its own side, and each answer is addressed to that port.</p></details></div><div class="quiz"><p>You find a file in <code>/usr/lib</code> and want to know which package put it there. Which command tells you, and why can you not go by the file&#x27;s name? <span class="from">· <a href="packages-deeper.html">What a package is: files, needs and libraries</a></span></p><details><summary>show answer</summary><p><code>xbps-query -o PATH</code> names the owner. A package&#x27;s name and the names of its files need not match, so only xbps&#x27;s record of files can tell.</p></details></div><div class="quiz"><p>Why does <code>mv</code> move a 20 GB file to another folder of your home at once, but take minutes to move it to a USB drive? <span class="from">· <a href="links-and-inodes.html">A name is not the file: links</a></span></p><details><summary>show answer</summary><p>Inside one filesystem mv only adds a name in one folder&#x27;s list and removes it from another; the inode and bytes stay. A USB drive is another filesystem, so every byte must be copied and the original removed.</p></details></div><h2 id="idea">idea</h2>
+<p>Packets carry numbers, and people remember names. A name is also steadier than a number: a site can move to another machine with another address, and its name stays. So before the first packet to <code>voidlinux.org</code> can be sent, something must turn the name into an address. The problem is size. There are hundreds of millions of names, and they change every minute. No single list could be kept right, and no single keeper could be trusted with it.</p>
+<p>DNS solves it by splitting the list along the dots. Read a name from right to left: <code>docs.voidlinux.org</code> is <code>docs</code> inside <code>voidlinux</code> inside <code>org</code>. Each part is kept by whoever owns it, and each keeper knows only who keeps the next part down:</p>
+<ul><li>a root server knows which servers keep <code>org</code>;</li><li>a server for <code>org</code> knows which servers keep <code>voidlinux.org</code>;</li><li>the server of <code>voidlinux.org</code> knows the address of <code>docs.voidlinux.org</code>.</li></ul>
+<p class="term"><dfn>name server</dfn> a program that answers questions about names: either with an address, or with &quot;ask that server over there&quot;.</p>
+<p class="term"><dfn>resolver</dfn> a name server that does the walking for you: it asks from the root down until it has the address, and gives you only the result.</p>
+<p>Your PC does none of the walking. A program hands the name to a small part of the C library. That part looks first in a file, <code>/etc/hosts</code>, a short list of names and addresses kept on the PC itself. If the name is not there, it sends one question to the name server written in <code>/etc/resolv.conf</code>, the file dhcpcd filled in. At home that is the router, which passes the question on to a resolver at the provider.</p>
+<p class="term"><dfn>cache</dfn> answers kept for a while so that they need not be asked for again. Every DNS answer says how many seconds it may be kept.</p>
+<p>Caches make it fast. The provider&#x27;s resolver has been asked for the well-known names thousands of times today, and answers from memory. The price is that a change takes time to be seen everywhere: until the old answer&#x27;s seconds run out, some resolvers still give it.</p>
+<p><code>getent hosts NAME</code> asks for a name in exactly the way programs do, and prints the address.</p>
+<h2 id="example">example</h2>
+<p>Ask for four names. The last one cannot exist: no real name ends in <code>.test</code>. Predict what a lookup that fails prints.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>getent hosts voidlinux.org
+getent ahostsv4 voidlinux.org
+getent hosts docs.voidlinux.org
+getent hosts no-such-name.test</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2606:50c0:8000::153 voidlinux.org
+185.199.109.153 STREAM voidlinux.org
+185.199.109.153 DGRAM  
+185.199.109.153 RAW    
+2a01:4f9:3a:17d7::2 omniproxy.voidlinux.org docs.voidlinux.org
+2a00:f48:2000:1031::3 omniproxy.voidlinux.org docs.voidlinux.org</pre></figure>
+<p>The first answer is an address of the long kind, IPv6: <code>getent hosts</code> prefers it when a name has one. <code>ahostsv4</code> asks for the four-number kind; it prints the address once for each of three ways of sending, and the address is what matters. The name <code>docs.voidlinux.org</code> shows two more things. It has two addresses, on two machines that do the same work. And it is a second name for <code>omniproxy.voidlinux.org</code>: a name may point at another name. The last command prints nothing: that is what &quot;no such name&quot; looks like. The addresses may have changed since this was written; that is the point of having names.</p>
+<p>Now watch the question leave. <code>strace</code> prints the system calls a program makes; <code>-e connect</code> keeps only those that open a connection. <code>2&gt;&amp;1 |</code> passes strace&#x27;s report to <code>grep</code>, which counts the lines that name port 53, the port of DNS. Predict the second number before you run it.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>strace -e connect getent hosts voidlinux.org 2&gt;&amp;1 | grep -c &quot;htons(53)&quot;
+strace -e connect getent hosts localhost 2&gt;&amp;1 | grep -c &quot;htons(53)&quot;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1
+0</pre></figure>
+<p>For <code>voidlinux.org</code> one connection went to port 53 of the name server. For <code>localhost</code> none did: the answer stood in <code>/etc/hosts</code>, and the file is asked first. That is why <code>localhost</code> works with the cable out.</p>
+<h2 id="deeper">deeper</h2>
+<figure class="code"><figcaption>picture</figcaption><pre> a program: &quot;docs.voidlinux.org?&quot;
+    |
+    v
+ the C library on this PC
+    1. /etc/hosts               no line for it
+    2. /etc/resolv.conf  ----&gt;  the router, port 53
+                                    |
+                                    v
+                          the provider&#x27;s resolver asks:
+                            a root server    &quot;who keeps org?&quot;
+                            an org server    &quot;who keeps voidlinux.org?&quot;
+                            voidlinux.org&#x27;s  &quot;where is docs?&quot;
+    &lt;---- the address, and the seconds it may be kept ----</pre></figure>
+<p>The order of the two steps is itself a setting: the line <code>hosts: files mdns dns</code> in <code>/etc/nsswitch.conf</code>. <code>files</code> is <code>/etc/hosts</code>, <code>dns</code> is the name server, and the middle word is a method that is not installed here and is skipped. How does a resolver find a root server in the first place? Their addresses are few and fixed, and every resolver carries the list.</p>
+<p>This PC keeps no cache of its own for programs in general: each <code>getent</code> above asked the router again. Firefox keeps one inside itself, for the names of the pages you visit. On this PC it is also set not to look up the names of links before you click them.</p>
+<p>Three limits of the simple story. An answer is believed as it comes: the question and the answer travel as plain packets, with no proof of who sent them. Whoever runs the name server you ask can see every name you ask for, and could answer with a wrong address. The lessons after this one show what catches a wrong address: the server there cannot prove that it is the name you typed. Second, the file wins even against the real DNS. A line in <code>/etc/hosts</code> is handy for giving a name to a machine at home, and a wrong line there makes a real site unreachable from this PC alone. Third, a name is not a place: the same name can give different addresses to people in different countries, so that each is sent to a machine near them.</p>
+<h2 id="exercise">exercise</h2>
+<p>Give a name of your own to this PC, use it, and take it away again. This changes <code>/etc/hosts</code>; step 5 undoes it.</p>
+<ol><li>Start the small server of the last lesson in a second terminal: <code>cd ~/try/net</code>, then <code>python3 -m http.server 8000 --bind 127.0.0.1</code>.</li><li>Predict what <code>curl http://shelf.test:8000/note.txt</code> says, then run it.</li><li>Open the file with <code>sudo nvim /etc/hosts</code>. Go to the last line, press <code>o</code>, type <code>127.0.0.1 shelf.test</code>, press <code>Esc</code>, and save with <code>:wq</code>.</li><li>Predict the output of <code>getent hosts shelf.test</code>, then run it, and run the <code>curl</code> line again.</li><li>Undo it: <code>sudo nvim /etc/hosts</code>, put the cursor on your line, press <code>dd</code>, save with <code>:wq</code>. Check with <code>getent hosts shelf.test</code>, and stop the server with <code>Ctrl+C</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>curl needs an address before it can send anything. Where does the C library look for one, and in which order?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. curl http://shelf.test:8000/note.txt
+   curl: (6) Could not resolve host: shelf.test
+
+   The server is running, but curl never got as far as a
+   connection: no file and no name server knows the name.
+
+4. getent hosts shelf.test
+   127.0.0.1       shelf.test
+
+   curl http://shelf.test:8000/note.txt
+   Meet at the north gate
+
+   The file answered. The name became 127.0.0.1, and from there on
+   everything is as in the last lesson: address, port 8000, the
+   program that listens there. Only this PC knows the name.
+
+5. After the line is removed, getent hosts shelf.test prints
+   nothing again.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>You type a site&#x27;s name into a browser. What must happen before the first packet can be sent to that site, and which two places does a PC running Void look in, in order?</p><details><summary>show answer</summary><p>The name must be turned into an address. The C library looks first in the file <code>/etc/hosts</code>, then asks the name server listed in <code>/etc/resolv.conf</code>, which at home is usually the router.</p></details></div>
+<div class="quiz"><p>A website moves to a new machine with a new address. For some hours, some people still reach the old machine. Why?</p><details><summary>show answer</summary><p>DNS answers are cached. Each answer says how many seconds it may be kept, and until that time runs out, resolvers and programs go on using the old address without asking again.</p></details></div>
+<div class="quiz"><p><code>ping</code> to a numeric address on the internet works, but every name fails, in the browser and in <code>ping</code>. Is the internet connection down? What would you look at?</p><details><summary>show answer</summary><p>No: packets travel, so the cable, the address and the route are fine. Only names are broken. Look at <code>/etc/resolv.conf</code> for the name server, and test with <code>getent hosts</code> and a known name.</p></details></div>
+<div class="quiz"><p>Why is there no single list of all the names on the internet, and how does a resolver find <code>docs.voidlinux.org</code> without one?</p><details><summary>show answer</summary><p>One list could not be kept right or trusted. The names are split along the dots, each part kept by its owner. The resolver asks from the right: a root server for who keeps <code>org</code>, that server for who keeps <code>voidlinux.org</code>, and that one for the address.</p></details></div>
+<div class="quiz"><p>The file <code>/etc/hosts</code> on a PC holds a line that gives a real website&#x27;s name a wrong address. What happens on that PC, and on other PCs?</p><details><summary>show answer</summary><p>On that PC programs get the wrong address, because the file is asked before DNS, and the site cannot be reached. Other PCs are not touched: the file is local.</p></details></div>
+<div class="quiz"><p>You load a page over an encrypted connection. Who could still learn the name of the site from the DNS lookup?</p><details><summary>show answer</summary><p>Whoever runs the name server that was asked, and anyone who can read the packets on the way: an ordinary DNS question travels as plain packets.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading &quot;could not resolve host&quot; as &quot;the site is down&quot;. It means no address was found for the name. The site may be fine: check the spelling, then <code>getent hosts NAME</code>.</li><li>Leaving a test line in <code>/etc/hosts</code>. Months later a name behaves oddly on this PC only, and nothing in the network explains it. Remove test lines when you are done.</li><li>Expecting a changed address to be seen at once. Caches go on giving the old answer until its time runs out. Waiting is the cure.</li><li>Looking up a name with <code>ping</code> and trusting that &quot;no answer&quot; means &quot;no such name&quot;. ping needs the lookup and the packets to work. <code>getent hosts</code> tests the name alone.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A name must become an address before anything can be sent. The C library asks <code>/etc/hosts</code> first, then the name server in <code>/etc/resolv.conf</code>.</li><li>DNS is a list split along the dots: each keeper knows only who keeps the next part, and a resolver walks from the root down.</li><li>Answers are cached for a stated time: fast, and slow to change.</li><li>A plain DNS answer carries no proof; a later check must catch a wrong address.</li><li><code>getent hosts NAME</code> asks the way programs ask.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the tools that give such proof, and keep secrets on the way: hashes, keys and signatures.</p><button class="finish" data-id="dns-and-names" data-after="ip-and-ports"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>
