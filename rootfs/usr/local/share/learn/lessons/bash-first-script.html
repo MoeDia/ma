@@ -2,59 +2,122 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The terminal&#x27;s orders in a file</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>The terminal&#x27;s orders in a file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file holds almost every key? <span class="from">· The whole system, once more</span></p><details><summary>show answer</summary><p>~/.config/sway/config, one bindsym line per key.</p></details></div><div class="quiz"><p>What does &quot;missing&quot; mean in lights status? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>The service did not find that device, for example because it is unplugged.</p></details></div><div class="quiz"><p>Where do you put your own aliases so the shipped ~/.bashrc stays as it is? <span class="from">· Your settings are plain files</span></p><details><summary>show answer</summary><p>~/.bashrc.local</p></details></div><h2 id="idea">idea</h2>
-<p>Every line you type at the prompt can live in a file instead. The shell then reads the file and runs its lines, top to bottom.</p>
+<main><article><p class="label">programming · 20 min</p><h1>The terminal&#x27;s orders in a file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which file holds almost every key? <span class="from">· The whole system, once more</span></p><details><summary>show answer</summary><p>~/.config/sway/config, one bindsym line per key.</p></details></div><div class="quiz"><p>This PC&#x27;s monitor is switched off with the button on the monitor itself, not by the lock screen. Do the case lights go dark? Why? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>No. The lights daemon does not watch the monitor. It acts only when it is told through its socket, and only the lock script and the sleep scripts tell it.</p></details></div><div class="quiz"><p>Where do you put your own aliases so the shipped ~/.bashrc stays as it is? <span class="from">· Your settings are plain files</span></p><details><summary>show answer</summary><p>~/.bashrc.local</p></details></div><h2 id="idea">idea</h2>
+<p>At the prompt, a command lives for one Enter. A job of five commands, done every morning, means typing five lines in the right order every morning. The problem is how to keep a set of commands, so that the work is typed once and run many times.</p>
+<p>The answer is a text file. Every line you can type at the prompt can stand in a file instead, and bash can read the file as it reads your typing: one line, run it, the next line.</p>
 <p class="term"><dfn>script</dfn> a text file of shell commands, run from the top line down.</p>
-<p class="term"><dfn>shebang</dfn> the first line, <code>#!/usr/bin/env bash</code>: it names the program that runs the file.</p>
-<p><code>echo</code> prints the words after it. A line that starts with <code>#</code> is a comment: bash skips it, so it is a note for people.</p>
-<p>A new file may be read, but not run. <code>chmod +x</code> gives it the mark that lets it run.</p>
-<p class="term"><dfn>execute permission</dfn> the mark that lets a file run as a program; <code>chmod +x</code> sets it.</p>
-<p>Then run it as <code>./morning.sh</code>. The <code>./</code> means this folder. A bare name, <code>morning.sh</code>, is looked for only in the folders that hold programs, not where you are.</p>
-<p>When you run <code>./morning.sh</code>, Linux opens the file and reads its first two characters. <code>#!</code> means: run the program named on this line, and give it the file. So <code>/usr/bin/env</code> finds bash, and bash reads the file line by line. Much of a Linux desktop is made of small scripts like this one.</p>
+<p>Two small things appear in almost every script. <code>echo</code> prints the words after it. A line that starts with <code>#</code> is a comment: bash skips it, so it is a note for people.</p>
+<p>A new file is only text. To start it like a program, by its name, it needs two things.</p>
+<p>The first is the execute bit, the <code>x</code> from the lesson on permissions. A new file has <code>rw-</code> for you and no <code>x</code>, and <code>chmod +x</code> adds it. You saw the kernel refuse a file without it there.</p>
+<p>The second is a first line that says which program can read the file.</p>
+<p class="term"><dfn>shebang</dfn> the first line of a script, such as <code>#!/usr/bin/env bash</code>: the two characters <code>#!</code>, then the program that is to read the file.</p>
+<p>When you run the file, the kernel looks at its first two bytes. <code>#!</code> means: this file is text for another program. The kernel starts the program named on that line and hands it the file&#x27;s path. Here that is <code>/usr/bin/env</code>, which looks for <code>bash</code> along <code>PATH</code> and starts it. That bash reads your file.</p>
+<p>You run the script as <code>./morning.sh</code>. The <code>./</code> means this folder. A bare <code>morning.sh</code> is looked for only in the folders of <code>PATH</code>, as you saw in the lesson on what happens when you press Enter, and <code>~/code/bash</code> is not one of them.</p>
+<p>One fact explains most surprises with scripts. The bash that reads the file is a new process, started for this one run. It is not the bash of your prompt. It did not read <code>~/.bashrc</code>, so it has none of your aliases, and it has its own current folder.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and go into it:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and open a new file in the editor:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash &amp;&amp; cd ~/code/bash
 nvim morning.sh</pre></figure>
-<p>Press <code>i</code> and type these lines, then press Esc, type <code>:wq</code> and press Enter:</p>
+<p>Press <code>i</code> and type these lines. Then press Esc, type <code>:wq</code> and press Enter:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
 # morning.sh: two orders, one file
 echo &quot;Good morning&quot;
 echo &quot;Today the terminal works for me&quot;</pre></figure>
-<p>Give it the mark and run it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>chmod +x morning.sh
+<p>Guess what the first command below says, then run all three:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>./morning.sh
+chmod +x morning.sh
 ./morning.sh</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>Good morning
+<figure class="code"><figcaption>output</figcaption><pre>bash: ./morning.sh: Permission denied
+Good morning
 Today the terminal works for me</pre></figure>
-<p>Some programs that came with this PC are scripts too. <code>ldd</code> is one. Look at its first line:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>head -n 1 /usr/bin/ldd</pre></figure>
-<p>It starts with <code>#!</code> and names bash: the same mark as yours.</p>
+<p>The first try failed: the file had no <code>x</code>, so the kernel refused to start it. After <code>chmod +x</code> the same line worked. The comment printed nothing. Each <code>echo</code> printed its words without the quotes.</p>
+<p>Now the case that surprises. Write <code>go.sh</code> the same way, and give it the x bit:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>#!/usr/bin/env bash
+cd /tmp
+pwd</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>chmod +x go.sh
+./go.sh
+pwd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/tmp
+/home/you/code/bash</pre></figure>
+<p>Inside the script, <code>cd</code> worked: its <code>pwd</code> printed <code>/tmp</code>. Your prompt did not move. The script&#x27;s bash was a separate process with its own current folder. It moved, printed and ended, and its folder ended with it.</p>
+<p>The scripts that your keys call are made the same way. Look at the first line of one:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>head -n 1 ~/.local/bin/clock</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>#!/bin/bash</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>This is what happens between Enter and the first line of output:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type ./morning.sh and press Enter
+
+ bash (your prompt)      asks the kernel: run the file ./morning.sh
+   |
+ kernel                  x bit set?            no: Permission denied
+   |                     first two bytes #! ?  yes: read the line
+   v
+ /usr/bin/env bash ./morning.sh     env finds bash along PATH
+   |
+   v
+ bash ./morning.sh       a new process: reads the file line by line,
+   |                     runs each line, ends with an exit code
+   v
+ bash (your prompt)      was waiting; draws the prompt again</pre></figure>
+<p>The kernel does not know bash. It runs whatever the first line names and adds the file&#x27;s path as the last word. You can see that with a program that is not a shell at all. A file whose first line is <code>#!/usr/bin/cat</code>, once it has the x bit, prints itself: the kernel ran <code>/usr/bin/cat</code> with the file&#x27;s path, and that is what <code>cat</code> does with a path.</p>
+<p>The picture also explains <code>bash morning.sh</code>. There you start bash yourself and give it the file as a word. The file is only read, never started, so it needs no <code>x</code> and its first line is skipped as a comment.</p>
+<p>Two more rules of the new bash:</p>
+<ul><li>A line that fails does not stop the script. bash prints the error and goes on to the next line, exactly as the prompt would if you typed the lines one by one.</li><li>The script ends with the exit code of its last command. That is the number your prompt reads to colour the <code>$</code> green or red.</li></ul>
+<p>A program made by a compiler starts with other bytes, not <code>#!</code>. The kernel loads such a file into memory and runs it directly. The lessons on C show how such a file is made.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: what does <code>echo ls</code> print, the word <code>ls</code> or your files? Type it and see.</p>
-<p>Then, in <code>~/code/bash</code>, write <code>hello.sh</code> with four lines: the shebang; <code>echo &quot;Good evening&quot;</code>; <code>echo &quot;In this folder:&quot;</code>; and <code>ls</code>. Make it runnable and run it.</p>
-<p>Last, guess before you try. Type <code>chmod -x hello.sh</code>, then <code>./hello.sh</code>. What does bash say? Now try <code>bash hello.sh</code>: does it run? Put the mark back with <code>chmod +x hello.sh</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>The first line is exactly `#!/usr/bin/env bash`, with no space or empty line before the `#`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>echo ls prints the word ls: echo never runs it.
+<ol><li>Predict first: what does <code>echo ls</code> print, the word <code>ls</code> or your files? Try it.</li><li>In <code>~/code/bash</code>, write <code>hello.sh</code> with four lines: the shebang, <code>echo &quot;Good evening&quot;</code>, <code>echo &quot;In this folder:&quot;</code>, and <code>ls</code>. Give it the x bit and run it. Then type <code>ls</code> at the prompt. The two lists look different: why?</li><li>Predict, then try: <code>chmod -x hello.sh</code>, then <code>./hello.sh</code>, then <code>bash hello.sh</code>. Which of the two runs? Put the bit back with <code>chmod +x hello.sh</code>.</li><li>Predict, then change one thing: make the first line <code>#!/usr/bin/cat</code> and run <code>./hello.sh</code>. What is on the screen? Put the first line back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The first line is exactly #!/usr/bin/env bash, with no space or empty
+line before the #. For step 2, ask which bash ran the ls of the
+script, and whether it knows your aliases. For step 4, the kernel
+runs the program named on the first line and gives it the file&#x27;s path.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The word ls. echo prints its words; it never runs them.
 
-hello.sh:
+2. hello.sh:
 
-#!/usr/bin/env bash
-echo &quot;Good evening&quot;
-echo &quot;In this folder:&quot;
-ls
+   #!/usr/bin/env bash
+   echo &quot;Good evening&quot;
+   echo &quot;In this folder:&quot;
+   ls
 
-chmod +x hello.sh
-./hello.sh
+   chmod +x hello.sh
+   ./hello.sh
 
-It prints Good evening, In this folder:, then the files, among them hello.sh and morning.sh.
+   Good evening
+   In this folder:
+   go.sh  hello.sh  morning.sh
 
-Without the mark, ./hello.sh gives &quot;Permission denied&quot;. bash hello.sh still runs: bash only reads the file as text, so the file is not run as a program and needs no mark.</pre></details>
+   At the prompt, ls is an alias for eza, which draws the names in
+   colour. The script&#x27;s bash is a new process that never read
+   ~/.bashrc, so it has no aliases: its ls is the plain program
+   /usr/bin/ls.
+
+3. ./hello.sh says: bash: ./hello.sh: Permission denied
+   The kernel will not start a file without the x bit.
+   bash hello.sh runs. bash is the program that is started, and it
+   only reads hello.sh, which needs r and not x.
+
+4. The screen shows the file itself:
+
+   #!/usr/bin/cat
+   echo &quot;Good evening&quot;
+   echo &quot;In this folder:&quot;
+   ls
+
+   The kernel ran /usr/bin/cat ./hello.sh. cat prints the file it
+   is given and runs nothing.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command gives a file its execute permission?</p><details><summary>show answer</summary><p><code>chmod +x</code></p></details></div>
-<div class="quiz"><p>What does the <code>./</code> in <code>./hello.sh</code> mean?</p><details><summary>show answer</summary><p>This folder. Without it, bash looks only in the folders that hold programs.</p></details></div>
-<div class="quiz"><p>Which character starts a comment in bash?</p><details><summary>show answer</summary><p><code>#</code></p></details></div>
+<div class="quiz"><p>A bash script holds the line <code>cd /tmp</code>. You run the script from your home folder. Which folder is your prompt in afterwards, and why?</p><details><summary>show answer</summary><p>Still your home folder. A script is read by a new bash process with its own current folder. The <code>cd</code> moved that process, which then ended; the bash of your prompt never moved.</p></details></div>
+<div class="quiz"><p>On Linux you run a script with <code>./tidy.sh</code>. What does the kernel do with the script&#x27;s first line, <code>#!/usr/bin/env bash</code>?</p><details><summary>show answer</summary><p>It sees the bytes <code>#!</code>, so it starts the program named after them, <code>/usr/bin/env</code>, with <code>bash</code> and the script&#x27;s path as its words. <code>env</code> finds bash along PATH, and that bash reads the file.</p></details></div>
+<div class="quiz"><p>A script has no execute permission. Why does <code>./tidy.sh</code> fail with &quot;Permission denied&quot; while <code>bash tidy.sh</code> runs it?</p><details><summary>show answer</summary><p><code>./tidy.sh</code> asks the kernel to start the file, and the kernel refuses a file without the <code>x</code> bit. In <code>bash tidy.sh</code> the program that is started is bash; the file is only read as text, which needs the read bit alone.</p></details></div>
+<div class="quiz"><p>At your prompt <code>ls</code> shows coloured names, because it is an alias. The same <code>ls</code> inside a bash script prints plain names. Why?</p><details><summary>show answer</summary><p>Aliases are set in <code>~/.bashrc</code>, which only the bash of your prompt read. The script is run by a new bash that did not read that file, so <code>ls</code> there is the plain program found along PATH.</p></details></div>
+<div class="quiz"><p>The second line of a five-line bash script fails with an error. What happens to lines three, four and five?</p><details><summary>show answer</summary><p>They run. bash prints the error and goes on with the next line, as it would if you typed the lines one by one at the prompt. The script&#x27;s exit code is that of its last command.</p></details></div>
+<div class="quiz"><p>Why do you type <code>./hello.sh</code> and not <code>hello.sh</code> to run a script in the folder you are in?</p><details><summary>show answer</summary><p>A bare name is looked for only in the folders listed in PATH, and your current folder is not one of them, so bash says &quot;command not found&quot;. <code>./</code> gives a path, this folder, and a path is not looked up.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>chmod +x</code>. Running the file then says &quot;Permission denied&quot;. Give it the mark once; it stays.</li><li>Typing <code>hello.sh</code> with no <code>./</code>. Bash says &quot;command not found&quot;, as this folder is not searched. Type <code>./hello.sh</code>.</li><li>A space or an empty line before <code>#!</code>. The shebang is then ignored. It must be the very first characters of the file.</li></ul>
+<ul><li>Forgetting <code>chmod +x</code>. The run ends with &quot;Permission denied&quot;, because the kernel starts only files that carry the <code>x</code> bit. Give it once; the bit stays with the file.</li><li>Typing <code>hello.sh</code> with no <code>./</code>. bash says &quot;command not found&quot;, as the current folder is not in <code>PATH</code>. Type <code>./hello.sh</code>.</li><li>A space or an empty line before <code>#!</code>. The kernel looks at the first two bytes only, so the shebang is then an ordinary comment. It must be the very start of the file.</li><li>Writing a script to change folder for you. Its <code>cd</code> moves the script&#x27;s own process and is forgotten when it ends. A thing that must change your prompt&#x27;s bash belongs in <code>~/.bashrc.local</code>, as an alias or a function.</li><li>Expecting your aliases inside a script. The script&#x27;s bash never read <code>~/.bashrc</code>. Write the real program name, with its options, in the script.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A script is a text file of commands; bash reads it from the top, one line at a time.</li><li><code>./name</code> asks the kernel to start the file: that needs the <code>x</code> bit, and a first line <code>#!</code> naming the program that reads it.</li><li>A script runs in a new bash process: it has no aliases, and its <code>cd</code> does not move your prompt.</li><li>A failed line does not stop a script, and the script&#x27;s exit code is that of its last command.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: why a project keeps its history, and what git gives you.</p><button class="finish" data-id="bash-first-script" data-after="system-review"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: why a project keeps its history, and what git gives you for keeping it.</p><button class="finish" data-id="bash-first-script" data-after="system-review"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,30 +2,82 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Six keys that carry you a long way</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>Six keys that carry you a long way</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Does this PC ask for your password when it starts? <span class="from">· From power button to desktop</span></p><details><summary>show answer</summary><p>Yes, on the lock screen. It never asks for your name.</p></details></div><h2 id="idea">idea</h2>
-<p>Super is the key with a logo on it, between <code>Ctrl</code> and <code>Alt</code> on the left. Held down with another key, it gives an order to the desktop.</p>
-<p class="term"><dfn>chord</dfn> keys held down together, written with a + between them, like Super+D</p>
+<main><article><p class="label">linux and this system · 18 min</p><h1>Six keys that carry you a long way</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>This PC never asks for your name at start, yet a password box appears. Which step logs you in, and what does the password do? <span class="from">· From power button to desktop</span></p><details><summary>show answer</summary><p>Auto-login logs your user in, with nothing asked. The password only opens the lock screen that Sway puts in front of the desktop, so a passer-by cannot use a session that is already running.</p></details></div><h2 id="idea">idea</h2>
+<p>The desktop has no start button and no icons to click, so something else must carry your orders. On this PC it is the keyboard: Super, the key with a logo on it between <code>Ctrl</code> and <code>Alt</code>, held down with another key.</p>
+<p class="term"><dfn>chord</dfn> keys held down together, written with a + between them, like Super+D: hold the first, tap the last</p>
+<p>The rule behind every chord is short. Every key press goes to Sway first. Sway keeps a list of chords, each with the command it stands for. When the chord you pressed is in the list, Sway carries out the command and the key goes no further. When it is not, Sway passes the key on to the window you are working in.</p>
+<p class="term"><dfn>binding</dfn> one line of Sway&#x27;s list: a chord, and the command Sway carries out when that chord is pressed</p>
+<p>That is why <code>Super+D</code> opens the launcher whatever program you are in, and why a plain letter lands in that program: <code>d</code> alone is not in the list.</p>
 <p>Six chords open most of what you need on the first day:</p>
-<ul><li><code>Super+D</code> opens the launcher. Type a few letters of a program&#x27;s name, then <code>Enter</code>.</li><li><code>Super+Enter</code> opens a terminal.</li><li><code>Super+/</code> lists every key. Type a word and the list narrows.</li><li><code>Super+Shift+Q</code> closes the window you are in.</li><li><code>Super+Escape</code> locks the screen.</li><li><code>Super+Shift+E</code> opens the power menu: lock, sleep, restart, power off.</li></ul>
-<p class="term"><dfn>launcher</dfn> a box where you type a few letters of a program&#x27;s name to start it</p>
-<p>Some chords open a window. A window stays until you close it with <code>Super+Shift+Q</code>. Others open a menu over everything for a moment. <code>Esc</code> closes a menu, and so does the chord that opened it or <code>Super+Shift+Q</code>. Its frame is green while it is in front, and the windows behind go grey.</p>
-<p class="term"><dfn>menu</dfn> a short list over the windows; the arrows pick a row, Enter does it, Esc closes it</p>
-<p>The key list is read straight from the desktop&#x27;s own settings. So it is never out of date: if a key is not in it, the key does nothing.</p>
+<ul><li><code>Super+D</code> opens the launcher. Type a few letters of a program&#x27;s name, then <code>Enter</code>.</li><li><code>Super+Enter</code> opens a terminal, a window where you type commands. Later lessons live in it.</li><li><code>Super+/</code> lists every key. Type a word and the list narrows.</li><li><code>Super+Shift+Q</code> closes what is in front: the window you are in, or a menu if one is open.</li><li><code>Super+Escape</code> locks the screen.</li><li><code>Super+Shift+E</code> opens the power menu: lock, sleep, restart, power off.</li></ul>
+<p class="term"><dfn>launcher</dfn> a small box where you type part of a program&#x27;s name and press Enter to start it</p>
+<p>Some chords open a window, which stays until you close it with <code>Super+Shift+Q</code>. Others open a menu.</p>
+<p class="term"><dfn>menu</dfn> a short list in a box over the windows; the arrows move to a row, Enter does that row, Esc closes the menu</p>
+<p>While a menu is open its frame is green, and the frames of the windows behind it turn grey. Three things close it without choosing anything: <code>Esc</code>, the chord that opened it, and <code>Super+Shift+Q</code>.</p>
+<p>The key list is made from Sway&#x27;s own list each time you open it. So it is never out of date: if a chord is not in it, the desktop does nothing with that chord. The six above are in it, beside every other key of the desktop.</p>
 <h2 id="example">example</h2>
-<p>Start the file manager without the mouse:</p>
-<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens, its field empty and waiting</td></tr><tr><td><kbd>thu</kbd></td><td>the list narrows to Thunar, the file manager</td></tr><tr><td><kbd>Enter</kbd></td><td>Thunar opens on your home folder</td></tr><tr><td><kbd>Super+Shift+Q</kbd></td><td>Thunar closes again</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>a file window, open and then closed, in five key presses</pre></figure>
+<p>Start the file manager and close it, without the mouse:</p>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens: one empty line</td></tr><tr><td><kbd>thun</kbd></td><td>one row shows, in green: Thunar File Manager</td></tr><tr><td><kbd>Enter</kbd></td><td>Thunar opens, showing your home folder</td></tr><tr><td><kbd>Super+Shift+Q</kbd></td><td>Thunar closes again</td></tr></table>
+<p><code>Super+D</code> is in Sway&#x27;s list, so Sway started the launcher and no <code>d</code> reached Firefox. The letters <code>thun</code> are not chords. Sway passed them on, and they went to the launcher, because an open menu is in front of every window. <code>Enter</code> went to the launcher too, and the launcher started Thunar. <code>Super+Shift+Q</code> is in the list: Sway closed what was in front, and that was Thunar.</p>
+<p>Now the case that surprises. Open the key list, and press its chord again:</p>
+<table class="keys"><tr><td><kbd>Super+/</kbd></td><td>the key list opens: every key, under grey headings</td></tr><tr><td><kbd>Super+/</kbd></td><td>the key list closes</td></tr><tr><td><kbd>Super+/</kbd></td><td>it opens again</td></tr><tr><td><kbd>Esc</kbd></td><td>it closes</td></tr></table>
+<p>The same chord opened the list and closed it. Sway did the same thing both times: it found <code>Super+/</code> in its list and started the small program behind it. That program looks first whether its menu is already open. If it is, the program closes the menu and stops. Every menu on this PC is opened that way, so every menu closes with its own chord.</p>
+<p><code>Esc</code> closed the list for a different reason. <code>Esc</code> is not in Sway&#x27;s list, so it was passed on to what was in front, and a menu treats <code>Esc</code> as &quot;close&quot;. Press <code>Esc</code> in an ordinary window and it is passed on in the same way, but most programs do nothing with it. That is why <code>Esc</code> closes menus and not windows.</p>
+<h2 id="deeper">deeper</h2>
+<p>Sway&#x27;s list is a plain file of settings in your home, read when Sway starts. Three of its lines, exactly as they stand:</p>
+<figure class="code"><figcaption>text</figcaption><pre>bindsym --to-code --no-repeat $mod+Return exec $term
+bindsym --to-code --no-repeat $mod+d exec $bin/launcher
+bindsym --to-code --no-repeat $mod+Shift+q exec $bin/front close</pre></figure>
+<p><code>bindsym</code> means &quot;bind a key&quot;. <code>$mod</code> is Super, and <code>Return</code> is the <code>Enter</code> key. After the chord comes the command: <code>exec</code> starts a program, and the rest of the line names it. A later lesson opens this file; for now, see that each chord you learned is one line of it.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you press a key
+        |
+        v
+ Sway looks in its list of bindings
+        |
+        +-- found:      Sway carries out the command;
+        |               the key goes no further
+        |
+        +-- not found:  the key goes to what is in front:
+                        an open menu, else the focused window</pre></figure>
+<p>The two words in the middle of each line explain two things you may have noticed.</p>
+<p><code>--to-code</code> binds the chord to the key&#x27;s place on the keyboard, not to its letter. That is the reason <code>Super+D</code> opened the launcher in the last lesson while the layout was Arabic.</p>
+<p><code>--no-repeat</code> means one press is one action. Hold <code>Super+Enter</code> down and one terminal opens, not twenty. The volume and brightness keys lack that word on purpose, so the level keeps moving while you hold them.</p>
+<p>The key list is built from this same file. The small program behind <code>Super+/</code> reads every <code>bindsym</code> line, puts the keys on the left and plain words on the right, and shows the result. Nothing is written twice, so nothing can disagree.</p>
+<p>The simple story has limits. Programs keep keys of their own, such as <code>Ctrl+C</code>; those are not in Sway&#x27;s list, so Sway passes them on. <code>Alt+Shift</code> is not in the list either: switching the layout is a setting of the keyboard itself. And while the screen is locked, Sway does not look in the list at all, which a later lesson uses.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press each of the six chords once and look at what opens. Close a menu with <code>Esc</code> and a window with <code>Super+Shift+Q</code>. Do not press <code>Enter</code> in the power menu. Then open the key list with <code>Super+/</code> and type <code>lock</code>. Which keys are left?</p>
-<details class="hint"><summary>show hint</summary><pre>On the lock screen, type your password and press Enter to come back.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Windows: Super+Enter (terminal); Super+D, Super+/ and Super+Shift+E open menus that Esc closes; Super+Escape locks (your password brings you back); Super+Shift+Q closes the window you are in. Typing lock in the key list leaves one line: Super+Escape, which runs the lock.</pre></details>
+<ol><li>Predict first: you press <code>Super+D</code>, and then <code>Super+D</code> again. What is on the screen after the second press? Try it.</li><li>Predict: you open the launcher with <code>Super+D</code> and, without closing it, press <code>Super+Shift+E</code>. How many boxes are on the screen? Try it, then press <code>Esc</code>. Do not press <code>Enter</code> in the power menu.</li><li>Open the key list with <code>Super+/</code> and type <code>lock</code>. Which line is left? Press <code>Esc</code>.</li><li>Change one thing: switch the layout to Arabic with <code>Alt+Shift</code>, then press <code>Super+Enter</code>. Predict whether a terminal opens. Close it with <code>Super+Shift+Q</code> and switch the layout back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Every menu is opened by a small program that first looks whether
+a menu is already open. For step 4, remember what a chord is
+bound to: the letter, or the key&#x27;s place?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Nothing: the launcher opened and closed. The chord that opens
+   a menu also closes it.
+
+2. One box, the power menu. Opening a menu closes the one that
+   was open, so there is only ever one. Esc closes it and nothing
+   happens.
+
+3. One line:
+
+   Super+Escape   lock
+
+   The key list narrows to the rows that hold what you typed.
+
+4. A terminal opens. Super+Enter is bound to the place of the
+   keys, so the Arabic layout changes nothing for it. Typing in
+   the terminal would give Arabic letters until Alt+Shift is
+   pressed again. Super+Shift+Q closes the terminal.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which chord opens the launcher?</p><details><summary>show answer</summary><p>Super+D</p></details></div>
-<div class="quiz"><p>Which chord closes the window you are in?</p><details><summary>show answer</summary><p>Super+Shift+Q</p></details></div>
-<div class="quiz"><p>You forgot a key. Which chord lists them all?</p><details><summary>show answer</summary><p>Super+/</p></details></div>
+<div class="quiz"><p>On this PC you press Super+D while typing in a program. The launcher opens and no letter appears in the program. Why does the program never see the key?</p><details><summary>show answer</summary><p>Every key press goes to Sway first. Super+D is in Sway&#x27;s list of bindings, so Sway carries out its command and passes nothing on. Only keys that are not in the list reach the window.</p></details></div>
+<div class="quiz"><p>On this PC, Esc closes an open menu but does nothing to most windows. What one rule explains both?</p><details><summary>show answer</summary><p>Esc is not in Sway&#x27;s list, so Sway passes it to whatever is in front. A menu treats Esc as &quot;close&quot;. An ordinary program receives it too and usually does nothing with it.</p></details></div>
+<div class="quiz"><p>On this PC the same chord opens a menu and, pressed again, closes it. Sway does the same thing both times. What is that, and where is the difference made?</p><details><summary>show answer</summary><p>Both times Sway finds the chord in its list and starts the menu&#x27;s small program. The program looks first whether its menu is already open; if so it closes the menu and stops.</p></details></div>
+<div class="quiz"><p>Why can the key list that Super+/ opens on this PC never be out of date?</p><details><summary>show answer</summary><p>It is not a separate text. Each time it opens, a small program reads the bindings from Sway&#x27;s own settings file and shows them, so the list and the real keys come from the same lines.</p></details></div>
+<div class="quiz"><p>On this PC you hold Super+Enter down for two seconds. How many terminals open, and why?</p><details><summary>show answer</summary><p>One. The binding is marked so that one press is one action, however long the key is held. Keys that should follow a held key, such as volume and brightness, are left without that mark.</p></details></div>
+<div class="quiz"><p>On this PC a menu is open. Name three ways to close it without choosing a row.</p><details><summary>show answer</summary><p>Esc, the chord that opened it, and Super+Shift+Q. Each one closes what is in front, and an open menu is always in front.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing the letter first, then Super: nothing happens. Hold Super down first, then tap the letter.</li><li>Pressing <code>Esc</code> on a window: it stays. A window closes with <code>Super+Shift+Q</code>.</li><li>Pressing <code>Enter</code> in the power menu just to look: the first row is Lock, so the screen locks. Use <code>Esc</code> to leave it.</li></ul>
+<ul><li>Pressing the letter first and Super after. The letter alone is not in Sway&#x27;s list, so it is typed into the window. Hold Super down first, then tap the letter.</li><li>Pressing <code>Esc</code> to close a window. <code>Esc</code> is passed to the program, which ignores it. A window closes with <code>Super+Shift+Q</code>.</li><li>Pressing <code>Super+Shift+Q</code> twice to close a menu. The first press closes the menu; the second closes the window behind it, which may be the one you were working in. Press it once.</li><li>Pressing <code>Enter</code> in the power menu to see what it does. The first row is Lock, so the screen locks. Leave a menu with <code>Esc</code>.</li><li>Searching a program&#x27;s own menus for a desktop key. The desktop&#x27;s keys are all in one place: <code>Super+/</code>, then type a word.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every key press goes to Sway first; a chord in its list is carried out, and any other key is passed to what is in front.</li><li>Six chords cover the first day: <code>Super+D</code>, <code>Super+Enter</code>, <code>Super+/</code>, <code>Super+Shift+Q</code>, <code>Super+Escape</code>, <code>Super+Shift+E</code>.</li><li>A window stays until <code>Super+Shift+Q</code>; a menu closes with <code>Esc</code>, with its own chord, or with <code>Super+Shift+Q</code>.</li><li>The key list is read from Sway&#x27;s own settings each time, so it is always right.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: what happens on the screen when several windows are open at once.</p><button class="finish" data-id="six-keys" data-after="login-and-screen"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: what Sway does when several windows are open at once, and why a new window takes half the space of the one you were in.</p><button class="finish" data-id="six-keys" data-after="login-and-screen"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>What python does with your file</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 22 min</p><h1>What python does with your file</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does <code>print(&quot;3 + 4&quot;)</code> write, what does <code>print(3 + 4)</code> write, and why do they differ? <span class="from">· The first thing the machine says for you</span></p><details><summary>show answer</summary><p>The first writes <code>3 + 4</code>, the second writes <code>7</code>. Inside quotes the characters are text and nothing is worked out. Without quotes Python does the sum first and prints its answer.</p></details></div><div class="quiz"><p>A long program gives a wrong final answer. You add one print in the middle, and the value it shows there is what you expected. What have you learned, and where do you look next? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>Everything before that point did its work, so the mistake is after it. Put the next print in the middle of the second half. Each print rules out about half of what is left.</p></details></div><div class="quiz"><p>Sound has stopped in every program. What do you restart, and how? <span class="from">· Sound with PipeWire and wiremix</span></p><details><summary>show answer</summary><p>PipeWire, your user service: SVDIR=~/.config/service sv restart pipewire</p></details></div><h2 id="idea">idea</h2>
+<p>In the last exercise a missing pair of quotes stopped a program, and the line after it never ran. To predict what a program does, and to read its errors, you need to know the order in which <code>python3</code> works. That order is fixed, and it is short.</p>
+<p class="term"><dfn>interpreter</dfn> a program that reads the text of another program and carries it out. <code>python3</code> is the interpreter for Python, as bash is for shell scripts.</p>
+<p><code>python3</code> handles your file in two passes.</p>
+<p>In the first pass it reads the whole file and checks only the form of every line: is each bracket closed, each quote closed, each line built by the rules of the language? If one line is badly formed, Python reports a SyntaxError and stops. Not one line has run.</p>
+<p class="term"><dfn>syntax</dfn> the rules for how a line of a language must be formed, as grammar is for a sentence. A line can follow them and still ask for something impossible.</p>
+<p>In the second pass it runs the file. It starts at the top and takes one statement at a time, finishing each before it looks at the next. It goes on until the file ends or a statement fails. What ran before the failure has happened and stays on the screen.</p>
+<p class="term"><dfn>statement</dfn> one complete instruction. In the programs so far, each line is one statement.</p>
+<p class="term"><dfn>expression</dfn> a piece of code that Python works out to a value: <code>&quot;Konnichiwa&quot;</code>, <code>2 + 3</code>. An expression can sit inside a statement, as <code>2 + 3</code> does in <code>print(2 + 3)</code>.</p>
+<p>Inside one statement the order is from the inside out. For <code>print(2 + 3)</code> Python first works out <code>2 + 3</code> to 5. Only then does <code>print</code> do its work, with 5.</p>
+<p>One fact explains many errors: a name is looked up only at the moment its statement runs. The first pass does not check whether <code>pritn</code> exists. It cannot, because names are made while a program runs, as the next lesson shows.</p>
+<p>Python can also run with no file at all. Type <code>python3</code> alone and it shows <code>&gt;&gt;&gt;</code> and waits.</p>
+<p class="term"><dfn>REPL</dfn> Python run with no file: it reads one statement from you, runs it, shows the value if it has one, and waits for the next. The name is short for read, evaluate, print, loop.</p>
+<p>A line that starts with <code>#</code> is a comment, as in bash: Python skips it, and skips empty lines too.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>steps.py</code>. The third line has a typing mistake on purpose. Predict what appears on the screen:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(&quot;one&quot;)
+print(&quot;two&quot;)
+pritn(&quot;three&quot;)
+print(&quot;four&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 steps.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>one
+two
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/steps.py&quot;, line 3, in &lt;module&gt;
+    pritn(&quot;three&quot;)
+    ^^^^^
+NameError: name &#x27;pritn&#x27; is not defined. Did you mean: &#x27;print&#x27;?</pre></figure>
+<p>Lines 1 and 2 ran and their output stays. Line 3 is well formed: a name, brackets, a string. So the first pass let it through. In the second pass Python looked for the name <code>pritn</code>, found none, and stopped. Line 4 never ran.</p>
+<p>Now change one thing. Correct <code>pritn</code> to <code>print</code>, but delete the closing bracket of that line, so it reads <code>print(&quot;three&quot;</code>. Predict again: how many lines appear?</p>
+<figure class="code"><figcaption>output</figcaption><pre>  File &quot;/home/you/code/python/steps.py&quot;, line 3
+    print(&quot;three&quot;
+         ^
+SyntaxError: &#x27;(&#x27; was never closed</pre></figure>
+<p>None. This mistake is one of form, so the first pass found it, and the second pass never began. That is the difference to remember: a SyntaxError means nothing ran, and any other error means everything above it ran.</p>
+<p>Put the bracket back. Then try the REPL: type <code>python3</code> and press Enter. The lines after <code>&gt;&gt;&gt;</code> are the ones you type:</p>
+<figure class="code"><figcaption>output</figcaption><pre>&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; &quot;Konnichiwa&quot;
+&#x27;Konnichiwa&#x27;
+&gt;&gt;&gt; print(&quot;Konnichiwa&quot;)
+Konnichiwa
+&gt;&gt;&gt; Konnichiwa
+Traceback (most recent call last):
+  File &quot;&lt;python-input-3&gt;&quot;, line 1, in &lt;module&gt;
+    Konnichiwa
+NameError: name &#x27;Konnichiwa&#x27; is not defined
+&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; exit</pre></figure>
+<p>The REPL shows the value of every expression you type, with no <code>print</code>. It shows a string with its quotes, the way you would write it in code, so that you can see it is a string; <code>print</code> writes the text itself. After the error it did not close: it reported, and waited for the next line. <code>exit</code> or <code>Ctrl+D</code> leaves it.</p>
+<p>A file behaves differently. Write <code>quiet.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>2 + 3
+&quot;Konnichiwa&quot;
+print(2 + 3)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5</pre></figure>
+<p>In a file, an expression alone on a line is worked out and its value is thrown away. Only <code>print</code> puts anything on the screen.</p>
+<h2 id="deeper">deeper</h2>
+<p>The two passes of <code>steps.py</code>, side by side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> pass 1: read all, check form       pass 2: run, top to bottom
+
+ 1  print(&quot;one&quot;)       formed       1  print(&quot;one&quot;)      -&gt; one
+ 2  print(&quot;two&quot;)       formed       2  print(&quot;two&quot;)      -&gt; two
+ 3  pritn(&quot;three&quot;)     formed       3  pritn(&quot;three&quot;)    NameError
+ 4  print(&quot;four&quot;)      formed       4  print(&quot;four&quot;)     never runs
+
+ pritn(&quot;three&quot;) is a name, brackets and a string: good form.
+ Whether the name exists is a question for pass 2.</pre></figure>
+<p>The first pass does more than check. It translates the whole file into bytecode: a list of much smaller steps, kept in memory, which is what Python really runs. You can look at it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m dis hello.py</pre></figure>
+<p>Each line of your file became about five steps. The first step of each is <code>LOAD_NAME (print)</code>: find what the name <code>print</code> stands for, now. <code>CALL</code> is the function doing its work. The lookup is a step of its own, done while the program runs, and that is why a wrong name stops a program only when that step is reached.</p>
+<p>When a program is made of several files, Python saves the bytecode of the files it brings in, in a folder named <code>__pycache__</code> beside them, so that it need not translate them again next time. The file you start is translated on every run. You will meet that folder later; it is safe to delete.</p>
+<p>Compare this with bash. bash has no first pass over the whole file: it reads a command, runs it, and reads the next. A script with a broken last line still runs every line above it. Python checks the form of everything before it does anything.</p>
+<p>When Python stops on an error, it ends as other failing commands do. Its report goes to the error channel, and it leaves an exit code that is not 0: <code>echo $?</code> after a failed run prints 1, and the <code>$</code> of your prompt turns red.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>. Each program below has three lines. For each one, write down exactly what you expect on the screen before you run it.</p>
+<ol><li><code>a.py</code>: <code>print(&quot;a&quot;)</code>, then <code>print(&quot;b&quot;))</code> with one bracket too many, then <code>print(&quot;c&quot;)</code>.</li><li><code>b.py</code>: <code>print(&quot;a&quot;)</code>, then <code>print(b)</code> without quotes, then <code>print(&quot;c&quot;)</code>.</li><li><code>c.py</code>: <code>print(&quot;a&quot;)</code>, then <code>&quot;b&quot;</code> alone on the line, then <code>print(&quot;c&quot;)</code>.</li><li>Change one thing in <code>b.py</code>: move the faulty line to the top. Predict, then run. The screen shows no letter, as with <code>a.py</code>. Is the reason the same?</li><li>Start the REPL and type <code>1 + 1</code>, then <code>&quot;tea&quot;</code>, then <code>tea</code>, then <code>1 + 1</code> again. Predict what each shows. Leave with <code>exit</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Ask of each mistake: is the line badly formed, or is it well formed
+but impossible to do? The first kind is found before anything runs.
+A string alone on a line is an expression.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. a.py prints no letter:
+
+     File &quot;/home/you/code/python/a.py&quot;, line 2
+       print(&quot;b&quot;))
+                 ^
+   SyntaxError: unmatched &#x27;)&#x27;
+
+   A bracket with no partner is a mistake of form. The first pass
+   found it, so not even line 1 ran.
+
+2. b.py prints a, then stops:
+
+   a
+   Traceback (most recent call last):
+     File &quot;/home/you/code/python/b.py&quot;, line 2, in &lt;module&gt;
+       print(b)
+             ^
+   NameError: name &#x27;b&#x27; is not defined
+
+   Line 2 is well formed, so the program started. The name b was
+   looked up only when line 2 ran. Line 3 never ran.
+
+3. c.py prints a, then c. The string &quot;b&quot; is an expression: Python
+   works it out and throws the value away. No error, no output.
+
+4. Only the report appears, a NameError on line 1. The reason is
+   not the same as in a.py. There, the program never started.
+   Here it started, and its first statement failed.
+
+5. 2, then &#x27;tea&#x27; with quotes, then a NameError for tea, then 2
+   again. An error in the REPL ends only that one statement; the
+   REPL goes on waiting.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A Python file of ten lines has a missing closing bracket on line 10. How many of the first nine lines run, and why?</p><details><summary>show answer</summary><p>None. Before running anything, Python reads the whole file and checks the form of every line. A missing bracket is a mistake of form, a SyntaxError, so the run never starts.</p></details></div>
+<div class="quiz"><p>The third line of a Python file calls <code>pritn(&quot;x&quot;)</code>, a misspelt name. Lines 1 and 2 print normally and then the error appears. Why was the mistake not found before the program started?</p><details><summary>show answer</summary><p>The line is well formed, so the check of form passes. A name is looked up only when its statement runs, and by then the lines above have already run. The error is a NameError, found at run time.</p></details></div>
+<div class="quiz"><p>A Python file holds the single line <code>2 + 3</code>. Running the file shows nothing, but typing <code>2 + 3</code> at the <code>&gt;&gt;&gt;</code> prompt shows 5. Why?</p><details><summary>show answer</summary><p>In a file, an expression alone on a line is worked out and its value thrown away; only <code>print</code> writes to the screen. The REPL shows the value of every expression you type.</p></details></div>
+<div class="quiz"><p>In Python&#x27;s <code>print(2 + 3)</code>, which happens first, the adding or the printing, and what is the rule?</p><details><summary>show answer</summary><p>The adding. Inside a statement Python works from the inside out: the expression in the brackets is worked out to a value, 5, and then the function is called with that value.</p></details></div>
+<div class="quiz"><p>At Python&#x27;s <code>&gt;&gt;&gt;</code> prompt, <code>&quot;tea&quot;</code> shows <code>&#x27;tea&#x27;</code> with quotes, but <code>print(&quot;tea&quot;)</code> shows tea without. Why?</p><details><summary>show answer</summary><p>The prompt shows a value the way it would be written in code, so a string keeps its quotes and you can see what kind of value it is. <code>print</code> writes the text itself for a reader.</p></details></div>
+<div class="quiz"><p>A bash script and a Python file each have a badly formed last line. Which of them still runs its first lines, and why?</p><details><summary>show answer</summary><p>The bash script. bash reads one command, runs it, then reads the next, so it meets the broken line last. Python checks the form of the whole file first and runs nothing if any line is badly formed.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Typing a shell command at <code>&gt;&gt;&gt;</code>, such as <code>python3 hello.py</code> or <code>ls</code>. The REPL understands only Python and answers with a SyntaxError or a NameError. <code>&gt;&gt;&gt;</code> is Python and <code>$</code> is bash: leave with <code>exit</code> first.</li><li>Expecting a bare expression in a file to show its value, because it did in the REPL. In a file, wrap it in <code>print</code>.</li><li>Fixing one error and trusting the rest. Python stops at the first statement that fails, so the lines below it have not been tried yet. Run again after every fix.</li><li>Hunting for the error in lines that printed. If output appeared above a NameError, those lines ran. The failing line is the one the report names.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Python reads the whole file first and checks its form; a SyntaxError means nothing has run.</li><li>Then it runs one statement at a time from the top, and stops at the first one that fails; everything above it has run.</li><li>Inside a statement, expressions are worked out first, from the inside out.</li><li>A name is looked up at the moment its statement runs, not before.</li><li>The REPL runs one statement at a time and shows each value; a file shows only what <code>print</code> writes.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: variables, the names a program makes while it runs, and the reason a name can only be checked at run time.</p><button class="finish" data-id="how-python-runs" data-after="first-print"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

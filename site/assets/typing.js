@@ -1,5 +1,5 @@
 // Typing, part of each day: five minutes at the stage you reached, line by line; after a stage's
-// last line the next one starts. Five minutes after the first key (kept across a reload) the
+// last line the next one starts, and after the last stage the round of whole text starts again. Five minutes after the first key (kept across a reload) the
 // finish button appears and leads to chess.
 "use strict";
 (function () {
@@ -7,6 +7,8 @@
     const stages = window.STAGES || [], box = document.getElementById("trainer");
     if (!inTurn("typing")) return;
     if (!stages.length) { box.textContent = "No typing stages are installed."; return; }
+    // after the last stage: back to the first stage of whole words, not to single keys
+    const again = Math.max(0, stages.findIndex(s => s.again));
     const saved = progress().begun;
     let stage, line, typed, keys, errors, started, warned = false;
     let begun = saved && new Date(saved).toDateString() === today() ? saved : 0;   // the session's first key
@@ -68,7 +70,7 @@
         typed += e.key;
         if (typed !== text) { draw(); return; }
         if (line + 1 < stages[stage].lines.length) next(line + 1);
-        else { notice("stage done", stages[stage].title); open((stage + 1) % stages.length); }
+        else { notice("stage done", stages[stage].title); open(stage + 1 < stages.length ? stage + 1 : again); }
     });
     setInterval(() => { if (begun) draw(); }, 1000);
 

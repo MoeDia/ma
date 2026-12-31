@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Asking the kernel: system calls</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Asking the kernel: system calls</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C program keeps a growing list as a struct holding a pointer, a count and a room, with the struct a local variable of main and the numbers in a malloc&#x27;d block. Which part is on the stack, which on the heap, and what ends the life of each? <span class="from">· Project: a log that grows</span></p><details><summary>show answer</summary><p>The struct, with its pointer and two ints, is in main&#x27;s stack frame and is gone when main returns. The block of numbers is on the heap and lives until it is passed to <code>free</code>. Nothing frees it by itself.</p></details></div><div class="quiz"><p>In C, what is the difference between a function&#x27;s declaration and its definition, and where does each belong? <span class="from">· Preprocess, compile, link: one program</span></p><details><summary>show answer</summary><p>The declaration is the return type, name and arguments with no body: a promise, kept in a header so every file sees the same one. The definition is the function with its body, and it lives in exactly one <code>.c</code> file.</p></details></div><div class="quiz"><p>Which attribute makes the browser check a script&#x27;s bytes? <span class="from">· htmx swaps a part</span></p><details><summary>show answer</summary><p><code>integrity</code></p></details></div><h2 id="idea">idea</h2>
+<p>The last lessons kept saying that a buffer is &quot;handed to the kernel&quot;. This lesson shows the handing over.</p>
+<p>A program is machine instructions that work on registers and on its own memory: copy, add, compare, jump. None of them can put a letter on the screen, read the disk or start another program. That is on purpose. If any program could drive the disk itself, any program could read any file, and the permissions on your files would mean nothing. So the processor runs programs in a restricted mode, and only the kernel runs with full rights.</p>
+<p class="term"><dfn>user space</dfn> where ordinary programs run. The processor refuses them direct use of the hardware and of any memory that is not theirs.</p>
+<p class="term"><dfn>system call</dfn> a request from a program to the kernel, and the only door out of user space. The program puts the number of the call and its arguments in registers and runs one special instruction. The processor switches to the kernel, which checks that this process may do what it asks, does it, leaves an answer and switches back.</p>
+<p>Linux has nearly four hundred system calls, and a handful do most of the work. <code>openat</code> opens a file and gives a descriptor. <code>read</code> and <code>write</code> move bytes through a descriptor. <code>close</code> gives it back. <code>execve</code> starts a program and <code>exit_group</code> ends one. Everything you have called so far ends in these: <code>printf</code> in <code>write</code>, <code>fopen</code> in <code>openat</code>, <code>fgets</code> in <code>read</code>, and <code>return 0</code> from <code>main</code> in <code>exit_group(0)</code>. The C library is a comfortable layer over the door, not another way out.</p>
+<p class="term"><dfn>strace</dfn> a program that runs another program and prints every system call it makes, one on a line, on stderr.</p>
+<p>A line of strace reads as name, arguments, answer:</p>
+<figure class="code"><figcaption>text</figcaption><pre>write(1, &quot;hi\n&quot;, 3) = 3</pre></figure>
+<p>Write to place 1 these bytes, 3 of them; the kernel took 3. An answer of <code>-1</code> means the kernel refused, and strace adds the reason, as in <code>-1 ENOENT (No such file or directory)</code>. That name stands for the number the C library then stores in <code>errno</code>.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/c</code>, make <code>three.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf(&quot;Kyoto\n&quot;);
+    printf(&quot;Osaka\n&quot;);
+    printf(&quot;Kobe\n&quot;);
+    return 0;
+}</pre></figure>
+<p>Build it with the plain flags. The checkers make hundreds of system calls of their own, and their leak check cannot run under strace. Then let strace write what it sees into a file with <code>-o</code>, so it does not mix with the program&#x27;s output:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o three three.c
+strace -o trace.txt ./three
+wc -l trace.txt
+head -n 1 trace.txt
+tail -n 5 trace.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto
+Osaka
+Kobe
+38 trace.txt
+execve(&quot;./three&quot;, [&quot;./three&quot;], 0x7ffe583b90a0 /* 58 vars */) = 0
+write(1, &quot;Kyoto\n&quot;, 6)                  = 6
+write(1, &quot;Osaka\n&quot;, 6)                  = 6
+write(1, &quot;Kobe\n&quot;, 5)                   = 5
+exit_group(0)                           = ?
++++ exited with 0 +++</pre></figure>
+<p>A program of three lines made 38 system calls; the count and the long numbers may differ a little on your PC. The first is <code>execve</code>: the request to run <code>./three</code>, which the next lesson explains. Most of the lines between are the loader at work. Look in <code>trace.txt</code> for <code>openat</code> with <code>libc.so.6</code>: that is the C library being found and mapped into memory, the filling of <code>printf</code>&#x27;s hole from the lesson on linking. Then come your three lines, one <code>write</code> each, to place 1. <code>return 0</code> became <code>exit_group(0)</code>. Its answer is <code>?</code> because the process no longer exists to receive one. The 0 is what <code>$?</code> shows.</p>
+<p>Now the case that surprises. Run it again with its output sent to a file. <code>-e trace=write</code> shows only the calls named:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>strace -e trace=write ./three &gt; out.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>write(1, &quot;Kyoto\nOsaka\nKobe\n&quot;, 17)    = 17
++++ exited with 0 +++</pre></figure>
+<p>The same program made one call where it made three. Nothing in your code changed. It is the buffer of the lesson on files: to a terminal, <code>stdout</code> is emptied at every newline; to a file, only when it is full or the program ends. Here you see the handover itself.</p>
+<p>Last, go round the C library. <code>write</code> from <code>&lt;unistd.h&gt;</code> is a thin function that makes the system call of the same name and does nothing more. Make <code>direct.c</code>:</p>
+<figure class="code"><figcaption>c</figcaption><pre>#include &lt;unistd.h&gt;
+
+int main(void)
+{
+    write(1, &quot;hi\n&quot;, 3);
+    return 0;
+}</pre></figure>
+<p>Build it with the same plain flags, ending in <code>-o direct direct.c</code>, and run <code>strace -e trace=write ./direct</code>. There is one <code>write(1, &quot;hi\n&quot;, 3) = 3</code>, and it stays one call a line wherever place 1 leads: no stream, no buffer.</p>
+<h2 id="deeper">deeper</h2>
+<p>A system call is made like a function call, with one difference. The arguments go into the same registers, the number of the call goes into <code>rax</code>, and the instruction is <code>syscall</code> in place of <code>call</code>.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> user space: your program               |  kernel
+                                        |
+ printf(&quot;Kobe\n&quot;)                       |
+   copies 5 bytes into stdout&#x27;s buffer  |
+ the buffer is emptied: write(1, buf, 5)|
+   rax = 1    the number of write       |
+   rdi = 1    place 1                   |
+   rsi = address of the bytes           |
+   rdx = 5    how many                  |
+   syscall  ----------------------------|--&gt;  is place 1 open for
+                                        |     writing? then copy
+                                        |     5 bytes to the terminal
+   rax = 5  &lt;---------------------------|---  the answer</pre></figure>
+<p><code>call</code> jumps to an address the program chooses. <code>syscall</code> does not: the processor switches to its full-rights mode and jumps to one address that the kernel set when the PC started. A program can therefore ask for anything and run nothing of its own with the kernel&#x27;s rights. The kernel looks at the request beside what it knows about the process: its table of open descriptors, and the user it runs as. <code>Permission denied</code> is decided there, not in <code>ls</code> and not in the C library. A program cannot skip the check, because it has no other way to reach the disk.</p>
+<p>The switch has a price: the processor must save where it was, change mode and come back. On this PC a million two-byte <code>write</code> calls took about ten times as long as the same million lines through <code>printf</code>, which needed 489 calls. That is the whole reason for the buffer in <code>FILE</code>.</p>
+<p>Every language on this PC goes through the same door. Python&#x27;s <code>print</code> and bash&#x27;s <code>echo</code> end in the same <code>write(1, ...)</code>, which is why a pipe can join programs written in different languages: the kernel sees only descriptors and bytes.</p>
+<p>The simple story has two limits. Most of what a program does never leaves user space: <code>strlen</code>, <code>sscanf</code> and arithmetic make no system call, and <code>malloc</code> asks the kernel only now and then, for a large piece that it cuts up itself. Those were the <code>brk</code> lines in <code>trace.txt</code>. And a few questions, such as the time, are answered by code the kernel places in every program&#x27;s memory, with no switch, so strace does not show them.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/c</code>. Each step asks for a guess before the run.</p>
+<ol><li><code>trip.c</code> from the lesson on files writes three lines with three <code>fprintf</code> calls, closes the file, and reads it back with <code>fgets</code> in a loop that runs three times. Predict: how many <code>write</code> calls go to the file, and how many <code>read</code> calls fetch its lines? Which descriptor number will the file get? Then build it with the plain flags, ending in <code>-o trip trip.c</code>, run <code>strace -o t.txt -e trace=openat,read,write,close ./trip</code>, and look at the lines of <code>t.txt</code> from the first one that names <code>trip.txt</code>.</li><li>Predict: asked for a file that is not there, <code>ls</code> prints a complaint. Which place does it write to, and what is the argument of <code>exit_group</code>? Run <code>strace -o ls.txt -e trace=write,exit_group ls nothing.txt</code>, then <code>echo $?</code>, then <code>cat ls.txt</code>. strace ends with the exit code of the program it ran.</li><li>Make <code>fast.c</code>: a <code>for</code> loop that runs a million times and calls <code>printf(&quot;x\n&quot;);</code>. Make <code>slow.c</code>: the same loop with <code>write(1, &quot;x\n&quot;, 2);</code>, and <code>&lt;unistd.h&gt;</code> in place of <code>&lt;stdio.h&gt;</code>. Build both with the plain flags. Predict the number of <code>write</code> calls each makes when its output goes to <code>/dev/null</code>, a file that throws everything away. Check <code>fast</code> with <code>strace -c -e trace=write ./fast &gt; /dev/null</code>; <code>-c</code> counts the calls and prints a table.</li><li>Change the tool and predict again: which is quicker, and by about how much? <code>time</code> in front of a command prints how long it ran: compare the <code>real</code> lines of <code>time ./fast &gt; /dev/null</code> and <code>time ./slow &gt; /dev/null</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 1, remember that fprintf and fgets work on a buffer of 4096 bytes, and that 0, 1 and 2 are taken. For step 3, a million lines of 2 bytes are 2 000 000 bytes, and the buffer is emptied each time 4096 have collected.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. One write and one read that fetches data. The file gets
+   descriptor 3, both times it is opened:
+
+   openat(AT_FDCWD, &quot;trip.txt&quot;, O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
+   write(3, &quot;Kyoto 3\nOsaka 2\nKobe 1\n&quot;, 23) = 23
+   close(3)                                = 0
+   openat(AT_FDCWD, &quot;trip.txt&quot;, O_RDONLY)  = 3
+   read(3, &quot;Kyoto 3\nOsaka 2\nKobe 1\n&quot;, 4096) = 23
+   write(1, &quot;3 in Kyoto\n&quot;, 11)            = 11
+   write(1, &quot;2 in Osaka\n&quot;, 11)            = 11
+   write(1, &quot;1 in Kobe\n&quot;, 10)             = 10
+   read(3, &quot;&quot;, 4096)                       = 0
+   close(3)                                = 0
+   write(1, &quot;total 6 nights\n&quot;, 15)        = 15
+
+   The three fprintf lines left together, at fclose. The first fgets
+   asked the kernel for 4096 bytes and got all 23; the next two were
+   served from the buffer. A read that answers 0 is the end of the
+   file, and fgets turns it into nullptr. O_TRUNC is the emptying
+   that mode &quot;w&quot; does, and the reason &gt; empties a file in bash. The
+   3 was free again after close, so the second openat got it too.
+
+2. Place 2, and exit_group(2):
+
+   write(2, &quot;ls: &quot;, 4)                     = 4
+   write(2, &quot;cannot access &#x27;nothing.txt&#x27;&quot;, 27) = 27
+   write(2, &quot;: No such file or directory&quot;, 27) = 27
+   write(2, &quot;\n&quot;, 1)                       = 1
+   exit_group(2)                           = ?
+
+   The complaint goes to stderr, in pieces, with no buffer.
+   echo $? prints 2: the exit code is the argument of exit_group,
+   passed on by strace.
+
+3. fast: 489 calls. 2 000 000 bytes in pieces of 4096 make 488 full
+   buffers and one last part. slow: 1 000 000 calls, one for each
+   line. (strace -c on slow works too, but takes several seconds:
+   strace stops the program at every call.)
+
+4. fast is quicker, about ten times on the PC this was written on:
+   0.005 s against 0.046 s. Both programs moved the same two
+   million bytes. The difference is 999 511 trips through the door.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, why can a program not write to the disk or the screen with its own machine instructions, and what does it do in place of that?</p><details><summary>show answer</summary><p>The processor runs programs in a restricted mode in which they cannot touch hardware or memory that is not theirs. They make a system call: a request to the kernel, which checks the process&#x27;s rights and does the work for it. That check is what makes file permissions hold.</p></details></div>
+<div class="quiz"><p>strace shows the line <code>openat(AT_FDCWD, &quot;notes.txt&quot;, O_RDONLY) = -1 ENOENT (No such file or directory)</code>. Read it: what was asked, what was the answer, and what does the C program see?</p><details><summary>show answer</summary><p>The program asked the kernel to open notes.txt for reading. The kernel refused: -1, with the reason ENOENT, no such file. In C, <code>fopen</code> then returns nullptr and <code>errno</code> holds the number for ENOENT, which <code>perror</code> prints as the same words.</p></details></div>
+<div class="quiz"><p>A C program calls <code>printf</code> three times, each with a line ending in a newline. Under strace it shows three <code>write</code> calls when run on a terminal, and a single <code>write</code> when its output is redirected to a file. Why?</p><details><summary>show answer</summary><p><code>printf</code> copies into the buffer of <code>stdout</code> and makes no system call by itself. The C library empties that buffer at every newline when place 1 is a terminal, but only when it is full or the program ends when place 1 is a file, so the three lines leave in one call.</p></details></div>
+<div class="quiz"><p>A C program ends with <code>return 3;</code> in <code>main</code>. Which system call does that become, and where does the 3 turn up afterwards?</p><details><summary>show answer</summary><p><code>exit_group(3)</code>. The kernel ends the process and keeps the 3 as its exit code for the process that started it. In bash that is the number <code>$?</code> shows.</p></details></div>
+<div class="quiz"><p>Two C programs print the same million short lines. One calls <code>write</code> for each line, the other calls <code>printf</code>. Why is the <code>printf</code> one much faster, though <code>printf</code> does more work per call?</p><details><summary>show answer</summary><p>Each <code>write</code> is a system call: the processor switches into the kernel and back, which costs far more than copying a few bytes. <code>printf</code> collects lines in a 4096-byte buffer and makes one system call per full buffer, a few hundred in place of a million.</p></details></div>
+<div class="quiz"><p>Does every function a C program calls from the C library make a system call? Give one that does not, and say why not.</p><details><summary>show answer</summary><p>No. <code>strlen</code>, for example, only reads bytes of the program&#x27;s own memory, which needs nothing from the kernel. Only work that reaches outside the process, such as files, the terminal, other processes or more memory, has to go through a system call.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Tracing the checker build. AddressSanitizer adds hundreds of calls, and at exit its leak check stops with a fatal error under strace. Build with the plain flags first.</li><li>Reading strace&#x27;s lines as the program&#x27;s output. strace writes to stderr, the program to stdout, and on a terminal the two mix. Use <code>-o file</code>, or send the program&#x27;s output elsewhere with <code>&gt; /dev/null</code>.</li><li>Taking <code>-1</code> for a crash. It is the kernel saying no, with a reason. Programs ask for files that may not exist all the time; the loader&#x27;s own <code>ENOENT</code> near the top of every trace is normal.</li><li>Expecting an alias under strace. <code>strace ls</code> runs the program <code>/usr/bin/ls</code>, found through <code>PATH</code>. Aliases belong to bash, and strace never asks bash.</li><li>Using <code>write</code> for ordinary output because it looks more direct. Without a buffer every small piece is a system call. Keep <code>printf</code>, and <code>fflush</code> when a line must leave now.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A program can only work on registers and its own memory. Everything else, from the screen to the disk, is asked of the kernel through system calls.</li><li>A system call is a number and arguments in registers, then the <code>syscall</code> instruction; the kernel checks the request, does it, and answers in <code>rax</code>.</li><li>The C library&#x27;s functions are a layer over a few calls: <code>openat</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>execve</code>, <code>exit_group</code>.</li><li><code>strace</code> shows each call as name, arguments and answer; <code>-o</code> writes to a file, <code>-e trace=</code> chooses calls, <code>-c</code> counts them.</li><li>The switch into the kernel is costly, which is why streams collect bytes in a buffer before they call <code>write</code>.</li></ul>
+<h2 id="next">next</h2>
+<p>Next, fork and exec: the system calls with which one program starts another, and with which a shell builds a pipe.</p><button class="finish" data-id="c-syscalls" data-after="proj-growlog"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,60 +2,131 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Sets and tuples</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>Sets and tuples</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does return do in feel? <span class="from">· Project: the weather table</span></p><details><summary>show answer</summary><p>It hands a value back and ends the function.</p></details></div><div class="quiz"><p>A file has one def with two prints, and three calls. How many lines does it print? <span class="from">· A function names a piece of work</span></p><details><summary>show answer</summary><p>6</p></details></div><div class="quiz"><p>Which key leaves git&#x27;s page by page view? <span class="from">· Reading what changed</span></p><details><summary>show answer</summary><p><code>q</code></p></details></div><h2 id="idea">idea</h2>
-<p>A list keeps order and allows repeats. A dictionary finds a value by its key. Two more ways to hold data answer two other questions.</p>
-<p class="term"><dfn>set</dfn> values with no repeats and no order, written {&quot;a&quot;, &quot;b&quot;}; set(a_list) drops the repeats.</p>
-<p class="term"><dfn>tuple</dfn> a few values held together, written (3, 4); it cannot be changed once made.</p>
-<p>Ask three questions. Can a value repeat? Does the order matter? Will it change? A list says yes, yes, yes. A set says no, no, yes. A tuple says yes, yes, no. Pick the one that fits, and Python guards the rest for you.</p>
-<p>A set keeps its values in a table, so asking &quot;is this value in it?&quot; takes the same short time however many values it holds. That is why a set drops repeats so quickly, and why <code>in</code> on a set is fast. A tuple is made once and never changed, which makes it safe to share between parts of a program.</p>
-<p>Unpacking takes a tuple apart: <code>x, y = (3, 4)</code> puts 3 in <code>x</code> and 4 in <code>y</code>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Sets and tuples</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program has a function <code>to_f(c)</code> and, at the top level, a loop <code>for c in temps:</code> that calls <code>to_f(c)</code>. Are the two names <code>c</code> the same name, and what would renaming the parameter change? <span class="from">· Project: the weather table</span></p><details><summary>show answer</summary><p>They are two names in two tables: the loop&#x27;s <code>c</code> is global, and the parameter <code>c</code> is local to each call. During a call they point at the same number. Renaming the parameter inside the function changes nothing for the rest of the file.</p></details></div><div class="quiz"><p>In Python, what is the difference between writing <code>tea</code> and <code>tea()</code> on a line, for a function named tea? <span class="from">· A function names a piece of work</span></p><details><summary>show answer</summary><p><code>tea()</code> calls the function: its body runs. <code>tea</code> alone only names the function object; nothing runs and nothing is shown. The brackets are what make a call.</p></details></div><div class="quiz"><p>A bash script started as <code>./morning.sh</code> needs <code>chmod +x</code> first. Why does <code>python3 hello.py</code> work without it? <span class="from">· The first thing the machine says for you</span></p><details><summary>show answer</summary><p>The program that is started is <code>python3</code>. <code>hello.py</code> is only a word handed to it, a file it opens and reads. A file needs the execute mark only when the file itself is started as a program.</p></details></div><h2 id="idea">idea</h2>
+<p>You have two main containers. A list keeps values in a row, in the order they were added, and lets a value be there many times. A dictionary finds a value by its key. You have met two smaller ones in passing: the set, when a comprehension in curly braces dropped the repeats, and the tuple, as the pair that <code>.items()</code> gives. Each exists because a list promises too little.</p>
+<p>Take two reading lists, yours and a friend&#x27;s. Which books have you both read? With lists you loop over one and, for each title, search the whole of the other, and you keep the repeats out by hand. A set is made for these questions. It holds each value once, it answers <code>in</code> with one look instead of a walk, and two sets combine with one sign:</p>
+<table class="keys"><tr><td><kbd>a | b</kbd></td><td>every value that is in a, in b, or in both</td></tr><tr><td><kbd>a &amp; b</kbd></td><td>only the values that are in both</td></tr><tr><td><kbd>a - b</kbd></td><td>the values of a that are not in b</td></tr></table>
+<p><code>set(a_list)</code> makes a set from a list. <code>s.add(x)</code> puts a value in and <code>s.discard(x)</code> takes one out. An empty set is written <code>set()</code>, because <code>{}</code> is the empty dictionary. The price of all this: a set has no order and no places, so there is no <code>s[0]</code>.</p>
+<p>The tuple answers another worry. The lesson on names showed that a list can be changed by any part of a program that holds a name for it. Some things must stay as they are: a seat as row and number, a date as year, month and day, a lowest and a highest. A tuple is a row of values that is fixed when it is made. Nothing can be added, taken out or replaced. Because it cannot change, a tuple may be a dictionary key and may go into a set. A list may not.</p>
+<p>The commas make the tuple; the round brackets are often left out. <code>return low, high</code> hands back one tuple of two values.</p>
+<p class="term"><dfn>unpacking</dfn> an assignment with several names on the left and one tuple or list on the right: <code>x, y = spot</code> puts the first value in x and the second in y. The number of names must equal the number of values.</p>
+<p>Three questions choose the container. May a value repeat? Does the order matter? Must it change later? A list answers yes, yes, yes. A tuple answers yes, yes, no. A set answers no, no, yes.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code> and go to your practice folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>In <code>nvim books.py</code>, a list that repeats a book, a set that cannot, and a tuple:</p>
-<figure class="code"><figcaption>python</figcaption><pre>books = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Kokoro&quot;]
-print(len(books))
-print(len(set(books)))
-print(&quot;Kokoro&quot; in set(books))
-spot = (3, 4)
-x, y = spot
-print(x, y)</pre></figure>
+<p>Two reading lists with repeats in them. In <code>~/code/python</code>, write <code>books.py</code>, and guess the five lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>mine = [&quot;Kokoro&quot;, &quot;Emma&quot;, &quot;Kokoro&quot;, &quot;Walden&quot;]
+yours = [&quot;Emma&quot;, &quot;Ulysses&quot;, &quot;Walden&quot;, &quot;Emma&quot;]
+print(len(mine), len(set(mine)))
+a = set(mine)
+b = set(yours)
+print(sorted(a &amp; b))
+print(sorted(a | b))
+print(sorted(a - b))
+print(&quot;Emma&quot; in a, &quot;Ulysses&quot; in a)</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 books.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>3
-2
-True
-3 4</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>4 3
+[&#x27;Emma&#x27;, &#x27;Walden&#x27;]
+[&#x27;Emma&#x27;, &#x27;Kokoro&#x27;, &#x27;Ulysses&#x27;, &#x27;Walden&#x27;]
+[&#x27;Kokoro&#x27;]
+True False</pre></figure>
+<p>The list <code>mine</code> has four values and its set has three, because Kokoro is held once. <code>a &amp; b</code> is what you have both read. <code>a | b</code> is every title either of you has read, each once. <code>a - b</code> is what only you have read. Each result is a new set, and <code>sorted</code> turns it into a list in order for printing.</p>
+<p>Why <code>sorted</code> every time? Print a set as it is, three times:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print({&quot;tea&quot;, &quot;milk&quot;, &quot;juice&quot;})&#x27;
+python3 -c &#x27;print({&quot;tea&quot;, &quot;milk&quot;, &quot;juice&quot;})&#x27;
+python3 -c &#x27;print({&quot;tea&quot;, &quot;milk&quot;, &quot;juice&quot;})&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>{&#x27;juice&#x27;, &#x27;tea&#x27;, &#x27;milk&#x27;}
+{&#x27;milk&#x27;, &#x27;tea&#x27;, &#x27;juice&#x27;}
+{&#x27;milk&#x27;, &#x27;tea&#x27;, &#x27;juice&#x27;}</pre></figure>
+<p>Your three lines will differ from these, and perhaps from each other. A set promises which values it holds, and nothing about their order. The section below says where the order comes from.</p>
+<p>Now tuples. Write <code>spot.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def low_high(nums):
+    return min(nums), max(nums)
+
+answer = low_high([12, 30, 0, 25, 8])
+print(answer)
+low, high = low_high([12, 30, 0, 25, 8])
+print(low, high)
+
+seats = {(1, 1): &quot;Ada&quot;, (1, 2): &quot;Sam&quot;}
+print(seats[(1, 2)])</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>(0, 30)
+0 30
+Sam</pre></figure>
+<p>The function returns one value, as every function does: a tuple that holds two. <code>answer</code> keeps the tuple whole. The line with two names on the left unpacks it. In <code>seats</code>, each key is a tuple of row and number, so one look finds who sits in row 1, seat 2.</p>
+<h2 id="deeper">deeper</h2>
+<p>A set is the table of a dictionary with the values left out. The lesson on dictionaries drew it: a key is turned into a number, its hash, and that number says which place of the table to look at. A set keeps only the keys. Everything a set does follows from that table.</p>
+<p><code>in</code> is one look, because the value itself says where it would be. A value is held once, because the same value always leads to the same place. A value in a set must be one that cannot change, for the reason a dictionary key must not: <code>{[&quot;tea&quot;]}</code> stops with a TypeError that ends <code>unhashable type: &#x27;list&#x27;</code>. And there is no order, because the places come from the hashes, and the hash of a string differs from one run of Python to the next. A dictionary keeps a separate record of the order its keys were added in. A set keeps none.</p>
+<p>A tuple is fixed in one exact sense: which objects it points at. Think of the arrows from the lesson on names:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> t = ([&quot;tea&quot;], 2)
+
+ t ----&gt; ( o , o )        the two arrows can never be moved
+           |   |
+           v   v
+       [&quot;tea&quot;]  2         the list they point at can still change
+
+ t[0] = [&quot;milk&quot;]          TypeError: the tuple would have to change
+ t[0].append(&quot;milk&quot;)      works: the list changes, the tuple does not</pre></figure>
+<p>After the <code>append</code>, <code>print(t)</code> shows <code>([&#x27;tea&#x27;, &#x27;milk&#x27;], 2)</code>. The tuple still points at the same two objects, so it kept its promise. Such a tuple cannot be a dictionary key, though: a key must be unchangeable all the way down. A tuple of numbers and strings is.</p>
+<p>Unpacking is not new either. <code>for title, year in years.items():</code> does it on every turn: each pair is a tuple, and the two names take its two parts. It also swaps two names in one line. In <code>a, b = b, a</code> the right side is worked out first, as in every assignment, into a tuple of the two old values. Then the names are moved.</p>
+<p>Two spellings catch people. A tuple of one value needs its comma: <code>(3,)</code> is a tuple and <code>(3)</code> is the number 3 in brackets. And <code>{}</code> makes a dictionary, never a set.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: what does <code>len({&quot;a&quot;, &quot;b&quot;, &quot;a&quot;})</code> give?</p>
-<p>Then write <code>unique.py</code> in <code>~/code/python</code>. Start with the list <code>names = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Kokoro&quot;]</code>. Make a set of it called <code>unique</code> and print its length. A set has no order, so loop over <code>sorted(unique)</code> and print each name. Run it with <code>python3 unique.py</code>: you should see three lines.</p>
-<p>Last, try to change a tuple, and read the last line of the error:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &quot;p = (3, 4); p[0] = 9&quot;</pre></figure>
-<p>Which word in it says why it failed? Then say in your own words when you would pick a list, a set or a tuple.</p>
-<details class="hint"><summary>show hint</summary><pre>Count each different value once.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>len({&quot;a&quot;, &quot;b&quot;, &quot;a&quot;}) is 2: a and b.
+<p>The people who came to a reading group on two days.</p>
+<ol><li>Predict first: what does <code>python3 -c &#x27;print(len({&quot;a&quot;, &quot;b&quot;, &quot;a&quot;}), len((&quot;a&quot;, &quot;b&quot;, &quot;a&quot;)))&#x27;</code> print? Run it.</li><li>In <code>~/code/python</code>, write <code>unique.py</code>. Start with <code>monday = [&quot;Ada&quot;, &quot;Sam&quot;, &quot;Ken&quot;, &quot;Sam&quot;]</code> and <code>tuesday = [&quot;Ken&quot;, &quot;Mia&quot;, &quot;Ada&quot;, &quot;Ken&quot;]</code>. Make a set of each. Print, on four lines: the length of the list <code>monday</code> and of its set; who came on both days; everyone who came at all; who came on Monday only. Sort the last three. Predict the four lines, then run it.</li><li>Predict, then change one thing: turn the last line around, so that it takes Monday&#x27;s set away from Tuesday&#x27;s. What does it print now?</li><li>Write <code>stats.py</code> with a function <code>stats(nums)</code> that returns two things, how many numbers there are and their sum. Call it on <code>[3, 5, 2, 8, 4]</code> and unpack the answer into <code>count</code> and <code>total</code>. Print both. Then predict what happens if the left side has three names, <code>count, total, extra</code>.</li><li>Predict which of these two lines works, and what the last line of the error says for the other: <code>d = {(1, 2): &quot;a&quot;}</code> and <code>d = {[1, 2]: &quot;a&quot;}</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The signs are &amp; for both, | for either and - for &quot;in the first but
+not in the second&quot;. The order of the two sets matters only for -.
+A function hands back two things with return a, b and the caller
+takes them apart with two names on the left of the =.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2 3. The set holds &quot;a&quot; once. The tuple, like a list, keeps every
+   value it was given.
 
-unique.py:
+2. unique.py:
 
-names = [&quot;Kokoro&quot;, &quot;Snow Country&quot;, &quot;Kokoro&quot;]
-unique = set(names)
-print(len(unique))
-for n in sorted(unique):
-    print(n)
+   monday = [&quot;Ada&quot;, &quot;Sam&quot;, &quot;Ken&quot;, &quot;Sam&quot;]
+   tuesday = [&quot;Ken&quot;, &quot;Mia&quot;, &quot;Ada&quot;, &quot;Ken&quot;]
+   m = set(monday)
+   t = set(tuesday)
+   print(len(monday), len(m))
+   print(sorted(m &amp; t))
+   print(sorted(m | t))
+   print(sorted(m - t))
 
-It prints 2, then Kokoro, then Snow Country.
+   4 3
+   [&#x27;Ada&#x27;, &#x27;Ken&#x27;]
+   [&#x27;Ada&#x27;, &#x27;Ken&#x27;, &#x27;Mia&#x27;, &#x27;Sam&#x27;]
+   [&#x27;Sam&#x27;]
 
-The tuple line ends in:
-TypeError: &#x27;tuple&#x27; object does not support item assignment
-The word is tuple: a tuple cannot be changed.
+3. [&#x27;Mia&#x27;]. t - m is what Tuesday has and Monday has not. &amp; and |
+   give the same answer either way round; - does not.
 
-Pick a list when values repeat, keep their order and change. Pick a set to drop repeats or to ask &quot;is it in?&quot; quickly. Pick a tuple for a few values that belong together and stay fixed.</pre></details>
+4. stats.py:
+
+   def stats(nums):
+       return len(nums), sum(nums)
+
+   count, total = stats([3, 5, 2, 8, 4])
+   print(count, total)
+
+   5 22
+
+   With three names the program stops with
+   ValueError: not enough values to unpack (expected 3, got 2)
+   The tuple has two values, and unpacking needs one for each name.
+
+5. The first works: a tuple of numbers cannot change, so it can be a
+   key. The second stops with
+   TypeError: cannot use &#x27;list&#x27; as a dict key (unhashable type: &#x27;list&#x27;)
+   A list can change, and a changed key would lead to the wrong place.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which holds no repeats, a list or a set?</p><details><summary>show answer</summary><p>A set.</p></details></div>
-<div class="quiz"><p>Can a tuple be changed once made?</p><details><summary>show answer</summary><p>No. Make a new one instead.</p></details></div>
-<div class="quiz"><p>How many values are in <code>set([&quot;a&quot;, &quot;a&quot;])</code>?</p><details><summary>show answer</summary><p>One.</p></details></div>
+<div class="quiz"><p>In Python, <code>a = {&quot;tea&quot;, &quot;milk&quot;}</code> and <code>b = {&quot;milk&quot;, &quot;juice&quot;}</code>. What are <code>a &amp; b</code>, <code>a | b</code> and <code>a - b</code>?</p><details><summary>show answer</summary><p><code>a &amp; b</code> is {&quot;milk&quot;}, the values in both. <code>a | b</code> is tea, milk and juice, every value in either, each held once. <code>a - b</code> is {&quot;tea&quot;}, what <code>a</code> has and <code>b</code> has not.</p></details></div>
+<div class="quiz"><p>Why can a Python tuple such as (1, 2) be a dictionary key when the list [1, 2] cannot?</p><details><summary>show answer</summary><p>A dictionary finds a pair from its key&#x27;s content, so a key must never change. A tuple is fixed when it is made. A list can be changed afterwards, and the changed key would lead to the wrong place, so Python refuses it.</p></details></div>
+<div class="quiz"><p>A Python program prints a set of three words, and the order differs each time the program runs. Is that a fault, and what do you do when the order matters?</p><details><summary>show answer</summary><p>It is not a fault. A set promises which values it holds and nothing about order: the places come from the hashes of the values, which differ between runs for strings. Print <code>sorted(the_set)</code> to get a list in a fixed order.</p></details></div>
+<div class="quiz"><p>In Python, <code>t = ([&quot;tea&quot;], 2)</code>. Does <code>t[0].append(&quot;milk&quot;)</code> work, when a tuple cannot be changed?</p><details><summary>show answer</summary><p>It works. The tuple fixes which objects it points at, and it still points at the same list. The list itself is a mutable object and can grow. <code>t[0] = [&quot;milk&quot;]</code> would fail, because that would change the tuple.</p></details></div>
+<div class="quiz"><p>A Python function ends with <code>return low, high</code>. How many values does it return, and how does the caller get two names from it?</p><details><summary>show answer</summary><p>It returns one value, a tuple that holds two. The caller unpacks it with two names on the left: <code>low, high = the_function(...)</code>. The number of names must equal the number of values in the tuple.</p></details></div>
+<div class="quiz"><p>In Python, what do <code>{}</code>, <code>set()</code>, <code>(3)</code> and <code>(3,)</code> each make?</p><details><summary>show answer</summary><p><code>{}</code> is an empty dictionary and <code>set()</code> is an empty set. <code>(3)</code> is the number 3 in brackets, and <code>(3,)</code> is a tuple of one value: the comma makes the tuple.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Expecting a set to keep its order. It does not, so wrap it in <code>sorted()</code> when you print.</li><li>Writing <code>{}</code> for an empty set. That is an empty dictionary; use <code>set()</code>.</li><li>Trying to change a tuple. Python stops with a <code>TypeError</code>; build a new tuple instead.</li></ul>
+<ul><li>Expecting a set to keep the order things went in, or to have places. It has neither, and <code>s[0]</code> is a TypeError. Use <code>sorted(s)</code> when you need an order.</li><li>Writing <code>{}</code> for an empty set. That is an empty dictionary, and <code>.add</code> on it fails. Write <code>set()</code>.</li><li>Using a list where the question is &quot;is it in?&quot; or &quot;what do these two share?&quot;. The list is walked each time and repeats creep in. Make sets and use <code>in</code>, <code>&amp;</code>, <code>|</code> and <code>-</code>.</li><li>Trying to change a tuple, as in <code>p[0] = 9</code>. Python stops with a TypeError. Build a new tuple, or use a list if the values must change.</li><li>Unpacking into the wrong number of names. Python stops with a ValueError that says how many values it expected and how many it got. Count the values the tuple holds.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A set holds each value once, has no order, and answers <code>in</code> with one look; <code>&amp;</code>, <code>|</code> and <code>-</code> compare two sets.</li><li>A tuple is a row of values that is fixed when made, so it can be a dictionary key and can go into a set.</li><li>A tuple fixes which objects it points at; a list inside it can still change.</li><li>A function returns several things as one tuple, and unpacking gives each part a name.</li><li>Choose by three questions: may a value repeat, does the order matter, must it change?</li></ul>
 <h2 id="next">next</h2>
-<p>Next: recursion, a function that calls itself.</p><button class="finish" data-id="data-structures" data-after="proj-temps"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: stacks and queues, two ways to use a row of values where the only thing that matters is which one comes out first.</p><button class="finish" data-id="data-structures" data-after="proj-temps"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

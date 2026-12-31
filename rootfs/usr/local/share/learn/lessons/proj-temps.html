@@ -2,56 +2,132 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: the weather table</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Project: the weather table</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A name made inside a function: local or global? <span class="from">· A name lives in a place</span></p><details><summary>show answer</summary><p>Local.</p></details></div><div class="quiz"><p>What does print(5 &gt; 2 and 1 &gt; 2) write? <span class="from">· Review: nothing new, all together</span></p><details><summary>show answer</summary><p>False</p></details></div><div class="quiz"><p>What does total = k do in a loop, where total += k was meant? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>It replaces the total each turn, so only the last value is left.</p></details></div><h2 id="idea">idea</h2>
-<p>There is nothing new here. You build one small program from tools you have: a function with a parameter, a <code>return</code>, and names that stay inside.</p>
-<p>The program prints a table of temperatures: each in Celsius and in Fahrenheit, with a word for how it feels.</p>
-<p>Build it in three pieces and run after each one.</p>
-<ol><li><code>to_f(c)</code>: takes Celsius and returns Fahrenheit.</li><li><code>feel(c)</code>: takes Celsius and returns <code>&quot;cold&quot;</code>, <code>&quot;mild&quot;</code> or <code>&quot;hot&quot;</code>.</li><li>The loop at the bottom: for each Celsius in a list, call both functions and print one line.</li></ol>
-<p>Three ideas work together. The parameter <code>c</code> exists only inside its function, so the <code>c</code> of the loop and the <code>c</code> of <code>to_f</code> never meet. A <code>return</code> hands a value back, so the call <code>to_f(c)</code> stands for its answer in the print. A function that returns early, like <code>feel</code>, ends at the first <code>return</code> it reaches, so its <code>if</code> lines need no <code>else</code>.</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: the weather table</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python file has <code>total = 100</code> at the top. A function&#x27;s body says <code>total = 0</code> and then adds to it. After the function is called, what does the top-level <code>total</code> hold, and why? <span class="from">· A name lives in a place</span></p><details><summary>show answer</summary><p>100. An assignment inside a function makes a local name in that call&#x27;s own table. It has the same spelling as the global name and is a different name. The local one is thrown away when the call ends.</p></details></div><div class="quiz"><p>In Python, <code>a = [3, 1, 2]</code>, then <code>b = a</code>, then <code>b.sort()</code>. What does <code>print(a)</code> write, and which two rules explain it? <span class="from">· Review: nothing new, all together</span></p><details><summary>show answer</summary><p>[1, 2, 3]. <code>b = a</code> makes a second name for the same list; it copies nothing. <code>.sort()</code> changes the list in place. So the one list is sorted, and both names show it.</p></details></div><div class="quiz"><p>What does Neovim do when you type :q with unsaved changes? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>It refuses with E37: No write since last change. Use :wq or :q!.</p></details></div><h2 id="idea">idea</h2>
+<p>This project uses what the last five lessons gave you: functions with parameters, <code>return</code>, and names that stay inside. The program prints a table of a week&#x27;s temperatures, each in Celsius and in Fahrenheit with a word for how it feels, and a short summary under it.</p>
+<p>You could write it as one loop with everything inside. The lesson of the project is why you should not, and how to cut a program into functions instead.</p>
+<p>Give each function one job that can be said in one sentence, and have it return its answer.</p>
+<ul><li><code>to_f(c)</code> takes a temperature in Celsius and returns it in Fahrenheit.</li><li><code>feel(c)</code> takes a temperature in Celsius and returns <code>&quot;cold&quot;</code>, <code>&quot;mild&quot;</code> or <code>&quot;hot&quot;</code>.</li><li><code>average(temps)</code> takes some numbers and returns their average.</li></ul>
+<p>None of the three prints. None of them knows about the week, the table or each other. They take values in and hand one value back. That is what lets you check each one alone, with one call and one look at the answer, before the others exist.</p>
+<p>The printing happens in one place, at the bottom of the file: a loop over the data that calls the functions and builds each row. The data is a dictionary from the day to its temperature, because each number belongs to a name.</p>
+<p>A table needs columns that line up, and averages have long tails of digits. One new piece of f-string writing handles both.</p>
+<p class="term"><dfn>format spec</dfn> a note after a colon inside the braces of an f-string that says how to write the value. <code>{c:&gt;4}</code> writes c right-aligned in a space 4 characters wide. <code>{x:.1f}</code> writes the number x with one digit after the point. <code>{x:&gt;6.1f}</code> does both.</p>
+<p>Build the program in pieces, and run after each piece. With functions this is easier than before: a piece is one function and one line that tries it.</p>
 <h2 id="example">example</h2>
-<p>One function converts, one line uses its answer:</p>
+<p>The first function, tried alone. In <code>~/code/python</code>, start <code>temps.py</code> with these lines and run it:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def to_f(c):
     return c * 9 / 5 + 32
 
-print(to_f(100))</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>212.0</pre></figure>
+
+print(to_f(100))
+print(to_f(0))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>212.0
+32.0</pre></figure>
+<p>Water boils at 212 and freezes at 32, so the function is right at two known points. The answers have a point because <code>/</code> always gives a float.</p>
+<p>Now the average, and the case that surprises. Add <code>average</code> under <code>to_f</code>, replace the two prints, and guess the first line:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def average(temps):
+    return sum(temps) / len(temps)
+
+
+temps = [18, 21, 9, 25, 30, 14, 11]
+print(average(temps))
+print(f&quot;{average(temps):.1f}&quot;)
+print(f&quot;[{7:&gt;4}] [{to_f(7):&gt;6.1f}]&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>18.285714285714285
+18.3
+[   7] [  44.6]</pre></figure>
+<p>128 divided by 7 has no end, and Python shows as many digits as its floats hold. The format spec <code>.1f</code> writes it rounded to one digit. It changes only what is written: the value that <code>average</code> returned is as long as before. The last line shows the alignment: 7 at the right edge of 4 characters, and 44.6 at the right edge of 6. The square brackets are there only to make the edges visible.</p>
+<h2 id="deeper">deeper</h2>
+<p>The finished program has two layers. The functions at the top know nothing and can be used anywhere. The lines at the bottom know the data and the layout, and call the functions:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> week (dictionary)    &quot;Mon&quot;: 18, &quot;Tue&quot;: 21, ...
+        |
+        v
+ for day, c in week.items():        one row for each pair
+        |
+        |-- to_f(c)  -----&gt; 64.4    c goes in, a float comes back
+        |-- feel(c)  -----&gt; &quot;mild&quot;  c goes in, a string comes back
+        v
+ print(f&quot;{day} {c:&gt;4} {...:&gt;6.1f}  {...}&quot;)    the only print in a row
+
+ average(week.values()) --&gt; 18.28...          used once, after the loop</pre></figure>
+<p>Three ideas from the earlier lessons carry it.</p>
+<p>Scope keeps the names apart. The loop has a global name <code>c</code>, and <code>to_f</code> and <code>feel</code> each have a parameter <code>c</code>. During <code>to_f(c)</code> the local <code>c</code> and the global <code>c</code> point at the same number, and they are still two names in two tables. You could rename the parameter to <code>celsius</code> in <code>to_f</code> alone and nothing else would change.</p>
+<p><code>return</code> ends the call, which shapes <code>feel</code>. Its first <code>if</code> returns for the cold case, so the lines below it run only when the temperature is 10 or more. The second returns for the hot case. The last line needs no <code>if</code> and no <code>else</code>: it is reached only when both tests were false. The order of the tests is part of the logic.</p>
+<p>Because the functions return and do not print, their answers can be used in more than one way. <code>feel(c)</code> fills a column of the table, and the same call sits in the <code>if</code> part of a comprehension that lists the hot days. <code>week.get</code> serves as the <code>key=</code> that finds the warmest day. A function that printed its answer could do none of that.</p>
+<p>Edges are where functions go wrong, so try them on purpose. <code>feel(10)</code> is <code>&quot;mild&quot;</code>, because 10 is not less than 10. <code>feel(24)</code> is <code>&quot;mild&quot;</code> and <code>feel(25)</code> is <code>&quot;hot&quot;</code>. <code>average([])</code> divides by <code>len</code> of nothing and stops with a ZeroDivisionError: a function is correct only for the arguments it was written for, and it is worth knowing where that ends.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim temps.py</code>, press Enter, then <code>i</code>.</p>
-<p>Piece 1: write <code>to_f</code> as in the example, and <code>print(to_f(100))</code> at the left edge. Press Esc, type <code>:wq</code>, press Enter. Run <code>python3 temps.py</code>: <code>212.0</code>.</p>
-<p>Piece 2: above the print, write <code>feel(c)</code>: under 10 is cold, over 24 is hot, anything else is mild. Change the last line to <code>print(feel(100))</code>. Run it: <code>hot</code>.</p>
-<p>Piece 3: replace the print line with a loop over <code>[0, 18, 30]</code> that prints each Celsius, its Fahrenheit and its feel on one line.</p>
-<p>Then predict: what does <code>feel(10)</code> give, since 10 is neither under 10 nor over 24?</p>
-<details class="hint"><summary>show hint</summary><pre>Each return sits on its own line, indented under its if. The final return &quot;mild&quot; is indented once, not twice, so it runs when neither if did.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>temps.py:
+<p>Work in <code>~/code/python</code>, in <code>temps.py</code>. Run <code>python3 temps.py</code> after every piece. Piece 3 needs this dictionary of a week; inside brackets, a line may go on to the next line:</p>
+<figure class="code"><figcaption>python</figcaption><pre>week = {&quot;Mon&quot;: 18, &quot;Tue&quot;: 21, &quot;Wed&quot;: 9, &quot;Thu&quot;: 25,
+        &quot;Fri&quot;: 30, &quot;Sat&quot;: 14, &quot;Sun&quot;: 11}</pre></figure>
+<ol><li>Piece 1. Write <code>to_f</code> as in the example and try it with 100 and 0.</li><li>Piece 2. Under it, write <code>feel(c)</code>: under 10 is cold, over 24 is hot, anything else is mild. Predict <code>feel(9)</code>, <code>feel(10)</code>, <code>feel(24)</code> and <code>feel(25)</code>, then print all four on one line.</li><li>Piece 3. Add <code>average</code> as in the example. Remove the trial prints. Make the dictionary <code>week</code> as above. Then loop over its pairs and print one row for each day: the day, the Celsius in 4 characters, the Fahrenheit in 6 with one digit after the point, two spaces, and the feel.</li><li>Piece 4, the summary. Print the average of the week with one digit, the warmest day, and the list of hot days.</li><li>Predict, then change one thing: in <code>to_f</code>, write <code>print</code> in place of <code>return</code>. What is printed before Python stops, and what does the last line of the traceback say? Put <code>return</code> back.</li><li>Predict: Monday was a frosty -3. Change the value and say what the first row looks like. Does the column still line up?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The row is one f-string:
+f&quot;{day} {c:&gt;4} {to_f(c):&gt;6.1f}  {feel(c)}&quot;
+The warmest day is max with key=week.get, as in the lesson on
+sorting. The hot days are a comprehension over week.items() with
+feel(c) == &quot;hot&quot; as its if part.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>2. cold mild mild hot. 10 is not under 10, and 24 is not over 24,
+   so both fall through to the last return.
 
-def to_f(c):
-    return c * 9 / 5 + 32
+3 and 4. temps.py:
 
-
-def feel(c):
-    if c &lt; 10:
-        return &quot;cold&quot;
-    if c &gt; 24:
-        return &quot;hot&quot;
-    return &quot;mild&quot;
+   def to_f(c):
+       return c * 9 / 5 + 32
 
 
-for c in [0, 18, 30]:
-    print(c, to_f(c), feel(c))
+   def feel(c):
+       if c &lt; 10:
+           return &quot;cold&quot;
+       if c &gt; 24:
+           return &quot;hot&quot;
+       return &quot;mild&quot;
 
-It prints:
-0 32.0 cold
-18 64.4 mild
-30 86.0 hot
 
-feel(10) is mild: both conditions are false.</pre></details>
+   def average(temps):
+       return sum(temps) / len(temps)
+
+
+   week = {&quot;Mon&quot;: 18, &quot;Tue&quot;: 21, &quot;Wed&quot;: 9, &quot;Thu&quot;: 25,
+           &quot;Fri&quot;: 30, &quot;Sat&quot;: 14, &quot;Sun&quot;: 11}
+
+   for day, c in week.items():
+       print(f&quot;{day} {c:&gt;4} {to_f(c):&gt;6.1f}  {feel(c)}&quot;)
+
+   print(f&quot;average {average(week.values()):.1f}&quot;)
+   print(&quot;warmest&quot;, max(week, key=week.get))
+   hot = [day for day, c in week.items() if feel(c) == &quot;hot&quot;]
+   print(&quot;hot days&quot;, hot)
+
+   Mon   18   64.4  mild
+   Tue   21   69.8  mild
+   Wed    9   48.2  cold
+   Thu   25   77.0  hot
+   Fri   30   86.0  hot
+   Sat   14   57.2  mild
+   Sun   11   51.8  mild
+   average 18.3
+   warmest Fri
+   hot days [&#x27;Thu&#x27;, &#x27;Fri&#x27;]
+
+5. It prints 64.4 alone on a line, from inside to_f, and stops:
+   TypeError: unsupported format string passed to
+   NoneType.__format__
+   (one line on the screen). The call became None, and None cannot
+   be written with .1f. The traceback points at the print of the
+   row, but the cause is the missing return in to_f.
+
+6. Mon   -3   26.6  cold
+   The minus sign takes one of the 4 characters, so the column
+   still ends at the same place.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does return do in feel?</p><details><summary>show answer</summary><p>It hands a value back and ends the function.</p></details></div>
-<div class="quiz"><p>Which name holds what the call hands in, the parameter or the argument?</p><details><summary>show answer</summary><p>The parameter.</p></details></div>
-<div class="quiz"><p>What does feel(18) give?</p><details><summary>show answer</summary><p>mild</p></details></div>
+<div class="quiz"><p>A Python program has a function <code>to_f(c)</code> and, at the top level, a loop <code>for c in temps:</code> that calls <code>to_f(c)</code>. Are the two names <code>c</code> the same name, and what would renaming the parameter change?</p><details><summary>show answer</summary><p>They are two names in two tables: the loop&#x27;s <code>c</code> is global, and the parameter <code>c</code> is local to each call. During a call they point at the same number. Renaming the parameter inside the function changes nothing for the rest of the file.</p></details></div>
+<div class="quiz"><p>A Python function has the body: <code>if c &lt; 10: return &quot;cold&quot;</code>, then <code>if c &gt; 24: return &quot;hot&quot;</code>, then <code>return &quot;mild&quot;</code>. Why does the last line need no <code>else</code>, and what does the function give for 10?</p><details><summary>show answer</summary><p><code>return</code> ends the call, so the last line is reached only when neither <code>if</code> returned, which is exactly the case in between. For 10 it gives &quot;mild&quot;: 10 is not less than 10 and not more than 24.</p></details></div>
+<div class="quiz"><p>In a Python f-string, what do <code>{n:&gt;5}</code> and <code>{x:.1f}</code> write for <code>n = 42</code> and <code>x = 3.14159</code>, and do they change the values?</p><details><summary>show answer</summary><p><code>{n:&gt;5}</code> writes 42 at the right edge of five characters, with three spaces in front. <code>{x:.1f}</code> writes 3.1. Both change only the text that is written; <code>n</code> and <code>x</code> hold what they held before.</p></details></div>
+<div class="quiz"><p>Why is a Python function that returns its answer easier to check than one that prints inside a larger program?</p><details><summary>show answer</summary><p>It can be called alone with a known argument, and the answer compared with what you expect, before the rest of the program exists. Its result can also be reused: stored, formatted, compared, or used as a <code>key=</code>.</p></details></div>
+<div class="quiz"><p>A Python function <code>average(temps)</code> returns <code>sum(temps) / len(temps)</code>. What happens for an empty list, and what does that say about testing a function?</p><details><summary>show answer</summary><p><code>len</code> is 0, so the division stops with a ZeroDivisionError. A function is correct for the arguments it was written for; trying the edge cases, such as nothing, one value, or the border of a condition, shows where that ends.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>print</code> instead of <code>return</code> inside <code>to_f</code>: the function prints the number itself and the table shows <code>None</code> in its place. Use <code>return</code>.</li><li>Forgetting the indent under <code>def</code>: Python stops with an IndentationError. Indent the body by four spaces.</li><li>Expecting the function to see the loop&#x27;s <code>c</code>: it only sees its own <code>c</code>, the argument handed in. Pass the value in the call.</li></ul>
+<ul><li>Writing <code>print</code> in a function whose answer the table needs. The number appears on a line of its own, and the row gets <code>None</code>. Return the value, and print only where the row is built.</li><li>Putting the whole program in one loop. It works once and cannot be checked in parts. Cut out each job that has a name into a function that returns.</li><li>Testing <code>feel</code> only with values from the middle. The mistakes sit at the borders. Try 9, 10, 24 and 25.</li><li>Rounding a value in order to print it. That changes the number for every later sum. Keep the full value, and use a format spec where it is written.</li><li>Expecting a function to see the loop&#x27;s variables because they have the same name. It sees its own parameters. Hand in what it needs.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Cut a program into functions with one job each that take arguments and return a value; print in one place.</li><li>Try each function alone, at its edges, as soon as it is written.</li><li>Parameters are local names: a <code>c</code> in a function and a <code>c</code> in the loop are apart.</li><li><code>{value:&gt;6.1f}</code> in an f-string sets the width and the digits of what is written, not of the value.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: sets and tuples, the other ways to hold data.</p><button class="finish" data-id="proj-temps" data-after="scope"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: sets and tuples, the two containers you have met in passing, each chosen for what it refuses to do.</p><button class="finish" data-id="proj-temps" data-after="scope"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

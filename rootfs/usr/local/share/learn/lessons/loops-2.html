@@ -2,58 +2,131 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Step through what happened</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 13 min</p><h1>Step through what happened</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many numbers does <code>range(5)</code> give? <span class="from">· Do it again, and again</span></p><details><summary>show answer</summary><p>5</p></details></div><div class="quiz"><p>What does <code>int(&quot;7&quot;) + 1</code> give? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p>8</p></details></div><div class="quiz"><p>Which user does the lights program run as, and why? <span class="from">· The lights follow the monitor</span></p><details><summary>show answer</summary><p>_lights, a user that may touch only the four lighting devices, so it cannot read key presses.</p></details></div><h2 id="idea">idea</h2>
-<p>A loop can build something as it goes. Make the variable before the loop, change it inside, and read it after.</p>
-<p class="term"><dfn>running total</dfn> a variable made before a loop, that each turn adds to.</p>
-<p><code>total = total + n</code> reads the old total, adds n, and puts the sum back under the same name. Python works out <code>total + n</code> first, a new number, and only then points <code>total</code> at it. The old number is forgotten. So one name walks through 0, 1, 3, 6, while n walks through 1, 2, 3.</p>
-<p><code>range(1, 4)</code> starts at 1 and stops before 4: it gives 1, 2 and 3. With two numbers, the first is where it starts.</p>
-<p>Printing the variable on every turn shows each step. That is how you understand a loop, or find what went wrong in one.</p>
-<p class="term"><dfn>while</dfn> a loop that repeats its block as long as its condition is true.</p>
-<p><code>while</code> checks its condition before each turn. Something inside must make it false in the end, here <code>count = count - 1</code>. If nothing does, it never stops; <code>Ctrl+C</code> stops it.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Step through what happened</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How many numbers does <code>range(5)</code> give? <span class="from">· Do it again, and again</span></p><details><summary>show answer</summary><p>5</p></details></div><div class="quiz"><p>What does <code>int(&quot;7&quot;) + 1</code> give? <span class="from">· Read the user&#x27;s answer</span></p><details><summary>show answer</summary><p>8</p></details></div><div class="quiz"><p>You edited /etc/default/grub and nothing changed at the next boot. What was missed? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>sudo update-grub, which writes the edit into GRUB&#x27;s real configuration.</p></details></div><h2 id="idea">idea</h2>
+<p>A <code>for</code> loop does the same work once for each value of a list. Each turn stands alone: the block prints a title, and the next turn knows nothing of it. That is not enough for the questions people really ask of a list. How many pages in the whole week? Which day was the longest? Those answers belong to no single value. Something must be carried from one turn to the next.</p>
+<p>A variable carries it. Make it before the loop, change it inside, and read it after.</p>
+<p class="term"><dfn>running total</dfn> a variable made before a loop that every turn adds to, so that after the loop it holds the sum.</p>
+<p>The line that does the work is <code>total = total + n</code>. It is an ordinary assignment, so the right side is worked out first: Python reads the old total, adds <code>n</code>, and gets a new number. Only then is the name <code>total</code> moved to that number. <code>total += n</code> is a shorter way to write the same line.</p>
+<p>The same shape answers three kinds of question. A sum starts at 0 and adds each value. A count starts at 0 and adds 1 when an <code>if</code> says yes. A biggest-so-far starts as the first value and is replaced when a bigger one comes.</p>
+<p>To understand a loop, or to find what is wrong in one, print the variables on every turn and read the lines as a table.</p>
+<p class="term"><dfn>trace</dfn> the list of what each variable holds after each turn of a loop, written by print or by hand.</p>
+<p><code>for</code> suits a list, where the number of turns is known. Some loops must go on until something becomes true: until the book is finished, until the savings are enough.</p>
+<p class="term"><dfn>while</dfn> a loop that checks a condition, runs its block if it is true, and then checks again; it ends when the condition is false.</p>
+<p>Something in the block must change what the condition asks about. If nothing does, the loop never ends, and <code>Ctrl+C</code> stops the program.</p>
+<p class="term"><dfn>break</dfn> a line inside a loop that leaves the loop at once; the program goes on after the loop.</p>
+<p>Last, <code>range</code> takes a start as well. <code>range(1, 4)</code> gives 1, 2 and 3: it begins at the first number and stops before the second.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, write <code>grow.py</code>: a total that grows on each turn, then a count that falls.</p>
-<figure class="code"><figcaption>python</figcaption><pre>total = 0
-for n in range(1, 4):
-    total = total + n
-    print(n, total)
-print(&quot;total&quot;, total)
-count = 3
-while count &gt; 0:
-    print(count)
-    count = count - 1</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 grow.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>1 1
-2 3
-3 6
-total 6
-3
-2
-1</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, guess which numbers <code>python3 -c &#x27;for n in range(2, 5): print(n)&#x27;</code> prints. Write them down, then run it.</p>
-<p>Then write <code>sum.py</code> in <code>~/code/python</code>. Make <code>total = 0</code>. Write a <code>for</code> loop over <code>range(1, 6)</code> that adds each number to <code>total</code> and prints the number and the running total. After the loop, not indented, print the word <code>total</code> and the total. Run it and read the five steps.</p>
-<p>Last, find the bug. Move <code>total = 0</code> inside the loop, as its first line. Guess the six lines, then run it. Why is the last total 5? Put the line back.</p>
-<details class="hint"><summary>show hint</summary><pre>Inside the loop: total = total + n, then print(n, total). After it, at the left edge: print(&quot;total&quot;, total).</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The first command prints 2, 3 and 4.
-
-sum.py:
-
+<p>The pages you read on five days. In <code>~/code/python</code>, write <code>grow.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>pages = [12, 30, 0, 25, 8]
 total = 0
-for n in range(1, 6):
+for n in pages:
     total = total + n
     print(n, total)
-print(&quot;total&quot;, total)
+print(&quot;total&quot;, total)</pre></figure>
+<p>Before you run it, write the five lines of the trace on paper. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 grow.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>12 12
+30 42
+0 42
+25 67
+8 75
+total 75</pre></figure>
+<p>The left column is <code>n</code>, a new value each turn. The right column is <code>total</code>, which keeps what it had and grows. On the third turn <code>n</code> is 0, so the total stays at 42. The last line has no indent, so it runs once, after the loop.</p>
+<p>Now a loop that does not know its number of turns. A book has 100 pages left, and you read 40 a day. Write <code>finish.py</code>, and guess the last line of the trace before you run it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>left = 100
+days = 0
+while left &gt; 0:
+    left = left - 40
+    days = days + 1
+    print(days, left)
+print(&quot;days&quot;, days)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>1 60
+2 20
+3 -20
+days 3</pre></figure>
+<p>Three days is right. The surprise is <code>-20</code>: the loop ran a turn that took <code>left</code> below zero. <code>while</code> asks its question only before a turn. At the start of the third turn <code>left</code> was 20, which is more than 0, so the whole block ran. Nothing watches the condition in the middle of a block.</p>
+<h2 id="deeper">deeper</h2>
+<p>A loop is easier to follow as a table than as code. Each row is one turn; each column is one name. This is <code>grow.py</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> turn    n    total before    total = total + n    total after
+ ----   --    ------------    -----------------    -----------
+   1    12          0              0 + 12               12
+   2    30         12             12 + 30               42
+   3     0         42             42 + 0                42
+   4    25         42             42 + 25               67
+   5     8         67             67 + 8                75
+                                      after the loop:   75</pre></figure>
+<p>Read one row from left to right and you see the rule from the lesson on variables at work: the right side is worked out with the old value, and then the name is moved. <code>total</code> is never two numbers at once.</p>
+<p>The table also shows why the start matters. Put <code>total = 0</code> inside the block and every row begins from 0, so the last row is all that is left.</p>
+<p>Two facts follow from <code>for</code> being an assignment that is done again each turn. First, the name after <code>for</code> is still there when the loop ends, holding the last value: after <code>grow.py</code>, <code>print(n)</code> writes 8. Second, a loop over an empty list runs no turn at all. The block is skipped, <code>total</code> stays 0, and <code>n</code> is never made, so <code>print(n)</code> then stops with a NameError.</p>
+<p>Python has these loops built in for the common cases: <code>sum(pages)</code> is 75, <code>max(pages)</code> is 30, <code>min(pages)</code> is 0, and <code>len(pages)</code> is 5. Each one walks the list once, as your loop does. Use them when they fit. You still need your own loop when the question has a condition in it, such as the total of the days over 10 pages.</p>
+<p><code>break</code> ends a loop from the inside. A <code>for</code> loop over <code>[3, 5, 2, 8, 4]</code> whose block says <code>if n &gt; 7: break</code> never reaches the 4.</p>
+<p>A loop that never ends is not broken hardware. Python is doing what the lines say, very fast. <code>Ctrl+C</code> makes Python stop where it is, and the last line it prints is <code>KeyboardInterrupt</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>The distances of five walks, in kilometres: 3, 5, 2, 8 and 4.</p>
+<ol><li>Predict first: which numbers does <code>python3 -c &#x27;for n in range(2, 5): print(n)&#x27;</code> print? Run it.</li><li>In <code>~/code/python</code>, write <code>sum.py</code>. Put the five distances in a list <code>km</code>. With one loop, work out three things: the total, how many walks were longer than 4 km, and the longest walk. Print all four names on every turn, then the three answers after the loop. Before you run it, fill in the trace on paper.</li><li>Predict, then change one thing: move <code>total = 0</code> inside the loop, as its first line. What does the last line say now, and why? Put it back.</li><li>You save 15 a week and want 50. Write a <code>while</code> loop that counts the weeks. Predict both numbers it ends with: the weeks, and the money saved.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Three variables before the loop: total = 0, long_days = 0 and
+longest = km[0]. The count needs an if inside the loop. The longest
+needs another if: when n is bigger than longest, n becomes the longest.
+For step 4, the condition is saved &lt; 50.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2, 3 and 4. The range starts at 2 and stops before 5.
 
-It prints 1 1, 2 3, 3 6, 4 10, 5 15, then total 15. range(1, 6) gives 1 to 5, because the end is left out.
+2. sum.py:
 
-With total = 0 inside the loop, each turn wipes the sum, so each total is just n: 1 1, 2 2, 3 3, 4 4, 5 5, total 5.</pre></details>
+   km = [3, 5, 2, 8, 4]
+   total = 0
+   long_days = 0
+   longest = km[0]
+   for n in km:
+       total += n
+       if n &gt; 4:
+           long_days += 1
+       if n &gt; longest:
+           longest = n
+       print(n, total, long_days, longest)
+   print(&quot;total&quot;, total)
+   print(&quot;long days&quot;, long_days)
+   print(&quot;longest&quot;, longest)
+
+   3 3 0 3
+   5 8 1 5
+   2 10 1 5
+   8 18 2 8
+   4 22 2 8
+   total 22
+   long days 2
+   longest 8
+
+   The count moves only on the turns where the if says yes. The
+   longest starts as the first walk, not as 0, so it is always a
+   value that is really in the list.
+
+3. total 4. Each turn puts 0 in total and then adds one walk, so
+   total only ever holds the walk of that turn. The last walk is 4.
+
+4. saved = 0
+   weeks = 0
+   while saved &lt; 50:
+       saved += 15
+       weeks += 1
+   print(weeks, saved)
+
+   4 60
+
+   After three weeks saved is 45, which is still under 50, so a
+   fourth turn runs. The loop ends at 60, not at 50: the condition
+   is asked only before each turn.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which numbers does <code>range(2, 5)</code> give?</p><details><summary>show answer</summary><p>2, 3, 4</p></details></div>
-<div class="quiz"><p>Where is a running total made, before the loop or inside it?</p><details><summary>show answer</summary><p>Before the loop.</p></details></div>
-<div class="quiz"><p>Which keys stop a loop that never ends?</p><details><summary>show answer</summary><p><code>Ctrl+C</code></p></details></div>
+<div class="quiz"><p>In Python, a loop adds each number of a list to <code>total</code>, but the line <code>total = 0</code> is inside the loop. What does <code>total</code> hold after the loop, and why?</p><details><summary>show answer</summary><p>Only the last number of the list. Every turn first puts 0 back in <code>total</code>, so what the turns before had added is thrown away. The start value belongs before the loop.</p></details></div>
+<div class="quiz"><p>In Python, <code>left = 20</code>, then <code>while left &gt; 0:</code> with the block <code>left = left - 40</code>. How many turns run, and what does <code>left</code> hold at the end?</p><details><summary>show answer</summary><p>One turn, and it holds -20. The condition is checked only before a turn; 20 &gt; 0 is true, so the whole block runs and takes 40 away. Then -20 &gt; 0 is false and the loop ends.</p></details></div>
+<div class="quiz"><p>Which numbers does Python&#x27;s <code>range(3, 6)</code> give?</p><details><summary>show answer</summary><p>3, 4 and 5. It starts at the first number and stops before the second.</p></details></div>
+<div class="quiz"><p>A Python loop finds the biggest number in a list by keeping a variable <code>top</code> and replacing it when a bigger number comes. Why is <code>top = 0</code> a poor start when the list may hold negative numbers?</p><details><summary>show answer</summary><p>For a list such as [-5, -2, -9] no value is bigger than 0, so <code>top</code> stays 0, a number that is not in the list. Start with the first value of the list instead.</p></details></div>
+<div class="quiz"><p>After the Python loop <code>for n in [4, 7, 9]:</code> has ended, what does <code>print(n)</code> write, and why does the name still exist?</p><details><summary>show answer</summary><p>9. Each turn of a <code>for</code> loop is an assignment to <code>n</code>, and nothing takes the name away when the loop ends, so it keeps the last value.</p></details></div>
+<div class="quiz"><p>A Python <code>while</code> loop prints the same number for ever. What is the usual cause, and how do you stop the program?</p><details><summary>show answer</summary><p>Nothing in the block changes what the condition asks about, so the condition stays true. <code>Ctrl+C</code> stops the program; then add the line that changes the variable.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Making the total inside the loop. It starts again from 0 on every turn; make it before.</li><li>Expecting <code>range(1, 6)</code> to reach 6. It stops before it.</li><li>A <code>while</code> whose condition never turns false. It runs until you press <code>Ctrl+C</code>; make sure something in the block changes the condition.</li></ul>
+<ul><li>Making the running total inside the loop. It starts again on every turn, and only the last value survives. Make it once, before the loop.</li><li>Forgetting to change the variable a <code>while</code> asks about. The condition stays true and the loop never ends. Check that some line in the block moves it towards false.</li><li>Expecting <code>while</code> to stop the moment its condition turns false. It checks only before each turn, so the block always finishes. If the last step must not overshoot, test inside the block with <code>if</code>.</li><li>Starting a biggest-so-far at 0. With only negative values the answer comes out as 0, which was never in the list. Start with the first value.</li><li>Expecting <code>range(1, 6)</code> to reach 6. It stops before its second number.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A value that must outlive one turn lives in a variable made before the loop and changed inside it.</li><li><code>total = total + n</code> works out the right side with the old value first, then moves the name; <code>total += n</code> is the same.</li><li>A trace, one row a turn, shows what a loop really does; print the variables to get one.</li><li><code>for</code> runs once for each value; <code>while</code> runs for as long as a condition holds, and checks it only before each turn.</li><li><code>sum</code>, <code>max</code>, <code>min</code> and <code>len</code> are these loops ready made.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, the dictionary, which finds a value by its name instead of its place.</p><button class="finish" data-id="loops-2" data-after="loops"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the dictionary, which finds a value by a name you choose instead of by its place, and which the counting loop of this lesson will fill.</p><button class="finish" data-id="loops-2" data-after="loops"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

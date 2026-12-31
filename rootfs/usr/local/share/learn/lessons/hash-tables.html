@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>How a dictionary finds a key at once</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>How a dictionary finds a key at once</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is the difference between a stack and a queue, and which of the two does an undo key need? <span class="from">· Stacks and queues: order in, order out</span></p><details><summary>show answer</summary><p>A stack hands back the newest thing first (last in, first out). A queue hands back the oldest first (first in, first out). Undo needs a stack, because the change made last is the one to take back first.</p></details></div><div class="quiz"><p>A Python traceback ends with <code>IndexError: list index out of range</code>. The line it points at is <code>print(names[n])</code> inside a function, and that line is written correctly. Where do you look next, and why? <span class="from">· An error is read from its last line</span></p><details><summary>show answer</summary><p>One block up, at the call. The failing line only used a value it was given, here an <code>n</code> that is too large. The waiting calls are printed so that you can follow a bad value back to where it came from.</p></details></div><div class="quiz"><p>A Python program&#x27;s first line is <code>print(book)</code> and its second is <code>book = &quot;Emma&quot;</code>. What happens, and why? <span class="from">· A name for a value</span></p><details><summary>show answer</summary><p>It stops on line 1 with a NameError. Python runs from the top, and a name exists only after its assignment has run.</p></details></div><h2 id="idea">idea</h2>
+<p>Ask a list <code>&quot;Emma&quot; in titles</code> and Python compares the word with each value in turn. With a million titles that can be a million comparisons. Ask a dictionary or a set the same thing and the answer comes after about one comparison, whatever the size. The lesson on dictionaries said how in two lines: the key is turned into a number, and the number says where to look. This lesson opens the machine. The trick is that nothing is searched. The place is worked out from the key itself, in three steps.</p>
+<p>First, the key becomes a whole number. Python&#x27;s own function for this is <code>hash</code>: <code>hash(42)</code> is 42, and <code>hash(&quot;Emma&quot;)</code> is a number of about nineteen digits. Second, that number is cut down to the size of the table with <code>%</code>, the sign for what is left over after a division. A table of 8 places uses <code>hash(key) % 8</code>, which is always 0 to 7. Third, Python looks at that one place and compares the key it finds there with yours, using <code>==</code>.</p>
+<p class="term"><dfn>hash</dfn> a whole number worked out from a value&#x27;s content. During one run of a program, the same value always gives the same hash, and two values that are equal give the same hash.</p>
+<p class="term"><dfn>hash table</dfn> a row of places, with a rule that sends every key to one place: its hash, cut down to the size of the row. Dictionaries and sets are hash tables.</p>
+<p class="term"><dfn>bucket</dfn> one place of a hash table, and what is kept there.</p>
+<p class="term"><dfn>collision</dfn> two different keys that are sent to the same bucket. It is normal and it is handled: the table keeps both, and tells them apart by comparing with ==.</p>
+<p>Two things about <code>hash</code> surprise people. The hash of a string is different every time Python starts, on purpose, so that nobody can prepare a set of keys that all fall into one bucket and slow a program down. And a hash is not a secret code for the value: many values share each hash, and a table only uses it to choose a place.</p>
+<h2 id="example">example</h2>
+<p>First the numbers themselves. Run this line twice:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(hash(42), hash(&quot;Emma&quot;) == hash(&quot;Emma&quot;), hash(&quot;Emma&quot;))&#x27;
+python3 -c &#x27;print(hash(42), hash(&quot;Emma&quot;) == hash(&quot;Emma&quot;), hash(&quot;Emma&quot;))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>42 True -8520938145822428694
+42 True -4013490750106303446</pre></figure>
+<p>Your long numbers will differ from these and from each other. Inside one run the two hashes of <code>&quot;Emma&quot;</code> are equal, which is all a table needs: a dictionary lives and dies within one run.</p>
+<p>Now build a small table by hand. To get the same output on every PC it uses its own simple hash: the sum of the numbers of the characters. <code>ord(ch)</code> gives the number that stands for one character. In <code>~/code/python</code>, write <code>table.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def simple_hash(word):
+    total = 0
+    for ch in word:
+        total += ord(ch)
+    return total
+
+
+table = [[] for n in range(8)]
+
+
+def put(key, value):
+    place = simple_hash(key) % len(table)
+    for pair in table[place]:
+        if pair[0] == key:
+            pair[1] = value
+            return
+    table[place].append([key, value])
+
+
+def get(key):
+    place = simple_hash(key) % len(table)
+    for pair in table[place]:
+        if pair[0] == key:
+            return pair[1]
+    return None
+
+
+for word in [&quot;tea&quot;, &quot;milk&quot;, &quot;juice&quot;, &quot;eat&quot;]:
+    put(word, len(word))
+    print(word, simple_hash(word), simple_hash(word) % len(table))
+
+put(&quot;tea&quot;, 99)
+print(get(&quot;eat&quot;), get(&quot;tea&quot;), get(&quot;water&quot;))
+for place in range(len(table)):
+    print(place, table[place])</pre></figure>
+<p>Guess what the line with three answers prints. Then:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 table.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>tea 314 2
+milk 429 5
+juice 528 0
+eat 314 2
+3 99 None
+0 [[&#x27;juice&#x27;, 5]]
+1 []
+2 [[&#x27;tea&#x27;, 99], [&#x27;eat&#x27;, 3]]
+3 []
+4 []
+5 [[&#x27;milk&#x27;, 4]]
+6 []
+7 []</pre></figure>
+<p>The table is a list of eight buckets, each a list of pairs. <code>put</code> works out the place and looks only in that bucket. If the key is there, the value is replaced, which is why <code>put(&quot;tea&quot;, 99)</code> did not add a second tea. If not, the pair is added. <code>get</code> works out the same place and compares only the keys in that bucket.</p>
+<p><code>tea</code> and <code>eat</code> collided: the same letters give the same sum. Both sit in bucket 2, and <code>==</code> tells them apart. <code>get(&quot;water&quot;)</code> looked in one bucket, found no such key and gave <code>None</code>. It never saw juice or milk.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow one lookup:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> get(&quot;eat&quot;)
+
+ &quot;eat&quot; --&gt; simple_hash --&gt; 314 --&gt; 314 % 8 --&gt; place 2
+
+  place   bucket
+    0     [&#x27;juice&#x27;, 5]
+    1
+    2     [&#x27;tea&#x27;, 99]  [&#x27;eat&#x27;, 3]    &quot;eat&quot; == &quot;tea&quot;?  no
+    3                                &quot;eat&quot; == &quot;eat&quot;?  yes: 3
+    4
+    5     [&#x27;milk&#x27;, 4]
+    6
+    7</pre></figure>
+<p>The work is one sum and as many comparisons as the bucket is long. So the table is fast only while the buckets stay short, and Python makes sure they do. It keeps at least a third of the places empty. When a dictionary fills past that, Python makes a bigger table and puts every key in again. The places change, because the hash is cut to a new size. Speed is paid for with memory: on this PC a set of 1000 numbers takes about four times the memory of a list of them.</p>
+<p>Python&#x27;s own table differs from yours in two ways. Its hash for strings mixes every character with its position, so <code>tea</code> and <code>eat</code> get different numbers; a good hash spreads keys evenly. And a bucket holds one pair, not a list. On a collision Python tries another place in the same table, chosen by a fixed rule from the hash, until it finds the key or an empty place.</p>
+<p>The rules you met earlier now have reasons. A key is stored at the place its content gave when it went in. If the content changed afterwards, a lookup would work out another place and miss the pair. So Python gives no hash to things that can change: <code>hash([1, 2])</code> stops with <code>TypeError: unhashable type: &#x27;list&#x27;</code>. A tuple has a hash only if everything in it has.</p>
+<p>Equal values must have equal hashes, or <code>==</code> would never be asked. <code>1</code>, <code>1.0</code> and <code>True</code> are equal, and all hash to 1. So <code>{1: &quot;a&quot;, 1.0: &quot;b&quot;, True: &quot;c&quot;}</code> is one pair, <code>{1: &#x27;c&#x27;}</code>: each later key found the first one and replaced its value.</p>
+<p>What a hash table cannot do: it finds only an exact key. It cannot give the keys in order or the key nearest to another. For those you sort, as an earlier lesson showed.</p>
+<h2 id="exercise">exercise</h2>
+<p>Use <code>table.py</code> from the example.</p>
+<ol><li>Predict first: you run <code>python3 -c &#x27;print(hash(&quot;tea&quot;) == hash(&quot;tea&quot;), hash(7))&#x27;</code> two times. Are the two lines the same? And two runs of <code>python3 -c &#x27;print(hash(&quot;tea&quot;))&#x27;</code>?</li><li>Predict, then try: add <code>&quot;ate&quot;</code> and <code>&quot;cat&quot;</code> to the list of words in <code>table.py</code>. Which bucket does <code>ate</code> go to, and why can you know without adding up? <code>cat</code> has the hash 312: which bucket is that?</li><li>Predict, then change one thing: make the table 16 buckets long. Do <code>juice</code> and <code>cat</code> still share a bucket? Do <code>tea</code>, <code>eat</code> and <code>ate</code>?</li><li>Measure. Run the four lines below. Predict first which pair of times will be far apart and which will be the same.</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m timeit -s &#x27;big = list(range(1000))&#x27; &#x27;999 in big&#x27;
+python3 -m timeit -s &#x27;big = list(range(1000000))&#x27; &#x27;999999 in big&#x27;
+python3 -m timeit -s &#x27;big = set(range(1000))&#x27; &#x27;999 in big&#x27;
+python3 -m timeit -s &#x27;big = set(range(1000000))&#x27; &#x27;999999 in big&#x27;</pre></figure>
+<ol start="5"><li>Predict what <code>python3 -c &#x27;d = {}; d[1] = &quot;a&quot;; d[1.0] = &quot;b&quot;; print(d)&#x27;</code> prints, and whether <code>hash((1, 2))</code> and <code>hash((1, [2]))</code> work.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A bucket is the hash cut down with %: 312 % 8 and 312 % 16. Two keys
+with different hashes can be parted by a bigger table. Two keys with
+the same hash go to the same place at every size. timeit prints the
+time of one run: usec is a millionth of a second, nsec a thousand
+times less, msec a thousand times more.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. The first line is &quot;True 7&quot; in both runs: within a run a string
+   has one hash, and a small whole number is its own hash. The
+   second line shows a different long number in each run.
+
+2. ate goes to bucket 2. It has the letters of tea, so the sum is
+   again 314, and 314 % 8 is 2. cat: 312 % 8 is 0, the bucket of
+   juice. The run shows:
+
+   0 [[&#x27;juice&#x27;, 5], [&#x27;cat&#x27;, 3]]
+   2 [[&#x27;tea&#x27;, 99], [&#x27;eat&#x27;, 3], [&#x27;ate&#x27;, 3]]
+
+3. Change range(8) to range(16). juice (528 % 16 = 0) and cat
+   (312 % 16 = 8) are parted: they collided only because of the
+   cutting down. tea, eat and ate stay together in bucket 10: they
+   have the same hash, so they share a place at every size. Only a
+   better hash would part them.
+
+4. On this PC (your times will differ):
+
+   list of 1000:        4.87 usec
+   list of 1000000:     5.23 msec
+   set of 1000:         12.1 nsec
+   set of 1000000:      12.8 nsec
+
+   The list is walked to its end, so a thousand times more values
+   take a thousand times longer. The set works out one place and
+   looks there, so its size does not matter.
+
+5. {1: &#x27;b&#x27;}. 1 and 1.0 are equal and have the same hash, so the
+   second assignment found the first key and replaced its value.
+   hash((1, 2)) works. hash((1, [2])) stops with
+   TypeError: unhashable type: &#x27;list&#x27;
+   because the tuple holds something that can change.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In a hash table, such as a Python dictionary, what are the three steps from a key to its value?</p><details><summary>show answer</summary><p>The key is turned into a whole number, its hash. The number is cut down to the size of the table, which gives one place. That place is looked at, and the key found there is compared with the wanted key by ==.</p></details></div>
+<div class="quiz"><p>Why does looking up a key in a Python dictionary of a million pairs take about as long as in one of ten pairs?</p><details><summary>show answer</summary><p>Nothing is searched. The place is worked out from the key, and Python keeps the table partly empty by making it bigger as it fills, so each place holds about one key. One sum and about one comparison are needed at any size.</p></details></div>
+<div class="quiz"><p>What is a collision in a hash table, and does it make the table give wrong answers?</p><details><summary>show answer</summary><p>A collision is two different keys that are sent to the same place. The answers stay right: the table keeps both keys and compares with == to tell them apart. Many collisions only make it slower.</p></details></div>
+<div class="quiz"><p>In Python, <code>d = {1: &quot;a&quot;}</code> and then <code>d[1.0] = &quot;b&quot;</code>. How many pairs does <code>d</code> hold, and why?</p><details><summary>show answer</summary><p>One: {1: &#x27;b&#x27;}. 1 and 1.0 are equal, and equal values have the same hash, so the lookup for 1.0 arrived at the key 1, found it equal, and replaced the value.</p></details></div>
+<div class="quiz"><p>Suppose Python allowed a list as a dictionary key. What would go wrong after the list was changed?</p><details><summary>show answer</summary><p>The pair was stored at the place worked out from the list&#x27;s old content. A lookup with the changed list works out another place and does not find the pair, though it is still in the table. That is why Python gives lists no hash.</p></details></div>
+<div class="quiz"><p>A Python program prints <code>hash(&quot;tea&quot;)</code>, and the number is different each time the program is started. Does that break dictionaries?</p><details><summary>show answer</summary><p>No. A dictionary only needs the same key to give the same hash during one run, and it does. Python changes the hashes of strings between runs on purpose, so that nobody can prepare keys that all fall into one place and slow a program down.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Expecting <code>hash(&quot;word&quot;)</code> to be the same tomorrow. It changes every time Python starts, so never save a hash in a file to compare later.</li><li>Thinking a hash tells you what the value was. Many values share one hash; it only chooses a place, and <code>==</code> does the real comparing.</li><li>Using a list or a dictionary as a key, or putting one in a set. Python stops with a TypeError that says <code>unhashable type</code>. Use a tuple of things that cannot change, or a string.</li><li>Keeping a big collection in a list and asking <code>in</code> again and again. Each question walks the list. When the question is &quot;is it there?&quot;, make a set once and ask that.</li><li>Expecting a dictionary to find the nearest key, or all keys that start with a letter. It finds exact keys only. For anything else, loop or sort.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A hash table does not search: it works out the place from the key (hash, then cut to size) and looks there.</li><li>Two keys in one place are a collision; <code>==</code> tells them apart, and a table that grows keeps collisions few.</li><li>The time for a lookup does not grow with the number of keys; the price is memory.</li><li>A key must be hashable, which means it can never change, and equal values count as the same key.</li><li>Dictionaries and sets are the same machine; a set keeps only the keys.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: recursion, a function that calls itself, which puts the call stack of the last lesson to work.</p><button class="finish" data-id="hash-tables" data-after="stacks-and-queues"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -2,44 +2,95 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>What Void is, and where things live</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 14 min</p><h1>What Void is, and where things live</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You type <code>cd music</code> and there is no folder called music where you are. What happens? <span class="from">· cd, ls and cat, a little smarter</span></p><details><summary>show answer</summary><p>zoxide jumps to the folder you visit most whose own name contains &quot;music&quot;, if it knows one.</p></details></div><div class="quiz"><p>Which key leaves a man page? <span class="from">· Ask the command itself</span></p><details><summary>show answer</summary><p>q</p></details></div><div class="quiz"><p>Which desk do games from Steam open on? <span class="from">· Several desks, one screen</span></p><details><summary>show answer</summary><p>Desk 3.</p></details></div><h2 id="idea">idea</h2>
-<p>This PC runs Void Linux. Void is an independent distribution: it is not built on top of another one. It is made by volunteers and kept small on purpose.</p>
-<p class="term"><dfn>distribution</dfn> a Linux kernel plus the programs, package manager and start-up system chosen to go with it</p>
-<p>Three things make Void what it is.</p>
-<ul><li><strong>Rolling.</strong> There are no big version upgrades. Packages are updated one by one as they are ready. You update when you choose, with <code>xbps-install -Su</code> (later lesson).</li><li><strong>xbps.</strong> Void&#x27;s own package manager. It installs, updates and removes programs from Void&#x27;s official, signed repositories.</li><li><strong>runit.</strong> The program that starts the PC&#x27;s services and keeps them running. Its plain shell scripts are short enough to read.</li></ul>
-<p>This PC uses the <strong>glibc</strong> build of Void, the C library most programs expect. The kernel is held on the 6.18 long-term series, so an update never jumps to a new series.</p>
-<p>Where things live:</p>
-<ul><li><code>/usr/bin</code>: the programs that packages install. Leave this to xbps.</li><li><code>/etc</code>: system settings, as text files. <code>/etc/sv</code> holds one folder per service.</li><li><code>/var/service</code>: links to the services that run right now.</li><li><code>/var/log/socklog</code>: the system&#x27;s logs.</li><li><code>/boot</code>: the kernel and the boot menu&#x27;s files.</li><li><code>/usr/local</code>: programs and files made for this PC, outside any package, such as the program behind the PC&#x27;s lights and this offline course.</li><li><code>~/.config</code>: your own settings, one folder per program.</li><li><code>~/.local/bin</code>: this PC&#x27;s small scripts, such as <code>shot</code>, <code>level</code> and <code>power</code>.</li></ul>
-<p>A rule of thumb: what xbps put there, xbps updates. Your changes go in <code>/etc</code>, <code>/usr/local</code> or your home folder.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>What Void is, and where things live</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>You type <code>cd music</code> and there is no folder called music where you are. What happens? <span class="from">· cd, ls and cat, a little smarter</span></p><details><summary>show answer</summary><p>zoxide jumps to the folder you visit most whose own name contains &quot;music&quot;, if it knows one.</p></details></div><div class="quiz"><p>A text file holds the single digit 7 and a newline. Which two bytes are in it? <span class="from">· Text is bytes too: ASCII and UTF-8</span></p><details><summary>show answer</summary><p>55 and 10 (hex 37 and 0a). A digit you can read is a character, and the ASCII table gives the character 7 the number 55. The byte 7 itself is not in the file.</p></details></div><div class="quiz"><p>What does Enter do on an answer you did not change? <span class="from">· Sums in the launcher</span></p><details><summary>show answer</summary><p>It copies the answer and closes the box.</p></details></div><h2 id="idea">idea</h2>
+<p>The kernel shares the processor, the memory and the disk among programs. Alone it gives you nothing to type into: no shell, no <code>ls</code>, no desktop. Thousands of programs must be gathered around it, built so that they fit each other, started in the right order and kept up to date. The problem is that somebody has to make all of those choices, and keep making them.</p>
+<p class="term"><dfn>distribution</dfn> a kernel together with the programs chosen to go with it, a way to install and update them, and a way to start them when the PC starts.</p>
+<p>This PC runs the distribution Void Linux. Void is independent: it is not built on top of another distribution. Its volunteers build the packages and sign them. Three choices make Void what it is.</p>
+<p class="term"><dfn>package</dfn> one program, or one set of files, as Void ships it: an archive of files with a name, a version and a list of the other packages it needs.</p>
+<p class="term"><dfn>xbps</dfn> Void&#x27;s package manager: the programs <code>xbps-install</code>, <code>xbps-remove</code> and <code>xbps-query</code>. They fetch packages from Void&#x27;s signed repositories, put the files in place, and remember which package owns which file.</p>
+<p class="term"><dfn>runit</dfn> the first program the kernel starts on Void, PID 1. It runs the start-up scripts, then starts each service (a program that works in the background, such as the one for the network) and starts it again if it stops.</p>
+<p class="term"><dfn>rolling</dfn> without numbered releases of the whole system: each package is replaced by its newer version when that is ready, and an update brings whatever is new that day.</p>
+<p>Rolling does not mean automatic. Nothing changes until you ask for an update, which a later lesson covers.</p>
+<p>Two more facts about this PC. It uses Void&#x27;s glibc build: glibc is the C library, the piece almost every program calls to reach the kernel, and the one Steam&#x27;s games expect. And its kernel is held on the 6.18 long-term series: an update brings fixes for 6.18 and never jumps to another series.</p>
+<p>The rule for where things live follows from xbps remembering who owns what. A file that came from a package belongs to that package, and an update may replace it. Your own changes go where no package puts files:</p>
+<ul><li><code>/usr/bin</code>, <code>/usr/lib</code>, <code>/usr/share</code>: the packages&#x27; programs and their data. Leave them to xbps.</li><li><code>/etc</code>: settings. A package puts the first version there, and xbps keeps your edits.</li><li><code>/usr/local</code>: files made for this PC alone, such as the program behind its lights, and this course.</li><li>Your home: your files, your settings in <code>~/.config</code>, and the scripts behind your keys in <code>~/.local/bin</code>.</li></ul>
 <h2 id="example">example</h2>
-<p>Ask the PC what it is, which kernel it runs, and which services are on.</p>
+<p>Ask the PC what it is, which kernel runs, and what runit keeps running.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>grep PRETTY /etc/os-release
 uname -r
 ls /var/service</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>PRETTY_NAME=&quot;Void Linux&quot;
-6.18.x_1
-agetty-autologin-tty1  bluetoothd  chronyd  dbus  dhcpcd  lights  nanoklogd  seatd  socklog-unix  turnstiled</pre></figure>
-<p>The kernel&#x27;s last numbers change with updates; it stays <code>6.18</code>. The service list may hold a few more <code>agetty</code> lines: those are the text consoles.</p>
+6.18.68_1
+agetty-autologin-tty1  chronyd  lights     socklog-unix
+agetty-tty2            dbus     nanoklogd  turnstiled
+bluetoothd             dhcpcd   seatd      udevd</pre></figure>
+<p><code>/etc/os-release</code> is a text file in which every distribution writes its name; <code>grep</code> printed the one line that holds <code>PRETTY</code>. <code>uname -r</code> asks the running kernel for its version. In <code>6.18.68_1</code>, <code>6.18</code> is the series, <code>68</code> counts the fixes made to it, and <code>_1</code> is Void&#x27;s own count of how often it has built this version. The <code>68</code> grows with updates; the <code>6.18</code> stays. <code>/var/service</code> holds one name for each service runit watches: the network (<code>dhcpcd</code>), the clock (<code>chronyd</code>), the logs (<code>socklog-unix</code>), the lights and the rest.</p>
+<p>Now ask xbps who owns three files. Before you run them, guess which of the three no package owns.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -o /usr/bin/sway
+xbps-query -o /etc/fstab
+xbps-query -o ~/.local/bin/level</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>sway-1.12_1: /usr/bin/sway (regular file)
+base-files-0.146_1: /etc/fstab (configuration file)</pre></figure>
+<p>Three questions, two answers. The package <code>sway</code>, version 1.12, owns the program, as a regular file: an update of sway replaces it. <code>/etc/fstab</code> came from the package <code>base-files</code>, but as a configuration file: xbps treats those with care, as the next section shows. For <code>level</code>, the script that changes the volume, xbps printed nothing. No package owns it, so no update will ever touch it. The version numbers on your screen may be newer.</p>
+<h2 id="deeper">deeper</h2>
+<p>An update is a comparison of two lists. A repository publishes an index: every package with its newest version. xbps keeps its own list of what is installed, under <code>/var/db/xbps</code>. For each package whose version in the index is higher, xbps downloads the archive, checks Void&#x27;s signature on it, and unpacks it over the old files. Files the new version no longer has are removed. That is the whole of &quot;rolling&quot;: the index always holds the newest build, and no step ever replaces the system as one piece.</p>
+<p>A configuration file gets a three-way comparison: the file as the old package shipped it, the file on the disk now, and the file in the new package.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> old default   on the disk   new default    what xbps does
+
+ A             A             A              nothing
+ A             A             B              installs B
+ A             yours         A              keeps yours
+ A             yours         B              keeps yours, and saves B
+                                            beside it as file.new-VERSION</pre></figure>
+<p>On this PC a short list in <code>/etc/xbps.d/20-keep.conf</code> names the settings files that were changed at install, such as <code>/etc/fstab</code> and <code>/etc/hostname</code>. For those xbps keeps yours and writes no second file. The kernel is held by two lines in <code>/etc/xbps.d/10-kernel.conf</code>: they tell xbps to ignore the package named <code>linux</code>, which is the one that would move to a new series.</p>
+<p>runit works in three stages, and each is a short shell script you can read. <code>/etc/runit/1</code> runs once: it mounts the disks, loads the drivers and sets the PC&#x27;s name. <code>/etc/runit/2</code> starts the program that watches <code>/var/service</code>, and lasts for as long as the PC is on. <code>/etc/runit/3</code> runs at shutdown. Because runit is PID 1, every other process on the PC is its child, grandchild or further down: it is the root of the process tree you saw with <code>ps</code>.</p>
+<p>The ownership rule has an edge. Files that a program writes while it runs, such as logs under <code>/var/log</code> or a cache in your home, belong to no package either. xbps knows only what it unpacked.</p>
 <h2 id="exercise">exercise</h2>
-<p>Find out where the program <code>sway</code> lives and which package put it there. Then do the same for the script <code>level</code>, which changes the volume. What is different about the second one?</p>
-<details class="hint"><summary>show hint</summary><pre>`command -v NAME` prints where a command is. `xbps-query -o PATH` prints the package that owns a file.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>command -v sway
-xbps-query -o /usr/bin/sway
+<p>Work in any terminal. Nothing here changes a file.</p>
+<ol><li>Predict first: in which top folders does the package <code>sway</code> keep its files? Then run <code>xbps-query -f sway</code>, which lists every file the package owns.</li><li>Find where the program <code>bash</code> lives with <code>command -v</code>, then ask xbps which package owns that file.</li><li>Predict, then check with <code>xbps-query -o</code>: is <code>/usr/local/bin/lights</code> owned by a package? Is <code>~/.bashrc</code>? What does each answer mean for the next update?</li><li>Run <code>ps -p 1 -o pid,comm</code>. Which program is process 1, and what would the PC lose if it were not there?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A package&#x27;s files follow the rule from the idea: programs in /usr/bin, data in /usr/share, a first settings file in /etc. An empty answer from xbps-query -o is an answer too.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. xbps-query -f sway
 
-The first prints /usr/bin/sway. The second prints the sway package and version, then the path.
+   /etc/sway/config
+   /usr/bin/sway
+   /usr/bin/swaybar
+   /usr/bin/swaymsg
+   ...
 
-command -v level
-xbps-query -o ~/.local/bin/level
+   One settings file in /etc, four programs in /usr/bin, and the rest
+   in /usr/share. Nothing in /usr/local and nothing in your home:
+   packages never put files there.
 
-The first prints /home/you/.local/bin/level. The second prints nothing: no package owns it. It is one of this PC&#x27;s own scripts, in your home folder, so updates never touch it.</pre></details>
+2. command -v bash
+   /usr/bin/bash
+   xbps-query -o /usr/bin/bash
+   bash-5.3_2: /usr/bin/bash (regular file)
+
+3. xbps-query -o /usr/local/bin/lights
+   xbps-query -o ~/.bashrc
+
+   Both print nothing. The lights program was built for this PC and
+   ~/.bashrc is yours, so an update leaves both exactly as they are.
+
+4. ps -p 1 -o pid,comm
+
+     PID COMMAND
+       1 runit
+
+   runit started every service and restarts any that stops. Without
+   it nothing would bring up the network, the logs or the login.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which program starts and watches the services on Void?</p><details><summary>show answer</summary><p>runit</p></details></div>
-<div class="quiz"><p>Which folder holds a link for every service that runs now?</p><details><summary>show answer</summary><p>/var/service</p></details></div>
-<div class="quiz"><p>You want to read the system&#x27;s logs. Which folder do you look in?</p><details><summary>show answer</summary><p>/var/log/socklog</p></details></div>
-<div class="quiz"><p>Why should you not edit files in /usr/bin by hand?</p><details><summary>show answer</summary><p>They belong to packages; the next update from xbps replaces them.</p></details></div>
+<div class="quiz"><p>Void Linux is a rolling distribution. What does that mean, and does the PC update by itself?</p><details><summary>show answer</summary><p>There are no numbered releases of the whole system: each package is replaced by its newer version when it is ready. Nothing updates by itself; packages change only when you run an update.</p></details></div>
+<div class="quiz"><p>On Void, <code>xbps-query -o FILE</code> prints nothing for a file. What does that tell you, and what will the next update do to the file?</p><details><summary>show answer</summary><p>No package owns the file: it was made for this PC or by you. xbps only replaces files it unpacked, so the update leaves it alone.</p></details></div>
+<div class="quiz"><p>On Void you edit a settings file in /etc that came from a package. Later an update carries a new default version of that file. What happens to your edit, and why?</p><details><summary>show answer</summary><p>It stays. xbps compares the old default, your file and the new default; because yours differs from the old default it keeps yours, and saves the new default beside it as file.new-VERSION.</p></details></div>
+<div class="quiz"><p>Why is a change made by hand to a program in /usr/bin lost sooner or later on Void?</p><details><summary>show answer</summary><p>The file belongs to a package as a regular file. When that package is updated, xbps unpacks the new version over it without looking at what you changed.</p></details></div>
+<div class="quiz"><p><code>uname -r</code> prints 6.18.68_1 on this PC. After many updates, which parts of that may differ and which will not, and why?</p><details><summary>show answer</summary><p>The 68 and the _1 grow, as fixes arrive and Void rebuilds the package. The 6.18 stays, because xbps is told to ignore the package that would move the kernel to a new series.</p></details></div>
+<div class="quiz"><p>On Void, what does runit do after the PC has finished starting?</p><details><summary>show answer</summary><p>It keeps watching the services named in /var/service for as long as the PC is on, and starts any service again if it stops.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Following a guide written for another distribution: its package manager and service commands will not exist here. Look in the Void handbook at <a href="https://docs.voidlinux.org/">docs.voidlinux.org</a> first.</li><li>Changing a file under <code>/usr</code>: the next update quietly undoes it. Put the change in <code>/etc</code>, <code>/usr/local</code> or your home folder.</li><li>Thinking &quot;rolling&quot; means updates happen by themselves: nothing updates until you run the update command.</li></ul>
+<ul><li>Following a guide written for another distribution. Its package manager and its service commands do not exist here, so the commands fail. Read the Void handbook at <a href="https://docs.voidlinux.org/">docs.voidlinux.org</a>, or <code>man xbps-install</code>.</li><li>Changing a file under <code>/usr</code> by hand. It works until the package is updated, and then the change is gone without a word. Put the change in <code>/etc</code>, <code>/usr/local</code> or your home.</li><li>Putting your own script in <code>/usr/bin</code>. xbps does not know it, so nothing protects it or removes it cleanly. <code>~/.local/bin</code> is yours and is first in <code>PATH</code>.</li><li>Reading &quot;rolling&quot; as &quot;updates itself&quot;. Nothing is fetched until you run the update, so a PC left alone stays exactly as it is.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A distribution is a kernel plus the chosen programs, a package manager and a start-up system; Void&#x27;s are xbps and runit.</li><li>xbps remembers which package owns each file. What a package owns, an update may replace; what no package owns is never touched.</li><li>Your changes live in <code>/etc</code> (kept when edited), <code>/usr/local</code> and your home.</li><li>runit is PID 1: it starts the services in <code>/var/service</code> and restarts them when they stop.</li><li>Rolling means package by package, when you ask.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you see that every setting on this PC is a plain text file you can read and change.</p><button class="finish" data-id="what-void-is" data-after="zoxide-eza-bat"><kbd>enter</kbd>finish</button></article></main>
+<p>Next you walk the whole tree from <code>/</code>, and meet three folders that are not on the disk at all.</p><button class="finish" data-id="what-void-is" data-after="zoxide-eza-bat"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

@@ -2,44 +2,127 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>An error is read from its last line</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>An error is read from its last line</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In <code>def hello(name)</code>, what is <code>name</code> called? <span class="from">· Arguments give a function something to use</span></p><details><summary>show answer</summary><p>A parameter.</p></details></div><div class="quiz"><p>Where is a running total made, before the loop or inside it? <span class="from">· Step through what happened</span></p><details><summary>show answer</summary><p>Before the loop.</p></details></div><div class="quiz"><p>Which character starts a comment in bash? <span class="from">· The terminal&#x27;s orders in a file</span></p><details><summary>show answer</summary><p><code>#</code></p></details></div><h2 id="idea">idea</h2>
-<p>When Python stops on an error, it prints a report of where it was.</p>
-<p class="term"><dfn>traceback</dfn> what Python prints when it stops on an error: the lines it was running, then the error itself</p>
-<p>Read it from the bottom. The last line names the kind of error, then says what went wrong. A NameError is a name Python does not know, and Python often guesses the name you meant. A NameError almost always means a typo, or a name used before its line has run.</p>
-<p>Above it, Python copies the line it was running. The <code>^</code> marks sit under the exact word. Under a call, <code>~</code> marks underline the rest of it.</p>
-<p>Above that, a <code>File</code> line gives the file and the line number. That is where to go and fix it.</p>
-<p>When a function was called, the traceback has one <code>File</code> line for each call. The top one is where the run started. The bottom one is where it stopped.</p>
-<p>Error lines go to a separate stream from normal output. A pipe only carries normal output, so to send errors through a pipe you add <code>2&gt;&amp;1</code>.</p>
-<p class="term"><dfn>2&gt;&amp;1</dfn> sends a command&#x27;s error lines where its normal lines go, here into the pipe</p>
+<main><article><p class="label">programming · 22 min</p><h1>An error is read from its last line</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>def f(a, b):</code> is called as <code>f(1, 2)</code> and then as <code>f(b=1, a=2)</code>. What does <code>a</code> hold in each call, and why? <span class="from">· Arguments give a function something to use</span></p><details><summary>show answer</summary><p>1 in the first call and 2 in the second. Plain arguments are matched by position, the first to the first parameter. Keyword arguments are matched by name, whatever their order.</p></details></div><div class="quiz"><p>In Python, <code>titles = [&quot;Emma&quot;, &quot;Kokoro&quot;, &quot;Emma&quot;]</code>. How many pairs does <code>{t: len(t) for t in titles}</code> hold, and why? <span class="from">· A loop in one line: comprehensions</span></p><details><summary>show answer</summary><p>Two. A dictionary holds each key once, so the second &quot;Emma&quot; replaces the first pair with an equal one. The result is {&quot;Emma&quot;: 4, &quot;Kokoro&quot;: 6}.</p></details></div><div class="quiz"><p>Which key leaves git&#x27;s page by page view? <span class="from">· Reading what changed</span></p><details><summary>show answer</summary><p><code>q</code></p></details></div><h2 id="idea">idea</h2>
+<p>When Python cannot do a line, it stops and prints a report. Until now you read only its last line. With functions that is no longer enough. The line that failed may sit inside a function, which was called from another function, which was called from the bottom of the file. &quot;Where did it go wrong?&quot; has become a chain of places, and the report prints the whole chain.</p>
+<p class="term"><dfn>traceback</dfn> the report Python prints when a line fails: every call that was in progress, from the first to the last, and then the error itself.</p>
+<p>A traceback has three kinds of line, and the order to read them in is not the order they are printed in.</p>
+<p>Read the last line first. It has two halves: the kind of error, then a colon, then what went wrong in words. <code>NameError: name &#x27;totl&#x27; is not defined</code> says a name does not exist. The kind tells you what sort of mistake to look for:</p>
+<ul><li><code>NameError</code>: a name that does not exist, from a typo or from using it before the line that makes it.</li><li><code>TypeError</code>: a value of the wrong kind for the work, such as <code>&quot;a&quot; + 1</code>, or a call with the wrong number of arguments.</li><li><code>ValueError</code>: the right kind of value with content that cannot be used, such as <code>int(&quot;three&quot;)</code>.</li><li><code>IndexError</code> and <code>KeyError</code>: a list place past the end, or a dictionary key that is not there.</li><li><code>AttributeError</code>: a method, after a dot, that the value does not have.</li><li><code>ZeroDivisionError</code>: a division by 0.</li></ul>
+<p>Next, read the block directly above the last line. <code>File &quot;...&quot;, line 3, in ...</code> gives the file, the line number and the function the line is in. Under it is a copy of the line itself, with <code>^</code> marks under the exact part that failed. That is the place where Python had to stop. Where a function&#x27;s name would stand, <code>&lt;module&gt;</code> means the top level of the file: the lines that are in no function.</p>
+<p>Then read upwards. Each block above is a call that was waiting: the line that made the call which led to the block below it. The top block is where the run started.</p>
+<p>One kind of error has no chain. A <code>SyntaxError</code> or <code>IndentationError</code> is found while Python reads the file, before it runs anything, so there are no calls to report.</p>
 <h2 id="example">example</h2>
-<p>Save this as <code>broken.py</code>, with its typo:</p>
+<p>In <code>~/code/python</code>, write <code>broken.py</code>, typo included. The editor may mark the last line for you; the point here is to read Python&#x27;s own report.</p>
 <figure class="code"><figcaption>python</figcaption><pre>total = 5
+print(&quot;total is&quot;, total)
 print(totl)</pre></figure>
-<p>Run it and keep only the last three lines Python prints:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 broken.py 2&gt;&amp;1 | tail -n 3</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>    print(totl)
+<figure class="code"><figcaption>bash</figcaption><pre>python3 broken.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>total is 5
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/broken.py&quot;, line 3, in &lt;module&gt;
+    print(totl)
           ^^^^
 NameError: name &#x27;totl&#x27; is not defined. Did you mean: &#x27;total&#x27;?</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim deep.py</code>, press Enter, then <code>i</code>, and type these lines (Neovim may write a note beside line 2; ignore it):</p>
+<p>The last line names the kind, says what is wrong, and guesses the name you meant. The block above it says line 3, at the top level of the file, and the marks sit under <code>totl</code>. Note the first line of output: line 2 ran and printed before line 3 failed. A traceback does not undo what already happened.</p>
+<p>Now a chain. Write <code>deep.py</code> and run it. Before you read on, find the line to repair from the report alone:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def label(book):
     print(book, &quot;on page&quot;, pages)
 
 
-label(&quot;Kokoro&quot;)</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run <code>python3 deep.py</code>. From the traceback alone: how many <code>File</code> lines are there, which line number does each give, and which line holds the bug?</p>
-<details class="hint"><summary>show hint</summary><pre>Read the last line first, then the File line just above it: that is the line to open.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>There are two File lines. The top one says line 5, in &lt;module&gt;: where the run started, at label(&quot;Kokoro&quot;). The bottom one says line 2, in label: where it stopped. The last line reads NameError: name &#x27;pages&#x27; is not defined, and the ^ marks sit under pages.
+def shelf(books):
+    for book in books:
+        label(book)
 
-The bug is on line 2: pages was never given a value.</pre></details>
+
+print(&quot;start&quot;)
+shelf([&quot;Kokoro&quot;, &quot;Emma&quot;])</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>start
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/deep.py&quot;, line 11, in &lt;module&gt;
+    shelf([&quot;Kokoro&quot;, &quot;Emma&quot;])
+    ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File &quot;/home/you/code/python/deep.py&quot;, line 7, in shelf
+    label(book)
+    ~~~~~^^^^^^
+  File &quot;/home/you/code/python/deep.py&quot;, line 2, in label
+    print(book, &quot;on page&quot;, pages)
+                           ^^^^^
+NameError: name &#x27;pages&#x27; is not defined</pre></figure>
+<p>From the bottom: a NameError for <code>pages</code>, on line 2, inside <code>label</code>. That line was reached because line 7, inside <code>shelf</code>, called <code>label</code>. That line was reached because line 11, at the top level, called <code>shelf</code>. In the waiting blocks, <code>^</code> marks the brackets of the call that was in progress and <code>~</code> the name being called. The repair is on line 2: <code>pages</code> was never given a value.</p>
+<h2 id="deeper">deeper</h2>
+<p>The blocks of a traceback are a picture of what Python was holding at the moment it stopped. A call does not finish until its body ends, so when one function calls another, the first one waits. The waiting calls lie on top of each other like a pile:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the pile when deep.py stopped       printed in the traceback as
+
+ +-----------------------------+
+ | label, at line 2   FAILED   |     last block    (read this first)
+ +-----------------------------+
+ | shelf, waiting at line 7    |     middle block
+ +-----------------------------+
+ | &lt;module&gt;, waiting at 11     |     first block   (the start)
+ +-----------------------------+</pre></figure>
+<p>The first line of every traceback says so in its own words: <code>most recent call last</code>.</p>
+<p>Why print the waiting calls at all, when the last block has the failing line? Because the line where Python stops is not always the line with the mistake. In the last lesson, <code>shout(3, &quot;go&quot;)</code> failed inside the body, at <code>range(times)</code>, and that line was correct. The mistake was the call, one block up, which handed over the arguments in the wrong order. So the rule has two steps. Start at the bottom block. If that line is right and was only given a bad value, climb one block and ask where the value came from.</p>
+<p>The report travels apart from the normal output. The lesson on reading errors said that errors go out on their own channel, called stderr, and Python writes tracebacks there. On the screen the two channels look alike. A pipe carries only the normal output, so <code>python3 broken.py | tail -n 1</code> still shows the whole traceback, and <code>tail</code> receives only <code>total is 5</code>. Add <code>2&gt;&amp;1</code> before the <code>|</code> and stderr goes where the normal output goes: <code>python3 broken.py 2&gt;&amp;1 | tail -n 1</code> leaves only the NameError line.</p>
+<p>A program that ends in a traceback also reports failure to the shell. After <code>python3 broken.py</code>, <code>echo $?</code> prints 1, the exit code for &quot;it failed&quot;, and the <code>$</code> of the next prompt is red, as after any failed command.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>. Step 2 uses this file, <code>split.py</code>, which shares a sum between people:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def show_share(total, people):
+    print(total / people)
+
+
+def split(total, names):
+    show_share(total, len(names))
+
+
+split(90, [&quot;Aiko&quot;, &quot;Ren&quot;])
+split(90, [])</pre></figure>
+<ol><li>Predict first: <code>shelf = [&quot;Ulysses&quot;, &quot;Kokoro&quot;]</code>, then <code>print(shelf(0))</code>. Which kind of error, and why? Check with <code>python3 -c</code>.</li><li>Write <code>split.py</code> and run it. Before you look at the file again, answer from the traceback alone: how many blocks are there, which line number does each give, and which kind of error is it?</li><li>Decide: line 2 is where Python stopped. Is line 2 wrong? Climb the blocks and say where the bad value came from.</li><li>Change one thing: delete the colon at the end of line 1 and run it. How does this report differ, and what was printed before it? Put the colon back.</li><li>Run <code>python3 split.py | tail -n 1</code>, then <code>python3 split.py 2&gt;&amp;1 | tail -n 1</code>. Predict what each shows.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Bottom line first: the kind and the words. Then the block above it:
+the line Python stopped on. Then climb: each block higher is the
+call that led there. For step 1, look at the brackets after shelf.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. TypeError: &#x27;list&#x27; object is not callable. Round brackets after a
+   name are a call, and a list cannot be called. Square brackets
+   pick a place: shelf[0].
+
+2. It prints 45.0, then a traceback with three blocks:
+   line 10, in &lt;module&gt;      split(90, [])
+   line 6, in split          show_share(total, len(names))
+   line 2, in show_share     print(total / people)
+   ZeroDivisionError: division by zero
+
+   The 45.0 is the first call, which worked.
+
+3. Line 2 is a correct division. It was handed people = 0. One
+   block up, line 6 worked that 0 out as len(names). One block
+   higher, line 10 handed over an empty list. The cause is the
+   call on line 10, or the function split, which should not ask
+   for a share when there is nobody to share with.
+
+4. File &quot;/home/you/code/python/split.py&quot;, line 1
+       def show_share(total, people)
+                                    ^
+   SyntaxError: expected &#x27;:&#x27;
+
+   There is no &quot;Traceback&quot; line and no chain, and 45.0 is not
+   printed. Python found the fault while reading the file, before
+   it ran a single line.
+
+5. The first shows the whole traceback on the screen, and tail
+   prints 45.0: the pipe carried only the normal output. The second
+   shows one line, ZeroDivisionError: division by zero, because
+   2&gt;&amp;1 sent the report into the pipe too, behind the 45.0.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which line of a traceback do you read first, the first or the last?</p><details><summary>show answer</summary><p>The last.</p></details></div>
-<div class="quiz"><p>Which kind of error does Python name for a typo in a variable&#x27;s name?</p><details><summary>show answer</summary><p>NameError</p></details></div>
-<div class="quiz"><p>What do you add before | so that a pipe also gets the error lines?</p><details><summary>show answer</summary><p>2&gt;&amp;1</p></details></div>
-<div class="quiz"><p>shelf = [&quot;Ulysses&quot;, &quot;Kokoro&quot;], then print(shelf(0)). Which error?</p><details><summary>show answer</summary><p>TypeError: &#x27;list&#x27; object is not callable. Round brackets call; square brackets pick: shelf[0].</p></details></div>
+<div class="quiz"><p>A Python traceback has three blocks that start with <code>File</code>. Which block shows the line where Python stopped, and what do the blocks above it show?</p><details><summary>show answer</summary><p>The last block, directly above the error line, shows the line that failed. Each block above it is a call that was waiting: the line that called the function in the block below. The top block is where the run started.</p></details></div>
+<div class="quiz"><p>A Python traceback ends with <code>IndexError: list index out of range</code>. The line it points at is <code>print(names[n])</code> inside a function, and that line is written correctly. Where do you look next, and why?</p><details><summary>show answer</summary><p>One block up, at the call. The failing line only used a value it was given, here an <code>n</code> that is too large. The waiting calls are printed so that you can follow a bad value back to where it came from.</p></details></div>
+<div class="quiz"><p>A Python program prints two lines of results and then a traceback. Did the lines above the traceback really run?</p><details><summary>show answer</summary><p>Yes. Python runs line by line and stops at the first line it cannot do. Everything before that line happened and stays printed; nothing after it ran.</p></details></div>
+<div class="quiz"><p>Why does a Python SyntaxError report show no chain of calls and none of the program&#x27;s own output?</p><details><summary>show answer</summary><p>Python reads the whole file and checks its shape before it runs anything. A SyntaxError is found in that reading, so no line has run, nothing was printed, and no calls were in progress.</p></details></div>
+<div class="quiz"><p>In bash, <code>python3 app.py | tail -n 1</code> still shows a whole Python traceback on the screen. Why, and what changes that?</p><details><summary>show answer</summary><p>A traceback is written to stderr, the program&#x27;s separate channel for errors, and a pipe carries only the normal output. <code>python3 app.py 2&gt;&amp;1 | tail -n 1</code> sends stderr into the pipe as well.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between a TypeError and a ValueError, shown with <code>&quot;7&quot; + 1</code> and <code>int(&quot;seven&quot;)</code>?</p><details><summary>show answer</summary><p><code>&quot;7&quot; + 1</code> is a TypeError: a string and a number are the wrong kinds of value to add. <code>int(&quot;seven&quot;)</code> is a ValueError: a string is the right kind of thing to give <code>int</code>, but this one&#x27;s content cannot be turned into a number.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Reading from the top: the first line only says a traceback follows. Start at the last line.</li><li>Looking at the wrong line: the bug is on the line the bottom <code>File</code> line names. Go to that number.</li><li>Running with a pipe and no <code>2&gt;&amp;1</code>: the error skips the pipe and <code>tail</code> sees nothing. Add <code>2&gt;&amp;1</code> before the <code>|</code>.</li></ul>
+<ul><li>Reading from the top. The first line only says that a traceback follows, and the first block is the start of the run, far from the fault. Begin at the last line.</li><li>Reading only the last line. It says what went wrong and not where. The line number is in the block above it.</li><li>Repairing the bottom line when it is correct. If it only used a bad value, the mistake is in a caller. Climb the blocks.</li><li>Thinking nothing ran because the program crashed. Every line before the failing one ran. Files written and lines printed stay as they are.</li><li>Piping a failing program to <code>tail</code> without <code>2&gt;&amp;1</code>. The traceback goes around the pipe. Add <code>2&gt;&amp;1</code> before the <code>|</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Read a traceback from the bottom: the last line says what, the block above it says where.</li><li>Each block higher up is a call that was waiting; the chain shows how the failing line was reached.</li><li>The failing line is where Python noticed the problem. The cause may be a value handed in from a block above.</li><li>A SyntaxError comes from reading the file, before anything runs, so it has no chain.</li><li>Tracebacks are written to stderr, not to the normal output, and the program&#x27;s exit code is 1.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: <code>return</code>, so a function can answer with a value instead of printing it.</p><button class="finish" data-id="reading-tracebacks" data-after="function-arguments"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: <code>return</code>, which lets a function hand a value back to the line that called it, instead of printing it.</p><button class="finish" data-id="reading-tracebacks" data-after="function-arguments"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

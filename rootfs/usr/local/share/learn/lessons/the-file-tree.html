@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>One tree, and folders that are not on the disk</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>One tree, and folders that are not on the disk</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Void Linux is a rolling distribution. What does that mean, and does the PC update by itself? <span class="from">· What Void is, and where things live</span></p><details><summary>show answer</summary><p>There are no numbered releases of the whole system: each package is replaced by its newer version when it is ready. Nothing updates by itself; packages change only when you run an update.</p></details></div><div class="quiz"><p>Why does changing the working folder have to be done by the shell itself, and cannot be done by a separate program? <span class="from">· What happens when you press Enter</span></p><details><summary>show answer</summary><p>A separate program runs as its own process with its own working folder. It could change only that, and the change would end with it. The shell&#x27;s folder can only be changed from inside the shell.</p></details></div><div class="quiz"><p>How do you stop the stopwatch? <span class="from">· Menus for power, keys and time</span></p><details><summary>show answer</summary><p>Open Timer again and pick Stop stopwatch; its time leaves the bar.</p></details></div><h2 id="idea">idea</h2>
+<p>Every path on this PC starts at <code>/</code>, in one tree. Hundreds of packages put files into that tree, and each program must find the others&#x27; files without asking. The problem is agreement: where does each kind of file go? The answer is that every top folder has one job. Files are sorted by what kind they are and how often they change, never by which program they belong to.</p>
+<ul><li><code>/usr</code>: programs and their fixed data, from packages. It changes only at an update. <code>/bin</code>, <code>/lib</code> and <code>/sbin</code> are signposts that lead into <code>/usr</code>.</li><li><code>/etc</code>: settings for the whole PC, as text.</li><li><code>/var</code>: what the system writes while it runs, such as the logs in <code>/var/log</code> and the lists xbps keeps.</li><li><code>/home</code>: one folder for each person.</li><li><code>/boot</code>: the kernel and the files that start it.</li><li><code>/tmp</code>: scratch space for any program.</li><li><code>/run</code>: notes about the system since it started, such as which services are up.</li></ul>
+<p class="term"><dfn>filesystem</dfn> one tree of folders and files together with the thing that stores it: a part of a disk, a piece of memory, or the kernel itself.</p>
+<p class="term"><dfn>mount</dfn> to attach a filesystem at a folder of the one tree, so that its files appear under that folder. The folder is then called a mount point.</p>
+<p>The one tree is several filesystems joined together. Most of the folders above are on the disk. <code>/tmp</code> and <code>/run</code> are held in memory on this PC, so both are empty again after every restart.</p>
+<p>A second problem: programs need to ask the kernel things. Which processes exist? How much memory is free? Which devices are plugged in? A new kind of question for each would need a new tool for each. Instead the kernel answers through the tree, with three folders that are stored nowhere.</p>
+<p class="term"><dfn>virtual filesystem</dfn> a folder whose files are stored nowhere: the kernel writes the contents of each one at the moment a program reads it.</p>
+<ul><li><code>/proc</code>: one folder for each process, named by its PID, and the kernel&#x27;s own facts.</li><li><code>/sys</code>: every device and driver the kernel knows.</li><li><code>/dev</code>: the devices themselves, as files.</li></ul>
+<p class="term"><dfn>device file</dfn> a file in /dev that stands for a device. What a program reads from it or writes to it goes to the device&#x27;s driver, not to a disk.</p>
+<p>This is the meaning of &quot;everything is a file&quot;. A process&#x27;s facts, a disk and a terminal window all answer to the same open, read and write as a text file. So the tools you know already, such as <code>cat</code> and <code>echo</code>, work on all of them.</p>
+<h2 id="example">example</h2>
+<p>Ask which filesystems make up the tree.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>findmnt -o TARGET,SOURCE,FSTYPE</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>TARGET                        SOURCE         FSTYPE
+/                             /dev/nvme0n1p2 ext4
+├─/proc                       proc           proc
+├─/sys                        sysfs          sysfs
+│ ├─/sys/kernel/security      securityfs     securityfs
+│ ├─/sys/firmware/efi/efivars efivarfs       efivarfs
+│ └─/sys/fs/cgroup            cgroup2        cgroup2
+├─/dev                        devtmpfs       devtmpfs
+│ ├─/dev/pts                  devpts         devpts
+│ └─/dev/shm                  tmpfs          tmpfs
+├─/run                        tmpfs          tmpfs
+│ ├─/run/user/1000/gvfs       gvfsd-fuse     fuse.gvfsd-fuse
+│ └─/run/user/1000/doc        portal         fuse.portal
+├─/boot/efi                   /dev/nvme0n1p1 vfat
+└─/tmp                        tmpfs          tmpfs</pre></figure>
+<p>Each line is one filesystem and the folder where it is mounted. <code>/</code> is of the type <code>ext4</code> and lives on a part of the disk, named <code>/dev/nvme0n1p2</code>; a second, small part is mounted at <code>/boot/efi</code>. Everything not listed, such as <code>/usr</code>, <code>/etc</code> and <code>/home</code>, belongs to <code>/</code> and is on the disk with it. <code>tmpfs</code> means memory. For <code>/proc</code>, <code>/sys</code> and <code>/dev</code> the source is only a label, because nothing stores them. The two lines under <code>/run/user</code> belong to helpers of the desktop. The disk&#x27;s name differs from PC to PC.</p>
+<p>Now read a file the kernel writes. Guess first: will the two answers be the same?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat /proc/uptime
+cat /proc/uptime
+ls -l /proc/uptime</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>763289.64 3091518.58
+763291.64 3091542.13
+.r--r--r-- 0 root 25 Dec 13:50 /proc/uptime</pre></figure>
+<p>The first number is the seconds since the PC started; the second adds up the idle time of all the processor&#x27;s cores. The answers differ because nothing is stored: each <code>cat</code> asked, and the kernel wrote a fresh line. That is also why the size is 0 for a file that clearly has contents. There is no stored text to measure.</p>
+<p>Last, the case that surprises: a file that keeps nothing.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo hello &gt; /dev/null
+cat /dev/null
+ls -l /dev/null</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>crw-rw-rw- 1,3 root 22 Dec 11:55 /dev/null</pre></figure>
+<p>The first two commands print nothing. <code>/dev/null</code> is a device file whose driver throws away all that is written and has nothing to give when read. The <code>c</code> at the start of the line marks a device that takes bytes one after another. Where a size would stand there are two numbers, <code>1,3</code>: they tell the kernel which driver, and which of that driver&#x27;s devices. Sending output to <code>/dev/null</code> is how a command is made silent.</p>
+<h2 id="deeper">deeper</h2>
+<p>When a program opens <code>/proc/uptime</code>, the kernel walks the path one name at a time. It starts in <code>/</code>, which is ext4. At <code>proc</code> it finds that another filesystem is mounted on that folder, and goes on inside it. The rest of the path is handed to that filesystem.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> /                 ext4, on the disk
+ ├── usr etc var home boot      the same ext4
+ ├── boot/efi      vfat, a second part of the disk
+ ├── tmp           tmpfs: memory, empty after a restart
+ ├── run           tmpfs: memory, empty after a restart
+ ├── proc          the kernel: processes and facts
+ ├── sys           the kernel: devices and drivers
+ └── dev           the kernel: devices as files</pre></figure>
+<p>Every type of filesystem is a piece of the kernel that answers the same few requests: find this name, open, read, write. ext4 answers from blocks of the disk. tmpfs answers from memory. proc answers by running a small function that prints the fact as it is now. The program that asked cannot tell which kind answered, and does not need to. The <code>&gt;</code> you used to fill <code>plan.txt</code> filled a device in the same way.</p>
+<p>This explains what you saw in <code>/proc/PID</code> in the lesson on processes: those folders appear when a process starts and vanish when it ends, because they are the kernel&#x27;s list shown as folders.</p>
+<p>It also shows the difference between a setting and a state. <code>/etc/hostname</code> is a file on the disk that holds the PC&#x27;s name. At start-up one line of a script copies it into <code>/proc/sys/kernel/hostname</code>, which is the name the kernel uses now. The file in <code>/etc</code> is what should be; the file in <code>/proc</code> is what is.</p>
+<p>Where the simple story ends: you cannot make, rename or remove files in <code>/proc</code> and <code>/sys</code>, and most of them can be changed only by the administrator. Sizes there mean nothing: <code>/proc/kcore</code> claims 141T, far more than the disk holds, and takes no room. And a disk&#x27;s own device file, such as <code>/dev/nvme0n1</code>, gives the raw bytes of the whole disk with no files or folders in them. Folders and names exist only once a filesystem on the disk is mounted.</p>
+<h2 id="exercise">exercise</h2>
+<p>Nothing here changes a stored file.</p>
+<ol><li>Predict first: which of these four are on the disk? <code>/etc/hostname</code>, <code>/proc/sys/kernel/hostname</code>, <code>/tmp</code>, <code>/usr/bin/bash</code>. Check each with <code>findmnt -T PATH</code>, which prints the filesystem a path lives on.</li><li>Print <code>/etc/hostname</code> and <code>/proc/sys/kernel/hostname</code>. Both hold the same name. Which one does a restart build again, and from what?</li><li>Open a second terminal with <code>Super+Enter</code>. Run <code>tty</code> in each: it prints the device file of that window. In the first, run <code>echo hello &gt; /dev/pts/N</code>, with the second window&#x27;s number for <code>N</code>. Predict where <code>hello</code> shows.</li><li>Run <code>od -A n -t x1 -N 8 /dev/urandom</code> twice (<code>-N 8</code> stops after 8 bytes). Then predict what the same command prints for <code>/dev/zero</code>, and try it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>ext4 and vfat are on the disk; tmpfs, proc, sysfs and devtmpfs are not. For step 3, remember that echo does not know what kind of file it writes to.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. findmnt -T /etc/hostname
+   / /dev/nvme0n1p2 ext4 rw,noatime
+   findmnt -T /proc/sys/kernel/hostname
+   /proc proc proc rw,nosuid,nodev,noexec,relatime
+   findmnt -T /tmp
+   /tmp tmpfs tmpfs rw,nosuid,nodev,relatime,inode64
+   findmnt -T /usr/bin/bash
+   / /dev/nvme0n1p2 ext4 rw,noatime
+
+   A line of column names stands above each answer, and the last
+   column lists the mount&#x27;s options. Two of the four are on the
+   disk. /tmp is memory, and the file in /proc is stored nowhere.
+
+2. cat /etc/hostname
+   cat /proc/sys/kernel/hostname
+
+   Both print the name you chose at install. The one in /proc is
+   built again at every start, by copying the file in /etc.
+
+3. tty prints /dev/pts/0 in one window and /dev/pts/1 in the other
+   (your numbers may differ). After
+
+   echo hello &gt; /dev/pts/1
+
+   the word shows in the second window. echo wrote to a file; the
+   file is that window.
+
+4. Two different rows of eight bytes, for example
+
+    5a df 6e 95 4b e0 63 5d
+    2f 4e 6b 78 b0 f4 36 ad
+
+   /dev/urandom gives random bytes, new at every read. /dev/zero
+   gives bytes that are all zero:
+
+    00 00 00 00 00 00 00 00</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, <code>ls -l /proc/uptime</code> shows a size of 0, yet <code>cat /proc/uptime</code> prints a line of numbers. How can both be true?</p><details><summary>show answer</summary><p>/proc is a virtual filesystem: nothing is stored, so there is nothing to measure. The kernel writes the line at the moment cat reads it, which is also why two reads give different numbers.</p></details></div>
+<div class="quiz"><p>On this PC /tmp is a filesystem kept in memory. You save a file in /tmp and restart the PC. What do you find, and why?</p><details><summary>show answer</summary><p>The file is gone. Memory is emptied when the power goes, and /tmp is made new and empty at every start. Files to keep belong in your home, which is on the disk.</p></details></div>
+<div class="quiz"><p>A command ends with <code>&gt; /dev/null</code>. Where does its output go, and why would anyone write that?</p><details><summary>show answer</summary><p>Nowhere: /dev/null is a device file whose driver throws away everything written to it. It makes a command silent when only its effect matters, not its text.</p></details></div>
+<div class="quiz"><p>On Linux, why can <code>cat</code>, a program made to print text files, also show how long the PC has been on or the facts of a running process?</p><details><summary>show answer</summary><p>The kernel shows those facts as files under /proc. A file there answers the same open and read as a stored file, so cat needs to know nothing special.</p></details></div>
+<div class="quiz"><p>On Void, a program&#x27;s settings, its log and the program itself are in three different top folders. Which three, and what is the reason for splitting them?</p><details><summary>show answer</summary><p>/etc holds the settings, /var/log the log, /usr/bin the program. Files are sorted by kind and by how they change: packages replace /usr, you edit /etc, and the running system writes /var.</p></details></div>
+<div class="quiz"><p><code>echo hello &gt; /dev/pts/1</code> makes the word appear in another terminal window. What does that show about terminal windows?</p><details><summary>show answer</summary><p>Each window is a device file under /dev/pts. Writing to that file hands the bytes to the terminal, which draws them, so echo needs no knowledge of windows.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Looking for one folder that holds everything of a program. There is none: the program is in <code>/usr/bin</code>, its data in <code>/usr/share</code>, its settings in <code>/etc</code> and in your <code>~/.config</code>. <code>xbps-query -f NAME</code> lists where a package put its files.</li><li>Keeping something you need in <code>/tmp</code>. It is memory on this PC and is empty after a restart. Use your home.</li><li>Changing a value under <code>/proc</code> or <code>/sys</code> and expecting it to last. Those files are the kernel&#x27;s state now, and they are built again at every start. A lasting setting is a file in <code>/etc</code> that is applied at start-up.</li><li>Reading sizes in <code>/proc</code> as room used on the disk. Nothing there is stored, so the numbers say nothing about the disk.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Each top folder has one job: <code>/usr</code> programs, <code>/etc</code> settings, <code>/var</code> what the system writes, <code>/home</code> people, <code>/boot</code> the kernel.</li><li>The tree is several filesystems mounted together; <code>findmnt</code> shows which folder is which.</li><li><code>/tmp</code> and <code>/run</code> are memory: empty after every restart.</li><li><code>/proc</code>, <code>/sys</code> and <code>/dev</code> are the kernel shown as files, written at the moment you read them.</li><li>Because everything answers to open, read and write, <code>cat</code> and <code>echo</code> work on facts and devices as on text files.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you see who may read, write and run each file in the tree: users, groups and the nine permission bits.</p><button class="finish" data-id="the-file-tree" data-after="what-void-is"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

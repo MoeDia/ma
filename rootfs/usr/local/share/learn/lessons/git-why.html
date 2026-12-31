@@ -2,54 +2,118 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Why history is kept</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Why history is kept</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which command gives a file its execute permission? <span class="from">· The terminal&#x27;s orders in a file</span></p><details><summary>show answer</summary><p><code>chmod +x</code></p></details></div><div class="quiz"><p>Which runit stage starts the services in /var/service? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>Stage 2. Stage 1 runs the core-services scripts once before it.</p></details></div><div class="quiz"><p>In zathura, which keys go to the next and the previous page? <span class="from">· Opening files with Thunar, gThumb, zathura and LibreOffice</span></p><details><summary>show answer</summary><p>J and K (or Page Down and Page Up)</p></details></div><h2 id="idea">idea</h2>
-<p>A file on its own holds only its latest version. Break your notes on Tuesday, and Monday&#x27;s good copy is gone.</p>
-<p>Git is a program that keeps the history of a folder. Each step you save is called a commit. Git keeps every commit, so you can look back, compare two steps, and return to one.</p>
-<p class="term"><dfn>commit</dfn> one saved step of a project: its files as they were, a message, who made it and when.</p>
-<p class="term"><dfn>repository</dfn> a folder whose history git keeps, in a hidden folder named <code>.git</code> inside it.</p>
-<p><code>git init</code> makes the <code>.git</code> folder. <code>-b main</code> names the first line of history main. Git calls a line of history a branch.</p>
-<p class="term"><dfn>branch</dfn> a line of history in a repository; <code>main</code> is the first.</p>
-<p><code>-q</code> keeps git quiet. <code>git -C notes status</code> runs git as if you were inside <code>notes</code>.</p>
-<p>A new repository is an empty notebook: git records nothing until you ask. Inside a repository, the prompt on this PC shows the branch name in grey after the folder name.</p>
-<p><code>.git</code> holds everything git knows. Its <code>objects</code> folder keeps the saved files, <code>refs</code> names the lines of history, and <code>HEAD</code> says which line you are on. Never edit them by hand: git does that. Delete <code>.git</code> and the files stay, but the whole history is gone.</p>
+<main><article><p class="label">programming · 18 min</p><h1>Why history is kept</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A bash script holds the line <code>cd /tmp</code>. You run the script from your home folder. Which folder is your prompt in afterwards, and why? <span class="from">· The terminal&#x27;s orders in a file</span></p><details><summary>show answer</summary><p>Still your home folder. A script is read by a new bash process with its own current folder. The <code>cd</code> moved that process, which then ended; the bash of your prompt never moved.</p></details></div><div class="quiz"><p>Which runit stage starts the services in /var/service? <span class="from">· The boot, from GRUB to the desktop</span></p><details><summary>show answer</summary><p>Stage 2. Stage 1 runs the core-services scripts once before it.</p></details></div><div class="quiz"><p>In zathura, which keys go to the next and the previous page? <span class="from">· Opening files with Thunar, gThumb, zathura and LibreOffice</span></p><details><summary>show answer</summary><p>J and K (or Page Down and Page Up)</p></details></div><h2 id="idea">idea</h2>
+<p>A file holds only its latest state. Change a working script on Tuesday, break it, save it, and Monday&#x27;s good version is gone: the new bytes replaced the old ones. The usual answer is copies made by hand, <code>script-old.sh</code> and <code>script-old-2.sh</code>. Copies do not say what changed, or why, or which of them worked, and they are only made when you remember.</p>
+<p>Git is a program that keeps the history of a folder. When you ask, it records the state of the folder&#x27;s files as one saved step. It keeps every step, so you can look back, compare two steps, and bring an old one back. The steps follow one another in a line, and the line has a name.</p>
+<p class="term"><dfn>commit</dfn> one saved step of a project: its files as they were at that moment, a message, who made it and when.</p>
+<p class="term"><dfn>repository</dfn> a folder whose history git keeps. The history lives in a hidden folder named <code>.git</code> inside it.</p>
+<p class="term"><dfn>branch</dfn> a name for a line of commits in a repository. The first one here is called <code>main</code>.</p>
+<p><code>git init</code> makes a folder into a repository: it creates <code>.git</code>, and that is all it does. <code>git status</code> asks git what it sees there now. Inside a repository, the prompt on this PC shows the branch name in grey after the folder name.</p>
+<p>Three facts about how git works explain most of what follows.</p>
+<p>Git is not a service. Nothing runs in the background and nothing watches your files. Git runs when you type <code>git</code>, does one thing, and ends. So nothing is saved until you ask.</p>
+<p>The whole history is in <code>.git</code>, on your own disk. Git needs no network and no account for any of this.</p>
+<p>Git finds the repository by looking for <code>.git</code> in the folder you are in, then in the folder above, and so on upwards. Every folder under a repository&#x27;s top folder therefore belongs to it. Outside, git has nothing to work on and says so.</p>
 <h2 id="example">example</h2>
 <p>Open a terminal with <code>Super+Enter</code>. Make a practice folder, and in it a new repository called <code>notes</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/git &amp;&amp; cd ~/code/git
-git init -q -b main notes
-git -C notes status</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>On branch main
+git init notes
+cd notes
+git status</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Initialized empty Git repository in /home/you/code/git/notes/.git/
+On branch main
 
 No commits yet
 
 nothing to commit (create/copy files and use &quot;git add&quot; to track)</pre></figure>
-<p>Look inside the hidden folder:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>ls notes/.git</pre></figure>
-<p>Among the names are <code>HEAD</code>, <code>objects</code> and <code>refs</code>.</p>
+<p>The prompt now reads <code>notes main $</code>. Add a file, and ask again:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &quot;passport&quot; &gt; list.txt
+git status</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>On branch main
+
+No commits yet
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	list.txt
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</pre></figure>
+<p>Git sees <code>list.txt</code> and says it is untracked: the file is in the folder, and git has recorded nothing about it. Still no commits. Seeing a file is not saving it.</p>
+<p>Now look at the hidden folder. A name that starts with a dot is hidden, and <code>ls -a</code> lists hidden names too:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls -a
+ls .git</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.git  list.txt
+hooks  info  objects  refs  config  description  HEAD</pre></figure>
+<p>Last, the case that surprises. Predict what each <code>git status</code> says:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir deep &amp;&amp; cd deep
+git status --short
+cd ~/code/git
+git status --short</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>?? ../list.txt
+fatal: not a git repository (or any of the parent directories): .git</pre></figure>
+<p><code>--short</code> gives one line for each file; <code>??</code> is its mark for untracked. Inside <code>deep</code>, git found no <code>.git</code>, looked one folder up, and found it: <code>deep</code> is part of <code>notes</code>. In <code>~/code/git</code>, git looked there, in <code>~/code</code>, in your home and so on up to <code>/</code>, and found none. The folder <code>notes</code> being one step below does not count: git only looks upwards.</p>
+<h2 id="deeper">deeper</h2>
+<p>A repository is two things in one folder: your files, and git&#x27;s record of them.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> ~/code/git/notes/               the repository&#x27;s top folder
+ |
+ |-- list.txt                    your files: you edit these
+ |-- deep/
+ |
+ `-- .git/                       git&#x27;s files: git edits these
+     |-- HEAD                    which branch you are on
+     |-- objects/                every saved file and commit
+     |-- refs/                   the names of branches
+     `-- config                  settings for this repository only</pre></figure>
+<p><code>hooks</code>, <code>info</code> and <code>description</code> are rarely touched. <code>HEAD</code> is a one-line text file; <code>cat .git/HEAD</code> prints <code>ref: refs/heads/main</code>. That line is where the prompt&#x27;s <code>main</code> comes from. <code>objects</code> holds no saved files yet, since there are no commits, and it grows with every commit. A later lesson opens these files one by one. Until then, look, and change nothing in <code>.git</code> by hand.</p>
+<p>Because the history is ordinary files in one folder, the rules from the lessons on files apply to it:</p>
+<ul><li>Rename or move the top folder, and the history moves with it. Nothing in <code>.git</code> holds the folder&#x27;s own name.</li><li>Copy the top folder with <code>cp -r</code>, and you have a second, complete repository with the whole history.</li><li>Delete <code>.git</code>, and your files stay as they are, but every saved step is gone. Nothing else on this PC holds them.</li><li>Delete one of your own files after it was committed, and git can bring it back, because a copy is in <code>objects</code>.</li></ul>
+<p>The model has a limit. Git compares text line by line, which suits scripts, programs and notes. It can store a photo or a film too, but it cannot say what changed inside one, and it keeps every version whole. A repository is for the text you write, not for large files that programs produce.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: a name that starts with a dot is hidden, and <code>ls -a</code> lists hidden names too. In a new repository, what does <code>ls</code> show, and what does <code>ls -a</code> show? In <code>~/code/git</code>, make a repository <code>try</code> and look.</p>
-<p>Then make a folder <code>proj</code> in <code>~/code/git</code>, go into it, and make it a repository with <code>main</code> as its first branch. Ask git for its status, and look at the prompt.</p>
-<p>Last, think it through: you delete the <code>.git</code> folder of a repository and keep its other files. What is lost, and what stays? Which is safer to delete by mistake, <code>notes.txt</code> or <code>.git</code>?</p>
-<details class="hint"><summary>show hint</summary><pre>Where does git keep the commits: in your files, or in `.git`?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>cd ~/code/git
-git init -q -b main try
-ls try          shows nothing
-ls -a try       shows . .. .git
+<ol><li>Predict first: in a new, empty repository, what does <code>ls</code> show, and what does <code>ls -a</code> show? In <code>~/code/git</code>, run <code>git init try</code> and look.</li><li>Make a folder <code>proj</code> in <code>~/code/git</code>, go into it, and run <code>git init</code> there with no name after it. Ask for the status and read the prompt.</li><li>Predict, then try: from inside <code>proj</code>, run <code>git -C ~/code/git/notes status --short</code>. <code>-C</code> and a folder make git act as if you had gone there first. Which repository answers, and what does it say?</li><li>Predict, then change one thing: go to your home with <code>cd</code> and run <code>git status</code>. What does git say, and why is that the answer you want?</li><li>Think it through: you delete the <code>.git</code> folder of a repository and keep the other files. What is lost and what stays? Which is worse to delete by mistake, <code>list.txt</code> or <code>.git</code>?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>git init with a name makes that folder; without a name it uses the
+folder you are in. For step 4, follow git&#x27;s search: your home, then
+/home, then /. For step 5, ask where the commits are kept.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. cd ~/code/git
+   git init try
+   ls try          shows nothing
+   ls -a try       shows .git
 
-mkdir proj
-cd proj
-git init -b main
-git status      On branch main, No commits yet
+2. mkdir proj
+   cd proj
+   git init
+   git status      On branch main, No commits yet, nothing to commit
 
-The prompt now shows main after the folder name.
+   The prompt reads: proj main $
 
-Without .git the files stay, but the whole history is lost. notes.txt can come back from a commit; a lost .git cannot come back from anywhere on this PC, as there are no backups. So .git is the dangerous one.</pre></details>
+3. notes answers, though you stand in proj:
+
+   ?? list.txt
+
+   -C moved git to notes before it began its search for .git.
+   (deep is not listed: it is empty, and git records files, not
+   empty folders.)
+
+4. fatal: not a git repository (or any of the parent directories): .git
+
+   Your home has no .git, and neither has any folder above it. That
+   is right: the three repositories are folders under ~/code/git,
+   and git never looks downwards. If git answered here, your whole
+   home would be one repository.
+
+5. The files stay, exactly as they are now. Every commit is lost,
+   for good. list.txt can be brought back from a commit once there
+   is one; a deleted .git cannot be brought back from anywhere. So
+   .git is the worse one to lose.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which command makes a folder into a repository?</p><details><summary>show answer</summary><p><code>git init</code></p></details></div>
-<div class="quiz"><p>Name the hidden folder that holds a repository&#x27;s history.</p><details><summary>show answer</summary><p><code>.git</code></p></details></div>
-<div class="quiz"><p>Which command lists a folder&#x27;s names, hidden ones too?</p><details><summary>show answer</summary><p><code>ls -a</code></p></details></div>
+<div class="quiz"><p>You edit a file inside a git repository and save it in the editor. Has git recorded the new version? Why, or why not?</p><details><summary>show answer</summary><p>No. Git is not a service and does not watch files. It runs only when you type a git command, and it records a step only when you ask for a commit.</p></details></div>
+<div class="quiz"><p>You stand in <code>~/code/git/notes/deep/more</code>, three folders below a repository&#x27;s top. You type <code>git status</code>. How does git know which repository you mean?</p><details><summary>show answer</summary><p>It looks for a folder named <code>.git</code> where you stand, then in each folder above in turn, and uses the first one it finds. Every folder below a repository&#x27;s top folder belongs to that repository.</p></details></div>
+<div class="quiz"><p>A repository&#x27;s folder is renamed from <code>notes</code> to <code>diary</code> with <code>mv</code>. What happens to its history?</p><details><summary>show answer</summary><p>Nothing: it is all still there. The history is kept in the <code>.git</code> folder inside, which moved along with everything else, and nothing in it depends on the name of the folder above.</p></details></div>
+<div class="quiz"><p>Someone runs <code>git init</code> in their home folder by mistake. What changes, and what does it look like at the prompt?</p><details><summary>show answer</summary><p>A <code>.git</code> folder appears in the home, so git&#x27;s upward search finds it from every folder below. The whole home is now one repository, and the prompt shows a branch name everywhere.</p></details></div>
+<div class="quiz"><p>In a git repository, what is lost when the <code>.git</code> folder is deleted, and what is kept?</p><details><summary>show answer</summary><p>The files you see are kept as they are. All the commits, the whole history, are lost, because <code>.git</code> was the only place that held them.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Running <code>git init</code> in your home folder. The whole home becomes one repository, and every folder in it shows a branch. Run <code>git init</code> only in a project folder; if it happened, ask before deleting anything.</li><li>Deleting <code>.git</code> to start over. The history goes with it.</li><li>Expecting git to save by itself. Nothing is kept until you commit.</li></ul>
+<ul><li>Running <code>git init</code> in your home folder. Every folder under your home then counts as part of one huge repository. Run it only in a project&#x27;s own folder. If it happened and you made no commits there, <code>rm -rf ~/.git</code> undoes it; read the path twice before you press Enter.</li><li>Deleting <code>.git</code> to &quot;start over&quot;. The files stay but the history is gone for good. To start a new idea, keep the history and make a new commit.</li><li>Expecting git to save by itself. Nothing is kept until you commit, however often you save the file in the editor.</li><li>Running git one folder above the repository and reading &quot;not a git repository&quot; as a broken repository. Git only looks upwards. <code>cd</code> into the project, or use <code>git -C</code> with its folder.</li><li>Making a repository inside another repository&#x27;s folder. The outer one then treats the inner folder as a foreign thing and does not record its files. Keep each project in its own folder, side by side.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A commit is a saved step of a whole folder; git keeps every commit, so any old state can be seen again.</li><li>All of the history is in the hidden <code>.git</code> folder: move or copy the project and it comes along; delete <code>.git</code> and it is gone.</li><li>Git is a program you run, not a service: nothing is recorded until you ask.</li><li>Git finds the repository by looking for <code>.git</code> from where you stand upwards, never downwards.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, your first commit: choose what goes in, then save it with a message.</p><button class="finish" data-id="git-why" data-after="bash-first-script"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, your first commit: you choose what goes in, then save it with a message.</p><button class="finish" data-id="git-why" data-after="bash-first-script"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

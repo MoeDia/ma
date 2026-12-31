@@ -2,56 +2,132 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A function can answer</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>A function can answer</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which line of a traceback do you read first, the first or the last? <span class="from">· An error is read from its last line</span></p><details><summary>show answer</summary><p>The last.</p></details></div><div class="quiz"><p>Which method gives every key and value together? <span class="from">· A small tool of data</span></p><details><summary>show answer</summary><p><code>.items()</code></p></details></div><div class="quiz"><p>Which command lists a folder&#x27;s names, hidden ones too? <span class="from">· Why history is kept</span></p><details><summary>show answer</summary><p><code>ls -a</code></p></details></div><h2 id="idea">idea</h2>
-<p>A function can hand a value back to the line that called it, instead of printing it.</p>
-<p class="term"><dfn>return</dfn> return VALUE ends the function and hands VALUE back to where it was called</p>
-<p>In the example, <code>double</code> prints nothing itself. The call <code>double(4)</code> is replaced by its answer, 8. Then <code>x = double(4)</code> keeps that 8 in <code>x</code>.</p>
-<p>A call that returns can sit anywhere a value can: inside <code>print</code>, inside a sum, inside another call. <code>double(x) + 1</code> is 16 + 1. Think of a call as a question with a blank for its answer. Python runs the block, <code>return</code> fills the blank, and the rest of the line goes on with that value, as if you had typed it there.</p>
-<p><code>return</code> also ends the function at once. Lines below it in the block never run.</p>
-<p><code>print</code> and <code>return</code> are not the same. <code>print</code> shows a value on the screen, and it is gone. <code>return</code> gives the value to the program, which can keep it.</p>
-<p class="term"><dfn>None</dfn> Python&#x27;s value for nothing: what a function answers when it never reaches a return</p>
-<p>A function with no <code>return</code> still answers. It answers <code>None</code>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A function can answer</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python traceback has three blocks that start with <code>File</code>. Which block shows the line where Python stopped, and what do the blocks above it show? <span class="from">· An error is read from its last line</span></p><details><summary>show answer</summary><p>The last block, directly above the error line, shows the line that failed. Each block above it is a call that was waiting: the line that called the function in the block below. The top block is where the run started.</p></details></div><div class="quiz"><p>In Python, why does <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;])</code> give [&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;], and what makes it sort by size? <span class="from">· Sorting by what matters</span></p><details><summary>show answer</summary><p>The values are strings, and strings are compared character by character: &quot;1&quot; comes before &quot;2&quot; and &quot;9&quot;. <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;], key=int)</code> compares the numbers 10, 9 and 2 instead and gives [&#x27;2&#x27;, &#x27;9&#x27;, &#x27;10&#x27;].</p></details></div><div class="quiz"><p>Which command deletes the merged branch <code>idea</code>? <span class="from">· A branch as a safe experiment</span></p><details><summary>show answer</summary><p><code>git branch -d idea</code></p></details></div><h2 id="idea">idea</h2>
+<p>The functions you have written so far end in <code>print</code>. Their result goes to the screen, and the program itself never holds it. A function that prints an area cannot be asked for two areas to add, cannot fill a variable, and cannot serve as a <code>key=</code> for a sort. Compare <code>len</code>. <code>len(word)</code> prints nothing. It hands a number back to the line that called it, and that line decides what to do with it: print it, compare it, add 1 to it. That is what makes <code>len</code> useful everywhere.</p>
+<p class="term"><dfn>return</dfn> <code>return value</code> inside a function ends the call at once and hands the value back to the line that made the call.</p>
+<p>Think of a call as a blank in a line. In <code>x = double(4)</code>, Python runs the body with <code>n</code> holding 4, reaches <code>return n * 2</code>, and puts 8 into the blank. The line then goes on as if you had typed <code>x = 8</code>. A call that returns can therefore stand anywhere a value can: inside <code>print</code>, inside a sum, as an argument of another call.</p>
+<p><code>return</code> does two jobs in one word. It hands the value back, and it ends the call. Lines below it in the body do not run. A function may have several <code>return</code> lines, under different <code>if</code> lines; the first one that is reached ends the call.</p>
+<p>Every call hands something back, without exception. When the body ends and no <code>return</code> was reached, Python hands back a special value.</p>
+<p class="term"><dfn>None</dfn> Python&#x27;s value for &quot;nothing here&quot;. A function that reaches no return, or a bare <code>return</code>, hands back None.</p>
+<p>So <code>print</code> and <code>return</code> are not two ways to do the same thing. <code>print</code> shows a value to a person, on the screen, and the program keeps nothing. <code>return</code> gives a value to the program, and the screen shows nothing. A function that works something out should return it and leave the printing to the caller. Then the same function serves a caller that wants to print, one that wants to add, and one that wants to sort.</p>
 <h2 id="example">example</h2>
-<p>A function that answers. The call is asked, its answer is kept, then used twice:</p>
+<p>In <code>~/code/python</code>, write <code>double.py</code>. Guess the three lines:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def double(n):
     return n * 2
 
 x = double(4)
 print(x)
-print(double(x) + 1)</pre></figure>
+print(double(x) + 1)
+print(double(double(3)))</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 double.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>8
-17</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>Predict first: this file runs. What are the two lines it prints?</p>
+17
+12</pre></figure>
+<p><code>double</code> printed nothing itself. On line 4 the call became 8, and <code>x</code> kept it. On line 6, <code>double(x)</code> became 16, then 1 was added, then <code>print</code> got 17. On line 7 the inner call ran first and became 6; the outer call was then <code>double(6)</code>.</p>
+<p>Now the case that surprises. Write <code>half.py</code>, where the function prints where it should return. Guess the output before you run it:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def half(n):
     print(n / 2)
 
 x = half(10)
-print(x)</pre></figure>
-<p>Then press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim area.py</code>, press Enter, then <code>i</code>. Write a function <code>area(width, height)</code> that returns the width times the height. At the left edge below it, keep <code>area(3, 4)</code> in <code>x</code> and print <code>x</code>. On the last line, print <code>area(5, 5) + 1</code>. Press Esc, type <code>:wq</code>, press Enter, and run <code>python3 area.py</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>In the prediction, half shows 5.0 itself. Then ask: what does half hand back to x?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The prediction prints 5.0, then None: half never reaches a return, so x holds None.
-
-area.py:
-
-def area(width, height):
-    return width * height
-
-
-x = area(3, 4)
 print(x)
-print(area(5, 5) + 1)
+print(x + 1)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>5.0
+None
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/half.py&quot;, line 6, in &lt;module&gt;
+    print(x + 1)
+          ~~^~~
+TypeError: unsupported operand type(s) for +: &#x27;NoneType&#x27; and &#x27;int&#x27;</pre></figure>
+<p>The 5.0 came from inside <code>half</code>, during the call on line 4. The body then ended without a <code>return</code>, so the call became <code>None</code>, and that is what <code>x</code> holds. Line 5 shows it. Line 6 tried to add 1 to <code>None</code>. The traceback points at line 6, but the cause is in the function, two lines up: the value was shown and never handed back. A <code>NoneType</code> in an error message nearly always means a function that did not return what you thought.</p>
+<h2 id="deeper">deeper</h2>
+<p>Python works out a line from the inside outwards, and every call in it is replaced by what it returned. Here is line 6 of <code>double.py</code>, step by step:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> print(double(x) + 1)
+              |
+ print(double(8) + 1)      x is looked up
+       |
+       |   n = 8           the call: parameters are assigned,
+       |   return 16       the body runs, return ends it
+       v
+ print(   16     + 1)      the call is replaced by its value
+ print(      17     )      the sum is worked out
+                           print shows 17, and hands back None</pre></figure>
+<p>The last line of the picture is true of <code>print</code> itself: it is a function that shows its arguments and returns <code>None</code>. So <code>print(print(&quot;a&quot;))</code> writes <code>a</code> and then <code>None</code>.</p>
+<p>This gives a rule for the methods you know. A method that builds something new returns it: <code>sorted(names)</code>, <code>word.upper()</code>. A method that changes its object in place returns <code>None</code>, because the object you already hold is the result: <code>names.sort()</code>, <code>names.append(&quot;x&quot;)</code>. That is the whole story behind the lost list in the lesson on sorting.</p>
+<p>Because <code>return</code> ends the call, it also ends any loop it stands in. A search can stop at the first hit: loop over the values, and <code>return</code> the first one that fits. If the loop finishes without a hit, the body ends, and the caller gets <code>None</code>. The caller can ask <code>if result is None:</code>. There is only one <code>None</code> object, so <code>is</code> from the lesson on names is the exact question.</p>
+<p>A <code>lambda</code> is a function whose body is one <code>return</code>. <code>lambda pair: pair[1]</code> and a <code>def second(pair):</code> with the body <code>return pair[1]</code> do the same work, and <code>key=second</code> sorts as the lambda did.</p>
+<p>To hand back two values, return a tuple: <code>return low, high</code>. The caller takes it apart the way a loop over <code>.items()</code> does: <code>low, high = span(nums)</code>.</p>
+<p>A function that only takes arguments and returns a value, and changes nothing else, can be understood, reused and checked alone: call it and look at the answer. That is the reason to prefer returning.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict first: a function <code>show(n)</code> has the body <code>print(n + 1)</code>. What are the two lines printed by <code>y = show(1)</code> followed by <code>print(y)</code>?</li><li>Write <code>area.py</code>. Define <code>area(width, height)</code> that returns the width times the height. Below it, keep <code>area(3, 4)</code> in <code>x</code> and print <code>x</code>. Then print <code>area(5, 5) + 1</code>. Predict both lines, then run it.</li><li>Predict, then change one thing: write <code>print(width * height)</code> in the body in place of the <code>return</code> line. What does the run show now, line by line? Put <code>return</code> back.</li><li>Add a function <code>first_long(titles)</code> that returns the first title longer than 5 letters. Print what it gives for <code>[&quot;Emma&quot;, &quot;Kokoro&quot;, &quot;Ulysses&quot;]</code>, then for <code>[&quot;Emma&quot;, &quot;Ran&quot;]</code>. Predict both.</li><li>Three rooms are tuples of width and height: <code>[(3, 4), (5, 1), (2, 2)]</code>. Write <code>room_area(room)</code>, which returns the area of one such tuple, and use it as the <code>key=</code> to print the rooms sorted by area, then the largest room.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A return inside a loop ends the loop and the call together. When no
+title fits, the loop ends, the body ends, and nothing was returned.
+For step 5 the parts of a tuple are room[0] and room[1], and key=
+takes the function&#x27;s name without brackets.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2, then None. show prints 2 during the call and returns nothing,
+   so y holds None.
 
-It prints 12, then 26.
+2. area.py:
 
-If you write print(width * height) instead of return, the run prints 12, None and 25, then stops with TypeError: unsupported operand type(s) for +: &#x27;NoneType&#x27; and &#x27;int&#x27;.</pre></details>
+   def area(width, height):
+       return width * height
+
+
+   x = area(3, 4)
+   print(x)
+   print(area(5, 5) + 1)
+
+   12
+   26
+
+3. 12, None, 25, and then a traceback that ends in
+   TypeError: unsupported operand type(s) for +: &#x27;NoneType&#x27; and &#x27;int&#x27;
+   The 12 is printed inside the first call, and x holds None. The
+   25 is printed inside the second call, which then becomes None,
+   and None + 1 fails.
+
+4. def first_long(titles):
+       for title in titles:
+           if len(title) &gt; 5:
+               return title
+
+
+   print(first_long([&quot;Emma&quot;, &quot;Kokoro&quot;, &quot;Ulysses&quot;]))
+   print(first_long([&quot;Emma&quot;, &quot;Ran&quot;]))
+
+   Kokoro
+   None
+
+   The return on Kokoro ended the loop, so Ulysses was never
+   looked at. In the second list nothing fits, the loop ends, and
+   the function reaches its end without a return.
+
+5. def room_area(room):
+       return room[0] * room[1]
+
+
+   rooms = [(3, 4), (5, 1), (2, 2)]
+   print(sorted(rooms, key=room_area))
+   print(max(rooms, key=room_area))
+
+   [(2, 2), (5, 1), (3, 4)]
+   (3, 4)
+
+   sorted called room_area once on each room and compared the
+   answers 12, 5 and 4. It could not do that with a function that
+   prints.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does a function answer when it never reaches a return?</p><details><summary>show answer</summary><p>None</p></details></div>
-<div class="quiz"><p>def double(n) returns n * 2. What does double(3) + 1 work out to?</p><details><summary>show answer</summary><p>7</p></details></div>
-<div class="quiz"><p>Which word hands a value back to the caller?</p><details><summary>show answer</summary><p>return</p></details></div>
+<div class="quiz"><p>A Python function <code>half(n)</code> has the body <code>print(n / 2)</code> and no return. After <code>x = half(10)</code>, what is on the screen and what does <code>x</code> hold?</p><details><summary>show answer</summary><p>The screen shows 5.0, printed during the call. <code>x</code> holds None: the body ended without reaching a <code>return</code>, and a call that returns nothing becomes None.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>print(value)</code> and <code>return value</code> at the end of a function?</p><details><summary>show answer</summary><p><code>print</code> shows the value on the screen, and the calling line gets None. <code>return</code> ends the call and hands the value to the calling line, which can store it or use it; the screen shows nothing.</p></details></div>
+<div class="quiz"><p>A Python traceback ends with <code>TypeError: unsupported operand type(s) for +: &#x27;NoneType&#x27; and &#x27;int&#x27;</code> on the line <code>total = price(3) + 1</code>. What is the likely mistake, and where?</p><details><summary>show answer</summary><p>The function <code>price</code> did not return a value, so the call became None. The mistake is inside <code>price</code>: it prints its result, or one of its paths ends without a <code>return</code>. The line in the traceback only met the None.</p></details></div>
+<div class="quiz"><p>A Python function loops over a list and has <code>return item</code> under an <code>if</code> inside the loop. The list has ten items and the third one fits. How many items are looked at, and what if none fits?</p><details><summary>show answer</summary><p>Three. <code>return</code> ends the call at once, and the loop with it. If none fits, the loop ends, the body ends without a return, and the caller gets None.</p></details></div>
+<div class="quiz"><p>In Python, why does <code>names = names.sort()</code> leave <code>names</code> as None, while <code>names = sorted(names)</code> works?</p><details><summary>show answer</summary><p><code>.sort()</code> changes the list in place and returns None, since the list you hold is already the result. <code>sorted</code> builds a new list and returns it. Methods that change in place return None; functions that build something new return it.</p></details></div>
+<div class="quiz"><p>In Python, <code>def double(n):</code> returns <code>n * 2</code>. In which order are the calls in <code>print(double(double(3)) + 1)</code> worked out, and what is printed?</p><details><summary>show answer</summary><p>From the inside out. The inner <code>double(3)</code> becomes 6, then <code>double(6)</code> becomes 12, then 1 is added, and <code>print</code> shows 13.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Using <code>print</code> where <code>return</code> is meant: the screen shows the value, but the program gets <code>None</code>. Use <code>return</code> when the caller needs the value.</li><li>Writing lines under <code>return</code> in the block: they never run. Put them before the <code>return</code>.</li><li>Calling without keeping the answer: <code>area(3, 4)</code> alone works out 12 and drops it. Keep it in a name, or use it at once.</li></ul>
+<ul><li>Printing where a value should be returned. The screen looks right, and the caller gets <code>None</code>. Return the value, and print at the place of the call.</li><li>Writing lines under a <code>return</code> in the same block. They never run, because <code>return</code> ends the call. Put them before it.</li><li>Calling a function and not using its answer. <code>area(3, 4)</code> alone works out 12 and drops it. Keep it in a name, or use it in the same line.</li><li>Forgetting that a path through the body has no <code>return</code>. An <code>if</code> that returns in one case and nothing in the other hands back <code>None</code> in the other. Make every path return what the caller expects.</li><li>Returning from inside a loop when the loop should finish. The first turn that reaches <code>return</code> ends everything. Collect the values in the loop and return after it.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>return value</code> ends the call and puts the value where the call stood; the rest of the line goes on with it.</li><li>A call that reaches no <code>return</code> becomes <code>None</code>, and a <code>NoneType</code> error usually points back to such a function.</li><li><code>print</code> is for a person at the screen; <code>return</code> is for the program.</li><li>Calls are worked out from the inside outwards, each replaced by its value.</li><li>A function that returns can be stored, added, compared and used as a <code>key=</code>; a function that prints cannot.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: scope, why a name made inside a function is gone when it ends.</p><button class="finish" data-id="return-values" data-after="reading-tracebacks"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: scope, which explains where the names inside a function live, and why <code>return</code> is the way out for a value.</p><button class="finish" data-id="return-values" data-after="reading-tracebacks"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

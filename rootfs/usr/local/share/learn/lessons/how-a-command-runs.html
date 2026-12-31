@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>What happens when you press Enter</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 13 min</p><h1>What happens when you press Enter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which option asks most programs to list their options? <span class="from">· Ask the command itself</span></p><details><summary>show answer</summary><p>--help</p></details></div><div class="quiz"><p>The $ in the prompt is red. What does that tell you? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>The command before it failed.</p></details></div><h2 id="idea">idea</h2>
-<p>When you type a word and press <code>Enter</code>, bash must decide what that word is. It checks four kinds, in this order.</p>
-<p class="term"><dfn>alias</dfn> a short name that bash swaps for a longer command before it runs; set in ~/.bashrc</p>
-<p class="term"><dfn>function</dfn> a small named piece of shell code, also set in ~/.bashrc, that runs inside the shell</p>
-<p class="term"><dfn>builtin</dfn> a command bash does itself, with no program file, such as pwd or echo</p>
-<p class="term"><dfn>PATH</dfn> the list of folders bash searches, from left to right, for a program with the typed name</p>
-<p>First come aliases. On this PC <code>ls</code> becomes <code>eza --group-directories-first</code>, <code>cat</code> becomes <code>bat --paging=never</code>, <code>top</code> becomes <code>btop</code>, <code>lg</code> becomes <code>lazygit</code>, and <code>vi</code> and <code>vim</code> become <code>nvim</code>. Then functions: <code>update</code> is one, and it updates the system, cleans up and refreshes the icons. Then builtins. Last, bash reads <code>PATH</code> and looks in each folder for a file with that name. The first match wins.</p>
-<p>Your <code>PATH</code> starts with <code>~/.local/bin</code>, your own scripts: <code>shot</code>, <code>record</code>, <code>level</code>, <code>power</code> and the rest that your keys call. The system folders such as <code>/usr/bin</code> come after. So a script of yours named like a system program would win; pick new names.</p>
-<p class="term"><dfn>process</dfn> a program while it runs; it gets a number, its PID, and the PID of the process that started it</p>
-<p>A program on the disk is only a file. When bash runs it, the system loads it into memory as a process. bash waits until it ends, reads its exit code, and draws the prompt again.</p>
-<p><code>type</code> tells you which of the four a word is. <code>command -v</code> prints only where it is found. <code>command ls</code> skips the alias and runs the plain program.</p>
+<main><article><p class="label">linux and this system · 24 min</p><h1>What happens when you press Enter</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>For one text file, <code>wc -c</code> reports 9 and <code>wc -m</code> reports 5. How can both be right? <span class="from">· Text is bytes too: ASCII and UTF-8</span></p><details><summary>show answer</summary><p><code>wc -c</code> counts bytes and <code>wc -m</code> counts characters. In UTF-8 a character outside ASCII takes two to four bytes, so the file holds characters that need more than one byte each, such as four Arabic letters and a newline.</p></details></div><div class="quiz"><p>Which option makes cp, mv and rm ask before they act? <span class="from">· Copy, move, remove</span></p><details><summary>show answer</summary><p>-i</p></details></div><div class="quiz"><p>On this PC the same chord opens a menu and, pressed again, closes it. Sway does the same thing both times. What is that, and where is the difference made? <span class="from">· Six keys that carry you a long way</span></p><details><summary>show answer</summary><p>Both times Sway finds the chord in its list and starts the menu&#x27;s small program. The program looks first whether its menu is already open; if so it closes the menu and stops.</p></details></div><h2 id="idea">idea</h2>
+<p>When you press <code>Enter</code>, bash receives the line as bytes and cuts it into words. The first word says what to run, and the rest are handed to it. The problem is that the first word is only a name. <code>ls</code>, <code>cd</code>, <code>update</code> and <code>shot</code> are four different kinds of thing on this PC, and one name can exist as several kinds at once. bash needs a fixed order to decide.</p>
+<p class="term"><dfn>alias</dfn> a short name that bash swaps for a longer text before it does anything else. Aliases are set in <code>~/.bashrc</code>.</p>
+<p class="term"><dfn>function</dfn> a named piece of shell code, also set in <code>~/.bashrc</code>. bash runs it itself.</p>
+<p class="term"><dfn>builtin</dfn> a command that is part of bash, with no program file of its own, such as <code>pwd</code>, <code>echo</code> and <code>type</code>.</p>
+<p class="term"><dfn>PATH</dfn> a list of folders, joined by <code>:</code>. When the word is none of the three above, bash looks in each folder in turn, from left to right, for a program file with that name. The first one found wins.</p>
+<p>So the order is: alias, function, builtin, then the folders of <code>PATH</code>. On this PC <code>ls</code> is an alias for <code>eza --group-directories-first</code>, <code>cat</code> for <code>bat -pp</code>, <code>top</code> for <code>btop</code>, and <code>vi</code> and <code>vim</code> for <code>nvim</code>. <code>update</code> is a function. <code>shot</code>, <code>level</code> and <code>power</code>, the scripts behind your keys, are program files in <code>~/.local/bin</code>, the first folder of your <code>PATH</code>. The system&#x27;s programs are in <code>/usr/bin</code>, further right.</p>
+<p class="term"><dfn>process</dfn> a program while it runs: a copy of it in memory, at work. The file on the disk is only the recipe.</p>
+<p>For a program file, bash asks the kernel to start a new process from it, waits until that process ends, reads its exit code and draws the prompt again. For an alias, a function or a builtin there is no new process: bash does the work itself.</p>
+<p>Why have builtins at all? Some commands must change the shell itself. The working folder belongs to the shell; a separate program could change only its own. So changing folder has to happen inside bash.</p>
+<p>Three tools show what a name is. <code>type</code> names the kind. <code>command -v</code> prints only where it is found. <code>command ls</code> runs <code>ls</code> with aliases and functions skipped.</p>
 <h2 id="example">example</h2>
-<p>Ask bash about four words.</p>
+<p>Ask bash about four names.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>type ls
 type pwd
 type shot
@@ -23,22 +23,76 @@ command -v btop</pre></figure>
 pwd is a shell builtin
 shot is /home/you/.local/bin/shot
 /usr/bin/btop</pre></figure>
+<p>Each answer is one of the kinds. For <code>shot</code> and <code>btop</code>, bash found nothing among aliases, functions and builtins, so it searched <code>PATH</code>. <code>echo $PATH</code> prints that list as one line. On this PC it is <code>/home/you/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin</code>. bash walked it from the left and stopped at the first folder that holds the name. The last three are other names for <code>/usr/bin</code> on Void.</p>
+<p>Now the case that surprises. Put a program in the folder you are standing in, and run it by name. <code>date</code> prints the date; copy it under a new name.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/Documents/trips
+cd ~/Documents/trips
+cp /usr/bin/date today
+today
+./today
+rm today</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bash: today: command not found
+Thu Dec 31 08:02:55 AM +04 2026</pre></figure>
+<p>The file is there, and bash says it finds no such command. A bare name is looked for only in the folders of <code>PATH</code>, and your working folder is not one of them. A word with a <code>/</code> in it is a path, and for a path bash does no search: <code>./today</code> means &quot;the file <code>today</code> in this folder&quot;, so it runs. Your date and time zone differ.</p>
+<h2 id="deeper">deeper</h2>
+<p>The whole road from <code>Enter</code> to the next prompt:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type   ls -l Documents   and press Enter
+
+ 1 cut into words      ls | -l | Documents
+ 2 alias?              yes: eza --group-directories-first -l Documents
+ 3 function, builtin?  no
+ 4 search PATH         ~/.local/bin no, /usr/local/sbin no,
+                       /usr/local/bin no, /usr/bin/eza yes
+ 5 new process         the kernel makes a copy of bash; the copy
+                       is replaced by /usr/bin/eza, loaded from disk
+ 6 bash waits          eza prints, ends, leaves exit code 0
+ 7 prompt              bash puts the code in $? and draws the $</pre></figure>
+<p>If step 4 finds nothing, bash prints <code>command not found</code> and sets the exit code 127 itself: the number you met when reading errors. If the word names a folder, bash moves into it, because this PC switches that on in <code>~/.bashrc</code>.</p>
+<p>Step 5 explains the builtins. The new process starts as a copy of bash, with its own copy of the working folder. Whatever it changes there dies with it. <code>type cd</code> shows that <code>cd</code> on this PC is a function; it ends in bash&#x27;s own builtin for the same reason.</p>
+<p>After a search succeeds, bash remembers the place, and <code>type</code> then says <code>hashed</code>. It does not search again in that terminal. If the file is moved or removed, bash still goes to the old place and fails with <code>No such file or directory</code>. <code>hash -r</code> makes it forget.</p>
+<p>How does the kernel run a file in step 5? It reads the first bytes, as <code>file</code> did in the last lesson. A program built for the processor starts with the byte 7f and the letters ELF. A script starts with the two characters <code>#!</code>, followed by the path of the program that reads it: the first line of <code>shot</code> is <code>#!/bin/sh</code>. The kernel then starts that program and hands it the script.</p>
+<p>One limit: aliases belong to the shell you type in. A script is read by a fresh shell that does not load them. Inside a script, <code>cat</code> is the real <code>/usr/bin/cat</code>, not bat.</p>
 <h2 id="exercise">exercise</h2>
-<p>Find out what <code>update</code> is and what it runs, without running it. Then print your <code>PATH</code> and say which folder comes first. Last, list your home once with the alias and once with the plain <code>ls</code>, and say what differs.</p>
-<details class="hint"><summary>show hint</summary><pre>type prints the whole body of a function. echo prints a variable when you put $ in front of its name.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>type update        update is a function, followed by its body:
-                   sudo, xbps-install and the cleaning up, then icons
-echo $PATH         /home/you/.local/bin first, then the system folders, joined by :
-ls                 eza: folders first, in colour
-command ls         the plain ls: names in alphabetical order, no colour, folders mixed in</pre></details>
+<ol><li>Predict the kind of each name, then check with <code>type</code>: <code>echo</code>, <code>cat</code>, <code>update</code>, <code>level</code>, <code>cd</code>.</li><li>Compare <code>ls -l /usr/bin/date</code> with <code>command ls -l /usr/bin/date</code>. Which program answered each time?</li><li>Put a program where <code>PATH</code> looks: <code>cp /usr/bin/date ~/.local/bin/today</code>. Predict what <code>today</code> does now, from this folder and from <code>/</code>. Try both, then ask <code>type today</code>.</li><li>Change one thing: <code>rm ~/.local/bin/today</code>, and predict what <code>today</code> prints now. Run it. Then run <code>hash -r</code> and try once more.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For step 3, look at the first folder in the output of echo $PATH. For step 4, read the message with care: who speaks, and which path does it name? Think about what bash remembers after a search.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. type echo      echo is a shell builtin
+   type cat       cat is aliased to `bat -pp&#x27;
+   type update    update is a function, and its body follows
+   type level     level is /home/you/.local/bin/level
+   type cd        cd is a function (it calls zoxide, then the builtin)
+
+2. ls -l /usr/bin/date
+   .rwxr-xr-x 121k root 26 May  2025 /usr/bin/date
+   command ls -l /usr/bin/date
+   -rwxr-xr-x 1 root root 121216 May 26  2025 /usr/bin/date
+   The first is eza, through the alias. command skipped the alias, so
+   bash searched PATH and ran /usr/bin/ls. The size and date change
+   with updates.
+
+3. today prints the date from any folder: ~/.local/bin is in PATH,
+   so the search finds it wherever you stand.
+   type today     today is hashed (/home/you/.local/bin/today)
+
+4. today
+   bash: /home/you/.local/bin/today: No such file or directory
+   Not &quot;command not found&quot;: bash did not search. It went to the place
+   it remembered, and the file is gone.
+   hash -r
+   today
+   bash: today: command not found
+   Now bash searched PATH again and found nothing.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which comes first when bash looks up a word: an alias or a program in PATH?</p><details><summary>show answer</summary><p>The alias.</p></details></div>
-<div class="quiz"><p>Which folder is first in PATH on this PC?</p><details><summary>show answer</summary><p>~/.local/bin</p></details></div>
-<div class="quiz"><p>How do you run the real ls, skipping the alias?</p><details><summary>show answer</summary><p>command ls</p></details></div>
-<div class="quiz"><p>What is a process?</p><details><summary>show answer</summary><p>A program while it runs, with its own number, the PID.</p></details></div>
+<div class="quiz"><p>In bash, the same name exists as an alias, as a builtin and as a program in a PATH folder. Which one runs when you type the name, and why?</p><details><summary>show answer</summary><p>The alias. bash checks aliases first, then functions, then builtins, and searches the PATH folders last. It stops at the first kind that matches.</p></details></div>
+<div class="quiz"><p>Why does changing the working folder have to be done by the shell itself, and cannot be done by a separate program?</p><details><summary>show answer</summary><p>A separate program runs as its own process with its own working folder. It could change only that, and the change would end with it. The shell&#x27;s folder can only be changed from inside the shell.</p></details></div>
+<div class="quiz"><p>A program file named <code>report</code> is in your working folder. Typing <code>report</code> gives &quot;command not found&quot;, but <code>./report</code> runs it. Why?</p><details><summary>show answer</summary><p>A bare name is searched only in the folders listed in PATH, and the working folder is not in that list. <code>./report</code> contains a <code>/</code>, so bash takes it as a path and runs that file without searching.</p></details></div>
+<div class="quiz"><p>PATH is <code>/home/you/.local/bin:/usr/bin</code>. You save your own script named <code>wc</code> in <code>/home/you/.local/bin</code>. What happens when you type <code>wc</code>, and how do you still run the system&#x27;s one?</p><details><summary>show answer</summary><p>Your script runs: bash searches the PATH folders from left to right and stops at the first match. The system&#x27;s program still runs by its full path, <code>/usr/bin/wc</code>.</p></details></div>
+<div class="quiz"><p>bash answers a command with &quot;command not found&quot; and the exit code 127. What did bash try before it gave up?</p><details><summary>show answer</summary><p>It checked whether the first word was an alias, a function or a builtin, then looked in every folder of PATH for a program file with that name. Nothing matched, so bash itself reported the failure with code 127.</p></details></div>
+<div class="quiz"><p>In your terminal <code>cat</code> is an alias for another program. A script you run also uses <code>cat</code>. Which program runs inside the script?</p><details><summary>show answer</summary><p>The real <code>cat</code> from a PATH folder. Aliases are loaded only by the shell you type in; a script is read by a new shell that does not have them.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Expecting <code>cat</code> to behave like plain cat in a script you copied: in your shell it is bat. Use <code>command cat</code> when you need the plain one.</li><li>Naming your own script after a system command and putting it in <code>~/.local/bin</code>: it hides the real one. Check a new name with <code>type</code> first; <code>bash: type: ... not found</code> means it is free.</li><li>Editing <code>~/.bashrc</code> and expecting open terminals to see it: each terminal reads it once at the start. Open a new terminal, or type <code>source ~/.bashrc</code>.</li></ul>
+<ul><li>Running a program in the working folder by its bare name. bash searches only <code>PATH</code> and says <code>command not found</code>. Type <code>./name</code>.</li><li>Naming your own script after a system command and putting it in <code>~/.local/bin</code>. It is found first and hides the real one. Check a new name with <code>type</code> first: <code>not found</code> means it is free.</li><li>Editing <code>~/.bashrc</code> and expecting open terminals to change. Each shell reads the file once, when it starts. Open a new terminal, or run <code>source ~/.bashrc</code>.</li><li>Reading <code>command not found</code> as &quot;not installed&quot;. It also appears for a misspelt name and for a program that is outside <code>PATH</code>. Check the spelling, then <code>type</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>bash decides what the first word is in a fixed order: alias, function, builtin, then the folders of <code>PATH</code> from left to right.</li><li>A bare name is searched only in <code>PATH</code>; a word with <code>/</code> is a path and is run without a search.</li><li>A program file runs as a new process, and bash waits for it and keeps its exit code; aliases, functions and builtins run inside bash.</li><li><code>type</code> tells which kind a name is, and <code>command</code> skips aliases and functions.</li></ul>
 <h2 id="next">next</h2>
-<p>Next you let the keys remember for you: <code>Tab</code> finishes names and <code>Ctrl+R</code> finds old commands.</p><button class="finish" data-id="how-a-command-runs" data-after="help-man-tldr"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: processes, the running programs themselves: how they are numbered, who started whom, and what they do while they wait.</p><button class="finish" data-id="how-a-command-runs" data-after="text-is-bytes"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

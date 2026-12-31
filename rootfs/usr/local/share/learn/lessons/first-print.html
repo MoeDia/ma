@@ -2,52 +2,116 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The first thing the machine says for you</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>The first thing the machine says for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key brings you back to normal mode? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>Esc</p></details></div><div class="quiz"><p>Which command chooses what goes into the next commit? <span class="from">· A commit, one idea</span></p><details><summary>show answer</summary><p><code>git add</code></p></details></div><div class="quiz"><p>Does Delete in the list erase the downloaded files? <span class="from">· Torrents and magnet links</span></p><details><summary>show answer</summary><p>No. The torrent leaves the list; the files stay. &quot;Delete Files and Remove&quot; is the one that erases.</p></details></div><h2 id="idea">idea</h2>
-<p>A program is a text file of orders. Python reads it from the top line down and does each order in turn.</p>
-<p class="term"><dfn>program</dfn> a set of orders the computer follows, kept in a file.</p>
-<p>The smallest useful order is <code>print</code>. It writes a line on the screen. The words go between double quotes, so Python can tell your words from its own.</p>
-<p class="term"><dfn>print</dfn> the Python order that writes what is between its brackets on the screen, then a new line.</p>
-<p class="term"><dfn>string</dfn> text between quotes, kept by Python exactly as you wrote it.</p>
-<p>A Python file ends in <code>.py</code>, and <code>python3</code> runs it. Nothing happens while you write. It all happens when you run the file.</p>
-<p class="term"><dfn>python3</dfn> the program that reads a .py file and does its orders. On Void the command is python3; there is no plain python.</p>
-<p>Before it does anything, <code>python3</code> reads your whole file and turns each line into small steps called bytecode. Then it does the steps one by one. The steps for <code>print</code> send your text to the terminal, followed by a new line, and the terminal draws the letters.</p>
+<main><article><p class="label">programming · 20 min</p><h1>The first thing the machine says for you</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which key brings you back to normal mode? <span class="from">· Never stuck in the editor</span></p><details><summary>show answer</summary><p>Esc</p></details></div><div class="quiz"><p><code>git status --short</code> prints <code>MM notes.txt</code>. What does each of the two letters compare? <span class="from">· A commit, one idea</span></p><details><summary>show answer</summary><p>The left <code>M</code> says the index differs from the last commit: there is something added, ready for the next commit. The right <code>M</code> says the working tree differs from the index: there are newer changes not yet added.</p></details></div><div class="quiz"><p>Does Delete in the list erase the downloaded files? <span class="from">· Torrents and magnet links</span></p><details><summary>show answer</summary><p>No. The torrent leaves the list; the files stay. &quot;Delete Files and Remove&quot; is the one that erases.</p></details></div><h2 id="idea">idea</h2>
+<p>You have written a bash script: a text file of commands that bash runs from the top line down. A Python program is the same kind of thing with a different reader. The file holds lines in the Python language, and the program <code>python3</code> reads them and does what they say.</p>
+<p>Why a second language? bash is made for starting other programs and joining them. It is clumsy at the work inside a program: arithmetic, taking text apart, keeping lists, deciding. Python is made for that work, and its rules are few and regular. The next lessons use it to show how programs are built.</p>
+<p class="term"><dfn>program</dfn> a text file of instructions for the computer, written in a language that another program can read and carry out.</p>
+<p class="term"><dfn>python3</dfn> the program that reads a Python file and carries out its lines, one after another, from the top.</p>
+<p>The first instruction to learn writes a line on the screen, as <code>echo</code> does in bash. It is written <code>print(&quot;Konnichiwa&quot;)</code>, and it has three parts: a name, a pair of brackets, and something inside the brackets.</p>
+<p class="term"><dfn>function</dfn> a named piece of work that Python knows how to do. <code>print</code> is one; Python brings many, and later you write your own.</p>
+<p class="term"><dfn>call</dfn> a function&#x27;s name followed by brackets, as in <code>print(&quot;Konnichiwa&quot;)</code>. It makes the function do its work on what the brackets hold.</p>
+<p>Every function is used in this shape, so the shape is worth learning once: the name says which work, the brackets say on what.</p>
+<p class="term"><dfn>string</dfn> text as a value in a program: the characters between a pair of quotes, kept exactly as written.</p>
+<p>The quotes are not part of the text and are never printed. They mark where your text starts and ends, so that Python can tell it from its own words. Outside quotes, a word is a name that Python must know, such as <code>print</code>. Inside quotes, a word is only characters. Single quotes do the same job as double ones: <code>&#x27;Konnichiwa&#x27;</code>.</p>
+<p>Two rules are stricter than you may expect. Capitals matter: <code>Print</code> is a different name from <code>print</code>, and Python does not know it. And nothing happens while you write. The file does its work only when <code>python3</code> runs it.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder for Python and step into it. The <code>~</code> is your home folder.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>Type <code>nvim hello.py</code> and press Enter. Press <code>i</code>, so your keys type text, and write two lines:</p>
+<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder for Python and go into it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python
+nvim hello.py</pre></figure>
+<p>Press <code>i</code> and type the two lines below. When you type <code>(</code> or <code>&quot;</code>, Neovim adds the closing one after the cursor. Type the closing one anyway: the cursor steps over it.</p>
 <figure class="code"><figcaption>python</figcaption><pre>print(&quot;Konnichiwa&quot;)
 print(&quot;I am learning Python&quot;)</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter: the file is saved and nvim closes. Now run it:</p>
+<p>Press Esc, type <code>:wq</code> and press Enter. The file is saved and Neovim closes. Run the program by giving its name to <code>python3</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 hello.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Konnichiwa
 I am learning Python</pre></figure>
-<p>Two orders, two lines, in the order they were written.</p>
-<p>To see the small steps Python made, run <code>python3 -m dis hello.py</code>. <code>LOAD_CONST</code> holds your words; <code>CALL</code> is <code>print</code> doing its work.</p>
+<p>Two calls, two lines, in the order they were written. <code>print</code> ended each line for you: after the text it sends one more character, the newline, which moves the terminal to the start of the next line.</p>
+<p>Now the case that shows what quotes do. Write <code>quotes.py</code> with three lines, and guess all three before you run it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print(&quot;2 + 3&quot;)
+print(2 + 3)
+print(Konnichiwa)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2 + 3
+5
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/quotes.py&quot;, line 3, in &lt;module&gt;
+    print(Konnichiwa)
+          ^^^^^^^^^^
+NameError: name &#x27;Konnichiwa&#x27; is not defined</pre></figure>
+<p>Line 1 has quotes, so <code>2 + 3</code> is five characters of text and nothing is worked out. Line 2 has none, so Python does the sum first and prints its answer. Line 3 has none either, so Python takes <code>Konnichiwa</code> for a name, finds no such name, and stops.</p>
+<p>What it prints then is a report, and you read it from the bottom, like the one-line errors of the shell. The last line names the kind of error and the reason. Above it is the line that failed, with marks under the exact word. Above that are the file and the line number: the place to go and fix.</p>
+<p>While you typed line 3, Neovim may already have written a short note at the end of it, saying that <code>Konnichiwa</code> is not defined. A helper program reads your Python as you type; a later lesson covers it. Its notes are often right, but what counts is what <code>python3</code> does when the file runs.</p>
+<h2 id="deeper">deeper</h2>
+<p>Follow what happens between Enter and the first letter on the screen.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type:   python3 hello.py
+
+ bash        finds the program python3 in /usr/bin, starts it as
+   |         a process, and hands it one word: hello.py
+   v
+ python3     opens hello.py and reads its text
+   |           line 1   print(&quot;Konnichiwa&quot;)
+   |           line 2   print(&quot;I am learning Python&quot;)
+   v
+ terminal    receives  K o n n i c h i w a  and a newline,
+             and draws them</pre></figure>
+<p>bash does what it does for every command: it looks the first word up in the folders of <code>PATH</code> and starts the program it finds. The program is <code>python3</code>. Your file is only an argument, a word passed along, as <code>japan</code> is in <code>mkdir japan</code>.</p>
+<p>That explains a difference from your bash script. <code>morning.sh</code> needed <code>chmod +x</code>, because you started the file itself with <code>./morning.sh</code>. <code>hello.py</code> needs no such mark: the program that is started is <code>python3</code>, and it only reads your file. Nor does <code>python3</code> care about the ending <code>.py</code>. The ending is a habit that tells you, and Neovim, what the file holds.</p>
+<p><code>print</code> does not draw anything. It sends characters to the place where the program&#x27;s output goes, and the terminal draws them. Give <code>print</code> two things with a comma between them and it sends both with one space between: <code>print(&quot;tea&quot;, &quot;milk&quot;)</code> shows <code>tea milk</code>. Give it nothing, as <code>print()</code>, and it sends only the newline: an empty line.</p>
+<p>For a single line you need no file. <code>python3 -c</code> runs the text that follows it as a program:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(&quot;tea&quot;, &quot;milk&quot;)&#x27;</pre></figure>
+<p>The single quotes belong to bash: they hand the whole line to <code>python3</code> untouched, double quotes and all. The lessons use this form for small trials. On this PC <code>python</code> is a second name for the same program; the lessons always write <code>python3</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>In <code>~/code/python</code>, make a file <code>two.py</code> the same way. Give it two <code>print</code> lines: <code>Ohayou</code> on the first, <code>Konnichiwa</code> on the second.</p>
-<p>Before you run it, write down which word you expect on top. Then run <code>python3 two.py</code> and compare.</p>
-<p>Last, take the quotes away from <code>Ohayou</code> and run it again. Read the last line of what Python prints.</p>
-<details class="hint"><summary>show hint</summary><pre>Start with print, then an opening bracket, a quote, the word, a quote, a closing bracket.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>two.py:
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Write <code>two.py</code> with two calls of <code>print</code>: <code>Ohayou</code> in the first, <code>Konnichiwa</code> in the second. Before you run it, say which word comes out on top. Run <code>python3 two.py</code>.</li><li>Swap the two lines in Neovim (<code>dd</code> cuts the line under the cursor, <code>p</code> puts it back below). Predict, then run.</li><li>Predict what each of these prints, then try them with <code>python3 -c</code>: <code>print(&quot;Ohayou&quot;, &quot;Konnichiwa&quot;)</code>, and <code>print(&quot;print&quot;)</code>.</li><li>Take the quotes away from <code>Ohayou</code> in the file and run it. Before you look: will <code>Konnichiwa</code> still be printed? Read the report from the bottom up, then put the quotes back.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A call is the name print, an opening bracket, a quote, the word, a
+quote, a closing bracket. For step 4, ask which line Python reaches
+first, and what it does when a line fails.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. two.py:
 
-print(&quot;Ohayou&quot;)
-print(&quot;Konnichiwa&quot;)
+   print(&quot;Ohayou&quot;)
+   print(&quot;Konnichiwa&quot;)
 
-python3 two.py prints:
+   Ohayou
+   Konnichiwa
 
-Ohayou
-Konnichiwa
+   The top line runs first, so its word is printed first.
 
-The top line runs first, so Ohayou comes first.
+2. Konnichiwa, then Ohayou. The order on the screen is the order of
+   the lines in the file, nothing else.
 
-Without quotes, Python stops with NameError: name &#x27;Ohayou&#x27; is not defined. With no quotes, it takes Ohayou for a name, not for text.</pre></details>
+3. python3 -c &#x27;print(&quot;Ohayou&quot;, &quot;Konnichiwa&quot;)&#x27; prints
+
+   Ohayou Konnichiwa
+
+   One call makes one line; the comma became one space.
+
+   python3 -c &#x27;print(&quot;print&quot;)&#x27; prints the word print. Inside quotes
+   it is five characters of text, not the function.
+
+4. With Ohayou first and without its quotes, nothing is printed but
+   the report:
+
+   Traceback (most recent call last):
+     File &quot;/home/you/code/python/two.py&quot;, line 1, in &lt;module&gt;
+       print(Ohayou)
+             ^^^^^^
+   NameError: name &#x27;Ohayou&#x27; is not defined
+
+   Without quotes Python takes Ohayou for a name it should know.
+   It stops at the first line that fails, so the line with
+   Konnichiwa is never reached. (If Ohayou is your second line,
+   Konnichiwa is printed first and the report follows.)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>print(&quot;Hi&quot;)</code> write?</p><details><summary>show answer</summary><p>Hi</p></details></div>
-<div class="quiz"><p>Which program runs <code>hello.py</code> on this PC?</p><details><summary>show answer</summary><p><code>python3</code></p></details></div>
-<div class="quiz"><p>A file has two print lines. Which one comes out first?</p><details><summary>show answer</summary><p>The top one. Python reads from the top line down.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>print(&quot;3 + 4&quot;)</code> write, what does <code>print(3 + 4)</code> write, and why do they differ?</p><details><summary>show answer</summary><p>The first writes <code>3 + 4</code>, the second writes <code>7</code>. Inside quotes the characters are text and nothing is worked out. Without quotes Python does the sum first and prints its answer.</p></details></div>
+<div class="quiz"><p>A Python program stops with <code>NameError: name &#x27;Hello&#x27; is not defined</code> on the line <code>print(Hello)</code>. What was most likely forgotten, and why does Python speak of a name?</p><details><summary>show answer</summary><p>The quotes. Without them a word is not text: Python takes it for a name it should already know, finds none called <code>Hello</code>, and stops. <code>print(&quot;Hello&quot;)</code> prints the text.</p></details></div>
+<div class="quiz"><p>A bash script started as <code>./morning.sh</code> needs <code>chmod +x</code> first. Why does <code>python3 hello.py</code> work without it?</p><details><summary>show answer</summary><p>The program that is started is <code>python3</code>. <code>hello.py</code> is only a word handed to it, a file it opens and reads. A file needs the execute mark only when the file itself is started as a program.</p></details></div>
+<div class="quiz"><p>What does Python&#x27;s <code>print(&quot;tea&quot;, &quot;milk&quot;)</code> show, and what does <code>print()</code> with empty brackets show?</p><details><summary>show answer</summary><p><code>tea milk</code>: one line, with one space where the comma was. <code>print()</code> shows an empty line, because print always ends with a newline and here it has nothing else to send.</p></details></div>
+<div class="quiz"><p>A Python file holds the line <code>Print(&quot;hi&quot;)</code>. What happens when it runs, and why?</p><details><summary>show answer</summary><p>It stops with a NameError. Capitals matter in Python, so <code>Print</code> is a different name from <code>print</code>, and no function has that name.</p></details></div>
+<div class="quiz"><p>Python prints several lines when a program fails. Which line says what went wrong, and what do the lines above it tell you?</p><details><summary>show answer</summary><p>The last line: the kind of error and the reason. Above it is the line that failed, with marks under the exact place, and above that the file and line number where to fix it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>No quotes: <code>print(Konnichiwa)</code> stops with a NameError, because Python looks for a name. Put text between quotes.</li><li>A capital P: <code>Print</code> is not <code>print</code>, and Python stops. Python cares about capitals.</li><li>Running the wrong file: <code>python3 hello.py</code> runs <code>hello.py</code>, not <code>two.py</code>. Type the name of the file you mean.</li><li>Typing <code>python hello.py</code>: on Void the command is <code>python3</code>.</li></ul>
+<ul><li>Leaving out the quotes: <code>print(Konnichiwa)</code> stops with a NameError, because a bare word is a name, not text. Put text between quotes.</li><li>Opening a quote or a bracket and not closing it: <code>print(&quot;hi)</code>. Python cannot tell where the text ends, reports a SyntaxError, and runs nothing at all. Count the pairs.</li><li>A capital P: <code>Print</code> is not <code>print</code>. Python reports a NameError and suggests the right name.</li><li>Running before saving. <code>python3</code> reads the file on the disk, not what is on the screen in Neovim, so the old version runs. Save with <code>:w</code> first.</li><li>Running from another folder. <code>python3 hello.py</code> looks for the file where you are, and says <code>can&#x27;t open file</code> if it is not there. <code>cd ~/code/python</code> first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A Python program is a text file; <code>python3</code> is the program that reads it and does what its lines say, from the top down.</li><li>A call is a function&#x27;s name with brackets: <code>print(...)</code> writes what the brackets hold, then a newline.</li><li>Quotes make text. Without quotes a word is a name that Python must know, and a sum is worked out.</li><li>When a line fails, Python stops and reports: read the last line first, then the line number above it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a variable: a name that holds a value.</p><button class="finish" data-id="first-print" data-after="nvim-never-stuck"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: what <code>python3</code> does with your file step by step, and why one kind of mistake stops a program halfway while another stops it before its first line.</p><button class="finish" data-id="first-print" data-after="nvim-never-stuck"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

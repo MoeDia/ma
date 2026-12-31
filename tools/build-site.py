@@ -72,14 +72,16 @@ def block(kind: str, arg: str, body: str) -> str:
 
 def markdown(md: str) -> str:
     """The Markdown subset lessons use: ## headings, paragraphs, - lists, fenced blocks."""
-    out, para, items, kind = [], [], [], ["ul"]
+    out, para, items, kind, first = [], [], [], ["ul"], [1]
 
     def flush():
         if para:
             out.append(f"<p>{inline(' '.join(para))}</p>")
             para.clear()
         if items:
-            out.append(f"<{kind[0]}>" + "".join(f"<li>{inline(i)}</li>" for i in items) + f"</{kind[0]}>")
+            # a numbered list that goes on after a block keeps its numbers
+            start = f' start="{first[0]}"' if kind[0] == "ol" and first[0] > 1 else ""
+            out.append(f"<{kind[0]}{start}>" + "".join(f"<li>{inline(i)}</li>" for i in items) + f"</{kind[0]}>")
             items.clear()
 
     lines = md.splitlines()
@@ -106,6 +108,8 @@ def markdown(md: str) -> str:
             if para or (items and kind[0] != ordered):
                 flush()
             kind[0] = ordered
+            if not items:
+                first[0] = int(re.match(r"^\s*(\d+)", line).group(1)) if ordered == "ol" else 1
             items.append(re.sub(r"^\s*([-*]|\d+\.) ", "", line))
         elif not line.strip():
             flush()
@@ -162,7 +166,13 @@ def recall(ordered: list, i: int) -> str:
 
 def words(text: str) -> int:
     """Words of prose; a term's definition counts, other blocks do not."""
-    return len(re.sub(r"^```(?!term\b).*?^```", "", text, flags=re.M | re.S).split())
+    count, inside = 0, ""
+    for line in text.splitlines():
+        if line.startswith("```"):
+            inside = "" if inside else (line[3:].split() or ["text"])[0]
+        elif inside in ("", "term"):
+            count += len(line.split())
+    return count
 
 
 def lint(names: list) -> int:

@@ -2,14 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: a log that grows</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>Project: a log that grows</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which two-letter gdb command shows the calls on the stack? <span class="from">· gdb: stop a program and look inside</span></p><details><summary>show answer</summary><p><code>bt</code></p></details></div><div class="quiz"><p>Which call gives back memory from <code>malloc</code>? <span class="from">· Stack and heap: where values live, how long</span></p><details><summary>show answer</summary><p><code>free</code></p></details></div><div class="quiz"><p>Which at-rule asks about a container&#x27;s width? <span class="from">· Parts that fit where they are</span></p><details><summary>show answer</summary><p><code>@container</code></p></details></div><h2 id="idea">idea</h2>
-<p>Nothing new here. You build a reading log that grows on the heap, from what you know. It is split into a header and two files, and make builds it.</p>
+<main><article><p class="label">programming · 40 min</p><h1>Project: a log that grows</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A C program calls <code>fprintf(f, &quot;saved\n&quot;)</code> on a file it opened, then is ended by Ctrl+C before it reaches <code>fclose</code>. The file is empty. Where was the line? <span class="from">· Files from C: open, read, write, close</span></p><details><summary>show answer</summary><p>In the stream&#x27;s buffer, inside the program&#x27;s own memory. <code>fprintf</code> only copies into the buffer; the bytes reach the kernel when the buffer fills, at <code>fflush</code> or <code>fclose</code>, or at a normal exit. Ctrl+C ended the process before any of those.</p></details></div><div class="quiz"><p>Which checker runs an unchanged program on a simulated CPU? <span class="from">· Memory bugs: ASan and valgrind catch them</span></p><details><summary>show answer</summary><p>valgrind</p></details></div><div class="quiz"><p>Which property keeps data as text, never as HTML? <span class="from">· Fetch reads your books</span></p><details><summary>show answer</summary><p><code>textContent</code></p></details></div><h2 id="idea">idea</h2>
+<p>Nothing new here: you build one program from what the C lessons taught, and each part has a reason.</p>
+<p>The task: a file holds the minutes you practised, one number on a line. The program reads it and prints how many days there are and the total. The problem is that the program cannot know how long the file is. <code>int days[14]</code> is a guess that is wrong the day the file has a fifteenth line. So the numbers live on the heap, in a block that grows while the program reads.</p>
+<p>The log is a struct with three fields: <code>days</code>, the address of the block; <code>count</code>, how many numbers are in it; and <code>room</code>, how many fit before it must grow. <code>count</code> and <code>room</code> are different on purpose. Growing by one for each new line would copy the block again and again, so the room doubles, and most additions find space already there.</p>
 <p>Build it in four pieces, and build after each one:</p>
-<ol><li><code>minutes.h</code>: <code>struct log</code>, the address of the days, their count and the room, and three declarations.</li><li><code>minutes.c</code>: <code>log_add</code> makes room with <code>realloc</code> when the log is full, then adds. <code>log_total</code> adds up the minutes. <code>log_free</code> gives the memory back.</li><li><code>days.c</code>: <code>main</code> adds a fortnight of minutes, prints the count, the room and the total, then frees.</li><li>The Makefile: <code>days</code> from <code>days.o</code> and <code>minutes.o</code>, each object from its <code>.c</code> and the header.</li></ol>
-<p>The struct starts as <code>{0}</code>: no days, no room. The first <code>log_add</code> makes the first room.</p>
-<p>The struct <code>l</code> lives on <code>main</code>&#x27;s stack. The days it points at live on the heap. <code>realloc</code> may move them to a bigger block: that is why <code>log_add</code> keeps its answer in <code>bigger</code> first. On a failure, the old block stays where it was, and <code>l-&gt;days</code> still owns it. Doubling makes few moves: 14 days cost three reallocs, not fourteen.</p>
+<ol><li><code>minutes.h</code>: the struct and three declarations. It is the promise that the other two files share.</li><li><code>minutes.c</code>: <code>log_add</code> makes room with <code>realloc</code> when the log is full, then stores the number. <code>log_total</code> adds up. <code>log_free</code> gives the block back.</li><li><code>days.c</code>: <code>main</code> reads lines from standard input with <code>fgets</code>, turns each into a number with <code>sscanf</code>, adds it, prints the result and frees the log.</li><li>The <code>Makefile</code>: <code>days</code> from two objects, each object from its <code>.c</code> file and the header.</li></ol>
+<p>Three decisions are worth noticing before you type. The struct starts as <code>{0}</code>: no block, no room. <code>realloc</code> given <code>nullptr</code> behaves like <code>malloc</code>, so the first <code>log_add</code> needs no special case. <code>log_add</code> returns a <code>bool</code>, because memory can run out and only <code>main</code> can decide what to do then. And <code>main</code> reads <code>stdin</code>, not a named file: the shell joins a file to it with <code>&lt;</code>, so the same program also works at the end of a pipe.</p>
+<p>This project&#x27;s Makefile uses the plain flags, without the checkers, because you will look at the program with valgrind and gdb, and both want a plain build.</p>
 <h2 id="example">example</h2>
-<p>A list of minutes on the heap that makes room as it fills: four places first, then twice as many each time.</p>
+<p>First the growing step alone, in one file. In <code>~/code/c</code>, make <code>room.c</code>:</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 
@@ -18,33 +20,63 @@ int main(void)
     int *days = nullptr;
     int count = 0;
     int room = 0;
-    for (int m = 1; m &lt;= 5; m++) {
-        if (count == room) {
-            room = room == 0 ? 4 : room * 2;
-            int *bigger = realloc(days, room * sizeof(int));
-            if (bigger == nullptr) {
-                free(days);
-                return 1;
+    char line[32];
+    while (fgets(line, sizeof line, stdin) != nullptr) {
+        int minutes;
+        if (sscanf(line, &quot;%d&quot;, &amp;minutes) == 1) {
+            if (count == room) {
+                room = room == 0 ? 4 : room * 2;
+                int *bigger = realloc(days, room * sizeof *bigger);
+                if (bigger == nullptr) {
+                    free(days);
+                    return 1;
+                }
+                days = bigger;
+                printf(&quot;room for %d\n&quot;, room);
             }
-            days = bigger;
-            printf(&quot;room for %d\n&quot;, room);
+            days[count] = minutes;
+            count++;
         }
-        days[count] = m * 10;
-        count++;
     }
-    printf(&quot;%d days, the last %d minutes\n&quot;, count, days[count - 1]);
+    printf(&quot;%d days in room for %d\n&quot;, count, room);
     free(days);
     return 0;
 }</pre></figure>
+<p>Build it with <code>make room</code> and feed it five lines through a pipe:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>printf &#x27;25\n30\n0\n25\n28\n&#x27; | ./room</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>room for 4
 room for 8
-5 days, the last 50 minutes</pre></figure>
+5 days in room for 8</pre></figure>
+<p>The first number found <code>count == room</code>, both 0, so the room became 4. Numbers two to four went straight in. The fifth found the block full again, and the room doubled to 8. <code>fgets</code> gave <code>nullptr</code> when the pipe had no more lines, and the loop ended.</p>
+<p>The answer of <code>realloc</code> goes into <code>bigger</code> first. If <code>realloc</code> fails, it gives <code>nullptr</code> and leaves the old block alone; writing that <code>nullptr</code> straight into <code>days</code> would lose the only address of a block that still needs its <code>free</code>.</p>
+<p>Everything in the project is this loop, cut into three files so that each has one job.</p>
+<h2 id="deeper">deeper</h2>
+<p>The log lives in two places at once, and they have different lifetimes:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the stack: main&#x27;s frame            the heap
+
+ after four days
+ +-------------------+
+ | l.days  ----------|---------&gt;  [25][30][ 0][25]
+ | l.count   4       |
+ | l.room    4       |
+ +-------------------+
+
+ the fifth day arrives: realloc, then store
+ +-------------------+
+ | l.days  ----------|---------&gt;  [25][30][ 0][25][28][  ][  ][  ]
+ | l.count   5       |
+ | l.room    8       |
+ +-------------------+</pre></figure>
+<p>The struct is 16 bytes in <code>main</code>&#x27;s frame and is gone when <code>main</code> returns. The block is on the heap and stays until <code>free</code>. The struct holds the only address of the block, which is why the functions take a pointer to the struct and never a copy: a copy would be a second owner with its own idea of <code>count</code> and <code>room</code>.</p>
+<p><code>realloc</code> may move the block to a place with more space and copy the numbers over. After a move the old address is dead, so nothing else may keep it. It may also grow the block where it stands, when the bytes after it are free. You cannot know which, so the code must be right for both.</p>
+<p>Doubling is what makes growing cheap. A thousand lines end in room for 1024 after nine calls of <code>realloc</code>, and even if every growth has to move the block, all copying together moves about a thousand numbers. Growing by one would call <code>realloc</code> a thousand times and could copy about half a million numbers. In the words of the lesson on how work grows: the cost of adding n numbers stays in step with n, where the naive way grows with n squared.</p>
+<p>valgrind&#x27;s summary will say <code>5 allocs</code> for 14 lines, though you count three. The other two are the buffers of <code>stdin</code> and <code>stdout</code>, 4096 bytes each: the streams of the last lesson ask the heap for their memory like any other code.</p>
 <h2 id="exercise">exercise</h2>
-<p>First predict: you add 14 days. Room comes as 4, then twice as much each time. How much room is there at the end?</p>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/projects/growlog &amp;&amp; cd ~/code/projects/growlog</code> and press Enter.</p>
-<p>Pieces 1 and 2: type <code>nvim minutes.h</code> and press Enter. Write the include guard, as in the header lessons, and the struct. Then three declarations: <code>bool log_add(struct log *l, int minutes)</code>, <code>int log_total(const struct log *l)</code>, <code>void log_free(struct log *l)</code>. Then <code>:e minutes.c</code> and write the three bodies. Take <code>log_add</code>&#x27;s growing from the example; return <code>false</code> when <code>realloc</code> fails. <code>log_free</code> frees <code>days</code> and sets everything back to nothing.</p>
-<p>Piece 3: <code>:e days.c</code>. The fortnight is 25, 30, 0, 25, 28, 30, 25, 30, 30, 0, 25, 28, 30, 30. Print a line like <code>14 days, room for 16</code>, then the total in minutes. Free before <code>return 0</code>.</p>
-<p>Piece 4: <code>:e Makefile</code>. Save this, each recipe line starting with a Tab:</p>
+<p>First predict: the file has 14 lines, and room comes as 4 and then doubles. How much room is there at the end, and how many times was <code>realloc</code> called?</p>
+<ol><li>Make the folder and the data. <code>printf</code> repeats its pattern for each word, so this writes 14 lines:</li></ol>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/projects/growlog &amp;&amp; cd ~/code/projects/growlog
+printf &#x27;%s\n&#x27; 25 30 0 25 28 30 25 30 30 0 25 28 30 30 &gt; fortnight.txt</pre></figure>
+<ol start="2"><li>Pieces 1 and 2. Write <code>minutes.h</code> with its include guard, <code>struct log</code> (an <code>int *days</code>, an <code>int count</code>, an <code>int room</code>), and three declarations: <code>bool log_add(struct log *l, int minutes);</code>, <code>int log_total(const struct log *l);</code> and <code>void log_free(struct log *l);</code>. Write the three bodies in <code>minutes.c</code>. <code>log_add</code> grows as <code>room.c</code> does and returns <code>false</code> when <code>realloc</code> fails. <code>log_free</code> frees the block and sets all three fields back to nothing.</li><li>Piece 3. In <code>days.c</code>, start with <code>struct log l = {0};</code>. Read lines from <code>stdin</code>. A line that is not a number gets a complaint on <code>stderr</code> and is skipped. If <code>log_add</code> fails, say so with <code>perror</code>, free the log and return 1. At the end print the two lines shown below, then free.</li><li>Piece 4. Save this as <code>Makefile</code>, each recipe line starting with a Tab:</li></ol>
 <figure class="code"><figcaption>text</figcaption><pre>CC = gcc
 CFLAGS = -std=c23 -Wall -Wextra -Werror -g
 
@@ -61,14 +93,15 @@ clean:
 	rm -f days *.o
 
 .PHONY: clean</pre></figure>
-<p>Save with <code>:wq</code>. Run <code>make days</code>, then <code>./days</code>.</p>
-<p>Last, break it on purpose: delete the <code>log_free</code> line before <code>return 0</code>, run <code>make days</code>, then <code>valgrind --leak-check=full ./days</code>. How many bytes are lost, and which line made the block? Then put the free back.</p>
-<details class="hint"><summary>show hint</summary><pre>4, then 8, then 16: each time the room is full, it doubles. 16 ints of 4 bytes each.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Room for 16. ./days prints:
-14 days, room for 16
-total 336 minutes
+<ol start="5"><li>Run <code>make</code>, then <code>./days &lt; fortnight.txt</code>. It must print:</li></ol>
+<figure class="code"><figcaption>text</figcaption><pre>14 days, room for 16
+total 336 minutes</pre></figure>
+<ol start="6"><li>Predict, then try two more inputs: <code>./days &lt; /dev/null</code>, a file with nothing in it, and <code>printf &#x27;25\nrest\n30\n&#x27; | ./days</code>.</li><li>Look inside. Run <code>gdb -q ./days</code>, then <code>break log_add</code> and <code>run &lt; fortnight.txt</code>. Type <code>print *l</code>, then <code>continue</code> four times, then <code>print *l</code> and <code>print *l-&gt;days@l-&gt;count</code>. Which of the two addresses you see is on the stack, and which on the heap?</li><li>Break it on purpose. Predict how many bytes will be lost, then delete the <code>log_free</code> line before <code>return 0</code>, run <code>make</code> and <code>valgrind --leak-check=full ./days &lt; fortnight.txt</code>. Put the line back afterwards.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Room goes 4, 8, 16. One int is 4 bytes. In days.c the reading loop is the one from room.c, with log_add in place of the growing code. In gdb, `*l` follows the pointer and shows the struct, and `*l-&gt;days@l-&gt;count` shows count values starting at days.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>Room for 16 after three calls of realloc: for 4, for 8, for 16.
 
 minutes.h:
+
 #ifndef MINUTES_H
 #define MINUTES_H
 
@@ -85,6 +118,7 @@ void log_free(struct log *l);
 #endif
 
 minutes.c:
+
 #include &lt;stdlib.h&gt;
 #include &quot;minutes.h&quot;
 
@@ -92,7 +126,7 @@ bool log_add(struct log *l, int minutes)
 {
     if (l-&gt;count == l-&gt;room) {
         int room = l-&gt;room == 0 ? 4 : l-&gt;room * 2;
-        int *bigger = realloc(l-&gt;days, room * sizeof(int));
+        int *bigger = realloc(l-&gt;days, room * sizeof *bigger);
         if (bigger == nullptr) {
             return false;
         }
@@ -117,19 +151,25 @@ void log_free(struct log *l)
 {
     free(l-&gt;days);
     l-&gt;days = nullptr;
-    l-&gt;count = l-&gt;room = 0;
+    l-&gt;count = 0;
+    l-&gt;room = 0;
 }
 
 days.c:
+
 #include &lt;stdio.h&gt;
 #include &quot;minutes.h&quot;
 
 int main(void)
 {
-    int fortnight[] = {25, 30, 0, 25, 28, 30, 25, 30, 30, 0, 25, 28, 30, 30};
     struct log l = {0};
-    for (int i = 0; i &lt; 14; i++) {
-        if (!log_add(&amp;l, fortnight[i])) {
+    char line[32];
+    while (fgets(line, sizeof line, stdin) != nullptr) {
+        int minutes;
+        if (sscanf(line, &quot;%d&quot;, &amp;minutes) != 1) {
+            fprintf(stderr, &quot;not a number: %s&quot;, line);
+        } else if (!log_add(&amp;l, minutes)) {
+            perror(&quot;log_add&quot;);
             log_free(&amp;l);
             return 1;
         }
@@ -140,14 +180,42 @@ int main(void)
     return 0;
 }
 
-Without log_free, valgrind reports 64 bytes in 1 blocks definitely lost: 16 ints of 4 bytes. The trace under it names realloc, called from log_add (minutes.c, the realloc line), called from main.</pre></details>
+6. From /dev/null: &quot;0 days, room for 0&quot; and &quot;total 0 minutes&quot;. No
+   line was read, log_add never ran, and log_free freed nullptr,
+   which is allowed. With the word in the middle: &quot;not a number:
+   rest&quot; on stderr, then &quot;2 days, room for 4&quot; and &quot;total 55
+   minutes&quot;.
+
+7. The first print shows {days = 0x0, count = 0, room = 0}. After
+   four more stops: {days = 0x55555555a2b0, count = 4, room = 4}
+   and {25, 30, 0, 25}. The breakpoint line shows l=0x7fffffffdd80:
+   that is the struct, in main&#x27;s frame on the stack, high in
+   memory. The value of days is the block on the heap, low in
+   memory. The exact numbers may differ on your PC.
+
+8. 64 bytes: room for 16 ints of 4 bytes. valgrind says
+
+   64 bytes in 1 blocks are definitely lost in loss record 1 of 1
+      at 0x484FC7C: realloc (vg_replace_malloc.c:1801)
+      by 0x400132E: log_add (minutes.c:8)
+      by 0x400122D: main (days.c:12)
+
+   and &quot;total heap usage: 5 allocs, 4 frees&quot;. The addresses may
+   differ; the lines of your files should not. The trace reads like
+   a backtrace: the block was made by realloc, called from log_add,
+   called from main. With log_free back it ends &quot;All heap blocks
+   were freed&quot;.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Where does struct l live, and where do its days live?</p><details><summary>show answer</summary><p>The struct on the stack, its days on the heap.</p></details></div>
-<div class="quiz"><p>Why does log_add keep realloc&#x27;s answer in bigger first?</p><details><summary>show answer</summary><p>If realloc fails, the old block is kept and its address is not lost.</p></details></div>
-<div class="quiz"><p>How many reallocs do 14 days cost?</p><details><summary>show answer</summary><p>Three: room for 4, 8, then 16.</p></details></div>
+<div class="quiz"><p>A C program keeps a growing list as a struct holding a pointer, a count and a room, with the struct a local variable of main and the numbers in a malloc&#x27;d block. Which part is on the stack, which on the heap, and what ends the life of each?</p><details><summary>show answer</summary><p>The struct, with its pointer and two ints, is in main&#x27;s stack frame and is gone when main returns. The block of numbers is on the heap and lives until it is passed to <code>free</code>. Nothing frees it by itself.</p></details></div>
+<div class="quiz"><p>In C, why is <code>p = realloc(p, size);</code> a bug, and what is written in its place?</p><details><summary>show answer</summary><p>When realloc fails it returns nullptr and leaves the old block untouched. Assigning that to <code>p</code> loses the only address of the old block, which can then never be used or freed. Store the result in a second pointer, check it, and only then copy it into <code>p</code>.</p></details></div>
+<div class="quiz"><p>A growing array in C doubles its room each time it is full, starting at 4. Why double, when growing by exactly one element each time would waste no memory?</p><details><summary>show answer</summary><p>Each growth may copy every element to a new block. Growing by one does that for every element added, so the copying grows with the square of the count. Doubling makes growths rare: all copies together stay below the final room.</p></details></div>
+<div class="quiz"><p>A C program reads numbers with <code>fgets(line, sizeof line, stdin)</code> and never opens a file itself. How can it still process a file, and what does it gain from not opening one?</p><details><summary>show answer</summary><p>The shell joins the file to the program&#x27;s standard input with <code>&lt;</code>, or joins another program&#x27;s output with a pipe. The program reads place 0 either way, so the same code works on a file, on a pipe or on the keyboard, and needs no code for file names.</p></details></div>
+<div class="quiz"><p>After <code>realloc</code> succeeds on a block in C, why must no other pointer to the old block be used again?</p><details><summary>show answer</summary><p>realloc may have moved the block to a new place and freed the old one. Any pointer still holding the old address then points at freed memory, and reading or writing through it is a use after free.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li><code>l-&gt;days = realloc(l-&gt;days, ...)</code>: on a failure the old address is lost, and its block leaks. Keep the answer in <code>bigger</code> first.</li><li>Spaces in front of a recipe line: make stops with <code>missing separator</code>. Use a Tab.</li><li><code>minutes.h</code> missing from <code>days.o</code>&#x27;s line: change the struct, and <code>days.o</code> is not built again. List every header an object uses.</li></ul>
+<ul><li>Writing <code>l-&gt;days = realloc(l-&gt;days, ...)</code>. On failure the old address is overwritten with <code>nullptr</code> and its block leaks. Keep the answer in <code>bigger</code> until it has been checked.</li><li>Updating <code>room</code> before <code>realloc</code> has succeeded. If it then fails, the struct claims space it does not have, and a later <code>log_add</code> writes past the block.</li><li>Passing the struct itself, not its address, to <code>log_add</code>. The function grows and fills a copy; <code>main</code>&#x27;s struct still says count 0, and the new block is lost.</li><li>Leaving <code>minutes.h</code> out of an object&#x27;s prerequisites. Change the struct, and one object is not rebuilt: two files then disagree about where the fields are.</li><li>Printing the complaint about a bad line with <code>printf</code>. In <code>./days &lt; file &gt; result.txt</code> it would land in the result. Complaints go to <code>stderr</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>When the amount of input is unknown, the data goes on the heap, and a struct of pointer, count and room keeps track of it.</li><li>Doubling the room keeps growth cheap; <code>realloc</code>&#x27;s answer is checked in a second pointer before it replaces the first.</li><li>Whoever holds the only address of a block owns it: pass the struct by address, and give every path out of the program its <code>free</code>.</li><li>A program that reads <code>stdin</code> leaves the choice of file to the shell.</li><li>valgrind tells you which line made a block that was never freed; gdb shows the struct and the block while they grow.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: settings in a header, a small program whose settings live in <code>config.h</code>.</p><button class="finish" data-id="proj-growlog" data-after="c-gdb"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, system calls: what <code>fgets</code>, <code>printf</code> and <code>realloc</code> ask the kernel to do, and how to watch them ask.</p><button class="finish" data-id="proj-growlog" data-after="c-files-io"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

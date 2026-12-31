@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Stacks and queues: order in, order out</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 25 min</p><h1>Stacks and queues: order in, order out</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>a = {&quot;tea&quot;, &quot;milk&quot;}</code> and <code>b = {&quot;milk&quot;, &quot;juice&quot;}</code>. What are <code>a &amp; b</code>, <code>a | b</code> and <code>a - b</code>? <span class="from">· Sets and tuples</span></p><details><summary>show answer</summary><p><code>a &amp; b</code> is {&quot;milk&quot;}, the values in both. <code>a | b</code> is tea, milk and juice, every value in either, each held once. <code>a - b</code> is {&quot;tea&quot;}, what <code>a</code> has and <code>b</code> has not.</p></details></div><div class="quiz"><p>A Python function is <code>def add_milk(basket):</code> with the body <code>basket.append(&quot;milk&quot;)</code>. After <code>mine = [&quot;tea&quot;]</code> and <code>add_milk(mine)</code>, what does <code>mine</code> hold, and why? <span class="from">· Arguments give a function something to use</span></p><details><summary>show answer</summary><p>[&quot;tea&quot;, &quot;milk&quot;]. Handing over an argument is an assignment, which never copies: during the call, <code>basket</code> is a second name for the caller&#x27;s list. <code>append</code> changes that one list.</p></details></div><div class="quiz"><p>A Python file holds the single line <code>2 + 3</code>. Running the file shows nothing, but typing <code>2 + 3</code> at the <code>&gt;&gt;&gt;</code> prompt shows 5. Why? <span class="from">· What python does with your file</span></p><details><summary>show answer</summary><p>In a file, an expression alone on a line is worked out and its value thrown away; only <code>print</code> writes to the screen. The REPL shows the value of every expression you type.</p></details></div><h2 id="idea">idea</h2>
+<p>A list lets you read and change any place in it. Many jobs need far less. Things arrive one at a time and leave one at a time, and the only question is which one leaves next. There are two useful answers: the newest, or the oldest.</p>
+<p>The two answers have names, and the job decides which one it needs. Undo must take back the last change first. Pages sent to a printer should come out in the order they were sent.</p>
+<p class="term"><dfn>stack</dfn> a row of things where the last one put in is the first one taken out, like a pile of plates. Putting one on is called a push, and taking one off a pop. Undo is a stack.</p>
+<p class="term"><dfn>queue</dfn> a row of things where the first one put in is the first one taken out, like people waiting at a counter. The pages for a printer are a queue.</p>
+<p>A Python list is already a good stack. <code>append</code> pushes a value on the end. <code>pop()</code> takes the last value off and hands it to you. Both touch only the end of the list.</p>
+<p>A list is a poor queue. <code>pop(0)</code> takes the first value, but then every other value must move down one place, so the work grows with the length of the list. Python ships a container made for the job.</p>
+<p class="term"><dfn>deque</dfn> a row that is cheap to add to and to take from at both ends, short for double-ended queue. <code>append</code> adds on the right and <code>popleft()</code> takes from the left.</p>
+<p>A deque is not there until you ask for it. The line <code>from collections import deque</code>, at the top of a file, fetches it from the part of Python called <code>collections</code>. A later lesson explains such lines in full.</p>
+<p>The stack you use most is one you never see. When a function calls another, Python must remember where to carry on when the inner one returns. It keeps the calls in progress on a stack.</p>
+<p class="term"><dfn>call stack</dfn> Python&#x27;s stack of the calls in progress. A call pushes an entry, called a frame, and a return pops it. The frame on top is the function that is running now.</p>
+<p>The pile of waiting calls in a traceback is this stack, printed.</p>
+<h2 id="example">example</h2>
+<p>A note typed one letter at a time, with every earlier state kept on a stack. In <code>~/code/python</code>, write <code>undo.py</code>, and guess the last three lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>note = &quot;&quot;
+history = []
+
+for letter in &quot;pond&quot;:
+    history.append(note)
+    note = note + letter
+    print(&quot;typed&quot;, note)
+
+note = history.pop()
+print(&quot;undo &quot;, note)
+note = history.pop()
+print(&quot;undo &quot;, note)
+print(history)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 undo.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>typed p
+typed po
+typed pon
+typed pond
+undo  pon
+undo  po
+[&#x27;&#x27;, &#x27;p&#x27;]</pre></figure>
+<p>Before each change the old note is pushed. Each undo pops the newest saved state, so the changes are taken back in the opposite order to the one they were made in. Two states are left on the stack: two more undos are possible.</p>
+<p>Now a queue. Three jobs sent to a printer, in <code>jobs.py</code>:</p>
+<figure class="code"><figcaption>python</figcaption><pre>from collections import deque
+
+jobs = deque()
+jobs.append(&quot;letter&quot;)
+jobs.append(&quot;ticket&quot;)
+jobs.append(&quot;map&quot;)
+print(jobs.popleft())
+print(jobs.popleft())
+print(jobs)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>letter
+ticket
+deque([&#x27;map&#x27;])</pre></figure>
+<p>The letter went in first and came out first. With <code>pop()</code> in place of <code>popleft()</code> the map would have come out first, and the same deque would have behaved as a stack.</p>
+<p>Last, the stack you did not build. Write <code>kitchen.py</code>, and before you run it decide which line prints fourth:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def wash():
+    print(&quot;    wash starts&quot;)
+    print(&quot;    wash ends&quot;)
+
+
+def cook():
+    print(&quot;  cook starts&quot;)
+    wash()
+    print(&quot;  cook ends&quot;)
+
+
+print(&quot;start&quot;)
+cook()
+print(&quot;end&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>start
+  cook starts
+    wash starts
+    wash ends
+  cook ends
+end</pre></figure>
+<p><code>wash</code> started last and ended first. <code>cook</code> could not end until <code>wash</code> had: it was waiting under it on the call stack.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the call stack of <code>kitchen.py</code>, one column for each moment, with the newest frame on top:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                         wash
+              cook       cook       cook
+ &lt;module&gt;   &lt;module&gt;   &lt;module&gt;   &lt;module&gt;   &lt;module&gt;
+
+ start      cook()     wash()     wash       cook
+            pushes     pushes     returns:   returns:
+                                  pop        pop</pre></figure>
+<p>A frame holds three things: which function it is, the line it has reached, and the function&#x27;s local names. The lesson on scope said that each call gets its own table of names and that the table is thrown away when the call returns. The frame is that table&#x27;s home. A pop removes the frame, and the local names go with it. The bottom frame, <code>&lt;module&gt;</code>, is the top level of the file. It is pushed when the program starts, and its names are the global ones.</p>
+<p>A traceback is this stack printed from the bottom frame to the top one, each with the line it was on. That is the meaning of its first line, <code>most recent call last</code>. A stack is the right shape for calls for the same reason it is right for undo: the call that started last must finish first.</p>
+<p>The stack has a limit. Python allows about 1000 frames at once, and then it stops the program with a RecursionError. The lesson after next meets that limit on purpose.</p>
+<p>Why is the front of a list the dear end? A list keeps its values side by side in memory, with place 0 at the start. Taking the last value leaves the others where they are. Taking the first leaves a hole at the start, and every value moves down to close it. A deque is built in linked pieces, so neither end needs anything moved. <code>python3 -m timeit</code> runs a line many times and reports the time for one run, after a line of preparation given with <code>-s</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -m timeit -s &#x27;q = list(range(100000))&#x27; &#x27;q.append(q.pop(0))&#x27;</pre></figure>
+<p>On this PC that line takes about 4 millionths of a second with 100000 values, and about a hundredth of that with 1000. A deque with <code>popleft()</code> takes about 12 billionths of a second at either size. Your numbers will differ. The pattern will not.</p>
+<h2 id="exercise">exercise</h2>
+<p>A checker for brackets, and a look at the call stack.</p>
+<ol><li>Predict first: what does <code>python3 -c &#x27;p = [1, 2, 3]; print(p.pop(), p.pop(), p)&#x27;</code> print? And what would the first two numbers be if <code>p</code> were a queue and you took from the front? Run the line.</li><li>In <code>~/code/python</code>, write <code>brackets.py</code> with a function <code>balanced(text)</code>. It returns <code>True</code> when every <code>(</code> and <code>[</code> in the text is closed by the right sign in the right order, and <code>False</code> otherwise. Keep a list <code>waiting</code> as a stack. Walk the text one character at a time. Push each opening bracket. For each closing bracket, pop, and compare what you popped with the opening bracket it needs. Print the answer for <code>&quot;(a[b]c)&quot;</code>, <code>&quot;(a[b)c]&quot;</code> and <code>&quot;((a)&quot;</code>. Predict the three lines first.</li><li>Explain why a stack is needed here. Would counting the opening and closing brackets of each kind be enough for the second text?</li><li>Predict, then change one thing in <code>kitchen.py</code>: replace the line that prints <code>wash ends</code> with <code>print(soap)</code>. How many <code>File</code> blocks will the traceback have, and which function is named in the last one? Run it, then put the line back.</li><li>Predict what <code>python3 -c &#x27;[].pop()&#x27;</code> does.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The dictionary pairs = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;} says which opening
+bracket each closing one needs. A closing bracket with nothing
+waiting is a failure. So is a popped bracket that differs from
+pairs[ch]. And when the text ends, nothing may still be waiting.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 3 2 [1]. pop takes from the end, so the newest comes first. A
+   queue would give 1 and 2, the oldest first.
+
+2. brackets.py:
+
+   def balanced(text):
+       pairs = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;}
+       waiting = []
+       for ch in text:
+           if ch in [&quot;(&quot;, &quot;[&quot;]:
+               waiting.append(ch)
+           if ch in pairs:
+               if len(waiting) == 0:
+                   return False
+               if waiting.pop() != pairs[ch]:
+                   return False
+       return len(waiting) == 0
+
+
+   print(balanced(&quot;(a[b]c)&quot;))
+   print(balanced(&quot;(a[b)c]&quot;))
+   print(balanced(&quot;((a)&quot;))
+
+   True
+   False
+   False
+
+   In the second text the ) arrives while [ is on top of the stack.
+   In the third, one ( is still waiting when the text ends.
+
+3. The bracket opened last must be closed first, which is the rule
+   of a stack. Counting is not enough: &quot;(a[b)c]&quot; has one of each
+   sign, opened and closed, and is still wrong, because the order
+   is wrong.
+
+4. Three blocks: &lt;module&gt;, then cook, then wash. They are the three
+   frames that were on the call stack when the line failed, printed
+   from the bottom of the stack to the top. The last line is
+   NameError: name &#x27;soap&#x27; is not defined
+
+5. It stops with IndexError: pop from empty list. There is nothing
+   on the stack to take. A program that may pop from an empty stack
+   checks len first, as balanced does.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>What is the difference between a stack and a queue, and which of the two does an undo key need?</p><details><summary>show answer</summary><p>A stack hands back the newest thing first (last in, first out). A queue hands back the oldest first (first in, first out). Undo needs a stack, because the change made last is the one to take back first.</p></details></div>
+<div class="quiz"><p>In Python, why is a list a good stack but a poor queue, and what is used for a queue instead?</p><details><summary>show answer</summary><p><code>append</code> and <code>pop()</code> work at the end of the list and move nothing else. <code>pop(0)</code> takes from the front, and then every other value moves down one place, so the work grows with the length. <code>collections.deque</code> is cheap at both ends: <code>append</code> and <code>popleft()</code>.</p></details></div>
+<div class="quiz"><p>A Python function <code>a</code> calls <code>b</code>, and <code>b</code> calls <code>c</code>. While <code>c</code> runs, what is on the call stack, and in which order do the three functions finish?</p><details><summary>show answer</summary><p>Four frames: the top level of the file at the bottom, then <code>a</code>, then <code>b</code>, and <code>c</code> on top. They finish in the opposite order to the one they started in: <code>c</code>, then <code>b</code>, then <code>a</code>. Each one waits under the call it made.</p></details></div>
+<div class="quiz"><p>A Python traceback shows three <code>File</code> blocks. What does that say about the call stack at the moment of the error?</p><details><summary>show answer</summary><p>Three frames were on it. The traceback prints the stack from the bottom, where the run started, to the top, where the line failed, which is why the first line says &quot;most recent call last&quot;.</p></details></div>
+<div class="quiz"><p>To check that brackets such as ( and [ are closed in the right order, why does a program keep the open ones on a stack instead of counting them?</p><details><summary>show answer</summary><p>The bracket opened last must be closed first, and a stack hands back the newest thing first. Counts cannot see order: &quot;([)]&quot; has one of each sign opened and closed and is still wrong.</p></details></div>
+<div class="quiz"><p>When a Python function returns, its local names are gone. What does the call stack have to do with that?</p><details><summary>show answer</summary><p>Each call has a frame on the call stack, and the frame holds that call&#x27;s local names. A return pops the frame, and the names go with it. The next call gets a fresh frame.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Using <code>pop(0)</code> on a long list as a queue. Every take moves all the other values, so the program slows down as the list grows. Use a deque and <code>popleft()</code>.</li><li>Popping from an empty list or deque. Python stops with an IndexError. Check the length first when the row may be empty.</li><li>Mixing the two ends without meaning to: <code>append</code> with <code>pop()</code> gives a stack, <code>append</code> with <code>popleft()</code> gives a queue. Decide which order the job needs before choosing the take.</li><li>Forgetting the line <code>from collections import deque</code>. Python stops with a NameError for <code>deque</code>. Put the line at the top of the file.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A stack gives back the newest thing first; a queue gives back the oldest first.</li><li>A list is a stack with <code>append</code> and <code>pop()</code>; a deque is a queue with <code>append</code> and <code>popleft()</code>.</li><li>Calls in progress sit on the call stack: a call pushes a frame with its local names, and a return pops it.</li><li>A traceback is the call stack printed from bottom to top.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: the table inside every dictionary and set, and how it finds a key in one look however many keys it holds.</p><button class="finish" data-id="stacks-and-queues" data-after="data-structures"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

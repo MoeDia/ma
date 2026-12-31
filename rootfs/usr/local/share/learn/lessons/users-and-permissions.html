@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Who may read, write and run</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 28 min</p><h1>Who may read, write and run</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Linux, <code>ls -l /proc/uptime</code> shows a size of 0, yet <code>cat /proc/uptime</code> prints a line of numbers. How can both be true? <span class="from">· One tree, and folders that are not on the disk</span></p><details><summary>show answer</summary><p>/proc is a virtual filesystem: nothing is stored, so there is nothing to measure. The kernel writes the line at the moment cat reads it, which is also why two reads give different numbers.</p></details></div><div class="quiz"><p>After Ctrl+R, does Enter run the marked command? <span class="from">· Let the keys remember for you</span></p><details><summary>show answer</summary><p>No. It puts it on the line; a second Enter runs it.</p></details></div><div class="quiz"><p>What does the green text in a menu mean? <span class="from">· One kind of menu</span></p><details><summary>show answer</summary><p>That row is the one Enter will act on: green marks &quot;here&quot;.</p></details></div><h2 id="idea">idea</h2>
+<p>The tree is shared. Your files, the system&#x27;s settings and the services&#x27; data all hang in it, and many programs run at once: yours, and services that started before you logged in. The problem is that something must decide, for every file, which programs may read it, change it or run it. Without that, any program could read any password or empty any folder.</p>
+<p>The kernel decides, each time a file is opened, by comparing who the process is with what the file allows.</p>
+<p class="term"><dfn>user</dfn> an account, known to the kernel by a number, the UID. The names, such as <code>you</code> or <code>root</code>, are for people; the file <code>/etc/passwd</code> says which name goes with which number.</p>
+<p class="term"><dfn>group</dfn> a named set of users with a number of its own, the GID. Every file belongs to one group, and being a member gives you what the file allows its group.</p>
+<p>Most users on this PC are not people. Services get users of their own: the clock&#x27;s service runs as <code>chrony</code>, the lights&#x27; as <code>_lights</code>. A fault in one of them can then only harm what that user may touch.</p>
+<p>Every process carries a UID and a list of GIDs. A child gets them from its parent, as it gets the environment. Everything you start descends from your login, so all of it runs as you. The command <code>id</code> prints who that is.</p>
+<p>Every file carries an owner, a group and nine bits.</p>
+<p class="term"><dfn>permission bits</dfn> nine switches on every file and folder: read (r), write (w) and execute (x), once for the owner, once for the group and once for all others. They are written in that order, as in <code>rwxr-xr--</code>.</p>
+<p>The check uses the first set that fits, and only that one. If the process&#x27;s UID is the file&#x27;s owner, the owner&#x27;s three bits decide. If not, and one of the process&#x27;s groups is the file&#x27;s group, the group&#x27;s three decide. Otherwise the others&#x27; three do.</p>
+<p>The three letters mean different things on a file and on a folder:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>      on a file               on a folder
+
+ r    read its bytes          list the names in it
+ w    change its bytes        add, remove and rename names in it
+ x    run it as a program     enter it and reach what is inside</pre></figure>
+<p><code>chmod</code> changes the bits, and only a file&#x27;s owner may do that. <code>chmod u-w plan.txt</code> takes write away from the owner (<code>u</code>); <code>g</code> is the group, <code>o</code> the others, <code>a</code> all three; <code>+</code> gives a bit and <code>-</code> takes it.</p>
+<h2 id="example">example</h2>
+<p>See who you are, make a file, and read its line.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>id
+mkdir -p ~/try/perm &amp;&amp; cd ~/try/perm
+echo Kyoto &gt; plan.txt
+ls -lg</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>uid=1000(you) gid=1000(you) groups=1000(you),4(wheel),12(audio),
+13(video),25(input),993(bluetooth),994(_pipewire),996(_seatd),
+997(socklog)
+.rw-r--r-- 6 you you 31 Dec 07:58 plan.txt</pre></figure>
+<p><code>id</code> prints one long line, folded here. You are user 1000, your own group has the same name, and you are a member of eight more; the numbers above 900 may differ on your PC. The line from <code>ls</code> starts with the kind of thing (<code>.</code> a file, <code>d</code> a folder), then the nine bits: <code>rw-</code> for the owner, <code>r--</code> for the group, <code>r--</code> for the others. Then come the size, the owner and, because of <code>-g</code>, the group.</p>
+<p>Take your own write bit away and try to write. Predict the result first.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>chmod u-w plan.txt
+echo Osaka &gt; plan.txt
+chmod u+w plan.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bash: plan.txt: Permission denied</pre></figure>
+<p>You own the file, and that did not help: the owner&#x27;s bits said no. Owning a file means you may change its bits, which the third line did.</p>
+<p>Now a program. The first line of this small file names the program that reads the rest; the second line is the work.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &#x27;#!/bin/sh&#x27; &gt; hello
+echo &#x27;echo hello&#x27; &gt;&gt; hello
+./hello
+chmod +x hello
+./hello
+ls -lg hello</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bash: ./hello: Permission denied
+hello
+.rwxr-xr-x 21 you you 31 Dec 07:58 hello</pre></figure>
+<p><code>&gt;&gt;</code> adds a line to the end of a file. <code>./hello</code> asks the kernel to run the file in this folder, and the kernel refuses any file without an x bit. <code>chmod +x</code> gave x to all three sets, and the same line ran.</p>
+<p>Last, the case that surprises. Make the plan read-only and remove it:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>chmod a-w plan.txt
+rm plan.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>rm: remove write-protected regular file &#x27;plan.txt&#x27;? y</pre></figure>
+<p>Type <code>y</code> and the file is gone, though nobody may write to it. Removing a file does not change its bytes. It takes a name off the folder&#x27;s list, so it is the folder&#x27;s w bit that counts. <code>rm</code> only asks out of care.</p>
+<h2 id="deeper">deeper</h2>
+<p>Each set of three bits is also one digit: r counts 4, w counts 2, x counts 1.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  .  r w x   r - x   r - -
+  |  4+2+1   4+0+1   4+0+0
+  |    7       5       4         chmod 754 FILE
+  |  owner   group   others
+  kind:  . file   d folder   l link   c, b device</pre></figure>
+<p>So <code>chmod 644</code> is <code>rw-r--r--</code>, <code>chmod 755</code> is <code>rwxr-xr-x</code> and <code>chmod 600</code> keeps a file to yourself. The digits set all nine bits at once; the letters change only the ones you name. <code>stat -c &#x27;%a %A %n&#x27; FILE</code> prints both forms.</p>
+<p>Where do the bits of a new file come from? A program that makes a file asks for <code>rw-rw-rw-</code>, and for <code>rwxrwxrwx</code> when it makes a folder. Then the kernel removes the bits named in the process&#x27;s umask. Yours is <code>022</code>: no w for the group, no w for the others. That leaves 644 for files and 755 for folders. The umask belongs to the process and is handed to its children, like the working folder.</p>
+<p>To open <code>/home/you/try/perm/plan.txt</code> the kernel walks the path, as in the last lesson, and it needs x on every folder on the way. Your home is <code>drwx------</code>. No other user&#x27;s process can get through it, whatever the bits of the files inside. One folder guards the whole branch.</p>
+<p>Groups are how devices are shared without making anyone the administrator. The sound card&#x27;s device files are <code>crw-rw---- root audio</code>, and you are in <code>audio</code>, so your programs can play sound. The disk&#x27;s is <code>brw-rw---- root disk</code>, and you are not in <code>disk</code>, so no program of yours can read the raw disk.</p>
+<p>Three limits. The check happens when a file is opened: a program that already has it open keeps its access after a <code>chmod</code>. The file stores numbers, not names: a disk carried to another PC shows whichever names that PC gives those numbers. And one user is never checked at all: UID 0, the subject of the next lesson.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/try/perm</code>.</p>
+<ol><li>Make a folder and a file in it: <code>mkdir box</code>, then <code>echo passport &gt; box/list.txt</code>. Predict what breaks after <code>chmod a-x box</code>: <code>ls box</code>, <code>cat box/list.txt</code>, <code>cd box</code>? Try all three.</li><li>Now <code>chmod 300 box</code>: the owner has w and x but no r. Predict the same two, <code>ls box</code> and <code>cat box/list.txt</code>, then try.</li><li>Put it back with <code>chmod 755 box</code>. Make <code>plan.txt</code> again with <code>echo Kyoto &gt; plan.txt</code>, then <code>chmod 044 plan.txt</code>. The others may read it. May you? Predict, try <code>cat plan.txt</code>, then give yourself the bits back.</li><li>Run <code>umask 077</code>, then <code>echo x &gt; secret.txt</code> and <code>ls -l secret.txt</code>. Predict its bits. Close this terminal when you are done: the new umask lives only in this shell.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>On a folder, r is the list of names and x is the way through. For step 3, the kernel uses the first set that fits you and never looks at the next one.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. ls box
+   list.txt
+   cat box/list.txt
+   [bat error]: &#x27;box/list.txt&#x27;: Permission denied (os error 13)
+   cd box
+   bash: cd: box: Permission denied
+
+   r is still there, so the names can be listed. Without x nothing
+   inside can be reached and the folder cannot be entered. (cat is
+   bat on this PC, hence the form of its message.)
+
+2. ls box
+   Permission denied: box - code: 13
+   cat box/list.txt
+   passport
+
+   The other way round: with x you can reach a file whose name you
+   know, but without r you cannot ask for the list. ls adds a line
+   saying that it skipped the folder.
+
+3. cat plan.txt
+   [bat error]: &#x27;plan.txt&#x27;: Permission denied (os error 13)
+
+   You are the owner, so the owner&#x27;s bits (---) decide, and the
+   r of the others is never looked at. You still own the file:
+
+   chmod 644 plan.txt
+
+4. ls -l secret.txt
+   .rw------- 2 you 31 Dec 07:58 secret.txt
+
+   The program asked for rw-rw-rw-, and umask 077 removed all the
+   bits of the group and the others. A new terminal starts again
+   with 022.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux a file has the bits rw-r----- and belongs to the user you and the group audio. A process runs as another user who is a member of audio. May it read the file? May it write it?</p><details><summary>show answer</summary><p>It may read and not write. It is not the owner, but one of its groups is the file&#x27;s group, so the group&#x27;s bits r-- decide.</p></details></div>
+<div class="quiz"><p>On Linux, why can you remove a file that you are not allowed to write?</p><details><summary>show answer</summary><p>Removing takes a name off the folder&#x27;s list and does not touch the file&#x27;s bytes. It needs the w bit (and x) on the folder, not on the file.</p></details></div>
+<div class="quiz"><p><code>./hello</code> answers &quot;Permission denied&quot;, but <code>sh hello</code> runs the same file. Why does one work and not the other?</p><details><summary>show answer</summary><p><code>./hello</code> asks the kernel to start the file as a program, which needs its x bit. With <code>sh hello</code> the program started is sh, which only reads the file, so the r bit is enough.</p></details></div>
+<div class="quiz"><p>A folder has the bits rwxr-x---. What can its owner, a member of its group and anyone else do with it?</p><details><summary>show answer</summary><p>The owner can list it, enter it and add or remove names. A group member can list and enter but not change the names. Anyone else can do nothing, not even reach a file inside whose name they know.</p></details></div>
+<div class="quiz"><p>You own a file whose bits are ---r--r--. Can you read it, and can you fix it?</p><details><summary>show answer</summary><p>You cannot read it: the kernel uses the first set that fits, the owner&#x27;s, and that is empty. You can fix it, because the owner may always change the bits with chmod.</p></details></div>
+<div class="quiz"><p>With a umask of 022, which bits does a new file get, and why?</p><details><summary>show answer</summary><p>rw-r--r--, or 644. The program asks for rw-rw-rw-, and the kernel removes the bits in the umask: write for the group and write for the others.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Answering &quot;Permission denied&quot; with <code>chmod 777</code>. It works because it lets every user and every service write the file, which is the opposite of what the bits are for. Read <code>ls -lg</code> and <code>id</code>, find the one bit that is missing, and give only that.</li><li>Checking only the file. A readable file behind a folder without x cannot be reached. <code>namei -l PATH</code> prints the bits of every folder on the way.</li><li>Using <code>chmod -R 644</code> on a folder with folders in it. The folders lose x and nothing inside can be reached. <code>chmod -R u=rwX,go=rX FOLDER</code> gives x only to folders and to files that are programs already.</li><li>Typing <code>./script</code> for a new script and reading the refusal as a broken script. A new file has no x bit, because the umask rule starts from <code>rw-</code>. Run <code>chmod +x</code> once.</li><li>Expecting a new group to count at once. A process keeps the groups it started with, so log out and in again after you are added to one.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every process runs as a user (UID) with groups (GIDs); every file has an owner, a group and nine bits.</li><li>The kernel uses the first set that fits: owner, else group, else others.</li><li>On a file r, w and x mean read, change and run. On a folder they mean list, change the names, and pass through.</li><li>Removing or renaming a file is a change to its folder.</li><li><code>chmod</code> sets the bits by letter (<code>u+x</code>) or by digit (<code>644</code>); the umask decides the bits of new files.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you meet the one user the kernel never refuses, root, and <code>sudo</code>, which lends you its rights for one command.</p><button class="finish" data-id="users-and-permissions" data-after="the-file-tree"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A name is not the file: links</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>A name is not the file: links</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Linux, what makes the user root different from every other user when a file is opened? <span class="from">· Root, and borrowing its rights with sudo</span></p><details><summary>show answer</summary><p>Root is UID 0, and the kernel skips the check of the permission bits for a process with UID 0. Any other user gets only what the owner, group or others bits allow.</p></details></div><div class="quiz"><p>Which rg option prints only the names of the files that match? <span class="from">· Find a file, a word, a name</span></p><details><summary>show answer</summary><p>-l</p></details></div><div class="quiz"><p>What happens eight seconds after you lock the screen? <span class="from">· Locking the screen</span></p><details><summary>show answer</summary><p>The monitor and the PC&#x27;s lights turn off; a key or the mouse turns them back on.</p></details></div><h2 id="idea">idea</h2>
+<p>Until now a file and its name looked like one thing. They are two, and the difference explains several puzzles: why you could remove a file you had no right to write, why moving a huge file inside your home takes no time, and how one line turns a service on.</p>
+<p>The problem a filesystem must solve is this. It stores millions of files, and it must find each one by its path, let it be renamed or moved cheaply, and sometimes let the same file be reached from two places. Storing the name inside the file would make all of that slow or impossible. So the name is kept apart.</p>
+<p class="term"><dfn>inode</dfn> the record a filesystem keeps for each file: its kind, owner, group, permission bits, size, dates, and where its bytes are. Everything about the file except its name. Each inode has a number.</p>
+<p>A folder is then a small thing: a list of names, each with an inode number beside it. The path <code>try/links/plan.txt</code> is walked by reading three such lists.</p>
+<p class="term"><dfn>hard link</dfn> one entry in a folder&#x27;s list: a name with an inode number. Every file has at least one. <code>ln OLD NEW</code> adds a second name for the same inode, and neither name is &quot;the real one&quot;.</p>
+<p class="term"><dfn>symbolic link</dfn> a small file of its own whose content is a path. When a program opens it, the kernel reads that path and goes there instead. <code>ln -s TARGET NAME</code> makes one.</p>
+<p>The two differ in what they hold on to. A hard link holds the file itself, by number. A symbolic link holds a name, and trusts that something with that name will be there.</p>
+<p>The inode counts how many names point at it. <code>rm</code> removes one name and lowers the count. The bytes are given back to the disk only when the count reaches zero. That is why removing a file needed the folder&#x27;s w bit and not the file&#x27;s: <code>rm</code> rewrites the folder&#x27;s list.</p>
+<h2 id="example">example</h2>
+<p>Make a file, give it a second name, and make a symbolic link to it.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/links &amp;&amp; cd ~/try/links
+echo Kyoto &gt; plan.txt
+ln plan.txt same.txt
+ln -s plan.txt short.txt
+ls -liH</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>21238 .rw-r--r-- 2 6 you 31 Dec 08:03 plan.txt
+21238 .rw-r--r-- 2 6 you 31 Dec 08:03 same.txt
+21239 lrwxrwxrwx 1 - you 31 Dec 08:03 short.txt -&gt; plan.txt</pre></figure>
+<p><code>-i</code> adds the inode number at the front and <code>-H</code> adds the count of names after the bits. Your numbers will differ. <code>plan.txt</code> and <code>same.txt</code> carry the same number: one file with two names, and the count says 2. <code>short.txt</code> has a number of its own, the kind <code>l</code>, and the path it holds is shown after the arrow.</p>
+<p>Predict before each of the next three steps. First, write through one name and read through the other:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo Osaka &gt;&gt; same.txt
+cat plan.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto
+Osaka</pre></figure>
+<p>There is one set of bytes, so there is nothing to keep in step. Now remove the first name. Which of the two others still works?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>rm plan.txt
+cat same.txt
+cat short.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Kyoto
+Osaka
+[bat error]: &#x27;short.txt&#x27;: No such file or directory (os error 2)</pre></figure>
+<p><code>rm</code> took one name away. The inode still had another, so the bytes stayed. The symbolic link is still there too, but the path inside it now leads to nothing: it dangles. The error speaks of <code>short.txt</code> and means the name it holds.</p>
+<p>Last, the case that surprises. Make a new file with the old name:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo Nara &gt; plan.txt
+cat short.txt
+cat same.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Nara
+Kyoto
+Osaka</pre></figure>
+<p><code>short.txt</code> works again and shows the new file, because it only ever held the name <code>plan.txt</code>. <code>same.txt</code> still shows the old bytes, because it held the inode. Both were made from the same <code>plan.txt</code>, and they now lead to different files.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is what the folder and the inodes look like after the first step of the example:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the folder ~/try/links          inode 21238
+ (a list of names)               kind: file     owner: you
+                                 bits: rw-r--r--    names: 2
+   plan.txt   21238  ---------&gt;  size: 6
+   same.txt   21238  ---------&gt;  where the bytes are
+   short.txt  21239  ----+
+                         |       inode 21239
+                         +----&gt;  kind: link     names: 1
+                                 content: the path &quot;plan.txt&quot;</pre></figure>
+<p>Several rules you already use fall out of this picture.</p>
+<p><code>mv</code> inside one filesystem writes the new name into a folder&#x27;s list and removes the old one. The inode and the bytes do not move, so a film of many gigabytes is moved at once. Across filesystems, for example to a USB drive, <code>mv</code> must copy every byte and then remove the original. <code>cp</code> always makes a new inode.</p>
+<p>The owner and the permission bits are in the inode. <code>chmod</code> through one name changes what every name shows. A symbolic link&#x27;s own bits, <code>rwxrwxrwx</code>, mean nothing: the bits of the file it leads to are checked.</p>
+<p>An open file counts as well. The bytes are given back only when no name is left and no process has the file open. This is how an update can replace a program that is running: the old inode lives on, nameless, until that process ends.</p>
+<p>Inode numbers are counted inside one filesystem. So a hard link cannot lead into another filesystem: <code>ln</code> answers &quot;Invalid cross-device link&quot;. It may not name a folder either. A symbolic link holds only a path and can do both. A path that does not start with <code>/</code> is read from the folder the link is in, not from where you stood when you made it.</p>
+<p>This PC&#x27;s services use exactly that. <code>ls -l /var/service/</code> shows lines such as <code>dhcpcd -&gt; /etc/sv/dhcpcd</code>: each running service is a symbolic link to its folder. A service is turned on by making such a link and turned off by removing it, and removing the link leaves the folder in <code>/etc/sv</code> whole, because <code>rm</code> removes a name. <code>/var/service</code> is itself a link, and so is <code>/bin</code>, which holds the path <code>usr/bin</code>.</p>
+<h2 id="exercise">exercise</h2>
+<p>Go on in <code>~/try/links</code>, where the example left <code>plan.txt</code>, <code>same.txt</code> and <code>short.txt</code>.</p>
+<ol><li>Run <code>ln same.txt twin.txt</code>, then <code>chmod 600 twin.txt</code>. Predict the bits of <code>same.txt</code>, then look with <code>ls -liH</code>.</li><li>Run <code>cp plan.txt copy.txt</code> and <code>mv same.txt other.txt</code>. Predict which of the two gets a new inode number. Look again.</li><li>Run <code>mkdir sub</code>, then <code>ln -s plan.txt sub/short.txt</code>, then <code>cat sub/short.txt</code>. Predict what you see, and explain it. Then repair the link.</li><li>Run <code>readlink /var/service</code> and <code>readlink -f /var/service</code>. <code>readlink</code> prints the path a link holds. What does <code>-f</code> add?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Bits live in the inode. For step 3: the path inside a link is read starting from the folder the link is in. ln -sf replaces a link that is already there.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 21240 .rw-r--r-- 1  5 you 31 Dec 08:03 plan.txt
+   21238 .rw------- 2 12 you 31 Dec 08:03 same.txt
+   21239 lrwxrwxrwx 1  - you 31 Dec 08:03 short.txt -&gt; plan.txt
+   21238 .rw------- 2 12 you 31 Dec 08:03 twin.txt
+
+   same.txt changed with twin.txt. There is one inode, and the
+   bits are in it.
+
+2. 21241 .rw-r--r-- 1  5 you 31 Dec 08:03 copy.txt
+   21238 .rw------- 2 12 you 31 Dec 08:03 other.txt
+   ...
+
+   The copy is a new file with a new number. The moved file kept
+   its number: only a name in the folder&#x27;s list changed.
+
+3. cat sub/short.txt
+   [bat error]: &#x27;sub/short.txt&#x27;: No such file or directory (os error 2)
+
+   The link holds &quot;plan.txt&quot;, read from the folder the link is in:
+   sub/plan.txt, which does not exist. Repair it with a path that
+   is right from inside sub:
+
+   ln -sf ../plan.txt sub/short.txt
+   cat sub/short.txt
+   Nara
+
+4. readlink /var/service
+   ../run/runit/runsvdir/current
+   readlink -f /var/service
+   /etc/runit/runsvdir/default
+
+   Without -f you get the one path this link holds; it is read
+   from /var, so it means /run/runit/runsvdir/current. That is a
+   link again. -f follows every link to the end and prints the
+   real folder.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, <code>ln report.txt copy.txt</code> was run, and then <code>rm report.txt</code>. Is the text lost? Why?</p><details><summary>show answer</summary><p>No. Both names pointed at the same inode. rm removed one name and lowered the inode&#x27;s count from 2 to 1; the bytes are given back only when the count reaches 0.</p></details></div>
+<div class="quiz"><p>A symbolic link notes -&gt; /home/you/notes.md exists. You remove notes.md and later make a new, different file with that name. What does the link show now, and what would a hard link have shown?</p><details><summary>show answer</summary><p>The symbolic link shows the new file: it holds only the path, and follows whatever has that name. A hard link holds the inode, so it would still show the old contents.</p></details></div>
+<div class="quiz"><p>Why does <code>mv</code> move a 20 GB file to another folder of your home at once, but take minutes to move it to a USB drive?</p><details><summary>show answer</summary><p>Inside one filesystem mv only adds a name in one folder&#x27;s list and removes it from another; the inode and bytes stay. A USB drive is another filesystem, so every byte must be copied and the original removed.</p></details></div>
+<div class="quiz"><p>In /var/service on Void each running service is a symbolic link to a folder in /etc/sv. What does removing such a link do to the service&#x27;s folder, and why?</p><details><summary>show answer</summary><p>Nothing. rm removes a name, here the link itself, and a symbolic link is a small file of its own. The folder it pointed to in /etc/sv is untouched.</p></details></div>
+<div class="quiz"><p>You run <code>ln -s todo.txt ~/Desktop/todo.txt</code> from inside ~/Documents, and the new link does not work. Why?</p><details><summary>show answer</summary><p>The link holds the path &quot;todo.txt&quot;, and a path with no / in front is read from the folder the link is in, ~/Desktop. So it points at itself, not at ~/Documents/todo.txt. Give the full path as the target.</p></details></div>
+<div class="quiz"><p>A file has two names, a.txt and b.txt, made with ln. You run <code>chmod 600 a.txt</code>. What bits does b.txt have, and why?</p><details><summary>show answer</summary><p>The same, rw-------. The permission bits are stored in the inode, and both names lead to that one inode.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Making a symbolic link with a relative target from the wrong place. The path is read from the link&#x27;s folder, so the link dangles. Give an absolute path, or check with <code>cat</code> at once.</li><li>Treating a hard link as a backup. Both names lead to the same bytes: a change or a mistake through one name is in the other too. A backup is a copy, made with <code>cp</code>.</li><li>Removing &quot;the original&quot; and expecting a symbolic link to keep the data. The link holds only a path, so the data is gone and the link dangles. <code>ls -l</code> shows where each link leads.</li><li>Typing <code>rm -r</code> on a link to a folder with a <code>/</code> at its end, as in <code>rm -r link/</code>. The <code>/</code> means the folder behind the link, and that folder is emptied. To remove a link, name it without the <code>/</code>.</li><li>Reading the count of names on a folder as a mistake. A folder always has at least 2, its name in the parent and its own <code>.</code>, and one more for each folder inside it, whose <code>..</code> points back.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A file is an inode: its bytes and all its facts except the name. A folder is a list of names with inode numbers.</li><li>A hard link is a second name for the same inode. A symbolic link is a small file that holds a path.</li><li><code>rm</code> removes a name. The bytes go when no name is left and no process has the file open.</li><li><code>mv</code> inside one filesystem changes only names; <code>cp</code> makes a new inode.</li><li>A symbolic link follows the name, a hard link keeps the file. <code>ls -liH</code> and <code>readlink</code> show which is which.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you use all of this on the system itself: every setting of this PC is a plain file, and you learn where each one lives and when it is read.</p><button class="finish" data-id="links-and-inodes" data-after="root-and-sudo"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

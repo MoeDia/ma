@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sorting by what matters</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 26 min</p><h1>Sorting by what matters</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what does <code>[n * n for n in [1, 2, 3, 4] if n &gt; 2]</code> give, and which part of it chose the values? <span class="from">· A loop in one line: comprehensions</span></p><details><summary>show answer</summary><p>[9, 16]. The <code>if n &gt; 2</code> at the end lets only 3 and 4 take part; the <code>n * n</code> in front shapes each value that got through.</p></details></div><div class="quiz"><p>What does <code>len([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])</code> give? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>3</p></details></div><div class="quiz"><p>The sound stopped. Name two checks, in order. <span class="from">· The whole system, once more</span></p><details><summary>show answer</summary><p>sv status ~/.config/service/pipewire, then wpctl status to see the outputs.</p></details></div><h2 id="idea">idea</h2>
+<p>A list keeps its values in the order they were added, and a dictionary keeps its pairs the same way. That is rarely the order you want to read them in. You want the titles from A to Z, the shortest walk first, the choice with the most votes on top. Putting values in order is sorting, and Python does the work. Your part is to say what &quot;in order&quot; means.</p>
+<p>There are two ways to ask, and the difference is the one from the lesson on names and objects. <code>sorted(titles)</code> builds a new list in order and leaves <code>titles</code> alone. It accepts a list, a dictionary, a set or a string, and always gives a list. <code>titles.sort()</code> is a list method that puts the list itself in order, in place, and gives nothing back.</p>
+<p>With nothing more said, values are compared as <code>&lt;</code> compares them: numbers by size, strings character by character, so every capital comes before every small letter. Often that is not the order that matters. Then you hand over a rule, in the form of a function: a piece of work with a name that takes a value and gives one back, as <code>len</code> does.</p>
+<p class="term"><dfn>key function</dfn> a function given as <code>key=</code> to sorted, .sort, min or max. Python calls it once on every value and compares the answers instead of the values. <code>key=len</code> sorts by length.</p>
+<p>Note what is handed over: <code>len</code>, with no brackets. <code>len(&quot;Emma&quot;)</code> is a call and gives 4. <code>len</code> alone is the function itself, a value like any other, and <code>sorted</code> does the calling. <code>reverse=True</code> turns the finished order around.</p>
+<p>A ready-made function does not always exist. To sort pairs by their second half, you write a small one on the spot.</p>
+<p class="term"><dfn>lambda</dfn> a function written in one line where it is needed: <code>lambda pair: pair[1]</code> takes one value, here called pair, and gives back pair[1]. The name before the colon is yours to choose.</p>
+<p class="term"><dfn>tuple</dfn> a few values held together in round brackets, such as (&quot;Emma&quot;, 1815). Its parts are read by place, like a list&#x27;s: pair[0], pair[1]. It cannot be changed. The pairs that .items() gives are tuples.</p>
+<p>Two tuples compare place by place, as two strings compare letter by letter: the first parts decide, and the second parts are asked only when the first are equal. <code>min</code> and <code>max</code> accept <code>key=</code> too, and give the one value whose answer is smallest or largest.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>order.py</code>. Guess each line, above all the third:</p>
+<figure class="code"><figcaption>python</figcaption><pre>titles = [&quot;Walden&quot;, &quot;emma&quot;, &quot;Kokoro&quot;, &quot;Ulysses&quot;]
+print(sorted(titles))
+print(sorted(titles, key=str.lower))
+print(sorted(titles, key=len))
+print(sorted(titles, key=len, reverse=True))
+print(titles)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 order.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;Kokoro&#x27;, &#x27;Ulysses&#x27;, &#x27;Walden&#x27;, &#x27;emma&#x27;]
+[&#x27;emma&#x27;, &#x27;Kokoro&#x27;, &#x27;Ulysses&#x27;, &#x27;Walden&#x27;]
+[&#x27;emma&#x27;, &#x27;Walden&#x27;, &#x27;Kokoro&#x27;, &#x27;Ulysses&#x27;]
+[&#x27;Ulysses&#x27;, &#x27;Walden&#x27;, &#x27;Kokoro&#x27;, &#x27;emma&#x27;]
+[&#x27;Walden&#x27;, &#x27;emma&#x27;, &#x27;Kokoro&#x27;, &#x27;Ulysses&#x27;]</pre></figure>
+<p>The plain sort puts <code>emma</code> last: a small <code>e</code> has a larger number than any capital. <code>.lower()</code> is the twin of <code>.upper()</code>, and <code>str.lower</code> names that method without calling it, so the second line compares <code>walden</code>, <code>emma</code>, <code>kokoro</code> and <code>ulysses</code>, and prints the titles as they really are. By length, Walden and Kokoro both answer 6; they stay in the order they had. The last line shows that <code>titles</code> was never touched.</p>
+<p>Now a dictionary. Add these lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>years = {&quot;Kokoro&quot;: 1914, &quot;Emma&quot;: 1815, &quot;Walden&quot;: 1854}
+print(sorted(years))
+print(sorted(years.items(), key=lambda pair: pair[1]))
+print(max(years, key=years.get))
+print(sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;]))</pre></figure>
+<p>The new lines print:</p>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;Emma&#x27;, &#x27;Kokoro&#x27;, &#x27;Walden&#x27;]
+[(&#x27;Emma&#x27;, 1815), (&#x27;Walden&#x27;, 1854), (&#x27;Kokoro&#x27;, 1914)]
+Kokoro
+[&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;]</pre></figure>
+<p><code>sorted(years)</code> loops over the dictionary, so it gets the keys. With <code>.items()</code> each value is a tuple, and the lambda answers with its year, so the pairs come oldest first. <code>years.get</code> is a function as well: given a title it answers with the year, so <code>max</code> gives the title with the largest year. The last line is the classic trap. Those are strings, and strings compare character by character: <code>&quot;1&quot;</code> comes before <code>&quot;2&quot;</code>, so <code>&quot;10&quot;</code> comes before <code>&quot;2&quot;</code>. <code>key=int</code> sorts them as numbers.</p>
+<h2 id="deeper">deeper</h2>
+<p><code>sorted</code> with a key does three things. It calls the key function once on every value and writes the answer beside it. It puts the rows in order of the answers. It hands back the values, without the answers:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> sorted(titles, key=len)
+
+ value       key           key   value
+ &quot;Walden&quot;     6             4    &quot;emma&quot;
+ &quot;emma&quot;       4    sort     6    &quot;Walden&quot;     equal keys keep
+ &quot;Kokoro&quot;     6   ------&gt;   6    &quot;Kokoro&quot;     their old order
+ &quot;Ulysses&quot;    7             7    &quot;Ulysses&quot;</pre></figure>
+<p>The values themselves are never compared, only the answers. That is why the key must answer with things that <code>&lt;</code> can compare with each other. A list that mixes numbers and strings has no order: <code>sorted([3, &quot;a&quot;])</code> stops with a TypeError that says <code>&#x27;&lt;&#x27; not supported</code>.</p>
+<p class="term"><dfn>stable sort</dfn> a sort in which values with equal keys keep the order they had before. Python&#x27;s sort is always stable.</p>
+<p>Stability turns two simple sorts into one fine one. To rank by votes, with names from A to Z among equals, sort by the less important thing first, then by the more important one. The second sort keeps the first sort&#x27;s order wherever votes are equal:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> start                by name               then by votes, reverse
+ (&quot;tea&quot;, 3)           (&quot;juice&quot;, 3)          (&quot;juice&quot;, 3)
+ (&quot;milk&quot;, 2)          (&quot;milk&quot;, 2)           (&quot;tea&quot;, 3)
+ (&quot;juice&quot;, 3)         (&quot;tea&quot;, 3)            (&quot;milk&quot;, 2)
+ (&quot;water&quot;, 2)         (&quot;water&quot;, 2)          (&quot;water&quot;, 2)</pre></figure>
+<p><code>reverse=True</code> keeps equal values in their old order too; it does not flip them. The other way to the same result is one sort whose key answers with a tuple, <code>key=lambda pair: (-pair[1], pair[0])</code>: votes first, negated so that the largest comes first, then the name.</p>
+<p><code>titles.sort()</code> gives nothing back because it changed the list in place; there is no new object to hand over. Python has a value that stands for nothing, written <code>None</code>. So <code>titles = titles.sort()</code> puts the list in order and then moves the name <code>titles</code> to <code>None</code>. The list is lost.</p>
+<h2 id="exercise">exercise</h2>
+<p>The votes are counted: <code>{&quot;tea&quot;: 3, &quot;milk&quot;: 2, &quot;juice&quot;: 3, &quot;water&quot;: 2}</code>.</p>
+<ol><li>Predict first: what does <code>python3 -c &#x27;print(sorted([10, 9, 2]), sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;]))&#x27;</code> print?</li><li>In <code>~/code/python</code>, write <code>rank.py</code>. Put the dictionary in <code>counts</code>. Print the names from A to Z. Print the pairs sorted by votes, fewest first. Print the name with the most votes, using <code>max</code>. Predict the three lines, then run it. Two names share 3 votes: which one does <code>max</code> give, and why?</li><li>Change one thing: make the ranking that a notice board would show. Most votes first, and names from A to Z among equals. Loop over the result and print each as <code>juice 3</code>.</li><li>Predict: <code>nums = [3, 1, 2]</code>, then <code>x = nums.sort()</code>, then <code>print(x, nums)</code>. What are the two things printed?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The pairs are counts.items(), and the key for votes is
+lambda pair: pair[1]. For step 3, sort twice: first the pairs as they
+are (tuples compare by their first part, the name), then that result
+by votes with reverse=True.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. [2, 9, 10] [&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;]. Numbers go by size. Strings go
+   character by character, and &quot;1&quot; is before &quot;2&quot; and &quot;9&quot;.
+
+2. rank.py:
+
+   counts = {&quot;tea&quot;: 3, &quot;milk&quot;: 2, &quot;juice&quot;: 3, &quot;water&quot;: 2}
+   print(sorted(counts))
+   print(sorted(counts.items(), key=lambda pair: pair[1]))
+   print(max(counts, key=counts.get))
+
+   [&#x27;juice&#x27;, &#x27;milk&#x27;, &#x27;tea&#x27;, &#x27;water&#x27;]
+   [(&#x27;milk&#x27;, 2), (&#x27;water&#x27;, 2), (&#x27;tea&#x27;, 3), (&#x27;juice&#x27;, 3)]
+   tea
+
+   The sort is stable: milk stays before water, and tea before
+   juice, as in the dictionary. max gives tea for the same kind of
+   reason: among equal answers it keeps the first one it met.
+
+3. by_name = sorted(counts.items())
+   ranked = sorted(by_name, key=lambda pair: pair[1], reverse=True)
+   for name, n in ranked:
+       print(name, n)
+
+   juice 3
+   tea 3
+   milk 2
+   water 2
+
+   The first sort put the names in order. The second sorted by
+   votes and, being stable, kept juice before tea and milk before
+   water. One sort with key=lambda pair: (-pair[1], pair[0]) gives
+   the same four lines.
+
+4. None [1, 2, 3]. .sort() changed the list in place and gave back
+   nothing, so x holds None. The list itself is sorted.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Python, what is the difference between <code>sorted(items)</code> and <code>items.sort()</code> for a list <code>items</code>?</p><details><summary>show answer</summary><p><code>sorted(items)</code> builds a new sorted list and leaves <code>items</code> as it was. <code>items.sort()</code> puts the list itself in order, in place, and gives back None. Writing <code>items = items.sort()</code> therefore loses the list.</p></details></div>
+<div class="quiz"><p>In Python, why does <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;])</code> give [&#x27;10&#x27;, &#x27;2&#x27;, &#x27;9&#x27;], and what makes it sort by size?</p><details><summary>show answer</summary><p>The values are strings, and strings are compared character by character: &quot;1&quot; comes before &quot;2&quot; and &quot;9&quot;. <code>sorted([&quot;10&quot;, &quot;9&quot;, &quot;2&quot;], key=int)</code> compares the numbers 10, 9 and 2 instead and gives [&#x27;2&#x27;, &#x27;9&#x27;, &#x27;10&#x27;].</p></details></div>
+<div class="quiz"><p>In Python&#x27;s <code>sorted(titles, key=len)</code>, why is it <code>len</code> and not <code>len()</code>?</p><details><summary>show answer</summary><p><code>key=</code> wants the function itself, so that <code>sorted</code> can call it once on every value. <code>len()</code> with brackets would be a call made right there, before the sort starts, and with nothing to measure it is an error.</p></details></div>
+<div class="quiz"><p>A Python list of pairs holds (&quot;tea&quot;, 3), (&quot;milk&quot;, 2), (&quot;juice&quot;, 3) in that order. It is sorted with <code>key=lambda pair: pair[1]</code>. In what order do the three come out, and what rule decides between tea and juice?</p><details><summary>show answer</summary><p>milk, then tea, then juice. Tea and juice have equal keys, and Python&#x27;s sort is stable: values with equal keys keep the order they had before the sort.</p></details></div>
+<div class="quiz"><p>In Python, what does <code>max(counts, key=counts.get)</code> give for the dictionary <code>counts = {&quot;tea&quot;: 3, &quot;milk&quot;: 5}</code>, and how does it work?</p><details><summary>show answer</summary><p>&quot;milk&quot;. <code>max</code> loops over the dictionary&#x27;s keys and calls <code>counts.get</code> on each one, which answers with that key&#x27;s value. It gives back the key whose answer is largest, not the answer itself.</p></details></div>
+<div class="quiz"><p>To rank Python pairs by score with the highest first, and by name from A to Z among equal scores, in which order do you do two sorts, and why?</p><details><summary>show answer</summary><p>Sort by name first, then by score with <code>reverse=True</code>. The last sort decides the main order. Because sorting is stable, pairs with equal scores keep the name order the first sort gave them.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Writing <code>titles = titles.sort()</code>. <code>.sort()</code> gives back <code>None</code>, so the name loses its list. Write <code>titles.sort()</code> alone, or <code>titles = sorted(titles)</code>.</li><li>Sorting numbers that are still strings, such as answers from <code>input</code>. <code>&quot;10&quot;</code> lands before <code>&quot;9&quot;</code>. Turn them into numbers first, or sort with <code>key=int</code>.</li><li>Writing <code>key=len()</code> with brackets. That calls the function at once, with nothing in it, and stops with a TypeError. Hand over the name alone.</li><li>Sorting a dictionary and expecting a dictionary. <code>sorted(counts)</code> gives a list of the keys. Sort <code>counts.items()</code> to keep the values with them.</li><li>Sorting by the important thing first when sorting twice. The last sort wins. Sort by the least important key first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>sorted(x)</code> gives a new list in order; <code>list.sort()</code> orders the list in place and gives back <code>None</code>.</li><li><code>key=</code> is a function that Python calls once on each value; the answers are compared, the values are returned.</li><li><code>lambda value: answer</code> writes such a function in place; <code>reverse=True</code> turns the order around.</li><li>Tuples compare part by part, and strings character by character, so digits in strings do not sort by size.</li><li>The sort is stable: equal keys keep their order, so sorting twice gives a ranking with tie rules.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: a project that counts votes with a dictionary and announces the result, using the loop, the comprehension and the sort of the last lessons.</p><button class="finish" data-id="sorting-and-keys" data-after="comprehensions"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

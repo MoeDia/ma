@@ -2,56 +2,136 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Project: counting votes</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>Project: counting votes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which brackets hold a dictionary&#x27;s pairs? <span class="from">· A small tool of data</span></p><details><summary>show answer</summary><p>Curly braces: { }</p></details></div><div class="quiz"><p>What does 10 % 3 give? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>The installer stopped with an error. Where do you look? <span class="from">· How this system was installed</span></p><details><summary>show answer</summary><p>/tmp/installer.log on the running stick: its last lines say what failed.</p></details></div><h2 id="idea">idea</h2>
-<p>There is nothing new here. You build one small program from tools you have: a list, a loop, a dictionary, a comparison and a running value.</p>
-<p>The program counts votes. A list holds what each person chose. A dictionary counts each choice. A last loop finds the winner.</p>
-<p>Never type the whole program, then run it. Build it in three pieces and run after each one.</p>
-<ol><li>The list of votes, and an empty dictionary.</li><li>The counting loop: <code>counts.get(vote, 0) + 1</code> adds one for each vote.</li><li>The winner: loop over <code>counts.items()</code>, and keep the biggest number with an <code>if</code>.</li></ol>
-<p>The winner loop is a running value, like a total, but it keeps the biggest instead of the sum. <code>top</code> remembers the best number so far, <code>best</code> remembers whose it was. Each turn, one comparison decides whether to replace them.</p>
-<p class="term"><dfn>running value</dfn> a variable made before a loop that each turn of the loop updates, such as a total or the biggest so far</p>
+<main><article><p class="label">programming · 30 min</p><h1>Project: counting votes</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, what is the difference between <code>sorted(items)</code> and <code>items.sort()</code> for a list <code>items</code>? <span class="from">· Sorting by what matters</span></p><details><summary>show answer</summary><p><code>sorted(items)</code> builds a new sorted list and leaves <code>items</code> as it was. <code>items.sort()</code> puts the list itself in order, in place, and gives back None. Writing <code>items = items.sort()</code> therefore loses the list.</p></details></div><div class="quiz"><p>What is the last number of <code>range(5)</code>? <span class="from">· Do it again, and again</span></p><details><summary>show answer</summary><p>4</p></details></div><div class="quiz"><p>A script has no execute permission. Why does <code>./tidy.sh</code> fail with &quot;Permission denied&quot; while <code>bash tidy.sh</code> runs it? <span class="from">· The terminal&#x27;s orders in a file</span></p><details><summary>show answer</summary><p><code>./tidy.sh</code> asks the kernel to start the file, and the kernel refuses a file without the <code>x</code> bit. In <code>bash tidy.sh</code> the program that is started is bash; the file is only read as text, which needs the read bit alone.</p></details></div><h2 id="idea">idea</h2>
+<p>There is nothing new in this lesson. You build one program from tools you have: a list, a loop, a dictionary, a comparison, a comprehension and a sort. What is new is the question every project starts with: which shape should the data have at each step?</p>
+<p>The program counts votes. People choose a drink, and the program announces the result. Follow the data through it.</p>
+<p>The votes arrive as a list, one string for each vote, in the order they were cast: <code>[&quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;]</code>. A list is the right shape, because the same choice comes many times and nothing is known about it yet.</p>
+<p>The question &quot;how many for each?&quot; needs one number for each different choice, found by the choice&#x27;s name. That is a dictionary: the choice is the key, the count is the value. One loop over the list fills it, with the line from the lesson on dictionaries: <code>counts[vote] = counts.get(vote, 0) + 1</code>.</p>
+<p>The question &quot;who won?&quot; needs the largest value and the key it belongs to. You will answer it twice: first by hand, with a biggest-so-far loop, so that you see the work; then with <code>max</code>.</p>
+<p>The question &quot;what is the ranking?&quot; needs an order, and a dictionary has only the order of arrival. So the pairs go into <code>sorted</code>, which gives a list of tuples.</p>
+<p class="term"><dfn>tally</dfn> a count of how many times each different thing came up; here, a dictionary from each choice to its number of votes.</p>
+<p>List, dictionary, sorted list: each step changes the shape so that the next question becomes easy. Most small programs that handle data are this chain.</p>
+<p>Never type a whole program and then run it. Build it in pieces and run after each piece. When a run goes wrong, the mistake is in the few lines you added last.</p>
 <h2 id="example">example</h2>
-<p>Count the letters of a short word:</p>
+<p>The counting line is the heart of the program, so watch it once on something small. A <code>for</code> loop over a string gives its characters one at a time. In <code>~/code/python</code>, save this as <code>letters.py</code>, guess its last line, and run it with <code>python3 letters.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>counts = {}
-for letter in &quot;tea&quot;:
+for letter in &quot;coffee&quot;:
     counts[letter] = counts.get(letter, 0) + 1
-print(counts)</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>{&#x27;t&#x27;: 1, &#x27;e&#x27;: 1, &#x27;a&#x27;: 1}</pre></figure>
+    print(letter, counts)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>c {&#x27;c&#x27;: 1}
+o {&#x27;c&#x27;: 1, &#x27;o&#x27;: 1}
+f {&#x27;c&#x27;: 1, &#x27;o&#x27;: 1, &#x27;f&#x27;: 1}
+f {&#x27;c&#x27;: 1, &#x27;o&#x27;: 1, &#x27;f&#x27;: 2}
+e {&#x27;c&#x27;: 1, &#x27;o&#x27;: 1, &#x27;f&#x27;: 2, &#x27;e&#x27;: 1}
+e {&#x27;c&#x27;: 1, &#x27;o&#x27;: 1, &#x27;f&#x27;: 2, &#x27;e&#x27;: 2}</pre></figure>
+<p>Each row is one turn. A letter seen for the first time is not a key yet, so <code>.get</code> answers 0, and the assignment adds the pair with 1. That happens on rows 1, 2, 3 and 5. A letter seen before finds its count, and the assignment replaces it with one more: rows 4 and 6. The dictionary never has to be told the letters in advance. It learns them from the data.</p>
+<p>This is the surprise that the project must deal with: to a dictionary, <code>&quot;tea&quot;</code> and <code>&quot;Tea&quot;</code> are two keys. A count is only as good as the sameness of its keys.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 -c &#x27;print(len({&quot;tea&quot;: 1, &quot;Tea&quot;: 1}))&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>Here is the whole program as a chain. Each box is a shape, and each arrow is a few lines you already know:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> votes (list)           counts (dictionary)    ranked (list of tuples)
+
+ [&quot;tea&quot;, &quot;milk&quot;,  loop  {&quot;tea&quot;: 3,      sorted  [(&quot;tea&quot;, 3),
+  &quot;tea&quot;, &quot;juice&quot;, ----&gt;  &quot;milk&quot;: 2,     -----&gt;   (&quot;milk&quot;, 2),
+  &quot;tea&quot;, &quot;milk&quot;]  .get   &quot;juice&quot;: 1}     key=    (&quot;juice&quot;, 1)]
+                              |
+                              | max
+                              v
+                         top = 3  --&gt; winners = [&quot;tea&quot;]</pre></figure>
+<p>Two decisions in it deserve a reason.</p>
+<p>Finding the winner by hand uses <code>if n &gt; top</code>. With <code>&gt;</code>, a later choice with the same count does not replace the first, so the first to arrive wins a tie. With <code>&gt;=</code> the last one wins. Neither is fair: the result would depend on the order of the ballot papers. <code>max(counts, key=counts.get)</code> has the same flaw, since it keeps the first of equal answers. The honest answer to a tie is to say that it is a tie. So the program finds the top number first, then collects every name that has it, with a comprehension. One name is a winner; more is a tie.</p>
+<p>The share of each choice is <code>n * 100 // total</code>. Multiply first and divide after. <code>n // total * 100</code> would give 0 for every choice that did not get all the votes, because <code>3 // 6</code> is already 0, the whole part of the division from the lesson on numbers. The shares then need not add up to 100: 50, 33 and 16 make 99, because <code>//</code> drops each remainder.</p>
+<p>Every program has an empty case, and it is worth asking about before a user finds it. With no votes at all, the counting loop runs no turn, <code>counts</code> stays empty, and <code>max</code> of nothing stops with a ValueError. The program should check <code>total</code> before it asks for a winner.</p>
 <h2 id="exercise">exercise</h2>
-<p>Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim tally.py</code>, press Enter, then <code>i</code>.</p>
-<p>Piece 1: <code>votes = [&quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;juice&quot;, &quot;tea&quot;, &quot;milk&quot;]</code>, then <code>counts = {}</code>, then <code>print(votes)</code>. Press Esc, type <code>:wq</code>, press Enter. Run <code>python3 tally.py</code>: it prints the list.</p>
-<p>Piece 2: open the file again, type <code>Gdd</code> to delete the print line, then <code>o</code>. Write the counting loop, then <code>print(counts)</code> at the left edge. Run it: <code>{&#x27;tea&#x27;: 3, &#x27;milk&#x27;: 2, &#x27;juice&#x27;: 1}</code>.</p>
-<p>Piece 3: swap that print for the winner. Start with <code>best = &quot;&quot;</code> and <code>top = 0</code>. Loop over <code>counts.items()</code>, print each name and number, and keep the bigger number with an <code>if</code>. Last, print <code>winner: tea</code>.</p>
-<p>Then predict: if two choices tie for the most, which one wins with <code>n &gt; top</code>?</p>
-<details class="hint"><summary>show hint</summary><pre>Inside the loop, the if is n &gt; top: and under it top = n and best = name. The last line, at the left edge, is print(&quot;winner:&quot;, best).</pre></details>
-<details class="answer"><summary>show answer</summary><pre>tally.py:
+<p>Work in <code>~/code/python</code>, in a file <code>tally.py</code>. Run <code>python3 tally.py</code> after every piece.</p>
+<ol><li>Piece 1, the data. <code>votes = [&quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;juice&quot;, &quot;tea&quot;, &quot;milk&quot;]</code>, then <code>counts = {}</code>, then the counting loop, then <code>print(counts)</code>. Predict the dictionary, with its order, before you run.</li><li>Piece 2, the winner by hand. Under it: <code>best = &quot;&quot;</code> and <code>top = 0</code>, a loop over <code>counts.items()</code> that keeps the bigger count and its name, then <code>print(&quot;winner by hand:&quot;, best, top)</code>.</li><li>Piece 3, the ranking. Remove the two prints and the winner loop. Sort the pairs by name, then by votes with the most first. Print each as <code>tea 3 (50%)</code>. Predict the three percentages.</li><li>Piece 4, the honest result. Put the highest count in <code>top</code> with <code>max(counts.values())</code>. Build the list <code>winners</code> of every name with that count. Print <code>winner: tea</code>, or <code>tie:</code> and the list.</li><li>Predict, then change one thing: add one more <code>&quot;milk&quot;</code> to the list. What are the last line and the percentages now?</li><li>Read the votes from the keyboard. Replace the first line with a loop that asks <code>vote? </code> until an empty answer, and stores each vote in small letters. Try it with tea, milk and Tea, then Enter alone. Then predict what happens if the first answer is empty, and repair it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The ranking is two sorts, as in the lesson on sorting: first
+sorted(counts.items()), then that list with
+key=lambda pair: pair[1], reverse=True.
+The winners are [name for name, n in ranked if n == top].
+The keyboard loop is while True: with an if and a break inside.
+True is always true, so break is that loop&#x27;s only way out.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. {&#x27;tea&#x27;: 3, &#x27;milk&#x27;: 2, &#x27;juice&#x27;: 1}. The keys stand in the order
+   each choice was first seen in the list.
 
-votes = [&quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;juice&quot;, &quot;tea&quot;, &quot;milk&quot;]
-counts = {}
-for vote in votes:
-    counts[vote] = counts.get(vote, 0) + 1
-best = &quot;&quot;
-top = 0
-for name, n in counts.items():
-    print(name, n)
-    if n &gt; top:
-        top = n
-        best = name
-print(&quot;winner:&quot;, best)
+2. best = &quot;&quot;
+   top = 0
+   for name, n in counts.items():
+       if n &gt; top:
+           top = n
+           best = name
+   print(&quot;winner by hand:&quot;, best, top)
 
-It prints:
-tea 3
-milk 2
-juice 1
-winner: tea
+   winner by hand: tea 3
 
-With a tie, the first one that reached the number stays the winner: n &gt; top is false for the second. With &gt;= the last one wins.</pre></details>
+3 and 4. tally.py:
+
+   votes = [&quot;tea&quot;, &quot;milk&quot;, &quot;tea&quot;, &quot;juice&quot;, &quot;tea&quot;, &quot;milk&quot;]
+
+   counts = {}
+   for vote in votes:
+       counts[vote] = counts.get(vote, 0) + 1
+
+   total = len(votes)
+   by_name = sorted(counts.items())
+   ranked = sorted(by_name, key=lambda pair: pair[1], reverse=True)
+   for name, n in ranked:
+       print(f&quot;{name} {n} ({n * 100 // total}%)&quot;)
+
+   top = max(counts.values())
+   winners = [name for name, n in ranked if n == top]
+   if len(winners) == 1:
+       print(&quot;winner:&quot;, winners[0])
+   else:
+       print(&quot;tie:&quot;, winners)
+
+   tea 3 (50%)
+   milk 2 (33%)
+   juice 1 (16%)
+   winner: tea
+
+5. With seven votes, tea and milk both have 3:
+
+   milk 3 (42%)
+   tea 3 (42%)
+   juice 1 (14%)
+   tie: [&#x27;milk&#x27;, &#x27;tea&#x27;]
+
+   milk stands before tea because equal counts keep the order of
+   the first sort, which was by name.
+
+6. The first line becomes:
+
+   votes = []
+   while True:
+       vote = input(&quot;vote? &quot;)
+       if vote == &quot;&quot;:
+           break
+       votes.append(vote.lower())
+
+   tea, milk and Tea give tea 2 (66%), milk 1 (33%), winner: tea.
+   Without .lower() there would be three choices with one vote each.
+
+   An empty first answer stops with
+   ValueError: max() iterable argument is empty
+   because counts has no values. The repair goes after total:
+
+   if total == 0:
+       print(&quot;no votes&quot;)
+   else:
+       (the ranking and the winner lines, indented under else)</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does counts.get(&quot;tea&quot;, 0) give when &quot;tea&quot; is not in counts?</p><details><summary>show answer</summary><p>0</p></details></div>
-<div class="quiz"><p>Which loop gives each name with its number?</p><details><summary>show answer</summary><p>for name, n in counts.items():</p></details></div>
-<div class="quiz"><p>Where does print(&quot;winner:&quot;, best) go, inside the loop or after it?</p><details><summary>show answer</summary><p>After it, at the left edge.</p></details></div>
+<div class="quiz"><p>A Python program counts votes from a list of strings into a dictionary. Why is a dictionary a better shape for the counts than a second list?</p><details><summary>show answer</summary><p>Each count belongs to a choice, and a dictionary finds a value by its key in one look. The line <code>counts[vote] = counts.get(vote, 0) + 1</code> adds a new choice or raises an old one without searching and without knowing the choices in advance.</p></details></div>
+<div class="quiz"><p>A Python loop finds the winner of a vote with <code>if n &gt; top:</code> and replaces <code>top</code> and <code>best</code> inside it. Two choices tie for the most votes. Which one ends up in <code>best</code>, and what changes with <code>&gt;=</code>?</p><details><summary>show answer</summary><p>The one the loop met first: for the second, <code>n &gt; top</code> is false, so nothing is replaced. With <code>&gt;=</code> the later one replaces the earlier, so the last one wins. Either way the result depends on order, which is why a tie should be reported as a tie.</p></details></div>
+<div class="quiz"><p>In Python, 3 votes out of 6 should print as 50 percent. Why does <code>3 // 6 * 100</code> give 0, and what gives 50?</p><details><summary>show answer</summary><p><code>//</code> keeps only the whole part, and <code>3 // 6</code> is 0; 0 times 100 is still 0. Multiply first: <code>3 * 100 // 6</code> is <code>300 // 6</code>, which is 50.</p></details></div>
+<div class="quiz"><p>A Python vote counter shows <code>{&quot;tea&quot;: 1, &quot;Tea&quot;: 1}</code> for two people who wanted the same drink. What is the cause, and where is it repaired?</p><details><summary>show answer</summary><p>Dictionary keys are compared exactly, and &quot;tea&quot; and &quot;Tea&quot; are different strings. The repair is at the door: turn every vote into one form, for example with <code>.lower()</code>, before it is counted.</p></details></div>
+<div class="quiz"><p>A Python program runs <code>max(counts.values())</code> on a dictionary filled by a loop over a list of votes. What happens when the list of votes is empty, and why?</p><details><summary>show answer</summary><p>It stops with a ValueError. A loop over an empty list runs no turn, so the dictionary stays empty, and <code>max</code> has no value to give. Check the number of votes first.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>counts[vote] += 1</code> for a vote not seen yet: Python stops with a KeyError. Use <code>counts.get(vote, 0) + 1</code>, which starts from 0.</li><li>Putting <code>top = 0</code> inside the loop: it forgets the best on each turn. Make it once, before the loop.</li><li>Printing the winner inside the loop: it prints on every turn. Put that print after the loop.</li></ul>
+<ul><li>Writing <code>counts[vote] = counts[vote] + 1</code> for the count. The first vote for a choice reads a key that is not there, and the program stops with a KeyError. Use <code>counts.get(vote, 0) + 1</code>.</li><li>Announcing the first of two equal counts as the winner. The result then depends on the order of the votes. Collect every name with the top count, and report a tie.</li><li>Dividing before multiplying for a percentage. <code>n // total * 100</code> is 0 for nearly every choice. Write <code>n * 100 // total</code>.</li><li>Counting votes as they were typed. <code>Tea</code>, <code>tea</code> and <code>TEA</code> become three choices. Bring every vote into one form before the counting loop.</li><li>Typing all six pieces and then running for the first time. One mistake could be anywhere. Run after each piece.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Choose the shape for the question: a list for what arrives, a dictionary for a count by name, a sorted list for a ranking.</li><li><code>counts[x] = counts.get(x, 0) + 1</code> inside a loop is a tally of anything.</li><li>The largest value may belong to more than one key; find the value first, then every key that has it.</li><li>Make the keys the same before you count, and ask what the program does with no data at all.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a review of everything so far, with nothing new.</p><button class="finish" data-id="proj-tally" data-after="dictionaries"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a review that puts every tool so far into one program, and trains reading code you did not write.</p><button class="finish" data-id="proj-tally" data-after="sorting-and-keys"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

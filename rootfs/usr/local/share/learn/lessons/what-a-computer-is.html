@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Inside the box: processor, memory, disk</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 20 min</p><h1>Inside the box: processor, memory, disk</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which option asks most programs to list their options? <span class="from">· Ask the command itself</span></p><details><summary>show answer</summary><p>--help</p></details></div><div class="quiz"><p>The $ in the prompt is red. What does that tell you? <span class="from">· The terminal opens</span></p><details><summary>show answer</summary><p>The command before it failed.</p></details></div><h2 id="idea">idea</h2>
+<p>You have run <code>ls</code>, <code>cp</code> and <code>echo Kyoto &gt; plan.txt</code>. Each time, three parts of this PC worked together, and one program stood between them and your command. Knowing the four explains why some things are fast and others slow, and why some things survive a restart and others do not.</p>
+<p class="term"><dfn>processor</dfn> the part that does the work, also called the CPU. It follows instructions one after another: add two numbers, compare them, fetch a number from memory, jump to another instruction. It does thousands of millions of these each second, and nothing else.</p>
+<p class="term"><dfn>core</dfn> one worker inside the processor. Each core follows its own row of instructions, so several programs can run at the same moment.</p>
+<p class="term"><dfn>memory</dfn> the working space, also called RAM. A running program and everything it works on are held here, because the processor can reach any part of it almost at once. It holds its contents only while the power is on.</p>
+<p class="term"><dfn>disk</dfn> the store. Your files and every installed program are kept here. It keeps its contents with no power, and it is much larger and much slower than memory.</p>
+<p>A program on the disk is only a file. To run it, it is copied into memory, and the processor follows its instructions there. <code>echo Kyoto &gt; plan.txt</code> ended with a file on the disk, so <code>plan.txt</code> is still there after a restart. A line you typed and never ran existed only in memory, and a restart loses it.</p>
+<p>Now the problem. Many programs run at once, and all of them want the same processor, memory and disk. If each one drove those parts itself, a mistake in one could overwrite the memory or the files of another.</p>
+<p class="term"><dfn>kernel</dfn> the one program that controls the hardware. It starts first, stays in memory until the PC is switched off, and shares out the processor, the memory and the disk. Every other program must ask it for anything outside its own memory.</p>
+<p>On this PC the kernel is Linux. So <code>ls</code> never touches the disk itself. It asks the kernel for the names in a folder; the kernel knows how this disk works, reads them and hands them back. The same <code>ls</code> works on any kind of disk for that reason.</p>
+<p>Three commands show the real parts and change nothing: <code>lscpu</code> for the processor, <code>free -h</code> for the memory, <code>lsblk</code> for the disks.</p>
+<h2 id="example">example</h2>
+<p>Ask about the processor.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lscpu</pre></figure>
+<p>It prints about fifty lines. These are the ones to read:</p>
+<figure class="code"><figcaption>output</figcaption><pre>CPU(s):                                  12
+Model name:                              AMD Ryzen 5 9600X 6-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+CPU max MHz:                             5486.4409</pre></figure>
+<p>This processor has 6 cores. Each core can keep two rows of instructions going, so the kernel sees 12 places to put work: that is the <code>CPU(s)</code> line. <code>CPU max MHz</code> is the top speed of its clock: about 5486 million ticks each second, and every tick moves the instructions one step on.</p>
+<p>Now the memory. <code>-h</code> asks for sizes a person can read.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>free -h</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>           total        used        free      shared  buff/cache   available
+Mem:        30Gi       2.3Gi        25Gi       116Mi       3.1Gi        27Gi
+Swap:         0B          0B          0B</pre></figure>
+<p><code>total</code> is the memory the kernel has to share out. <code>used</code> is held by running programs. <code>free</code> is held by nothing. The numbers change from minute to minute, and from PC to PC.</p>
+<p>Here is the part that surprises: <code>used</code> and <code>free</code> do not add up to <code>total</code>. The rest is <code>buff/cache</code>. When a file is read from the disk, the kernel keeps a copy in memory that nothing else needs, so the next read of that file is fast. It gives the copy up the moment a program asks for space. That is why <code>available</code>, what programs could still get, is larger than <code>free</code>. The <code>Swap</code> line is all zeros because this PC has no swap; a later lesson explains it.</p>
+<p>Last, the disks.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>lsblk</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+nvme0n1     259:0    0 931.5G  0 disk 
+├─nvme0n1p1 259:1    0   512M  0 part /boot/efi
+└─nvme0n1p2 259:2    0   931G  0 part /</pre></figure>
+<p>One disk, <code>nvme0n1</code>, cut into two parts. The small part holds files for starting the PC. The large part is joined to the tree at <code>/</code>: everything you reach by a path lives on it. A USB stick would show as one more disk.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why does memory forget and the disk keep? Memory stores each piece of data as a small electric charge that leaks away in a fraction of a second, so it is written again and again while the power is on. The disk here is a solid-state drive: it has no moving parts and traps each charge behind an insulating layer, where it stays for years. Getting a charge into or out of that trap takes many more steps. That is the trade: memory is fast and forgets, the disk is slow and keeps.</p>
+<p>How slow? These are rough sizes, not measurements of this PC:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> one tick of the processor&#x27;s clock     about 0.2 ns
+ fetch a number from memory            about 100 ns     500 ticks
+ read a small piece from this disk     about 50,000 ns  250,000 ticks
+
+ (1 ns is one thousand-millionth of a second)</pre></figure>
+<p>If a tick took one second, a fetch from memory would take eight minutes and a read from the disk three days. This is the reason for <code>buff/cache</code>: a copy in memory saves the trip.</p>
+<p class="term"><dfn>system call</dfn> a request from a program to the kernel, such as &quot;open this file&quot;, &quot;read from it&quot; or &quot;give me more memory&quot;. It is the only way out of a program&#x27;s own memory.</p>
+<figure class="code"><figcaption>picture</figcaption><pre>   firefox       bash        ls        mpv     each program sees
+      |            |          |         |      only its own memory
+      +------------+----+-----+---------+
+                        |  system calls
+               +------------------+
+               |      kernel      |   the only one that
+               +------------------+   touches the hardware
+                 |       |      |
+            processor  memory  disk   (and screen, sound, network)</pre></figure>
+<p>The simple story, &quot;saved means on the disk&quot;, is not quite true. When a program writes a file, the kernel first keeps the new data in memory and tells the program it is done. It writes the data to the disk a little later, on this PC within about thirty seconds. A power cut in that gap loses the last changes. It is also why a USB stick must be ejected before you pull it out: ejecting makes the kernel finish its writing first.</p>
+<h2 id="exercise">exercise</h2>
+<p>Use only the three commands of this lesson.</p>
+<ol><li>Predict first: of the number of CPUs, the total memory and the size of the disk, which will be different if you look again tomorrow? Which columns of <code>free -h</code> will be?</li><li>Run <code>free -h</code> and note <code>used</code>, <code>free</code> and <code>buff/cache</code>. Predict what each does when Firefox opens. Open Firefox from the launcher (<code>Super+D</code>, type <code>fire</code>, <code>Enter</code>), go back to the terminal and run <code>free -h</code> again.</li><li>Predict again: when you close Firefox, do all three numbers go back? Close it and look.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Firefox is a large program on the disk. To run, it must be read from the disk and held in memory. Think about what the kernel does with a file it has just read.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. None of the three: they are the hardware. In free -h, used, free,
+   buff/cache and available change all the time.
+
+2. free -h, before and after. used goes up by some hundreds of Mi (the
+   amount depends on the pages Firefox opens), because Firefox and its
+   data now sit in memory. buff/cache goes up as well: the files of
+   Firefox were read from the disk, and the kernel kept copies.
+   free goes down by about the sum of the two.
+
+3. used falls back to about what it was: the memory of a program that
+   ended is handed back. buff/cache stays up: the kernel keeps the
+   copies in case they are needed again, which is why Firefox opens
+   faster the second time. available is nearly what it was at the
+   start, because cache counts as memory programs can still get.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>A PC is switched off and on again. A saved file is still there, but the text typed into a program and never saved is gone. Why?</p><details><summary>show answer</summary><p>The saved file was on the disk, which keeps its contents without power. The unsaved text was only in memory, which holds data only while the power is on.</p></details></div>
+<div class="quiz"><p>On Linux, <code>free -h</code> shows total 30Gi, used 2Gi and free 18Gi. Where is the other 10Gi, and can programs still get it?</p><details><summary>show answer</summary><p>In buff/cache: copies of files the kernel has read from the disk, kept in memory nothing else needs. Yes: the kernel gives that memory up as soon as a program asks, which is what the <code>available</code> column counts.</p></details></div>
+<div class="quiz"><p>Why are ordinary programs not allowed to read the disk directly, and what do they do instead?</p><details><summary>show answer</summary><p>Many programs share one disk, and a mistake in one could destroy the files of another. Each program asks the kernel with a system call, and the kernel, the only program that controls the hardware, does the reading.</p></details></div>
+<div class="quiz"><p>A processor has 6 cores and each core runs 2 threads. How many CPUs does the kernel count, and what does that number mean?</p><details><summary>show answer</summary><p>12. The kernel has 12 places to put work at the same moment.</p></details></div>
+<div class="quiz"><p>Opening a large program takes four seconds the first time after a restart and one second the next time. What changed?</p><details><summary>show answer</summary><p>The first time, the program&#x27;s files had to be read from the disk, which is slow. The kernel kept copies in memory (the cache), so the second start reads them from memory.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading a small <code>free</code> number as &quot;memory is full&quot;. Most of the rest is cache, which the kernel gives up when asked. Read <code>available</code>.</li><li>Pulling out a USB stick as soon as a copy seems done. The kernel may still hold the last data in memory, and the file on the stick is cut short. Eject first.</li><li>Calling the disk &quot;memory&quot;. They are two parts with opposite strengths: memory is small, fast and forgets; the disk is large, slow and keeps. A full disk and full memory are different problems.</li><li>Expecting 12 CPUs to make one program 12 times faster. A program runs on one core unless it was written to split its work.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The processor follows instructions, memory holds what is running, the disk holds what is kept.</li><li>Memory is fast and loses everything at power off; the disk is slow and keeps everything.</li><li>The kernel is the only program that touches the hardware; all others ask it with system calls.</li><li>Memory that nothing needs is used as a cache of files from the disk, so <code>available</code> matters more than <code>free</code>.</li><li><code>lscpu</code>, <code>free -h</code> and <code>lsblk</code> show the processor, the memory and the disks without changing anything.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: bits and bytes, the single form in which the processor, the memory and the disk hold everything.</p><button class="finish" data-id="what-a-computer-is" data-after="help-man-tldr"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

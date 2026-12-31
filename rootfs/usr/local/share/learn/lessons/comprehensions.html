@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A loop in one line: comprehensions</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 24 min</p><h1>A loop in one line: comprehensions</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Python, <code>a = [1, 2]</code>, then <code>b = a</code>, then <code>b.append(3)</code>. What does <code>print(a)</code> write, and why? <span class="from">· Two names, one list</span></p><details><summary>show answer</summary><p>[1, 2, 3]. Assignment does not copy: <code>b = a</code> makes <code>b</code> a second name for the same list. <code>append</code> changes that one list, and <code>a</code> still points at it.</p></details></div><div class="quiz"><p>What does <code>print(not 2 &gt; 1)</code> write? <span class="from">· True and False</span></p><details><summary>show answer</summary><p>False</p></details></div><div class="quiz"><p>What does mitigations=off trade away? <span class="from">· Doors, and who may knock</span></p><details><summary>show answer</summary><p>Protections against attacks where one program reads another&#x27;s memory through the CPU, in exchange for speed.</p></details></div><h2 id="idea">idea</h2>
+<p>In the last lesson a loop could not double a list by assigning to its loop name, so you built a new list: an empty list, a <code>for</code> line, and an <code>append</code> in the block. That shape comes back all the time. A list of prices becomes a list of prices with tax. A list of titles becomes the titles longer than four letters. Each time, three or four lines say one small thing, and the reader must take them apart to see that all they do is build a list.</p>
+<p>Python has a way to write that shape as one value. <code>[n * 2 for n in pages]</code> is a new list. Read it from the middle: <code>for n in pages</code> is the loop you know, and the part in front of it, <code>n * 2</code>, is what each turn puts into the new list. An <code>if</code> at the end keeps only some turns: <code>[n for n in pages if n &gt; 10]</code> lets a value in only when the condition is true. The first part shapes each value, and the last part chooses which values take part.</p>
+<p class="term"><dfn>comprehension</dfn> a new list, dictionary or set written as one expression: what to make, then a for part, then an optional if part, all inside the brackets of the thing being built.</p>
+<p>The brackets decide what is built. Square brackets build a list. Curly braces with a colon build a dictionary: <code>{t: len(t) for t in titles}</code>. Curly braces without a colon build a set.</p>
+<p class="term"><dfn>set</dfn> values with no repeats and no promised order, written in curly braces: {4, 6}. Putting in a value that is there already changes nothing.</p>
+<p class="term"><dfn>generator expression</dfn> a comprehension with no brackets of its own, written inside a call: sum(n for n in pages if n &gt; 10). It makes the values one at a time for the call and builds no list.</p>
+<p>Three calls suit a generator expression well. <code>sum(...)</code> adds the values up. <code>any(...)</code> is <code>True</code> when at least one value is true. <code>all(...)</code> is <code>True</code> when no value is false.</p>
+<p>A comprehension is for building a new collection. When the block of a loop does something else, such as printing, or changing another variable, or keeping a running value from turn to turn, the plain loop is the right tool.</p>
+<h2 id="example">example</h2>
+<p>The pages read on five days, again. In <code>~/code/python</code>, write <code>reading.py</code>, and guess the three lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>pages = [12, 30, 0, 25, 8]
+doubled = [n * 2 for n in pages]
+big = [n for n in pages if n &gt; 10]
+print(doubled)
+print(big)
+print(pages)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 reading.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[24, 60, 0, 50, 16]
+[12, 30, 25]
+[12, 30, 0, 25, 8]</pre></figure>
+<p><code>doubled</code> has one value for every value of <code>pages</code>, each changed. <code>big</code> has fewer values, each unchanged, because the <code>if</code> let three turns through. <code>pages</code> is as it was: a comprehension always makes a new object.</p>
+<p>Now the other brackets, and the three calls. Add these lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>titles = [&quot;Kokoro&quot;, &quot;Emma&quot;, &quot;Walden&quot;, &quot;Emma&quot;]
+print({t: len(t) for t in titles})
+print({len(t) for t in titles})
+print(sum(n for n in pages if n &gt; 10))
+print(any(n == 0 for n in pages))
+print(all(n &gt; 0 for n in pages))</pre></figure>
+<p>The new lines print:</p>
+<figure class="code"><figcaption>output</figcaption><pre>{&#x27;Kokoro&#x27;: 6, &#x27;Emma&#x27;: 4, &#x27;Walden&#x27;: 6}
+{4, 6}
+67
+True
+False</pre></figure>
+<p>Four titles went in and three pairs came out, because a dictionary holds a key once: the second Emma replaced the first. The set of lengths holds two values, because 6 came twice and 4 came twice. <code>sum</code> added 12, 30 and 25. One day had no pages, so <code>any</code> found its <code>True</code>, and for the same reason <code>all</code> found a <code>False</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>A comprehension is the loop you would have written. Python makes an empty list, runs the <code>for</code> part, checks the <code>if</code> part on each turn, appends, and hands you the finished list:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> big = [n for n in pages if n &gt; 10]
+        1 2222222222222 333333333
+
+ the same work, by hand:
+
+ big = []
+ for n in pages:            2   the for part: the loop itself
+     if n &gt; 10:             3   the if part: which turns count
+         big.append(n)      1   the front part: what goes in</pre></figure>
+<p>So everything you know about the loop holds: the order of the values is kept, and an empty list gives an empty result. One thing differs. After a plain <code>for</code> loop, the loop name still holds the last value. The name inside a comprehension lives only inside the brackets. <code>print(n)</code> after <code>reading.py</code> stops with a NameError, because that <code>n</code> never existed outside.</p>
+<p>A generator expression goes one step further and does not build the list at all. It is a promise to make the values when asked, like <code>range</code> in the lesson on loops, which had to be wrapped in <code>list</code> to be seen. Print one and you see the promise, not the values: <code>print(n * 2 for n in pages)</code> writes <code>&lt;generator object &lt;genexpr&gt; at</code> and an address. <code>sum</code> asks it for value after value and keeps only the running total. Nothing else is stored, which matters when there are millions of values.</p>
+<p><code>any</code> and <code>all</code> stop early, as <code>or</code> and <code>and</code> do in the lesson on comparisons. <code>any</code> stops asking at the first true value, and <code>all</code> at the first false one. That explains what they say about nothing at all: <code>any</code> of an empty list is <code>False</code>, because no true value was found, and <code>all</code> of an empty list is <code>True</code>, because no false value was found.</p>
+<p>A comprehension has a limit of taste, not of power. It reads well while it says one thing: these values, shaped like this, when that holds. When it needs two <code>for</code> parts, a long condition, or a comment to be understood, write the loop.</p>
+<h2 id="exercise">exercise</h2>
+<p>The five walks from the lesson on running totals: 3, 5, 2, 8 and 4 km.</p>
+<ol><li>Predict first: what is <code>[n + 1 for n in [1, 2, 3] if n != 2]</code>? Check with <code>python3 -c &#x27;print([n + 1 for n in [1, 2, 3] if n != 2])&#x27;</code>.</li><li>In <code>~/code/python</code>, write <code>walks.py</code>. Put the distances in <code>km</code>. Print five things, each made in one line: the distances in metres; the walks longer than 4 km; the total of only those walks; whether any walk was longer than 7 km; whether all walks were longer than 2 km. Predict each line, then run it.</li><li>Change one thing: write the second of them again as a plain loop with <code>append</code>, under the rest, and print it. The two lines must match.</li><li>Predict: what does <code>print(n)</code> do as the last line of the file, if step 3 is removed again? And with step 3 in place?</li><li>Decide: you want to print every walk with the total so far beside it. Comprehension or loop, and why?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Metres are n * 1000. The total of some values is sum with a generator
+expression: no square brackets, and the if part at the end. For any
+and all, the thing in front of for is a comparison, such as n &gt; 7.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. [2, 4]. The if part drops the 2 before anything is added to it;
+   1 and 3 each get one more.
+
+2. walks.py:
+
+   km = [3, 5, 2, 8, 4]
+   print([n * 1000 for n in km])
+   print([n for n in km if n &gt; 4])
+   print(sum(n for n in km if n &gt; 4))
+   print(any(n &gt; 7 for n in km))
+   print(all(n &gt; 2 for n in km))
+
+   [3000, 5000, 2000, 8000, 4000]
+   [5, 8]
+   13
+   True
+   False
+
+   One walk is 8 km, so any is True. One walk is exactly 2 km, which
+   is not longer than 2, so all is False.
+
+3. long_walks = []
+   for n in km:
+       if n &gt; 4:
+           long_walks.append(n)
+   print(long_walks)
+
+   [5, 8]
+
+4. Without the loop of step 3: NameError: name &#x27;n&#x27; is not defined.
+   The n of a comprehension lives only inside its brackets. With the
+   loop in place it prints 4: a plain for loop leaves its name
+   behind, holding the last value.
+
+5. A loop. The total so far is a running value that each turn
+   changes, and each turn prints. A comprehension builds a
+   collection; it is not the place for work that changes other
+   things.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Python, what does <code>[n * n for n in [1, 2, 3, 4] if n &gt; 2]</code> give, and which part of it chose the values?</p><details><summary>show answer</summary><p>[9, 16]. The <code>if n &gt; 2</code> at the end lets only 3 and 4 take part; the <code>n * n</code> in front shapes each value that got through.</p></details></div>
+<div class="quiz"><p>In Python, <code>titles = [&quot;Emma&quot;, &quot;Kokoro&quot;, &quot;Emma&quot;]</code>. How many pairs does <code>{t: len(t) for t in titles}</code> hold, and why?</p><details><summary>show answer</summary><p>Two. A dictionary holds each key once, so the second &quot;Emma&quot; replaces the first pair with an equal one. The result is {&quot;Emma&quot;: 4, &quot;Kokoro&quot;: 6}.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>sum([n for n in pages])</code> and <code>sum(n for n in pages)</code>?</p><details><summary>show answer</summary><p>Both give the same total. The first builds a whole list in memory and then adds it up. The second, a generator expression, hands the values to <code>sum</code> one at a time and stores no list.</p></details></div>
+<div class="quiz"><p>In Python, what do <code>any(n &gt; 5 for n in [])</code> and <code>all(n &gt; 5 for n in [])</code> give, and what rule explains both?</p><details><summary>show answer</summary><p><code>any</code> gives False and <code>all</code> gives True. <code>any</code> looks for one true value and finds none. <code>all</code> looks for one false value and finds none. With nothing to look at, neither search succeeds.</p></details></div>
+<div class="quiz"><p>A Python file runs <code>squares = [n * n for n in [1, 2, 3]]</code> and then <code>print(n)</code>. What happens, and how does that differ from a plain <code>for</code> loop?</p><details><summary>show answer</summary><p>It stops with a NameError. The name inside a comprehension exists only inside its brackets. After a plain <code>for n in [1, 2, 3]:</code> loop, <code>n</code> would still exist and hold 3.</p></details></div>
+<div class="quiz"><p>A Python loop prints each price and adds it to a running total. Why is a comprehension the wrong tool for it?</p><details><summary>show answer</summary><p>A comprehension builds a new collection from values. This loop does things instead: it prints, and it changes a variable that must last from turn to turn. Work like that belongs in a plain loop.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Putting the <code>if</code> in front, as <code>[if n &gt; 10 n for n in pages]</code>. Python stops with a SyntaxError. The order is fixed: what to make, then <code>for</code>, then <code>if</code>.</li><li>Expecting the old list to change. A comprehension makes a new list, so <code>[n * 2 for n in pages]</code> alone on a line builds it and drops it. Keep it in a name.</li><li>Printing a generator expression and seeing <code>&lt;generator object ...&gt;</code>. The values are not made until something asks. Wrap it in <code>list(...)</code> to see them, or give it to <code>sum</code>, <code>any</code> or <code>all</code>.</li><li>Using a comprehension only to run <code>print</code> on each value. It works, and builds a useless list of answers nobody wants. A <code>for</code> loop says what you mean.</li><li>Packing two loops and a long condition into one line. It runs, and nobody can read it. Write the plain loop.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>[what for name in values if condition]</code> is the build-a-list loop written as one value; the old list is left alone.</li><li>The brackets choose the result: <code>[ ]</code> a list, <code>{k: v ...}</code> a dictionary, <code>{ ... }</code> a set, with no repeats.</li><li>Without brackets inside <code>sum</code>, <code>any</code> or <code>all</code>, the values are made one at a time and no list is stored.</li><li>The loop name of a comprehension does not exist outside it.</li><li>Use a comprehension to build a collection, and a plain loop to do things.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: sorting, where the order of a list is decided by a small rule you hand to Python.</p><button class="finish" data-id="comprehensions" data-after="mutable-and-names"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

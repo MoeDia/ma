@@ -2,34 +2,97 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Steam, a plain package</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 12 min</p><h1>Steam, a plain package</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which service asks the router for this PC&#x27;s address? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>dhcpcd</p></details></div><div class="quiz"><p>Where does mpd look for your music? <span class="from">· Music with mpd and rmpc</span></p><details><summary>show answer</summary><p>~/Music</p></details></div><div class="quiz"><p>tldr shows an example with an option you have never seen. Where do you check what it does? <span class="from">· Ask the command itself</span></p><details><summary>show answer</summary><p>In the man page: man and the command&#x27;s name.</p></details></div><h2 id="idea">idea</h2>
-<p>Steam is installed like every other program here: as a Void package, updated by <code>update</code> with everything else. There is no second installer and no separate store of apps.</p>
-<p>Steam needs a little more than most packages, and all of it was set up at install.</p>
-<ul><li><strong>Two extra repositories.</strong> Steam is not open source, so it lives in Void&#x27;s <code>nonfree</code> repository. Most games are 32-bit inside, so they also need the <code>multilib</code> repositories. <code>xbps-query -L</code> lists every repository this PC uses.</li><li><strong>The 32-bit graphics stack.</strong> Packages ending in <code>-32bit</code>, such as <code>mesa-dri-32bit</code> and <code>mesa-vulkan-radeon-32bit</code>, let 32-bit games draw on the AMD card.</li><li><strong>More open files.</strong> Proton can need hundreds of thousands of open files per game. <code>/etc/security/limits.d/20-games.conf</code> raises the limit to 524288.</li></ul>
-<p class="term"><dfn>Proton</dfn> Valve&#x27;s tool, inside Steam, that runs a game made for another system on Linux</p>
-<p class="term"><dfn>multilib</dfn> Void&#x27;s repositories of 32-bit libraries for a 64-bit PC</p>
-<p>The steam package carries its own notes on all of this, in a file named <code>README.voidlinux</code>. <code>xbps-query -f steam | grep README</code> prints where it is.</p>
-<p>Games open on workspace 3. The Sway config has the line <code>assign [class=&quot;^steam_app_.*$&quot;] workspace number 3</code>: every window Steam starts for a game is sent there. Steam&#x27;s own window stays where you opened it. <code>Super+3</code> takes you to the game; <code>Super+1</code> back to your work.</p>
-<p>Start Steam from the launcher: <code>Super+D</code>, type <code>steam</code>, <code>Enter</code>. To choose a Proton version for one game, open its Properties in your library, then its Compatibility page.</p>
+<main><article><p class="label">linux and this system · 20 min</p><h1>Steam, a plain package</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which service asks the router for this PC&#x27;s address? <span class="from">· The network, one cable and dhcpcd</span></p><details><summary>show answer</summary><p>dhcpcd</p></details></div><div class="quiz"><p>Where does mpd look for your music? <span class="from">· Music with mpd and rmpc</span></p><details><summary>show answer</summary><p>~/Music</p></details></div><div class="quiz"><p>Which key opens fzf&#x27;s list of folders and moves you into the one you pick? <span class="from">· Find a file, a word, a name</span></p><details><summary>show answer</summary><p>Alt+C</p></details></div><h2 id="idea">idea</h2>
+<p>Every program on this PC came as a package, built by Void from source that anyone can read, for this PC&#x27;s 64-bit processor. A game breaks all three habits. It is built by its maker and its source is closed. It is often 32-bit. And most games were built for another operating system. The problem is how such programs can run here without a second way of installing things.</p>
+<p>The answer starts with a plain package, <code>steam</code>, and three pieces around it.</p>
+<p class="term"><dfn>nonfree</dfn> the Void repository for packages whose source is closed. Void can package them but cannot build or repair them. Steam lives there.</p>
+<p class="term"><dfn>32-bit program</dfn> a program whose instructions use addresses 32 bits wide. It can load only libraries built the same way, so a 64-bit library is no use to it.</p>
+<p class="term"><dfn>multilib</dfn> the Void repositories that hold 32-bit builds of libraries for a 64-bit PC. Their packages end in <code>-32bit</code> and put their files in <code>/usr/lib32</code>.</p>
+<p class="term"><dfn>Proton</dfn> a tool that comes inside Steam. It lets a game built for another operating system run on Linux, by answering each call the game makes to that system with the matching call of Linux.</p>
+<p>The <code>steam</code> package is small, about 20 MB. It is a starter. On its first run it unpacks the real Steam into <code>~/.local/share/Steam</code>, and from then on Steam keeps itself current there and puts your games in that folder too. So two things update this corner of the PC: <code>update</code> renews the starter, the graphics libraries and the kernel; Steam renews itself and the games. xbps knows nothing about a game.</p>
+<p>Two limits were raised for games. The kernel counts the files each process holds open and refuses more than a limit; a game under Proton can need hundreds of thousands. <code>/etc/security/limits.d/20-games.conf</code> sets that limit to 524288 at login. <code>/etc/sysctl.d/10-games.conf</code> lets one process have more separate regions of memory than the kernel&#x27;s default.</p>
+<p>Games open on workspace 3. The Sway config says <code>assign [class=&quot;^steam_app_.*$&quot;] workspace number 3</code>, and Proton names each game&#x27;s window <code>steam_app_</code> and a number. Steam&#x27;s own window stays where you opened it. Start it from the launcher: <code>Super+D</code>, type <code>steam</code>, <code>Enter</code>.</p>
 <h2 id="example">example</h2>
-<p>Check the open-files limit that games get.</p>
-<figure class="code"><figcaption>bash</figcaption><pre>ulimit -n</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>524288</pre></figure>
-<p>That number comes from <code>/etc/security/limits.d/20-games.conf</code>. It applies to every program started in this login, Steam included.</p>
+<p>Ask where three packages came from. <code>-p repository</code> prints one fact about an installed package.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>xbps-query -p repository steam
+xbps-query -p repository mesa-vulkan-radeon
+xbps-query -p repository mesa-vulkan-radeon-32bit</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>https://repo-default.voidlinux.org/current/nonfree
+https://repo-default.voidlinux.org/current
+https://repo-default.voidlinux.org/current/multilib</pre></figure>
+<p>Read the ends of the lines. Steam came from <code>nonfree</code>. The driver that lets a program use the card came from the main repository, and its 32-bit twin from <code>multilib</code>. The server&#x27;s name at the front may differ on your PC.</p>
+<p>Now look at one library that exists twice. <code>file</code> reads the first bytes of a file and says what kind it is; <code>-L</code> follows a link to the real file.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>file -L /usr/lib/libGL.so.1
+file -L /usr/lib32/libGL.so.1</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>/usr/lib/libGL.so.1:   ELF 64-bit LSB shared object, ...
+/usr/lib32/libGL.so.1: ELF 32-bit LSB shared object, ...</pre></figure>
+<p>The lines are cut short here. Same name, same job, two builds. A 64-bit program is given the first and a 32-bit program the second.</p>
+<p>Now the case that surprises. Open a new terminal that you will close afterwards, and predict each answer before you press <code>Enter</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ulimit -n
+ulimit -n 1024
+bash -c &#x27;ulimit -n&#x27;
+ulimit -n 524288</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>524288
+1024
+bash: ulimit: open files: cannot modify limit: Operation not permitted</pre></figure>
+<p><code>ulimit -n</code> prints the open-files limit of this shell. The second line lowered it, and the <code>bash</code> started from this shell got 1024 too: a limit is handed from parent to child, like the environment. The last line failed. A process may lower its own limit, but only root may raise it again. Close this terminal. A new one shows 524288, because it descends from your login and not from the terminal you changed.</p>
+<h2 id="deeper">deeper</h2>
+<p>Why can a 32-bit program not borrow a 64-bit library? A library is not a separate process. Its instructions are placed inside the memory of the program that uses it, and the two call each other directly. Both must agree on how wide an address is, so the loader that starts a program refuses to mix them. One kernel runs both kinds side by side:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> 64-bit program                     32-bit program
+ (foot, Firefox, a new game)        (Steam itself, older games)
+        |                                   |
+ loads from /usr/lib                loads from /usr/lib32
+ (mesa-dri, vulkan-loader ...)      (mesa-dri-32bit ...)
+        |                                   |
+        +------------- the kernel ----------+
+                           |
+                    the graphics card</pre></figure>
+<p>That is why the steam package&#x27;s own notes list <code>-32bit</code> packages to install beside it. <code>xbps-query -f steam</code> lists the package&#x27;s files, and the notes are the one named <code>README.voidlinux</code>.</p>
+<p>Proton is not an emulator. The game&#x27;s instructions run straight on this processor, at full speed. Only the calls change: where the game asks the other system to open a file or draw a frame, Proton answers with Linux and with Vulkan, the drawing language the card&#x27;s driver speaks. One of Proton&#x27;s methods keeps a file open for every lock the game uses to keep its parts in step, and a large game has a great many. That is where the high limit comes from.</p>
+<p>The limit itself follows a rule from the lesson on processes: a child starts as a copy of its parent. The login program reads <code>20-games.conf</code> once and sets the limit on your first process. Sway descends from it, the launcher from Sway, Steam from the launcher, and the game from Steam. Each inherited the number without reading any file. This is also why a change to that file shows only after the next login.</p>
+<p>One more inherited value helps games. Your login sets the environment variable <code>MESA_SHADER_CACHE_MAX_SIZE</code> to <code>12G</code>, so the graphics library may keep up to 12 GB of small programs it has compiled for the card. The first minutes of a new game can stutter while they are built; later runs read them from the disk.</p>
 <h2 id="exercise">exercise</h2>
-<p>Confirm the three pieces Steam relies on: the repositories, one 32-bit graphics package, and the open-files limit. Then find the steam package&#x27;s own notes.</p>
-<details class="hint"><summary>show hint</summary><pre>xbps-query -L lists repositories; xbps-query -S NAME shows one installed package.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>xbps-query -L                          # lists the repositories, including nonfree and multilib
-xbps-query -S mesa-vulkan-radeon-32bit # shows the installed 32-bit Vulkan driver
-ulimit -n                              # 524288
-xbps-query -f steam | grep README      # the path of README.voidlinux; open it with less</pre></details>
+<p>Work in a terminal. Nothing here changes the system.</p>
+<ol><li>Predict first: how many of this PC&#x27;s packages end in <code>-32bit</code>: none, a handful, or dozens? <code>xbps-query -l</code> lists installed packages, one per line, and <code>grep -c -- -32bit</code> counts the lines it is given that contain that text. Join them with <code>|</code>, which hands the list from the first command to the second.</li><li>Predict, then check with <code>file -L</code>: what kind of file is <code>/usr/lib32/libvulkan_radeon.so</code>, and which package owns it?</li><li>Print the value of <code>MESA_SHADER_CACHE_MAX_SIZE</code>. Then predict: if you type <code>MESA_SHADER_CACHE_MAX_SIZE=1G</code> in this terminal and start Steam from the launcher, which value does a game see?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>xbps-query -o PATH names the package that owns a file. For step 3, ask which process is the parent of the launcher: this terminal, or Sway?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. xbps-query -l | grep -c -- -32bit
+
+   75
+
+   Dozens. Your number may differ by a few. A 32-bit game needs a
+   32-bit build of every library it touches: graphics, sound, the C
+   library, and the libraries those need.
+
+2. file -L /usr/lib32/libvulkan_radeon.so
+
+   /usr/lib32/libvulkan_radeon.so: ELF 32-bit LSB shared object, ...
+
+   xbps-query -o /usr/lib32/libvulkan_radeon.so
+
+   mesa-vulkan-radeon-32bit-26.2.8_1: /usr/lib32/libvulkan_radeon.so
+   (regular file)
+
+   It is the 32-bit build of the card&#x27;s Vulkan driver, from multilib.
+   Your version number will differ.
+
+3. echo $MESA_SHADER_CACHE_MAX_SIZE
+
+   12G
+
+   The game still sees 12G. The launcher is started by Sway, and Sway
+   got its environment at login. Your terminal&#x27;s change reaches only
+   what is started from that terminal.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Why does Steam need the multilib repositories?</p><details><summary>show answer</summary><p>Most games are 32-bit inside, and multilib holds the 32-bit libraries they need.</p></details></div>
-<div class="quiz"><p>A game starts. Which workspace does its window open on, and why?</p><details><summary>show answer</summary><p>Workspace 3: the Sway config assigns windows whose class starts with steam_app_ to workspace 3.</p></details></div>
-<div class="quiz"><p>How is Steam updated?</p><details><summary>show answer</summary><p>With everything else, by update (sudo xbps-install -Su).</p></details></div>
+<div class="quiz"><p>On a 64-bit Void PC, why must a 32-bit game have its own copies of libraries in /usr/lib32?</p><details><summary>show answer</summary><p>A library&#x27;s instructions are loaded into the memory of the program that uses it, so both must use the same width of address. A 32-bit program can load only 32-bit libraries; the 64-bit ones in /usr/lib are no use to it.</p></details></div>
+<div class="quiz"><p>On this PC, <code>update</code> finished and listed nothing for Steam, yet Steam downloads an update of itself at its next start. Why are both right?</p><details><summary>show answer</summary><p>The <code>steam</code> package is only a small starter, which xbps updates. The real Steam lives in <code>~/.local/share/Steam</code> and renews itself and the games there. xbps does not know those files.</p></details></div>
+<div class="quiz"><p>In a terminal you run <code>ulimit -n 1024</code>, then start a program from that terminal. What open-files limit does the program have, and what does a second terminal show?</p><details><summary>show answer</summary><p>The program has 1024, because a child inherits its parent&#x27;s limits. A second terminal shows the old value, 524288 on this PC: it descends from the login, not from the terminal that was changed.</p></details></div>
+<div class="quiz"><p>Someone says Proton must be slow because it imitates another computer. What is wrong with that?</p><details><summary>show answer</summary><p>Proton imitates no processor. The game&#x27;s instructions run directly on this PC&#x27;s processor; Proton only answers the game&#x27;s calls to the other operating system with Linux ones.</p></details></div>
+<div class="quiz"><p>You raise the number in /etc/security/limits.d/20-games.conf, and <code>ulimit -n</code> in a new terminal still shows the old one. Why?</p><details><summary>show answer</summary><p>The file is read once, by the login program, which sets the limit on your first process. Everything since has inherited the old number. The new one shows after you log in again.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for the game on the workspace you started it from: it opened on 3. Press <code>Super+3</code>.</li><li>Installing Steam a second way, from a download on the web: two Steams, two libraries. Use the Void package only.</li><li>Changing Proton for every game: most run on the default. Choose a version only for a game that fails.</li></ul>
+<ul><li>Looking for a game on the workspace you started it from. The Sway config sends windows named <code>steam_app_...</code> to workspace 3. Press <code>Super+3</code>.</li><li>Installing Steam a second time from a download on the web. Two Steams keep two sets of games in different folders. Use the Void package only.</li><li>Expecting <code>update</code> to renew a game, or Steam to renew the card&#x27;s driver. Each has its own half: xbps the packages, Steam its own folder in your home.</li><li>Removing <code>-32bit</code> packages because &quot;this PC is 64-bit&quot;. Steam itself is a 32-bit program and stops starting. They are in the package list on purpose.</li><li>Lowering a limit with <code>ulimit</code> in a terminal you still need. You cannot raise it back. Close that terminal and open a new one.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Steam is a small Void package from <code>nonfree</code>; the real Steam and the games live in <code>~/.local/share/Steam</code> and update themselves.</li><li>A 32-bit program can load only 32-bit libraries, so <code>multilib</code> gives this PC a second set in <code>/usr/lib32</code>.</li><li>Proton answers a game&#x27;s calls to another operating system with Linux ones; the game&#x27;s own instructions run directly.</li><li>Limits and the environment are inherited from parent to child, starting at login; a change in one terminal reaches only that terminal&#x27;s children.</li><li>Games open on workspace 3, by a rule in the Sway config.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, meet the small service that keeps the case lights in step with the monitor.</p><button class="finish" data-id="steam-games" data-after="the-network"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the small service that keeps the case lights in step with the monitor, and how a program that is not root is allowed to touch hardware.</p><button class="finish" data-id="steam-games" data-after="the-network"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

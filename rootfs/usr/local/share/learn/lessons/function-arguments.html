@@ -2,62 +2,129 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Arguments give a function something to use</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>Arguments give a function something to use</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which word starts a function? <span class="from">· A function names a piece of work</span></p><details><summary>show answer</summary><p><code>def</code></p></details></div><div class="quiz"><p>What is the last number of <code>range(5)</code>? <span class="from">· Do it again, and again</span></p><details><summary>show answer</summary><p>4</p></details></div><div class="quiz"><p>The sound stopped. Name two checks, in order. <span class="from">· The whole system, once more</span></p><details><summary>show answer</summary><p>sv status ~/.config/service/pipewire, then wpctl status to see the outputs.</p></details></div><h2 id="idea">idea</h2>
-<p>A function with empty brackets does the same work every time. When the brackets hold something, one block can give many results.</p>
-<p class="term"><dfn>parameter</dfn> a name between a def&#x27;s brackets; inside the block it holds what the call handed in.</p>
-<p class="term"><dfn>argument</dfn> a value between a call&#x27;s brackets; it goes to the parameter in the same place.</p>
-<p><code>hello(&quot;Aiko&quot;)</code> runs the block with <code>name</code> holding <code>&quot;Aiko&quot;</code>. The next call runs it again with <code>&quot;Ren&quot;</code>. One block, two results.</p>
-<p>The commands you type in the terminal work the same way. In <code>mkdir trips</code>, <code>mkdir</code> is the work and <code>trips</code> is its argument.</p>
-<p>A function can take more than one, with commas between them: <code>def shout(text, times)</code>. The arguments are matched in order: the first goes to the first parameter, the second to the second. Give too few, and Python stops at once with an error that names the one missing.</p>
-<p>Each call first does an assignment for each parameter: <code>text = &quot;go&quot;</code>, <code>times = 3</code>. Then the block runs. When it ends, those names are gone again; the next call makes them afresh.</p>
+<main><article><p class="label">programming · 24 min</p><h1>Arguments give a function something to use</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python file starts with <code>def tea():</code> and a body of two print lines, followed by <code>print(&quot;start&quot;)</code>. Nothing else. What does it print, and why? <span class="from">· A function names a piece of work</span></p><details><summary>show answer</summary><p>Only start. A <code>def</code> line stores its body under the name and does not run it. The body runs only when the function is called with <code>tea()</code>, and this file never calls it.</p></details></div><div class="quiz"><p>In Python, <code>s = &quot;moon&quot;</code>, then <code>t = s</code>, then <code>t = t.upper()</code>. Why does <code>s</code> still hold &quot;moon&quot; when a list in the same position would have changed? <span class="from">· Two names, one list</span></p><details><summary>show answer</summary><p>A string cannot be changed in place. <code>t.upper()</code> makes a new string and the assignment moves only the name <code>t</code> to it. The object <code>s</code> points at was never altered. A list has methods, such as <code>append</code>, that change the object itself.</p></details></div><div class="quiz"><p>In a Python loop that should add up the numbers 120, 80 and 100, the line inside reads <code>total = k</code>, where <code>k</code> is the number of the turn. What does <code>total</code> hold after the loop, and what should the line be? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>100, the last number: each turn replaces the total with that turn&#x27;s number. The line should be <code>total = total + k</code>, so that the right side starts from the old total.</p></details></div><h2 id="idea">idea</h2>
+<p>A function with empty brackets does exactly the same work on every call. <code>greet()</code> can say <code>Welcome</code>, and it cannot say it to anyone by name. To greet two people you would need two functions that differ in one word, which is the copying that functions were meant to end.</p>
+<p>You already know the way out, because you have used it since the first lesson. <code>print(&quot;hi&quot;)</code> and <code>len(word)</code> are calls with something between the brackets. The body of <code>len</code> was written once, long ago, and works on whatever you hand in. Your own functions can do the same.</p>
+<p class="term"><dfn>parameter</dfn> a name between the brackets of a def line: in <code>def hello(name):</code> it is name. Inside the body it holds what the call handed in.</p>
+<p class="term"><dfn>argument</dfn> a value between the brackets of a call: in <code>hello(&quot;Aiko&quot;)</code> it is &quot;Aiko&quot;. It is handed to the parameter in the same position.</p>
+<p>A call with arguments does two things. First it makes the parameters: for each one, an assignment of the argument to the parameter&#x27;s name, as if <code>name = &quot;Aiko&quot;</code> stood at the top of the body. Then the body runs. So one body gives different results, because its names hold different things on each call.</p>
+<p>With more than one, commas go between them, and they are matched by position: the first argument goes to the first parameter, the second to the second. The number must fit. Too few or too many, and Python stops before the body runs.</p>
+<p>An argument can also be handed over by the parameter&#x27;s name, and then the position no longer matters. You did this in the lesson on sorting with <code>key=len</code> and <code>reverse=True</code>.</p>
+<p class="term"><dfn>keyword argument</dfn> an argument written as name=value in a call, such as <code>shout(times=2, text=&quot;go&quot;)</code>. It goes to the parameter with that name, whatever its position.</p>
+<p class="term"><dfn>default value</dfn> a value given to a parameter in the def line, as in <code>def shout(text, times=1):</code>. A call may leave that argument out, and the parameter then holds the default.</p>
+<p>Defaults are why <code>sorted(titles)</code> works without a key: its <code>key</code> and <code>reverse</code> parameters have defaults. In a <code>def</code> line, the parameters with defaults come after those without.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Make a practice folder and go into it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</pre></figure>
-<p>Open <code>nvim hello.py</code>, press <code>i</code>, and type one function called by two people:</p>
+<p>In <code>~/code/python</code>, write <code>greeting.py</code>: one body, called four times. Guess the last line:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def hello(name):
     print(&quot;hello&quot;, name)
 
 hello(&quot;Aiko&quot;)
-hello(&quot;Ren&quot;)</pre></figure>
-<p>Press Esc, type <code>:wq</code> and press Enter. Run it:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 hello.py</pre></figure>
+hello(&quot;Ren&quot;)
+person = &quot;Mio&quot;
+hello(person)
+hello(&quot;Aiko&quot; + &quot; and &quot; + &quot;Ren&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 greeting.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>hello Aiko
-hello Ren</pre></figure>
-<p>Python can list the names a function&#x27;s block uses, the parameters first:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>python3 -c $&#x27;def shout(text, times):\n    for i in range(times):\n        print(text)\nprint(shout.__code__.co_varnames)&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>(&#x27;text&#x27;, &#x27;times&#x27;, &#x27;i&#x27;)</pre></figure>
+hello Ren
+hello Mio
+hello Aiko and Ren</pre></figure>
+<p>Each call assigned its argument to <code>name</code> and ran the body. The third call handed in what the variable <code>person</code> points at; the function never learns that the caller called it <code>person</code>. In the fourth, the argument is worked out first, to one string, and that one value is handed in. Two names inside one string are still one argument.</p>
+<p>Now the case that surprises. Write <code>basket.py</code> and guess both printed lines:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def add_milk(basket):
+    basket.append(&quot;milk&quot;)
+
+def start_again(basket):
+    basket = []
+
+mine = [&quot;tea&quot;]
+add_milk(mine)
+print(mine)
+start_again(mine)
+print(mine)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;tea&#x27;, &#x27;milk&#x27;]
+[&#x27;tea&#x27;, &#x27;milk&#x27;]</pre></figure>
+<p>The first function changed the caller&#x27;s list. The second did not empty it. Both follow from one fact: handing over an argument is an assignment, and an assignment never copies. During each call, <code>basket</code> is a second name for the list that <code>mine</code> points at. <code>append</code> changes that one list, so the caller sees the milk. <code>basket = []</code> moves the name <code>basket</code> to a new empty list and leaves the caller&#x27;s list alone.</p>
+<h2 id="deeper">deeper</h2>
+<p>A call wires each argument to a parameter, and then the body runs with those names:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> shout(&quot;go&quot;, 3)                    def shout(text, times):
+        |    |                                |      |
+        |    &#x27;--------------------------------|------&#x27;   times = 3
+        &#x27;-------------------------------------&#x27;          text = &quot;go&quot;
+
+ shout(times=3, text=&quot;go&quot;)         the same wiring, made by name</pre></figure>
+<p>Three rules sit behind the picture.</p>
+<p>The arguments are worked out first, in the caller, and only the finished objects travel. The function gets no expressions and none of the caller&#x27;s names. That is why <code>hello(&quot;name&quot;)</code> prints the word name: the argument is a string, not the variable.</p>
+<p>The parameters are fresh names on every call. They are made when the call starts, and they are gone when it ends; the next call makes them again. A later lesson looks at where these names live.</p>
+<p>The count and the names are checked when the call is made, before any line of the body runs. <code>shout(&quot;stop&quot;)</code>, for a function that needs two, stops with <code>missing 1 required positional argument: &#x27;times&#x27;</code>. The types are not checked at all. <code>shout(3, &quot;go&quot;)</code> starts running, and fails only inside the body, at the line where <code>range</code> is given a string. Python trusts the call and finds the mistake where the value is used.</p>
+<p>Here the lesson on names returns with full weight. A parameter and the caller&#x27;s variable are two names for one object, so a function that changes a list or dictionary it was given changes it for the caller too. This is useful, and it is a common source of bugs. A function should either say in its name that it changes its argument, as <code>add_milk</code> does, or leave the argument alone and build something new.</p>
+<p>A default value is worked out once, when the <code>def</code> line runs, not on every call. For a number or a string that makes no difference. A list as a default is one list, shared by every call that leaves the argument out: with <code>def add(item, basket=[])</code>, the second such call finds the first call&#x27;s item still in the basket. Do not use a list or a dictionary as a default value.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: with the example&#x27;s <code>hello</code>, what does <code>hello(&quot;Aiko Ren&quot;)</code> print, and is it one line or two?</p>
-<p>Then, in <code>~/code/python</code>, write <code>repeat.py</code>. Define a function <code>shout</code> with two parameters, <code>text</code> and <code>times</code>. Its block is a <code>for</code> loop over <code>range(times)</code> that prints <code>text</code>. Below it, call <code>shout(&quot;go&quot;, 3)</code> and then <code>shout(&quot;stop&quot;, 1)</code>. Run it with <code>python3 repeat.py</code>: you should see four lines.</p>
-<p>Last, two bugs, one at a time. Change the last call to <code>shout(&quot;stop&quot;)</code> and run it; read the last line of the error. Then make it <code>shout(1, &quot;stop&quot;)</code> and run it again. Which error tells you the name of what is missing? Put the call back to <code>shout(&quot;stop&quot;, 1)</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Two parameters, two levels of indent: the loop inside the def, the print inside the loop.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>hello(&quot;Aiko Ren&quot;) prints one line, hello Aiko Ren: one string is one argument.
+<p>Work in <code>~/code/python</code>. Step 5 uses this file, with two functions that both mean to put a list in order:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def tidy(names):
+    names.sort()
 
-repeat.py:
+def tidy_copy(names):
+    names = sorted(names)
 
-def shout(text, times):
-    for i in range(times):
-        print(text)
+mine = [&quot;Ren&quot;, &quot;Aiko&quot;]
+tidy_copy(mine)
+print(mine)
+tidy(mine)
+print(mine)</pre></figure>
+<ol><li>Predict first: with the example&#x27;s <code>hello</code>, what does <code>hello(&quot;Aiko&quot;, &quot;Ren&quot;)</code> do?</li><li>Write <code>repeat.py</code>. Define a function <code>shout</code> with two parameters, <code>text</code> and <code>times</code>. Its body is a <code>for</code> loop over <code>range(times)</code> that prints <code>text</code>. Below it, call <code>shout(&quot;go&quot;, 3)</code> and then <code>shout(&quot;stop&quot;, 1)</code>. Predict the number of lines, then run it.</li><li>Change one thing: give <code>times</code> the default value 1. Change the second call to <code>shout(&quot;stop&quot;)</code>, and add a third call that uses two keyword arguments, in the opposite order of the parameters, to print <code>hey</code> twice.</li><li>Two bugs, one at a time. Make the last call <code>shout()</code> and read the last line of the error. Then make it <code>shout(3, &quot;go&quot;)</code> and read it again. Which of the two errors comes from the call, and which from inside the body? Put the call back.</li><li>Predict the two lines that the file above prints, then check.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Two parameters and two levels of indent: the loop inside the def,
+the print inside the loop. For step 5, ask of each body: does it
+change the object it was handed, or move its own name?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. It stops with TypeError: hello() takes 1 positional argument but
+   2 were given. Two arguments cannot go to one parameter.
 
-shout(&quot;go&quot;, 3)
-shout(&quot;stop&quot;, 1)
+2 and 3. repeat.py:
 
-It prints go three times, then stop.
+   def shout(text, times=1):
+       for i in range(times):
+           print(text)
 
-shout(&quot;stop&quot;) ends in:
-TypeError: shout() missing 1 required positional argument: &#x27;times&#x27;
+   shout(&quot;go&quot;, 3)
+   shout(&quot;stop&quot;)
+   shout(times=2, text=&quot;hey&quot;)
 
-shout(1, &quot;stop&quot;) ends in:
-TypeError: &#x27;str&#x27; object cannot be interpreted as an integer
+   go
+   go
+   go
+   stop
+   hey
+   hey
 
-Only the first names what is missing: times.</pre></details>
+   Before the default, shout(&quot;stop&quot;, 1) gave the same fourth line.
+
+4. shout() ends in
+   TypeError: shout() missing 1 required positional argument: &#x27;text&#x27;
+   It comes from the call: the count is checked before the body
+   runs. Only text is named, because times has a default.
+
+   shout(3, &quot;go&quot;) ends in
+   TypeError: &#x27;str&#x27; object cannot be interpreted as an integer
+   It comes from inside the body. The call was accepted, with
+   text = 3 and times = &quot;go&quot;, and range(&quot;go&quot;) failed.
+
+5. [&#x27;Ren&#x27;, &#x27;Aiko&#x27;]
+   [&#x27;Aiko&#x27;, &#x27;Ren&#x27;]
+
+   tidy_copy built a new sorted list and moved its own name to it;
+   the caller&#x27;s list was not touched, and the new list was dropped
+   when the call ended. tidy sorted the caller&#x27;s list in place.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>In <code>def hello(name)</code>, what is <code>name</code> called?</p><details><summary>show answer</summary><p>A parameter.</p></details></div>
-<div class="quiz"><p>In <code>hello(&quot;Ren&quot;)</code>, what is <code>&quot;Ren&quot;</code> called?</p><details><summary>show answer</summary><p>An argument.</p></details></div>
-<div class="quiz"><p><code>def f(a, b)</code> is called as <code>f(1, 2)</code>. What does <code>b</code> hold?</p><details><summary>show answer</summary><p>2. Arguments are matched by place.</p></details></div>
+<div class="quiz"><p>In Python, <code>def f(a, b):</code> is called as <code>f(1, 2)</code> and then as <code>f(b=1, a=2)</code>. What does <code>a</code> hold in each call, and why?</p><details><summary>show answer</summary><p>1 in the first call and 2 in the second. Plain arguments are matched by position, the first to the first parameter. Keyword arguments are matched by name, whatever their order.</p></details></div>
+<div class="quiz"><p>A Python function is <code>def add_milk(basket):</code> with the body <code>basket.append(&quot;milk&quot;)</code>. After <code>mine = [&quot;tea&quot;]</code> and <code>add_milk(mine)</code>, what does <code>mine</code> hold, and why?</p><details><summary>show answer</summary><p>[&quot;tea&quot;, &quot;milk&quot;]. Handing over an argument is an assignment, which never copies: during the call, <code>basket</code> is a second name for the caller&#x27;s list. <code>append</code> changes that one list.</p></details></div>
+<div class="quiz"><p>A Python function is <code>def clear(basket):</code> with the body <code>basket = []</code>. After <code>mine = [&quot;tea&quot;]</code> and <code>clear(mine)</code>, why does <code>mine</code> still hold [&quot;tea&quot;]?</p><details><summary>show answer</summary><p><code>basket = []</code> moves the parameter name to a new empty list. It changes no object, and the caller&#x27;s name <code>mine</code> still points at the old list. A function cannot move the caller&#x27;s names; it can only change objects it was handed.</p></details></div>
+<div class="quiz"><p>In Python, <code>def shout(text, times=1):</code> is defined. Which of the calls <code>shout(&quot;go&quot;)</code>, <code>shout()</code> and <code>shout(&quot;go&quot;, 3)</code> work, and what decides it?</p><details><summary>show answer</summary><p><code>shout(&quot;go&quot;)</code> and <code>shout(&quot;go&quot;, 3)</code> work. <code>times</code> has a default value, so it may be left out. <code>text</code> has none, so <code>shout()</code> stops with a TypeError that names the missing argument.</p></details></div>
+<div class="quiz"><p>A Python function <code>def shout(text, times):</code> loops over <code>range(times)</code>. The call <code>shout(3, &quot;go&quot;)</code> has its arguments in the wrong order. Why does the error appear inside the body and not at the call?</p><details><summary>show answer</summary><p>Python checks only the number and the names of the arguments when a call is made, not their types. The call is accepted with <code>times</code> holding a string, and the failure comes later, on the line where <code>range</code> cannot use it.</p></details></div>
+<div class="quiz"><p>With Python&#x27;s <code>def hello(name):</code> whose body prints the name, what does <code>hello(&quot;name&quot;)</code> print, and what would hand over the value of a variable called name?</p><details><summary>show answer</summary><p>It prints the word name, because the argument is the string &quot;name&quot;. Without quotes, <code>hello(name)</code> works out the variable first and hands over the object it points at.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Putting arguments in the wrong order. They go by place, not by what they mean. Check the order in the <code>def</code> line.</li><li>Giving one argument too few. Python stops with a <code>TypeError</code> that names the missing parameter; add it to the call.</li><li>Putting quotes around a name you meant to pass. <code>hello(&quot;name&quot;)</code> prints the word name; write <code>hello(name)</code> to pass what the variable holds.</li></ul>
+<ul><li>Putting arguments in the wrong order. They are matched by position, not by meaning, and Python accepts the call. Check the <code>def</code> line, or use keyword arguments.</li><li>Expecting a function to leave a list alone because it was &quot;only passed in&quot;. The parameter is another name for the same list, and <code>append</code> or <code>.sort()</code> in the body changes it for the caller. Copy it in the body if it must stay whole.</li><li>Assigning to a parameter to change the caller&#x27;s variable. <code>basket = []</code> moves a name that lives only during the call. The caller&#x27;s name does not move.</li><li>Using a list or dictionary as a default value. It is made once, when the <code>def</code> runs, and every call shares it. Make the list in the caller and hand it in.</li><li>Putting quotes around a variable you meant to pass. <code>hello(&quot;person&quot;)</code> hands over the word; <code>hello(person)</code> hands over what the name points at.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A parameter is a name in the <code>def</code> line; an argument is a value in a call; a call assigns each argument to its parameter, then runs the body.</li><li>Arguments go by position, or by <code>name=value</code>; a parameter with a default may be left out.</li><li>Only the number and names of arguments are checked at the call. A wrong kind of value fails where the body uses it.</li><li>An argument is never copied: a function can change a list or dictionary it is given, and cannot move the caller&#x27;s names.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, a traceback: the lines Python prints when it stops, read from the bottom up.</p><button class="finish" data-id="function-arguments" data-after="functions"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: the traceback, the report Python prints when a line fails, which shows the chain of calls that led there.</p><button class="finish" data-id="function-arguments" data-after="functions"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

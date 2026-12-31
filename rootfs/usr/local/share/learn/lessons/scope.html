@@ -2,31 +2,75 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A name lives in a place</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>A name lives in a place</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does a function answer when it never reaches a return? <span class="from">· A function can answer</span></p><details><summary>show answer</summary><p>None</p></details></div><div class="quiz"><p>Which loop gives each name with its number? <span class="from">· Project: counting votes</span></p><details><summary>show answer</summary><p>for name, n in counts.items():</p></details></div><div class="quiz"><p>Which command lists each commit as its short code and message, one line each? <span class="from">· A commit, one idea</span></p><details><summary>show answer</summary><p><code>git log --oneline</code></p></details></div><h2 id="idea">idea</h2>
-<p>In the example, the function counted to 3, and the <code>total</code> at the top still holds 100. They are two names that happen to share a spelling.</p>
-<p class="term"><dfn>scope</dfn> the part of a program where a name can be used</p>
-<p class="term"><dfn>local name</dfn> a name made inside a function; it lives only while that call runs, then it is gone</p>
-<p class="term"><dfn>global name</dfn> a name made at the top level of a file, outside every function; the whole file can read it</p>
-<p><code>total = 0</code> inside <code>count_books</code> makes a new local name. It does not touch the global one.</p>
-<p>Each call gets its own fresh table of names. A name is looked up in the call&#x27;s table first. If it is not there, Python looks in the file&#x27;s global table. When the call returns, its table is thrown away, with every local name in it. A parameter is a local name too.</p>
-<p>So two functions can both use <code>total</code>, or <code>book</code>, and never disturb each other. Each call starts with fresh local names.</p>
-<p>A function can read a global name. But a function that changes names outside itself is hard to follow. The clean way out of a function is <code>return</code>.</p>
+<main><article><p class="label">programming · 24 min</p><h1>A name lives in a place</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python function <code>half(n)</code> has the body <code>print(n / 2)</code> and no return. After <code>x = half(10)</code>, what is on the screen and what does <code>x</code> hold? <span class="from">· A function can answer</span></p><details><summary>show answer</summary><p>The screen shows 5.0, printed during the call. <code>x</code> holds None: the body ended without reaching a <code>return</code>, and a call that returns nothing becomes None.</p></details></div><div class="quiz"><p>A Python loop finds the winner of a vote with <code>if n &gt; top:</code> and replaces <code>top</code> and <code>best</code> inside it. Two choices tie for the most votes. Which one ends up in <code>best</code>, and what changes with <code>&gt;=</code>? <span class="from">· Project: counting votes</span></p><details><summary>show answer</summary><p>The one the loop met first: for the second, <code>n &gt; top</code> is false, so nothing is replaced. With <code>&gt;=</code> the later one replaces the earlier, so the last one wins. Either way the result depends on order, which is why a tie should be reported as a tie.</p></details></div><div class="quiz"><p>Which command lists a repository&#x27;s remotes and where each points? <span class="from">· Sharing a repository, with a key</span></p><details><summary>show answer</summary><p><code>git remote -v</code></p></details></div><h2 id="idea">idea</h2>
+<p>The lesson on arguments said that parameters are made when a call starts and are gone when it ends. This lesson says where they live in between, and why.</p>
+<p>Start with the problem. The lesson on variables described a table of names. If a whole program had only one such table, every function would share it. A function that used a name <code>total</code> or <code>i</code> for its own work would overwrite any <code>total</code> or <code>i</code> elsewhere. Before calling any function, yours or somebody else&#x27;s, you would have to read its body to learn which names it touches. Functions exist so that you do not have to read the body.</p>
+<p>So Python gives every call a table of its own.</p>
+<p class="term"><dfn>scope</dfn> the part of a program in which a name can be used. Each name belongs to one table, and the table decides the scope.</p>
+<p class="term"><dfn>local name</dfn> a name in the table of one call: its parameters, and every name assigned in the body. It exists only while that call runs.</p>
+<p class="term"><dfn>global name</dfn> a name in the table of the file: everything assigned at the left edge, outside all functions, including the functions themselves.</p>
+<p>Two rules decide everything.</p>
+<p>Reading a name: Python looks in the local table of the running call first. If the name is not there, it looks in the global table of the file. If it is not there either, it looks among the names that Python itself brings, such as <code>print</code> and <code>len</code>. The first table that has the name answers.</p>
+<p>Assigning to a name: inside a function, an assignment always makes or moves a local name. It never touches a global one, even one with the same spelling.</p>
+<p>Together they mean that a function can see out, and nothing can see in. The body may read a global name. No line outside can read a local one, and when the call returns, its whole table is thrown away. Values cross the wall in two official places only: arguments on the way in, and <code>return</code> on the way out.</p>
 <h2 id="example">example</h2>
-<p>Two names called <code>total</code>: one at the top of the file, one inside a function.</p>
+<p>In <code>~/code/python</code>, write <code>totals.py</code>, with two names called <code>total</code>. Guess both lines:</p>
 <figure class="code"><figcaption>python</figcaption><pre>total = 100
 
-def count_books():
+def count_books(books):
     total = 0
-    for book in [&quot;Ulysses&quot;, &quot;Kokoro&quot;, &quot;Emma&quot;]:
+    for book in books:
         total = total + 1
     return total
 
-print(count_books())
+print(count_books([&quot;Ulysses&quot;, &quot;Kokoro&quot;, &quot;Emma&quot;]))
 print(total)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 totals.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>3
 100</pre></figure>
+<p>The function counted to 3, and the <code>total</code> at the top still holds 100. Line 4 is an assignment inside a function, so it made a local <code>total</code>. Lines 4 and 6 worked on that one. The global <code>total</code> was never read and never moved. The only thing that came out of the call was the 3, through <code>return</code>.</p>
+<p>Now the case that surprises. Write <code>counter.py</code>. One function only reads the global <code>count</code>; the other tries to raise it. Guess what happens:</p>
+<figure class="code"><figcaption>python</figcaption><pre>count = 0
+
+def show():
+    print(&quot;count is&quot;, count)
+
+def add_one():
+    count = count + 1
+
+show()
+add_one()</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>count is 0
+Traceback (most recent call last):
+  File &quot;/home/you/code/python/counter.py&quot;, line 10, in &lt;module&gt;
+    add_one()
+    ~~~~~~~^^
+  File &quot;/home/you/code/python/counter.py&quot;, line 7, in add_one
+    count = count + 1
+            ^^^^^
+UnboundLocalError: cannot access local variable &#x27;count&#x27; where it is not
+associated with a value</pre></figure>
+<p>(The last line is one long line on your screen.) <code>show</code> works: <code>count</code> is not in its local table, so the global one answers. <code>add_one</code> assigns to <code>count</code>, and that makes <code>count</code> a local name for the whole body. The right side is worked out first, as always, and reads the local <code>count</code>, which has no value yet. The marks sit under exactly that word. Python did not fall back to the global 0, because inside this function <code>count</code> means the local name.</p>
+<h2 id="deeper">deeper</h2>
+<p>During the call on line 9 of <code>totals.py</code>, three tables exist, and a name is looked up through them from the inside outwards:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> +-- names Python brings ---------------------------------------+
+ |   print   len   sorted   sum   ...                           |
+ |  +-- global: the file totals.py --------------------------+  |
+ |  |   total -&gt; 100     count_books -&gt; a function           |  |
+ |  |  +-- local: this call of count_books ---------------+  |  |
+ |  |  |   books -&gt; the list    total -&gt; 3    book -&gt; ... |  |  |
+ |  |  +--------------------------------------------------+  |  |
+ |  +--------------------------------------------------------+  |
+ +--------------------------------------------------------------+
+
+   reading a name:  local first, then global, then Python&#x27;s own</pre></figure>
+<p>Python decides which names are local when it reads the <code>def</code>, before any call: every name that is assigned anywhere in the body is local in all of the body. That is the rule behind the UnboundLocalError.</p>
+<p>The lookup order has a second consequence. If you write <code>sum = 10</code> at the top of a file, the name <code>sum</code> now exists in the global table, and the lookup stops there. A later <code>sum([1, 2])</code> stops with <code>TypeError: &#x27;int&#x27; object is not callable</code>. Python&#x27;s own <code>sum</code> is still in the outer table, hidden behind yours. Do not reuse the names <code>list</code>, <code>sum</code>, <code>max</code>, <code>len</code>, <code>input</code> or <code>id</code> for your own values.</p>
+<p>The wall is around names, not around objects. The rule about assignment says nothing about <code>append</code>. A function whose body says <code>log.append(text)</code> assigns to no name. It reads <code>log</code>, finds the global list, and changes that object, and the whole file sees the change. This is the lesson on names once more: moving a name is local, changing an object is seen by all who point at it.</p>
+<p>Only a function body has a table of its own. The blocks of <code>if</code>, <code>for</code> and <code>while</code> do not: a name assigned inside them belongs to whatever surrounds them, which is why a loop name is still there after the loop. A comprehension is the one other place with its own small table, which is why its loop name is gone.</p>
+<p>Python has a word, <code>global count</code>, that makes an assignment in a body mean the global name. It works, and it brings back the problem this lesson started with: a call that changes names the caller cannot see in the call. Take the value in as an argument and hand the new one back: <code>count = add_one(count)</code>.</p>
 <h2 id="exercise">exercise</h2>
-<p>Predict first: this file runs. What are its two lines?</p>
+<p>Work in <code>~/code/python</code>. Step 1 uses the first of these files, and step 5 the second:</p>
 <figure class="code"><figcaption>python</figcaption><pre>name = &quot;Aiko&quot;
 
 def greet():
@@ -35,19 +79,61 @@ def greet():
 
 greet()
 print(name)</pre></figure>
-<p>Then check. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim greet.py</code>, press Enter, then <code>i</code>, and type the file. Press Esc, type <code>:wq</code>, press Enter, and run <code>python3 greet.py</code>.</p>
-<p>Last, add <code>print(book)</code> at the bottom of the example file and run it. The loop made <code>book</code>; why does Python not know it?</p>
-<details class="hint"><summary>show hint</summary><pre>Inside greet, name = &quot;Ren&quot; makes a new local name. Which name does the last line read?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>It prints Ren, then Aiko. Inside greet, name = &quot;Ren&quot; is a new local name; the last line reads the global one, which still holds &quot;Aiko&quot;.
+<figure class="code"><figcaption>python</figcaption><pre>log = []
 
-print(book) at the bottom stops with NameError: name &#x27;book&#x27; is not defined. book was a local name of count_books, thrown away when the call ended.</pre></details>
+def note(text):
+    log.append(text)
+
+note(&quot;a&quot;)
+note(&quot;b&quot;)
+print(log)</pre></figure>
+<ol><li>Predict first: which two lines does the first file print? Then save it as <code>greet.py</code> and run it.</li><li>Predict, then change one thing: delete the line <code>name = &quot;Ren&quot;</code>. What are the two lines now, and which table answers inside <code>greet</code>?</li><li>Predict: add <code>print(book)</code> as the last line of <code>totals.py</code>. The loop in the function made <code>book</code>. What does Python say, and why?</li><li>Repair <code>counter.py</code> without the word <code>global</code>: <code>add_one</code> takes the old count as an argument and returns the new one. Call it twice and print <code>count</code>.</li><li>Predict what the second file prints, and explain why it needs neither <code>return</code> nor <code>global</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For each name in a body, ask two things. Is it assigned anywhere in
+this body? Then it is local. If not, the read goes outwards to the
+file. And: does the line move a name, or change an object?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Ren, then Aiko. The assignment inside greet made a local name;
+   print(name) in the body found that one first. The last line is
+   outside, where only the global name exists.
+
+2. Aiko, then Aiko. With no assignment in the body, name is not
+   local. The read goes outwards and the global table answers.
+
+3. NameError: name &#x27;book&#x27; is not defined. Did you mean: &#x27;bool&#x27;?
+   book was a local name of the call. The table of that call was
+   thrown away when it returned. (Python&#x27;s guess, bool, is one of
+   its own names and has nothing to do with the bug.)
+
+4. counter.py:
+
+   count = 0
+
+   def add_one(n):
+       return n + 1
+
+   count = add_one(count)
+   count = add_one(count)
+   print(count)
+
+   2
+
+   The function touches only its own name n. The assignments to
+   count are at the left edge, where count is the global name.
+
+5. [&#x27;a&#x27;, &#x27;b&#x27;]. The body assigns to no name, so log is not local:
+   the read finds the global list. append then changes that
+   object. No name was moved, so no rule about assignment applies.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>A name made inside a function: local or global?</p><details><summary>show answer</summary><p>Local.</p></details></div>
-<div class="quiz"><p>A global total holds 100. A function sets total = 0. What does the global total hold after the call?</p><details><summary>show answer</summary><p>100</p></details></div>
-<div class="quiz"><p>What is the clean way to get a value out of a function?</p><details><summary>show answer</summary><p>return</p></details></div>
+<div class="quiz"><p>A Python file has <code>total = 100</code> at the top. A function&#x27;s body says <code>total = 0</code> and then adds to it. After the function is called, what does the top-level <code>total</code> hold, and why?</p><details><summary>show answer</summary><p>100. An assignment inside a function makes a local name in that call&#x27;s own table. It has the same spelling as the global name and is a different name. The local one is thrown away when the call ends.</p></details></div>
+<div class="quiz"><p>In Python, a global <code>count = 0</code> exists, and a function&#x27;s body is the single line <code>count = count + 1</code>. Calling it stops with UnboundLocalError. Why does Python not use the global 0 on the right side?</p><details><summary>show answer</summary><p>Because the body assigns to <code>count</code>, that name is local in the whole body. The right side is worked out first and reads the local <code>count</code>, which has no value yet. Python never mixes the two tables for one name in one function.</p></details></div>
+<div class="quiz"><p>In which order does Python look for a name that is read inside a function?</p><details><summary>show answer</summary><p>First among the local names of the running call, then among the global names of the file, then among the names Python itself brings, such as <code>print</code> and <code>len</code>. The first place that has the name answers.</p></details></div>
+<div class="quiz"><p>A Python file says <code>sum = 10</code> near the top and later <code>sum([1, 2])</code>, which stops with &quot;&#x27;int&#x27; object is not callable&quot;. What happened to the real <code>sum</code>?</p><details><summary>show answer</summary><p>Nothing; it is hidden. The lookup finds the global name <code>sum</code>, which points at 10, before it reaches Python&#x27;s own names. Choosing another name for the variable brings the real <code>sum</code> back.</p></details></div>
+<div class="quiz"><p>A Python function&#x27;s body is <code>log.append(text)</code>, where <code>log</code> is a list made at the top of the file. The function has no <code>return</code>. Why does the top-level list still grow with every call?</p><details><summary>show answer</summary><p>The body does not assign to <code>log</code>, so the name is not local; the read finds the global list. <code>append</code> changes that object in place. Scope limits where names can be moved, not which objects can be changed.</p></details></div>
+<div class="quiz"><p>In Python, a <code>for</code> loop at the top level of a file and a function body both assign to a name <code>item</code>. After both have run, which <code>item</code> can a later top-level line read, and why?</p><details><summary>show answer</summary><p>Only the loop&#x27;s. A <code>for</code> block has no table of its own, so its name belongs to the file and keeps its last value. The function&#x27;s <code>item</code> was local to the call and went with it.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Expecting a name made in a function to exist after it: you get a NameError. Return the value and keep it in a name.</li><li>Thinking <code>total = 0</code> inside a function resets the global <code>total</code>: it makes a new local one. Return the new value instead.</li><li>Reading a local name from another function: each call has its own names. Pass the value in as an argument.</li></ul>
+<ul><li>Expecting a name made in a function to exist after the call. Its table is gone, and you get a NameError. Return the value and keep it in a name.</li><li>Assigning to a global name inside a function to change it. That makes a local name, or an UnboundLocalError when the right side reads it first. Hand the value in, return the new one, and assign at the place of the call.</li><li>Reading a local name of one function from another. Each call has its own table. Pass the value as an argument.</li><li>Naming a variable <code>list</code>, <code>sum</code>, <code>max</code> or <code>input</code>. Your name hides Python&#x27;s own, and a later call of it fails as &quot;not callable&quot;. Pick a name that says what the value is.</li><li>Reading many global names inside functions. It works, and the function can then not be understood or reused alone. Hand in what it needs as arguments.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Every call has its own table of local names, made at the start of the call and thrown away at its end.</li><li>A read looks local first, then global, then among Python&#x27;s own names.</li><li>An assignment in a function is always local, and it makes the name local in the whole body.</li><li>Values go in as arguments and come out by <code>return</code>; objects that both sides point at can still be changed in place.</li><li>Only functions and comprehensions have their own table; <code>if</code> and loop blocks do not.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a small project that prints a table of temperatures with the tools you have.</p><button class="finish" data-id="scope" data-after="return-values"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: a project that builds a weather table from small functions, each with its own names and each handing back one value.</p><button class="finish" data-id="scope" data-after="return-values"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

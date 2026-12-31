@@ -2,30 +2,88 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>From power button to desktop</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 10 min</p><h1>From power button to desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Where is your progress in the course kept? <span class="from">· How to use this course</span></p><details><summary>show answer</summary><p>On this PC only.</p></details></div><h2 id="idea">idea</h2>
-<p>One person uses this PC. So when you press the power button, nothing asks for your name. The PC starts quietly, logs you in by itself, and shows the lock screen: your wallpaper and a password box. Type your password, press <code>Enter</code>, and the desktop is there, already loaded behind it.</p>
-<p class="term"><dfn>auto-login</dfn> the PC starts your user&#x27;s desktop by itself; here it stays behind the lock screen until your password is typed</p>
-<p>Your password still matters. You type it in two places: on the lock screen, at every start too, and when a command asks for the right to change the system. Keep it to yourself.</p>
-<p>The desktop is plain on purpose. There is a wallpaper, the windows you open, and the bar down the left edge of the screen. There is no start button, no tray of small icons, and no title bars on windows. You reach things by keys, and the bar tells you what is going on.</p>
-<p class="term"><dfn>bar</dfn> a narrow black rail down the left edge: your desks at the top, the time in the middle, the date and keyboard layout at the foot</p>
-<p>At the foot of the bar you see <code>EN</code> or <code>ع</code>: the keyboard layout you are typing in, English or Arabic. <code>Alt+Shift</code> switches between them.</p>
+<main><article><p class="label">linux and this system · 15 min</p><h1>From power button to desktop</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>This course asks questions from earlier lessons at the top of each lesson. Why should you answer them from memory before opening the answers? <span class="from">· How to use this course</span></p><details><summary>show answer</summary><p>Because bringing an answer back with nothing to look at is what makes the memory last. Opening the answer first turns the question into reading, which strengthens very little.</p></details></div><h2 id="idea">idea</h2>
+<p>A PC that is switched on has several jobs to do before you can work: start the system, find out who is using it, start the desktop, and keep out anyone who should not be there. On this PC most of that happens with nothing on the screen.</p>
+<p>One person uses this PC. So nothing asks for your name. The PC starts quietly, logs you in by itself, and shows the lock screen: your wallpaper, or plain black until you choose one, and one box for your password. Type it, press <code>Enter</code>, and the desktop is there, already complete.</p>
+<p class="term"><dfn>auto-login</dfn> the PC logs your user in by itself at every start, with no name and no password asked; on this PC the lock screen follows at once</p>
+<p class="term"><dfn>lock screen</dfn> a screen that covers everything and lets nothing through until your password is typed</p>
+<p>The order matters. You are logged in first, and the lock comes second. The password does not log you in. It opens a lock that stands in front of a desktop that is already yours and already running.</p>
+<p>The desktop is drawn by one program, Sway.</p>
+<p class="term"><dfn>Sway</dfn> the program that draws this desktop: it places every window on the screen and receives every key press first</p>
+<p>The desktop is plain on purpose. There is a wallpaper (a picture behind everything, black until you choose one), the windows you open, and the bar down the left edge. There is no start button, no tray of small icons, and no title strip on top of a window. You reach things by keys, and the bar tells you what is going on.</p>
 <p class="term"><dfn>window</dfn> a program&#x27;s own rectangle on the screen; it stays until you close it</p>
-<p>The first window most people open is the terminal, a window where you type commands. It shows two names that were chosen when this PC was installed: your user name and the computer&#x27;s name.</p>
+<p class="term"><dfn>bar</dfn> a narrow black rail down the left edge of the screen, framed in green: numbers at the top, the time in the middle, the date and the keyboard layout at the foot</p>
+<p>At the foot of the bar a small key reads <code>EN</code> or <code>ع</code>.</p>
+<p class="term"><dfn>keyboard layout</dfn> which letters the keys give: on this PC English (EN) or Arabic (ع); Alt+Shift switches between the two</p>
+<p>You type your password in two places: on the lock screen, at every start too, and later when a command asks for the right to change the system. Keep it to yourself.</p>
 <h2 id="example">example</h2>
-<p>Open a terminal and ask the PC who you are:</p>
-<table class="keys"><tr><td><kbd>Super+Enter</kbd></td><td>a terminal window opens and fills the screen</td></tr><tr><td><kbd>whoami</kbd></td><td>then Enter: your user name</td></tr><tr><td><kbd>hostname</kbd></td><td>then Enter: the computer&#x27;s name</td></tr></table>
-<figure class="code"><figcaption>output</figcaption><pre>the two names you typed when this PC was installed, one under the other</pre></figure>
+<p>First, what you saw when this PC started today. Watch for each step at the next start.</p>
+<table class="keys"><tr><td><kbd>power button</kbd></td><td>the board&#x27;s logo; no text scrolls by</td></tr><tr><td><kbd>(a few seconds)</kbd></td><td>the lock screen: the wallpaper and one square box</td></tr><tr><td><kbd>your password</kbd></td><td>a green star in the box for each character</td></tr><tr><td><kbd>Enter</kbd></td><td>the desktop: wallpaper, the bar on the left, no window</td></tr></table>
+<p>No step asked who you are, because auto-login had already answered that. The box asked only for the password, because the lock is the one thing between a passer-by and your desktop. A wrong password empties the box, and you type it again; there is no limit on tries.</p>
+<p>Now something to do at once. Watch the foot of the bar.</p>
+<table class="keys"><tr><td><kbd>Alt+Shift</kbd></td><td>the small key at the foot of the bar now reads ع</td></tr><tr><td><kbd>Super+D</kbd></td><td>the launcher opens, as it did in the last lesson</td></tr><tr><td><kbd>a</kbd></td><td>in the launcher&#x27;s line: the Arabic letter ش, not a</td></tr><tr><td><kbd>Esc</kbd></td><td>the launcher closes; nothing was started</td></tr><tr><td><kbd>Alt+Shift</kbd></td><td>the key at the foot reads EN again</td></tr></table>
+<p><code>Alt+Shift</code> changed which letters the keys give, and the bar showed it at once. The key marked <code>A</code> then gave <code>ش</code>, the letter that stands in that place on an Arabic keyboard.</p>
+<p>The surprise is <code>Super+D</code>. The layout was Arabic, and the key marked <code>D</code> gives <code>ي</code> there, yet the launcher still opened. Keys held with Super are known to the desktop by their place on the keyboard, not by their letter. So every such key works the same in both layouts, and only the letters you type change.</p>
+<h2 id="deeper">deeper</h2>
+<p>Between the power button and the password box, several things happen, each one started by the one before:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> power button
+      |
+      v
+ firmware       the board&#x27;s logo; finds the disk
+      |
+      v
+ Void starts    background programs; nothing is printed
+      |
+      v
+ auto-login     your user, on the first screen; nothing asked
+      |
+      v
+ Sway           started by your login
+      |
+      v
+ lock screen    Sway&#x27;s first act: it covers everything
+      |    \
+      |     +-&gt; behind it: the bar, the wallpaper, the helpers
+      v
+ your password
+      |
+      v
+ the desktop    already complete</pre></figure>
+<p class="term"><dfn>firmware</dfn> the small program built into the PC&#x27;s main board; it runs first, shows the board&#x27;s logo, finds the disk and hands over to the system on it</p>
+<p>Void starts the programs the system needs in the background and prints nothing, so no text shows before the lock screen. Then it logs you in on its first screen, as if you had typed your name and password there. Your login starts Sway.</p>
+<p>Sway&#x27;s settings end with one line that starts the lock screen. That line has a second half: if the screen cannot be locked, Sway closes again. So an unlocked desktop is never shown at start.</p>
+<p>Only when the lock covers the screen do the remaining parts start behind it: the bar, the wallpaper and a few small helpers. That takes a moment, and you spend that moment typing your password. This is why the desktop is complete the instant the lock opens. It is also why the launcher answered at once in the last lesson: it was ready long before you needed it.</p>
+<p>Here the simple story ends. The lock is a program on the running PC. It guards the screen, not the disk. The files on this PC&#x27;s disk are stored as they are, not scrambled, so the lock does not protect them from someone who takes the disk out and reads it elsewhere. A later lesson returns to that.</p>
 <h2 id="exercise">exercise</h2>
-<p>Open a terminal with <code>Super+Enter</code>. Press <code>Alt+Shift</code> and type a few letters: they come out in Arabic. Look at the bar&#x27;s right end while you do it. Press <code>Alt+Shift</code> again and check you are back in English. Then close the terminal with <code>Super+Shift+Q</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Watch which of EN and ع is bright before and after each switch.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>After the first Alt+Shift, ع turns bright and EN goes faint, and the letters you type are Arabic. After the second, EN is bright again. Super+Shift+Q closes the window.</pre></details>
+<ol><li>Predict first: you press <code>Alt+Shift</code> once. What changes on the screen, and where? Try it.</li><li>Predict: with <code>ع</code> showing, you press <code>Super+D</code> and then the key marked <code>S</code>. Does the launcher open? Which kind of letter appears in it? Try it, then press <code>Esc</code>.</li><li>Change one thing: click the small key at the foot of the bar with the mouse instead of pressing <code>Alt+Shift</code>. Predict what the click does, then click until it reads <code>EN</code>.</li><li>For the next start of this PC: predict whether the bar is already on the screen at the instant the lock opens, or is drawn a moment later. Watch for it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Keys held with Super go by their place on the keyboard. Plain
+letters go by the layout. For step 4, think about what starts
+while you are typing your password.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Only the small key at the foot of the bar changes: EN becomes ع.
+   No window opens and nothing else moves.
+
+2. The launcher opens: Super+D is known by the place of the key.
+   The key marked S then gives the Arabic letter س, because plain
+   letters follow the layout. Esc closes the launcher.
+
+3. The click switches the layout, the same as Alt+Shift: one click
+   from ع gives EN.
+
+4. The bar is already there. It was started behind the lock as soon
+   as the lock covered the screen, so nothing is drawn late when
+   the lock opens.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Does this PC ask for your password when it starts?</p><details><summary>show answer</summary><p>Yes, on the lock screen. It never asks for your name.</p></details></div>
-<div class="quiz"><p>Name the two places where you do type your password.</p><details><summary>show answer</summary><p>The lock screen, and a command that asks for the right to change the system.</p></details></div>
-<div class="quiz"><p>Which keys switch the keyboard between English and Arabic?</p><details><summary>show answer</summary><p>Alt+Shift.</p></details></div>
+<div class="quiz"><p>This PC never asks for your name at start, yet a password box appears. Which step logs you in, and what does the password do?</p><details><summary>show answer</summary><p>Auto-login logs your user in, with nothing asked. The password only opens the lock screen that Sway puts in front of the desktop, so a passer-by cannot use a session that is already running.</p></details></div>
+<div class="quiz"><p>On this PC the lock screen is started first, and the bar and the other parts of the desktop start behind it. Why is that order better than starting the desktop and then locking it?</p><details><summary>show answer</summary><p>An unlocked desktop is never on the screen, not even for a moment. The parts load while you type your password, so the desktop is complete when the lock opens. If the lock cannot start, Sway closes.</p></details></div>
+<div class="quiz"><p>On this PC you type and Arabic letters appear where you wanted English ones. What happened, where do you see it, and how do you undo it?</p><details><summary>show answer</summary><p>The keyboard layout was switched, usually by a stray Alt+Shift. The small key at the foot of the bar reads ع in place of EN. Press Alt+Shift once, or click that key.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s keyboard is set to Arabic. Does Super+D still open the launcher? Why?</p><details><summary>show answer</summary><p>Yes. Keys held with Super are known by their place on the keyboard, not by the letter they give, so they work the same in both layouts. Only plain typing follows the layout.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s lock screen stops a passer-by from using the desktop. Does it also protect the files if someone removes the disk? Why?</p><details><summary>show answer</summary><p>No. The lock is a program running on the PC and guards only its screen. The disk is not scrambled, so its files can be read from another computer.</p></details></div>
+<div class="quiz"><p>Where on this PC&#x27;s desktop is the start button or the tray of small icons?</p><details><summary>show answer</summary><p>There is none. Programs are opened with keys and the launcher, and the bar on the left edge shows what is going on.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Typing a command and getting Arabic letters: the layout was switched by a stray <code>Alt+Shift</code>. Look at the bar, then press <code>Alt+Shift</code> once.</li><li>Looking for a start button or a tray: there is none. Keys and the launcher open everything.</li><li>Caps Lock on when typing a password: the password is refused. Turn Caps Lock off and type it again.</li></ul>
+<ul><li>Typing and getting Arabic letters. A stray <code>Alt+Shift</code> switched the layout, and plain letters follow it. Look at the foot of the bar, then press <code>Alt+Shift</code> once.</li><li>Typing the password with Caps Lock on. It is refused, and the lock screen shows no warning, so it looks as if the password were wrong. Turn Caps Lock off and type it again.</li><li>Looking for a start button, a tray or a title strip to drag. There is none, because keys do those jobs here. The next lesson gives the six keys that matter first.</li><li>Believing the password keeps the files safe from anyone holding the PC. It guards the running desktop only. Do not leave the PC where the disk could be taken if its files must stay private.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>The PC logs you in by itself; the password opens the lock that stands in front of a desktop already running.</li><li>The lock is Sway&#x27;s first act, and everything else starts behind it, so the desktop is complete when the lock opens.</li><li>The desktop is a wallpaper, your windows and the bar on the left: no start button, no tray, no title strips.</li><li><code>Alt+Shift</code> switches plain typing between English and Arabic; keys held with Super work the same in both.</li></ul>
 <h2 id="next">next</h2>
-<p>Next come the six keys that open almost everything on this PC.</p><button class="finish" data-id="login-and-screen" data-after="how-to-use-this-course"><kbd>enter</kbd>finish</button></article></main>
+<p>Next come the six keys that open almost everything on this PC, and the rule that decides where every key press goes.</p><button class="finish" data-id="login-and-screen" data-after="how-to-use-this-course"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

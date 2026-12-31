@@ -2,18 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>gdb: stop a program and look inside</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>gdb: stop a program and look inside</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What is a file&#x27;s last-change time called, the one make compares? <span class="from">· make: build only what changed</span></p><details><summary>show answer</summary><p>Its mtime.</p></details></div><div class="quiz"><p>Which sign gives the address of shelf[2]? <span class="from">· Project: the shelf in C</span></p><details><summary>show answer</summary><p>&amp;</p></details></div><div class="quiz"><p>Which function holds a value between a minimum and a maximum? <span class="from">· Type that grows, rules that nest</span></p><details><summary>show answer</summary><p><code>clamp()</code></p></details></div><h2 id="idea">idea</h2>
-<p>printf shows what you thought to print. A debugger shows everything, while the program runs: it stops it at a line, and you look.</p>
-<p class="term"><dfn>debugger</dfn> a program that runs another, stops it where you say, and shows its variables.</p>
-<p>gdb is the debugger on Linux. Your <code>-g</code> put the map it needs into the program: which line is at which address, and which name is which variable. Its commands:</p>
-<table class="keys"><tr><td><kbd>break longest</kbd></td><td>stop when the function longest starts</td></tr><tr><td><kbd>break 17</kbd></td><td>stop before line 17 runs</td></tr><tr><td><kbd>run</kbd></td><td>start the program; run again starts over</td></tr><tr><td><kbd>continue</kbd></td><td>run on to the next stop</td></tr><tr><td><kbd>next</kbd></td><td>run one line, without going into a call</td></tr><tr><td><kbd>step</kbd></td><td>run one line, going into a call</td></tr><tr><td><kbd>print now</kbd></td><td>show one variable</td></tr><tr><td><kbd>info locals</kbd></td><td>show all of this function&#x27;s variables</td></tr><tr><td><kbd>bt</kbd></td><td>the backtrace: who called whom</td></tr><tr><td><kbd>quit</kbd></td><td>leave gdb</td></tr></table>
-<p class="term"><dfn>breakpoint</dfn> a place where the debugger stops the program before that line runs.</p>
-<p class="term"><dfn>backtrace</dfn> the list of calls waiting on the stack, newest first: the one you are in, and who called it.</p>
-<p>The line gdb shows has not run yet; it runs on your next <code>next</code>. In a backtrace, <code>#0</code> is the call you are in, <code>#1</code> the one that called it.</p>
-<p>AddressSanitizer&#x27;s leak check cannot work under a debugger and would stop the program at its end. So start gdb with it off: <code>ASAN_OPTIONS=detect_leaks=0 gdb ./streak</code>. If gdb asks a question as it starts, such as whether to enable debuginfod, type <code>n</code> and Enter.</p>
-<p>gdb does not run your program slowly, line by line. It runs at full speed with a trap set: at the breakpoint&#x27;s address it writes one instruction, <code>int3</code>, that hands control back to gdb.</p>
+<main><article><p class="label">programming · 28 min</p><h1>gdb: stop a program and look inside</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>How does <code>make</code> decide whether a target must be built again? <span class="from">· make: build only what changed</span></p><details><summary>show answer</summary><p>It compares modification times. A target is rebuilt when its file is missing or older than any of its prerequisites, after those prerequisites have been brought up to date themselves. It never looks inside the files.</p></details></div><div class="quiz"><p>Which call gives back memory from <code>malloc</code>? <span class="from">· Stack and heap: where values live, how long</span></p><details><summary>show answer</summary><p><code>free</code></p></details></div><div class="quiz"><p>Which at-rule asks about a container&#x27;s width? <span class="from">· Parts that fit where they are</span></p><details><summary>show answer</summary><p><code>@container</code></p></details></div><h2 id="idea">idea</h2>
+<p>When a program gives a wrong answer, the first tool is a <code>printf</code> in the middle of it. That shows the one value you thought to print, and each new question costs an edit and a build. The real wish is different: stop the program at a chosen line, with everything still in place, and look at whatever turns out to matter.</p>
+<p class="term"><dfn>debugger</dfn> a program that runs another program under its control: it stops it where you say, shows its variables and its stack, and lets it run on.</p>
+<p><code>gdb</code> is the debugger on this PC. It can do this because of two things you already have. The flag <code>-g</code> in your gcc line stores a map inside the program: which machine address belongs to which line of which file, and where in a frame each variable lives. And the kernel lets one of your processes stop another of yours and read its memory. gdb reads the memory, the map turns addresses back into your names, and you see <code>best = 2</code> where the processor sees four bytes on the stack.</p>
+<p class="term"><dfn>breakpoint</dfn> a place where the debugger stops the program, just before that line runs.</p>
+<p class="term"><dfn>backtrace</dfn> the list of calls waiting on the stack, newest first: the function you are in, then the one that called it, down to <code>main</code>.</p>
+<p>The commands you need fit in one table:</p>
+<table class="keys"><tr><td><kbd>break longest</kbd></td><td>stop when the function longest starts</td></tr><tr><td><kbd>break 17</kbd></td><td>stop before line 17 runs</td></tr><tr><td><kbd>run</kbd></td><td>start the program; typed again, it starts over</td></tr><tr><td><kbd>next</kbd></td><td>run one line; a call in it runs whole</td></tr><tr><td><kbd>step</kbd></td><td>run one line; a call in it is entered</td></tr><tr><td><kbd>continue</kbd></td><td>run on to the next stop or to the end</td></tr><tr><td><kbd>print now</kbd></td><td>show a variable, or any C expression</td></tr><tr><td><kbd>info locals</kbd></td><td>show all variables of this function</td></tr><tr><td><kbd>bt</kbd></td><td>the backtrace</td></tr><tr><td><kbd>up</kbd></td><td>look at the caller&#x27;s frame; down goes back</td></tr><tr><td><kbd>finish</kbd></td><td>run until this function returns, show its result</td></tr><tr><td><kbd>watch best</kbd></td><td>stop whenever the variable best changes</td></tr><tr><td><kbd>quit</kbd></td><td>leave gdb</td></tr></table>
+<p>One rule saves much confusion: the line gdb shows is the line that has not run yet.</p>
+<p>For the debugger, build without the checkers. AddressSanitizer keeps arrays in a place of its own, and gdb can then show wrong values for them.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, make <code>streak.c</code>. It finds the longest streak of days played in a week: 1 is a day you played, 0 a day you did not.</p>
+<p>In <code>~/code/c</code>, make <code>streak.c</code>. It finds the longest run of days played in a week: 1 is a day you played, 0 a day you did not.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
 
 int longest(const int *played, int days)
@@ -39,23 +39,84 @@ int main(void)
     printf(&quot;longest streak %d\n&quot;, longest(week, 7));
     return 0;
 }</pre></figure>
-<p>With the Makefile from the last lesson in the same folder, <code>make streak</code> builds it with your flags. Then open it in gdb and type the commands after <code>(gdb)</code>:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>make streak
-ASAN_OPTIONS=detect_leaks=0 gdb ./streak</pre></figure>
-<figure class="code"><figcaption>text</figcaption><pre>(gdb) break longest
+<p>Build it with the plain flags and open it in gdb. <code>-q</code> leaves out gdb&#x27;s opening text:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>gcc -std=c23 -Wall -Wextra -Werror -g -o streak streak.c
+gdb -q ./streak</pre></figure>
+<p>Type each command after the <code>(gdb)</code> prompt. Predict before <code>info locals</code>: three lines will have run. Which values exist yet?</p>
+<figure class="code"><figcaption>output</figcaption><pre>(gdb) break longest
+Breakpoint 1 at 0x1154: file streak.c, line 5.
 (gdb) run
+Starting program: /home/you/code/c/streak
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library &quot;/usr/lib64/libthread_db.so.1&quot;.
+
+Breakpoint 1, longest (played=0x7fffffffdda0, days=7) at streak.c:5
+5           int best = 0;
 (gdb) next
+6           int now = 0;
 (gdb) next
+7           for (int d = 0; d &lt; days; d++) {
 (gdb) next
+8               if (played[d]) {
 (gdb) info locals
-(gdb) bt</pre></figure>
-<p>After the last two, gdb shows something like this. The addresses differ on your PC:</p>
-<figure class="code"><figcaption>output</figcaption><pre>d = 0
+d = 0
 best = 0
 now = 0
-#0  longest (played=0x7ffd5a3c1e40, days=7) at streak.c:8
-#1  0x0000555555555ab1 in main () at streak.c:23</pre></figure>
-<p>Type <code>continue</code> to run to the end, then <code>quit</code>.</p>
+(gdb) bt
+#0  longest (played=0x7fffffffdda0, days=7) at streak.c:8
+#1  0x000055555555520a in main () at streak.c:23</pre></figure>
+<p>The program ran at full speed until <code>longest</code> began, then froze. Each <code>next</code> ran the line shown and showed the following one. The backtrace has two entries: <code>#0</code> is where you are, <code>#1</code> is the call in <code>main</code>, line 23, that is waiting for <code>longest</code> to return. The long numbers are addresses, and they and the process number may differ on your PC.</p>
+<p><code>longest</code> cannot see <code>week</code>: it only has the address in <code>played</code>. gdb can look into any frame on the stack:</p>
+<figure class="code"><figcaption>output</figcaption><pre>(gdb) up
+#1  0x000055555555520a in main () at streak.c:23
+23          printf(&quot;longest streak %d\n&quot;, longest(week, 7));
+(gdb) print week
+$1 = {1, 1, 0, 1, 1, 1, 0}
+(gdb) down
+#0  longest (played=0x7fffffffdda0, days=7) at streak.c:8
+8               if (played[d]) {
+(gdb) finish
+Run till exit from #0  longest (played=0x7fffffffdda0, days=7) at streak.c:8
+0x000055555555520a in main () at streak.c:23
+23          printf(&quot;longest streak %d\n&quot;, longest(week, 7));
+Value returned is $2 = 3
+(gdb) continue
+Continuing.
+longest streak 3
+[Inferior 1 (process 8127) exited normally]
+(gdb) quit</pre></figure>
+<p><code>up</code> moved gdb&#x27;s view to <code>main</code>&#x27;s frame, where <code>week</code> is a whole array of 7. Nothing ran: the program was still stopped at line 8. <code>finish</code> let <code>longest</code> run to its <code>return</code> and showed the value on its way back, before <code>printf</code> had it.</p>
+<p>Now the stop you did not ask for. Open <code>null</code> from the assembly lesson (build it again with <code>gcc -std=c23 -g -o null null.c</code> if it is gone), and type <code>run</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>(gdb) run
+Starting program: /home/you/code/c/null
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library &quot;/usr/lib64/libthread_db.so.1&quot;.
+
+Program received signal SIGSEGV, Segmentation fault.
+0x000055555555514d in main () at null.c:6
+6           printf(&quot;%d\n&quot;, *p);
+(gdb) print p
+$1 = (int *) 0x0
+(gdb) x/i $pc
+=&gt; 0x55555555514d &lt;main+20&gt;:    mov    (%rax),%eax
+(gdb) print $rax
+$2 = 0</pre></figure>
+<p>At the prompt the same crash was one line, <code>Segmentation fault</code>, and the process was gone. Under gdb the kernel hands the dying process to the debugger first, so it is still there: the line, the variable, and the very instruction, the one you found by hand with objdump. <code>x/i $pc</code> prints the instruction the instruction pointer is at. Type <code>quit</code>, then <code>y</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>gdb is an ordinary program, and your program runs as a separate process, at full speed, on the real processor. gdb does not act the code out line by line.</p>
+<p>A breakpoint is a small trick with machine code. gdb looks up the line in the <code>-g</code> map, finds the address of its first instruction, and writes one byte over it: an instruction whose only job is to stop and call the kernel. When the instruction pointer reaches it, the kernel freezes the process and wakes gdb. gdb puts the original byte back before you go on. <code>watch</code> uses the processor itself: it can be told to raise the alarm when a given address is written, which is why gdb answers <code>Hardware watchpoint</code>.</p>
+<p>The backtrace is the stack of the earlier lessons, read from the bottom of the picture upwards:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> the stack                              what bt prints
+ +--------------------------------+
+ | main&#x27;s frame:  week            |     #1  main () at streak.c:23
+ +--------------------------------+
+ | return address into main       |  &lt;- tells gdb who called
+ +--------------------------------+
+ | longest&#x27;s frame: best, now, d  |     #0  longest (...) at streak.c:8
+ +--------------------------------+</pre></figure>
+<p>The address in line <code>#1</code>, <code>0x000055555555520a</code>, is that saved return address: the instruction in <code>main</code> just after the <code>call</code>. gdb follows the saved addresses from frame to frame, and the map names each one. <code>played=0x7fffffffdda0</code> is an address inside <code>main</code>&#x27;s frame: the pointer leads up the stack to <code>week</code>.</p>
+<p>The simple story ends where the map does. A program built without <code>-g</code> has no map: gdb can still stop it and show instructions and registers, but no lines and no names. A program built with <code>-O2</code> has a map that often answers <code>&lt;optimized out&gt;</code>, because, as the assembly lesson showed, a variable may live only in a register for a moment, or nowhere. Debug the plain build.</p>
+<p>Only your own processes can be stopped this way. The kernel refuses a debugger that reaches for a process of another user: the same wall that stops you reading their files.</p>
 <h2 id="exercise">exercise</h2>
 <p>Type this copy into <code>week.c</code>. Its week ends on a streak, and it prints <code>longest streak 2</code>, which is wrong.</p>
 <figure class="code"><figcaption>c</figcaption><pre>#include &lt;stdio.h&gt;
@@ -83,11 +144,15 @@ int main(void)
     printf(&quot;longest streak %d\n&quot;, longest(week, 7));
     return 0;
 }</pre></figure>
-<p>Build it with <code>make week</code> and open it in gdb as in the example. Set <code>break 17</code>, the return line, then <code>run</code>, <code>print now</code> and <code>print best</code>. Find why, fix it, and make it print:</p>
-<figure class="code"><figcaption>text</figcaption><pre>longest streak 4</pre></figure>
-<p>When you quit a program that is still stopped, gdb asks <code>Quit anyway?</code>: type <code>y</code> and Enter.</p>
-<details class="hint"><summary>show hint</summary><pre>At line 17, `print now` gives 4 and `print best` gives 2. Which branch compares now with best, and does it run after the last day?</pre></details>
-<details class="answer"><summary>show answer</summary><pre>best is only updated on a missed day, and this week ends on a played one, so the last streak is never compared. Compare in the played branch, right after now++, as streak.c does:
+<ol><li>Predict first, by reading the code: when the loop is over and line 17 is about to run, what do <code>now</code> and <code>best</code> hold?</li><li>Build it with the plain flags of the example, ending in <code>-o week week.c</code>, and open it with <code>gdb -q ./week</code>. Set <code>break 17</code>, then <code>run</code>, <code>print now</code> and <code>print best</code>. Compare with your guess. When you quit a program that is still stopped, gdb asks <code>Quit anyway?</code>: type <code>y</code>.</li><li>Fix the function so the program prints <code>longest streak 4</code>, and build again.</li><li>Change the question and predict again: in the fixed program, how many times does <code>best</code> change during the run? Check it: <code>break longest</code>, <code>run</code>, <code>watch best</code>, then <code>continue</code> until the watch ends.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>At line 17, now holds the streak the week ended on. Which branch compares now with best, and does that branch run after the last played day? For step 4, each continue stops at the next change and prints the old and the new value.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1 and 2. At line 17: now = 4, best = 2. The last four days were
+   played, so now counted to 4, but best is only updated in the
+   else branch, on a day that was not played. The week ends on a
+   played day, so the last streak is never compared.
+
+3. Compare in the played branch, right after now++, as streak.c
+   does:
 
         if (played[d]) {
             now++;
@@ -98,14 +163,25 @@ int main(void)
             now = 0;
         }
 
-Then make week and ./week print: longest streak 4</pre></details>
+   Build and run: longest streak 4
+
+4. Four times: 0 to 1, 1 to 2, then, in the second streak, 2 to 3
+   and 3 to 4. The first two days of the second streak change
+   nothing, because now is not yet above best. After the fourth
+   stop, continue prints that the watchpoint was deleted: best
+   lived in longest&#x27;s frame, and the function has returned.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which two-letter gdb command shows the calls on the stack?</p><details><summary>show answer</summary><p><code>bt</code></p></details></div>
-<div class="quiz"><p>Which gdb command runs one line without going into a call?</p><details><summary>show answer</summary><p><code>next</code></p></details></div>
-<div class="quiz"><p>When gdb shows a line, has that line run yet?</p><details><summary>show answer</summary><p>No. It runs on your next <code>next</code> or <code>step</code>.</p></details></div>
+<div class="quiz"><p>In gdb, a program is stopped and the screen shows line 8 of the source. Has line 8 been carried out?</p><details><summary>show answer</summary><p>No. gdb shows the line that will run next. Its effects appear only after the next <code>next</code>, <code>step</code> or <code>continue</code>.</p></details></div>
+<div class="quiz"><p>A C program was built without the <code>-g</code> flag. What can gdb still do with it, and what is lost?</p><details><summary>show answer</summary><p>It can still start it, stop it, and show machine instructions and registers. It cannot show source lines or variable names, because <code>-g</code> is what stores the map from addresses to lines and from frame positions to names.</p></details></div>
+<div class="quiz"><p>In gdb&#x27;s backtrace, line #0 names one function and line #1 another. What is the relation between them, and where does gdb get line #1 from?</p><details><summary>show answer</summary><p>#0 is the function the program is stopped in, and #1 is the function that called it and is waiting for it to return. gdb finds #1 from the return address saved on the stack when the call was made.</p></details></div>
+<div class="quiz"><p>In gdb, what is the difference between <code>next</code> and <code>step</code> when the current line calls a function?</p><details><summary>show answer</summary><p><code>next</code> runs the whole call and stops at the following line of the current function. <code>step</code> goes into the called function and stops at its first line.</p></details></div>
+<div class="quiz"><p>A variable ends a run with a wrong value, and you do not know which of many lines changes it. Which gdb command finds the line, and how?</p><details><summary>show answer</summary><p><code>watch</code> with the variable&#x27;s name. The program then stops each time that memory is written, showing the old value, the new value and the line that did it.</p></details></div>
+<div class="quiz"><p>Run from the shell, a crashing C program prints only <code>Segmentation fault</code>. Why can gdb show the line and the variables of the same crash?</p><details><summary>show answer</summary><p>When a process under a debugger is about to be ended for a bad memory access, the kernel stops it and tells the debugger first. The process still exists, frozen at the failing instruction, so its stack and variables can be read.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Debugging a program built without <code>-g</code>. gdb finds no line numbers and no variable names. Build with the track&#x27;s flags.</li><li>Reading the shown line as done. It has not run yet.</li><li>Typing <code>run</code> to go on. It starts over from the beginning; <code>continue</code> goes on.</li><li>Forgetting <code>ASAN_OPTIONS=detect_leaks=0</code>. As the program ends, the leak check stops it with a fatal error.</li></ul>
+<ul><li>Debugging a program built without <code>-g</code>. <code>info locals</code> answers <code>No symbol table info available</code>, and <code>next</code> runs to the end of the function, because gdb has no lines to count. Build with <code>-g</code>.</li><li>Debugging the checker build. AddressSanitizer keeps arrays in its own place, so <code>print week</code> may show wrong values, and at exit its leak check stops with a fatal error, because it cannot work under a debugger. Use the plain flags for gdb.</li><li>Reading the shown line as done. It has not run yet; type <code>next</code> and look again.</li><li>Typing <code>run</code> to go on. It starts the program from the beginning. <code>continue</code> goes on.</li><li>Using <code>step</code> on a line that calls <code>printf</code>. gdb goes into the C library and complains that <code>printf.c</code> is not there: this PC has the library, not its source. <code>finish</code> comes back out; <code>next</code> would not have gone in.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A debugger stops a running process where you say and reads its memory; <code>-g</code> is the map that turns addresses back into lines and names.</li><li>The line shown is the next to run. <code>next</code> stays in the function, <code>step</code> enters a call, <code>finish</code> leaves it, <code>continue</code> runs on.</li><li><code>bt</code> reads the stack: <code>#0</code> is where you are, each higher number is a caller. <code>up</code> and <code>down</code> choose whose variables <code>print</code> shows.</li><li>A crash under gdb is a stop, not an end: the failing line and its values are still there to read.</li><li>Debug a plain build: no <code>-O2</code>, no checkers.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: a project with a log that grows.</p><button class="finish" data-id="c-gdb" data-after="c-make"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, files from C: open, read, write and close, so that a program&#x27;s work outlasts the program.</p><button class="finish" data-id="c-gdb" data-after="c-make"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

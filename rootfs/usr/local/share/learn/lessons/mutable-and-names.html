@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Two names, one list</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 25 min</p><h1>Two names, one list</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python dictionary is <code>d = {&quot;a&quot;: 1}</code>. After <code>d[&quot;a&quot;] = 5</code> and <code>d[&quot;b&quot;] = 7</code>, how many pairs does it hold, and why? <span class="from">· A dictionary finds a value by its key</span></p><details><summary>show answer</summary><p>Two: {&quot;a&quot;: 5, &quot;b&quot;: 7}. Assigning to a key that is there replaces its value; assigning to a new key adds a pair. A key is never held twice.</p></details></div><div class="quiz"><p>What does 10 % 3 give? <span class="from">· Project: sharing a bill</span></p><details><summary>show answer</summary><p>1</p></details></div><div class="quiz"><p>Where does socklog keep the system&#x27;s messages? <span class="from">· A short routine keeps it healthy</span></p><details><summary>show answer</summary><p>In folders under /var/log/socklog/, for example /var/log/socklog/everything/current.</p></details></div><h2 id="idea">idea</h2>
+<p>The lesson on variables said that an assignment writes a row in a table: a name, and an arrow to its value. With numbers and strings you never had to think about the arrow. With lists and dictionaries you do, because of one question: after <code>b = a</code>, are there two lists, or one list with two names?</p>
+<p>There is one. An assignment never copies anything. It makes the name on its left point at whatever the right side worked out to.</p>
+<p class="term"><dfn>object</dfn> one value as it sits in memory: this list, that string, that number. Names point at objects; the objects hold the data.</p>
+<p>Why did it not matter before? A number or a string can never be changed once it exists. <code>word.upper()</code> makes a new string. <code>n + 1</code> makes a new number. Two names for the same unchangeable thing can never notice each other. A list is different: <code>append</code> changes the list itself, and so does assigning to a place, as in <code>a[0] = &quot;x&quot;</code>. A dictionary changes when you assign to a key.</p>
+<p class="term"><dfn>mutable</dfn> able to be changed in place after it is made. Lists and dictionaries are mutable. Numbers and strings are immutable: every operation on them makes a new object.</p>
+<p>So there are two ways to make <code>a</code> look different, and they are not the same act. One moves the name: <code>a = [&quot;new&quot;]</code> points <code>a</code> at another object, and no other name is touched. The other changes the object: <code>a.append(&quot;x&quot;)</code> alters the list that <code>a</code> points at, and every name that points at the same list sees the change, because there is only one list to see.</p>
+<p>When you want a second list that starts with the same values, ask for one: <code>a.copy()</code>, or <code>list(a)</code>. For a dictionary, <code>d.copy()</code>.</p>
+<p>Two questions can then be asked about two names, and Python has a sign for each.</p>
+<p class="term"><dfn>is</dfn> <code>a is b</code> asks whether the two names point at the very same object. <code>a == b</code> asks whether the two objects hold equal content. Two separate lists with the same values are <code>==</code> but not <code>is</code>.</p>
+<p><code>id(a)</code> gives a number that stands for the object <code>a</code> points at. Two names have the same <code>id</code> exactly when <code>is</code> says <code>True</code>. The number itself means nothing to you and differs from run to run.</p>
+<h2 id="example">example</h2>
+<p>In <code>~/code/python</code>, write <code>names.py</code>. Guess the first line of output before you run it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>a = [&quot;tea&quot;, &quot;milk&quot;]
+b = a
+b.append(&quot;juice&quot;)
+print(a)
+print(a is b)
+
+c = a.copy()
+c.append(&quot;water&quot;)
+print(a)
+print(c)
+print(a == c, a is c)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 names.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[&#x27;tea&#x27;, &#x27;milk&#x27;, &#x27;juice&#x27;]
+True
+[&#x27;tea&#x27;, &#x27;milk&#x27;, &#x27;juice&#x27;]
+[&#x27;tea&#x27;, &#x27;milk&#x27;, &#x27;juice&#x27;, &#x27;water&#x27;]
+False False</pre></figure>
+<p><code>a</code> was never mentioned on the <code>append</code> line, yet <code>a</code> shows the juice. <code>b = a</code> gave the one list a second name, and <code>a is b</code> says so. <code>c</code> is a real second list: the water went into it and <code>a</code> did not change. After that the two lists differ, so even <code>==</code> is <code>False</code>.</p>
+<p>Now the same moves with a string. Add these lines and guess again:</p>
+<figure class="code"><figcaption>python</figcaption><pre>s = &quot;moon&quot;
+t = s
+t = t.upper()
+print(s, t)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>moon MOON</pre></figure>
+<p>Here <code>s</code> is untouched. <code>t.upper()</code> could not change the string, so it made a new one, and <code>t =</code> moved the name <code>t</code> to it. Nothing was done to the object that <code>s</code> points at. The line that surprised you with the list was a change to an object. This one is a name being moved.</p>
+<h2 id="deeper">deeper</h2>
+<p>Draw the names on the left and the objects on the right. This is <code>names.py</code> when its first part has run, down to <code>c.append(&quot;water&quot;)</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> names            objects
+
+ a ---------.
+             &gt;--&gt; [&#x27;tea&#x27;, &#x27;milk&#x27;, &#x27;juice&#x27;]
+ b ---------&#x27;
+
+ c -------------&gt; [&#x27;tea&#x27;, &#x27;milk&#x27;, &#x27;juice&#x27;, &#x27;water&#x27;]</pre></figure>
+<p>Every surprise in this subject is answered by asking which arrow moved, or which object changed. Three cases come up again and again.</p>
+<p>A loop cannot change a list by assigning to its loop name. <code>for n in nums:</code> points <code>n</code> at each value in turn, and <code>n = n * 2</code> in the block only moves <code>n</code> to a new number. The list still points at the old ones. To get doubled values, build a new list with <code>append</code>.</p>
+<p>A list can hold lists, and then it holds arrows to them. <code>.copy()</code> makes a new outer list with the same arrows in it. It is one level deep:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> week ----&gt; [  o  ,    o  ]
+               |       |
+               v       v
+            [&#x27;tea&#x27;]  [&#x27;milk&#x27;]
+               ^       ^
+               |       |
+ backup --&gt; [  o  ,    o  ]</pre></figure>
+<p><code>backup.append(...)</code> changes only the lower outer list. <code>backup[0].append(&quot;juice&quot;)</code> changes an inner list, and <code>week[0]</code> is that same inner list.</p>
+<p><code>+=</code> is the place where the simple story of the last lessons ends. For a number, <code>n += 1</code> makes a new number and moves the name. For a list, <code>b += [&quot;x&quot;]</code> adds to the list in place, as <code>append</code> does, so every other name sees it. <code>b = b + [&quot;x&quot;]</code> builds a new list instead.</p>
+<p>This is also the reason behind a rule from the lesson on dictionaries. A key must not change, and a list can, so a list cannot be a key.</p>
+<p>Use <code>==</code> to compare values. <code>is</code> on numbers or strings tells you only how Python chose to store them: <code>int(&quot;5&quot;) is int(&quot;5&quot;)</code> is <code>True</code> and <code>int(&quot;1000&quot;) is int(&quot;1000&quot;)</code> is <code>False</code> on this PC, though both pairs are equal.</p>
+<h2 id="exercise">exercise</h2>
+<p>A shelf of books, and two people who each think the list is theirs. Step 4 uses this loop, which is meant to double every number of a list:</p>
+<figure class="code"><figcaption>python</figcaption><pre>nums = [1, 2, 3]
+for n in nums:
+    n = n * 2
+print(nums)</pre></figure>
+<ol><li>Predict first: <code>prices = {&quot;tea&quot;: 2}</code>, then <code>menu = prices</code>, then <code>menu[&quot;milk&quot;] = 3</code>. What does <code>print(len(prices))</code> write? Check it with a three-line file or with <code>python3 -c</code>.</li><li>In <code>~/code/python</code>, write <code>shelves.py</code>. Make <code>shelf</code> with Kokoro and Emma. Make <code>mine = shelf</code> and <code>yours = shelf.copy()</code>. Append Walden to <code>mine</code> and Ulysses to <code>yours</code>. Print the three lists, then <code>mine is shelf</code> and <code>yours is shelf</code> on one line. Predict all four lines, then run it.</li><li>Predict, then change one thing: put <code>mine = [&quot;Sanshiro&quot;]</code> directly before the prints. Which of the three printed lists changes?</li><li>Predict what the loop above prints, then try it, and repair it so that a new list <code>doubled</code> holds 2, 4 and 6.</li><li>Predict the last line: <code>week = [[&quot;tea&quot;], [&quot;milk&quot;]]</code>, then <code>backup = week.copy()</code>, then <code>backup[0].append(&quot;juice&quot;)</code>, then <code>backup.append([&quot;water&quot;])</code>, then <code>print(week)</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>For every line ask one question: does it move a name (a plain = with
+the name alone on the left) or change an object (append, or = to a
+key or a place)? A moved name affects that name only. A changed
+object shows through every name that points at it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 2. menu and prices are two names for one dictionary, so the pair
+   added through menu is in prices too.
+
+2. shelves.py:
+
+   shelf = [&quot;Kokoro&quot;, &quot;Emma&quot;]
+   mine = shelf
+   yours = shelf.copy()
+   mine.append(&quot;Walden&quot;)
+   yours.append(&quot;Ulysses&quot;)
+   print(shelf)
+   print(mine)
+   print(yours)
+   print(mine is shelf, yours is shelf)
+
+   [&#x27;Kokoro&#x27;, &#x27;Emma&#x27;, &#x27;Walden&#x27;]
+   [&#x27;Kokoro&#x27;, &#x27;Emma&#x27;, &#x27;Walden&#x27;]
+   [&#x27;Kokoro&#x27;, &#x27;Emma&#x27;, &#x27;Ulysses&#x27;]
+   True False
+
+   Walden went into the one list that shelf and mine share. yours is
+   a separate list, so Ulysses is only there.
+
+3. Of the lists, only the second: it becomes [&#x27;Sanshiro&#x27;]. The
+   assignment moved the name mine to a new list. shelf still points
+   at the old one, which keeps Walden. The last line now says
+   False False, since mine and shelf no longer share an object.
+
+4. It prints [1, 2, 3]. n = n * 2 moves the loop name to a new number
+   and leaves the list alone. The repair builds a new list:
+
+   nums = [1, 2, 3]
+   doubled = []
+   for n in nums:
+       doubled.append(n * 2)
+   print(doubled)
+
+   [2, 4, 6]
+
+5. [[&#x27;tea&#x27;, &#x27;juice&#x27;], [&#x27;milk&#x27;]]. The copy is one level deep. The
+   juice went into an inner list that both outer lists point at. The
+   water went into backup&#x27;s own outer list, so week does not show it.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Python, <code>a = [1, 2]</code>, then <code>b = a</code>, then <code>b.append(3)</code>. What does <code>print(a)</code> write, and why?</p><details><summary>show answer</summary><p>[1, 2, 3]. Assignment does not copy: <code>b = a</code> makes <code>b</code> a second name for the same list. <code>append</code> changes that one list, and <code>a</code> still points at it.</p></details></div>
+<div class="quiz"><p>In Python, <code>s = &quot;moon&quot;</code>, then <code>t = s</code>, then <code>t = t.upper()</code>. Why does <code>s</code> still hold &quot;moon&quot; when a list in the same position would have changed?</p><details><summary>show answer</summary><p>A string cannot be changed in place. <code>t.upper()</code> makes a new string and the assignment moves only the name <code>t</code> to it. The object <code>s</code> points at was never altered. A list has methods, such as <code>append</code>, that change the object itself.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>a == b</code> and <code>a is b</code> for two lists?</p><details><summary>show answer</summary><p><code>==</code> asks whether the two lists hold equal values. <code>is</code> asks whether the two names point at the very same list. Two separate lists <code>[1, 2]</code> and <code>[1, 2]</code> are <code>==</code> but not <code>is</code>.</p></details></div>
+<div class="quiz"><p>In Python, <code>a = [1, 2]</code> and <code>b = a</code>. Then <code>a = [9]</code>. What does <code>b</code> hold, and why did it not follow <code>a</code>?</p><details><summary>show answer</summary><p>[1, 2]. <code>a = [9]</code> moves the name <code>a</code> to a new list. It changes no object, so <code>b</code> still points at the old list. Only a change to the object itself is seen through both names.</p></details></div>
+<div class="quiz"><p>In Python, <code>week = [[&quot;tea&quot;], [&quot;milk&quot;]]</code> and <code>backup = week.copy()</code>. After <code>backup[0].append(&quot;juice&quot;)</code>, what is <code>week[0]</code>, and why?</p><details><summary>show answer</summary><p>[&#x27;tea&#x27;, &#x27;juice&#x27;]. <code>.copy()</code> makes a new outer list that holds the same inner lists, not copies of them. <code>backup[0]</code> and <code>week[0]</code> are one list with two ways to reach it.</p></details></div>
+<div class="quiz"><p>A Python loop says <code>for n in nums:</code> with the block <code>n = n + 1</code>. Why does the list <code>nums</code> hold the same numbers afterwards?</p><details><summary>show answer</summary><p>The assignment moves the loop name <code>n</code> to a new number each turn. It does nothing to the list, which still points at the old numbers. Build a new list, or assign to a place such as <code>nums[0]</code>.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Writing <code>backup = items</code> to keep the old state of a list. That is a second name, not a second list, so the backup changes with the original. Write <code>backup = items.copy()</code>.</li><li>Expecting <code>.copy()</code> to copy lists that sit inside a list. It copies one level; the inner lists are shared. Copy each inner list too when they must be apart.</li><li>Assigning to the loop name to change a list. <code>n = n * 2</code> moves the name and the list stays as it was. Append the new values to a new list.</li><li>Comparing values with <code>is</code>. It asks about the object, not the content, and for numbers and strings the answer depends on how Python stored them. Use <code>==</code>.</li><li>Thinking a string method changes the string. <code>word.upper()</code> alone makes a new string and drops it. Keep the result: <code>word = word.upper()</code>.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A name points at an object. Assignment moves a name and never copies the object.</li><li>Lists and dictionaries can be changed in place, and a change shows through every name that points at them. Numbers and strings cannot be changed at all.</li><li>For every line, ask: does it move a name, or change an object?</li><li><code>.copy()</code> gives a second list or dictionary, one level deep.</li><li><code>==</code> compares content; <code>is</code> asks whether it is the same object.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: comprehensions, which build a new list from an old one in a single line, the repair you made by hand in step 4.</p><button class="finish" data-id="mutable-and-names" data-after="dictionaries"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

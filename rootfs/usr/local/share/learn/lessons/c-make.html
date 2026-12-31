@@ -2,27 +2,27 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>make: build only what changed</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 25 min</p><h1>make: build only what changed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which gcc flag stops after the preprocessor? <span class="from">· Preprocess, compile, link: one program</span></p><details><summary>show answer</summary><p><code>-E</code></p></details></div><div class="quiz"><p>What are the empty bytes between fields called? <span class="from">· Structs: your own types, fields side by side</span></p><details><summary>show answer</summary><p>Padding.</p></details></div><div class="quiz"><p>Which part of each card holds the book&#x27;s title? <span class="from">· Project: a shelf page by hand</span></p><details><summary>show answer</summary><p>the h2</p></details></div><h2 id="idea">idea</h2>
-<p>A Makefile is a list of rules. Each rule has three parts:</p>
+<main><article><p class="label">programming · 25 min</p><h1>make: build only what changed</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On an x86-64 Linux PC, a C function <code>int add(int a, int b)</code> is called. Where does the processor find <code>a</code> and <code>b</code>, and where does the caller find the result? <span class="from">· What the processor is told: a look at assembly</span></p><details><summary>show answer</summary><p><code>a</code> is in the register <code>edi</code> and <code>b</code> in <code>esi</code>, the lower halves of the first two argument registers <code>rdi</code> and <code>rsi</code>. The result comes back in <code>eax</code>, the lower half of <code>rax</code>. This is an agreement every program keeps, so code from different files and compilers can call each other.</p></details></div><div class="quiz"><p>Which sign gives the address of shelf[2]? <span class="from">· Project: the shelf in C</span></p><details><summary>show answer</summary><p>&amp;</p></details></div><div class="quiz"><p>Which function holds a value between a minimum and a maximum? <span class="from">· Type that grows, rules that nest</span></p><details><summary>show answer</summary><p><code>clamp()</code></p></details></div><h2 id="idea">idea</h2>
+<p>A program of three files can be built with one long gcc line that compiles everything every time. A program of three hundred cannot: the build would take minutes after a one-line change. The last lessons showed the way out. Each <code>.c</code> file becomes its own object file, so only the files that changed need compiling again, and then one link. The problem is knowing which ones those are. A header that changed touches every file that includes it, and nobody keeps that in their head.</p>
+<p><code>make</code> keeps it in a file. A Makefile is a list of rules, and each rule has three parts:</p>
 <figure class="code"><figcaption>text</figcaption><pre>target: prerequisites
 	recipe</pre></figure>
-<p class="term"><dfn>target</dfn> the file a rule makes, named before its colon.</p>
-<p class="term"><dfn>prerequisite</dfn> a file a target is made from. When it changes, the target is made again.</p>
-<p class="term"><dfn>recipe</dfn> the commands under a rule that make its target. Each line starts with a Tab.</p>
-<p><code>make</code> starts at the first target, here <code>main</code>. main needs main.o and score.o; each of those needs its .c file and score.h. make walks down to the files you wrote, then works its way back up.</p>
-<p>At each rule it compares times. Every file keeps the time its contents last changed, its mtime. A target that is missing, or older than one of its prerequisites, is made again; the rest is skipped. make never reads your code: it only compares those times.</p>
-<p class="term"><dfn>mtime</dfn> the time a file&#x27;s contents last changed. make compares these.</p>
-<p>So change score.c, and make runs two lines: score.o, then main. main.o stays. Change score.h, and both objects are made again, as both files include it. Change nothing, and make says <code>make: &#x27;main&#x27; is up to date.</code></p>
-<p><code>CC = gcc</code> sets a make variable, and <code>$(CC)</code> puts its value in. <code>CFLAGS</code> holds the track&#x27;s flags once, for every line.</p>
-<p>make also knows by itself how to turn a .c into a .o, using your <code>CC</code> and <code>CFLAGS</code>. So <code>make streak</code> builds <code>streak</code> from <code>streak.c</code> with no rule at all.</p>
+<p class="term"><dfn>target</dfn> the file a rule makes, named before the colon.</p>
+<p class="term"><dfn>prerequisite</dfn> a file the target is made from, named after the colon. A rule may list several.</p>
+<p class="term"><dfn>recipe</dfn> the commands under a rule that make its target. Each recipe line starts with a Tab.</p>
+<p>The rules do not say what to do in which order. They say what depends on what, and <code>make</code> works the order out. It starts at the first target in the file. Before it decides anything about a target, it brings each of that target&#x27;s prerequisites up to date in the same way. Then it asks one question: is the target missing, or older than any of its prerequisites? If so, it runs the recipe. If not, it skips it.</p>
+<p class="term"><dfn>mtime</dfn> the time a file&#x27;s contents last changed, kept by the file system for every file. It is the date <code>ls -l</code> shows.</p>
+<p>Older and newer mean the mtime. <code>make</code> never reads your code and does not know what a compiler is. It compares times and runs commands. Change nothing, and it answers <code>make: &#x27;main&#x27; is up to date.</code></p>
+<p><code>CC = gcc</code> sets a make variable and <code>$(CC)</code> puts its value in. <code>CFLAGS</code> holds the flags once for every rule, and <code>+=</code> adds to a variable that is already set.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/c</code>, next to score.h, score.c and main.c from the last lesson, start clean, then open a new Makefile:</p>
+<p>In <code>~/code/c</code>, beside <code>score.h</code>, <code>score.c</code> and <code>main.c</code>, remove the old builds first: some were made with other flags. Then open a new file named <code>Makefile</code>:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/c
-rm -f main *.o
+rm -f main main2 *.o
 nvim Makefile</pre></figure>
-<p>Type this. Each recipe line starts with one press of Tab, not spaces.</p>
+<p>Type this. Each recipe line starts with one press of Tab, not with spaces.</p>
 <figure class="code"><figcaption>text</figcaption><pre>CC = gcc
-CFLAGS = -std=c23 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all
+CFLAGS = -std=c23 -Wall -Wextra -Werror -g
+CFLAGS += -fsanitize=address,undefined -fno-sanitize-recover=all
 
 main: main.o score.o
 	$(CC) $(CFLAGS) -o main main.o score.o
@@ -32,7 +32,7 @@ main.o: main.c score.h
 
 score.o: score.c score.h
 	$(CC) $(CFLAGS) -c score.c</pre></figure>
-<p>Save, then run <code>make</code> twice, then touch score.c and run it again. <code>touch</code> sets a file&#x27;s mtime to now, as a save does.</p>
+<p>The two <code>CFLAGS</code> lines together are your gcc line. Save, then run <code>make</code> twice. <code>touch</code> sets a file&#x27;s mtime to now, as saving it would:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>make
 make
 touch score.c
@@ -46,31 +46,77 @@ gcc -std=c23 ... -c score.c
 gcc -std=c23 ... -o main main.o score.o
 average 1210
 best 1230</pre></figure>
-<p>make prints each gcc line in full; they are shortened here.</p>
+<p><code>make</code> prints each command in full before running it; the flags are shortened to <code>...</code> here.</p>
+<p>The first <code>make</code> found nothing built, so it ran all three recipes, the two objects before the link that needs them. The second compared times, found every target newer than its prerequisites, and ran nothing. After the <code>touch</code>, <code>score.c</code> was newer than <code>score.o</code>, so that object was made again. That made <code>score.o</code> newer than <code>main</code>, so the link ran too. <code>main.o</code> was left alone: neither <code>main.c</code> nor <code>score.h</code> had changed.</p>
+<p>Now the case that surprises. Change a flag and build:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>nvim Makefile
+make</pre></figure>
+<p>Add <code> -O1</code> to the end of the first <code>CFLAGS</code> line, save and run <code>make</code>:</p>
+<figure class="code"><figcaption>output</figcaption><pre>make: &#x27;main&#x27; is up to date.</pre></figure>
+<p>The flags changed, so every object should be built again, and <code>make</code> did nothing. It compared times of the files it was told about: <code>main.c</code>, <code>score.c</code>, <code>score.h</code> and the objects. The Makefile is not among them, and no time changed. Take <code> -O1</code> out again.</p>
+<h2 id="deeper">deeper</h2>
+<p>The rules of the example draw this picture, and <code>make</code> walks it from the top down to your files and builds on the way back up:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>                  main                 the link line
+                 /    \
+            main.o    score.o          the two -c lines
+            /    \    /     \
+      main.c    score.h    score.c     written by you</pre></figure>
+<p>Every line between two names is one prerequisite. A changed file makes everything above it stale, and nothing else. <code>score.h</code> sits under both objects, so <code>touch score.h</code> rebuilds both and links: three commands. <code>make -n</code> prints the commands <code>make</code> would run and runs none of them, which lets you ask the question without building.</p>
+<p>The picture is also the limit of <code>make</code>. It knows only the lines you drew. Leave <code>score.h</code> out of a rule, and a change to the struct in the header leaves an old object in place; the program links and misbehaves. The flag change in the example is the same gap: nothing in the picture stands for &quot;the flags&quot;. <code>make</code> is exact about times and blind to everything else.</p>
+<p>A recipe line is run by a shell, and <code>make</code> reads its exit code, the same number <code>$?</code> shows. Anything but 0 stops the build at once, with a line such as <code>make: *** [Makefile:12: score.o] Error 1</code>. So a failed compile never leads to a link of old parts.</p>
+<p>Two shortcuts are worth reading, because most Makefiles use them. <code>make</code> has rules built in: it knows how to make <code>x.o</code> from <code>x.c</code>, and a program <code>x</code> from <code>x.c</code>, with your <code>CC</code> and <code>CFLAGS</code>. So <code>make streak</code> builds <code>streak</code> from <code>streak.c</code> with no rule written, which the next lessons use. And one pattern rule can stand for many: <code>%.o: %.c score.h</code> with the recipe <code>$(CC) $(CFLAGS) -c $&lt;</code> makes any object from its <code>.c</code> file. <code>%</code> matches the name, and <code>$&lt;</code> is the first prerequisite.</p>
+<p>Because the picture says which targets do not depend on each other, <code>make -j4</code> can run four recipes at the same time, one on each of four processor cores.</p>
 <h2 id="exercise">exercise</h2>
-<p>Below the three rules, add two targets that name no file: <code>clean</code> removes main and every .o, and <code>run</code> needs main and runs it. Keep main&#x27;s rule first, as make starts there. List both after <code>.PHONY:</code> on a line of its own, so a file called clean can never stop them. Then run <code>make clean</code>, then <code>make -s run</code>; <code>-s</code> stops make printing each command. You should see:</p>
+<p>Work in <code>~/code/c</code> with the Makefile of the example.</p>
+<ol><li>Predict first: after <code>touch main.c</code>, which commands will <code>make</code> run? After <code>touch score.h</code>? Check each guess with <code>make -n</code>, then run <code>make</code> to bring everything up to date.</li><li>Below the three rules, add two targets that name no file. <code>clean</code> removes <code>main</code> and every <code>.o</code>. <code>run</code> needs <code>main</code> and runs it. Keep <code>main</code>&#x27;s rule first, because <code>make</code> starts there. Run <code>make clean</code>, then <code>make -s run</code>; <code>-s</code> stops <code>make</code> printing each command. You should see:</li></ol>
 <figure class="code"><figcaption>text</figcaption><pre>average 1210
 best 1230</pre></figure>
-<p>Then predict: if you delete the recipe lines under main.o and score.o but keep both rule lines, what will <code>make clean</code> and <code>make</code> print?</p>
-<details class="hint"><summary>show hint</summary><pre>clean&#x27;s recipe is `rm -f main *.o`. run&#x27;s prerequisite is main, its recipe `./main`. The last line is `.PHONY: clean run`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Add at the end of the Makefile (each recipe line starts with a Tab):
+<ol start="3"><li>Predict, then try: run <code>touch clean</code>, which makes an empty file with that name, and then <code>make clean</code>. What does <code>make</code> say, and why? Then add the line <code>.PHONY: clean run</code> at the end of the Makefile and run <code>make clean</code> again. Remove the file with <code>rm clean</code>.</li><li>Change one thing and predict again: delete the two recipe lines under <code>main.o</code> and <code>score.o</code>, but keep both rule lines. What will <code>make clean</code> and then <code>make</code> print? Put the recipes back afterwards, or leave them out: both work.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>clean&#x27;s recipe is `rm -f main *.o`. run&#x27;s prerequisite is main, and its recipe is `./main`. For step 3, ask make&#x27;s one question about a target named clean that has no prerequisites: is the file missing?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. After touch main.c: the -c line for main.c, then the link. After
+   touch score.h: both -c lines, then the link, because both objects
+   list score.h as a prerequisite.
 
-clean:
-	rm -f main *.o
+2. Add at the end of the Makefile (each recipe line starts with a Tab):
 
-run: main
-	./main
+   clean:
+   	rm -f main *.o
 
-.PHONY: clean run
+   run: main
+   	./main
 
-Without the two recipes, make uses its own rule for .o files: it prints gcc, your flags, then -c -o main.o main.c, the same for score.o, then your link line. The rule lines still list score.h, so a change there still rebuilds both.</pre></details>
+   make clean prints rm -f main *.o. make -s run builds what is
+   missing without printing it, then prints the two lines.
+
+3. make: &#x27;clean&#x27; is up to date.
+   make treats clean as a file to be made. The file exists and the
+   rule lists no prerequisite that could be newer, so there is
+   nothing to do, and rm never runs. .PHONY tells make that these
+   targets are not files: their recipes run every time they are
+   asked for.
+
+4. make clean prints rm -f main *.o. make then prints
+
+   gcc -std=c23 ...   -c -o main.o main.c
+   gcc -std=c23 ...   -c -o score.o score.c
+   gcc -std=c23 ... -o main main.o score.o
+
+   A rule with no recipe still states its prerequisites. For the
+   command, make falls back on its built-in rule for making a .o
+   from a .c, with your CC and CFLAGS. score.h still stands in both
+   rule lines, so a change to it still rebuilds both.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What is a file&#x27;s last-change time called, the one make compares?</p><details><summary>show answer</summary><p>Its mtime.</p></details></div>
-<div class="quiz"><p>Which key starts every recipe line?</p><details><summary>show answer</summary><p>Tab</p></details></div>
-<div class="quiz"><p>Which special target lists targets that name no file?</p><details><summary>show answer</summary><p><code>.PHONY</code></p></details></div>
+<div class="quiz"><p>How does <code>make</code> decide whether a target must be built again?</p><details><summary>show answer</summary><p>It compares modification times. A target is rebuilt when its file is missing or older than any of its prerequisites, after those prerequisites have been brought up to date themselves. It never looks inside the files.</p></details></div>
+<div class="quiz"><p>A Makefile builds main from main.o and score.o, and both objects list score.h as a prerequisite. You save a change to score.h and run <code>make</code>. Which commands run, and why?</p><details><summary>show answer</summary><p>Both compile commands and then the link. score.h is now newer than both objects, so both are stale; the fresh objects are then newer than main, so main is linked again.</p></details></div>
+<div class="quiz"><p>You change the compiler flags in a Makefile&#x27;s <code>CFLAGS</code> line and run <code>make</code>. It says the program is up to date. Why, and what do you do?</p><details><summary>show answer</summary><p>make compares the times of the targets with the prerequisites listed in the rules. The flags are not a file in any rule, and no listed file changed. Remove the old objects, usually with <code>make clean</code>, and build again.</p></details></div>
+<div class="quiz"><p>A Makefile has a <code>clean</code> rule with no prerequisites. Somebody creates a file named <code>clean</code> in the folder, and now <code>make clean</code> says it is up to date. What rule of make explains this, and what is the fix?</p><details><summary>show answer</summary><p>make treats every target as a file: one that exists and has no newer prerequisite needs no work, so the recipe is skipped. Listing the target after <code>.PHONY:</code> tells make it is not a file, and its recipe runs every time.</p></details></div>
+<div class="quiz"><p>In a Makefile, why does a failed compile never end in a program linked from old object files?</p><details><summary>show answer</summary><p>make reads the exit code of every recipe line. A code other than 0 stops the build at once, before any target that depends on the failed one is made.</p></details></div>
+<div class="quiz"><p>A header is used by an object file but is missing from that object&#x27;s prerequisites in the Makefile. What goes wrong, and when?</p><details><summary>show answer</summary><p>Nothing at first. When the header changes, make does not rebuild that object, because no listed prerequisite is newer. The program links from one old and one new object that disagree, for example about the fields of a struct.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Spaces where the Tab goes. make stops with <code>missing separator</code>. This PC&#x27;s Neovim types spaces for Tab in most files but keeps a real Tab in a file named <code>Makefile</code>. Elsewhere, Ctrl+V then Tab puts in a real Tab.</li><li>Leaving a prerequisite out, such as score.h. Change it, and make calls a stale program up to date.</li><li>No <code>.PHONY</code>. Make a file named clean, and <code>make clean</code> says <code>&#x27;clean&#x27; is up to date</code>.</li><li>Old objects built with other flags. make compares times, not flags; run <code>make clean</code> after changing <code>CFLAGS</code>.</li></ul>
+<ul><li>Spaces where the Tab goes. <code>make</code> stops with <code>missing separator</code>. Neovim on this PC types spaces for Tab in most files but keeps a real Tab in a file named <code>Makefile</code>. Elsewhere, Ctrl+V then Tab puts a real one in.</li><li>Leaving a header out of the prerequisites. Change it, and <code>make</code> calls a stale object up to date. List every header a <code>.c</code> file includes.</li><li>Trusting old objects after changing <code>CFLAGS</code>. <code>make</code> compares times, not flags. Run <code>make clean</code>, then <code>make</code>.</li><li>No <code>.PHONY</code> line. A file that happens to be named <code>clean</code> or <code>run</code> then switches that target off.</li><li>Putting <code>clean</code> first in the Makefile. A plain <code>make</code> starts at the first target, so it would remove the build. Keep the program&#x27;s rule first.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A Makefile states what each file is made from; <code>make</code> works out the order and the commands to run.</li><li>A target is rebuilt when it is missing or older than a prerequisite. Only modification times are compared.</li><li><code>make</code> knows only what the rules list: a missing header or a changed flag goes unnoticed, and <code>make clean</code> is the reset.</li><li>Targets that are commands, not files, belong after <code>.PHONY:</code>.</li><li><code>make name</code> builds <code>name</code> from <code>name.c</code> with your <code>CC</code> and <code>CFLAGS</code>, even with no rule for it.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, gdb: stop a running program at a line and look at its variables.</p><button class="finish" data-id="c-make" data-after="c-compile-link"><kbd>enter</kbd>finish</button></article></main>
+<p>Next, gdb: stop a running program at any line and look at its variables and its stack.</p><button class="finish" data-id="c-make" data-after="c-assembly"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

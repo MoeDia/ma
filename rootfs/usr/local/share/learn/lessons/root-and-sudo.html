@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Root, and borrowing its rights with sudo</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 26 min</p><h1>Root, and borrowing its rights with sudo</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On Linux a file has the bits rw-r----- and belongs to the user you and the group audio. A process runs as another user who is a member of audio. May it read the file? May it write it? <span class="from">· Who may read, write and run</span></p><details><summary>show answer</summary><p>It may read and not write. It is not the owner, but one of its groups is the file&#x27;s group, so the group&#x27;s bits r-- decide.</p></details></div><div class="quiz"><p>Which key pastes the text you just cut? <span class="from">· Move around the line you type</span></p><details><summary>show answer</summary><p>Ctrl+Y</p></details></div><div class="quiz"><p>What does Super+Shift+C do to your open windows? <span class="from">· Ways to leave the desktop</span></p><details><summary>show answer</summary><p>Nothing: it only reloads the Sway config, and every window stays.</p></details></div><h2 id="idea">idea</h2>
+<p>The nine bits protect the system from you: <code>/etc</code> and <code>/usr</code> belong to another user, and you may only read them. But somebody has to install a package, edit a file in <code>/etc</code> or restart the network&#x27;s service. The problem is how to allow those few jobs without leaving the whole system open the rest of the time.</p>
+<p class="term"><dfn>root</dfn> the user with UID 0, the administrator. The kernel skips the permission check for a process that runs as UID 0: it may read, change or remove any file, and stop any process.</p>
+<p>Root owns the system&#x27;s files, and runit and most services run as root. All of your work could be done as root too. It is not, for one reason: every program you start runs with exactly your rights. As root, a slip in an <code>rm</code> line, a careless script or a faulty program could remove any file on the PC. As yourself, the same mistake stops where your rights stop, at your own files.</p>
+<p>So daily work is done as you, and root&#x27;s rights are borrowed for one command at a time.</p>
+<p class="term"><dfn>sudo</dfn> a program that runs one command as root (or as another user), after it has checked a list of rules and asked for your own password. <code>sudo sv restart dhcpcd</code> runs <code>sv restart dhcpcd</code> as root.</p>
+<p class="term"><dfn>wheel</dfn> the group whose members may use sudo for any command on this PC. You were put in it at install; <code>id</code> shows it.</p>
+<p>The rules are text files that only root may read: <code>/etc/sudoers</code>, and the files in <code>/etc/sudoers.d</code>. This PC has two of its own there. One lets the group wheel run anything after a password. The other lets wheel run three commands with no password, <code>zzz</code> (sleep), <code>reboot</code> and <code>poweroff</code>, so that the power menu can work.</p>
+<p>sudo asks for your password, not root&#x27;s. It proves that the person at the keyboard is you, not somebody who found the terminal open. After a right answer sudo does not ask again in that terminal for five minutes.</p>
+<p>What needs root on this PC comes down to files you may not write: <code>xbps-install</code> writes into <code>/usr</code>, an editor saves into <code>/etc</code>, and <code>sv</code> reaches a system service through a folder only root may open.</p>
+<h2 id="example">example</h2>
+<p>Try three things as yourself. Each is refused by the bits.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat /etc/shadow
+echo test &gt; /etc/try.txt
+sv status dhcpcd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[bat error]: &#x27;/etc/shadow&#x27;: Permission denied (os error 13)
+bash: /etc/try.txt: Permission denied
+warning: dhcpcd: unable to open supervise/ok: access denied</pre></figure>
+<p><code>/etc/shadow</code> holds the scrambled passwords and has the bits <code>r--------</code> for root. <code>/etc</code> gives w to root only. The service&#x27;s control folder is <code>drwx------ root</code>.</p>
+<p>Now borrow root for one command. <code>sudo -k</code> first makes sudo forget that you typed your password lately, so that you see the question.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sudo -k
+whoami
+sudo whoami
+sudo sv status dhcpcd</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>you
+[sudo] password for you:
+root
+run: dhcpcd: (pid 701) 5410s</pre></figure>
+<p>Nothing shows while you type the password. The same program, <code>whoami</code>, gave two answers: the second one ran as UID 0. The fourth line did not ask again, and <code>sv</code> could open the folder. Your PID and seconds will differ.</p>
+<p>Read what you are allowed:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sudo -l</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>User you may run the following commands on yourpc:
+    (ALL : ALL) ALL
+    (root) NOPASSWD: /usr/bin/zzz, /usr/bin/reboot, /usr/bin/poweroff</pre></figure>
+<p>These are the last lines; <code>yourpc</code> stands for the PC&#x27;s name. The first rule reads: as any user and any group, any command. The second: as root, without a password, exactly these three programs.</p>
+<p>Last, the case that surprises. Run <code>sudo -k</code> again, then predict what this does:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>sudo echo test &gt; /etc/try.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>bash: /etc/try.txt: Permission denied</pre></figure>
+<p>No password was asked, because sudo never started. Look at who printed the error: bash. The shell sets up <code>&gt;</code> itself, before it starts the command, and the shell is you. Only the program named after <code>sudo</code> gets root&#x27;s rights; everything the shell does around it is done as you.</p>
+<h2 id="deeper">deeper</h2>
+<p>sudo is a file like any other, and you start it. How can it do what you may not?</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls -l /usr/bin/sudo</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.rwsr-xr-x 290k root 27 Apr 03:00 /usr/bin/sudo</pre></figure>
+<p>The size and date change with updates. Where the owner&#x27;s <code>x</code> should be there is an <code>s</code>. It is one more bit beside the nine, written as a 4 in front of the usual digits: 4755. When a file with this bit is started, the process does not run as the user who started it but as the file&#x27;s owner. The owner is root, so sudo runs as UID 0 from its first instruction. The kernel still records who started it.</p>
+<figure class="code"><figcaption>picture</figcaption><pre> you type:   sudo sv restart dhcpcd
+
+ bash   UID 1000
+  └─ sudo   UID 0, because of the s bit on a file owned by root
+      │  1. who started me?       UID 1000, groups: wheel ...
+      │  2. what do the rules say?   /etc/sudoers, /etc/sudoers.d
+      │  3. is it really them?    asks for your password
+      │  4. writes a line in the log
+      └─ sv restart dhcpcd   UID 0, a child of sudo</pre></figure>
+<p>Everything that guards the system here is in step 2 and step 3, inside one small program. That is why the rule files are readable by root alone and why a mistake in them is serious. The command that sudo starts is its child, so it gets UID 0 the way every child gets its parent&#x27;s UID.</p>
+<p>Each use is written down. On this PC the lines go to <code>/var/log/socklog/secure/current</code>, which you may read because you are in the group <code>socklog</code>: who, from which folder, as which user, which command.</p>
+<p><code>sudoedit /etc/FILE</code> is the safe way to change a file root owns. sudo copies the file to a temporary one that you own, starts your editor as you, and copies the result back as root when you save and quit. The editor, a large program, never runs as root.</p>
+<p>Where the simple story ends: root passes every check of the nine bits, yet it cannot change what is not stored, such as most files in <code>/proc</code>, and it cannot read a password back out of <code>/etc/shadow</code>, because only a scrambled form is kept. Some desktop jobs use a different gate, also a rule file in <code>/etc</code>: it is why you can eject a USB drive without a password.</p>
+<h2 id="exercise">exercise</h2>
+<p>You type your own password in this exercise. Nothing is changed.</p>
+<ol><li>Run <code>sudo -k</code>, then <code>sudo cat /etc/sudoers.d/10-wheel</code>. Read the rule. Then run <code>sudo cat /etc/sudoers.d/20-power</code> at once. Predict first: does it ask for the password again?</li><li>Change one thing: open a second terminal with <code>Super+Enter</code> and run <code>sudo whoami</code> there. Predict: does this one ask?</li><li>Read, do not run: in <code>sudo cat /etc/shadow &gt; ~/copy.txt</code>, which part runs as root and which as you? Would it work, and who would own <code>copy.txt</code>?</li><li>Run <code>type update</code>. It prints the function behind the monthly update. Say which of its lines run as root.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>sudo remembers a right password for five minutes, and it keeps one record for each terminal. For step 3 and step 4, find the single program that stands after the word sudo, with its arguments. All else belongs to your shell.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. sudo cat /etc/sudoers.d/10-wheel
+   [sudo] password for you:
+   %wheel ALL=(ALL:ALL) ALL
+
+   % marks a group. The rule reads: members of wheel, on any
+   PC, as any user and group, may run any command.
+
+   sudo cat /etc/sudoers.d/20-power
+   # power menu: these three, for wheel, without a password. ...
+   %wheel ALL=(root) NOPASSWD: /usr/bin/zzz, /usr/bin/reboot,
+   /usr/bin/poweroff
+
+   It does not ask again: less than five minutes have passed in
+   this terminal. (The rule is one line in the file.)
+
+2. It asks. sudo keeps a separate record for each terminal, so a
+   password typed in one window opens nothing in another.
+
+3. cat /etc/shadow runs as root and can read the file. The &gt; is
+   set up by bash, as you, and your home is yours to write, so it
+   works: copy.txt is yours and holds every scrambled password.
+   The line is a bad idea for that reason.
+
+4. update is: sudo sh -ec &#x27; ... &#x27; &amp;&amp; icons
+   sh is the program after sudo, and the whole quoted text is its
+   argument: every xbps line in the quotes runs as root. icons,
+   after the &amp;&amp;, is started by your shell and runs as you.</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>On Linux, what makes the user root different from every other user when a file is opened?</p><details><summary>show answer</summary><p>Root is UID 0, and the kernel skips the check of the permission bits for a process with UID 0. Any other user gets only what the owner, group or others bits allow.</p></details></div>
+<div class="quiz"><p>sudo is an ordinary program file that you start yourself. How can it then do things your user is not allowed to do?</p><details><summary>show answer</summary><p>The file belongs to root and has the s bit (set-user-ID). A process started from such a file runs as the file&#x27;s owner, so sudo runs as UID 0, checks its rules and your password, and starts the command as its child.</p></details></div>
+<div class="quiz"><p><code>sudo echo test &gt; /etc/try.txt</code> answers &quot;Permission denied&quot; without asking for a password. Why?</p><details><summary>show answer</summary><p>The shell opens the file for <code>&gt;</code> before it starts any program, and the shell runs as you, who may not write in /etc. sudo, and with it the password question, never starts.</p></details></div>
+<div class="quiz"><p>You are the only person who uses the PC. Why is it still a bad idea to do your daily work as root?</p><details><summary>show answer</summary><p>Every program you start gets your rights. As root, a mistyped rm, a faulty script or a program that was tricked could change or remove any file. As a normal user the same mistake can reach only your own files.</p></details></div>
+<div class="quiz"><p>On this PC <code>sudo poweroff</code> asks for no password, but <code>sudo xbps-install</code> does. Where is that decided?</p><details><summary>show answer</summary><p>In the rule files under /etc/sudoers.d. One rule lets the group wheel run anything after a password; another names zzz, reboot and poweroff with NOPASSWD, for the power menu.</p></details></div>
+<div class="quiz"><p>Why is <code>sudoedit /etc/fstab</code> safer than <code>sudo nvim /etc/fstab</code>?</p><details><summary>show answer</summary><p>With sudoedit the editor runs as you, on a temporary copy, and only the copying back is done as root. With <code>sudo nvim</code> the whole editor, with its plugins, runs as root.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Putting <code>sudo</code> in front of a command &quot;to be safe&quot;. Files it makes belong to root, also in your home, and later your own programs are refused there. Use sudo only when the job needs a file you may not write.</li><li>Pasting a <code>sudo</code> line from a web page without reading it. You hand a stranger&#x27;s command the whole system. Find the program after <code>sudo</code>, read its arguments, and read the manual page for any option you do not know.</li><li>Writing <code>sudo command &gt; /etc/file</code>. The shell opens the file as you and is refused. Use <code>sudoedit /etc/file</code> to change the file.</li><li>Opening a root shell with <code>sudo -i</code> and staying in it. Every later line runs as root with no question asked. Run single commands with sudo.</li><li>Typing root&#x27;s password, or thinking sudo is broken when nothing shows. sudo wants your own password, and it never shows what you type.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Root is UID 0: the kernel does not check the permission bits for it.</li><li>Daily work is done as you, so that a mistake stops at your own files.</li><li><code>sudo COMMAND</code> runs one command as root, if the rules in <code>/etc/sudoers.d</code> allow it and you give your own password.</li><li>Only the program after <code>sudo</code> gets root&#x27;s rights; redirects and the rest of the line belong to your shell.</li><li><code>sudo -l</code> lists what you may run; <code>sudoedit</code> changes a root-owned file with your editor running as you.</li></ul>
+<h2 id="next">next</h2>
+<p>Next you look under a file&#x27;s name: the same file can have two names, and <code>rm</code> removes only a name.</p><button class="finish" data-id="root-and-sudo" data-after="users-and-permissions"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

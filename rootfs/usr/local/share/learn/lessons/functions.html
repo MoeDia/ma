@@ -2,59 +2,134 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A function names a piece of work</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 12 min</p><h1>A function names a piece of work</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Where must a running total start, inside or before the loop? <span class="from">· Review: nothing new, all together</span></p><details><summary>show answer</summary><p>Before the loop.</p></details></div><div class="quiz"><p>What does <code>len([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])</code> give? <span class="from">· One name for many things</span></p><details><summary>show answer</summary><p>3</p></details></div><div class="quiz"><p>What does mitigations=off trade away? <span class="from">· Doors, and who may knock</span></p><details><summary>show answer</summary><p>Protections against attacks where one program reads another&#x27;s memory through the CPU, in exchange for speed.</p></details></div><h2 id="idea">idea</h2>
-<p>A function gives a few lines of work one name. You write it once, then run it as often as you like.</p>
-<p class="term"><dfn>function</dfn> a block of work with a name, written once with def and run each time it is called.</p>
-<p><code>def</code> starts it. Then the name, then empty brackets, then a colon, like <code>if</code> and <code>for</code>. The lines under it are indented: they are its block. Those lines print nothing yet. They teach Python a new word.</p>
-<p class="term"><dfn>call</dfn> the function&#x27;s name with brackets after it, tea(): it runs the function&#x27;s block, then goes on.</p>
-<p>Each call runs the whole block, top to bottom. Then Python goes back to the line after the call.</p>
-<p>Why bother? Change a line in one place, and every call changes. A name also says what the lines are for. Name a function after what it does: small letters, an underscore between words, such as <code>make_tea</code>.</p>
-<p><code>def</code> makes a function, then puts it in a variable with the function&#x27;s name. So <code>tea</code> is a name like any other; it just holds work, not a number. Python reads a file from the top, so the <code>def</code> must come before the first call.</p>
+<main><article><p class="label">programming · 22 min</p><h1>A function names a piece of work</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python program makes <code>total = 0</code> before a <code>for</code> loop and a line <code>print(total)</code> sits indented inside the loop, after the adding. The list has four numbers. How many lines are printed, and what do they show? <span class="from">· Review: nothing new, all together</span></p><details><summary>show answer</summary><p>Four lines, one for each turn, showing the total so far after each number. A line inside the block runs once a turn. To print only the final total, move the line back to the left edge, after the loop.</p></details></div><div class="quiz"><p>In Python, <code>years = {&quot;Kokoro&quot;: 1914}</code>. Why is <code>1914 in years</code> False? <span class="from">· A dictionary finds a value by its key</span></p><details><summary>show answer</summary><p><code>in</code> on a dictionary asks whether a key is there, and 1914 is a value. The keys are what the dictionary can find at once; to look for a value you loop over the pairs.</p></details></div><div class="quiz"><p>Two people commit exactly the same file with exactly the same message. Why do their two git commits still have different names? <span class="from">· A commit, one idea</span></p><details><summary>show answer</summary><p>A commit&#x27;s name is a hash of everything it holds: the files, the parent, the message, and also the author and the time. Their names and times differ, so the hashes differ.</p></details></div><h2 id="idea">idea</h2>
+<p>Your programs so far ran from the top line to the bottom, and every piece of work stood where it was needed. That breaks down as soon as the same work is needed in three places. You copy the lines, and now a change must be made three times, and the one copy you forget is a bug. A long file has a second problem: ten lines in a row do not say what they are for.</p>
+<p>You have been using the cure since the first lesson. <code>print</code>, <code>len</code>, <code>input</code> and <code>sorted</code> are pieces of work that somebody wrote once and gave a name. You run them by name and never see their lines. Python lets you add your own.</p>
+<p class="term"><dfn>function</dfn> a block of work with a name. It is written once, and runs each time it is called.</p>
+<p class="term"><dfn>def</dfn> the word that makes a function. <code>def tea():</code> is followed by an indented block, the body. Running the def line stores the body under the name tea. It does not run the body.</p>
+<p class="term"><dfn>call</dfn> the name of a function with round brackets after it: tea(). Python runs the body from its first line to its last, then goes on with what follows the call.</p>
+<p>The <code>def</code> line has the same shape as <code>if</code> and <code>for</code>: a colon at the end, and the block indented under it. But where <code>if</code> and <code>for</code> run their block at once, <code>def</code> only stores it. Nothing in the body happens until a call.</p>
+<p>Two things follow. A function must be defined before it is called, in time: Python runs a file from the top, and a name exists only after the line that makes it has run. And the brackets matter. <code>tea()</code> is a call. <code>tea</code> alone is the function itself, the same kind of value you handed over as <code>key=len</code>.</p>
+<p>Name a function after what it does, in small letters with underscores between the words: <code>make_tea</code>, <code>count_votes</code>. A good name lets the caller read the program without opening the body.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, write <code>kettle.py</code>: two lines of work, given one name, then done twice.</p>
+<p>In <code>~/code/python</code>, write <code>kettle.py</code>. Two lines of work get a name and are done twice. Guess the six lines of output, in order:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def tea():
     print(&quot;boil the water&quot;)
     print(&quot;pour&quot;)
 
+print(&quot;start&quot;)
 tea()
-tea()</pre></figure>
+tea()
+print(&quot;end&quot;)</pre></figure>
 <figure class="code"><figcaption>bash</figcaption><pre>python3 kettle.py</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>boil the water
+<figure class="code"><figcaption>output</figcaption><pre>start
+boil the water
 pour
 boil the water
-pour</pre></figure>
-<p>What does the name itself hold? Add <code>print(tea)</code> at the end: it prints <code>&lt;function tea at</code> and a memory address. That is the work itself, not yet run.</p>
+pour
+end</pre></figure>
+<p><code>start</code> comes first, though the two prints of the body stand above it in the file. Line 1 made the function and skipped its body. The first thing that printed was line 5. Each call then ran the whole body and came back.</p>
+<p>Now the case that surprises. Change the file to this, with a body that cannot work, and guess what happens:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def tea():
+    print(&quot;boil the water&quot;)
+    print(no_such_name)
+
+print(&quot;start&quot;)
+print(tea)
+tea
+print(&quot;end&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>start
+&lt;function tea at 0x7f52a1b2c3d0&gt;
+end</pre></figure>
+<p>No error, though the body uses a name that does not exist. A body is not run until a call, so Python never reached the bad line. <code>print(tea)</code> shows what the name holds: a function, and where it sits in memory, a number that differs on every run. The line with <code>tea</code> alone is the classic slip: it looks up the function and does nothing with it. No brackets, no call. Add <code>tea()</code> as a last line and the error appears at last: <code>NameError: name &#x27;no_such_name&#x27; is not defined</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>A call is a jump with a way back. Python notes the line it is on, goes to the first line of the body, runs to the end of the body, and returns to the noted place. Here is <code>kettle.py</code> with the order in which its lines run:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> line                               order in which it runs
+  1   def tea():                    1st  (stores the body, skips it)
+  2       print(&quot;boil the water&quot;)   3rd, and again 5th
+  3       print(&quot;pour&quot;)             4th, and again 6th
+  4
+  5   print(&quot;start&quot;)                2nd
+  6   tea()     --&gt; jumps to line 2, comes back      (first call)
+  7   tea()     --&gt; jumps to line 2, comes back      (second call)
+  8   print(&quot;end&quot;)                  7th</pre></figure>
+<p><code>def</code> is an assignment in other clothes. It builds a function object and points the name <code>tea</code> at it, exactly as <code>tea = 5</code> would point the name at a number. Everything from the lesson on names holds. <code>other = tea</code> makes a second name for the same function, and <code>other()</code> calls it. A second <code>def tea():</code> lower in the file moves the name to a new function, and the old body is gone.</p>
+<p>This also settles what &quot;before&quot; means. A body may call a function that is defined further down the file:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> def breakfast():
+     tea()            &lt;-- looked up only when breakfast() runs
+     print(&quot;eat&quot;)
+
+ def tea():
+     print(&quot;pour&quot;)
+
+ breakfast()          &lt;-- by now both names exist</pre></figure>
+<p>The name <code>tea</code> inside <code>breakfast</code> is looked up when that line runs, not when it is read. By the time of the call on the last line, both <code>def</code> lines have run. Move <code>breakfast()</code> up between the two <code>def</code> blocks and it stops with a NameError, because <code>tea</code> is not made yet at that moment.</p>
+<p>Python does check one thing in advance: the shape. Before it runs any line, it reads the whole file, and a missing colon or a <code>def</code> with no indented body stops everything with a SyntaxError or an IndentationError. A wrong name is not a matter of shape, so it is found only when its line runs.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess the order. A file has these four lines. Which two lines does it print, top one first?</p>
+<p>Work in <code>~/code/python</code>. Step 1 is about a file with these four lines:</p>
 <figure class="code"><figcaption>text</figcaption><pre>def a():
     print(&quot;one&quot;)
 print(&quot;two&quot;)
 a()</pre></figure>
-<p>Then write <code>welcome.py</code> in <code>~/code/python</code>. Define a function <code>greet</code>. Its block prints <code>Welcome</code>, then <code>Have a good day</code>. Below it, at the left edge, call <code>greet()</code> on three lines. Run it and count the lines: six?</p>
-<p>Last, find the bug. In nvim, move the first <code>greet()</code> line to the very top of the file, above the <code>def</code> (<code>dd</code> cuts a line, <code>gg</code> goes to the top, <code>P</code> puts the line above the cursor). Save, run it, and read the last line of the error. Why does Python not know <code>greet</code> yet? Move the line back.</p>
-<details class="hint"><summary>show hint</summary><pre>Python reads from the top. A def line only teaches a name; the block runs at the call.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The four lines print two, then one: the def only teaches a(), and a() runs after print(&quot;two&quot;).
+<ol><li>Predict first: which two lines does that file print, top one first?</li><li>Write <code>welcome.py</code>. Define a function <code>greet</code> whose body prints <code>Welcome</code>, then <code>Have a good day</code>. Below it, at the left edge, call it on three lines. Predict the number of lines, then run it.</li><li>Change one thing: the second line should say <code>Enjoy your stay</code>. In how many places do you edit? Run it.</li><li>Predict, then try: move the first <code>greet()</code> line to the very top of the file, above the <code>def</code> (in nvim, <code>dd</code> cuts a line, <code>gg</code> goes to the top, <code>P</code> puts the line above the cursor). What is the last line of the error, and why? Move the line back.</li><li>Predict whether this works: at the top of the file, above <code>greet</code>, add a function <code>day</code> whose body calls <code>greet()</code>, prints <code>work</code>, and calls <code>greet()</code> again. Replace the three calls at the bottom with one <code>day()</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A def line only stores the body. Ask of every line: has the line
+that makes this name already run at this moment? For step 5, the
+moment that counts is when day() is called, not where day is written.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. two, then one. The def stores the body of a. The first line
+   that prints is print(&quot;two&quot;); then a() runs the body.
 
-welcome.py:
+2. welcome.py:
 
-def greet():
-    print(&quot;Welcome&quot;)
-    print(&quot;Have a good day&quot;)
+   def greet():
+       print(&quot;Welcome&quot;)
+       print(&quot;Have a good day&quot;)
 
-greet()
-greet()
-greet()
+   greet()
+   greet()
+   greet()
 
-It prints six lines. Change the text in one place and all three change.
+   It prints six lines: the two lines, three times.
 
-With a call above the def, Python stops with NameError: name &#x27;greet&#x27; is not defined. On that line, the def has not been read yet.</pre></details>
+3. One place, the second print in the body. All three calls change,
+   because all three run the same body.
+
+4. NameError: name &#x27;greet&#x27; is not defined
+   Python runs the file from the top. On line 1 the def below has
+   not run yet, so the name does not exist at that moment.
+
+5. It works:
+
+   def day():
+       greet()
+       print(&quot;work&quot;)
+       greet()
+
+   def greet():
+       print(&quot;Welcome&quot;)
+       print(&quot;Enjoy your stay&quot;)
+
+   day()
+
+   Welcome
+   Enjoy your stay
+   work
+   Welcome
+   Enjoy your stay
+
+   greet is written below day, but the name is looked up when the
+   line inside day runs. That happens during day(), on the last
+   line, when both def lines have already run.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word starts a function?</p><details><summary>show answer</summary><p><code>def</code></p></details></div>
-<div class="quiz"><p>A file has one def with two prints, and three calls. How many lines does it print?</p><details><summary>show answer</summary><p>6</p></details></div>
-<div class="quiz"><p>What do you type to call a function named <code>tea</code>?</p><details><summary>show answer</summary><p><code>tea()</code></p></details></div>
+<div class="quiz"><p>A Python file starts with <code>def tea():</code> and a body of two print lines, followed by <code>print(&quot;start&quot;)</code>. Nothing else. What does it print, and why?</p><details><summary>show answer</summary><p>Only start. A <code>def</code> line stores its body under the name and does not run it. The body runs only when the function is called with <code>tea()</code>, and this file never calls it.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between writing <code>tea</code> and <code>tea()</code> on a line, for a function named tea?</p><details><summary>show answer</summary><p><code>tea()</code> calls the function: its body runs. <code>tea</code> alone only names the function object; nothing runs and nothing is shown. The brackets are what make a call.</p></details></div>
+<div class="quiz"><p>A Python function&#x27;s body contains a misspelled variable name. The file runs without any error. How is that possible?</p><details><summary>show answer</summary><p>The function was never called. A wrong name is found only when its line runs, and a body runs only during a call. Python checks in advance only the shape of the code, such as colons and indents.</p></details></div>
+<div class="quiz"><p>In a Python file, function <code>a</code> is defined first and its body calls function <code>b</code>, which is defined below it. The call <code>a()</code> is the last line of the file. Does it work, and why?</p><details><summary>show answer</summary><p>Yes. The name <code>b</code> is looked up when the line inside <code>a</code> runs, which is during the call on the last line. By then both <code>def</code> lines have run, so both names exist. Only the call must come after both.</p></details></div>
+<div class="quiz"><p>Why is it better to put five lines that are needed in three places of a Python program into a function, instead of copying them?</p><details><summary>show answer</summary><p>The work then exists once. A change or a repair is made in one place and every call gets it, where three copies can drift apart. The name also tells the reader what the lines are for.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting the brackets. <code>tea</code> alone names the work but runs nothing; write <code>tea()</code>.</li><li>Calling a function above its <code>def</code> line. Python stops with a NameError; put the <code>def</code> first.</li><li>Forgetting the colon after <code>def tea()</code>, or the indent under it.</li></ul>
+<ul><li>Forgetting the brackets. <code>tea</code> alone looks up the function and runs nothing, with no error to tell you. Write <code>tea()</code>.</li><li>Calling a function on a line that runs before its <code>def</code> line. The name does not exist yet, and Python stops with a NameError. Put the <code>def</code> blocks at the top and the calls below.</li><li>Expecting a <code>def</code> to do the work. It only stores it. If a program prints nothing, check that something calls the function.</li><li>Forgetting the colon after <code>def tea()</code>, or the indent under it. Python reads the whole file first and stops with a SyntaxError or an IndentationError before it runs a single line.</li><li>Using one name for two functions. The second <code>def</code> moves the name, and the first body can no longer be reached.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A function is a block of work stored under a name; <code>def</code> stores it, and a call with <code>()</code> runs it.</li><li>A call jumps into the body, runs it to the end, and comes back to where the call was.</li><li><code>def</code> is an assignment: the name points at a function object, and a name must be made, in time, before it is used.</li><li>A body is run, and its names are looked up, only during a call.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, arguments, so one function can greet Aiko, then Ren.</p><button class="finish" data-id="functions" data-after="review-1"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: arguments, which let a call hand values into the body, so that one function can do its work on different things.</p><button class="finish" data-id="functions" data-after="review-1"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

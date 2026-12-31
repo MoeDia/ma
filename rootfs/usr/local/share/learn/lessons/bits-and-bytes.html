@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Everything is numbers: bits, bytes and hex</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">linux and this system · 24 min</p><h1>Everything is numbers: bits, bytes and hex</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A PC is switched off and on again. A saved file is still there, but the text typed into a program and never saved is gone. Why? <span class="from">· Inside the box: processor, memory, disk</span></p><details><summary>show answer</summary><p>The saved file was on the disk, which keeps its contents without power. The unsaved text was only in memory, which holds data only while the power is on.</p></details></div><div class="quiz"><p>Which two characters name the folder above? <span class="from">· Paths name places</span></p><details><summary>show answer</summary><p>..</p></details></div><div class="quiz"><p>This course asks you to predict what a key or command will do before you try it. What does the guess add, when the screen shows the result anyway? <span class="from">· How to use this course</span></p><details><summary>show answer</summary><p>A guess is a claim about how the thing works, so the result tests your picture of it. A wrong guess that is corrected shows exactly what was missing, and that correction is remembered better than a fact only read.</p></details></div><h2 id="idea">idea</h2>
+<p>Memory and the disk hold electric charges, and a charge is either there or not. So whatever this PC stores, a word, a song, a program, must be built from things that have only two states. The problem is how to store anything useful with so little.</p>
+<p class="term"><dfn>bit</dfn> the smallest piece of data: one thing with two possible states, written 0 and 1.</p>
+<p>One bit can only say yes or no. Two bits have four patterns: 00, 01, 10, 11. Every added bit doubles the count.</p>
+<p class="term"><dfn>byte</dfn> eight bits taken together. Eight bits have 256 patterns, so one byte holds one number from 0 to 255. Memory, disks and files are counted in bytes.</p>
+<p class="term"><dfn>binary</dfn> counting with two digits. Each place is worth twice the place to its right: 1, 2, 4, 8, 16 and so on, where the decimal places are worth 1, 10, 100.</p>
+<p>So the byte <code>01001011</code> means 64 + 8 + 2 + 1, which is 75. Eight digits for one small number is hard to read, and decimal hides the bits. A third way of writing sits between them.</p>
+<p class="term"><dfn>hexadecimal</dfn> counting with sixteen digits: 0 to 9, then a, b, c, d, e, f for ten to fifteen. Called hex for short. One hex digit is exactly four bits, so one byte is always two hex digits, from 00 to ff. A hex number is often marked with <code>0x</code> in front.</p>
+<p>75 in hex is <code>4b</code>: 4 sixteens and 11 ones. Tools that show raw bytes use hex for that reason: two digits, one byte, every time.</p>
+<p>A file is a row of bytes and nothing more. Its size is the count of them.</p>
+<p>Large counts get short names, and there are two sets of them. KB, MB, GB and TB step by 1000. KiB, MiB, GiB and TiB step by 1024, which is 2 multiplied by itself ten times. The two sets are close, and they drift apart as the numbers grow: 1 GB is 1,000,000,000 bytes, 1 GiB is 1,073,741,824. Tools do not agree on which they print. <code>free -h</code> writes <code>Gi</code> and means GiB. <code>lsblk</code> writes <code>G</code> and means GiB too. <code>ls -l</code> on this PC writes <code>M</code> and means MB.</p>
+<h2 id="example">example</h2>
+<p>Make a small file and look at its bytes. <code>od</code> dumps a file byte by byte. <code>-t u1</code> shows each byte as a decimal number, <code>-t x1</code> as hex, and <code>-A d</code> counts the position on the left in decimal.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/bytes
+cd ~/bytes
+echo Kyoto &gt; city.txt
+ls -l city.txt
+od -A d -t u1 city.txt
+od -A d -t x1 city.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.rw-r--r-- 6 you 31 Dec 07:59 city.txt
+0000000  75 121 111 116 111  10
+0000006
+0000000 4b 79 6f 74 6f 0a
+0000006</pre></figure>
+<p><code>ls -l</code> prints the size after the first block of letters: 6. Your date differs. Both dumps show the same six bytes. The left column is the position of the first byte of the line, counted from 0; the last line is the position after the end, which is the size. <code>4b</code> and 75 are one byte written two ways. Five letters made five bytes, and the sixth, <code>0a</code> or 10, marks the end of the line. The next lesson says which number stands for which letter.</p>
+<p>bash can convert for you. Inside <code>$(( ))</code> it does arithmetic; a number that starts with <code>0x</code> is read as hex, and one that starts with <code>2#</code> as binary. <code>printf &#x27;%x\n&#x27;</code> prints a number in hex.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo $((0x4b))
+echo $((2#01001011))
+printf &#x27;%x\n&#x27; 75</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>75
+75
+4b</pre></figure>
+<p>Now the case that surprises. The disk of this PC is sold as 1 TB, and <code>lsblk</code> showed it as <code>931.5G</code>. A program shows the same kind of gap. Ask <code>ls</code> for one size three ways: plain, with <code>-b</code> for steps of 1024, with <code>-B</code> for bytes.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls -l /usr/bin/rg
+ls -lb /usr/bin/rg
+ls -lB /usr/bin/rg
+echo $((1000**4 / 1024**3))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>.rwxr-xr-x 5.4M root 25 Nov 16:07 /usr/bin/rg
+.rwxr-xr-x 5.1Mi root 25 Nov 16:07 /usr/bin/rg
+.rwxr-xr-x 5,355,936 root 25 Nov 16:07 /usr/bin/rg
+931</pre></figure>
+<p>Nothing is missing. 5,355,936 bytes is 5.4 when you divide by 1000 twice and 5.1 when you divide by 1024 twice. In the last line <code>**</code> means &quot;to the power of&quot;: 1 TB is 1000 to the power of 4 bytes, and divided into GiB that is 931. The maker counted in steps of 1000, <code>lsblk</code> in steps of 1024. The size of <code>rg</code> changes with updates.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is one byte, with the worth of each place:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> worth    128   64   32   16    8    4    2    1
+ bit        0    1    0    0    1    0    1    1
+                64             + 8       + 2  + 1   = 75
+
+ halves   [ 0    1    0    0 ] [ 1    0    1    1 ]
+                  4                    b            = 0x4b</pre></figure>
+<p>Cut the byte in two halves of four bits and each half is one hex digit. That is all hex is: a short way to read bits.</p>
+<p>A byte stops at 255. Larger numbers take more bytes side by side: two bytes give 65,536 patterns, four give about 4,295 million, eight give more than anyone can count to. This PC&#x27;s processor is called 64-bit because it works on eight bytes in one step.</p>
+<p>You have already met a number that lives in one byte: the exit code of a command. That is why exit codes run from 0 to 255. A program that tries to end with code 256 leaves 0, because 256 is a 1 followed by eight 0 bits, and only the last eight bits fit.</p>
+<p>A byte has no meaning of its own. The byte 75 can be the number 75, the letter K, a shade of red in a picture, or part of an instruction for the processor. The program that reads the byte decides. Nothing inside a file says what kind of file it is, and the name is not inside it either: the name is kept in the folder.</p>
+<p>The simple story, &quot;size is the count of bytes&quot;, is true for what a file holds and not for the room it takes. The disk hands out space in blocks of 4096 bytes on this PC, so the six bytes of <code>city.txt</code> occupy one whole block.</p>
+<h2 id="exercise">exercise</h2>
+<p>Work in <code>~/bytes</code>.</p>
+<ol><li>Predict the size of the file that <code>echo Nara &gt; n.txt</code> makes, then check with <code>ls -l n.txt</code>.</li><li>Dump it with <code>od -A d -t x1 n.txt</code>. Work out by hand what the first byte is in decimal. Check it with <code>$(( ))</code>, and again with the other dump.</li><li>Write 200 in binary and in hex by hand. Check both with bash.</li><li>Change one thing and predict again: after <code>echo Kyoto Nara &gt; city.txt</code>, how many bytes does <code>city.txt</code> hold?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>Count what echo writes after the letters. For hex to decimal: the left digit counts sixteens, the right digit counts ones, and e is fourteen. For 200, take away the largest worth that fits (128, 64, 32 ...) until nothing is left.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 5: four letters and the byte that ends the line.
+   ls -l n.txt          .rw-r--r-- 5 you 31 Dec 07:59 n.txt
+
+2. od -A d -t x1 n.txt  0000000 4e 61 72 61 0a
+   4e is 4 sixteens and 14 ones: 64 + 14 = 78.
+   echo $((0x4e))       78
+   od -A d -t u1 n.txt  0000000  78  97 114  97  10
+
+3. 200 = 128 + 64 + 8, so the bits are 11001000.
+   The halves are 1100 (twelve, c) and 1000 (eight): c8.
+   echo $((2#11001000)) 200
+   printf &#x27;%x\n&#x27; 200    c8
+
+4. 11. &gt; replaced the old content. Five letters, one space, four
+   letters, and the end of the line: the space is a byte too (hex 20).
+   od -A d -t x1 city.txt
+   0000000 4b 79 6f 74 6f 20 4e 61 72 61 0a
+   0000011</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>Why can one byte hold exactly the numbers 0 to 255, and not more?</p><details><summary>show answer</summary><p>A byte is 8 bits, and each bit doubles the number of patterns: 2 multiplied by itself 8 times is 256 patterns. Counting from 0, that is 0 to 255.</p></details></div>
+<div class="quiz"><p>A disk is sold as 1 TB, and the command <code>lsblk</code> shows its size as 931.5G. Is part of the disk missing?</p><details><summary>show answer</summary><p>No. The maker counts in steps of 1000 (1 TB is 1000 x 1000 x 1000 x 1000 bytes), and <code>lsblk</code> counts in steps of 1024, so the same number of bytes makes fewer of the larger units.</p></details></div>
+<div class="quiz"><p>What is the hex number 0x2f in decimal, and how do you work it out?</p><details><summary>show answer</summary><p>47. The left digit counts sixteens and the right digit counts ones: 2 x 16 is 32, f is 15, and 32 + 15 is 47.</p></details></div>
+<div class="quiz"><p>A dump of a file shows six bytes: 4b 79 6f 74 6f 0a. Can you tell from the bytes alone whether the file is text, a list of numbers or part of a picture?</p><details><summary>show answer</summary><p>No. A byte is only a number from 0 to 255 and carries no meaning. The program that reads the file decides what the bytes stand for.</p></details></div>
+<div class="quiz"><p>The exit code of a command is kept in one byte. A program tries to end with the code 256. Which code does the shell see, and why?</p><details><summary>show answer</summary><p>0. In binary 256 is a 1 followed by eight 0s, which needs nine bits. Only the last eight fit in a byte, and they are all 0.</p></details></div>
+<div class="quiz"><p>Tools that show raw bytes print them in hex, not in decimal. What makes hex the better fit?</p><details><summary>show answer</summary><p>One hex digit is exactly four bits, so every byte is exactly two digits and the bits can be read off digit by digit. In decimal a byte takes one, two or three digits and the bits are hidden.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Reading a hex dump as decimal. <code>10</code> in a dump is sixteen, and <code>0a</code> is ten. Convert with <code>echo $((0x10))</code> when unsure.</li><li>Taking GB and GiB for the same thing. A 1 TB disk and 931 GiB are the same bytes; a 16 GB stick shows as about 14.9. Check which unit the tool prints before you think space is lost.</li><li>Counting only the letters you see. The end of a line and a space are bytes as well, so <code>echo Kyoto</code> writes six bytes, not five.</li><li>Believing that a name such as <code>.txt</code> changes what a file holds. The name lives in the folder; the bytes stay the same under any name.</li><li>Writing a zero in front of a number inside <code>$(( ))</code>. bash reads <code>010</code> in base eight and prints 8. Leave the zero out.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A bit has two states; eight bits make a byte, and a byte holds one number from 0 to 255.</li><li>Hex writes a byte as exactly two digits, because each hex digit is four bits.</li><li>A file is a row of bytes, and its size is how many there are.</li><li>GB steps by 1000 and GiB by 1024, and tools differ in which they print.</li><li>A byte means nothing by itself: the program that reads it gives it meaning.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: text is bytes too, and one agreed table says which number stands for which letter.</p><button class="finish" data-id="bits-and-bytes" data-after="what-a-computer-is"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

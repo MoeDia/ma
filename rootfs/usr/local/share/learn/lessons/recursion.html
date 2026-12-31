@@ -2,15 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A function that calls itself</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 15 min</p><h1>A function that calls itself</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Which holds no repeats, a list or a set? <span class="from">· Sets and tuples</span></p><details><summary>show answer</summary><p>A set.</p></details></div><div class="quiz"><p>In <code>hello(&quot;Ren&quot;)</code>, what is <code>&quot;Ren&quot;</code> called? <span class="from">· Arguments give a function something to use</span></p><details><summary>show answer</summary><p>An argument.</p></details></div><div class="quiz"><p>Which command deletes the merged branch <code>idea</code>? <span class="from">· A branch as a safe experiment</span></p><details><summary>show answer</summary><p><code>git branch -d idea</code></p></details></div><h2 id="idea">idea</h2>
-<p>In the example, <code>countdown(3)</code> prints 3, then calls <code>countdown(2)</code>. That call prints 2 and calls <code>countdown(1)</code>, and so on, until <code>countdown(0)</code> prints <code>go</code>.</p>
-<p class="term"><dfn>recursion</dfn> a function that calls itself, on a smaller piece of the problem each time</p>
-<p class="term"><dfn>base case</dfn> the call that answers at once, without calling itself; every recursion needs one</p>
-<p>Each call has its own local <code>n</code>. The call for 3 keeps its 3 while the call for 2 runs. Python keeps each unfinished call waiting until the call below it returns. When <code>countdown(0)</code> runs, three calls wait for it; then <code>go</code> prints and they finish one by one, upward.</p>
-<p>The <code>if n == 0</code> line is the base case. Without it the calls never stop, and Python ends them with a RecursionError. By default it allows about a thousand calls waiting at once; <code>python3 -c &#x27;import sys; print(sys.getrecursionlimit())&#x27;</code> shows the limit.</p>
-<p>Before the base case, every call must make the problem smaller: <code>n - 1</code> moves toward 0. A call that passes <code>n</code> again goes nowhere.</p>
+<main><article><p class="label">programming · 25 min</p><h1>A function that calls itself</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In a hash table, such as a Python dictionary, what are the three steps from a key to its value? <span class="from">· How a dictionary finds a key at once</span></p><details><summary>show answer</summary><p>The key is turned into a whole number, its hash. The number is cut down to the size of the table, which gives one place. That place is looked at, and the key found there is compared with the wanted key by ==.</p></details></div><div class="quiz"><p>In Python, what is the difference between <code>print(value)</code> and <code>return value</code> at the end of a function? <span class="from">· A function can answer</span></p><details><summary>show answer</summary><p><code>print</code> shows the value on the screen, and the calling line gets None. <code>return</code> ends the call and hands the value to the calling line, which can store it or use it; the screen shows nothing.</p></details></div><div class="quiz"><p>Why does Python print <code>6 / 2</code> as 3.0 and not as 3? <span class="from">· Numbers share work by a rule</span></p><details><summary>show answer</summary><p>One slash always gives a float, the type that can hold a fraction, even when the division leaves none. A float is shown with its point. <code>6 // 2</code> gives the integer 3.</p></details></div><h2 id="idea">idea</h2>
+<p>A loop walks a row: each value of a list, each line, each number of a range. Some things are not a row. A box can hold things and other boxes, and those boxes hold more boxes. A folder holds files and folders. You cannot write one loop inside another for each level, because you do not know how many levels there are.</p>
+<p>Such a thing has one helpful property: each part has the same shape as the whole. A box inside a box is still a box. So a function that can deal with a box can deal with the inner boxes by the same work. It calls itself.</p>
+<p class="term"><dfn>recursion</dfn> a function that calls itself to do a smaller piece of the same job, and builds its own answer from the answer to that piece.</p>
+<p>Nothing new is needed in Python for this. A call inside a function&#x27;s body is an ordinary call, even when the name is the function&#x27;s own. The lesson on stacks showed what a call does: it pushes a new frame on the call stack, with its own local names. So each call of a recursive function has its own <code>n</code>, and the calls do not disturb each other. The caller waits, as every caller does, until the call it made returns.</p>
+<p>Two things keep a recursion from going on for ever.</p>
+<p class="term"><dfn>base case</dfn> the case a recursive function answers at once, without calling itself. Every chain of calls must end in one.</p>
+<p>The second is progress: every call must hand on a smaller problem than it was given, so that the base case is reached. <code>countdown(n - 1)</code> moves towards 0. <code>countdown(n)</code> goes nowhere.</p>
+<p>To write a recursive function, ask two questions. Which case is so small that the answer is known? And if a smaller case were already answered, how would this one follow from it? Then trust the call: read <code>sum_to(n - 1)</code> as &quot;the sum up to n - 1&quot;, without following it down in your head.</p>
 <h2 id="example">example</h2>
-<p>A countdown that asks itself for the rest.</p>
+<p>In <code>~/code/python</code>, write <code>countdown.py</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>def countdown(n):
     if n == 0:
         print(&quot;go&quot;)
@@ -18,28 +20,122 @@
     print(n)
     countdown(n - 1)
 
+
 countdown(3)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 countdown.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>3
 2
 1
 go</pre></figure>
+<p><code>countdown(3)</code> prints 3 and calls <code>countdown(2)</code>, which prints 2 and calls <code>countdown(1)</code>, and so on. <code>countdown(0)</code> is the base case: it prints <code>go</code> and returns without another call.</p>
+<p>Now the case that surprises. Add one line to the function, after the call and at the same indent: <code>print(&quot;back in&quot;, n)</code>. Guess the output before you run it.</p>
+<figure class="code"><figcaption>output</figcaption><pre>3
+2
+1
+go
+back in 1
+back in 2
+back in 3</pre></figure>
+<p>The new line runs three times, in the opposite order. When <code>countdown(0)</code> returns, the call for 1 is still waiting at the line after its call, with its own <code>n</code> of 1. It prints, ends, and lets the call for 2 go on. Every call still had work to do after the call it made. Lines before the recursive call run on the way down. Lines after it run on the way back up.</p>
+<p>A recursion earns its place on things with levels. Write <code>boxes.py</code>. <code>isinstance(thing, list)</code> is <code>True</code> when <code>thing</code> is a list:</p>
+<figure class="code"><figcaption>python</figcaption><pre>def count(box):
+    n = 0
+    for thing in box:
+        if isinstance(thing, list):
+            n += count(thing)
+        else:
+            n += 1
+    return n
+
+
+print(count([&quot;pen&quot;, &quot;map&quot;]))
+print(count([&quot;pen&quot;, [&quot;cup&quot;, [&quot;key&quot;, &quot;coin&quot;]], &quot;map&quot;]))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>2
+5</pre></figure>
+<p>A list is a box. <code>count</code> walks one box: a plain thing adds 1, and an inner box adds whatever <code>count</code> says is in it. The base case has no <code>if</code> of its own here: a box with no boxes inside makes no further call. The second line went three levels deep, and the function never mentions levels.</p>
+<h2 id="deeper">deeper</h2>
+<p>Here is the call stack while the changed <code>countdown(3)</code> runs, at its highest point and on the way back:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> going down               at the bottom            coming back
+
+                          countdown   n = 0
+            (push)        countdown   n = 1        (pop) &quot;back in 1&quot;
+ countdown  n = 2         countdown   n = 2        (pop) &quot;back in 2&quot;
+ countdown  n = 3         countdown   n = 3        (pop) &quot;back in 3&quot;
+ &lt;module&gt;                 &lt;module&gt;                 &lt;module&gt;</pre></figure>
+<p>Four frames of the same function are on the stack at once, each with its own <code>n</code>. This is the scope rule doing real work: if the calls shared one <code>n</code>, the call for 3 would find 0 in it when it woke up.</p>
+<p>A function that returns a value builds its answer on the way back. With <code>return n + sum_to(n - 1)</code> and the base case <code>sum_to(0)</code> giving 0, <code>sum_to(3)</code> cannot finish its sum until <code>sum_to(2)</code> has answered. The answers come back as 0, then 1, then 3, then 6, each frame adding its own <code>n</code> to what came up from below.</p>
+<p>The stack is why a recursion can fail even when it is right. Python allows about 1000 frames. A recursion with no base case, or one that never moves towards it, fills the stack and stops with <code>RecursionError: maximum recursion depth exceeded</code>. So does a correct <code>sum_to(2000)</code>: the chain is longer than the stack allows. The traceback of such an error is the stack you filled, shortened to a line such as <code>[Previous line repeated 996 more times]</code>.</p>
+<p>That gives the rule for choosing. For a row, however long, use a loop: it needs one frame. <code>sum_to</code> is clearer as a running total. For a shape with levels, such as boxes in boxes or the folders of a disk, use recursion: the depth is small even when there are many things, and the call stack remembers where you were on each level without any work from you. A loop can do the same job only by keeping its own stack in a list.</p>
 <h2 id="exercise">exercise</h2>
-<p>Predict first: what does <code>countdown(2)</code> print? Four lines or three?</p>
-<p>Then press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim countdown.py</code>, press Enter, then <code>i</code>, and type the example. Press Esc, type <code>:wq</code>, press Enter, and run <code>python3 countdown.py</code>.</p>
-<p>Last, break it on purpose: change <code>countdown(n - 1)</code> to <code>countdown(n)</code>, save, and run <code>python3 countdown.py 2&gt;&amp;1 | tail -n 1</code>. Read the last line, then put <code>n - 1</code> back.</p>
-<details class="hint"><summary>show hint</summary><pre>Each call prints its own n before it calls the next one.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>countdown(2) prints 2, then 1, then go: three lines.
+<p>A sum, built on the way back.</p>
+<ol><li>Predict first: how many lines does <code>countdown(2)</code> print in the first version of <code>countdown.py</code>? How many frames of <code>countdown</code> are on the call stack when <code>go</code> is printed?</li><li>In <code>~/code/python</code>, write <code>sumto.py</code> with a function <code>sum_to(n)</code> that returns the sum of the whole numbers from 1 to <code>n</code>. The base case: <code>sum_to(0)</code> is 0. Every other case is <code>n</code> plus the sum up to <code>n - 1</code>. Print <code>sum_to(4)</code>.</li><li>Add <code>print(&quot;called with&quot;, n)</code> as the first line of the function. Predict the order of the lines, then run it.</li><li>Predict, then change one thing: call <code>sum_to(n)</code> in place of <code>sum_to(n - 1)</code>. Run <code>python3 sumto.py 2&gt;&amp;1 | tail -n 1</code> and read the line. Put <code>n - 1</code> back. Then predict what <code>sum_to(-1)</code> does, and what <code>sum_to(2000)</code> does. Try both the same way.</li><li>Copy <code>boxes.py</code> to <code>total.py</code> with <code>cp boxes.py total.py</code>. Change the function so that it adds up the numbers in boxes of numbers, and call it <code>total</code>. <code>total([1, [2, [3, 4]], 5])</code> should give 15. Which single line of the body must change?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>sum_to has three lines in its body: an if for the base case, the
+return under it, and return n + sum_to(n - 1). For step 4, ask of
+each call: does it move towards 0, and how long is the chain? In
+step 5, a plain thing no longer adds 1.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Three lines: 2, 1, go. Three frames of countdown: the calls for
+   2, 1 and 0. The first two are waiting.
 
-countdown.py prints 3, 2, 1, go.
+2. sumto.py:
 
-With countdown(n), the last line reads RecursionError: maximum recursion depth exceeded. The call passed n again, so n never reached 0 and the base case never ran.</pre></details>
+   def sum_to(n):
+       if n == 0:
+           return 0
+       return n + sum_to(n - 1)
+
+
+   print(sum_to(4))
+
+   10
+
+3. called with 4
+   called with 3
+   called with 2
+   called with 1
+   called with 0
+   10
+
+   Every call prints on the way down, before it calls. The sums are
+   made on the way back, and only the outermost answer is printed.
+
+4. With sum_to(n) the line is
+   RecursionError: maximum recursion depth exceeded
+   The problem never gets smaller, so the base case is never
+   reached. sum_to(-1) fails the same way: -1, -2, -3 move away
+   from 0. sum_to(2000) is correct and still fails: it needs 2001
+   frames, and Python allows about 1000.
+
+5. total.py:
+
+   def total(box):
+       n = 0
+       for thing in box:
+           if isinstance(thing, list):
+               n += total(thing)
+           else:
+               n += thing
+       return n
+
+
+   print(total([1, [2, [3, 4]], 5]))
+
+   15
+
+   Only the line under else changes, from n += 1 to n += thing
+   (and the function&#x27;s name, in two places). The walking of the
+   levels stays as it was.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What is the call that answers without calling itself?</p><details><summary>show answer</summary><p>The base case.</p></details></div>
-<div class="quiz"><p>countdown(3) is called. How many calls are waiting when countdown(0) runs?</p><details><summary>show answer</summary><p>3</p></details></div>
-<div class="quiz"><p>What error does Python raise when calls never stop?</p><details><summary>show answer</summary><p>RecursionError</p></details></div>
+<div class="quiz"><p>What two things does every recursive function need so that it ends?</p><details><summary>show answer</summary><p>A base case, which answers at once without calling itself, and progress: every call must pass on a smaller problem, so that the chain of calls reaches the base case.</p></details></div>
+<div class="quiz"><p>A recursive Python function prints <code>n</code>, then calls itself with <code>n - 1</code>, then prints <code>n</code> again, and stops calling at 0. Called with 2, in which order do the numbers 2 and 1 appear?</p><details><summary>show answer</summary><p>2, 1, 1, 2. The prints before the call run on the way down. The prints after it run on the way back up, as each waiting call wakes in the opposite order.</p></details></div>
+<div class="quiz"><p>A recursive Python function is called with 3 and calls itself with 2, 1 and 0. Why does the call for 3 still find 3 in its <code>n</code> when the others have finished?</p><details><summary>show answer</summary><p>Each call has its own frame on the call stack with its own local names. The four calls have four separate <code>n</code>s, so the inner calls cannot change the outer one.</p></details></div>
+<div class="quiz"><p>A correct recursive Python function that goes one call deeper for each number stops with RecursionError when called with 5000. Why, and what is the cure?</p><details><summary>show answer</summary><p>Every call in progress takes a frame on the call stack, and Python allows about 1000. A chain of 5000 calls does not fit. Write it as a loop, which needs one frame however long the row is.</p></details></div>
+<div class="quiz"><p>When is recursion a better choice than a loop?</p><details><summary>show answer</summary><p>When the data has levels of the same shape, such as lists inside lists or folders inside folders. The depth is not known in advance, and the call stack remembers the place on each level. For a plain row of values a loop is simpler and has no depth limit.</p></details></div>
+<div class="quiz"><p>A Python function <code>count(box)</code> walks a list, adds 1 for each plain value, and adds <code>count(thing)</code> for each value that is itself a list. Where is its base case?</p><details><summary>show answer</summary><p>A list that holds no lists. The loop then never reaches the line that calls <code>count</code>, so the function returns without calling itself. A base case does not have to be an <code>if</code> at the top.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>A recursion with no base case: it runs until Python raises RecursionError. Write the base case first.</li><li>A call that does not make the problem smaller, such as <code>countdown(n)</code>: the base case is never reached. Pass a smaller value, such as <code>n - 1</code>.</li><li>Expecting the calls to share one <code>n</code>: each call has its own. Hand the value down as an argument.</li></ul>
+<ul><li>No base case, or one that is never reached. The calls pile up until Python stops with RecursionError. Write the base case first, and check that every call moves towards it.</li><li>Passing the same value on, as in <code>countdown(n)</code>. The problem does not shrink. Pass a smaller one, such as <code>n - 1</code> or an inner list.</li><li>Forgetting <code>return</code> in front of the recursive call. The inner answer is worked out and dropped, and the function returns <code>None</code>. Write <code>return n + sum_to(n - 1)</code>.</li><li>Expecting the calls to share their local names. Each call has its own. Hand values down as arguments and up with <code>return</code>.</li><li>Using recursion for a long plain row. It works until the row is longer than the stack allows. Use a loop.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A recursive function calls itself on a smaller piece and builds its answer from the answer to that piece.</li><li>It needs a base case, and every call must move towards it.</li><li>Each call has its own frame and its own names; lines after the call run on the way back, in the opposite order.</li><li>The call stack holds about 1000 frames, so deep chains stop with RecursionError.</li><li>Use a loop for a row and recursion for things with levels.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: reading a file line by line, into the lists and sets you now know.</p><button class="finish" data-id="recursion" data-after="data-structures"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: reading a file, so that a program can work on data that was there before it started.</p><button class="finish" data-id="recursion" data-after="hash-tables"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

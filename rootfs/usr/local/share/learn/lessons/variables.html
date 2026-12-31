@@ -2,48 +2,109 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>A name for a value</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>A name for a value</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>print(&quot;Hi&quot;)</code> write? <span class="from">· The first thing the machine says for you</span></p><details><summary>show answer</summary><p>Hi</p></details></div><div class="quiz"><p>Which commit holds the one-character fix? <span class="from">· Project: the trip that is too slow</span></p><details><summary>show answer</summary><p>fix total</p></details></div><div class="quiz"><p>Sound has stopped in every program. What do you restart, and how? <span class="from">· Sound with PipeWire and wiremix</span></p><details><summary>show answer</summary><p>PipeWire, your user service: SVDIR=~/.config/service sv restart pipewire</p></details></div><h2 id="idea">idea</h2>
-<p>A variable is a name that holds a value. One equals sign gives it a value: the name on the left, the value on the right.</p>
-<p class="term"><dfn>variable</dfn> a name that holds a value; a new value replaces the old one</p>
-<p class="term"><dfn>value</dfn> a piece of data, such as text in quotes or a number</p>
-<p class="term"><dfn>assignment</dfn> one equals sign: the value on its right goes into the name on its left</p>
-<p>A name is made of letters, digits and underscores, and cannot start with a digit: <code>book</code>, <code>book_2</code> and <code>pages_left</code> are all fine.</p>
-<p>After an assignment, the name stands for its value. Without quotes, <code>book</code> means the variable. With quotes, <code>&quot;book&quot;</code> is just the word book.</p>
-<p>Give the name a new value, and the next <code>print</code> shows the new one. The <code>print</code> before it already happened. It does not change.</p>
-<p>Behind the scenes, Python keeps a table of names. An assignment writes a row in it: the name, and an arrow to its value. A new value for the same name moves the arrow. The old value is thrown away once no name points at it.</p>
+<main><article><p class="label">programming · 22 min</p><h1>A name for a value</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>A Python file of ten lines has a missing closing bracket on line 10. How many of the first nine lines run, and why? <span class="from">· What python does with your file</span></p><details><summary>show answer</summary><p>None. Before running anything, Python reads the whole file and checks the form of every line. A missing bracket is a mistake of form, a SyntaxError, so the run never starts.</p></details></div><div class="quiz"><p>Which sign marks a line put in, in a diff? <span class="from">· Reading what changed</span></p><details><summary>show answer</summary><p><code>+</code></p></details></div><div class="quiz"><p>What is the difference between pairing and connecting? <span class="from">· Bluetooth with bluetui</span></p><details><summary>show answer</summary><p>Pairing introduces the device once; connecting starts using a paired device now.</p></details></div><h2 id="idea">idea</h2>
+<p>So far every value was written at the place where it was used, and used once: <code>print(&quot;Konnichiwa&quot;)</code>. A program that reads an answer, works something out, and shows the result three lines later needs a way to keep a value and refer to it again. A variable is that way.</p>
+<p class="term"><dfn>value</dfn> one piece of data in a running program, such as the string <code>&quot;Emma&quot;</code> or a number.</p>
+<p class="term"><dfn>variable</dfn> a name that refers to a value. The name can be moved to another value later; that is why it is called variable.</p>
+<p class="term"><dfn>assignment</dfn> a statement with one equals sign, <code>book = &quot;Emma&quot;</code>: it makes the name on the left refer to the value of the right side.</p>
+<p>Python carries out an assignment in two steps, always in this order. First it works out the right side to a value. Then it makes the name on the left refer to that value. If the name is new, it is made now. If it existed, it is taken off its old value and moved.</p>
+<p>So the equals sign is not the one from school. It claims nothing. It is an instruction, read from right to left: take this value, give it this name.</p>
+<p>After that, wherever the name stands in an expression, Python looks it up and uses the value it refers to at that moment. <code>print(book)</code> looks up <code>book</code> and prints the value. <code>print(&quot;book&quot;)</code> has quotes, so it is four letters of text and nothing is looked up.</p>
+<p>Two things follow from running top to bottom. A name exists only once its assignment has run: use it on a line above, and Python stops with a NameError. And an assignment changes what later lines see, never the lines that already ran.</p>
+<p>A name is made of letters, digits and underscores, with no space, and does not start with a digit: <code>book</code>, <code>book_2</code>, <code>pages_left</code>. Capitals matter, so <code>Book</code> and <code>book</code> are two names. A few words belong to the language, such as <code>if</code>, <code>for</code> and <code>in</code>, and cannot be names. Pick a name that says what the value is.</p>
 <h2 id="example">example</h2>
-<p>The book you are reading, then the next one:</p>
+<p>In <code>~/code/python</code>, write <code>vars.py</code>: the book you are reading, then the next one.</p>
 <figure class="code"><figcaption>python</figcaption><pre>book = &quot;Ulysses&quot;
 print(book)
 book = &quot;Emma&quot;
 print(book)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 vars.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>Ulysses
 Emma</pre></figure>
-<p>The same line, <code>print(book)</code>, wrote two different words.</p>
+<p>Lines 2 and 4 are the same text and printed different words, because each looked the name up at the moment it ran. Line 3 moved the name. It did not reach back and change what line 2 had printed.</p>
+<p>Now two names. Write <code>second.py</code>, and decide what the last two lines print before you run it:</p>
+<figure class="code"><figcaption>python</figcaption><pre>first = &quot;Kokoro&quot;
+second = first
+first = &quot;Emma&quot;
+print(first)
+print(second)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>Emma
+Kokoro</pre></figure>
+<p>Many people expect <code>Emma</code> twice, reading line 2 as &quot;second is the same as first, from now on&quot;. The two steps say otherwise. Line 2 works out its right side: the name <code>first</code> is looked up, and the value is the string <code>&quot;Kokoro&quot;</code>. Then <code>second</code> is made to refer to that value. Nothing remembers that the value was found through <code>first</code>. When line 3 moves <code>first</code>, <code>second</code> is not touched.</p>
+<h2 id="deeper">deeper</h2>
+<p>While a program runs, Python keeps a table of names. Each row is a name and an arrow to a value. The values live in memory apart from the names. This is <code>second.py</code>, after each of its first three lines:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> line 1                  line 2                  line 3
+ first = &quot;Kokoro&quot;        second = first          first = &quot;Emma&quot;
+
+ first ---&gt; &quot;Kokoro&quot;     first ---&gt; &quot;Kokoro&quot;     first ---&gt; &quot;Emma&quot;
+                         second ----^            second --&gt; &quot;Kokoro&quot;</pre></figure>
+<p>An arrow always goes from a name to a value, never from a name to a name. After line 2 there is one string with two names. After line 3 there are two strings with one name each. A value that no name refers to any more, such as <code>&quot;Ulysses&quot;</code> at the end of <code>vars.py</code>, can never be reached again, and Python frees its memory.</p>
+<p>The two steps also explain a line that looks wrong in school arithmetic. A number is written without quotes:</p>
+<figure class="code"><figcaption>python</figcaption><pre>pages = 10
+pages = pages + 5
+print(pages)</pre></figure>
+<p>This prints 15. The right side is worked out first, with the value <code>pages</code> has at that moment: 10 + 5 is 15. Then the name is moved to 15. The line never says that a number equals itself plus five.</p>
+<p><code>print</code> is a name in the same table. Python fills in some rows before your first line runs, and one of them points <code>print</code> at the function that writes to the screen. That is why a call looks a name up, and it means you can move that name too:</p>
+<figure class="code"><figcaption>python</figcaption><pre>print = &quot;Emma&quot;
+print(&quot;Kokoro&quot;)</pre></figure>
+<p>The second line stops with <code>TypeError: &#x27;str&#x27; object is not callable</code>: <code>print</code> now refers to a string, and a string cannot be called. Leave Python&#x27;s own names alone.</p>
+<p>The shell has variables as well. There a dollar sign marks a name to be looked up, as in <code>echo $HOME</code>, and a bare word is text. Python turns it round: a bare word is a name, and text needs quotes.</p>
 <h2 id="exercise">exercise</h2>
-<p>Predict first: what do these three lines print?</p>
-<figure class="code"><figcaption>python</figcaption><pre>name = &quot;Ada&quot;
-print(&quot;name&quot;)
-print(name)</pre></figure>
-<p>Then write a small program. Press Super+Enter: a terminal opens. Type <code>mkdir -p ~/code/python &amp;&amp; cd ~/code/python</code> and press Enter. Type <code>nvim vars.py</code> and press Enter, then press <code>i</code> to type. Give a variable called <code>name</code> the value <code>&quot;Ada&quot;</code> and print it. Below, give <code>name</code> the value <code>&quot;Sam&quot;</code> and print it again. Press Esc, type <code>:wq</code> and press Enter. Run it with <code>python3 vars.py</code>.</p>
-<details class="hint"><summary>show hint</summary><pre>Four lines: give a value, print, give a new value, print.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>The three lines print the word name, then Ada: quotes make the word, no quotes make the variable.
+<p>Work in <code>~/code/python</code>.</p>
+<ol><li>Predict what these three lines print, then run them in a file <code>city.py</code>: <code>city = &quot;Kyoto&quot;</code>, then <code>print(&quot;city&quot;)</code>, then <code>print(city)</code>.</li><li>A fork and a knife lie on the wrong sides. Write <code>swap.py</code> with <code>left = &quot;fork&quot;</code> and <code>right = &quot;knife&quot;</code>. Then try to swap them with the two lines <code>left = right</code> and <code>right = left</code>, and print both names. Predict the output first, with a table of names on paper.</li><li>Repair the swap so that it prints <code>knife fork</code>. You need a third name.</li><li>Change one thing: move the <code>print</code> line to the top of the file. Predict what happens, then run it.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 2, after left = right has run, which value has no name left?
+A third name can hold on to it before the first move.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. city
+   Kyoto
 
-vars.py:
+   With quotes it is the word city. Without quotes the name is
+   looked up.
 
-name = &quot;Ada&quot;
-print(name)
-name = &quot;Sam&quot;
-print(name)
+2. swap.py, first try:
 
-python3 vars.py prints Ada, then Sam.</pre></details>
+   left = &quot;fork&quot;
+   right = &quot;knife&quot;
+   left = right
+   right = left
+   print(left, right)
+
+   knife knife
+
+   left = right moves left to &quot;knife&quot;. Now no name refers to
+   &quot;fork&quot;: it is lost. right = left then looks up left, finds
+   &quot;knife&quot;, and points right at the value it already had.
+
+3. left = &quot;fork&quot;
+   right = &quot;knife&quot;
+   spare = left
+   left = right
+   right = spare
+   print(left, right)
+
+   knife fork
+
+   spare keeps an arrow to &quot;fork&quot; while left is moved away.
+
+4. Traceback (most recent call last):
+     File &quot;/home/you/code/python/swap.py&quot;, line 1, in &lt;module&gt;
+       print(left, right)
+             ^^^^
+   NameError: name &#x27;left&#x27; is not defined
+
+   The program runs from the top. When line 1 runs, no assignment
+   has run yet, so the table has no row for left.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>book = &quot;Ulysses&quot;, then book = &quot;Emma&quot;. What does print(book) write?</p><details><summary>show answer</summary><p>Emma</p></details></div>
-<div class="quiz"><p>What does print(&quot;book&quot;) write?</p><details><summary>show answer</summary><p>book</p></details></div>
-<div class="quiz"><p>Which side of the equals sign holds the name?</p><details><summary>show answer</summary><p>The left.</p></details></div>
+<div class="quiz"><p>In Python: <code>a = &quot;tea&quot;</code>, then <code>b = a</code>, then <code>a = &quot;milk&quot;</code>. What does <code>print(b)</code> write, and why?</p><details><summary>show answer</summary><p>tea. <code>b = a</code> works out the right side to the value &quot;tea&quot; and points <code>b</code> at that value, not at the name <code>a</code>. Moving <code>a</code> afterwards does not touch <code>b</code>.</p></details></div>
+<div class="quiz"><p>Which two steps does Python take for <code>total = total + 5</code>, in which order, and why is the line not nonsense?</p><details><summary>show answer</summary><p>First it works out the right side with the value <code>total</code> has now, then it moves the name <code>total</code> to the result. The equals sign is an instruction to name a value, not a claim that two sides are equal.</p></details></div>
+<div class="quiz"><p>A Python program&#x27;s first line is <code>print(book)</code> and its second is <code>book = &quot;Emma&quot;</code>. What happens, and why?</p><details><summary>show answer</summary><p>It stops on line 1 with a NameError. Python runs from the top, and a name exists only after its assignment has run.</p></details></div>
+<div class="quiz"><p>In Python, what is the difference between <code>print(book)</code> and <code>print(&quot;book&quot;)</code>?</p><details><summary>show answer</summary><p>Without quotes <code>book</code> is a name: Python looks it up and prints the value it refers to. With quotes it is a string of four letters, and the word book is printed.</p></details></div>
+<div class="quiz"><p>In Python: <code>left = &quot;fork&quot;</code>, <code>right = &quot;knife&quot;</code>, then <code>left = right</code>, then <code>right = left</code>. What do the two names hold, and why did they not swap?</p><details><summary>show answer</summary><p>Both hold &quot;knife&quot;. The first assignment moved <code>left</code> away from &quot;fork&quot;, so that value was lost before the second line ran. A swap needs a third name to keep the first value.</p></details></div>
+<div class="quiz"><p>After the line <code>print = &quot;hello&quot;</code>, a Python program fails at its next <code>print(&quot;x&quot;)</code>. Why?</p><details><summary>show answer</summary><p><code>print</code> is an ordinary name that normally refers to a function. The assignment moved it to a string, and a string cannot be called.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Quotes around the name: <code>print(&quot;book&quot;)</code> writes the word book, not the variable. Leave the quotes off to use the variable.</li><li>Two equals signs: <code>book == &quot;Ulysses&quot;</code> asks whether they are equal and puts nothing in <code>book</code>. Use one <code>=</code> to give a value.</li><li>A capital letter: <code>Book</code> and <code>book</code> are two different names, and <code>print(Book)</code> stops with a NameError. Spell the name the same way every time.</li></ul>
+<ul><li>Quotes around the name: <code>print(&quot;book&quot;)</code> writes the word book. Leave the quotes off to use the variable.</li><li>The value on the left: <code>&quot;Emma&quot; = book</code>. Python reports a SyntaxError, because only a name can be given a value. The name goes on the left.</li><li>Using a name above its assignment. The program runs from the top, so the name does not exist yet: NameError. Move the assignment up.</li><li>A different spelling or capital the second time: <code>Book</code> after <code>book</code>. It is another name, and Python says it is not defined. Spell a name the same way every time.</li><li>Reading <code>b = a</code> as a lasting tie between two names. It is done once: <code>b</code> gets the value <code>a</code> has at that moment.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>A variable is a name that refers to a value; the table of names is built while the program runs.</li><li>An assignment first works out its right side, then moves the name on the left to that value.</li><li>A name is looked up each time a line uses it, so the same line can give different results at different moments.</li><li>An arrow goes from a name to a value, never to another name: <code>b = a</code> gives <code>b</code> the value, not a tie to <code>a</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: numbers, and the arithmetic Python does with them.</p><button class="finish" data-id="variables" data-after="first-print"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: numbers, the second kind of value, and the arithmetic Python does with them.</p><button class="finish" data-id="variables" data-after="how-python-runs"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>
