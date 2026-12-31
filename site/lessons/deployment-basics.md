@@ -144,7 +144,7 @@ cd ~
 greet
 ```
 
-3. Predict, then look: what is the first line of the file behind `greet`? Use `head -n 1 ~/.local/bin/greet`. Then try `python3 -c 'import greet'`. Why does it fail?
+3. Predict, then look: what is the first line of the file behind `greet`? Use `head -n 1 ~/.local/bin/greet`. Then, still in your home folder, try `python3 -c 'import greet'`. Why does it fail?
 4. Remove both commands again: `uv tool uninstall greet` and `rm ~/.local/bin/hello ~/.local/bin/where`.
 5. Change one thing. In `~/code/deploy`, make `notes.txt` with `echo "buy tea" > notes.txt`. Write `notes.py`: a shebang, then a program that prints the text of the `notes.txt` next to it, found with `Path(__file__).parent`. Run it from `/` by its full path. Then copy it to `~/.local/bin/notes` and predict what `notes` says. Change the program so that the copy works too, and remove the copy at the end.
 

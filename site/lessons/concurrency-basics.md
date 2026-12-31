@@ -34,7 +34,7 @@ an object that only one thread can hold at a time. `with lock:` waits until the 
 ```
 
 ## example
-Waiting first. Each call of `slow` waits for a child that takes one second, which stands for any slow program. Save this as `wait.py` in `~/code/python`:
+Waiting first. Each call of `slow` waits for a child that takes one second, which stands for any slow program. Save this as `wait.py` in `~/code/run`:
 
 ```python
 import subprocess
@@ -60,7 +60,7 @@ print(f"four threads:      {time.perf_counter() - start:.1f} s")
 ```
 
 ```bash
-cd ~/code/python
+cd ~/code/run
 python3 wait.py
 ```
 
@@ -178,7 +178,7 @@ The cure is to make the three steps one. Put `with lock:` above the line `total 
 The two kinds of pool share one limit: work needs cores. Ten computing processes on two cores take turns as threads do. The scheduler from the lesson on processes shares the cores out, and nothing is gained beyond their number. Waiting is different, since a sleeper needs no core: a pool of threads may hold many more waiters than the PC has cores.
 
 ## exercise
-Work in `~/code/python`, with the three programs above. Your times differ from the ones shown; compare them with each other.
+Work in `~/code/run`, with the three programs above. Your times differ from the ones shown; compare them with each other.
 
 1. Predict first: in `wait.py`, what does the last line say with `max_workers=2`? And with `max_workers=8`? Try both, then put 4 back.
 2. Run `race.py` three times. Then add the lock as described and run it three times more.

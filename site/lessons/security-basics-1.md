@@ -151,7 +151,8 @@ of the shell itself, and every child gets a copy of that.
    program too, but with a traceback in place of a sentence. .get
    gives None, and the program can say what is missing.
 
-2. grep abc123 ~/.bash_history shows
+2. grep abc123 ~/.bash_history shows every line you typed that
+   holds abc123, and among them
 
    APP_KEY=abc123 python3 key.py
 

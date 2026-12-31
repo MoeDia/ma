@@ -17,13 +17,13 @@ a key, or two, that moves the cursor to a place named by the text itself: the ne
 
 ```keys
 h j k l      left, down, up, right
-w  b  e      next word, back a word, end of the word
-0  ^  $      line start, first character that is not a space, line end
+w b e           next word, back a word, end of the word
+0 ^ $           line start, first character that is not a space, line end
 f(           forward on this line to the next ( ; any character works
 ;            the same f again
-gg  G        first line, last line
+gg G            first line, last line
 12G          line 12
-{  }         back or forward to the next empty line
+{ }             back or forward to the next empty line
 %            from a bracket to its partner
 Ctrl+D       half a screen down; Ctrl+U goes up
 Ctrl+O       back to where the last jump started

@@ -2,15 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua iterators and metatables</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua iterators and metatables</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>What does <code>pcall</code> return when the function fails? <span class="from">· <a href="lua-errors-pcall.html">Lua errors and pcall</a></span></p><details><summary>show answer</summary><p><code>false</code> and the error value.</p></details></div><div class="quiz"><p>A Lua list <code>t</code> holds &quot;a&quot;, &quot;b&quot;, &quot;c&quot;. After <code>t[2] = nil</code>, why should you no longer trust <code>#t</code>? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>The list now has a hole. <code>#t</code> finds a place that holds a value and is followed by <code>nil</code>, and there are two such places, 1 and 3; Lua promises only one of them. <code>ipairs</code> stops at 1.</p></details></div><div class="quiz"><p>A file name supplied by a user is <code>notes.txt; rm -r docs</code>. Why is <code>subprocess.run(&quot;wc -l &quot; + name, shell=True)</code> dangerous, and why is <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, name])</code> not? <span class="from">· <a href="processes-from-python.html">Running other programs from Python</a></span></p><details><summary>show answer</summary><p>With <code>shell=True</code> a shell reads the whole string, and to a shell <code>;</code> starts a new command, so the user&#x27;s text is run as a command. In a list, each item is handed to the program as one word; <code>wc</code> only looks for a file with that odd name.</p></details></div><h2 id="idea">idea</h2>
-<p><code>for k in f do</code> calls <code>f()</code> each round and stops when it gives <code>nil</code>. So any closure that remembers its place, and gives <code>nil</code> at the end, is an iterator. <code>ipairs</code> and <code>pairs</code> work the same way.</p>
-<p class="term"><dfn>Lua iterator</dfn> a function the generic <code>for</code> calls each round until it returns <code>nil</code>.</p>
-<p>A metatable is a second table attached to the first with <code>setmetatable</code>. When a key is missing, Lua looks at the metatable&#x27;s <code>__index</code>. When <code>__index</code> is a table, the key is looked up there.</p>
-<p class="term"><dfn>Lua metatable</dfn> a table attached to another with <code>setmetatable</code>; its <code>__index</code> names where to look for missing keys.</p>
-<p>That gives you defaults. In the example below, <code>cfg.color</code> is not in <code>cfg</code>, so Lua finds it in <code>defaults</code>. <code>cfg.shape</code> is in neither, so it is <code>nil</code>. Writing <code>cfg.color = &quot;blue&quot;</code> puts the key into <code>cfg</code> itself and leaves <code>defaults</code> alone.</p>
-<p>Light use is enough for now. Neovim&#x27;s own Lua leans on this for options and defaults, which is where the next lessons go. The rules are in the Lua 5.4 manual: <a href="https://www.lua.org/manual/5.4/manual.html#3.3.5">the for statement</a> and <a href="https://www.lua.org/manual/5.4/manual.html#2.4">metatables</a>.</p>
+<main><article><p class="label">programming · 28 min</p><h1>Lua iterators and metatables</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, what does <code>pcall(f, 7)</code> return when <code>f</code> raises an error, and what does the program do next? <span class="from">· <a href="lua-errors-pcall.html">Lua errors and pcall</a></span></p><details><summary>show answer</summary><p>It returns <code>false</code> and the error value. The program goes on with the line after the <code>pcall</code>: the error ended <code>f</code> and everything <code>f</code> had called, but nothing outside the <code>pcall</code>.</p></details></div><div class="quiz"><p>A Lua list <code>t</code> holds &quot;a&quot;, &quot;b&quot;, &quot;c&quot;. After <code>t[2] = nil</code>, why should you no longer trust <code>#t</code>? <span class="from">· <a href="lua-tables-lists.html">Lua tables as lists</a></span></p><details><summary>show answer</summary><p>The list now has a hole. <code>#t</code> finds a place that holds a value and is followed by <code>nil</code>, and there are two such places, 1 and 3; Lua promises only one of them. <code>ipairs</code> stops at 1.</p></details></div><div class="quiz"><p>A file name supplied by a user is <code>notes.txt; rm -r docs</code>. Why is <code>subprocess.run(&quot;wc -l &quot; + name, shell=True)</code> dangerous, and why is <code>subprocess.run([&quot;wc&quot;, &quot;-l&quot;, name])</code> not? <span class="from">· <a href="processes-from-python.html">Running other programs from Python</a></span></p><details><summary>show answer</summary><p>With <code>shell=True</code> a shell reads the whole string, and to a shell <code>;</code> starts a new command, so the user&#x27;s text is run as a command. In a list, each item is handed to the program as one word; <code>wc</code> only looks for a file with that odd name.</p></details></div><h2 id="idea">idea</h2>
+<p>Two questions are still open. How does <code>for i, v in ipairs(t) do</code> work, when <code>ipairs</code> is only a function? And how does <code>title:upper()</code> find <code>upper</code>, when a string is not a table? The answers are alike: at fixed moments Lua calls something that you can supply.</p>
+<p>The first moment is each turn of a <code>for ... in</code> loop. <code>for k in f do</code> calls <code>f()</code> before every turn. The value it returns goes into <code>k</code>, and the loop ends when that value is <code>nil</code>.</p>
+<p class="term"><dfn>iterator</dfn> a function that returns the next value each time it is called, and <code>nil</code> when none is left. A closure is the natural way to write one: its upvalue remembers the place.</p>
+<p>Python does this with <code>iter</code>, <code>next</code> and the StopIteration exception. Lua does it with a plain function and <code>nil</code>. That is one more reason a list cannot hold <code>nil</code>: to a loop, <code>nil</code> means &quot;the end&quot;.</p>
+<p>The second moment is when a table is asked for something it cannot do by itself.</p>
+<p class="term"><dfn>metatable</dfn> an ordinary table attached to another table with <code>setmetatable(t, mt)</code>. When t cannot do what is asked, Lua looks in mt for a field with a fixed name that starts with two underscores, and uses what it finds.</p>
+<p class="term"><dfn>__index</dfn> the metatable field Lua turns to when a key is read that the table does not hold. If <code>__index</code> is a table, the key is looked up there. If it is a function, Lua calls it with the table and the key, and its result is the answer.</p>
+<p>You met this idea in Python: <code>len(x)</code> calls <code>x.__len__()</code>, and <code>==</code> calls <code>__eq__</code>. There the hooks live in the class. In Lua they live in the metatable, and the names are similar: <code>__index</code> for a missing key that is read, <code>__newindex</code> for a missing key that is assigned, <code>__tostring</code> for <code>print</code>, <code>__eq</code> for <code>==</code>, <code>__add</code> for <code>+</code>, <code>__call</code> for calling the table like a function.</p>
+<p><code>__index</code> is the one used most, for two jobs. A table of defaults stands behind a table of settings. And one table of functions stands behind many tables of data, which is how Lua makes objects that share methods.</p>
+<p>For that second job there is one more piece of the colon. <code>function Book:left()</code> is short for <code>function Book.left(self)</code>, as <code>b:left()</code> is short for <code>b.left(b)</code>.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/lua</code>, open <code>nvim upto.lua</code> and type:</p>
+<p>In <code>~/code/lua</code>, write <code>upto.lua</code>. Predict the second line of output:</p>
 <figure class="code"><figcaption>lua</figcaption><pre>local function upto(n)
   local i = 0
   return function()
@@ -20,58 +24,142 @@
     end
   end
 end
+
 for k in upto(3) do
   io.write(k, &quot; &quot;)
 end
 print()
 
-local defaults = { color = &quot;red&quot; }
-local cfg = setmetatable({ size = 9 }, { __index = defaults })
-print(cfg.size, cfg.color, cfg.shape)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua upto.lua</pre></figure>
+local step = upto(2)
+local a, b, c = step(), step(), step()
+print(a, b, c)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 upto.lua</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>1 2 3 
-9	red	nil</pre></figure>
-<p><code>getmetatable</code> hands back the metatable you attached:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;local m = {} local t = setmetatable({}, m) print(getmetatable(t) == m)&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>true</pre></figure>
+1	2	nil</pre></figure>
+<p><code>upto(3)</code> ran once and returned a closure. The loop called that closure four times. Three calls returned a number. In the fourth, <code>i</code> was 4, the <code>if</code> was false, and the function returned nothing, which the loop reads as <code>nil</code>. The last lines do the loop&#x27;s work by hand: the third call gives <code>nil</code>.</p>
+<p>Now a table that answers for keys it does not hold. Write <code>meta.lua</code> and predict the third line:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local defaults = { colour = &quot;red&quot;, size = 9 }
+local cfg = setmetatable({ size = 12 }, { __index = defaults })
+print(cfg.size, cfg.colour, cfg.shape)
+cfg.colour = &quot;blue&quot;
+print(cfg.colour, defaults.colour)
+cfg.colour = nil
+print(cfg.colour)
+for k, v in pairs(cfg) do print(k, v) end
+print(getmetatable(&quot;&quot;).__index == string)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>12	red	nil
+blue	red
+red
+size	12
+true</pre></figure>
+<p><code>cfg</code> holds <code>size</code>, so 12 is its own answer and the 9 behind it is never asked for. It holds no <code>colour</code>, so Lua went to the metatable, found a table under <code>__index</code>, and looked there. <code>shape</code> is in neither. The assignment put <code>colour</code> into <code>cfg</code> itself and left <code>defaults</code> alone. Removing the key did not leave <code>nil</code>: the default showed through again. <code>pairs</code> walks only what <code>cfg</code> itself holds. The last line answers the second question of this lesson. Every string has a metatable whose <code>__index</code> is the table <code>string</code>, so <code>title:upper()</code> is a missing-key lookup that ends at <code>string.upper</code>.</p>
+<h2 id="deeper">deeper</h2>
+<p>Reading <code>t.key</code>, in full:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> t.key
+   |
+   v
+ t holds the key? ------------yes----&gt; its value
+   | no
+   v
+ t has a metatable with __index? --no--&gt; nil
+   | yes
+   v
+ __index is a table?   --yes--&gt; start again at the top with that table
+ __index is a function? ------&gt; call it with (t, key); use the result</pre></figure>
+<p>The hook is used only for a key the table does not hold. That is why a setting of your own wins over a default, and why the search can pass through several tables in a row.</p>
+<p>One table of functions behind many tables of data is a class. In the lesson on classes, a dot looked in the object first and in its class second. Here you build that rule yourself:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>local Book = {}
+Book.__index = Book
+
+function Book.new(title, pages)
+  return setmetatable({ title = title, pages = pages, read = 0 }, Book)
+end
+
+function Book:left()
+  return self.pages - self.read
+end
+
+local a = Book.new(&quot;Emma&quot;, 474)
+a.read = 74
+print(a:left(), rawget(a, &quot;left&quot;))</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>400	nil</pre></figure>
+<p><code>a:left()</code> is <code>a.left(a)</code>. The table <code>a</code> holds no <code>left</code>, as <code>rawget</code> shows: it reads a key without any hook. Its metatable is <code>Book</code>, whose <code>__index</code> is <code>Book</code> itself, and there <code>left</code> is found. The data is in each book and the functions are in one place.</p>
+<p><code>__index</code> as a function computes the answer, and with <code>__newindex</code> it lets a table be a front for something else. Neovim&#x27;s <code>vim.o</code> is such a table. It is empty. Reading <code>vim.o.shiftwidth</code> calls a function that asks the editor for the option, and assigning to it calls another that sets the option.</p>
+<p>Two limits. <code>#</code> and <code>pairs</code> see only what the table itself holds, never what stands behind it. And <code>__newindex</code> is called only for a key that is not yet there; assigning to a present key stores as usual.</p>
+<p>The loop has a fuller form, which saves a closure. <code>ipairs(t)</code> returns three values: a function, the table, and 0. Each turn the loop calls the function with the table and the last place, and gets back the next place and its value, or <code>nil</code> after the last.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, predict: with <code>t = setmetatable({}, { __index = { a = 1 } })</code>, what does <code>print(t.a, t.b)</code> show? Try it with <code>lua -e</code>.</p>
-<p>Then write <code>iter.lua</code>. In it, <code>evens(n)</code> returns a closure that gives 2, 4, 6 and so on up to <code>n</code>, then <code>nil</code>. Loop over <code>evens(6)</code> and print each number. Then make <code>local opts = setmetatable({}, { __index = { tabs = 4 } })</code> and print <code>opts.tabs</code>.</p>
-<p>Last, set <code>opts.tabs = 2</code> and print it again. Is the default table changed? Then say in your own words how a <code>for</code> loop knows when to stop, and how a missing key finds its default.</p>
-<details class="hint"><summary>show hint</summary><pre>The closure adds 2 each round: `i = i + 2`, then returns `i` only while `i &lt;= n`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>print(t.a, t.b) shows: 1	nil
-
-iter.lua:
-
-local function evens(n)
+<ol><li>Predict, then check with <code>lua5.4 -e</code>: with <code>local t = setmetatable({}, { __index = { a = 1 } })</code>, what does <code>print(t.a, t.b, #t)</code> show?</li><li>Write <code>iter.lua</code>. <code>evens(n)</code> returns an iterator that gives 2, 4, 6 and so on up to <code>n</code>. Loop over <code>evens(6)</code> and print each number.</li><li>In the same file make <code>local opts = setmetatable({}, { __index = { tabs = 4 } })</code>. Print <code>opts.tabs</code>. Set <code>opts.tabs = 2</code> and print it. Then set <code>opts.tabs = nil</code> and predict the third print.</li><li>Predict what this iterator gives for the lists <code>{ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }</code> and <code>{ &quot;a&quot;, false, &quot;c&quot; }</code>, and for a list of three whose second place was set to <code>nil</code>. Then try it.</li></ol>
+<figure class="code"><figcaption>lua</figcaption><pre>local function each(t)
   local i = 0
   return function()
-    i = i + 2
-    if i &lt;= n then
-      return i
-    end
+    i = i + 1
+    return t[i]
   end
-end
-for k in evens(6) do
-  print(k)
-end
-local opts = setmetatable({}, { __index = { tabs = 4 } })
-print(opts.tabs)
-opts.tabs = 2
-print(opts.tabs)
+end</pre></figure>
+<ol start="5"><li>Write <code>strict.lua</code>: give the global table <code>_G</code> a metatable whose <code>__newindex</code> is a function taking the table and the name, which raises <code>error(&quot;no local for &quot; .. name, 2)</code>. Below it, write <code>local pages = 248</code>, then the misspelt <code>pagse = pages + 10</code>. Predict what happens now, and which line the message names.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A hook is used only when the key is missing from the table itself.
+A loop ends at nil and at nothing else. In step 5 the misspelt name
+is a key that _G does not hold yet, so the assignment goes to
+__newindex, and level 2 blames the line that made the assignment.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. 1	nil	0
+   a is found behind the table, b is nowhere, and # counts only
+   what the table itself holds.
 
-lua iter.lua prints 2, 4, 6, 4 and 2, one per line.
+2. and 3. iter.lua:
 
-The default table is not changed: the assignment puts tabs = 2 into opts itself, and the default still says 4.
+   local function evens(n)
+     local i = 0
+     return function()
+       i = i + 2
+       if i &lt;= n then
+         return i
+       end
+     end
+   end
+   for k in evens(6) do
+     print(k)
+   end
+   local opts = setmetatable({}, { __index = { tabs = 4 } })
+   print(opts.tabs)
+   opts.tabs = 2
+   print(opts.tabs)
+   opts.tabs = nil
+   print(opts.tabs)
 
-In words: the loop calls the function each round and stops when it gives nil; the closure remembers its place. A missing key is looked up in the metatable&#x27;s __index; writing a key changes only the table itself.</pre></details>
+   It prints 2, 4, 6, then 4, 2 and 4, one on each line. The 2
+   was stored in opts itself and hid the default. Removing it
+   made the key missing again, so the default answered.
+
+4. a b c for the first. For the second, a, false and c: false is
+   a value, and only nil ends a loop. For the third, only a: the
+   hole at place 2 is nil, and the loop takes it for the end.
+
+5. setmetatable(_G, {
+     __newindex = function(_, name)
+       error(&quot;no local for &quot; .. name, 2)
+     end,
+   })
+   local pages = 248
+   pagse = pages + 10
+
+   lua5.4: strict.lua:7: no local for pagse
+
+   and a traceback. Globals are keys of _G, and pagse was a new
+   key, so the assignment called the hook. The silent mistake of
+   the first Lua lesson is now an error at the line that made it.
+   The local on line 6 never touches _G.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What ends a generic <code>for</code> loop?</p><details><summary>show answer</summary><p>The iterator function returning <code>nil</code>.</p></details></div>
-<div class="quiz"><p>Where does Lua look for a key a table does not have?</p><details><summary>show answer</summary><p>In its metatable&#x27;s <code>__index</code>, when there is one.</p></details></div>
-<div class="quiz"><p>Does <code>cfg.color = &quot;blue&quot;</code> change the defaults table?</p><details><summary>show answer</summary><p>No. It puts <code>color</code> into <code>cfg</code> itself.</p></details></div>
+<div class="quiz"><p>In Lua, how does a loop written as <code>for k in f do</code> know when to stop?</p><details><summary>show answer</summary><p>It calls <code>f()</code> before each turn and puts the result in <code>k</code>. When the result is <code>nil</code>, or nothing is returned, the loop ends. No other value ends it, not <code>false</code> and not 0.</p></details></div>
+<div class="quiz"><p>A Lua table <code>cfg</code> has a metatable whose <code>__index</code> is a table of defaults holding <code>colour = &quot;red&quot;</code>. After <code>cfg.colour = &quot;blue&quot;</code>, what do <code>cfg.colour</code> and the default hold, and why?</p><details><summary>show answer</summary><p>&quot;blue&quot; and &quot;red&quot;. An assignment stores the key in <code>cfg</code> itself. <code>__index</code> is used only for reading a key that <code>cfg</code> does not hold, so the default is untouched and is now hidden.</p></details></div>
+<div class="quiz"><p>In Lua, a string is not a table, yet <code>(&quot;moon&quot;):upper()</code> works. Through what does the lookup of <code>upper</code> go?</p><details><summary>show answer</summary><p>Through the metatable that all strings share. Its <code>__index</code> is the table <code>string</code>, so reading the key <code>upper</code> on a string ends at <code>string.upper</code>, and the colon passes the string as the first argument.</p></details></div>
+<div class="quiz"><p>In Lua, <code>Book.__index = Book</code>, and <code>a</code> is a table whose metatable is <code>Book</code>. What happens, step by step, in <code>a:left()</code>?</p><details><summary>show answer</summary><p>It means <code>a.left(a)</code>. <code>a</code> holds no key <code>left</code>, so Lua looks at its metatable&#x27;s <code>__index</code>, which is the table <code>Book</code>, and finds <code>Book.left</code> there. That function is called with <code>a</code> as <code>self</code>.</p></details></div>
+<div class="quiz"><p>A Lua table has defaults behind it through <code>__index</code>. Why does <code>pairs</code> on the table not list the default keys?</p><details><summary>show answer</summary><p><code>pairs</code>, like <code>#</code>, walks only what the table itself holds. <code>__index</code> is a hook for reading one missing key; it does not make the keys part of the table.</p></details></div>
+<div class="quiz"><p>A Lua iterator walks a list by returning <code>t[i]</code> for i = 1, 2, 3 and so on. The list is <code>{ &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }</code> with place 2 set to <code>nil</code>. What does a loop over it reach, and why?</p><details><summary>show answer</summary><p>Only &quot;a&quot;. At place 2 the iterator returns <code>nil</code>, and <code>nil</code> is the loop&#x27;s sign for the end. The value at place 3 is never asked for.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Ending the loop with <code>0</code> or <code>false</code> instead of <code>nil</code>. The loop does not stop; only <code>nil</code> ends it.</li><li>Expecting <code>#</code> or <code>pairs</code> to see the defaults. They look at the table itself, not at its <code>__index</code>.</li><li>Putting <code>__index</code> in the table itself instead of in its metatable. The lookup never happens; pass it as the second argument of <code>setmetatable</code>.</li></ul>
+<ul><li>Ending an iterator with <code>false</code> or 0. Only <code>nil</code> ends the loop, so it runs for ever. Return nothing when the values are used up.</li><li>Putting <code>__index</code> in the table itself instead of in its metatable. It is then an ordinary key and nothing looks at it. Pass it in the second argument of <code>setmetatable</code>.</li><li>Forgetting <code>Book.__index = Book</code>. The objects get the metatable but no place to look, and <code>a:left()</code> stops with &quot;attempt to call a nil value (method &#x27;left&#x27;)&quot;.</li><li>Calling a method with a dot: <code>a.left()</code>. <code>self</code> is then <code>nil</code> and the body fails. Use the colon, which passes <code>a</code>.</li><li>Expecting <code>#</code> or <code>pairs</code> to see defaults. They look at the table itself.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>for k in f do</code> calls <code>f</code> each turn and stops at <code>nil</code>; an iterator is a function, usually a closure that remembers its place.</li><li>A metatable is a table of hooks that Lua consults when a table cannot do what is asked.</li><li><code>__index</code> answers for missing keys only: a table there is searched, a function there is called.</li><li><code>Class.__index = Class</code> plus <code>setmetatable(obj, Class)</code> gives many tables one shared set of methods; <code>obj:m()</code> is <code>obj.m(obj)</code>.</li><li>Strings find their methods the same way, and Neovim&#x27;s <code>vim.o</code> is an empty table with hooks.</li></ul>
 <h2 id="next">next</h2>
-<p>Next: git rebase, replaying a branch on top of newer work.</p><button class="finish" data-id="lua-iterators-metatables" data-after="lua-errors-pcall"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: back to git for one tool, rebase, which replays the commits of a branch on top of newer work.</p><button class="finish" data-id="lua-iterators-metatables" data-after="lua-errors-pcall"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

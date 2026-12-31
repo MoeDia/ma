@@ -31,10 +31,10 @@ Four more parameters cover most needs:
 - `cwd="/some/folder"` starts the child with that working folder.
 
 ## example
-In `~/code/python`, make a small file and save this as `run.py`:
+Make a new folder with one small file in it, and save this there as `run.py`:
 
 ```bash
-cd ~/code/python
+mkdir -p ~/code/run && cd ~/code/run
 printf 'Kyoto\nOsaka\nKobe\n' > cities.txt
 ```
 
@@ -148,7 +148,7 @@ To a shell, `;` ends one command and starts the next, so the first call ran two 
 Three limits of the simple story. A program that is not found never becomes a child, so there is no exit code: Python raises `FileNotFoundError`. A child ended by a signal has a negative return code, the signal's number: `-15` for TERM. And when your program's output goes into a file, Python saves its own prints in a buffer while the child writes at once, so the child's lines can come first; `print(..., flush=True)` empties the buffer before the child starts.
 
 ## exercise
-Work in `~/code/python`, with `cities.txt` from the example.
+Work in `~/code/run`, with `cities.txt` from the example.
 
 1. Predict first: `grep -c LETTER FILE` prints how many lines hold the letter. For the letters `K` and `Z`, what are `.stdout` and `.returncode` of `subprocess.run(["grep", "-c", letter, "cities.txt"], capture_output=True, text=True)`? Write `count.py` with a loop over the two letters that prints both for each.
 2. Add `check=True` to the call and run it again. Predict where the program stops, and say whether `check=True` is right for `grep`.

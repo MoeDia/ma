@@ -2,60 +2,135 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Do it for each one</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 14 min</p><h1>Do it for each one</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, what does <code>if</code> examine to decide between its <code>then</code> block and its <code>else</code> block? <span class="from">· <a href="bash-if-test.html">If the test says yes</a></span></p><details><summary>show answer</summary><p>The exit code of the command written after <code>if</code>. Code 0 runs the <code>then</code> block, any other code runs the <code>else</code> block. The command can be <code>[</code>, <code>grep -q</code> or any other program.</p></details></div><div class="quiz"><p>A Python function has the signature <code>sorted(iterable, /, *, key=None, reverse=False)</code>. Why does <code>sorted(names, True)</code> fail? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p><code>key</code> and <code>reverse</code> stand after the lone <code>*</code>, so they can be given only by name. A second positional value has no parameter to go to. Write <code>sorted(names, reverse=True)</code>.</p></details></div><div class="quiz"><p>Why build a program in small pieces and run it after each one, when the whole plan is already clear? <span class="from">· <a href="small-project.html">A small tool, one piece at a time</a></span></p><details><summary>show answer</summary><p>A failure is then in the few lines added last, not somewhere in the whole file. Each piece can be tried with a small input whose answer is known before the next piece depends on it.</p></details></div><h2 id="idea">idea</h2>
-<p><code>for</code> takes a name and a list. The commands between <code>do</code> and <code>done</code> run once for each item, with the name set to that item.</p>
-<p class="term"><dfn>loop</dfn> lines that run again and again: once for each value (<code>for</code>), or while a condition holds (<code>while</code>).</p>
-<p>The shape is <code>for name in list; do ... done</code>. The list can be words you type, or a pattern such as <code>*.txt</code>. The <code>*</code> is not a name: bash looks at the folder and writes in every file whose name matches. So <code>for f in *.txt</code> runs once for each file ending in <code>.txt</code>.</p>
-<p class="term"><dfn>glob</dfn> a pattern with <code>*</code> or <code>?</code> that bash replaces with the matching file names before the command runs.</p>
-<p>A loop does not stop by itself. It ends when the list has no more items. If the list is empty, the body never runs.</p>
-<p>Bash reads the whole loop first, then runs the body for each item in order. The name is set before each run, so <code>$item</code> means the item of that run. The body can be any command, even an <code>if</code>. A loop plus a test is the usual way to go through a list of files, one by one.</p>
-<p>Quote the name when it can hold a space: <code>&quot;$f&quot;</code> passes one file even if its name has a space in it.</p>
+<main><article><p class="label">programming · 22 min</p><h1>Do it for each one</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In bash, what does <code>if</code> examine to decide between its <code>then</code> block and its <code>else</code> block? <span class="from">· <a href="bash-if-test.html">If the test says yes</a></span></p><details><summary>show answer</summary><p>The exit code of the command written after <code>if</code>. Code 0 runs the <code>then</code> block, any other code runs the <code>else</code> block. The command can be <code>[</code>, <code>grep -q</code> or any other program.</p></details></div><div class="quiz"><p>A Python function has the signature <code>sorted(iterable, /, *, key=None, reverse=False)</code>. Why does <code>sorted(names, True)</code> fail? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p><code>key</code> and <code>reverse</code> stand after the lone <code>*</code>, so they can be given only by name. A second positional value has no parameter to go to. Write <code>sorted(names, reverse=True)</code>.</p></details></div><div class="quiz"><p>Why build a program in small pieces and run it after each one, when the whole plan is already clear? <span class="from">· <a href="small-project.html">A small tool, one piece at a time</a></span></p><details><summary>show answer</summary><p>A failure is then in the few lines added last, not somewhere in the whole file. Each piece can be tried with a small input whose answer is known before the next piece depends on it.</p></details></div><h2 id="idea">idea</h2>
+<p>A script so far runs each of its lines once. Real jobs repeat: check every item on a list, rename every photo, look into every text file of a folder. Writing the same three lines once for each file is slow, and it cannot work at all when you do not know in advance which files there will be. The problem is to write the commands once and have them run for each thing.</p>
+<p>Python gave you <code>for</code> and <code>while</code> for this, and bash has the same two, built from parts you know.</p>
+<p class="term"><dfn>for</dfn> <code>for NAME in WORDS; do COMMANDS; done</code> runs the commands once for each word, with the variable NAME set to that word. <code>do</code> and <code>done</code> enclose the body.</p>
+<p>The words after <code>in</code> are an ordinary piece of a command line. bash expands them as it expands every line, once, before the first round. So the list can be typed out, as in <code>for city in Kyoto Osaka Nara</code>. It can be a glob, as in <code>for f in *.txt</code>, where bash writes the matching names in. It can be braces, as in <code>for n in {1..5}</code>. The loop never sees a star or a brace. It receives finished words, like any command.</p>
+<p class="term"><dfn>while</dfn> <code>while COMMAND; do COMMANDS; done</code> runs the command, and if its exit code is 0, runs the body and starts again. It ends the first time the command gives another code.</p>
+<p><code>while</code> is <code>if</code>, repeated. The command is usually a test with <code>[</code>, and the body must change what the test asks about, or the loop never ends. For counting there is <code>$((n - 1))</code>: bash works out the sum inside and writes the result into the line.</p>
+<p>Two commands steer a loop from inside. <code>continue</code> leaves out the rest of this round and goes on with the next. <code>break</code> leaves the loop altogether.</p>
+<p>Everything you learnt about quotes applies inside the body. The loop variable is a variable, so it is written <code>&quot;$f&quot;</code>, and then a name with a space in it stays one word.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/bash</code>, type:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/bash
+<p>Make a folder with a few known files, and type the first loop on several lines. After <code>do</code>, the prompt changes to <code>&gt;</code> until <code>done</code> closes the loop:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/bash/loops &amp;&amp; cd ~/code/bash/loops
+touch kyoto.txt osaka.txt &quot;summer plan.txt&quot; notes.md
 for city in Kyoto Osaka Nara
 do
   echo &quot;visit $city&quot;
-done
-for f in *.txt
-do
-  echo &quot;found $f&quot;
 done</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>visit Kyoto
 visit Osaka
-visit Nara
-found packing.txt
-found trip.txt</pre></figure>
-<p>The second loop lists the <code>.txt</code> files in your folder, so yours may show other names.</p>
+visit Nara</pre></figure>
+<p>The same loop fits on one line, with a <code>;</code> where the line ends were. Now let a glob make the list:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>for f in *.txt; do echo &quot;found $f&quot;; done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>found kyoto.txt
+found osaka.txt
+found summer plan.txt</pre></figure>
+<p>bash replaced <code>*.txt</code> with three names, and the loop ran three times. <code>notes.md</code> did not fit. The name with a space arrived as one word: the names a glob produces are not split again.</p>
+<p>A <code>while</code> loop, counting down:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>n=3
+while [ &quot;$n&quot; -gt 0 ]; do echo &quot;$n&quot;; n=$((n - 1)); done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>3
+2
+1</pre></figure>
+<p>Before each round bash ran <code>[ &quot;$n&quot; -gt 0 ]</code>. Three times it gave 0. Then <code>n</code> was 0, the test gave 1, and the loop ended.</p>
+<p>Now the case that surprises. There is no PDF file in this folder. Predict how often this loop runs:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>for f in *.pdf; do echo &quot;found $f&quot;; done</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>found *.pdf</pre></figure>
+<p>Once, and with a file that does not exist. You know the rule from the lesson on globs: a glob that fits no name is left as it is. So the list held one word, the five characters <code>*.pdf</code>, and the body ran for it. A loop that removes or converts files would now work on a name with a star in it. The cure is a test as the first line of the body: <code>[ -e &quot;$f&quot; ] || continue</code> skips a word that is no existing file.</p>
+<h2 id="deeper">deeper</h2>
+<p>What bash does with a <code>for</code> loop, step by step:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> for f in *.txt; do echo &quot;found $f&quot;; done
+
+ 1 expand the words after in, once:
+        kyoto.txt | osaka.txt | summer plan.txt
+ 2 round 1    f=kyoto.txt          run the body
+   round 2    f=osaka.txt          run the body
+   round 3    f=summer plan.txt    run the body
+ 3 no word is left: go on after done</pre></figure>
+<p>Step 1 happens once. A file that the body makes does not join the list, and a file that the body removes is still visited. With no words at all, as in <code>for x in $empty</code> for an empty variable, the body never runs.</p>
+<p>Each round runs the body anew, so the body is expanded each time, with the value <code>f</code> has in that round. That is why <code>&quot;$f&quot;</code> needs its quotes there. The glob kept <code>summer plan.txt</code> in one piece, and an unquoted <code>$f</code> in the body cuts it in two again.</p>
+<p>A list kept in a plain variable has no good form. With <code>names=&quot;kyoto.txt summer plan.txt&quot;</code>, the loop <code>for f in $names</code> runs three times, for <code>kyoto.txt</code>, <code>summer</code> and <code>plan.txt</code>, and <code>for f in &quot;$names&quot;</code> runs once, for the whole text. A string cannot say which of its spaces separate names and which belong to one. So let a glob write the names, or keep them one on a line in a file. A coming project reads such a file line by line with <code>while</code>.</p>
+<p>A loop is one command to the rest of the script. Its exit code is that of the last command it ran, and after <code>done</code> the loop variable still holds its last value. A failing command in the body does not stop the loop, as it does not stop a script: each round runs whatever the one before did.</p>
+<p><code>while</code> has no list. It asks its command again before every round, which makes it the loop for &quot;until something changes&quot;. A test that never changes gives a loop that never ends: <code>Ctrl+C</code> sends the signal INT and ends it.</p>
 <h2 id="exercise">exercise</h2>
-<p>First, guess: how many lines does <code>for n in 1 2 3; do echo &quot;run $n&quot;; done</code> print, and what is the last one? Type it and see.</p>
-<p>Then, in <code>~/code/bash</code>, write <code>loop-pack.sh</code>. For each of passport, charger and umbrella, it prints <code>&lt;item&gt;: packed</code> if the item is in <code>packing.txt</code>, and <code>&lt;item&gt;: missing</code> if not. Use one <code>for</code> loop, <code>grep -q</code>, <code>&amp;&amp;</code> and <code>||</code>. Your <code>packing.txt</code> should hold the two lines passport and charger.</p>
-<p>Last, add a fourth item, sandwich, to the list. Which line does it add, and why does the rest of the loop need no change?</p>
-<details class="hint"><summary>show hint</summary><pre>`grep -q` prints nothing; its code decides which `echo` runs: `grep -q &quot;$item&quot; packing.txt &amp;&amp; echo ... || echo ...`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>Three lines print; the last is &quot;run 3&quot;.
+<ol><li>Predict first, in any folder: how many lines do these three loops print? <code>for n in 1 2 3; do echo &quot;run $n&quot;; done</code>, the same with <code>{1..3}</code> after <code>in</code>, and the same with <code>&quot;1 2 3&quot;</code>.</li><li>In <code>~/code/bash</code>, where <code>packing.txt</code> holds the lines passport and charger, write <code>loop-pack.sh</code>. For each of passport, charger and umbrella it prints <code>&lt;item&gt;: packed</code> if <code>grep -q</code> finds the item in <code>packing.txt</code>, and <code>&lt;item&gt;: missing</code> if not. Use one <code>for</code> loop with an <code>if</code> inside. Run it.</li><li>Give it an honest exit code. Set <code>missing=0</code> before the loop, and add one for each missing item with <code>missing=$((missing + 1))</code>. After the loop, if <code>missing</code> is greater than 0, print the count and the word <code>missing</code>, and end with code 1. Predict what <code>./loop-pack.sh &amp;&amp; echo &quot;ready to go&quot;</code> prints.</li><li>Add a fourth item, sandwich, to the list. Predict the output. Which lines of the body had to change?</li><li>Change one thing, in <code>~/code/bash/loops</code>: run <code>for f in *.txt; do wc -c $f; done</code>, with <code>$f</code> unquoted. Predict what happens at the third file, then repair the loop.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>In step 1, count the words after in once bash has expanded and
+split them: quotes make one word. In step 3, the if after done is
+an ordinary test: [ &quot;$missing&quot; -gt 0 ]. In step 5, the glob gave
+the loop one word with a space in it; what does an unquoted $f do
+to that word when the body is expanded?</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. Three lines, three lines, one line. The braces are written out
+   as 1 2 3 before the loop starts. The quoted &quot;1 2 3&quot; is one
+   word, so the body runs once and prints run 1 2 3.
 
-loop-pack.sh:
+2. loop-pack.sh:
 
-#!/usr/bin/env bash
-for item in passport charger umbrella; do
-  grep -q &quot;$item&quot; packing.txt &amp;&amp; echo &quot;$item: packed&quot; || echo &quot;$item: missing&quot;
-done
+   #!/usr/bin/env bash
+   for item in passport charger umbrella; do
+     if grep -q &quot;$item&quot; packing.txt; then
+       echo &quot;$item: packed&quot;
+     else
+       echo &quot;$item: missing&quot;
+     fi
+   done
 
-chmod +x loop-pack.sh
-./loop-pack.sh
+   chmod +x loop-pack.sh
+   ./loop-pack.sh
 
-passport: packed
-charger: packed
-umbrella: missing
+   passport: packed
+   charger: packed
+   umbrella: missing
 
-With sandwich added, it also prints &quot;sandwich: missing&quot;. The body works for any item, so only the list changes.</pre></details>
+3. #!/usr/bin/env bash
+   missing=0
+   for item in passport charger umbrella; do
+     if grep -q &quot;$item&quot; packing.txt; then
+       echo &quot;$item: packed&quot;
+     else
+       echo &quot;$item: missing&quot;
+       missing=$((missing + 1))
+     fi
+   done
+   if [ &quot;$missing&quot; -gt 0 ]; then
+     echo &quot;$missing missing&quot;
+     exit 1
+   fi
+
+   ./loop-pack.sh &amp;&amp; echo &quot;ready to go&quot; prints the three lines and
+   1 missing. ready to go does not appear: the script ended with
+   code 1. Without the last if, it would have ended with the code
+   of the loop, which is the code of the last echo: 0.
+
+4. A line sandwich: missing is added, and the count is 2 missing.
+   No line of the body changed. The body works for any item, and
+   only the list grew.
+
+5. 0 kyoto.txt
+   0 osaka.txt
+   wc: summer: No such file or directory
+   wc: plan.txt: No such file or directory
+   0 total
+
+   The unquoted $f was split at its space, and wc received two
+   names. The repair:
+
+   for f in *.txt; do wc -c &quot;$f&quot;; done
+
+   The third line is then 0 summer plan.txt.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>Which word ends the body of a loop?</p><details><summary>show answer</summary><p><code>done</code></p></details></div>
-<div class="quiz"><p>How many times does <code>for x in a b c</code> run its body?</p><details><summary>show answer</summary><p>Three times, once for each item.</p></details></div>
-<div class="quiz"><p>In <code>*.txt</code>, which sign matches any name?</p><details><summary>show answer</summary><p><code>*</code></p></details></div>
+<div class="quiz"><p>In bash, a folder holds no PDF files. How many times does <code>for f in *.pdf; do echo &quot;$f&quot;; done</code> run its body, and what does it print?</p><details><summary>show answer</summary><p>Once, and it prints <code>*.pdf</code>. A glob that fits no name is left unchanged, so the list holds that one literal word. A first line <code>[ -e &quot;$f&quot; ] || continue</code> in the body skips a word that is no existing file.</p></details></div>
+<div class="quiz"><p>In bash, who replaces <code>*.txt</code> in <code>for f in *.txt</code> with file names, and when?</p><details><summary>show answer</summary><p>bash itself, once, before the first round, as it expands the words of any command line. The loop receives finished words. A file made during the loop does not join the list.</p></details></div>
+<div class="quiz"><p>A bash loop <code>for f in *.txt</code> meets a file named <code>summer plan.txt</code>. The loop gets the name as one word, yet <code>wc -c $f</code> in the body complains about two missing files. Why?</p><details><summary>show answer</summary><p>The names a glob produces are not split, so the loop variable holds the whole name. But the body is expanded anew in each round, and the unquoted <code>$f</code> is split there at its space. <code>&quot;$f&quot;</code> keeps it whole.</p></details></div>
+<div class="quiz"><p>In bash, <code>names=&quot;a.txt summer plan.txt&quot;</code>. How many rounds does <code>for f in $names</code> make, and how many does <code>for f in &quot;$names&quot;</code> make?</p><details><summary>show answer</summary><p>Three and one. Unquoted, the value is split at every space into three words. Quoted, it stays one word holding the whole text. Neither gives the two file names: a plain string cannot mark which spaces separate names.</p></details></div>
+<div class="quiz"><p>How does a bash <code>while</code> loop decide whether to run its body once more, and how is that like <code>if</code>?</p><details><summary>show answer</summary><p>Before each round it runs the command written after <code>while</code> and looks at its exit code: 0 means run the body and ask again, anything else ends the loop. <code>if</code> reads a code in the same way, once.</p></details></div>
+<div class="quiz"><p>A bash script ends with a <code>for</code> loop whose last round runs a successful <code>echo</code>, although an earlier round reported a failure. What is the script&#x27;s exit code, and what should the script do?</p><details><summary>show answer</summary><p>0. A loop&#x27;s code is that of the last command it ran, and the script ends with the code of its last command. The script should count or remember the failures in a variable and say <code>exit 1</code> after the loop.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Forgetting <code>done</code>. Bash waits for it, and the prompt shows a <code>&gt;</code> sign. Type <code>done</code>, or press Ctrl+C to start again.</li><li>Using <code>$item</code> before the loop. The name is set by the <code>for</code> line only, so it is empty above it.</li><li>Expecting <code>*.txt</code> to stay a pattern. Bash replaces it with the matching files. With no match at all, it keeps the pattern as the word <code>*.txt</code>, and the loop runs once with that word.</li></ul>
+<ul><li>Forgetting <code>done</code>. bash waits for it, and the prompt shows <code>&gt;</code>. Type <code>done</code>, or press <code>Ctrl+C</code> to start again.</li><li>Leaving <code>$f</code> unquoted in the body. A file name with a space becomes two words there. Write <code>&quot;$f&quot;</code>.</li><li>Trusting a glob to match. With no match the loop runs once for the pattern itself. Start the body with <code>[ -e &quot;$f&quot; ] || continue</code>.</li><li>Keeping file names in one variable with spaces between them. Splitting cannot tell a separator from a space in a name. Use a glob, or a file with one name on a line.</li><li>A <code>while</code> whose body does not change what the test asks. It never ends. Stop it with <code>Ctrl+C</code> and make the body move towards the end.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>for NAME in WORDS</code> runs its body once for each word; the words are expanded once, before the first round.</li><li>A glob after <code>in</code> gives one word for each matching name, spaces and all, and the pattern itself when nothing matches.</li><li><code>while COMMAND</code> repeats as long as the command&#x27;s exit code is 0: it is <code>if</code>, asked again before every round.</li><li>The body is expanded in every round, so the loop variable is quoted: <code>&quot;$f&quot;</code>.</li><li>A loop&#x27;s exit code is that of its last command, so a script that must report failure keeps count and says <code>exit 1</code>.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, pipes and redirects, which pass one command&#x27;s answer to another or into a file.</p><button class="finish" data-id="bash-loops" data-after="bash-if-test"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: pipes and redirects, which join a command&#x27;s output to another command or to a file, so that small programs work as one.</p><button class="finish" data-id="bash-loops" data-after="bash-if-test"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

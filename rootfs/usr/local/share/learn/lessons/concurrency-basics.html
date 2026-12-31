@@ -13,7 +13,7 @@
 <p class="term"><dfn>race</dfn> a fault where the result depends on which thread happens to run first. Two threads read a value, both change it, and one change is lost.</p>
 <p class="term"><dfn>lock</dfn> an object that only one thread can hold at a time. <code>with lock:</code> waits until the lock is free, takes it, runs the block, and gives it back.</p>
 <h2 id="example">example</h2>
-<p>Waiting first. Each call of <code>slow</code> waits for a child that takes one second, which stands for any slow program. Save this as <code>wait.py</code> in <code>~/code/python</code>:</p>
+<p>Waiting first. Each call of <code>slow</code> waits for a child that takes one second, which stands for any slow program. Save this as <code>wait.py</code> in <code>~/code/run</code>:</p>
 <figure class="code"><figcaption>python</figcaption><pre>import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +34,7 @@ start = time.perf_counter()
 with ThreadPoolExecutor(max_workers=4) as pool:
     print(list(pool.map(slow, cities)))
 print(f&quot;four threads:      {time.perf_counter() - start:.1f} s&quot;)</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/run
 python3 wait.py</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>[&#x27;KYOTO&#x27;, &#x27;OSAKA&#x27;, &#x27;KOBE&#x27;, &#x27;NARA&#x27;]
 one after another: 4.0 s
@@ -120,7 +120,7 @@ print(f&quot;sold {total} of 4000000&quot;)</pre></figure>
 <p>The cure is to make the three steps one. Put <code>with lock:</code> above the line <code>total += price(item)</code>, indented under the <code>for</code>. A thread that is paused inside the block still holds the lock, so no other thread can enter, and the total is 4000000 on every run. It takes longer: a lock is a queue of one.</p>
 <p>The two kinds of pool share one limit: work needs cores. Ten computing processes on two cores take turns as threads do. The scheduler from the lesson on processes shares the cores out, and nothing is gained beyond their number. Waiting is different, since a sleeper needs no core: a pool of threads may hold many more waiters than the PC has cores.</p>
 <h2 id="exercise">exercise</h2>
-<p>Work in <code>~/code/python</code>, with the three programs above. Your times differ from the ones shown; compare them with each other.</p>
+<p>Work in <code>~/code/run</code>, with the three programs above. Your times differ from the ones shown; compare them with each other.</p>
 <ol><li>Predict first: in <code>wait.py</code>, what does the last line say with <code>max_workers=2</code>? And with <code>max_workers=8</code>? Try both, then put 4 back.</li><li>Run <code>race.py</code> three times. Then add the lock as described and run it three times more.</li><li>Change one thing in the race: take the lock out again and write <code>total += 1</code> in place of <code>total += price(item)</code>. Predict the result, then run it five times. What do you see, and would you rely on it?</li><li>Take cores away. <code>taskset -c 0,1 COMMAND</code> runs a command that may use only CPUs 0 and 1. Predict the three lines of <code>taskset -c 0,1 python3 work.py</code>, then run it.</li><li>Keep the two cores and set <code>WORKERS = 2</code> in <code>work.py</code>. Predict the <code>processes</code> line and compare it with step 4. Put 4 back.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>For step 1, count how many waits can overlap. For step 3, a thread
 can be paused at a call and between two rounds of a loop: is there

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Verbs and things: the editor&#x27;s grammar</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body data-root="../">
+<main><article><p class="label">programming · 28 min</p><h1>Verbs and things: the editor&#x27;s grammar</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Neovim you copy a line with <code>yy</code>, delete another line with <code>dd</code>, and press <code>p</code>. The deleted line appears, not the copied one. Why, and how do you get the copy? <span class="from">· <a href="nvim-moves.html">The editor&#x27;s moves</a></span></p><details><summary>show answer</summary><p><code>p</code> reads the unnamed register, and every copy and every delete writes it; the delete was the last to do so. A copy is also kept in register 0, which deletes do not touch, so <code>&quot;0p</code> puts the copied line.</p></details></div><div class="quiz"><p>A Lua program sorts words by count with <code>table.sort(names, function(a, b) return counts[a] &gt; counts[b] end)</code>. Words with equal counts come out in a different order on each run. Why, and what is the cure? <span class="from">· <a href="proj-wordfreq.html">Project: the word counter</a></span></p><details><summary>show answer</summary><p>Lua&#x27;s sort is not stable, and the list was filled by <code>pairs</code>, whose order changes between runs. The function gives no rule for ties. Add one: when the counts are equal, return <code>a &lt; b</code>.</p></details></div><div class="quiz"><p>In bash, <code>[ 10 &gt; 9 ]</code> gives code 0 and <code>[ 9 &gt; 10 ]</code> also gives code 0. Why, and what else did the two commands do? <span class="from">· <a href="bash-if-test.html">If the test says yes</a></span></p><details><summary>show answer</summary><p><code>&gt;</code> is a redirect, which bash takes for itself before <code>[</code> starts. Each test received one non-empty word and said yes, and its empty output was sent into a new file, named <code>9</code> and <code>10</code>. Numbers are compared with <code>-gt</code> and <code>-lt</code>.</p></details></div><h2 id="idea">idea</h2>
+<p>The last lesson gave you about twenty ways to name a place. Now you want to do things to text: delete it, replace it, copy it, indent it. An editor could have one command for each job: delete a word, delete to the end of the line, copy a paragraph, replace what is inside the quotes. Twenty places and a handful of jobs make more than a hundred commands to learn, and each new job adds twenty more.</p>
+<p>Neovim does not work that way. It has a few verbs and many things, and any verb joins with any thing. You already know one sentence of this language: <code>dd</code>.</p>
+<p class="term"><dfn>operator</dfn> a key that says what to do to a piece of text, and then waits to be told which piece: <code>d</code> deletes, <code>c</code> changes (deletes, then enters insert mode), <code>y</code> copies.</p>
+<p>After an operator comes the thing it acts on. The first kind of thing you know already: every motion. <code>dw</code> deletes from the cursor to where <code>w</code> would go. <code>d$</code> deletes to the end of the line, <code>dG</code> to the end of the file, <code>dt,</code> up to the next comma.</p>
+<p>The second kind does not depend on where in it the cursor is.</p>
+<p class="term"><dfn>text object</dfn> a piece of text named by its shape: a word, a quoted string, the inside of a pair of brackets, a paragraph. It is written with <code>i</code> (inner: the content only) or <code>a</code> (around: the content and what wraps it), then a sign for the shape.</p>
+<p>The verbs:</p>
+<table class="keys"><tr><td><kbd>d c y</kbd></td><td>delete, change, copy</td></tr><tr><td><kbd>&gt; &lt;</kbd></td><td>indent more, indent less</td></tr><tr><td><kbd>gU gu</kbd></td><td>to capitals, to small letters</td></tr><tr><td><kbd>gc</kbd></td><td>turn into a comment, or back</td></tr></table>
+<p>The things a verb can take:</p>
+<table class="keys"><tr><td><kbd>w $ G t,</kbd></td><td>a motion: from the cursor to that place</td></tr><tr><td><kbd>iw aw</kbd></td><td>the word under the cursor; aw takes a space with it</td></tr><tr><td><kbd>i&quot; a&quot;</kbd></td><td>inside the quotes; a&quot; takes the quotes too</td></tr><tr><td><kbd>i( a(</kbd></td><td>inside the brackets; the same with [ and {</td></tr><tr><td><kbd>ip ap</kbd></td><td>the paragraph: the lines up to the next empty line</td></tr><tr><td><kbd>it at</kbd></td><td>inside a pair of tags, for the web lessons later</td></tr></table>
+<p>Three more rules complete the language. An operator typed twice acts on the cursor&#x27;s line: <code>dd</code>, <code>cc</code>, <code>yy</code>, <code>&gt;&gt;</code>. A count multiplies: <code>d3w</code> deletes three words, <code>3dd</code> three lines. And <code>.</code> repeats the last change, whole, at the place where the cursor is now.</p>
+<h2 id="example">example</h2>
+<p>Work on a copy, so <code>trip.py</code> stays as it is:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/nvim
+cp trip.py verbs.py
+nvim verbs.py</pre></figure>
+<p>First, a verb with a text object. The object is found around the cursor, so any place inside it will do:</p>
+<table class="keys"><tr><td><kbd>5G</kbd></td><td>line 5</td></tr><tr><td><kbd>f9</kbd></td><td>the cursor is on the 9 of 95</td></tr><tr><td><kbd>ciw</kbd></td><td>the 95 is gone and the status line says Insert</td></tr><tr><td><kbd>90 Esc</kbd></td><td>the list reads [80, 90, 80]</td></tr><tr><td><kbd>7G</kbd></td><td>line 7</td></tr><tr><td><kbd>0</kbd></td><td>the start of the line</td></tr><tr><td><kbd>ci&quot;</kbd></td><td>hotel is gone; the cursor is between the quotes</td></tr><tr><td><kbd>rooms Esc</kbd></td><td>the line reads print(&quot;rooms&quot;, total(nights))</td></tr><tr><td><kbd>f(</kbd></td><td>the bracket after total</td></tr><tr><td><kbd>di(</kbd></td><td>total() : the inside is deleted</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr><tr><td><kbd>da(</kbd></td><td>total : the brackets went too</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr></table>
+<p><code>ci&quot;</code> worked from the start of the line: when the cursor is not inside quotes, it takes the next pair on the line. Now the dot. Change a name once, then repeat the change somewhere else:</p>
+<table class="keys"><tr><td><kbd>5G</kbd></td><td>line 5</td></tr><tr><td><kbd>0</kbd></td><td>the cursor is on nights</td></tr><tr><td><kbd>ciw</kbd></td><td>nights is gone</td></tr><tr><td><kbd>rooms Esc</kbd></td><td>rooms = [80, 90, 80]</td></tr><tr><td><kbd>7G</kbd></td><td>line 7</td></tr><tr><td><kbd>$</kbd></td><td>the last bracket</td></tr><tr><td><kbd>2h</kbd></td><td>the s of nights</td></tr><tr><td><kbd>.</kbd></td><td>total(rooms) : the same change, here</td></tr></table>
+<p>The dot did not move the cursor to line 5 and it did not type <code>ciw</code>. It replayed &quot;change the word under the cursor to rooms&quot;. Bigger things work the same way:</p>
+<table class="keys"><tr><td><kbd>5G</kbd></td><td>line 5</td></tr><tr><td><kbd>gcip</kbd></td><td>all four lines of this paragraph become comments</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr><tr><td><kbd>gg</kbd></td><td>line 1</td></tr><tr><td><kbd>dap</kbd></td><td>the function and the empty lines after it are gone</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr></table>
+<p>The case that surprises. Put the cursor inside a word, not at its start, and predict what <code>dw</code> leaves behind:</p>
+<table class="keys"><tr><td><kbd>6G</kbd></td><td>line 6</td></tr><tr><td><kbd>0</kbd></td><td>the f of food</td></tr><tr><td><kbd>l</kbd></td><td>the first o</td></tr><tr><td><kbd>dw</kbd></td><td>the line reads f= [30, 25, 40]</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr><tr><td><kbd>diw</kbd></td><td>only the word went: a space, then = [30, 25, 40]</td></tr><tr><td><kbd>u</kbd></td><td>back</td></tr></table>
+<p><code>dw</code> is a verb with a motion: it deleted from the cursor to where <code>w</code> lands, the start of the next word, so the <code>f</code> stayed and the space went. <code>diw</code> is a verb with a text object: the whole word, wherever the cursor is in it, and nothing else. Save with <code>:wq</code> and run the result:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>python3 verbs.py</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>rooms 250
+food 95</pre></figure>
+<h2 id="deeper">deeper</h2>
+<p>Why this is worth more than a list of commands:</p>
+<figure class="code"><figcaption>picture</figcaption><pre>  count     verb        thing
+ --------  ---------   --------------------------------------------
+            d           w  b  e  $  0  ^      motions: from the
+   2        c           j  k  G  gg  }  {     cursor to that place
+   3        y           f,  t)  %
+   ...      &gt;  &lt;
+            gU  gu      iw  aw  i&quot;  a&quot;  i(    text objects: the
+            gc          a(  i[  i{  ip  ap    whole thing around
+                                              the cursor
+            (twice)     the cursor&#x27;s line
+
+  8 verbs x 25 things = 200 commands from 33 pieces</pre></figure>
+<p>A new verb costs one key to learn and works with every thing at once. That holds for verbs a plugin adds. The surround keys of a later lesson are such a verb, and they take <code>iw</code> or <code>ip</code> without having been told about either.</p>
+<p>After an operator, Neovim is in a state of its own: it waits for a thing, and keys mean something else there. <code>i</code> does not start insert mode and <code>a</code> does not append. They begin a text object. Esc cancels a half-typed command.</p>
+<p>Motions are of two kinds for an operator. <code>w</code>, <code>$</code> and <code>f</code> work by characters. <code>j</code>, <code>k</code>, <code>G</code> and <code>gg</code> work by lines: <code>dj</code> deletes the cursor&#x27;s line and the one below, both whole, wherever the cursor stands in the line. That is also why <code>yy</code> and <code>p</code> put a whole line below, and <code>yiw</code> and <code>p</code> put a word after the cursor: the register remembers which kind it holds, the <code>l</code> in the list that <code>:reg</code> showed.</p>
+<p>The dot stores three parts: the verb, the thing, and any text you typed before Esc. It stores no position. <code>ciw</code>, a new name, Esc, and then a dot on each other use of the name is a rename by hand, with your eyes on every place it happens.</p>
+<p class="term"><dfn>visual mode</dfn> a mode that marks text first and takes the verb second. <code>v</code> starts it by characters and <code>V</code> by lines; motions and text objects grow the marked area; then one operator acts on it. Esc leaves it.</p>
+<p>Visual mode is the same language in the other order: <code>vi(</code> then <code>d</code> does what <code>di(</code> does. Use it to see what a thing covers before you act, or for a piece that no single thing names.</p>
+<p>One form is irregular. <code>cw</code> changes to the end of the word and leaves the space, as <code>ce</code> does, although <code>dw</code> takes the space.</p>
+<h2 id="exercise">exercise</h2>
+<p>Open <code>verbs.py</code> again. After each try in step 1, press <code>u</code>.</p>
+<ol><li>Go to line 8 with <code>8G</code>, then <code>0</code>, then <code>8l</code>: the cursor is on the first <code>o</code> of the first <code>food</code>. Predict what the line looks like after each of these, then try: <code>dw</code>, <code>diw</code>, <code>da&quot;</code>, <code>dt,</code>, and <code>D</code>, which is short for <code>d$</code>.</li><li>Rename <code>food</code> to <code>meals</code> in all three places with one <code>ciw</code> and two dots.</li><li>Replace the three numbers of that list by <code>35, 20</code> with one command and the typing.</li><li>Predict, then try on line 5: how many lines does <code>d2j</code> delete? Undo it.</li><li>Change one thing and predict again: put the cursor inside <code>total(meals)</code> on line 8 and compare <code>ci(</code> with <code>ca(</code>. Press Esc and <code>u</code> after each.</li><li>Predict, then try: press <code>gcc</code> on line 5, then <code>j</code>, then the dot. Undo both. Then run <code>python3 verbs.py</code> after <code>:wq</code>.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>A motion deletes from the cursor to the place; an object deletes
+the whole thing. Inner leaves the wrapping, around takes it. For
+step 2, the dot needs the cursor anywhere inside the next food.
+For step 4, j is a motion by lines, and the count belongs to it.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. dw     print(&quot;f&quot;, total(food))     from the cursor to the next
+                                      word, which starts at the &quot;
+   diw    print(&quot;&quot;, total(food))      the whole word
+   da&quot;    print(, total(food))        the string with its quotes
+   dt,    print(&quot;f, total(food))      up to the comma, not past it
+   D      print(&quot;f                    to the end of the line
+
+2. 6G, 0, ciw, meals, Esc changes line 6. Then 8G, 0, f&quot; and l
+   put the cursor in the first food of line 8: press the dot.
+   Then $ and 2h reach the second: press the dot again.
+
+3. 6G, 0, f3, then ci[ and 35, 20 and Esc. The line reads
+   meals = [35, 20]. Any place inside the brackets will do.
+
+4. Three: the cursor&#x27;s line and two below. j works by lines, so
+   d takes whole lines, and the count 2 makes j go two lines.
+
+5. ci( leaves total() with the cursor between the brackets, in
+   insert mode. ca( leaves total, with the brackets gone too.
+
+6. gcc turns line 5 into  # rooms = [80, 90, 80]. The dot does
+   the same to line 6: the last change was &quot;comment this line&quot;.
+   After the undo, python3 verbs.py prints:
+
+   rooms 250
+   meals 55</pre></details>
+<h2 id="quiz">quiz</h2>
+<div class="quiz"><p>In Neovim&#x27;s normal mode the cursor is on the <code>r</code> of <code>price</code> in the text <code>price = 40</code>. What is left after <code>dw</code>, and what after <code>diw</code>? Why do they differ?</p><details><summary>show answer</summary><p>After <code>dw</code> the line is <code>p= 40</code>: <code>d</code> with a motion deletes from the cursor to where the motion lands, here the start of the next word. After <code>diw</code> it is <code> = 40</code>: <code>iw</code> is a text object, the whole word under the cursor wherever the cursor is in it.</p></details></div>
+<div class="quiz"><p>Neovim has operators such as <code>d</code>, <code>c</code> and <code>y</code>, and things such as <code>w</code>, <code>i&quot;</code> and <code>ap</code>. You learn a new operator, <code>gU</code>, which makes capitals. Without being told, how do you make a whole paragraph capitals, and why can you know?</p><details><summary>show answer</summary><p><code>gUap</code> or <code>gUip</code>. Every operator takes every motion and every text object; the operator only says what to do, and the thing says to which text. A new operator therefore works with all the things already known.</p></details></div>
+<div class="quiz"><p>In Neovim you type <code>ciw</code>, then <code>total</code>, then Esc. You move to another word and press <code>.</code>. What happens, and what exactly did the dot remember?</p><details><summary>show answer</summary><p>The word under the cursor is replaced by <code>total</code>. The dot remembers the last change as a whole: the operator <code>c</code>, the text object <code>iw</code>, and the text typed before Esc. It remembers no position, so it acts where the cursor is now.</p></details></div>
+<div class="quiz"><p>In Neovim the cursor is in the middle of a line and you press <code>dj</code>. Two whole lines vanish, not the text from the cursor to the place below it. What rule explains that?</p><details><summary>show answer</summary><p><code>j</code> is a motion that works by lines, as <code>k</code>, <code>G</code> and <code>gg</code> are. An operator with such a motion takes every line from the cursor&#x27;s line to the target line, whole. Motions such as <code>w</code>, <code>$</code> and <code>f</code> work by characters instead.</p></details></div>
+<div class="quiz"><p>In Neovim, what is the difference between <code>ci(</code> and <code>ca(</code> with the cursor inside <code>sum(a, b)</code>?</p><details><summary>show answer</summary><p><code>ci(</code> deletes <code>a, b</code> and leaves <code>sum()</code> with the cursor between the brackets in insert mode: <code>i</code> means inner, the content only. <code>ca(</code> deletes the brackets too and leaves <code>sum</code>: <code>a</code> means around, the content with its wrapping.</p></details></div>
+<div class="quiz"><p>In Neovim, how is <code>vi&quot;</code> followed by <code>d</code> related to <code>di&quot;</code>, and when is the first form the better one?</p><details><summary>show answer</summary><p>They delete the same text. Visual mode takes the thing first and the operator second, and marks the text on the screen in between. It is better when you want to see what will be affected before acting, or when the piece is not one that a single motion or object names.</p></details></div>
+<h2 id="mistakes">mistakes</h2>
+<ul><li>Using <code>dw</code> in the middle of a word to delete the word. The start of the word stays, because a motion begins at the cursor. Use <code>diw</code>, or <code>daw</code> to take a space with it.</li><li>Pressing <code>i</code> or <code>a</code> after an operator and expecting insert mode. After <code>d</code>, <code>c</code> or <code>y</code> those keys begin a text object. If a command is half typed and you are unsure, press Esc and start it again.</li><li>Repeating with the dot after only moving. The dot repeats the last change, not the last motion. Make the change once with a text object, so it fits the next place too.</li><li>Changing text with <code>d</code> and then <code>i</code>. It works, but the dot then repeats only the typing. <code>c</code> does both in one change, and one dot repeats both.</li><li>Counting characters for <code>d5l</code> or holding <code>x</code>. Name the thing instead: <code>dt)</code>, <code>diw</code>, <code>di&quot;</code>. The command then says what you mean, and the dot can reuse it on a longer or shorter piece.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li>Neovim&#x27;s commands are sentences: an operator (<code>d</code>, <code>c</code>, <code>y</code>, <code>&gt;</code>, <code>gU</code>, <code>gc</code>), then a thing, which is a motion or a text object.</li><li>A motion acts from the cursor to a place; a text object (<code>iw</code>, <code>i&quot;</code>, <code>a(</code>, <code>ip</code>) acts on the whole thing around the cursor.</li><li>An operator typed twice takes the line, a count multiplies, and <code>.</code> repeats the last change where the cursor is.</li><li>Motions by lines make the operator take whole lines.</li><li>Visual mode is the same language with the thing first, so you see it before you act.</li></ul>
+<h2 id="next">next</h2>
+<p>Next: finding and changing text across a whole file, where a search becomes one more motion and one command edits every line that matches.</p><button class="finish" data-id="nvim-grammar" data-after="nvim-moves"><kbd>enter</kbd>finish</button></article></main>
+<script src="../assets/app.js"></script>
+</body></html>

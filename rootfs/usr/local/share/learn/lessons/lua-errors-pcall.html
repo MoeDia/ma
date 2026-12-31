@@ -2,74 +2,143 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Lua errors and pcall</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">programming · 20 min</p><h1>Lua errors and pcall</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, a table <code>counts</code> maps words to numbers. What does <code>counts[w] = (counts[w] or 0) + 1</code> do for a word that is not yet a key, and why is the <code>or 0</code> needed? <span class="from">· <a href="proj-wordfreq.html">Project: the word counter</a></span></p><details><summary>show answer</summary><p>It adds the key with the value 1. A missing key reads as <code>nil</code>, and <code>nil + 1</code> is an error; <code>or 0</code> replaces the <code>nil</code> with 0 first. For a word that is already a key, <code>or</code> keeps its count.</p></details></div><div class="quiz"><p>In Lua, <code>#&quot;café&quot;</code> is 5, though the word has four letters. Why? <span class="from">· <a href="lua-strings.html">Lua strings and string.format</a></span></p><details><summary>show answer</summary><p><code>#</code> counts bytes, and a Lua string is a row of bytes. In UTF-8 the letter é takes two bytes. <code>utf8.len(&quot;café&quot;)</code> counts characters and gives 4.</p></details></div><div class="quiz"><p>Why is the <code>--help</code> text of a program on your PC a better source for its options than a page found on the web? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p>The help is printed by the very program you will run, so it describes that version. A web page may describe an older or newer version in which options differ.</p></details></div><h2 id="idea">idea</h2>
-<p><code>error(message)</code> raises an error. The function stops, and so does every function that called it, up to the nearest <code>pcall</code>. With no <code>pcall</code> at all, the script ends: <code>lua</code> prints the message and exits with a failure code.</p>
-<p class="term"><dfn>Lua error</dfn> a value raised with <code>error</code>; it stops the running code until a <code>pcall</code> catches it.</p>
-<p>A string message gets the file and line put in front of it, such as <code>safe.lua:3: too small</code>. A second argument of <code>0</code> leaves the message exactly as you wrote it.</p>
-<p><code>pcall(f, arguments)</code> runs <code>f</code> with those arguments. If all goes well, it returns <code>true</code> and the results. If <code>f</code> raises an error, it returns <code>false</code> and the error value, and the program goes on.</p>
-<p class="term"><dfn>pcall</dfn> runs a function and catches its error, returning <code>false</code> and the error value.</p>
-<p>The error value may be a string or any other value, a table too. A table can carry a code and a message together.</p>
-<p><code>assert(condition, message)</code> is a short form. If the condition is <code>false</code> or <code>nil</code>, it raises an error with the message. Otherwise it returns its arguments.</p>
-<p>Not everything missing is an error. A key that is not in a table is simply <code>nil</code>; return <code>nil</code> and let the caller decide. Raise an error when going on would be wrong. The rules are in the <a href="https://www.lua.org/manual/5.4/manual.html#2.3">Lua 5.4 manual, error handling</a>.</p>
+<main><article><p class="label">programming · 25 min</p><h1>Lua errors and pcall</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In Lua, a table <code>counts</code> maps words to numbers. What does <code>counts[w] = (counts[w] or 0) + 1</code> do for a word that is not yet a key, and why is the <code>or 0</code> needed? <span class="from">· <a href="proj-wordfreq.html">Project: the word counter</a></span></p><details><summary>show answer</summary><p>It adds the key with the value 1. A missing key reads as <code>nil</code>, and <code>nil + 1</code> is an error; <code>or 0</code> replaces the <code>nil</code> with 0 first. For a word that is already a key, <code>or</code> keeps its count.</p></details></div><div class="quiz"><p>In Lua, <code>#&quot;café&quot;</code> is 5, though the word has four letters. Why? <span class="from">· <a href="lua-strings.html">Lua strings and string.format</a></span></p><details><summary>show answer</summary><p><code>#</code> counts bytes, and a Lua string is a row of bytes. In UTF-8 the letter é takes two bytes. <code>utf8.len(&quot;café&quot;)</code> counts characters and gives 4.</p></details></div><div class="quiz"><p>Why is the <code>--help</code> text of a program on your PC a better source for its options than a page found on the web? <span class="from">· <a href="reading-docs.html">Reading documentation without fear</a></span></p><details><summary>show answer</summary><p>The help is printed by the very program you will run, so it describes that version. A web page may describe an older or newer version in which options differ.</p></details></div><h2 id="idea">idea</h2>
+<p>In Python an exception is a value that climbs the call stack, ending each function on its way, until a <code>try</code> catches it or the program stops. Lua has the same climb. What differs is how you raise and catch, and how seldom you need to.</p>
+<p class="term"><dfn>error</dfn> <code>error(value)</code> stops the running function, and each function that called it in turn, until something catches the value. The value is usually a string. Lua puts the file name and line in front of a string, so you can see where it was raised.</p>
+<p>Lua has no <code>try</code> statement. Catching is done by an ordinary function that calls another function for you.</p>
+<p class="term"><dfn>pcall</dfn> <code>pcall(f, a, b)</code> calls <code>f(a, b)</code> and always returns. If the call went well, it returns <code>true</code> and then f&#x27;s results. If an error was raised anywhere inside, it returns <code>false</code> and the error value. The name is short for protected call.</p>
+<p>So the pattern is <code>local ok, result = pcall(f, x)</code>, then <code>if not ok then</code>. There is no <code>except ValueError:</code>. One <code>pcall</code> catches every error, and you look at the value to decide what it was. If it is not yours to handle, pass it on with <code>error(value, 0)</code>.</p>
+<p>The second difference is a habit of the language. A failure that a correct program must expect, such as a file that is not there or text that is not a number, is not raised at all. The function returns <code>nil</code>, and often a message as a second result. <code>tonumber(&quot;lots&quot;)</code> gives <code>nil</code>. <code>io.open(&quot;nothing.txt&quot;)</code>, which opens a file, gives <code>nil</code> and &quot;No such file or directory&quot;, where Python&#x27;s <code>open</code> raises. The caller tests the result and decides.</p>
+<p><code>error</code> is kept for the other kind of failure: the program itself is wrong, or cannot sensibly go on.</p>
+<p class="term"><dfn>assert</dfn> <code>assert(v, message)</code> returns all its arguments when <code>v</code> counts as true. When <code>v</code> is <code>nil</code> or <code>false</code>, it raises an error with the message.</p>
+<p><code>assert</code> joins the two styles. <code>local f = assert(io.open(name))</code> says: this file must open, and if it does not, stop here with the reason. The <code>nil</code> and its message become the two arguments of <code>assert</code>.</p>
+<p>An error nobody catches ends the program. <code>lua5.4</code> writes the message and a traceback to standard error and exits with code 1.</p>
 <h2 id="example">example</h2>
-<p>In <code>~/code/lua</code>, open <code>nvim half.lua</code> and type:</p>
+<p>In <code>~/code/lua</code>, write <code>half.lua</code>. Predict every line, and where the program ends:</p>
 <figure class="code"><figcaption>lua</figcaption><pre>local function half(n)
   if n % 2 ~= 0 then
-    error(&quot;odd number&quot;, 0)
+    error(&quot;odd number: &quot; .. n)
   end
   return n // 2
 end
+
 print(pcall(half, 8))
 print(pcall(half, 7))
-local ok, e = pcall(error, { code = 404 })
-print(ok, e.code)
-print(assert(1 + 1 == 2, &quot;never shown&quot;))</pre></figure>
-<figure class="code"><figcaption>bash</figcaption><pre>lua half.lua</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>true	4
-false	odd number
-false	404
-true	never shown</pre></figure>
-<p>Errors Lua raises itself are caught the same way:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>lua -e &#x27;print(pcall(function() local x = nil; return x.y end))&#x27;</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>false	(command line):1: attempt to index a nil value (local &#x27;x&#x27;)</pre></figure>
-<h2 id="exercise">exercise</h2>
-<p>First, predict the two values that <code>print(pcall(error, &quot;boom&quot;))</code> shows, then run it with <code>lua -e</code>.</p>
-<p>Then write <code>safe.lua</code>. In it, <code>check(n)</code> raises <code>error(&quot;too small&quot;, 0)</code> when <code>n</code> is below 10, and otherwise returns <code>n</code>. Print <code>pcall(check, 50)</code> and <code>pcall(check, 3)</code>.</p>
-<p>Last, change <code>check</code> so it raises <code>error({ code = 7 })</code> instead, and print the code from the <code>pcall</code> result. What does the first value say? Also try the string message without the <code>0</code>: what changes?</p>
-<details class="hint"><summary>show hint</summary><pre>For the table, keep both results: `local ok, e = pcall(check, 3)`, then print `ok` and `e.code`.</pre></details>
-<details class="answer"><summary>show answer</summary><pre>print(pcall(error, &quot;boom&quot;)) shows: false	boom
-(error called straight from pcall has no Lua line to add.)
-
-safe.lua:
-
-local function check(n)
-  if n &lt; 10 then
-    error(&quot;too small&quot;, 0)
-  end
-  return n
+local ok, result = pcall(half, 7)
+if not ok then
+  print(&quot;could not halve:&quot;, result)
 end
-print(pcall(check, 50))
-print(pcall(check, 3))
+print(&quot;still running&quot;)
+print(half(7))
+print(&quot;never reached&quot;)</pre></figure>
+<figure class="code"><figcaption>bash</figcaption><pre>lua5.4 half.lua</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>true	4
+false	half.lua:3: odd number: 7
+could not halve:	half.lua:3: odd number: 7
+still running
+lua5.4: half.lua:3: odd number: 7
+stack traceback:
+	[C]: in function &#x27;error&#x27;
+	half.lua:3: in local &#x27;half&#x27;
+	half.lua:15: in main chunk
+	[C]: in ?</pre></figure>
+<p>The first call went well: <code>true</code>, then the result. The second raised an error inside <code>pcall</code>, which turned it into two return values, <code>false</code> and the message. The program went on. On line 15 <code>half(7)</code> was called with no <code>pcall</code> around it, and the same error ended the program. Read the traceback from the top: <code>error</code> was called on line 3 in <code>half</code>, which was called on line 15 of the file. <code>echo $?</code> now prints 1.</p>
+<p>Now the cases that surprise. Write <code>values.lua</code> and predict the first two lines:</p>
+<figure class="code"><figcaption>lua</figcaption><pre>print(io.open(&quot;nothing.txt&quot;))
+print(pcall(tonumber, &quot;lots&quot;))
+local ok, e = pcall(error, { code = 404, text = &quot;no such page&quot; })
+print(ok, type(e), e.code)
+print(pcall(function() local t = nil; return t.x end))
+local f = assert(io.open(&quot;nothing.txt&quot;))
+print(&quot;never reached&quot;)</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>nil	nothing.txt: No such file or directory	2
+true	nil
+false	table	404
+false	values.lua:5: attempt to index a nil value (local &#x27;t&#x27;)
+lua5.4: values.lua:6: nothing.txt: No such file or directory</pre></figure>
+<p>A missing file raised nothing: <code>io.open</code> returned <code>nil</code>, a message, and the system&#x27;s number for the failure. <code>pcall(tonumber, &quot;lots&quot;)</code> says <code>true</code>, because no error happened. The <code>nil</code> after it is tonumber&#x27;s answer. An error value can be a table, and it arrives unchanged, so it can carry a code. The errors Lua raises itself are caught like your own. And <code>assert</code> turned the <code>nil</code> and message of the first line into an error, which ended the program, with a traceback after the line shown.</p>
+<h2 id="deeper">deeper</h2>
+<p>The stack at the moment of an error, in a program where <code>main</code> calls <code>pcall(load_file)</code>, which calls <code>parse</code>:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> before the error                 after it
 
-lua safe.lua prints:
-true	50
-false	too small
+ error(&quot;bad text&quot;)
+ parse                 dropped
+ load_file             dropped
+ pcall  &lt;-- mark  ..............  pcall returns false, &quot;bad text&quot;
+ main chunk                       main chunk goes on</pre></figure>
+<p><code>pcall</code> leaves a mark on the stack. <code>error</code> drops every call above the nearest mark and makes that <code>pcall</code> return. The dropped functions do not finish and return nothing. With no mark at all, the stack is dropped down to <code>lua5.4</code> itself, which prints and exits.</p>
+<p>This explains the commonest mistake. <code>pcall(half(7))</code> calls <code>half(7)</code> first, to work out the argument, as every call works out its arguments. The error is raised before <code>pcall</code> has started, so there is no mark. Hand over the function and its arguments apart: <code>pcall(half, 7)</code>.</p>
+<p>The position in front of a string comes from a second argument, the level. <code>error(msg)</code> and <code>error(msg, 1)</code> name the line where <code>error</code> was called. <code>error(msg, 2)</code> names the line that called your function, which is right when the caller passed something bad: the mistake is theirs. <code>error(msg, 0)</code> adds nothing. A value that is not a string is never changed.</p>
+<p>When <code>pcall</code> returns, the calls that led to the error are gone, so the traceback is lost. <code>xpcall(f, debug.traceback)</code> is <code>pcall</code> with one thing more: a function that is called at the place of the error, before anything is dropped. <code>debug.traceback</code> builds the same text <code>lua5.4</code> prints, and it comes back as the second value.</p>
+<p>Lua has no <code>finally</code>. Code after the <code>pcall</code> runs on both paths, so put the cleanup there.</p>
+<p>Because <code>pcall</code> is a function, any function can go into it, <code>require</code> included. <code>pcall(require, &quot;name&quot;)</code> returns <code>false</code> when a module is missing, and a config can carry on without it. That matters in Neovim, where an error in the config file stops the rest of the file from running.</p>
+<p>Catch little, as in Python. A <code>pcall</code> around a whole program hides spelling mistakes: a misspelt name is <code>nil</code>, calling it is an error, and the error is swallowed with the rest.</p>
+<h2 id="exercise">exercise</h2>
+<ol><li>Predict, then check with <code>lua5.4 -e</code>: <code>print(pcall(tonumber, &quot;lots&quot;))</code>. Did anything fail?</li><li>Write <code>safe.lua</code>. <code>check(n)</code> raises <code>error(&quot;too small&quot;)</code> when <code>n</code> is below 10, and returns <code>n</code> otherwise. Print <code>pcall(check, 50)</code> and <code>pcall(check, 3)</code>. Predict both lines, with the position.</li><li>Change one thing and predict: <code>error(&quot;too small&quot;, 0)</code>. Then change it to <code>error({ code = 7 })</code>, take both results of <code>pcall(check, 3)</code> into names, and print the <code>ok</code> and the code.</li><li>Predict what <code>print(pcall(check(3)))</code> does when added at the end, and why. Run it, then take the line out.</li><li>Write <code>number.lua</code>. <code>read_number(text)</code> returns the number, or <code>nil</code> and the message <code>&quot;not a number: &quot;</code> joined to the text. Print <code>read_number(&quot;248&quot;)</code> and <code>read_number(&quot;lots&quot;)</code>. Then add <code>local n = assert(read_number(&quot;lots&quot;))</code> and a last line that prints &quot;never reached&quot;. Predict the output and what <code>echo $?</code> shows afterwards.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>pcall&#x27;s first result says whether an error was raised, not whether
+the answer is useful. In step 4, ask which call runs first. In step
+5, return nil, &quot;...&quot; gives two results, and assert receives both.</pre></details>
+<details class="answer"><summary>show answer</summary><pre>1. true	nil
+   Nothing was raised. tonumber reports a bad string by returning
+   nil, so pcall says true and hands the nil on.
 
-With error({ code = 7 }):
+2. local function check(n)
+     if n &lt; 10 then
+       error(&quot;too small&quot;)
+     end
+     return n
+   end
+   print(pcall(check, 50))
+   print(pcall(check, 3))
 
-local ok, e = pcall(check, 3)
-print(ok, e.code)
+   true	50
+   false	safe.lua:3: too small
 
-prints false	7. The first value is false: the call failed, and the second value is whatever error was given.
+3. With the 0:    false	too small
+   With the table:
 
-Without the 0, the message reads safe.lua:3: too small, because Lua adds where the error was raised. A table is never changed.</pre></details>
+   local ok, e = pcall(check, 3)
+   print(ok, e.code)
+
+   false	7
+
+   Lua adds a position only to a string, and only when the level
+   is not 0. A table arrives as it was raised.
+
+4. The program stops with safe.lua:3: too small and a traceback.
+   check(3) runs first, to make pcall&#x27;s argument, and its error is
+   raised before pcall begins. Nothing catches it.
+
+5. local function read_number(text)
+     local n = tonumber(text)
+     if n == nil then
+       return nil, &quot;not a number: &quot; .. text
+     end
+     return n
+   end
+   print(read_number(&quot;248&quot;))
+   print(read_number(&quot;lots&quot;))
+   local n = assert(read_number(&quot;lots&quot;))
+   print(&quot;never reached&quot;)
+
+   248
+   nil	not a number: lots
+   lua5.4: number.lua:10: not a number: lots
+
+   and a traceback. echo $? shows 1. The function left the choice
+   to its caller; assert was the caller&#x27;s way of saying &quot;stop&quot;.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>What does <code>pcall</code> return when the function fails?</p><details><summary>show answer</summary><p><code>false</code> and the error value.</p></details></div>
-<div class="quiz"><p>How do you pass arguments through <code>pcall</code>?</p><details><summary>show answer</summary><p>After the function: <code>pcall(f, a, b)</code>, not <code>pcall(f(a, b))</code>.</p></details></div>
-<div class="quiz"><p>What does the <code>0</code> in <code>error(&quot;too small&quot;, 0)</code> do?</p><details><summary>show answer</summary><p>It keeps Lua from adding the file name and line number to the message.</p></details></div>
+<div class="quiz"><p>In Lua, what does <code>pcall(f, 7)</code> return when <code>f</code> raises an error, and what does the program do next?</p><details><summary>show answer</summary><p>It returns <code>false</code> and the error value. The program goes on with the line after the <code>pcall</code>: the error ended <code>f</code> and everything <code>f</code> had called, but nothing outside the <code>pcall</code>.</p></details></div>
+<div class="quiz"><p>A Lua program has <code>print(pcall(half(7)))</code>, and <code>half(7)</code> raises an error. Why does the program stop, though <code>pcall</code> is there?</p><details><summary>show answer</summary><p>Arguments are worked out before a call starts. <code>half(7)</code> runs first, outside any protection, and its error is raised before <code>pcall</code> begins. Write <code>pcall(half, 7)</code>: the function and its argument, handed over apart.</p></details></div>
+<div class="quiz"><p>In Lua, <code>io.open(&quot;nothing.txt&quot;)</code> on a missing file does not raise an error. What does it do, and what does that say about how Lua treats failures?</p><details><summary>show answer</summary><p>It returns <code>nil</code> and a message. Failures a correct program must expect are returned as <code>nil</code> for the caller to test. <code>error</code> is for a program that is wrong or cannot go on. <code>assert(io.open(name))</code> turns the first kind into the second.</p></details></div>
+<div class="quiz"><p>In Lua, <code>print(pcall(tonumber, &quot;lots&quot;))</code> shows <code>true nil</code>. Why true?</p><details><summary>show answer</summary><p><code>pcall</code>&#x27;s first result says only whether an error was raised. <code>tonumber</code> raised none: it answered <code>nil</code>, its way of saying the text is not a number. The <code>nil</code> is the result, passed on after the <code>true</code>.</p></details></div>
+<div class="quiz"><p>A Lua function raises <code>error(&quot;bad size&quot;, 2)</code>. What does the 2 change, and when is it the right choice?</p><details><summary>show answer</summary><p>The message is given the line that called the function, not the line of the <code>error</code> call. That is right when the caller passed a bad value: the place to fix is the call.</p></details></div>
+<div class="quiz"><p>After a Lua <code>pcall</code> returns false, the traceback of the error cannot be had any more. Why, and which call keeps it?</p><details><summary>show answer</summary><p>By the time <code>pcall</code> returns, the calls between it and the error have been dropped from the stack. <code>xpcall(f, debug.traceback)</code> calls the second function at the place of the error, before the stack is dropped, and returns its text.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Writing <code>pcall(half(7))</code> instead of <code>pcall(half, 7)</code>. The call happens before <code>pcall</code> starts, outside its protection, and the script still stops.</li><li>Ignoring the first value. When it is <code>false</code>, the second value is a message, not a result. Always check <code>ok</code> before using the result.</li><li>Using <code>error</code> where <code>nil</code> would do. A missing key is not an error: return <code>nil</code> and let the caller decide.</li></ul>
+<ul><li>Writing <code>pcall(f(x))</code> in place of <code>pcall(f, x)</code>. The call happens before <code>pcall</code> starts, and the error is not caught.</li><li>Using the second value without testing the first. When <code>ok</code> is false, the second value is an error, not a result. Test <code>ok</code> every time.</li><li>Raising an error for a failure the caller should expect, such as a key that is not there. Return <code>nil</code> and a message, and let the caller choose.</li><li>Ignoring a returned <code>nil</code>. <code>local f = io.open(name)</code> and then <code>f:read(&quot;a&quot;)</code> fails later with &quot;attempt to index a nil value (local &#x27;f&#x27;)&quot;, far from the cause. Test the result, or wrap the call in <code>assert</code>.</li><li>Wrapping everything in one <code>pcall</code>. A spelling mistake is caught with the rest and the program is quietly wrong. Protect the one call that may fail.</li></ul>
+<h2 id="recap">recap</h2>
+<ul><li><code>error(value)</code> drops every call up to the nearest <code>pcall</code>; with none, the program ends with a traceback and exit code 1.</li><li><code>pcall(f, ...)</code> returns <code>true</code> and the results, or <code>false</code> and the error value. It takes the function and the arguments apart.</li><li>Expected failures are returned as <code>nil</code> and a message; errors are for a program that is wrong.</li><li><code>assert(v, message)</code> raises when <code>v</code> is <code>nil</code> or <code>false</code>, and so turns a returned failure into an error.</li><li>A string error gets a position unless the level is 0; any other value arrives unchanged.</li></ul>
 <h2 id="next">next</h2>
-<p>Next, iterators, and a first look at metatables.</p><button class="finish" data-id="lua-errors-pcall" data-after="proj-wordfreq"><kbd>enter</kbd>finish</button></article></main>
+<p>Next: how a <code>for</code> loop asks a function for its next value, and metatables, the hook by which a table answers for keys it does not hold.</p><button class="finish" data-id="lua-errors-pcall" data-after="proj-wordfreq"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>
 </body></html>

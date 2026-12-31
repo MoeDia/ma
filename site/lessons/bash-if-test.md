@@ -73,7 +73,7 @@ echo $?
 1
 ```
 
-The first test says yes: a file with no name exists. It does not, of course. Without quotes the empty value vanished from the line, and `[` received only two words, `-f` and `]`. With one word to judge, `[` asks whether that word is an empty text, and `-f` is not empty. With quotes, `[` received an empty word after `-f`, looked for a file of that name, and said no.
+The first test says yes: a file with no name exists. It does not. Without quotes the empty value vanished from the line, and `[` received only two words, `-f` and `]`. With one word to judge, `[` asks whether that word is an empty text, and `-f` is not empty. With quotes, `[` received an empty word after `-f`, looked for a file of that name, and said no.
 
 ## deeper
 `if` and `[` are two separate things that meet only in the exit code:

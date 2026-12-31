@@ -84,7 +84,7 @@ Help on built-in function sorted in module builtins:
 sorted(iterable, /, *, key=None, reverse=False)
 ```
 
-Predict which of these three calls work, then try each with `python3 -c`:
+Predict which of these three calls work. Then try each with `python3 -c '...'`, the call between the single quotes, and read the last line it prints:
 
 ```python
 print(sorted([3, 1, 2], reverse=True))

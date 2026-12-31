@@ -12,8 +12,8 @@
 <p>Four more parameters cover most needs:</p>
 <ul><li><code>check=True</code> raises <code>CalledProcessError</code> when the exit code is not 0, so a failed child cannot go unnoticed.</li><li><code>input=&quot;...&quot;</code> gives the child a text to read, in place of the keyboard.</li><li><code>timeout=5</code> ends a child that takes longer than five seconds and raises <code>TimeoutExpired</code>.</li><li><code>cwd=&quot;/some/folder&quot;</code> starts the child with that working folder.</li></ul>
 <h2 id="example">example</h2>
-<p>In <code>~/code/python</code>, make a small file and save this as <code>run.py</code>:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>cd ~/code/python
+<p>Make a new folder with one small file in it, and save this there as <code>run.py</code>:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/code/run &amp;&amp; cd ~/code/run
 printf &#x27;Kyoto\nOsaka\nKobe\n&#x27; &gt; cities.txt</pre></figure>
 <figure class="code"><figcaption>python</figcaption><pre>import subprocess
 
@@ -84,7 +84,7 @@ wc: &#x27;cities.txt; echo this ran too&#x27;: No such file or directory</pre></
 <p>To a shell, <code>;</code> ends one command and starts the next, so the first call ran two commands, and the second was chosen by whoever supplied the name. With the list, the same text stayed one word, and <code>wc</code> looked for a file of that odd name. Data put into a shell string can become commands. Data in a list stays data.</p>
 <p>Three limits of the simple story. A program that is not found never becomes a child, so there is no exit code: Python raises <code>FileNotFoundError</code>. A child ended by a signal has a negative return code, the signal&#x27;s number: <code>-15</code> for TERM. And when your program&#x27;s output goes into a file, Python saves its own prints in a buffer while the child writes at once, so the child&#x27;s lines can come first; <code>print(..., flush=True)</code> empties the buffer before the child starts.</p>
 <h2 id="exercise">exercise</h2>
-<p>Work in <code>~/code/python</code>, with <code>cities.txt</code> from the example.</p>
+<p>Work in <code>~/code/run</code>, with <code>cities.txt</code> from the example.</p>
 <ol><li>Predict first: <code>grep -c LETTER FILE</code> prints how many lines hold the letter. For the letters <code>K</code> and <code>Z</code>, what are <code>.stdout</code> and <code>.returncode</code> of <code>subprocess.run([&quot;grep&quot;, &quot;-c&quot;, letter, &quot;cities.txt&quot;], capture_output=True, text=True)</code>? Write <code>count.py</code> with a loop over the two letters that prints both for each.</li><li>Add <code>check=True</code> to the call and run it again. Predict where the program stops, and say whether <code>check=True</code> is right for <code>grep</code>.</li><li>Let a child sort for you. Write <code>backwards.py</code>: run <code>sort -r</code> with <code>input=&quot;Kyoto\nOsaka\nKobe\n&quot;</code>, collect the output, and print it as a list of lines.</li><li>Write <code>patient.py</code>: run <code>sleep 5</code> with <code>timeout=1</code> inside a <code>try</code>, catch <code>subprocess.TimeoutExpired</code>, and print how long the program waited. <code>time.perf_counter()</code> gives the seconds on a running clock; take it before and after. Predict the number.</li><li>Change one thing: in a new file, run <code>[&quot;ls&quot;, &quot;~&quot;]</code>. Predict the result, explain it, and repair the call so that it lists your home.</li></ol>
 <details class="hint"><summary>show hint</summary><pre>grep&#x27;s exit code says whether it found a line, as its man page
 told you: it is not only for errors. .stdout is a string and ends
