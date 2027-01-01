@@ -1,0 +1,44 @@
+#!/bin/sh
+# unpack FILE...: each archive into a folder beside it, named after it; an archive that holds one
+# folder gives that folder. Nothing already there is overwritten. A password is asked for
+# when one is needed.
+set -eu
+say() { if [ -t 1 ]; then echo "$1: $2"; else notify-send "$1" "$2"; fi; }
+free() {   # a path not taken yet: NAME, NAME 2, NAME 3
+    n=$1; i=2
+    while [ -e "$n" ] || [ -L "$n" ]; do n="$1 $i"; i=$((i + 1)); done
+    printf '%s\n' "$n"
+}
+bad=0
+for f; do
+    [ -f "$f" ] || { say "no such file" "$f"; bad=1; continue; }
+    f=$(realpath -- "$f"); dir=${f%/*}; name=${f##*/}; short=$(printf '%s' "$name" | sed -E 's/\.[^.]+$//; s/(.)\.tar$/\1/')
+    new=$(mktemp -d "$dir/.unpack-XXXXXX"); ask=Password
+    case $(printf '%s' "$name" | tr '[:upper:]' '[:lower:]') in
+        *.tar|*.tar.*|*.tgz|*.txz|*.tbz2|*.tzst) bsdtar -xf "$f" -C "$new" 2>"$new.err" && ok=1 || ok=0 ;;
+        *)  7z x -y -bd -p -o"$new" -- "$f" >"$new.err" 2>&1 && ok=1 || ok=0
+            while [ "$ok" = 0 ] && grep -qi 'password' "$new.err"; do
+                rm -rf "$new"; mkdir "$new"
+                word=$("$HOME/.local/bin/front" menu password -dmenu -password -p "$ask" -mesg "$name" \
+                    -theme ~/.config/rofi/password.rasi </dev/null) || { ok=stop; break; }
+                # by its input: a word among the options would show in the list of processes
+                printf '%s\n' "$word" | 7z x -y -bd -o"$new" -- "$f" >"$new.err" 2>&1 && ok=1 || ok=0
+                ask='Wrong, again'
+            done ;;
+    esac
+    if [ "$ok" = 1 ]; then
+        chmod 755 "$new"
+        only=$(find "$new" -mindepth 1 -maxdepth 1 | head -2)
+        if [ "$(printf '%s\n' "$only" | wc -l)" = 1 ] && [ -d "$only" ] && [ ! -L "$only" ]; then
+            to=$(free "$dir/${only##*/}"); mv -T -- "$only" "$to"; rmdir "$new"
+        else
+            to=$(free "$dir/$short"); mv -T -- "$new" "$to"
+        fi
+        say "unpacked" "${to##*/}"
+    else
+        rm -rf "$new"; bad=1
+        [ "$ok" = stop ] || say "cannot unpack" "$name is damaged, or not an archive"
+    fi
+    rm -f "$new.err"
+done
+exit "$bad"

@@ -4,9 +4,9 @@
 	<icon>package-x-generic</icon>
 	<name>Unpack here</name>
 	<unique-id>unpack</unique-id>
-	<command>for f in %F; do d="${f%.*}"; mkdir -p "$d" &amp;&amp; bsdtar -xf "$f" -C "$d"; done</command>
+	<command>"$HOME/.local/bin/unpack" %F</command>
 	<description>Unpack each archive into a folder beside it</description>
-	<patterns>*.zip;*.tar;*.tar.gz;*.tgz;*.tar.xz;*.txz;*.tar.zst;*.tar.bz2;*.7z;*.rar;*.iso</patterns>
+	<patterns>*.zip;*.tar;*.tar.gz;*.tgz;*.tar.xz;*.txz;*.tar.zst;*.tar.bz2;*.tbz2;*.7z;*.rar;*.iso;*.gz;*.xz;*.zst;*.bz2;*.cab;*.ZIP;*.RAR;*.7Z</patterns>
 	<other-files/>
 </action>
 <action>
@@ -22,6 +22,25 @@
 	<image-files/>
 	<audio-files/>
 	<video-files/>
+</action>
+<action>
+	<icon>image-x-generic</icon>
+	<name>Shrink</name>
+	<unique-id>shrink</unique-id>
+	<command>"$HOME/.local/bin/shrink" %F</command>
+	<description>A smaller copy of each picture or PDF beside it</description>
+	<patterns>*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp;*.tif;*.tiff;*.heic;*.avif;*.pdf;*.JPG;*.JPEG;*.PNG;*.PDF;*.HEIC</patterns>
+	<other-files/>
+	<image-files/>
+</action>
+<action>
+	<icon>image-x-generic</icon>
+	<name>Shrink as JPG</name>
+	<unique-id>shrink-jpg</unique-id>
+	<command>"$HOME/.local/bin/shrink" %F jpg</command>
+	<description>The same, as JPG: the smallest, and it opens everywhere; see-through parts turn white</description>
+	<patterns>*.png;*.webp;*.bmp;*.tif;*.tiff;*.heic;*.avif;*.PNG;*.HEIC</patterns>
+	<image-files/>
 </action>
 <action>
 	<icon>image-x-generic</icon>

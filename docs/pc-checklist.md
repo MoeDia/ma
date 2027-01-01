@@ -138,7 +138,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [ ] **OCR** (launcher → read text): an English and an Arabic region are copied as text.
 - [ ] **Timer** (a click on the clock): 5 minutes shows under the clock and goes at the end, with no notice;
       a typed 3 gives 3 minutes; Start stopwatch counts under the clock, Stop stopwatch ends it.
-- [ ] **shrink**: `shrink photo.jpg` writes `photo-small.jpg` next to it; `shrink file.pdf pdf-small` works.
+- [ ] **shrink**: `shrink photo.jpg` writes `photo-small.jpg` next to it; `shrink file.pdf` works; both from Thunar's right click.
 - [ ] **Wallpapers**: pick one; it stays after Super+Shift+C and after a restart; deleting the current
       picture from ~/Pictures/Wallpapers leaves black and no error.
 - [ ] **Programming tools**: `gcc --version`, `cargo --version`, `uv --version`, `lua5.4 -v`, `node -v`, `psql --version`.

@@ -110,6 +110,12 @@ libreoffice-gnome
 libreoffice-i18n-en-US
 zathura
 zathura-pdf-mupdf
+pdfarranger
+img2pdf
+xournalpp
+libreoffice-draw
+xarchiver
+7zip-unrar
 mpv
 mpv-mpris
 gthumb

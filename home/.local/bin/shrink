@@ -1,12 +1,36 @@
 #!/bin/sh
-# Shrink or convert a picture or PDF: shrink FILE [jpg|png|webp|pdf-small]
-# Writes FILE-small.EXT next to it; never overwrites the original.
+# shrink FILE... [jpg|png|webp]: a smaller copy of each picture or PDF beside it, as NAME-small.
+# A picture is at most 1920 px on its longer side, the right way up and without where it was taken; a last word
+# of jpg, png or webp also converts it. The original is never touched.
 set -eu
-f=${1:?file}; to=${2:-same}
-base=${f%.*}; ext=${f##*.}
-case $to in
-    pdf-small) gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -sOutputFile="$base-small.pdf" "$f" ;;
-    same) magick "$f" -resize '1920x1920>' -quality 82 "$base-small.$ext" ;;
-    jpg|png|webp) magick "$f" -resize '1920x1920>' -quality 82 "$base-small.$to" ;;
-    *) echo "shrink: jpg, png, webp or pdf-small" >&2; exit 2 ;;
-esac
+[ $# -gt 0 ] || { echo "shrink FILE... [jpg|png|webp]" >&2; exit 2; }
+say() { if [ -t 1 ]; then echo "$1: $2"; else notify-send "$1" "$2"; fi; }
+for to; do :; done                         # the last word
+case $to in jpg|png|webp) [ -e "$to" ] || last=1 ;; *) ;; esac
+[ "${last:-0}" = 1 ] || to=
+n=$#; bad=0
+for f; do
+    n=$((n - 1)); if [ "$n" = 0 ] && [ -n "$to" ]; then break; fi
+    [ -f "$f" ] || { say "no such file" "$f"; bad=1; continue; }
+    base=${f%.*}; old=${f##*.}; ext=${to:-$old}
+    out=$base-small.$ext; i=2
+    while [ -e "$out" ]; do out=$base-small-$i.$ext; i=$((i + 1)); done
+    tmp=$(mktemp --suffix=".$ext")
+    case $(printf '%s' "$old" | tr '[:upper:]' '[:lower:]') in
+        pdf) ext=pdf; gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook -sOutputFile="$tmp" "$f" >/dev/null 2>&1 && ok=1 || ok=0 ;;
+        gif) magick "$f" -coalesce -resize '1920x1920>' -layers optimize "$tmp" 2>/dev/null && ok=1 || ok=0 ;;
+        *) [ "$ext" != jpg ] || flat=1
+           magick "$f" ${flat:+-background white -flatten} -auto-orient -resize '1920x1920>' +profile '!icc,*' -quality 82 "$tmp" 2>/dev/null && ok=1 || ok=0 ;;
+    esac
+    was=$(stat -c %s -- "$f"); now=$(stat -c %s "$tmp")
+    if [ "$ok" = 0 ] || [ "$now" = 0 ]; then
+        say "cannot shrink" "${f##*/}"; bad=1
+    elif [ -z "$to" ] && [ "$now" -ge "$was" ]; then
+        say "already small" "${f##*/}"
+    else
+        cp -- "$tmp" "$out"
+        say "${out##*/}" "$(numfmt --to=si --suffix=B "$was") to $(numfmt --to=si --suffix=B "$now")"
+    fi
+    rm -f "$tmp"
+done
+exit "$bad"

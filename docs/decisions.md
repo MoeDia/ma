@@ -68,6 +68,8 @@ What the system is and why, as it stands, with the design's measurements.
 | Screenshots / recording | grim + slurp + satty / wf-recorder |
 | Clipboard | cliphist, in rofi with thumbnails: arrows only, no typing field; Enter copies, D forgets, Shift+D forgets all (owner, 21 Dec 2026) |
 | Network / Bluetooth | dhcpcd / bluetui |
+| Archives | Xarchiver (stock): a double click looks inside, takes single files out, packs with a password; 7zip with RAR support does the work. Nothing in Void makes RAR files |
+| PDF editing | PDF Arranger (stock): join, split, turn, reorder and crop pages. Xournal++ (stock): write, highlight, sign. LibreOffice Draw: change the words themselves, where the layout may shift. zathura stays the reader (owner, 1 Jan 2027: "do what's best") |
 | Downloads | aria2 with the `downloads` script's live pop-up (owner, 1 Jan 2027): copy a link, Super+Shift+D starts it, in up to eight parts, into ~/Downloads; Enter pauses, goes on or opens, F folder, D removes (the half-finished file too, a finished one stays), A adds the copied link. It goes on with the pop-up closed, answers only this PC behind a random key, and ends with the desktop. No Firefox extension: Firefox keeps its own downloads, and links that need a login may fail |
 | Torrents | Transmission (GTK), stock, in the desktop's look: magnet in (Ctrl+U), files ticked when added, Open Folder, Copy Magnet Link; no script (owner, 21 Dec 2026) |
 | Phone and PC files | LocalSend (owner, 19 Dec 2026) |
@@ -87,7 +89,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **mpv:** any format, GPU decoding with automatic CPU fallback, the high-quality profile, display-resample for 144 Hz, a 1 GiB / 512 MiB in-memory cache so seeks inside it skip the disk, resume where stopped.
 - **Screen:** OCR of a region to the clipboard (tesseract, English and Arabic); a rofi picker for screen sharing.
 - **Everyday:** a timer and stopwatch, opened by a click on the clock; what is left of the timer and the stopwatch's time show under the clock, and neither sends a notice (owner, 21 Dec 2026); a calendar, opened by a click on the date, its month and year each centred between their arrows. The same click closes either (owner, 19 Dec 2026).
-- **Files:** shrink or convert a picture or PDF (`shrink FILE`); USB drives mount by themselves (udiskie) and show by name in the bar; a click gives room left, Open and Eject (owner, 19 Dec 2026).
+- **Files:** right-click Shrink or Shrink as JPG makes a smaller copy of pictures and PDFs (`shrink`), Unpack here opens any archive, RAR and 7z too, and asks for a password when one is needed (`unpack`), Pack as zip (owner, 1 Jan 2027: "do what's best"); USB drives mount by themselves (udiskie) and show by name in the bar; a click gives room left, Open and Eject (owner, 19 Dec 2026).
 - **System:** a key-help sheet generated from the Sway config; a Bluetooth pop-up.
 - **Lights and cooler display:** the MSI Mystic Light board, the Redragon K617, the card's logo and the cooler display (USB 1a2c:4184).
   - Monitor on: every light steady Void green `#478061`, sent to the LEDs as 12, 64, 10, which the owner picked by eye on the real lights (19 Dec 2026); the cooler display shows the CPU temperature.

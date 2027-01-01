@@ -91,11 +91,12 @@ def main() -> int:
     was = STATE.read_text().strip() if STATE.exists() else GREEN
     quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     changed = was != colour
+    frame = ["swaymsg", "-q", f"client.focused #{colour} #000000 #cccccc #{colour} #{colour}"]
     if changed:                                # what is on the screen first, in one step
         STATE.parent.mkdir(parents=True, exist_ok=True)
         put(STATE, colour + "\n")
         shown = [subprocess.Popen(c, **quiet) for c in (
-            ["swaymsg", "-q", f"client.focused #{colour} #000000 #cccccc #{colour} #{colour}"],
+            frame,
             ["eww", "--no-daemonize", "update", f"accent=#{colour}"])]
         for program in shown:
             program.wait()
@@ -107,6 +108,8 @@ def main() -> int:
         new = "".join(line if GOOD.match(line) else old.sub(colour, line) for line in text.splitlines(True))
         if new != text:
             put(path, new)
+            if path.name == "config" and not changed:      # newly installed: Sway has read the green
+                subprocess.run(frame, **quiet)
     # Firefox reads its own copy in each profile (147 and later may keep them under ~/.config)
     for profile in [*HOME.glob(".mozilla/firefox/*/"), *CONFIG.glob("mozilla/firefox/*/")]:
         if (profile / "compatibility.ini").exists():
