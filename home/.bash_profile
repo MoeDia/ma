@@ -10,7 +10,18 @@ export QT_QPA_PLATFORMTHEME=gtk3
 # games: keep up to 12 GB of compiled shaders (Mesa's default is 1 GB), so big games recompile less
 export MESA_SHADER_CACHE_MAX_SIZE=12G
 if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = /dev/tty1 ]; then
-    mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}"
+    state=${XDG_STATE_HOME:-$HOME/.local/state}
+    mkdir -p "$state"
     # the session bus, PipeWire and mpd run as turnstile user services (~/.config/service)
-    exec sway >"${XDG_STATE_HOME:-$HOME/.local/state}/sway.log" 2>&1
+    # the desktop chosen in the power menu: the rail (Sway) unless it says taskbar (labwc)
+    if [ "$(cat "$state/desktop" 2>/dev/null)" = taskbar ]; then
+        # until it is up, the next login is the rail's: a desktop that cannot start is never tried twice
+        # (the session script writes taskbar back once the lock screen stands)
+        echo rail > "$state/desktop"
+        look taskbar
+        XDG_CURRENT_DESKTOP=labwc GTK_THEME=Adwaita labwc >"$state/labwc.log" 2>&1
+        exit
+    fi
+    look rail
+    exec sway >"$state/sway.log" 2>&1
 fi

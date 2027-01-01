@@ -1,0 +1,7 @@
+# the screen's fastest rate, as in Sway's config (--on: without it the tool may turn the screen off)
+wlr-randr --output "$(wlr-randr --json | jq -r '.[0].name')" --on --mode 1920x1080@144Hz >/dev/null 2>&1 &
+# programs started by the session bus (portals) and the user services need this display
+dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP GTK_THEME
+turnstile-update-runit-env WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP GTK_THEME
+# the lock screen first; the taskbar and everything else start behind it (the session script)
+{ "$HOME/.local/bin/lock" start || labwc --exit; } &

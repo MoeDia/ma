@@ -1,11 +1,24 @@
 #!/bin/sh
-# Every key, read from the Sway config itself, in a rofi list.
+# Every key, read from the settings of the desktop that runs, in a rofi list.
 set -eu
 list=$(mktemp)
+faint=727272; [ -z "${LABWC_PID:-}" ] || faint=5a5751
 trap 'rm -f "$list"' EXIT
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+# shellcheck disable=SC2016  # $mod and $bin are literal text in both
+binds() {   # one "bindsym KEY COMMAND" for each key
+    if [ -z "${LABWC_PID:-}" ]; then grep -E '^\s*bindsym' "$config/sway/config"; return; fi
+    sed -nE 's/.*<keybind key="([^"]*)"[^>]*><action name="(.*)"\/>.*/\1 \2/p' "$config/labwc/rc.xml" |
+        sed -E 's/^W-/$mod+/; s/^A-/Alt+/; s/\+S-/+Shift+/; s/Execute" command="/exec /; s/~\/\.local\/bin\//$bin\//g; s/"//g;
+                s/GoToDesktop to=/workspace /; s/SendToDesktop to=([0-9]) .*/move window to \1/;
+                s/ToggleSnapToEdge direction=([a-z]+).*/snap \1/; s/MoveToEdge direction=([a-z]+).*/push \1/;
+                s/NextWindow/next window/; s/PreviousWindow/previous window/; s/ToggleFullscreen/fullscreen/; s/ToggleMaximize/maximize/;
+                s/Iconify/minimize/; s/ToggleShowDesktop/show the desktop/; s/ToggleAlwaysOnTop/always on top/; s/Close$/close the window/;
+                s/Reconfigure/reload/; s/^Super_L .*/Super find a program/; s/^/bindsym /'
+}
 # shellcheck disable=SC2016  # the sed matches the literal text $mod
 # each command in plain words: no "exec", no paths or options
-grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
+binds |
     sed -E 's/^\s*bindsym (--[a-z-]+ )*//; s/\$mod/Super/g; s/\$left/H/; s/\$right/L/; s/\$up/K/; s/\$down/J/' |
     sed -E 's/ exec / /; s/\$bin\///; s/\$term/terminal/; s/front menu ([a-z]+) .*/\1/; s/front close/close the window/;
             s/popup ([a-z]+) .*/\1/; s/ number / /; s/move container to/move window to/;
@@ -14,7 +27,7 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
     sed -E 's/level volume -5/volume down/; s/level volume \+5/volume up/; s/level volume mute/mute/;
             s/level brightness -5/brightness down/; s/level brightness \+5/brightness up/;
             s/media previous/previous track/; s/media next/next track/; s/media toggle/play or pause/;
-            s/record toggle/record/; s/transmission-gtk/torrents/; s/move window to workspace/move window to/; s/ splith/ split sideways/;
+            s/record toggle/record/; s/transmission-gtk/torrents/; s/^(\S+) foot .*/\1 terminal/; s/ thunar/ files/; s/move window to workspace/move window to/; s/ splith/ split sideways/;
             s/layout toggle split/toggle split/; s/layout tabbed/tabs/; s/floating toggle/float/;
             s/focus mode_toggle/focus float\/tile/; s/resize (shrink|grow) (width|height) 10px/\1 \2/' |
     # keys as printed on them: Super+D, Super+/
@@ -24,13 +37,15 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
           k = p[1]; for (i = 2; i <= n; i++) k = k "+" p[i]
           $1 = ""; sub(/^ /, ""); print k "\t" $0}' |
     # keys that differ by a number or a direction share one row; the rows go under headings
-    awk -F'\t' '
+    awk -F'\t' -v faint="$faint" '
         function add(g, k, c) { if ((k, c) in seen) return; seen[k, c]; n[g]++; key[g, n[g]] = k; act[g, n[g]] = c
                                  if (length(k) > kw) kw = length(k); if (length(c) > cw) cw = length(c) }
         $2 ~ /^workspace [1-9]$/              { add("desks", "Super+1-9", "go to desk"); next }
         $2 ~ /^move window to [1-9]$/         { add("desks", "Super+Shift+1-9", "move window there"); next }
         $2 ~ /^focus (left|down|up|right)$/   { add("windows", "Super+H J K L", "focus"); next }
         $2 ~ /^swap (left|down|up|right)$/    { add("windows", "Super+Shift+H J K L", "swap window"); next }
+        $2 ~ /^snap /                          { add("windows", $1 ~ /\+.$/ ? "Super+H J K L" : "Super+arrows", "fill a half"); next }
+        $2 ~ /^push /                          { add("windows", $1 ~ /\+.$/ ? "Super+Shift+H J K L" : "Super+Shift+arrows", "push to the edge"); next }
         $2 ~ /^(shrink|grow) /                { add("resizing", "H J K L, arrows", "resize"); next }
         $2 == "end resize"                     { add("resizing", "Enter, Esc", "end resize"); next }
         $2 ~ /^volume /                        { add("sound", "Super+- =", "volume"); next }
@@ -40,7 +55,7 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
         $2 ~ /^(shot|record)/                  { add("screen", $1, $2); next }
         $2 ~ /^(lock|power|reload)$/           { add("system", $1, $2); next }
         $2 == "resize mode"                    { first = $1; next }   # it heads its group
-        $2 ~ /^(close|split|toggle|tabs|fullscreen|float|focus)/ { add("windows", $1, $2); next }
+        $2 ~ /^(close|split|toggle|tabs|fullscreen|float|focus|next|previous w|maximize|minimize|show|always)/ { add("windows", $1, $2); next }
         { add("apps", $1, $2) }
         END {
             if (first != "") { for (i = n["resizing"]; i > 0; i--) { key["resizing", i + 1] = key["resizing", i]; act["resizing", i + 1] = act["resizing", i] }
@@ -49,7 +64,7 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
             w = kw > cw ? kw : cw; print 2 * w + 3
             split("apps screen sound windows desks resizing system", order, " "); name["sound"] = "sound and light"
             for (o = 1; o <= 7; o++) { g = order[o]; if (!n[g]) continue
-                printf "%s<span foreground=\"#727272\">%s</span>\n", (o > 1 ? "\n" : ""), (g in name ? name[g] : g)
+                printf "%s<span foreground=\"#" faint "\">%s</span>\n", (o > 1 ? "\n" : ""), (g in name ? name[g] : g)
                 for (i = 1; i <= n[g]; i++) printf "%*s   %-*s\n", w, key[g, i], w, act[g, i] }
         }' > "$list"
 # the box fits the longest line: 8 px a letter, 12 px each side, the 1 px frame

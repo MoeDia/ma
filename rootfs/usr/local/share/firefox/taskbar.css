@@ -1,0 +1,44 @@
+/* Firefox on the Taskbar desktop: the grey of its windows, raised buttons and a sunken address.
+   The accent script puts this or userChrome.css in the profile. */
+:root, #navigator-toolbox, .browser-toolbar, menupopup, panel {
+    --raised: inset -1px -1px #000000, inset 1px 1px #ffffff, inset -2px -2px #86837d, inset 2px 2px #e4e1db;
+    --sunk: inset 1px 1px #86837d, inset -1px -1px #ffffff, inset 2px 2px #000000, inset -2px -2px #e4e1db;
+    color-scheme: light !important;
+    --toolbox-bgcolor: #c6c3bd !important; --toolbox-bgcolor-inactive: #c6c3bd !important; --toolbox-textcolor: #000000 !important; --toolbox-textcolor-inactive: #000000 !important;
+    --toolbar-bgcolor: #c6c3bd !important; --toolbar-color: #000000 !important; --lwt-text-color: #000000 !important;
+    --toolbarbutton-icon-fill: #000000 !important; --toolbarbutton-hover-background: #dedbd5 !important; --toolbarbutton-active-background: #dedbd5 !important;
+    --toolbar-field-background-color: #ffffff !important; --toolbar-field-focus-background-color: #ffffff !important;
+    --toolbar-field-color: #000000 !important; --toolbar-field-focus-color: #000000 !important;
+    --urlbar-background-color-focus: #ffffff !important; --urlbar-background-border-open: 1px solid #000000 !important;
+    --urlbarview-background-color-selected: #156b45 !important; --urlbarview-text-color-selected: #ffffff !important; --urlbarview-background-color-hover: #dedbd5 !important;
+    --tab-selected-bgcolor: #c6c3bd !important; --tab-selected-textcolor: #000000 !important; --tab-hover-background-color: #dedbd5 !important;
+    --chrome-content-separator-color: #86837d !important;
+    --arrowpanel-background: #c6c3bd !important; --arrowpanel-color: #000000 !important; --arrowpanel-border-color: #000000 !important;
+    --panel-background-color: #c6c3bd !important; --panel-text-color: #000000 !important; --panel-border-color: #000000 !important;
+    --focus-outline-color: #156b45 !important; --color-accent-primary: #156b45 !important;
+    --tab-border-radius: 0 !important; --toolbarbutton-border-radius: 0 !important; --arrowpanel-border-radius: 0 !important; --panel-border-radius: 0 !important; --urlbar-icon-border-radius: 0 !important;
+}
+* { border-radius: 0 !important; }
+#navigator-toolbox, #navigator-toolbox *, menupopup, menupopup *, findbar, findbar *, .urlbarView * { font-family: "Pixel Sans" !important; font-size: 14px !important; }
+#navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar, #toolbar-menubar { background: #c6c3bd !important; color: #000000 !important; border: none !important; }
+/* tabs as index cards; the one in front joins the bar under it */
+.tab-background { background: #c6c3bd !important; box-shadow: inset -1px 0 #000000, inset 1px 1px #ffffff, inset -2px 0 #86837d !important; outline: none !important; margin-block: 2px 0 !important; }
+.tab-background:is([selected], [multiselected]) { background: #dedbd5 !important; }
+.tabbrowser-tab:is([selected]) .tab-label { font-weight: bold !important; }
+.tab-text { color: #000000 !important; }
+.titlebar-buttonbox-container, .titlebar-spacer, #alltabs-button, #firefox-view-button, #sidebar-button, toolbarspring, toolbarspacer, #vertical-spacer,
+#fxa-toolbar-menu-button, #unified-extensions-button, #tracking-protection-icon-container, #trust-icon-container, #urlbar-searchmode-switcher,
+#picture-in-picture-button, #translations-button { display: none !important; }
+#nav-bar .toolbarbutton-1 { box-shadow: var(--raised) !important; margin: 3px 1px !important; padding: 0 !important; }
+#nav-bar .toolbarbutton-1:active { box-shadow: inset 1px 1px #000000, inset -1px -1px #ffffff, inset 2px 2px #86837d !important; }
+#nav-bar .toolbarbutton-1[disabled] { color: #86837d !important; }
+.urlbar-background, #urlbar-background { background: #ffffff !important; border: none !important; outline: none !important; box-shadow: var(--sunk) !important; }
+.urlbar-input::selection, .findbar-textbox::selection { background-color: #156b45 !important; color: #ffffff !important; }
+.urlbarView-row[selected], .urlbarView-row[selected] * { background-color: #156b45 !important; color: #ffffff !important; }
+findbar { background: #c6c3bd !important; color: #000000 !important; border-top: 1px solid #ffffff !important; }
+.findbar-textbox { background: #ffffff !important; color: #000000 !important; border: none !important; box-shadow: var(--sunk) !important; }
+.findbar-textbox[status="notfound"] { background: #f4c8c4 !important; }
+menupopup::part(content), panel::part(content) { background: #c6c3bd !important; color: #000000 !important; }
+menupopup::part(content) { border: none !important; box-shadow: var(--raised) !important; padding: 3px !important; }
+:is(menu, menuitem):is(:hover, [_moz-menuactive]):not([disabled]) { background-color: #156b45 !important; color: #ffffff !important; }
+menuseparator::before { border-color: #86837d !important; }

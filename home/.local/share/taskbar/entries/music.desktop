@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Music
+Icon=multimedia-audio-player
+Exec=foot --log-level=error --title Music rmpc

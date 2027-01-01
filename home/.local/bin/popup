@@ -1,7 +1,7 @@
 #!/bin/sh
 # One pop-up window per program: open it, or close it when it is already there.
 #   popup NAME COMMAND...   a terminal program in a floating window, solid black so nothing behind
-#                           mixes with its text (its size is in Sway's config)
+#                           mixes with its text (its size is in Sway's config, and here for labwc)
 set -eu
 name=$1; shift
 run=${XDG_RUNTIME_DIR:?}/popup
@@ -9,6 +9,10 @@ mkdir -p "$run"
 # two quick presses must not both find no window
 exec 9>"$run/$name"
 flock -n 9 || exit 0
+if [ -z "${SWAYSOCK:-}" ]; then   # the Taskbar desktop
+    if wlrctl toplevel find "app_id:popup-$name" >/dev/null 2>&1; then exec wlrctl toplevel close "app_id:popup-$name"; fi
+    exec foot --log-level=error -w 894x538 --app-id "popup-$name" --title "$name" "$@" 9>&-
+fi
 if swaymsg "[app_id=\"^popup-$name\$\"] kill" >/dev/null 2>&1; then exit 0; fi
 foot --log-level=error -o colors-dark.alpha=1 --app-id "popup-$name" --title "$name" "$@" 9>&- &
 # the pointer goes to it, so it keeps the focus and the close key means this window

@@ -1,0 +1,33 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN" "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- The Taskbar desktop's menu. Its 17 rows are what gtk.css draws the strip beside. -->
+<Menu>
+  <Name>Void</Name>
+  <AppDir>entries</AppDir>
+  <DirectoryDir>entries</DirectoryDir>
+  <Include><Filename>files.desktop</Filename><Filename>terminal.desktop</Filename><Filename>firefox.desktop</Filename><Filename>music.desktop</Filename><Filename>downloads.desktop</Filename><Filename>writer.desktop</Filename><Filename>calculator.desktop</Filename><Filename>learn.desktop</Filename><Filename>wallpaper.desktop</Filename><Filename>keys.desktop</Filename><Filename>lock.desktop</Filename><Filename>shutdown.desktop</Filename></Include>
+  <Menu>
+    <Name>Programs</Name>
+    <Directory>programs.directory</Directory>
+    <DefaultAppDirs/>
+    <Menu><Name>Internet</Name><Directory>internet.directory</Directory><Include><Category>Network</Category></Include></Menu>
+    <Menu><Name>Media</Name><Directory>media.directory</Directory><Include><And><Category>AudioVideo</Category><Not><Category>Network</Category></Not></And></Include></Menu>
+    <Menu><Name>Pictures</Name><Directory>pictures.directory</Directory><Include><And><Category>Graphics</Category><Not><Category>Office</Category></Not></And></Include></Menu>
+    <Menu><Name>Office</Name><Directory>office.directory</Directory><Include><Category>Office</Category></Include></Menu>
+    <Menu><Name>Tools</Name><Directory>tools.directory</Directory><Include><And><Or><Category>Utility</Category><Category>System</Category><Category>Settings</Category><Category>Development</Category></Or><Not><Category>Office</Category></Not><Not><Category>Graphics</Category></Not></And></Include></Menu>
+    <Layout><Menuname>Internet</Menuname><Menuname>Media</Menuname><Menuname>Pictures</Menuname><Menuname>Office</Menuname><Menuname>Tools</Menuname></Layout>
+  </Menu>
+  <Menu>
+    <Name>Games</Name>
+    <Directory>games.directory</Directory>
+    <DefaultAppDirs/>
+    <Include><And><Category>Game</Category><Not><Filename>games.desktop</Filename></Not></And><Filename>add-game.desktop</Filename></Include>
+    <Layout><Merge type="files"/><Separator/><Filename>add-game.desktop</Filename></Layout>
+  </Menu>
+  <Layout>
+    <Filename>files.desktop</Filename><Filename>terminal.desktop</Filename><Filename>firefox.desktop</Filename><Filename>music.desktop</Filename>
+    <Filename>downloads.desktop</Filename><Filename>writer.desktop</Filename><Filename>calculator.desktop</Filename><Filename>learn.desktop</Filename>
+    <Separator/><Menuname>Programs</Menuname><Menuname>Games</Menuname>
+    <Separator/><Filename>wallpaper.desktop</Filename><Filename>keys.desktop</Filename>
+    <Separator/><Filename>lock.desktop</Filename><Filename>shutdown.desktop</Filename>
+  </Layout>
+</Menu>

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Draw the Taskbar desktop's letters into ~/.local/share/fonts/pixel.
+
+Pixel Sans (14 px) and Pixel Mono (16 px) are the classic screen letters of two Void packages,
+whose files hold plain dots. Today's programs draw outlines only, so each row of dots becomes
+boxes: at its own size every letter is exactly the dots it was drawn with.
+"""
+import gzip
+import os
+import pathlib
+import struct
+import sys
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+X11 = pathlib.Path("/usr/share/fonts/X11")
+OUT = pathlib.Path(os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local/share")) / "fonts/pixel"
+#        file                       family        style      size, above and below the line
+FONTS = [("75dpi/helvR14.pcf.gz", "Pixel Sans", "Regular", 14, 13, 4),
+         ("75dpi/helvB14.pcf.gz", "Pixel Sans", "Bold", 14, 13, 4),
+         ("misc/ter-u16n.pcf.gz", "Pixel Mono", "Regular", 16, 12, 4),
+         ("misc/ter-u16b.pcf.gz", "Pixel Mono", "Bold", 16, 12, 4)]
+DOT = 64                            # font units in one dot
+METRICS, BITMAPS, ENCODINGS = 4, 8, 32
+
+
+def read(path: pathlib.Path) -> tuple[list, dict[int, int]]:
+    """Each letter as (left edge, width, height above the line, rows of dots), and which
+    character each one is."""
+    data = gzip.decompress(path.read_bytes())
+    tables = {}
+    for i in range(struct.unpack_from("<I", data, 4)[0]):
+        kind, _, _, offset = struct.unpack_from("<4I", data, 8 + 16 * i)
+        tables[kind] = offset
+
+    def table(kind: int) -> tuple[int, int, str]:
+        at = tables[kind]
+        form = struct.unpack_from("<I", data, at)[0]
+        return at + 4, form, ">" if form & 4 else "<"
+
+    at, form, end = table(METRICS)
+    if form & 0x100:                # small numbers, one byte each
+        count = struct.unpack_from(end + "H", data, at)[0]
+        sizes = [tuple(b - 128 for b in data[at + 2 + 5 * i:at + 7 + 5 * i]) for i in range(count)]
+    else:
+        count = struct.unpack_from(end + "I", data, at)[0]
+        sizes = [struct.unpack_from(end + "5h", data, at + 4 + 12 * i) for i in range(count)]
+    at, form, end = table(BITMAPS)
+    offsets = struct.unpack_from(f"{end}{count}I", data, at + 4)
+    dots = at + 4 + 4 * count + 16
+    pad, unit = 1 << (form & 3), 1 << (form >> 4 & 3)
+    high_bit_first, high_byte_first = bool(form & 8), bool(form & 4)
+    letters = []
+    for (left, right, advance, above, below), offset in zip(sizes, offsets):
+        wide, rows = right - left, []
+        stride = ((wide + 7) // 8 + pad - 1) // pad * pad
+        for y in range(above + below):
+            row = bytearray(data[dots + offset + y * stride:dots + offset + (y + 1) * stride])
+            if high_byte_first != high_bit_first:
+                for k in range(0, len(row), unit):
+                    row[k:k + unit] = row[k:k + unit][::-1]
+            rows.append([row[x >> 3] >> (7 - (x & 7) if high_bit_first else x & 7) & 1 for x in range(wide)])
+        letters.append((left, advance, above, rows))
+    at, form, end = table(ENCODINGS)
+    low_first, low_last, high_first, high_last, _ = struct.unpack_from(end + "5h", data, at)
+    characters, at = {}, at + 10
+    for high in range(high_first, high_last + 1):
+        for low in range(low_first, low_last + 1):
+            letter = struct.unpack_from(end + "H", data, at)[0]
+            at += 2
+            if letter != 0xFFFF:
+                characters[high << 8 | low] = letter
+    return letters, characters
+
+
+def draw(left: int, above: int, rows: list[list[int]]):
+    pen = TTGlyphPen(None)
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            if not row[x]:
+                x += 1
+                continue
+            start = x
+            while x < len(row) and row[x]:
+                x += 1
+            x0, x1, top = (left + start) * DOT, (left + x) * DOT, (above - y) * DOT
+            for corner, to in (((x0, top - DOT), pen.moveTo), ((x0, top), pen.lineTo), ((x1, top), pen.lineTo), ((x1, top - DOT), pen.lineTo)):
+                to(corner)
+            pen.closePath()
+    return pen.glyph()
+
+
+def make(file: str, family: str, style: str, size: int, up: int, down: int) -> None:
+    letters, characters = read(X11 / file)
+    shapes, widths = {".notdef": TTGlyphPen(None).glyph()}, {".notdef": size * DOT // 2}
+    for i, (left, advance, above, rows) in enumerate(letters):
+        shapes[f"g{i}"], widths[f"g{i}"] = draw(left, above, rows), advance * DOT
+    bold = style == "Bold"
+    font = FontBuilder(size * DOT, isTTF=True)
+    font.setupGlyphOrder(list(shapes))
+    font.setupCharacterMap({c: f"g{i}" for c, i in characters.items() if c >= 32})
+    font.setupGlyf(shapes)
+    font.setupHorizontalMetrics({name: (width, getattr(shapes[name], "xMin", 0) or 0) for name, width in widths.items()})
+    font.setupHorizontalHeader(ascent=up * DOT, descent=-down * DOT)
+    font.setupNameTable({"familyName": family, "styleName": style, "fullName": f"{family} {style}",
+                         "psName": f"{family}-{style}".replace(" ", "")})
+    font.setupOS2(sTypoAscender=up * DOT, sTypoDescender=-down * DOT, sTypoLineGap=0, usWinAscent=up * DOT, usWinDescent=down * DOT,
+                  usWeightClass=700 if bold else 400, fsSelection=0x20 if bold else 0x40)
+    font.font["head"].macStyle = 1 if bold else 0
+    font.setupPost(isFixedPitch=family.endswith("Mono"))
+    font.save(OUT / f"{family} {style}.ttf".replace(" ", "-"))
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for font in FONTS:
+        if not (X11 / font[0]).exists():
+            sys.exit(f"pixel-fonts: {X11 / font[0]} is missing: install font-adobe-75dpi and terminus-font")
+        make(*font)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,37 @@
+#!/bin/bash
+# What the taskbar shows left of the volume, in two small files that it reads when told:
+#   layout    EN or ع. The layout is known from the keyboards' Scroll Lock lights, which are on
+#             while Arabic is (XKB_DEFAULT_OPTIONS in ~/.config/labwc/environment)
+#   running   a recording's time (a click stops it), and what a timer and the stopwatch say
+# Looks five times a second and starts no program until something changes.
+set -u
+out=${XDG_RUNTIME_DIR:?}/tray
+run=${XDG_RUNTIME_DIR}/timer
+record=${XDG_RUNTIME_DIR}/record
+mkdir -p "$out"
+exec {wait}<> <(:)   # nothing ever comes: reading it with a time limit is a sleep that starts nothing
+tell() {   # FILE TEXT PLUGIN
+    printf '%s\n' "$2" > "$out/$1.new" && mv "$out/$1.new" "$out/$1"
+    # by the bus: the taskbar's own command opens an error box while it is not up yet
+    dbus-send --type=method_call --dest=org.xfce.Panel /org/xfce/Panel org.xfce.Panel.PluginEvent "string:genmon-$3" string:refresh variant:boolean:true 2>/dev/null
+}
+clock() { if (( $1 < 3600 )); then printf -v span '%d:%02d' $(($1 / 60)) $(($1 % 60)); else printf -v span '%d:%02d:%02d' $(($1 / 3600)) $(($1 / 60 % 60)) $(($1 % 60)); fi; }
+layout="" running=-
+while :; do
+    now=EN
+    for light in /sys/class/leds/*::scrolllock/brightness; do
+        { read -r on < "$light"; } 2>/dev/null && (( on )) && now=ع
+    done
+    if [[ $now != "$layout" ]]; then layout=$now; tell layout "<txt>$now</txt>" 14; fi
+    text="" click=""
+    if [[ -s $record/pid ]] && read -r start < "$record/start"; then
+        clock $((EPOCHSECONDS - start)); text="● $span  " click="<txtclick>record toggle</txtclick>"
+    fi
+    if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( end > EPOCHSECONDS )); then clock $((end - EPOCHSECONDS)); text+="↓ $span  "; fi
+    if [[ -r $run/stopwatch ]] && read -r start < "$run/stopwatch"; then clock $((EPOCHSECONDS - start)); text+="↑ $span  "; fi
+    if [[ $text != "$running" ]]; then
+        running=$text
+        tell running "<txt>${text%  }</txt>${click:-${text:+<txtclick>timer</txtclick>}}" 13
+    fi
+    read -rt 0.2 -u "$wait" _
+done

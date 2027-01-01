@@ -16,13 +16,39 @@ stop() {    # ask, wait up to 2 s, then insist: a new copy can only claim its na
 start() { stop "$1"; "$@" >/dev/null & }
 # fnott is started by the session bus on the first notice; only clear an old copy
 stop fnott
+[ -z "${LABWC_PID:-}" ] || "$HOME/.local/bin/render-levels" &   # the level pop-ups in this desktop's look
 pkill -f "^wl-paste --watch cliphist" 2>/dev/null || true
 wl-paste --watch cliphist store >/dev/null &
-start autotiling   # a new window splits the one in focus along its longer side
+[ -n "${LABWC_PID:-}" ] || start autotiling   # a new window splits the one in focus along its longer side
 start udiskie --no-tray --no-notify   # the bar and the drives script tell you what matters
+xfce_look() {   # THEME ICONS FONT DARK: Thunar reads these, not the ones above
+    xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "$1"
+    xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s "$2"
+    xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "$3"
+    xfconf-query -c xsettings -p /Gtk/ApplicationPreferDarkTheme -n -t bool -s "$4"
+}
 # the rail, the level pop-up, the calendar and the drives
 stop eww
 eww daemon >/dev/null 2>&1 || true
 read -r accent 2>/dev/null < "${XDG_STATE_HOME:-$HOME/.local/state}/accent" && eww update "accent=#$accent" || true
-start rail
+if [ -z "${LABWC_PID:-}" ]; then
+    gsettings reset org.gnome.desktop.interface icon-theme
+    gsettings reset org.gnome.desktop.interface font-name
+    gsettings reset org.gnome.desktop.wm.preferences button-layout
+    xfce_look Adwaita-dark Void 'IBM Plex Sans 10' true
+    start rail
+else   # the Taskbar desktop: the grey look for GTK programs, icons on the ground, the taskbar
+    gsettings set org.gnome.desktop.interface icon-theme Taskbar
+    gsettings set org.gnome.desktop.interface font-name 'Pixel Sans 10.5'
+    gsettings set org.gnome.desktop.wm.preferences button-layout icon:minimize,maximize,close
+    xfce_look Adwaita Taskbar 'Pixel Sans 10.5' false
+    "$HOME/.local/bin/look" icons
+    xfconf-query -c xfce4-panel -p /plugins/plugin-1/custom-menu-file -n -t string -s "$HOME/.local/share/taskbar/start.menu"
+    stop xfce4-panel   # before the tray script: it tells the taskbar that runs
+    mkdir -p "$XDG_RUNTIME_DIR/tray"; touch "$XDG_RUNTIME_DIR/tray/layout" "$XDG_RUNTIME_DIR/tray/running"
+    start tray
+    start xfdesktop --disable-wm-check
+    xfce4-panel --disable-wm-check >/dev/null &
+    echo taskbar > "${XDG_STATE_HOME:-$HOME/.local/state}/desktop"   # it came up: the next login starts it again
+fi
 wallpaper restore

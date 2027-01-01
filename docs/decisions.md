@@ -159,3 +159,13 @@ What the system is and why, as it stands, with the design's measurements.
 - Every option offered states what is given up.
 
 The rules learned from corrections and incidents are in [lessons.md](lessons.md).
+
+## The Taskbar desktop (owner, 1 Jan 2027; on the branch `taskbar` until the owner decides what ships)
+- A second desktop beside the rail, chosen in the power menu ("Change desktop"). Each remembers its own
+  wallpaper. The rail stays as it is.
+- labwc draws the windows, Xfce's panel the taskbar, its desktop program the icons on the ground. The
+  owner chose this over X11: the frames are flat, the title bars one colour.
+- Grey raised parts, Pixel Sans and Pixel Mono, icons drawn on 32 dots, a plain teal ground. The title
+  bars and the chosen thing take the wallpaper's hue, dark enough for white words; green without one.
+- Windows overlap. Super+arrows fill a half. Four desks. The Super key alone opens the launcher.
+- `look` swaps the few settings files that both desktops need different, at login.

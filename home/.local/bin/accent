@@ -21,12 +21,16 @@ GREEN = "62b086"
 HOME = pathlib.Path.home()
 CONFIG = HOME / ".config"
 STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "accent"
-CHROME = pathlib.Path("/usr/local/share/firefox/userChrome.css")
+TASKBAR = "LABWC_PID" in os.environ             # which desktop runs: that one, or the rail
+CHROME = pathlib.Path("/usr/local/share/firefox") / ("taskbar.css" if TASKBAR else "userChrome.css")
+KEPT = STATE.parent / "look-rail"               # the rail's settings files while the Taskbar desktop runs
 FILES = [CONFIG / f for f in (
     "sway/config", "rofi/base.rasi", "fnott/fnott.ini", "foot/foot.ini", "gtklock/style.css",
     "gtk-3.0/gtk.css", "gtk-4.0/gtk.css", "btop/themes/void.theme", "lazygit/config.yml",
-    "rmpc/themes/void.ron", "nvim/colors/void.lua")] + [HOME / ".bashrc"]
+    "rmpc/themes/void.ron", "nvim/colors/void.lua")] + [HOME / ".bashrc",
+    HOME / ".local/share/themes/Taskbar/labwc/themerc"] + [f for f in KEPT.glob("*/*") if f.is_file()]
 GOOD = re.compile(r"^(regular2=|  red = )")    # the terminal's green, the editor's green
+DEEP = 0.47
 LIGHT, LEAST, MOST = 0.70, 0.075, 0.125         # of the accent, in OKLCH; Void's green is 0.69, 0.10
 
 
@@ -77,6 +81,15 @@ def strongest(picture: str) -> str:
     return "".join(f"{round(c * 255):02x}" for c in rgb(LIGHT, chroma, hue))
 
 
+def deep(colour: str) -> str:
+    """The same hue dark enough to carry white words: the Taskbar desktop's title bars."""
+    light, a, b = oklab(*(int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+    hue, chroma = math.atan2(b, a), math.hypot(a, b)
+    while any(not 0 <= c <= 1 for c in rgb(DEEP, chroma, hue)):
+        chroma -= 0.002
+    return "".join(f"{round(c * 255):02x}" for c in rgb(DEEP, chroma, hue))
+
+
 def put(path: pathlib.Path, text: str) -> None:
     new = path.with_name(path.name + ".new")
     new.write_text(text)
@@ -96,25 +109,33 @@ def main() -> int:
         STATE.parent.mkdir(parents=True, exist_ok=True)
         put(STATE, colour + "\n")
         shown = [subprocess.Popen(c, **quiet) for c in (
-            frame,
+            *([] if TASKBAR else [frame]),
             ["eww", "--no-daemonize", "update", f"accent=#{colour}"])]
         for program in shown:
             program.wait()
-    old = re.compile(f"{GREEN}|{re.escape(was)}", re.I)
+    turn = {GREEN: colour, was: colour, deep(GREEN): deep(colour), deep(was): deep(colour)}
+    old = re.compile("|".join(map(re.escape, turn)), re.I)
+    def new_colour(text: str) -> str:
+        return old.sub(lambda m: turn[m[0].lower()], text)
+    drawn = False                              # a part of the Taskbar desktop needs drawing again
     for path in FILES:
         if not path.exists():
             continue
         text = path.read_text()
-        new = "".join(line if GOOD.match(line) else old.sub(colour, line) for line in text.splitlines(True))
+        new = "".join(line if GOOD.match(line) else new_colour(line) for line in text.splitlines(True))
         if new != text:
             put(path, new)
-            if path.name == "config" and not changed:      # newly installed: Sway has read the green
+            drawn = drawn or path.name in ("themerc", "gtk.css")
+            if path.name == "config" and not changed and not TASKBAR:      # newly installed: Sway has read the green
                 subprocess.run(frame, **quiet)
+    if TASKBAR and drawn:
+        subprocess.run(["labwc", "--reconfigure"], **quiet)
+        subprocess.run(["xfce4-panel", "--restart"], **quiet)
     # Firefox reads its own copy in each profile (147 and later may keep them under ~/.config)
     for profile in [*HOME.glob(".mozilla/firefox/*/"), *CONFIG.glob("mozilla/firefox/*/")]:
         if (profile / "compatibility.ini").exists():
             (profile / "chrome").mkdir(exist_ok=True)
-            css, text = profile / "chrome/userChrome.css", old.sub(colour, CHROME.read_text())
+            css, text = profile / "chrome/userChrome.css", new_colour(CHROME.read_text())
             if css.is_symlink() or not css.exists() or css.read_text() != text:
                 put(css, text)
     if changed:

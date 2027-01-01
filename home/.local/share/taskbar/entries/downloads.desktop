@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Downloads
+Icon=taskbar-downloads
+Exec=sh -c "exec ~/.local/bin/popup downloads ~/.local/bin/downloads"

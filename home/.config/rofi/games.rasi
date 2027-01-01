@@ -6,4 +6,4 @@ mainbox { children: [ inputbar, listview, message ]; }
 listview { lines: 8; fixed-height: false; dynamic: true; }
 element { children: [ element-text ]; }
 message { padding: 0 12px 12px 12px; }
-textbox { text-color: #727272; horizontal-align: 0.5; }
+textbox { text-color: @faint; horizontal-align: 0.5; }

@@ -8,16 +8,17 @@
 #   front close [PANEL]               close what is in front, else the window; or only that panel
 set -eu
 run=${XDG_RUNTIME_DIR:?}/front
+sway() { [ -z "${SWAYSOCK:-}" ] || swaymsg -q "$@"; }   # the Taskbar desktop marks the window in front itself
 
 #                              border  background text    indicator child_border, as in Sway's config
-behind() { swaymsg -q 'client.focused #333333 #000000 #8f8f8f #333333 #333333'; }
+behind() { sway 'client.focused #333333 #000000 #8f8f8f #333333 #333333'; }
 accent=#$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/accent" 2>/dev/null || echo 62b086)   # the accent script's
-active() { swaymsg -q "client.focused $accent #000000 #cccccc $accent $accent"; }
+active() { sway "client.focused $accent #000000 #cccccc $accent $accent"; }
 close_menu() { pkill -x rofi; }   # every rofi is a menu of this script
 open_panel() { eww active-windows </dev/null | sed -nE 's/^(calendar|drives):.*/\1/p'; }
 close_panel() {
     eww close "$1"
-    swaymsg -q 'unbindsym Escape'
+    sway 'unbindsym Escape'
     active
 }
 
@@ -49,13 +50,15 @@ panel)
     [ "$panel" != "$2" ] || exit 0
     eww open "$2" 8>&-
     behind
-    swaymsg -q "bindsym Escape exec $HOME/.local/bin/front close" ;;
+    sway "bindsym Escape exec $HOME/.local/bin/front close" ;;
 close)
     if [ -n "${2:-}" ]; then
         [ "$(open_panel)" != "$2" ] || close_panel "$2"
     elif ! close_menu; then
         panel=$(open_panel)
-        if [ -n "$panel" ]; then close_panel "$panel"; else swaymsg -q kill; fi
+        if [ -n "$panel" ]; then close_panel "$panel"
+        elif [ -n "${SWAYSOCK:-}" ]; then swaymsg -q kill
+        else wlrctl toplevel close state:active; fi
     fi ;;
 *) echo "usage: front menu|pick NAME ROFI-OPTIONS..., front run NAME COMMAND..., front panel NAME, or front close [PANEL]" >&2; exit 2 ;;
 esac

@@ -11,12 +11,19 @@ import pathlib
 import subprocess
 import sys
 
-INK, FAINT, STRONG, GROUND = "#cccccc", "#727272", "#4a4a4a", "#000000"
+TASKBAR = "LABWC_PID" in os.environ
+INK, FAINT, STRONG, GROUND = ("#000000", "#86837d", "#86837d", "#c6c3bd") if TASKBAR else ("#cccccc", "#727272", "#4a4a4a", "#000000")
+DRAWN = "#cccccc"               # the icons are drawn in this
+FONT = '"Pixel Sans" font-size="14"' if TASKBAR else '"IBM Plex Mono" font-weight="500" font-size="13"'
 HOME = pathlib.Path.home()
 CHOSEN = pathlib.Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "accent"   # the accent script's
 ACCENT = "#" + (CHOSEN.read_text().strip() if CHOSEN.exists() else "62b086")
 ICONS = pathlib.Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "levels"
 OUT = pathlib.Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "levels"
+
+# the Taskbar desktop's raised box: light from the top left
+EDGES = ('<path d="M0 0h240v48H0z" fill="#000"/><path d="M0 0h239v47H0z" fill="#fff"/><path d="M1 1h238v46H1z" fill="#86837d"/>'
+         f'<path d="M1 1h237v45H1z" fill="{GROUND}"/>')
 
 
 def png(name: str, svg: str) -> None:
@@ -30,13 +37,16 @@ def png(name: str, svg: str) -> None:
 def line(x: int, y: int, length: int, level: int, colour: str) -> str:
     """The pop-up's level line: a 2 px track, filled to the level."""
     fill = round(length * level / 100)
+    if TASKBAR:    # a sunken trough, 8 px tall
+        return (f'<path d="M{x - 2} {y - 5}h{length + 4}v12h-{length + 4}z" fill="#fff"/><path d="M{x - 2} {y - 5}h{length + 3}v11h-{length + 3}z" fill="#55524c"/>'
+                f'<path d="M{x - 1} {y - 4}h{length + 2}v10h-{length + 2}z" fill="#fff"/><path d="M{x} {y - 3}h{fill}v8h-{fill}z" fill="{colour}"/>')
     return (f'<rect x="{x}" y="{y}" width="{length}" height="2" fill="{STRONG}"/>'
             f'<rect x="{x}" y="{y}" width="{fill}" height="2" fill="{colour}"/>')
 
 
 def icon(name: str, colour: str) -> str:
     svg = (ICONS / f"{name}.svg").read_text()
-    svg = svg[svg.index("<svg"):].replace(INK, colour)       # the icons are drawn in ink
+    svg = svg[svg.index("<svg"):].replace(DRAWN, colour)
     head_end = svg.index(">")
     head = svg[:head_end]
     for attr in ("width", "height", "x", "y"):               # place it in the 20 px slot
@@ -50,10 +60,11 @@ def popup(level: int, name: str) -> str:
         '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48">'
         f'<rect x="0.5" y="0.5" width="239" height="47" '
         f'fill="{GROUND}" stroke="{STRONG}" stroke-width="1"/>'
+        f'{EDGES if TASKBAR else ""}'
         f'{icon(name, FAINT if muted else INK)}'
         f'{line(56, 23, 120, level, FAINT if muted else ACCENT)}'
-        f'<text x="220" y="28" text-anchor="end" font-family="IBM Plex Mono" font-weight="500" '
-        f'font-size="13" fill="{FAINT if muted else INK}">{level}%</text>'
+        f'<text x="220" y="28" text-anchor="end" font-family={FONT} '
+        f'fill="{FAINT if muted else INK}">{level}%</text>'
         '</svg>'
     )
 

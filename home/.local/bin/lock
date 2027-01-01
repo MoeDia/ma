@@ -8,6 +8,9 @@
 # swayidle's own messages go nowhere: at every start it complains that it finds no login
 # manager to ask, which this system does not have and it does not need.
 set -eu
+#   lock screen on|off   the monitor alone, in either desktop
+screen() { if [ -n "${SWAYSOCK:-}" ]; then swaymsg -q "output * power $1"; else wlopm "--$1" '*'; fi; }
+[ "${1:-}" != screen ] || { screen "$2"; exit; }
 # a second press while locked does nothing
 exec 9>"${XDG_RUNTIME_DIR:?}/lock"
 flock -n 9 || exit 0
@@ -18,14 +21,14 @@ else
 fi
 
 swayidle -w timeout 5 'lights soon >/dev/null' resume 'lights on >/dev/null' \
-            timeout 8 'swaymsg -q "output * power off"; lights off >/dev/null' \
-            resume 'swaymsg -q "output * power on"; lights on >/dev/null' 9>&- 2>/dev/null &
+            timeout 8 "$0 screen off; lights off >/dev/null" \
+            resume "$0 screen on; lights on >/dev/null" 9>&- 2>/dev/null &
 idle=$!
-trap 'kill "$idle" 2>/dev/null || true; swaymsg -q "output * power on"; lights on >/dev/null || true' EXIT
+trap 'kill "$idle" 2>/dev/null || true; screen on; lights on >/dev/null || true' EXIT
 
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}/gtklock
 set -- "$@" -s "$cfg/style.css" -x "$cfg/layout.ui"
-wall=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper" 2>/dev/null || true)
+wall=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper${LABWC_PID:+-taskbar}" 2>/dev/null || true)
 [ -f "$wall" ] && set -- "$@" -b "$wall"
 # gtk.css paints every window black and outranks this one's style: gtklock does not read it
 # if it ever stops by itself, Sway keeps the screen locked and another copy takes over

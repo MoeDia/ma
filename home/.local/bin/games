@@ -4,6 +4,7 @@
   games              the menu: Enter plays, Delete removes, "Add a game" lists the .exe files found
   games FILE.exe     add it and start it (a double click in Thunar does this); an installer is run
                      first, then the program it installed is added
+  games add          only the list of .exe files found
   games play NUMBER  start one (its line in the launcher, Super+D)
 umu runs each game with GE-Proton in a Windows folder of its own. The game's name and number come
 from Steam's shop search; with the number, Proton applies the fixes it knows for that game. The
@@ -175,7 +176,8 @@ def run(game: dict, exe: pathlib.Path) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     first = not any(PROTON.glob("GE-Proton*"))
     say("starting", game["name"] + ("\nthe first time fetches Proton, about 1.5 GB" if first else ""))
-    subprocess.run(["swaymsg", "-q", "workspace number 3"])
+    if os.environ.get("SWAYSOCK"):             # on the Taskbar desktop a window rule does this
+        subprocess.run(["swaymsg", "-q", "workspace number 3"])
     environment = os.environ | {"WINEPREFIX": str(folder / "windows"), "GAMEID": with_fixes(game.get("steam")), "PROTONPATH": "GE-Proton"}
     began = time.time()
     with (folder / "log").open("w") as log:
@@ -280,6 +282,9 @@ def menu() -> int:
 def main() -> int:
     if len(sys.argv) < 2:
         return menu()
+    if sys.argv[1] == "add":
+        exe = choose_exe()
+        return add(exe) if exe else 1
     if sys.argv[1] == "play":
         for game in every():
             if game["id"] == sys.argv[2]:

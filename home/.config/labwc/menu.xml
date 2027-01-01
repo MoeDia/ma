@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- a right click on a window's title; the desktop has its own menu -->
+<openbox_menu>
+  <menu id="client-menu">
+    <item label="Restore / Maximize"><action name="ToggleMaximize"/></item>
+    <item label="Minimize"><action name="Iconify"/></item>
+    <item label="Whole screen"><action name="ToggleFullscreen"/></item>
+    <item label="Always on top"><action name="ToggleAlwaysOnTop"/></item>
+    <separator/>
+    <item label="To desk 1"><action name="SendToDesktop" to="1" follow="no"/></item>
+    <item label="To desk 2"><action name="SendToDesktop" to="2" follow="no"/></item>
+    <item label="To desk 3"><action name="SendToDesktop" to="3" follow="no"/></item>
+    <item label="To desk 4"><action name="SendToDesktop" to="4" follow="no"/></item>
+    <separator/>
+    <item label="Close"><action name="Close"/></item>
+  </menu>
+</openbox_menu>

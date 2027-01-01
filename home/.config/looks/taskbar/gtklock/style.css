@@ -1,0 +1,14 @@
+/* Lock screen on the Taskbar desktop: the wallpaper, or the plain ground without one; a sunken
+   white field in the middle; under it one line while Caps Lock is on. */
+window { background-color: #3b7570; background-size: cover; background-position: center; }
+#unlock-button, #error-label, #message-revealer { opacity: 0; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; font-size: 1px; }
+#input-field {
+    min-width: 180px; min-height: 28px; padding: 6px 10px;
+    border: 6px solid #c6c3bd; border-radius: 0; outline: none;
+    background-color: #ffffff; background-clip: border-box;
+    box-shadow: inset 2px 2px #000000, 0 0 0 1px #ffffff, 2px 2px 0 1px #000000;
+    font-family: "Pixel Mono"; font-size: 16px; color: #000000; caret-color: transparent;
+}
+#input-field:focus-within { border-color: #c6c3bd; }
+#warning-label { font-family: "Pixel Sans"; font-size: 14px; font-weight: bold; color: #ffffe1; text-shadow: 1px 1px #000000; margin-top: 8px; }
+#body-grid { margin-top: 36px; }

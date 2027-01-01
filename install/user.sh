@@ -11,6 +11,7 @@ sh "$here/upstream.sh"
 part 'icons and wallpapers'
 ~/.local/bin/icons
 ~/.local/bin/render-levels
+~/.local/bin/pixel-fonts
 ~/.local/bin/wallpaper cache   # thumbnails of the paintings in ~/Pictures/Wallpapers
 part 'editor'
 # Neovim's plugins at the versions in lazy-lock.json, so the editor is ready on first start

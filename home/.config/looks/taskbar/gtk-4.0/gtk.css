@@ -1,0 +1,43 @@
+/* GTK 4 on the Taskbar desktop: the same look as gtk-3.0/gtk.css beside it */
+* { font-family: "Pixel Sans"; font-size: 14px; border-radius: 0; text-shadow: none; outline: none; transition: none; }
+window, .background, headerbar, dialog, .toolbar, menubar, notebook > stack, notebook > header, popover > contents { background-color: #c6c3bd; background-image: none; color: #000000; border: none; }
+window.csd { box-shadow: 0 0 0 1px #000000; padding: 3px; }
+headerbar { min-height: 30px; padding: 0 4px; background-color: #156b45; color: #ffffff; font-weight: bold; box-shadow: none; }
+headerbar:backdrop { background-color: #86837d; color: #e4e1db; }
+button, popover > contents, notebook > header tab, scrollbar slider, columnview > header > button {
+    background-color: #c6c3bd; background-image: none; border: none; color: #000000;
+    box-shadow: inset -1px -1px #000000, inset 1px 1px #ffffff, inset -2px -2px #86837d, inset 2px 2px #e4e1db;
+}
+button { padding: 4px 12px; min-height: 18px; }
+button.image-button { padding: 4px 6px; }
+button:active, button:checked { background-color: #dedbd5; box-shadow: inset 1px 1px #000000, inset -1px -1px #ffffff, inset 2px 2px #86837d; }
+button:disabled, label:disabled { color: #86837d; }
+button.default, button.suggested-action { font-weight: bold; }
+windowcontrols > button { min-width: 19px; min-height: 17px; padding: 0; }
+windowcontrols > button > image { padding: 0; margin: 0; -gtk-icon-size: 12px; color: #000000; }
+entry, spinbutton, scrolledwindow, textview, textview > text, list, listview, columnview, progressbar > trough { background-color: #ffffff; background-image: none; color: #000000; }
+entry, spinbutton, progressbar > trough, scrolledwindow {
+    border: none; box-shadow: inset 1px 1px #86837d, inset -1px -1px #ffffff, inset 2px 2px #000000, inset -2px -2px #e4e1db;
+}
+scrolledwindow { padding: 2px; }
+entry { min-height: 20px; padding: 3px 7px; }
+selection, row:selected, listview > row:selected, columnview row:selected, menubar > item:hover, menubar > item:selected,
+popover.menu modelbutton:hover, popover.menu modelbutton:selected { background-color: #156b45; color: #ffffff; box-shadow: none; }
+progressbar > trough, progressbar > trough > progress { min-height: 12px; }
+progressbar > trough > progress { background-color: #156b45; background-image: none; border: none; }
+separator, popover.menu separator { background-color: #86837d; min-height: 1px; min-width: 1px; }
+.toolbar { padding: 4px; }
+menubar { padding: 1px 2px; box-shadow: none; }
+menubar > item { padding: 3px 8px; }
+popover > arrow { background: none; border: none; }
+popover.menu > contents { padding: 3px; }
+popover.menu modelbutton { min-height: 24px; padding: 0 10px; }
+check, radio { background-color: #ffffff; background-image: none; border: none; color: #000000; min-width: 13px; min-height: 13px; box-shadow: inset 1px 1px #86837d, inset -1px -1px #ffffff, inset 2px 2px #000000; }
+popover check, popover radio { background-color: transparent; box-shadow: none; }
+radio { border-radius: 8px; }
+switch { background-color: #86837d; box-shadow: inset 1px 1px #000000; }
+switch:checked { background-color: #156b45; }
+switch > slider { background-color: #c6c3bd; box-shadow: inset -1px -1px #000000, inset 1px 1px #ffffff; }
+scrollbar { background-color: #dedbd5; }
+scrollbar slider { min-width: 14px; min-height: 24px; margin: 0; }
+tooltip { background-color: #ffffe1; color: #000000; border: 1px solid #000000; }

@@ -1,0 +1,50 @@
+#!/bin/sh
+# The settings files that the two desktops want different: GTK, the terminal, notices, menus and
+# the lock screen each read one fixed file, so the login puts the right ones there.
+#   look taskbar   keep the rail's files aside and put in those of ~/.config/looks/taskbar
+#   look rail      put the rail's files back
+#   look icons     the Taskbar desktop's own folder of icons, ~/Desktop, the first time
+set -eu
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state=${XDG_STATE_HOME:-$HOME/.local/state}
+theirs=$config/looks/taskbar kept=$state/look-rail
+each() { (cd "$1" && find . -type f) | while IFS= read -r f; do "$2" "${f#./}"; done; }
+keep() { [ ! -f "$config/$1" ] || install -D -m 644 "$config/$1" "$kept.new/$1"; }
+put_in() { install -D -m 644 "$theirs/$1" "$config/$1"; }
+office() {   # LibreOffice's signs: dark ones on grey, light ones on black; another set you chose stays
+    f=$config/libreoffice/4/user/registrymodifications.xcu
+    [ ! -f "$f" ] || sed -i "/SymbolStyle/s/<value>$1</<value>$2</" "$f"
+}
+take_out() { [ -f "$kept/$1" ] || rm -f "$config/$1"; }   # the rail has no such file
+give_back() { cp "$kept/$1" "$config/$1"; }
+case ${1:-} in
+taskbar)
+    if [ ! -d "$kept" ]; then   # there only while the Taskbar's files are in place
+        rm -rf "$kept.new"; mkdir -p "$kept.new"
+        each "$theirs" keep
+        mv "$kept.new" "$kept"
+    fi
+    each "$theirs" put_in
+    office sifr_dark sifr
+    mkdir -p ~/Desktop
+    xdg-user-dirs-update --set DESKTOP "$HOME/Desktop" ;;
+rail)
+    [ -d "$kept" ] || exit 0
+    each "$theirs" take_out
+    each "$kept" give_back
+    office sifr sifr_dark
+    rm -rf "$kept"
+    xdg-user-dirs-update --set DESKTOP "$HOME" ;;
+icons)
+    [ ! -f "$state/desktop-icons" ] || exit 0
+    for name in firefox learn games; do
+        from=$HOME/.local/share/taskbar/entries/$name.desktop
+        to=$HOME/Desktop/$name.desktop
+        [ -f "$from" ] || continue
+        install -m 755 "$from" "$to"
+        # the desktop opens a launcher without a question once it is marked as known
+        gio set "$to" metadata::xfce-exe-checksum "$(sha256sum "$to" | cut -d' ' -f1)"
+    done
+    touch "$state/desktop-icons" ;;
+*) echo "usage: look taskbar|rail|icons" >&2; exit 2 ;;
+esac

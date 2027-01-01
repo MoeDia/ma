@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Add a game...
+Icon=taskbar-downloads
+Exec=games add

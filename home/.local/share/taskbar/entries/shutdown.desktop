@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Shut down...
+Icon=system-shutdown
+Exec=power

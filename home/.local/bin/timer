@@ -17,7 +17,10 @@ start() {   # MINUTES, 1 to 9999
 
 case ${ROFI_RETV:-} in
 '') # beside the clock, which stands in the middle of the rail, as the menu does
-    exec "$HOME/.local/bin/front" menu timer -show timer -modes "timer:$0" -theme ~/.config/rofi/timer.rasi ;;
+    place=()
+    # on the Taskbar desktop: over the taskbar's clock
+    [ -z "${LABWC_PID:-}" ] || place=(-theme-str 'window { location: southeast; anchor: southeast; x-offset: -8px; y-offset: -8px; }')
+    exec "$HOME/.local/bin/front" menu timer "${place[@]}" -show timer -modes "timer:$0" -theme ~/.config/rofi/timer.rasi ;;
 0)  # the rows stay while you type
     row() { printf '%s\0permanent\037true\n' "$1"; }
     if [[ -r $run/end ]] && read -r end _ < "$run/end" && (( end > EPOCHSECONDS )); then row 'Stop timer'; fi

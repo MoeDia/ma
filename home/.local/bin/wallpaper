@@ -9,12 +9,23 @@
 set -eu
 src=$(xdg-user-dir PICTURES)/Wallpapers
 thumbs=${XDG_CACHE_HOME:-$HOME/.cache}/wallpapers
-state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper${LABWC_PID:+-taskbar}   # each desktop remembers its own
+plain=#3b7570   # the Taskbar desktop's ground without a picture
 list=${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers.tsv
 mkdir -p "$src" "$thumbs" "${state%/*}"
 
+desktop() {   # the Taskbar desktop's ground is drawn by its icons' program
+    for screen in $(wlr-randr --json | jq -r '.[].name'); do
+        at=/backdrop/screen0/monitor$screen/workspace0
+        xfconf-query -c xfce4-desktop -p "$at/color-style" -n -t int -s 0
+        xfconf-query -c xfce4-desktop -p "$at/rgba1" -n -t double -s 0.2314 -t double -s 0.4588 -t double -s 0.4392 -t double -s 1
+        [ -z "$1" ] || xfconf-query -c xfce4-desktop -p "$at/last-image" -n -t string -s "$1"
+        xfconf-query -c xfce4-desktop -p "$at/image-style" -n -t int -s "$([ -n "$1" ] && echo 5 || echo 0)"
+    done
+}
 background() {   # the picture $1, or black without one; the accent colour follows it
     "$HOME/.local/bin/accent" "$1" &
+    if [ -n "${LABWC_PID:-}" ]; then desktop "$1"; return; fi
     old=$(pgrep -x swaybg || true)
     if [ -n "$1" ]; then swaybg -m fill -i "$1"; else swaybg -c '#000000'; fi >/dev/null 2>&1 &
     # the old picture stays until the new one is drawn over it, so the screen never flashes black
@@ -55,6 +66,7 @@ rows() {   # each picture on standard input as its title, its painter in grey, a
             file = $0; sub(/.*\//, "", file)
             name = file; sub(/\.[^.]*$/, "", name)
             text = name; gsub(/-/, " ", text)
+            if (file == ".plain") text = "plain"
             if (name in title) text = title[name]
             text = plain(text)
             if (name in painter) text = text "   <span foreground=\"#8f8f8f\">" plain(painter[name]) "</span>"
@@ -71,10 +83,16 @@ pick)
     cache
     files=$(pictures)
     [ -n "$files" ] || exit 0
+    if [ -n "${LABWC_PID:-}" ]; then   # first, no picture at all
+        [ -s "$thumbs/.plain.png" ] || magick -size 224x126 "xc:$plain" "$thumbs/.plain.png"
+        files="$src/.plain
+$files"
+    fi
     # it opens on the picture in use
     now=$(printf '%s\n' "$files" | grep -nxF "$(cat "$state" 2>/dev/null || true)" | cut -d: -f1)
     choice=$(printf '%s\n' "$files" | rows | "$HOME/.local/bin/front" menu wallpapers -dmenu -sync -no-custom -markup-rows -show-icons -format i \
         -selected-row $((${now:-1} - 1)) -theme ~/.config/rofi/wallpapers.rasi) || exit 0
-    set_wall "$(printf '%s\n' "$files" | sed -n "$((choice + 1))p")" ;;
+    new=$(printf '%s\n' "$files" | sed -n "$((choice + 1))p")
+    if [ "${new##*/}" = .plain ]; then rm -f "$state"; background ''; else set_wall "$new"; fi ;;
 *) echo "usage: wallpaper [pick|restore|cache]" >&2; exit 2 ;;
 esac

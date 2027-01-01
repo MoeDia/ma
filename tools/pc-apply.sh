@@ -13,6 +13,8 @@ email=$(git config --global user.email || true)
 keep=$(mktemp -d)
 own=".local/share/org.localsend.localsend_app .config/xfce4/xfconf .config/libreoffice .config/transmission"
 (cd ~ && for d in $own; do [ ! -d "$d" ] || cp -a --parents "$d" "$keep"; done)
+# the rail's files go over the rail's: the Taskbar's step aside meanwhile
+taskbar=; [ ! -d ~/.local/state/look-rail ] || { taskbar=yes; ~/.local/bin/look rail; }
 (cd "$here"/home && git ls-files -z -co --exclude-standard) | (cd "$here"/home && xargs -0 cp -a --parents -t ~)
 cp -a "$keep"/.[!.]* ~/
 rm -r "$keep"
@@ -20,6 +22,9 @@ rm -r "$keep"
 [ -z "$email" ] || git config --global user.email "$email"
 ~/.local/bin/render-levels
 ~/.local/bin/icons
+~/.local/bin/pixel-fonts
+fc-cache
+[ -z "$taskbar" ] || ~/.local/bin/look taskbar
 # the same steps as install/setup.sh, for the files that already exist
 sudo sh -eu -c '
 # the lights restart only when their program or service changed: a restart flashes them
@@ -34,6 +39,11 @@ make -s -C "$1/src/lights" clean
 grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null
 /etc/kernel.d/post-install/60-quiet-boot
 ' sh "$here"
-swaymsg -q reload
-swaymsg -q 'exec ~/.local/bin/session'
+if [ -n "${SWAYSOCK:-}" ]; then
+    swaymsg -q reload
+    swaymsg -q 'exec ~/.local/bin/session'
+else
+    labwc --reconfigure
+    setsid -f ~/.local/bin/session
+fi
 echo applied

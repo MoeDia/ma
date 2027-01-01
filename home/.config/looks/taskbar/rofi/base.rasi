@@ -1,0 +1,31 @@
+/* rofi on the Taskbar desktop: every pop-up a raised grey box, its field sunken, the chosen row on
+   the title bars' colour */
+* {
+    ground: #c6c3bd;  line: #86837d;  strong: #86837d;
+    ink: #000000;  muted: #000000;  faint: #5a5751;  accent: #156b45;  red: #a02c26;
+    font: "Pixel Sans 10.5";
+    background-color: transparent;
+    text-color: @ink;
+    spacing: 0;  margin: 0;  padding: 0;
+}
+window {
+    location: center;  anchor: center;
+    border: 1px 2px 2px 1px;  border-color: #55524c;  border-radius: 0;
+    background-color: @ground;
+}
+mainbox { children: [ inputbar, listview ]; border: 2px 0 0 2px; border-color: #ffffff; }
+inputbar { children: [ entry ]; padding: 10px 12px 2px 10px; }
+entry {
+    expand: true;  vertical-align: 0.5;  text-color: @ink;
+    padding: 5px 8px;  background-color: #ffffff;  border: 2px 1px 1px 2px;  border-color: #55524c;
+    placeholder-color: @faint;  cursor-color: @ink;  cursor-width: 1px;
+}
+listview { padding: 8px 0; scrollbar: false; fixed-height: true; dynamic: false; }
+element { padding: 6px 12px 7px 12px; spacing: 12px; children: [ element-icon, element-text ]; }
+element-icon { size: 18px; vertical-align: 0.5; }
+element-text { vertical-align: 0.5; text-color: inherit; highlight: bold; }
+element-text, entry, textbox, textbox-current-entry, prompt { font: "Pixel Sans 10.5"; }
+element normal.normal, element alternate.normal { text-color: @ink; }
+element selected.normal { text-color: #ffffff; background-color: @accent; }
+element normal.urgent { text-color: @red; }
+element selected.urgent { text-color: #ffffff; background-color: @red; }

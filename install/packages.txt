@@ -3,6 +3,19 @@
 # base
 base-system
 linux6.18
+# the Taskbar desktop: windows, taskbar, icons on the ground, and the dots its letters are drawn from
+labwc
+xfce4-panel
+xfce4-genmon-plugin
+xfce4-pulseaudio-plugin
+xfdesktop
+wlrctl
+wlr-randr
+wlopm
+font-adobe-75dpi
+terminus-font
+fonttools
+
 # what the held-back linux package would bring: dracut and the firmware
 linux-base
 lz4
