@@ -75,7 +75,7 @@ case ${ROFI_RETV:-} in
     # front greys the windows behind while the boxes last
     [ "${1:-}" = boxes ] || exec "$HOME/.local/bin/front" run launcher "$0" boxes
     open ''
-    while pid=$(cat "$box") && tail --pid="$pid" -f /dev/null && [ "$(cat "$box")" != "$pid" ]; do :; done
+    while pid=$(cat "$box") && { waitpid "$pid" 2>/dev/null || true; } && [ "$(cat "$box")" != "$pid" ]; do :; done
     rm -f "$box" "$box".*.pid ;;
 0)  # the box opens: the programs, shown once you type; an answer's box takes its Backspace
     printf '\0prompt\037\n'

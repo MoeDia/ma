@@ -34,12 +34,12 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 ## 3. Hardware and drivers
 - [x] Screen: `swaymsg -t get_outputs | grep -i current` shows 1920x1080 at about 144 Hz.
 - [ ] Movement looks 144 Hz smooth (drag a window; scroll in Firefox).
-- [ ] Graphics: `sudo dmesg | grep -i amdgpu | grep -iE 'error|fail'` prints nothing.
+- [x] Graphics: `sudo dmesg | grep -i amdgpu | grep -iE 'error|fail'` prints nothing.
 - [ ] Firefox → `about:support` → Graphics shows WebRender (hardware), not "Software".
-- [ ] Video decoding on the card: play a 1080p or 4K file in mpv, press `i`: the stats name `vaapi` as the decoder.
+- [x] Video decoding on the card: play a 1080p or 4K file in mpv, press `i`: the stats name `vaapi` as the decoder.
 - [x] CPU: `cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference` prints `performance`.
-- [ ] Microcode: `sudo dmesg | grep -i microcode` shows it loaded.
-- [ ] CPU temperature: `cat /sys/class/hwmon/hwmon*/temp1_input` (one shows the CPU in thousandths of °C).
+- [x] Microcode: `sudo dmesg | grep -i microcode` shows it loaded.
+- [x] CPU temperature: `cat /sys/class/hwmon/hwmon*/temp1_input` (one shows the CPU in thousandths of °C).
 - [ ] Network: `ip -br addr` shows the cable's address; it comes back after unplugging and replugging.
 - [ ] Brightness: Super+Shift+= and Super+Shift+- change the LG monitor's brightness, and the pop-up shows the level.
 - [ ] Keyboard: every key types; Alt+Shift switches EN ⇄ ع; the bar shows EN or ع.
@@ -48,7 +48,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 ## 4. System health
 - [x] `ls /var/service` lists exactly: agetty-autologin-tty1, agetty-tty2, bluetoothd, chronyd,
       dbus, dhcpcd, lights, nanoklogd, seatd, socklog-unix, turnstiled, udevd.
-- [ ] `sudo sv status /var/service/*`: all `run`, and their uptimes match the time since start (no restarts).
+- [x] `sudo sv status /var/service/*`: all `run`, and their uptimes match the time since start (no restarts).
 - [x] Your own services: `sv status ~/.config/service/*`: dbus, mpd, pipewire, turnstile-ready all `run`.
 - [ ] Errors since start: `sudo dmesg --level=err,warn` (write down any line) and
       `sudo grep -iE 'error|fail' /var/log/socklog/everything/current | tail -30`.
@@ -57,7 +57,7 @@ Commands go in a terminal (Super+Enter). Lines starting with `sudo` ask for your
 - [x] `findmnt /tmp` shows tmpfs.
 - [x] `sysctl vm.max_map_count vm.dirty_bytes vm.dirty_background_bytes` prints 1048576, 268435456, 67108864.
 - [x] `echo $MESA_SHADER_CACHE_MAX_SIZE` prints 12G.
-- [ ] Packages are consistent: `sudo xbps-pkgdb -a` prints nothing; `xbps-query -O` lists no orphans.
+- [x] Packages are consistent: `sudo xbps-pkgdb -a` prints nothing; `xbps-query -O` lists no orphans.
 - [ ] At rest with nothing open: `free -h` used memory ____; `btop` shows the CPU near 0 %.
 - [x] Nothing listens to the outside: `ss -tlnp` shows only 127.0.0.1 addresses (mpd 6600; 8417 once the site is open).
 
