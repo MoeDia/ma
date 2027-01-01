@@ -3,7 +3,7 @@ id: screenshots-recordings
 title: Screenshots, recordings and reading text
 part: system
 order: 150
-minutes: 22
+minutes: 24
 needs: [clipboard]
 ---
 ## idea
@@ -79,6 +79,10 @@ shrink shot.png webp           shot-small.webp, at most 1920 px wide or tall
 shrink photo.jpg               photo-small.jpg, the same limit
 shrink letter.pdf              letter-small.pdf, lighter pictures inside
 ```
+
+Without a terminal: in Thunar select one file or many, right-click and choose **Shrink**. **Shrink as JPG**, offered for pictures that are not JPG yet, also converts them. That is usually the smallest form and it opens everywhere, but see-through parts turn white. A notice for each file gives the size before and after. If a copy would not be smaller, it says "already small" and makes none.
+
+A photo from a phone often carries more than the picture: the camera, the date, and the place where it was taken. The smaller copy of a photo leaves all that out, so it is the one to send. The original still has it.
 
 ## deeper
 `Super+S` runs a small script, `~/.local/bin/shot`, and the script runs the four programs:

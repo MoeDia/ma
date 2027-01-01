@@ -3,7 +3,7 @@ id: archives
 title: Many files in one: tar and compression
 part: system
 order: 324
-minutes: 25
+minutes: 30
 needs: [disks-and-filesystems]
 ---
 ## idea
@@ -21,7 +21,7 @@ writing bytes in a shorter form from which the exact original can be built again
 
 The three methods trade time for size. zstd is the quick one, gzip the old one that every system reads, and xz the one that makes the smallest files and takes longest.
 
-The tool on this PC is `bsdtar`. It writes and reads all of these, and it reads 7z, rar and iso too. One letter says what to do, and `f` says that the archive's name follows:
+The tool on this PC is `bsdtar`. It writes and reads all of these. One letter says what to do, and `f` says that the archive's name follows:
 
 - `bsdtar -cf trip.tar trip` creates an archive of the folder `trip`.
 - `bsdtar -a -cf trip.tar.zst trip` does the same, and `-a` picks the format and the compression from the ending.
@@ -32,7 +32,9 @@ When it reads, bsdtar goes by the first bytes of the file, not by the ending, as
 
 One habit follows from what an archive is: list before you extract. The paths come out exactly as they were stored, and a file of the same name that is in the way is replaced.
 
-Thunar's **Unpack here** and **Pack as zip** run these same commands.
+Two more formats come from elsewhere: `.7z` and `.rar`. Here `7z`, from the package 7zip, opens both. It can make a `.7z`, but nothing on this PC makes a `.rar`.
+
+You rarely need to type any of this. In Thunar, right-click and **Unpack here** unpacks whatever the format, a double click opens **Xarchiver** to look inside, and **Pack as zip** packs.
 
 ## example
 Make a folder with three kinds of content: a word, a long list of numbers, and a million random bytes.
@@ -91,6 +93,40 @@ rm trip/*.gz
 ```
 
 The numbers fell to a third. The random bytes did not lose one kilobyte. Compression needs repeats, and random bytes have none: each one is a surprise. `numbers.txt` is made of only eleven different bytes, the ten digits and the line end, in an order that is easy to describe.
+
+**Without typing.** **Unpack here** runs a small script, `unpack`. Call it by hand to see its manners. The folder `trip` is still there, and `trip.zip` holds a folder of that name. Predict what happens to your files:
+
+```bash
+unpack trip.zip
+ls "trip 2"
+```
+
+```output
+unpacked: trip 2
+noise.bin
+numbers.txt
+plan.txt
+```
+
+Nothing was replaced: the script took the next free name. An archive that holds one folder gives you that folder. Loose files get a new folder, named after the archive. So with `unpack` you need not list first. From Thunar the same words come as a notice, and you can select several archives at once.
+
+Now an archive with a password. `-p` is followed by the password, and `-bso0` keeps 7z quiet:
+
+```bash
+7z a -bso0 -psecret locked.zip trip
+bsdtar -tf locked.zip
+```
+
+```output
+trip/
+trip/noise.bin
+trip/numbers.txt
+trip/plan.txt
+```
+
+The names can be read without the password; only the contents are locked. Run `unpack locked.zip` and a small box asks for the password. A wrong one is asked for again, and `Esc` gives up and leaves nothing behind. (A password typed in a command stays in the shell's history, so use this way only for practice.)
+
+For real use, pack with a password in Xarchiver. Start it from the launcher, choose **New**, and give a name that ends in `.zip` or `.7z`. Then add the files, and fill in the password under **Encryption** in the same window. For a `.7z` it can also encrypt the file names. To take one file out of an archive, double-click the archive in Thunar, select the file and choose **Extract**.
 
 ## deeper
 A tar archive is a plain row. For each file there is a block of 512 bytes with its path, bits, owner, size and date, and then the file's bytes:
@@ -212,16 +248,16 @@ a: Yes. When reading, bsdtar looks at the first bytes of the file to learn the f
 ```
 
 ## mistakes
-- Extracting without listing first. An archive with no top folder spills its files into the folder you stand in and replaces files of the same name. Run `bsdtar -tf FILE`, then extract with `-C` into a new folder.
+- Extracting with `bsdtar` without listing first. An archive with no top folder spills its files into the folder you stand in and replaces files of the same name. Run `bsdtar -tf FILE`, then extract with `-C` into a new folder, or use `unpack`.
 - Writing `bsdtar -cf trip.tar.gz trip` and thinking it is compressed. Without `-a` the ending is only a name, and the file is a plain tar. Add `-a`, or name the method: `--gzip`, `--zstd`, `--xz`.
 - Packing photos, films or other archives to save room. They are compressed already, and the time is spent for nothing.
 - Asking `tar` for a `.tar.zst`. `tar` is installed too and takes the same letters, but it starts an outside program to compress, and this PC has none for zstd. `bsdtar` has the methods built in.
-- Giving `-C` a folder that does not exist. bsdtar stops with "could not chdir". Make the folder first.
+- Locking a `.zip` and thinking its file names are secret. Anybody can list them. Use a `.7z` with its names encrypted.
 
 ## recap
 - An archive joins many files into one and keeps their paths, bits and dates; compression makes bytes shorter. `.tar.gz` is one after the other.
 - `bsdtar -cf` creates, `-tf` lists, `-xf FILE -C FOLDER` extracts; `-a` picks the compression from the ending.
-- List before you extract, and extract into a folder of its own.
+- List before you extract, and extract into a folder of its own. **Unpack here** does that for you, for zip, tar, 7z and rar, and never overwrites.
 - Compression lives on repeats: text shrinks, random and already compressed bytes do not.
 - zstd is quick, xz is small and slow, gzip is read everywhere.
 

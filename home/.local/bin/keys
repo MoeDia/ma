@@ -30,7 +30,7 @@ grep -E '^\s*bindsym' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config" |
         $2 ~ /^workspace [1-9]$/              { add("desks", "Super+1-9", "go to desk"); next }
         $2 ~ /^move window to [1-9]$/         { add("desks", "Super+Shift+1-9", "move window there"); next }
         $2 ~ /^focus (left|down|up|right)$/   { add("windows", "Super+H J K L", "focus"); next }
-        $2 ~ /^move (left|down|up|right)$/    { add("windows", "Super+Shift+H J K L", "move window"); next }
+        $2 ~ /^swap (left|down|up|right)$/    { add("windows", "Super+Shift+H J K L", "swap window"); next }
         $2 ~ /^(shrink|grow) /                { add("resizing", "H J K L, arrows", "resize"); next }
         $2 == "end resize"                     { add("resizing", "Enter, Esc", "end resize"); next }
         $2 ~ /^volume /                        { add("sound", "Super+- =", "volume"); next }

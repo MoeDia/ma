@@ -1,9 +1,9 @@
 ---
 id: steam-games
-title: Steam, a plain package
+title: Steam, and Windows games without it
 part: system
 order: 470
-minutes: 20
+minutes: 30
 needs: [updates, workspaces]
 ---
 ## idea
@@ -24,7 +24,7 @@ the Void repositories that hold 32-bit builds of libraries for a 64-bit PC. Thei
 ```
 
 ```term Proton
-a tool that comes inside Steam. It lets a game built for another operating system run on Linux, by answering each call the game makes to that system with the matching call of Linux.
+a tool that Steam brings along, and that can also be used without Steam. It lets a game built for another operating system run on Linux, by answering each call the game makes to that system with the matching call of Linux.
 ```
 
 The `steam` package is small, about 20 MB. It is a starter. On its first run it unpacks the real Steam into `~/.local/share/Steam`, and from then on Steam keeps itself current there and puts your games in that folder too. So two things update this corner of the PC: `update` renews the starter, the graphics libraries and the kernel; Steam renews itself and the games. xbps knows nothing about a game.
@@ -32,6 +32,12 @@ The `steam` package is small, about 20 MB. It is a starter. On its first run it 
 Two limits were raised for games. The kernel counts the files each process holds open and refuses more than a limit; a game under Proton can need hundreds of thousands. `/etc/security/limits.d/20-games.conf` sets that limit to 524288 at login. `/etc/sysctl.d/10-games.conf` lets one process have more separate regions of memory than the kernel's default.
 
 Games open on workspace 3. The Sway config says `assign [class="^steam_app_.*$"] workspace number 3`, and Proton names each game's window `steam_app_` and a number. Steam's own window stays where you opened it. Start it from the launcher: `Super+D`, type `steam`, `Enter`.
+
+Not every game comes from Steam. For a Windows game from elsewhere, double-click its `.exe`, or press `Super+G`. A small script, `games`, then runs it without Steam, through `umu`, a program that starts Proton by itself. The build of Proton it uses is GE-Proton.
+
+```term prefix
+a folder that a Windows program takes for a whole Windows disk, with its own `C:` drive and settings. Here each game gets one of its own, so no game can upset another.
+```
 
 ## example
 Ask where three packages came from. `-p repository` prints one fact about an installed package.
@@ -81,6 +87,63 @@ bash: ulimit: open files: cannot modify limit: Operation not permitted
 
 `ulimit -n` prints the open-files limit of this shell. The second line lowered it, and the `bash` started from this shell got 1024 too: a limit is handed from parent to child, like the environment. The last line failed. A process may lower its own limit, but only root may raise it again. Close this terminal. A new one shows 524288, because it descends from your login and not from the terminal you changed.
 
+**A Windows game without Steam.** A `.exe` is a file type like any other, so the three lookups from the lesson on opening files lead to a program:
+
+```bash
+xdg-mime query default application/vnd.microsoft.portable-executable
+grep Exec ~/.local/share/applications/games.desktop
+```
+
+```output
+games.desktop
+Exec=games %f
+```
+
+So a double click in Thunar hands the file to `games`. The first time, it does this:
+
+```picture
+ a double click on the .exe
+        |
+ which game is it?     its folder, its name and the name inside the
+        |              file, looked up in Steam's shop; you are asked
+        |              only when that is not certain
+ a number is found     the fixes Proton knows for it will be used,
+        |              and ProtonDB's rating is fetched
+ a prefix is made      ~/.local/share/games/NUMBER/windows
+        |
+ umu starts GE-Proton, and Proton starts the game on workspace 3
+```
+
+The very first game also fetches GE-Proton, about 1.5 GB, so it starts late. When you are asked which game it is, choose a row or type the name. The row that ends in "(not on Steam)" is for a game the shop does not have; it gets no fixes and no rating.
+
+From then on the game has a row in the games menu, and a line in the launcher, `Super+D`:
+
+```keys
+Super+G      the games, each with its rating
+Enter        play the chosen one
+Delete       remove it; you are asked whether to keep its saves
+Add a game   the last row: lists the .exe files in your home and on drives
+```
+
+ProtonDB is a website where players report how well a game runs. Its ratings go from platinum, the best, through gold, silver and bronze to borked, which does not run.
+
+Some games come as an installer, with `setup` or `install` in the file's name. `games` runs the installer first. When it has ended, the script looks for the program it left in the prefix, asks if there are several, and adds that one. A notice says "added"; then start the game with `Super+G`.
+
+Everything about one game is in `~/.local/share/games/NUMBER`, where NUMBER is its Steam number, or its name if it has none:
+
+```text
+game.json    its name, number, rating and the path of its .exe
+windows      the prefix
+log          what the last start said; each start writes it afresh
+```
+
+Most games save inside the prefix, under `windows/drive_c/users/steamuser`, in folders such as `Documents`, `Saved Games` and `AppData`. A few save beside their `.exe`. `Delete` in the games menu offers two ways:
+
+- **Remove, keep its saves** takes the game off the lists and leaves the prefix. Add the same game again and it finds its saves.
+- **Remove with its Windows folder and saves** deletes the prefix too. A game that an installer put there goes with it.
+
+Neither touches a game folder that you keep elsewhere, such as in `~/Downloads`. If a game does not start, a notice names the log; read its last lines with `tail`.
+
 ## deeper
 Why can a 32-bit program not borrow a 64-bit library? A library is not a separate process. Its instructions are placed inside the memory of the program that uses it, and the two call each other directly. Both must agree on how wide an address is, so the loader that starts a program refuses to mix them. One kernel runs both kinds side by side:
 
@@ -102,7 +165,11 @@ Proton is not an emulator. The game's instructions run straight on this processo
 
 The limit itself follows a rule from the lesson on processes: a child starts as a copy of its parent. The login program reads `20-games.conf` once and sets the limit on your first process. Sway descends from it, the launcher from Sway, Steam from the launcher, and the game from Steam. Each inherited the number without reading any file. This is also why a change to that file shows only after the next login.
 
-One more inherited value helps games. Your login sets the environment variable `MESA_SHADER_CACHE_MAX_SIZE` to `12G`, so the graphics library may keep up to 12 GB of small programs it has compiled for the card. The first minutes of a new game can stutter while they are built; later runs read them from the disk.
+One more inherited value helps games. Your login sets the environment variable `MESA_SHADER_CACHE_MAX_SIZE` to `12G`, so the graphics library may keep up to 12 GB of small programs it has compiled for the card. A new game can stutter while they are built; later runs read them from the disk.
+
+The known fixes are small scripts inside GE-Proton, one for each game that needs help, found by its Steam number. One adds a missing Windows part, another an option. The tips that players write on ProtonDB are not applied; read those yourself.
+
+A prefix is not a wall. A `.exe` runs as you and can read and change your files. Proton's container is there so that games find the libraries they expect, not for safety.
 
 ## exercise
 Work in a terminal. Nothing here changes the system.
@@ -171,19 +238,24 @@ q: You raise the number in /etc/security/limits.d/20-games.conf, and `ulimit -n`
 a: The file is read once, by the login program, which sets the limit on your first process. Everything since has inherited the old number. The new one shows after you log in again.
 ```
 
+```quiz
+q: On this PC each Windows game started without Steam has a Windows folder of its own. Does that make a .exe from an unknown site safe to try?
+a: No. The folder keeps games from upsetting each other's settings. The program still runs as you, so it can read, change and send your own files. Run only a .exe you trust.
+```
+
 ## mistakes
 - Looking for a game on the workspace you started it from. The Sway config sends windows named `steam_app_...` to workspace 3. Press `Super+3`.
 - Installing Steam a second time from a download on the web. Two Steams keep two sets of games in different folders. Use the Void package only.
-- Expecting `update` to renew a game, or Steam to renew the card's driver. Each has its own half: xbps the packages, Steam its own folder in your home.
+- Running a `.exe` because it opens so easily. It is a program, and it can reach your files. Run only what you trust.
 - Removing `-32bit` packages because "this PC is 64-bit". Steam itself is a 32-bit program and stops starting. They are in the package list on purpose.
-- Lowering a limit with `ulimit` in a terminal you still need. You cannot raise it back. Close that terminal and open a new one.
+- Buying an online game without looking at its rating. Many use anti-cheat, a guard program that may refuse to run under Proton, and no setting here changes that.
 
 ## recap
 - Steam is a small Void package from `nonfree`; the real Steam and the games live in `~/.local/share/Steam` and update themselves.
 - A 32-bit program can load only 32-bit libraries, so `multilib` gives this PC a second set in `/usr/lib32`.
 - Proton answers a game's calls to another operating system with Linux ones; the game's own instructions run directly.
-- Limits and the environment are inherited from parent to child, starting at login; a change in one terminal reaches only that terminal's children.
-- Games open on workspace 3, by a rule in the Sway config.
+- Limits and the environment are inherited from parent to child, starting at login; games open on workspace 3, by a rule in the Sway config.
+- A Windows game without Steam: double-click its `.exe` once, then play it from `Super+G` or `Super+D`. Each has its own prefix, which holds most saves and is no protection.
 
 ## next
 Next: the small service that keeps the case lights in step with the monitor, and how a program that is not root is allowed to touch hardware.

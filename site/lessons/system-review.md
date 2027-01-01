@@ -39,6 +39,9 @@ Super+[ ] \        mpc, playerctl        ~/.local/bin/media
 Super+Shift+B      foot, bluetui         ~/.local/bin/popup
 Super+M            foot, wiremix         ~/.local/bin/popup
 Super+T            Transmission          ~/.config/transmission/
+Super+Shift+D      foot, aria2           ~/.local/bin/downloads
+Super+G            rofi, umu             ~/.local/bin/games
+Super+Shift+HJKL   swaymsg             ~/.local/bin/swap
 ```
 
 When something misbehaves, walk down the layers and ask the same question at each: is this link there, and does it get what it needs?

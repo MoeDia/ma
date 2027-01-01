@@ -3,11 +3,11 @@
 <title>One kind of menu</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
 <main><article><p class="label">linux and this system · 16 min</p><h1>One kind of menu</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>In this PC&#x27;s power menu typing a letter does nothing, while in the launcher typing narrows the list. Why was the power menu made to ignore typing? <span class="from">· <a href="menus.html">Menus for power, keys and time</a></span></p><details><summary>show answer</summary><p>Its rows end the session or turn the PC off. If typing could choose a row, a stray key followed by Enter could pick Power off. With the arrows alone, a row is only ever chosen on purpose.</p></details></div><div class="quiz"><p>On this PC two programs decide together where a new window goes: Sway and the helper autotiling. What does each one do? <span class="from">· <a href="tiling-windows.html">Windows share the screen</a></span></p><details><summary>show answer</summary><p>The helper only compares the width and height of the focused window and tells Sway &quot;row&quot; or &quot;column&quot;. Sway does the rest: it puts the new window right after the focused one in that box and shares the space out.</p></details></div><h2 id="idea">idea</h2>
-<p>By now you have met several menus, and more are coming: the clipboard history, the wallpaper picker, the list of choices a notice offers. Eight menus could mean eight sets of habits. They do not, because all of them are made the same way: one program, rofi, draws every one, and one small helper opens every one. What you learned for one holds for all.</p>
+<p>By now you have met several menus, and more are coming: the clipboard history, the wallpaper picker, the list of choices a notice offers. Nine menus could mean nine sets of habits. They do not, because all of them are made the same way: one program, rofi, draws every one, and one small helper opens every one. What you learned for one holds for all.</p>
 <p>The keys are few. <code>Up</code> and <code>Down</code> move the coloured row. <code>Enter</code> does what the coloured row says. <code>Esc</code> closes the menu and changes nothing.</p>
 <p>The accent, the one colour taken from your wallpaper, marks the row that <code>Enter</code> will act on. It means &quot;here&quot; everywhere on this desktop: the focused window, the desk you are on, the chosen row. So a chosen row is never boxed or shaded. Its text takes the colour.</p>
 <p class="term"><dfn>narrow</dfn> to type letters so that only the rows holding them stay in the list</p>
-<p>Two menus narrow as you type, the two long ones: the launcher and the key list. The timer takes a typed number as minutes. The others ignore typing, so a stray key can never choose a row.</p>
+<p>Three menus narrow as you type: the launcher, the key list and the games. The timer takes a typed number as minutes. The others ignore typing, so a stray key can never choose a row.</p>
 <p>The helper gives every menu the same manners:</p>
 <ul><li>One at a time. Opening a menu closes the one that was open.</li><li>The chord or click that opened a menu closes it again.</li><li><code>Esc</code> and <code>Super+Shift+Q</code> close it too.</li><li>While it is open, the menu is the thing in front: its frame is coloured, and the frames of the windows behind it turn grey.</li><li>The mouse works in all of them: the row under the pointer is the chosen one, and one click takes it.</li></ul>
 <p>Learn this once, and every menu you meet later is already known. If a menu opened by mistake, <code>Esc</code> is always the way out.</p>
@@ -42,6 +42,7 @@
 <figure class="code"><figcaption>picture</figcaption><pre> menu              opened by           typing
  launcher          Super+D             narrows; else a sum
  key list          Super+/             narrows
+ games             Super+G             narrows
  timer             click the clock     a number is minutes
  power             Super+Shift+E       does nothing
  clipboard         Super+V             does nothing

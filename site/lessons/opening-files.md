@@ -3,7 +3,7 @@ id: opening-files
 title: Opening files with Thunar, gThumb, zathura and LibreOffice
 part: system
 order: 310
-minutes: 24
+minutes: 32
 needs: [home-folders]
 ---
 ## idea
@@ -29,13 +29,13 @@ The programs this leads to:
 
 - **Thunar** shows folders and files in a window. Start it from the launcher: `Super+D`, type `thunar`, `Enter`. `Enter` or a double-click on a file runs the three lookups. Right-click and **Open With** picks another program. `Ctrl+H` shows hidden files and `Ctrl+L` lets you type a path.
 - **gThumb** shows pictures, and rotates, flips, crops and resizes them.
-- **zathura** shows PDFs and is driven from the keyboard.
+- **zathura** shows PDFs and is driven from the keyboard. It only reads; three other programs change a PDF, further down.
 - **LibreOffice** Writer, Calc and Impress open and write documents, spreadsheets and slides.
 - **mpv** plays video and sound, and text files open in Neovim; both have lessons of their own.
 
 In the terminal, `xdg-open FILE` runs the same three lookups.
 
-Thunar's right-click menu also holds three actions made for this PC. **Unpack here**, on an archive such as a zip, unpacks it into a new folder beside it. **Pack as zip**, on a selection, packs it into one zip beside it. **Paste picture here**, on a folder, or `Ctrl+Shift+V`, saves a copied picture, such as a screenshot, as a file named after the moment. Plain `Ctrl+V` pastes files only, so with a picture on the clipboard it does nothing.
+Thunar's right-click menu also holds actions made for this PC. **Unpack here** unpacks an archive into a folder beside it, and **Pack as zip** packs a selection. **Shrink** makes smaller copies of pictures and PDFs. **Paste picture here**, on a folder, or `Ctrl+Shift+V`, saves a copied picture, such as a screenshot, as a file named after the moment. Plain `Ctrl+V` pastes files only, so with a picture on the clipboard it does nothing.
 
 ## example
 Make a small text file and a picture, then do the three lookups by hand.
@@ -99,6 +99,26 @@ attributes:
 
 Two different answers for one file. `file` and `xdg-mime` read the first bytes, and the bytes are those of a PNG picture whatever the name says. `gio info` asks the library that Thunar uses, which trusts the name's ending first. So `xdg-open green.txt` shows the picture, and `Enter` on it in Thunar opens Neovim on a screen of nonsense. Nothing is damaged: the name is wrong, and the bytes are as they were.
 
+**Changing a PDF.** A PDF is made for looking the same everywhere, not for being edited. So first ask what you want to change; each kind of change has its own program. Right-click the PDF, **Open With**, or start the program from the launcher.
+
+```picture
+ what you want to change             program
+
+ the pages: join, split, turn,       PDF Arranger
+ reorder, delete, crop
+ something on top: write,            Xournal++
+ highlight, sign
+ the words that are there            LibreOffice Draw
+```
+
+- **PDF Arranger** shows every page as a small picture. Drag pages into another order, and import a second PDF to join the two. Save under a new name, and the original stays.
+- **Xournal++** lays a sheet over the page, and you write on it with a pen, a highlighter or the text tool. Its own **Save** keeps a `.xopp` file, which you can go on editing. **File, Export as PDF** makes the PDF you send.
+- **LibreOffice Draw** takes the page apart into pieces of text and pictures. Click a line and change it, then **File, Export As** writes a PDF. Use it last: the layout may shift, most of all when the PDF's letters are of a kind this PC does not have. If you have the document that the PDF was made from, change that instead.
+
+One trap: cropping in PDF Arranger hides the edge of a page and does not remove it. The words out there are still in the file, and another program can show them. Never crop to keep something secret.
+
+For a PDF that is too large to send, right-click it and choose **Shrink**. The pictures inside become coarser, and the copy's name ends in `-small`.
+
 ## deeper
 The three lookups, drawn:
 
@@ -121,7 +141,7 @@ Desktop files are found as settings were in the last lesson: the first one found
 
 The default for a type is one line, so you can change it. `xdg-mime default firefox.desktop application/pdf` rewrites the line for PDFs in `mimeapps.list`, and from then on PDFs open in Firefox. **Open With** in Thunar is a choice for one time.
 
-A type with no line and no program that claims it has no default. Archives are such a type here: `gio mime application/zip` answers that there is none. A double-click cannot unpack one, which is what the two Thunar actions are for. Both run `bsdtar`, a program the lesson on archives explains.
+A type with no line and no program that claims it has no default. A font is such a type here: `gio mime font/ttf` answers that there is none. Archives have one: a double-click on a zip opens Xarchiver, which shows what is inside. The lesson on archives goes further.
 
 zathura's keys, from `man zathura`: `J` and `K` for the next and the previous page, `j` and `k` to scroll, `/` to search, `a` to fit the page and `s` to fit the width, `Tab` for the table of contents, `q` to quit.
 
@@ -194,7 +214,7 @@ a: The bytes are still those of the document; the new ending is only a wrong lab
 ```
 
 ## mistakes
-- Double-clicking an archive and expecting a folder. No program is set for archives, so nothing unpacks it. Right-click it and choose **Unpack here**.
+- Saving in Xournal++ and sending that file. It is a `.xopp`, which others cannot open. Use **File, Export as PDF**.
 - Packing one file of a folder and expecting the whole folder. **Pack as zip** packs exactly what is selected. Select the folder itself to pack all of it.
 - Renaming a file to change its kind. Only the label changes, and then the wrong program opens it. Convert with the program that made it: **Save As** or **Export As**.
 - Opening a PDF on a website and expecting zathura. Firefox shows PDFs itself. Save the file, then open it from Thunar.
@@ -205,7 +225,7 @@ a: The bytes are still those of the document; the new ending is only a wrong lab
 - The type comes from the name's ending or from the first bytes. The bytes are the truth; the ending is a label.
 - `~/.config/mimeapps.list` holds one line for each type, and `xdg-mime default` changes one.
 - `xdg-open FILE` opens a file from the terminal as `Enter` does in Thunar.
-- Thunar's **Unpack here** and **Pack as zip** handle archives.
+- To change a PDF: PDF Arranger for its pages, Xournal++ to write on it, LibreOffice Draw for its words. A cropped edge is hidden, not removed.
 
 ## next
 Next you plug in a USB drive and follow it from the socket to a folder in the tree, and safely out again.

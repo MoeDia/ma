@@ -8,7 +8,7 @@ needs: [menus]
 ---
 
 ## idea
-By now you have met several menus, and more are coming: the clipboard history, the wallpaper picker, the list of choices a notice offers. Eight menus could mean eight sets of habits. They do not, because all of them are made the same way: one program, rofi, draws every one, and one small helper opens every one. What you learned for one holds for all.
+By now you have met several menus, and more are coming: the clipboard history, the wallpaper picker, the list of choices a notice offers. Nine menus could mean nine sets of habits. They do not, because all of them are made the same way: one program, rofi, draws every one, and one small helper opens every one. What you learned for one holds for all.
 
 The keys are few. `Up` and `Down` move the coloured row. `Enter` does what the coloured row says. `Esc` closes the menu and changes nothing.
 
@@ -18,7 +18,7 @@ The accent, the one colour taken from your wallpaper, marks the row that `Enter`
 to type letters so that only the rows holding them stay in the list
 ```
 
-Two menus narrow as you type, the two long ones: the launcher and the key list. The timer takes a typed number as minutes. The others ignore typing, so a stray key can never choose a row.
+Three menus narrow as you type: the launcher, the key list and the games. The timer takes a typed number as minutes. The others ignore typing, so a stray key can never choose a row.
 
 The helper gives every menu the same manners:
 
@@ -89,6 +89,7 @@ What differs from menu to menu is small enough to fit in a list:
  menu              opened by           typing
  launcher          Super+D             narrows; else a sum
  key list          Super+/             narrows
+ games             Super+G             narrows
  timer             click the clock     a number is minutes
  power             Super+Shift+E       does nothing
  clipboard         Super+V             does nothing
