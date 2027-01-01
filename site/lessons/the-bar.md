@@ -8,7 +8,7 @@ needs: [workspaces]
 ---
 
 ## idea
-A desktop driven by keys still has things to tell you all the time: which desk you are on, what time it is, whether the screen is being recorded. On this PC all of that stands in one place, the bar: a narrow black rail down the left edge of the screen, framed in green, as tall as the windows beside it.
+A desktop driven by keys still has things to tell you all the time: which desk you are on, what time it is, whether the screen is being recorded. On this PC all of that stands in one place, the bar: a narrow black rail down the left edge of the screen, framed in one colour that is taken from your wallpaper, as tall as the windows beside it.
 
 ```term eww
 the program that draws the bar and the small panels that open beside it, and keeps each part up to date
@@ -20,9 +20,9 @@ a small framed box that opens beside the bar when you click a part of it, such a
 
 The bar looks like a window but is not one. It never takes the focus, it is in no desk's tree, and Sway keeps the windows 8 pixels clear of it. It holds three groups, each centred across its 40 pixels: one at the top, one in the very middle, one at the foot. Between them the rail is plain black. Read it from top to bottom.
 
-At the top, under the small word `DESK`, stands the number of each desk in use; the green one is where you are. While resize mode is on, `SIZE` stands under them.
+At the top, under the small word `DESK`, stands the number of each desk in use; the coloured one is where you are. While resize mode is on, `SIZE` stands under them.
 
-In the middle stands the time, and it never moves: the hour in white, the minutes in green, then the seconds and AM or PM, small and grey. Its middle is the middle of the screen's height. A thing with a fixed place is read faster than a thing that moves, because the eye goes straight to a place it knows and has nothing to search for. That is also why the desks always start at the top and the date always ends at the foot. Click the time for the timer's menu, which opens beside it. While a timer or the stopwatch runs, its time shows under the clock: `↓` counts down, `↑` counts up. The clock stays where it is.
+In the middle stands the time, and it never moves: the hour in white, the minutes in that colour, then the seconds and AM or PM, small and grey. Its middle is the middle of the screen's height. A thing with a fixed place is read faster than a thing that moves, because the eye goes straight to a place it knows and has nothing to search for. That is also why the desks always start at the top and the date always ends at the foot. Click the time for the timer's menu, which opens beside it. While a timer or the stopwatch runs, its time shows under the clock: `↓` counts down, `↑` counts up. The clock stays where it is.
 
 At the foot:
 
@@ -37,7 +37,7 @@ Volume and brightness are not on the bar. Their keys show a small pop-up with th
 Ask the bar two things with the mouse:
 
 ```keys
-click the date    a calendar opens beside it; today is green
+click the date    a calendar opens beside it; today is coloured
 click >           the one beside the month's name: next month
 click the name    the month's name: back to this month
 click the date    the calendar closes
@@ -51,7 +51,7 @@ Now the case that surprises. Open the calendar again and close it from the keybo
 
 ```keys
 click the date    the calendar opens; the windows' frames turn grey
-Esc               the calendar closes; one frame is green again
+Esc               the calendar closes; one frame is coloured again
 ```
 
 An earlier lesson said that `Esc` is not in Sway's list of bindings, so it goes to whatever has the focus. But a panel never has the focus, and your window did not receive the `Esc` either. The `deeper` section explains how the key found the calendar.
@@ -66,7 +66,7 @@ Others ask. The date is asked for once a minute, and the recording sign once a s
 ```picture
  +-------+
  | DESK  |   the top group: the desks in use;
- |   1   |   green is where you are
+ |   1   |   coloured: where you are
  |   2   |
  |       |
  |       |   plain black
@@ -110,13 +110,13 @@ timer and the stopwatch.
 ```answer
 1. The > beside the year goes forward twelve months: the same
    month, next year. The month's name goes back to this month of
-   this year, with today in green.
+   this year, with today in colour.
 
 2. The calendar closes and the lesson stays. Super+Shift+Q closes
    a menu if one is open, else an open panel, else the focused
    window. A second press would close the lesson's window.
 
-3. The desk is the green number at the top. The layout is the
+3. The desk is the coloured number at the top. The layout is the
    small key at the foot: EN or ع. Alt+Shift switches it, and
    Alt+Shift again switches it back.
 
@@ -129,7 +129,7 @@ timer and the stopwatch.
    h, m, s and p are the four lines of the time on the rail.
    down and up are empty: no timer and no stopwatch runs, so
    nothing is drawn under the clock. The desks line names each
-   desk in use and marks the one you are on, the green one.
+   desk in use and marks the one you are on, the coloured one.
    mode is empty because resize mode is off.
 
 5. up fills, and counts on each second:

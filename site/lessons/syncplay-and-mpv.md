@@ -193,4 +193,4 @@ a: Space pauses and plays. Left and Right jump five seconds back and forward; Do
 - mpv remembers where you stopped, per file path; settings live in `~/.config/mpv/mpv.conf`.
 
 ## next
-Next: torrents, a way to fetch a large file in pieces from many computers at once, and how each piece is checked before it is trusted.
+Next: downloads that go on where they stopped, and torrents, which fetch a large file in pieces from many computers at once and check each piece before it is trusted.

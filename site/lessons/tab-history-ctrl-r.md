@@ -29,7 +29,7 @@ On this PC the list holds 50000 commands, the `HISTSIZE` in `~/.bashrc`. Each co
 a program that shows a list and narrows it as you type. On this PC it draws the history search.
 ```
 
-`Ctrl+R` searches the history. A list of old commands opens under the prompt, the newest first. Type a few letters, from anywhere in the command, and the list narrows. `Up` and `Down` move the green line. `Enter` puts that command on your line without running it, so you can read or change it; a second `Enter` runs it. `Esc` gives up and leaves your line as it was.
+`Ctrl+R` searches the history. A list of old commands opens under the prompt, the newest first. Type a few letters, from anywhere in the command, and the list narrows. `Up` and `Down` move the coloured line. `Enter` puts that command on your line without running it, so you can read or change it; a second `Enter` runs it. `Esc` gives up and leaves your line as it was.
 
 ## example
 Two files whose names start alike, and what `Tab` does. `&&` runs the second command only if the first worked.

@@ -1,0 +1,9 @@
+/* the games, in one even-width font so the ratings line up; the keys or a question below */
+@import "base.rasi"
+* { font: "IBM Plex Mono 10"; }
+window { width: 560px; }
+mainbox { children: [ inputbar, listview, message ]; }
+listview { lines: 8; fixed-height: false; dynamic: true; }
+element { children: [ element-text ]; }
+message { padding: 0 12px 12px 12px; }
+textbox { text-color: #727272; horizontal-align: 0.5; }

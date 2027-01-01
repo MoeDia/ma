@@ -49,6 +49,7 @@ for_window [app_id="^thunar$" title="^(Rename|New |Create |Attention|Confirm|Pro
 for_window [app_id="^transmission-gtk$"] floating enable, move position center
 # games open on workspace 3
 assign [class="^steam_app_.*$"] workspace number 3
+assign [class="(?i)\.exe$"] workspace number 3
 
 # --- programs ----------------------------------------------------------------
 # every key works the same on the Arabic layout (--to-code: bound by its place on the keyboard);
@@ -65,6 +66,7 @@ bindsym --to-code --no-repeat $mod+slash exec $bin/keys
 bindsym --to-code --no-repeat $mod+Shift+b exec $bin/popup bluetooth bluetui --ascii
 bindsym --to-code --no-repeat $mod+m exec $bin/popup sound wiremix
 bindsym --to-code --no-repeat $mod+Shift+d exec $bin/popup downloads $bin/downloads
+bindsym --to-code --no-repeat $mod+g exec $bin/games
 bindsym --to-code --no-repeat $mod+Shift+w exec $bin/wallpaper
 bindsym --to-code --no-repeat $mod+t exec transmission-gtk
 bindsym --to-code $mod+minus exec $bin/level volume -5

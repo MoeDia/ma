@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Windows games without Steam (Super+G): point at a game's .exe once, then play it from here.
+
+  games              the menu: Enter plays, Delete removes, "Add a game" lists the .exe files found
+  games FILE.exe     add it and start it (a double click in Thunar does this); an installer is run
+                     first, then the program it installed is added
+  games play NUMBER  start one (its line in the launcher, Super+D)
+umu runs each game with GE-Proton in a Windows folder of its own. The game's name and number come
+from Steam's shop search; with the number, Proton applies the fixes it knows for that game. The
+rating beside the name is ProtonDB's.
+"""
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+HOME = pathlib.Path.home()
+DATA = pathlib.Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+GAMES, ENTRIES = DATA / "games", DATA / "applications"
+BIN = HOME / ".local/bin"
+PROTON = DATA / "Steam/compatibilitytools.d"
+FIXES = HOME / ".config/protonfixes/localfixes"
+INSTALLER = re.compile(r"setup|install", re.I)
+NOT_A_GAME = re.compile(r"unins|redist|crash|dotnet|directx|dxsetup|dxweb|vc_?red|helper|report|prereq|oalinst", re.I)
+PLAIN = re.compile(r"(bin|binaries|win|win32|win64|x64|x86|release|game|build|retail|system|shipping|drive_c|"
+                   r"program files( \(x86\))?|gog games|games|downloads)$", re.I)
+
+
+def say(title: str, text: str = "") -> None:
+    subprocess.run(["notify-send", title, text])
+
+
+def ask(rows: list[str], note: str, *options: str) -> tuple[int, str]:
+    """A menu: rofi's exit code, and the row chosen or the words typed."""
+    r = subprocess.run([BIN / "front", "menu", "games", "-dmenu", "-i", "-p", "", "-mesg", note,
+                        "-theme", HOME / ".config/rofi/games.rasi", *options],
+                       input="\n".join(rows), capture_output=True, text=True)
+    return r.returncode, r.stdout.rstrip("\n")
+
+
+def get(url: str):
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(request, timeout=8) as r:
+            return json.load(r)
+    except (OSError, ValueError):
+        return None
+
+
+def every() -> list[dict]:
+    found = []
+    for path in GAMES.glob("*/game.json"):
+        found.append(json.loads(path.read_text()) | {"id": path.parent.name})
+    return sorted(found, key=lambda g: g["name"].lower())
+
+
+def save(game: dict) -> None:
+    folder = GAMES / game["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "game.json").write_text(json.dumps({k: v for k, v in game.items() if k != "id"}, indent=1) + "\n")
+    ENTRIES.mkdir(parents=True, exist_ok=True)
+    (ENTRIES / f"game-{game['id']}.desktop").write_text(
+        f"[Desktop Entry]\nType=Application\nName={game['name']}\nIcon=applications-games\n"
+        f"Exec={BIN}/games play {game['id']}\nCategories=Game;\n")
+
+
+def rating(steam: int | None) -> str:
+    found = get(f"https://www.protondb.com/api/v1/reports/summaries/{steam}.json") if steam else None
+    return found.get("tier", "") if found else ""
+
+
+def plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def tidy(text: str) -> str:
+    """A folder's or file's name as words: no brackets, versions, or setup words."""
+    text = re.sub(r"\[[^]]*\]|\([^)]*\)", " ", text)
+    text = re.sub(r"[._]+|(?<=[a-z])(?=[A-Z])", " ", text)
+    text = re.sub(r"(?i)\b(setup|installer|install|launcher|shipping|win(32|64)|x(64|86)|v?\d+( \d+)+|v\d+|gog|repack)\b", " ", text)
+    return re.sub(r"[\s-]+", " ", text).strip()
+
+
+def title_inside(exe: pathlib.Path) -> str:
+    """The product's name that Windows programs carry inside."""
+    key = "ProductName\0".encode("utf-16-le")
+    with exe.open("rb") as f:
+        f.seek(0, os.SEEK_END)
+        f.seek(max(0, f.tell() - 64_000_000))
+        data = f.read()
+    at = data.find(key)
+    if at < 0:
+        return ""
+    text = data[at + len(key):at + len(key) + 200].decode("utf-16-le", "ignore").lstrip("\0").split("\0")[0]
+    return "" if re.search(r"(?i)unity|unreal|bootstrap|setup|^game$", text) else text.strip()
+
+
+def guesses(exe: pathlib.Path) -> list[str]:
+    folder = exe.parent
+    while PLAIN.search(folder.name) and folder.parent != folder:
+        folder = folder.parent
+    names = [title_inside(exe), exe.stem, folder.name] if INSTALLER.search(exe.stem) else [folder.name, title_inside(exe), exe.stem]
+    if folder == HOME:
+        names.remove(folder.name)
+    return list(dict.fromkeys(t for t in map(tidy, names) if len(t) > 1))
+
+
+def steam_number_inside(exe: pathlib.Path) -> int | None:
+    for folder in list(exe.parents)[:3]:
+        try:
+            number = int((folder / "steam_appid.txt").read_text().strip())
+        except (OSError, ValueError):
+            continue
+        return number if number != 480 else None            # 480 is Steam's own test program
+    return None
+
+
+def search(words: str) -> list[dict]:
+    found = get("https://store.steampowered.com/api/storesearch/?" + urllib.parse.urlencode({"term": words, "cc": "us", "l": "en"}))
+    return [i for i in (found or {}).get("items", []) if not re.search(r"(?i)\b(soundtrack|demo|artbook|dlc)\b", i["name"])][:6]
+
+
+def identify(exe: pathlib.Path) -> tuple[str, int | None] | None:
+    """The game's name and Steam number; asks only when more than one may be meant."""
+    number = steam_number_inside(exe)
+    if number:
+        found = ((get(f"https://store.steampowered.com/api/appdetails?appids={number}&filters=basic&l=en") or {}).get(str(number)) or {}).get("data")
+        if found:
+            return found["name"], number
+    names = guesses(exe)
+    found, sure = [], 0                        # the shop's answers to the likeliest name come first
+    for words in names:
+        hits = search(words)
+        for hit in hits:
+            if plain(hit["name"]) == plain(words):
+                return hit["name"], hit["id"]
+        found += [h for h in hits if h not in found]
+        sure = len(found) if words == names[0] else sure
+    other = f"{names[0] if names else exe.stem}  (not on Steam)"
+    while True:
+        code, chosen = ask([h["name"] for h in found[:sure]] + [other] + [h["name"] for h in found[sure:6]], "Which game is it? Or type its name")
+        if code or not chosen:
+            return None
+        if chosen == other:
+            return other.removesuffix("  (not on Steam)"), None
+        for hit in found:
+            if hit["name"] == chosen:
+                return hit["name"], hit["id"]
+        found, other = search(chosen), f"{chosen}  (not on Steam)"
+        sure = len(found)
+
+
+def with_fixes(steam: int | None) -> str:
+    """The name umu knows a game by. Proton keeps most fixes under the bare Steam number but looks for
+    them only under umu's name, so a small local fix there leads to the other."""
+    if not steam:
+        return "umu-default"
+    name, mine = f"umu-{steam}", FIXES / f"umu-{steam}.py"
+    if any(PROTON.glob(f"*/protonfixes/gamefixes-steam/{steam}.py")) and not any(PROTON.glob(f"*/protonfixes/gamefixes-umu/{name}.py")):
+        FIXES.mkdir(parents=True, exist_ok=True)
+        FIXES.chmod(0o700)
+        mine.write_text(f"from importlib import import_module\nglobals().update(vars(import_module('protonfixes.gamefixes-steam.{steam}')))\n")
+    return name
+
+
+def run(game: dict, exe: pathlib.Path) -> int:
+    """Start a Windows program in the game's own Windows folder; back when it has ended."""
+    folder = GAMES / game["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    first = not any(PROTON.glob("GE-Proton*"))
+    say("starting", game["name"] + ("\nthe first time fetches Proton, about 1.5 GB" if first else ""))
+    subprocess.run(["swaymsg", "-q", "workspace number 3"])
+    environment = os.environ | {"WINEPREFIX": str(folder / "windows"), "GAMEID": with_fixes(game.get("steam")), "PROTONPATH": "GE-Proton"}
+    began = time.time()
+    with (folder / "log").open("w") as log:
+        code = subprocess.run([BIN / "umu-run", exe], cwd=exe.parent, env=environment, stdin=subprocess.DEVNULL, stdout=log, stderr=log).returncode
+    if code and time.time() - began < 20:
+        say("did not start", f"{game['name']}\n{folder}/log says why")
+    return code
+
+
+def play(game: dict) -> int:
+    exe = pathlib.Path(game["exe"])
+    if not exe.is_file():
+        say("not found", f"{game['name']}\n{exe}")
+        return 1
+    run(game, exe)
+    fresh = rating(game.get("steam"))
+    if fresh and fresh != game.get("rating") and (GAMES / game["id"]).is_dir():
+        save(game | {"rating": fresh})
+    return 0
+
+
+def installed(windows: pathlib.Path) -> pathlib.Path | None:
+    """The program that an installer left behind."""
+    drive = windows / "drive_c"
+    found = [p for p in drive.rglob("*") if p.suffix.lower() == ".exe" and p.is_file() and not NOT_A_GAME.search(p.name)
+             and p.relative_to(drive).parts[0] != "windows"
+             and not {"Common Files", "Internet Explorer", "Windows Media Player", "Windows NT"} & set(p.parts)]
+    if len(found) < 2:
+        return found[0] if found else None
+    found.sort(key=lambda p: -p.stat().st_size)
+    rows = {str(p.relative_to(drive)): p for p in found}
+    return rows.get(ask(list(rows), "Which one starts the game?")[1])
+
+
+def add(exe: pathlib.Path) -> int:
+    for game in every():
+        if game["exe"] == str(exe):
+            return play(game)
+    who = identify(exe)
+    if not who:
+        return 1
+    name, steam = who
+    base = str(steam or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "game")
+    number, n = base, 2
+    while (GAMES / number / "game.json").exists():
+        number, n = f"{base}-{n}", n + 1
+    game = {"id": number, "name": name, "steam": steam, "rating": rating(steam), "exe": str(exe)}
+    if INSTALLER.search(exe.stem):
+        run(game, exe)
+        program = installed(GAMES / number / "windows")
+        if not program:
+            say("nothing installed", name)
+            return 1
+        save(game | {"exe": str(program)})
+        say("added", name)
+        return 0
+    save(game)
+    return play(game)
+
+
+def remove(game: dict) -> None:
+    keep, all_of_it = "Remove, keep its saves", "Remove with its Windows folder and saves"
+    _, chosen = ask([keep, all_of_it, "Cancel"], game["name"])
+    if chosen not in (keep, all_of_it):
+        return
+    (ENTRIES / f"game-{game['id']}.desktop").unlink(missing_ok=True)
+    (GAMES / game["id"] / "game.json").unlink()
+    if chosen == all_of_it:
+        shutil.rmtree(GAMES / game["id"])
+
+
+def choose_exe() -> pathlib.Path | None:
+    places = [HOME, *pathlib.Path("/run/media").glob("*/*")]
+    found = subprocess.run(["fd", "-e", "exe", "-t", "f", "--no-ignore", "--max-depth", "7", ".", *places], capture_output=True, text=True).stdout.split("\n")
+    rows = {}
+    for line in sorted(filter(None, found), key=lambda f: -os.stat(f).st_mtime):
+        if not NOT_A_GAME.search(os.path.basename(line)):
+            rows[line.replace(f"{HOME}/", "", 1)] = pathlib.Path(line)
+    if not rows:
+        say("no .exe files found", "put the game's folder anywhere in your home")
+        return None
+    return rows.get(ask(list(rows), "Which .exe starts the game?")[1])
+
+
+def menu() -> int:
+    games, new = every(), "Add a game"
+    width = max([len(g["name"]) for g in games], default=0) + 4
+    rows = [f"{g['name']:{width}}{g.get('rating', '')}".rstrip() for g in games] + [new]
+    code, chosen = ask(rows, "Enter play   Delete remove" if games else "Point at a game's .exe once", "-no-custom", "-format", "i",
+                       "-kb-remove-char-forward", "", "-kb-custom-1", "Delete")
+    if code not in (0, 10) or not chosen:
+        return 1
+    if int(chosen) == len(games):
+        exe = choose_exe() if code == 0 else None
+        return add(exe) if exe else 1
+    if code == 10:
+        remove(games[int(chosen)])
+        return menu()
+    return play(games[int(chosen)])
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        return menu()
+    if sys.argv[1] == "play":
+        for game in every():
+            if game["id"] == sys.argv[2]:
+                return play(game)
+        return 1
+    return add(pathlib.Path(sys.argv[1]).resolve())
+
+
+if __name__ == "__main__":
+    sys.exit(main())

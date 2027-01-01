@@ -24,7 +24,7 @@ Each desk has a tree of windows of its own, like the one in the last lesson, and
 
 A desk is not a fixed place that waits empty. Sway makes a desk at the moment you go to it or send a window to it, and removes it when you leave it with no window on it. So at any moment the desks that exist are the one on the screen and those that hold a window.
 
-The top of the bar shows exactly those, under the small word `DESK`, as numbers one under another. The green number is the desk you are on, and the others are grey. A red number means a window on that desk asks for your attention. A click on a number takes you to that desk.
+The top of the bar shows exactly those, under the small word `DESK`, as numbers one under another. The coloured number, in the colour of the window frame, is the desk you are on, and the others are grey. A red number means a window on that desk asks for your attention. A click on a number takes you to that desk.
 
 Give each kind of work the same desk every day, for example 1 for the browser, 2 for terminals, 3 for games. Games from Steam open on desk 3 by themselves, whichever desk you are on. Your hands soon know the way.
 
@@ -32,7 +32,7 @@ Give each kind of work the same desk every day, for example 1 for the browser, 2
 Start on desk 1 with this lesson. If the lesson is on another desk, read "1" as that number.
 
 ```keys
-Super+2        desk 2: empty; a green 2 appears in the bar
+Super+2        desk 2: empty; a coloured 2 appears in the bar
 Super+Enter    a terminal fills desk 2
 Super+1        desk 1 and this lesson; the 2 is grey now
 Super+2        back to the terminal, exactly as it was
@@ -43,7 +43,7 @@ Super+2        back to the terminal, exactly as it was
 Now the case that surprises. Go to a desk that has nothing on it, and leave again:
 
 ```keys
-Super+5    desk 5: empty; a green 5 appears in the bar
+Super+5    desk 5: empty; a coloured 5 appears in the bar
 Super+2    back to the terminal; the 5 is gone from the bar
 ```
 
@@ -82,7 +82,7 @@ The simple story has limits. The chords reach desks 1 to 9 and no further. And d
 Start on desk 1 with this lesson. Go to desk 2 and open one terminal.
 
 1. Predict first: you press `Super+Shift+3`. Where are you, where is the terminal, and which numbers does the bar show? Write your guess down, then try it.
-2. Predict: you press `Super+3`, and then `Super+Shift+2`. Which numbers does the bar show now, and which one is green?
+2. Predict: you press `Super+3`, and then `Super+Shift+2`. Which numbers does the bar show now, and which one is coloured?
 3. Change one thing, and predict again: you press `Super+2`. What happened to the 3 in the bar?
 4. Close the terminal and return to desk 1. What does the bar show at the end?
 
@@ -93,19 +93,19 @@ the screen or holds a window, and at no other time.
 
 ```answer
 1. You stay on desk 2, which is now empty. The terminal is on
-   desk 3. The bar shows 1 (grey), 2 (green), 3 (grey).
+   desk 3. The bar shows 1 (grey), 2 (coloured), 3 (grey).
 
 2. Super+3 takes you to the terminal on desk 3. Desk 2 was left
    empty, so it is removed. Super+Shift+2 then sends the terminal
    to desk 2, which is made again, and you stay on desk 3, now
-   empty. The bar shows 1 (grey), 2 (grey), 3 (green).
+   empty. The bar shows 1 (grey), 2 (grey), 3 (coloured).
 
 3. Super+2 takes you to the terminal. Desk 3 was left empty, so
-   the 3 is gone. The bar shows 1 (grey), 2 (green).
+   the 3 is gone. The bar shows 1 (grey), 2 (coloured).
 
-4. Super+Shift+Q closes the terminal: 2 stays green, because you
+4. Super+Shift+Q closes the terminal: 2 stays coloured, because you
    are still on it. Super+1 goes back to the lesson, desk 2 is
-   removed, and the bar shows only a green 1.
+   removed, and the bar shows only a coloured 1.
 ```
 
 ## quiz
@@ -116,7 +116,7 @@ a: The terminal is on desk 4 and you are still on desk 2. Super+Shift+number sen
 
 ```quiz
 q: This PC's bar shows the desk numbers 1 and 3. You press Super+5, look at the bar, and press Super+1. What did the bar show in between, and why is the 5 gone afterwards?
-a: In between it showed 1, 3 and a green 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.
+a: In between it showed 1, 3 and a coloured 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.
 ```
 
 ```quiz
@@ -143,14 +143,14 @@ a: Super+4 goes there. Super+Shift+4 sends the focused window there while you st
 - Pressing `Super+Shift+2` and expecting to follow the window. Sending moves the window only, so you are left looking at the desk it came from. Press `Super+2` to go after it.
 - Believing a window was closed because it is no longer on the screen. It is on another desk and still running. Look for a grey number in the bar and go there.
 - Looking in the bar for a desk that is empty. Only desks that exist are shown, and an empty desk you are not on does not exist. `Super+5` still takes you to desk 5.
-- Sending the wrong window. `Super+Shift+number` acts on the focused window, the one with the green frame. Check the frame first.
+- Sending the wrong window. `Super+Shift+number` acts on the focused window, the one with the coloured frame. Check the frame first.
 - Expecting the desks to be as you left them after a restart. A restart closes every window, and desks exist only while windows or you are on them. Open your programs again on the desks you like.
 
 ## recap
 - A desk is a whole screen with its own tree of windows; the screen draws one desk at a time and the rest keep running.
 - `Super+number` goes to a desk; `Super+Shift+number` sends the focused window and leaves you where you are.
 - A desk exists only while it is on the screen or holds a window, and the bar shows exactly the desks that exist.
-- Green is the desk you are on, grey a desk with windows, red a window asking for attention.
+- The accent colour marks the desk you are on, grey a desk with windows, red a window asking for attention.
 
 ## next
 Next: the bar itself, read from top to bottom, and how each part of it stays up to date.

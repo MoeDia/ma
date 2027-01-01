@@ -28,14 +28,14 @@ The desktop is drawn by one program, Sway.
 the program that draws this desktop: it places every window on the screen and receives every key press first
 ```
 
-The desktop is plain on purpose. There is a wallpaper (a picture behind everything, black until you choose one), the windows you open, and the bar down the left edge. There is no start button, no tray of small icons, and no title strip on top of a window. You reach things by keys, and the bar tells you what is going on.
+The desktop is plain on purpose. There is a wallpaper (a picture behind everything, black until you choose one), the windows you open, and the bar down the left edge. There is no start button, no tray of small icons, and no title strip on top of a window. You reach things by keys, and the bar tells you what is going on. Nearly everything is black, white and grey. One colour stands out and marks where you are: it is taken from your wallpaper, and is green until you choose one.
 
 ```term window
 a program's own rectangle on the screen; it stays until you close it
 ```
 
 ```term bar
-a narrow black rail down the left edge of the screen, framed in green: numbers at the top, the time in the middle, the date and the keyboard layout at the foot
+a narrow black rail down the left edge of the screen, in a thin coloured frame: numbers at the top, the time in the middle, the date and the keyboard layout at the foot
 ```
 
 At the foot of the bar a small key reads `EN` or `ع`.
@@ -52,7 +52,7 @@ First, what you saw when this PC started today. Watch for each step at the next 
 ```keys
 power button     the board's logo; no text scrolls by
 (a few seconds)  the lock screen: the wallpaper and one square box
-your password    a green star in the box for each character
+your password    a coloured star in the box for each character
 Enter            the desktop: wallpaper, the bar on the left, no window
 ```
 

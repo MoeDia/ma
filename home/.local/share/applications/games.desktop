@@ -1,0 +1,8 @@
+[Desktop Entry]
+# adds a Windows game and starts it (see ~/.local/bin/games)
+Type=Application
+Name=Games
+Icon=applications-games
+Exec=games %f
+Categories=Game;
+MimeType=application/vnd.microsoft.portable-executable;application/x-ms-dos-executable;application/x-msdownload;application/x-dosexec;

@@ -13,11 +13,11 @@
 <p class="term"><dfn>launcher</dfn> a small box where you type part of a program&#x27;s name and press Enter to start it</p>
 <p>Some chords open a window, which stays until you close it with <code>Super+Shift+Q</code>. Others open a menu.</p>
 <p class="term"><dfn>menu</dfn> a short list in a box over the windows; the arrows move to a row, Enter does that row, Esc closes the menu</p>
-<p>While a menu is open its frame is green, and the frames of the windows behind it turn grey. Three things close it without choosing anything: <code>Esc</code>, the chord that opened it, and <code>Super+Shift+Q</code>.</p>
+<p>While a menu is open its frame is coloured, and the frames of the windows behind it turn grey. Three things close it without choosing anything: <code>Esc</code>, the chord that opened it, and <code>Super+Shift+Q</code>.</p>
 <p>The key list is made from Sway&#x27;s own list each time you open it. So it is never out of date: if a chord is not in it, the desktop does nothing with that chord. The six above are in it, beside every other key of the desktop.</p>
 <h2 id="example">example</h2>
 <p>Start the file manager and close it, without the mouse:</p>
-<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens: one empty line</td></tr><tr><td><kbd>thun</kbd></td><td>one row shows, in green: Thunar File Manager</td></tr><tr><td><kbd>Enter</kbd></td><td>Thunar opens, showing your home folder</td></tr><tr><td><kbd>Super+Shift+Q</kbd></td><td>Thunar closes again</td></tr></table>
+<table class="keys"><tr><td><kbd>Super+D</kbd></td><td>the launcher opens: one empty line</td></tr><tr><td><kbd>thun</kbd></td><td>one row shows, in colour: Thunar File Manager</td></tr><tr><td><kbd>Enter</kbd></td><td>Thunar opens, showing your home folder</td></tr><tr><td><kbd>Super+Shift+Q</kbd></td><td>Thunar closes again</td></tr></table>
 <p><code>Super+D</code> is in Sway&#x27;s list, so Sway started the launcher and no <code>d</code> reached Firefox. The letters <code>thun</code> are not chords. Sway passed them on, and they went to the launcher, because an open menu is in front of every window. <code>Enter</code> went to the launcher too, and the launcher started Thunar. <code>Super+Shift+Q</code> is in the list: Sway closed what was in front, and that was Thunar.</p>
 <p>Now the case that surprises. Open the key list, and press its chord again:</p>
 <table class="keys"><tr><td><kbd>Super+/</kbd></td><td>the key list opens: every key, under grey headings</td></tr><tr><td><kbd>Super+/</kbd></td><td>the key list closes</td></tr><tr><td><kbd>Super+/</kbd></td><td>it opens again</td></tr><tr><td><kbd>Esc</kbd></td><td>it closes</td></tr></table>

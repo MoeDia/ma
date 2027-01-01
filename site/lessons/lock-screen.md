@@ -33,7 +33,7 @@ Lock, watch the monitor go dark, and come back:
 Super+Escape       the lock screen: the wallpaper and one box
 (wait 8 s)         the monitor goes dark, and the lights with it
 Shift              the monitor and the lights are back; still locked
-(your password)    a green star in the box for each character
+(your password)    a coloured star in the box for each character
 Enter              the desktop is back, every window as you left it
 ```
 

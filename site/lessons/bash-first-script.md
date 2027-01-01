@@ -124,7 +124,7 @@ The picture also explains `bash morning.sh`. There you start bash yourself and g
 Two more rules of the new bash:
 
 - A line that fails does not stop the script. bash prints the error and goes on to the next line, exactly as the prompt would if you typed the lines one by one.
-- The script ends with the exit code of its last command. That is the number your prompt reads to colour the `$` green or red.
+- The script ends with the exit code of its last command. That is the number your prompt reads to colour the `$`: red after a failure, the accent colour otherwise.
 
 A program made by a compiler starts with other bytes, not `#!`. The kernel loads such a file into memory and runs it directly. The lessons on C show how such a file is made.
 

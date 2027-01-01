@@ -77,7 +77,7 @@ A whole-screen shot is a large file, because it keeps every pixel. The small too
 ```keys
 shrink shot.png webp           shot-small.webp, at most 1920 px wide or tall
 shrink photo.jpg               photo-small.jpg, the same limit
-shrink letter.pdf pdf-small    letter-small.pdf, lighter pictures inside
+shrink letter.pdf              letter-small.pdf, lighter pictures inside
 ```
 
 ## deeper

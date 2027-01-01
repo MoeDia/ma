@@ -15,7 +15,7 @@ rules in a string named `CSS` inside the app's class. A rule is a selector and d
 
 The cascade works as you know it. Every widget brings rules of its own, as a browser has a stylesheet of its own, and your rules win over them. `color` is inherited down the tree; a background is not. Two things differ from the web. Sizes count character cells, not pixels: `width: 16` is sixteen letters. And Textual reads strictly: a property it does not know stops the app with the line marked, where a browser would skip it.
 
-The desktop of this PC uses few colours, and an app that uses the same ones looks at home: the ground `#000000`, text `#cccccc`, quiet text `#8f8f8f`, one green `#62b086` that means "here", and a red `#f58e84` that means wrong.
+The desktop of this PC uses few colours, and an app that uses the same ones looks at home: the ground `#000000`, text `#cccccc`, quiet text `#8f8f8f`, an accent that means "here" (it follows the wallpaper; this app uses Void's green, `#62b086`), and a red `#f58e84` that means wrong.
 
 ```term focus
 the one widget that gets the keys. `Tab` moves it to the next widget that can take keys, in the order of the tree, and `:focus` picks the widget that has it.

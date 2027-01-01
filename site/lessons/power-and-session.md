@@ -33,8 +33,8 @@ One more key belongs here, because it is often mistaken for a way out. `Super+Sh
 Open the power menu, look, and leave without doing anything:
 
 ```keys
-Super+Shift+E    the power menu opens; Lock is green
-Down             the green row moves to Sleep
+Super+Shift+E    the power menu opens; Lock is coloured
+Down             the coloured row moves to Sleep
 Esc              the menu closes; nothing happened
 ```
 
@@ -43,7 +43,7 @@ Now put the PC to sleep for a minute, with the stopwatch running so that there i
 ```keys
 click the clock    the timer menu: choose Start stopwatch, the last row
 Super+Shift+E      the power menu
-Down               Sleep is green
+Down               Sleep is coloured
 Enter              the lock screen shows at once
 (about 3 s)        the screen and the PC's lights go dark
 (a minute)         nothing: the PC is asleep

@@ -118,7 +118,7 @@ In `ll`, the first sign is the kind: `.` for a file, `d` for a folder. The lette
 
 zoxide is a separate program, so it cannot change the folder of your shell; only bash can. It prints a path, and the function hands that path to the builtin. Run `zoxide query docu` yourself and you get the path and stay where you are.
 
-How do folders get into the notes? `echo $PROMPT_COMMAND` prints `_prompt; history -a;__zoxide_hook`. That variable holds what bash runs before every prompt, and here it is three things you have met: draw the prompt with its green or red `$`, add the last command to the history file, and tell zoxide where you now stand.
+How do folders get into the notes? `echo $PROMPT_COMMAND` prints `_prompt; history -a;__zoxide_hook`. That variable holds what bash runs before every prompt, and here it is three things you have met: draw the prompt with its coloured `$`, red after a failure, add the last command to the history file, and tell zoxide where you now stand.
 
 The score is the count of your visits, weighted by how fresh the last one is: multiplied by 4 within the last hour, by 2 within a day, halved within a week, and divided by 4 after that. `zoxide query -ls` prints every folder with its score. With several words, as in `cd try no`, each must appear in the path in that order, and the last one in the folder's own name.
 
@@ -189,7 +189,7 @@ a: Both are bat. `cat` is an alias for `bat -pp`: plain contents, never paged. `
 
 ```quiz
 q: After each command, before the prompt appears, bash on this PC runs what is stored in `PROMPT_COMMAND`. Name one thing that would stop working if that variable were emptied.
-a: Any of three: the prompt would no longer be redrawn with the folder's name and the red or green `$`, commands would no longer be added to the history file at once, and zoxide would no longer learn the folders you visit.
+a: Any of three: the prompt would no longer be redrawn with the folder's name and the coloured `$`, commands would no longer be added to the history file at once, and zoxide would no longer learn the folders you visit.
 ```
 
 ## mistakes

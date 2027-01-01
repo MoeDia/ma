@@ -10,9 +10,9 @@ needs: [menus]
 ## idea
 By now you have met several menus, and more are coming: the clipboard history, the wallpaper picker, the list of choices a notice offers. Eight menus could mean eight sets of habits. They do not, because all of them are made the same way: one program, rofi, draws every one, and one small helper opens every one. What you learned for one holds for all.
 
-The keys are few. `Up` and `Down` move the green row. `Enter` does what the green row says. `Esc` closes the menu and changes nothing.
+The keys are few. `Up` and `Down` move the coloured row. `Enter` does what the coloured row says. `Esc` closes the menu and changes nothing.
 
-Green marks the row that `Enter` will act on. Green means "here" everywhere on this desktop: the focused window, the desk you are on, the chosen row. So a chosen row is never boxed or shaded. Its text turns green.
+The accent, the one colour taken from your wallpaper, marks the row that `Enter` will act on. It means "here" everywhere on this desktop: the focused window, the desk you are on, the chosen row. So a chosen row is never boxed or shaded. Its text takes the colour.
 
 ```term narrow
 to type letters so that only the rows holding them stay in the list
@@ -25,7 +25,7 @@ The helper gives every menu the same manners:
 - One at a time. Opening a menu closes the one that was open.
 - The chord or click that opened a menu closes it again.
 - `Esc` and `Super+Shift+Q` close it too.
-- While it is open, the menu is the thing in front: its frame is green, and the frames of the windows behind it turn grey.
+- While it is open, the menu is the thing in front: its frame is coloured, and the frames of the windows behind it turn grey.
 - The mouse works in all of them: the row under the pointer is the chosen one, and one click takes it.
 
 Learn this once, and every menu you meet later is already known. If a menu opened by mistake, `Esc` is always the way out.
@@ -38,7 +38,7 @@ Super+/          the key list opens: every key, under headings
 lock             the list narrows to one row
 Esc              the list closes; nothing was done
 Super+Shift+E    the power menu: Lock, Sleep, Restart, Power off
-Down             the green row moves to Sleep
+Down             the coloured row moves to Sleep
 Esc              the menu closes; nothing was done
 Super+V          the clipboard history, perhaps still empty
 Esc              it closes; nothing was changed
@@ -74,14 +74,14 @@ Every menu is opened through one small helper, called `front`, and the manners a
  the windows' frames turn grey; rofi draws the list
           |
           v  Enter or Esc
- rofi ends; the focused frame turns green again
+ rofi ends; the focused frame is coloured again
 ```
 
 That one check gives two manners at once. Another menu's chord closes the open menu and opens its own: one at a time. The same menu's chord closes it and stops: the chord that opens also closes.
 
 While rofi draws a menu, it holds the keyboard. This is the rule from the lesson on keys, seen from the other side: a key that is not in Sway's list goes to what is in front, and an open menu is in front of every window. So letters typed while a menu is open never land in the window behind it. Chords in Sway's list still work, which is how a second chord can replace the menu.
 
-The grey frames are only paint. The helper asks Sway to draw the focused window's frame in grey while the menu is open, and in green again when it closes. The window keeps its place and its content, its program runs on, and it has the keyboard back the moment the menu closes.
+The grey frames are only paint. The helper asks Sway to draw the focused window's frame in grey while the menu is open, and in the accent colour again when it closes. The window keeps its place and its content, its program runs on, and it has the keyboard back the moment the menu closes.
 
 What differs from menu to menu is small enough to fit in a list:
 
@@ -103,7 +103,7 @@ Two things look like menus and are not rofi's: the calendar and the USB panel be
 1. Open the launcher and narrow the list to Timer, but do not start it. Close the launcher.
 2. Predict first: you open the key list with `Super+/` and, without closing it, press `Super+D`. How many boxes are on the screen, and which?
 3. Predict: now you press `Super+D` once more. What is on the screen?
-4. Change one thing: open the key list and move the mouse pointer onto a row, without clicking. Predict which row is green. Then predict what one click does, and click.
+4. Change one thing: open the key list and move the mouse pointer onto a row, without clicking. Predict which row is coloured. Then predict what one click does, and click.
 
 ```hint
 The helper closes an open menu before it does anything else, and
@@ -112,7 +112,7 @@ is on.
 ```
 
 ```answer
-1. Super+D, then tim: one row, Timer, in green. Esc closes the
+1. Super+D, then tim: one row, Timer, in colour. Esc closes the
    launcher, and no timer menu opens.
 
 2. One box, the launcher. Its chord closed the key list first,
@@ -121,7 +121,7 @@ is on.
 3. Nothing. The launcher was open and this is its own chord, so
    it closed and nothing else opened.
 
-4. The row under the pointer turns green: the mouse chooses the
+4. The row under the pointer takes the colour: the mouse chooses the
    row it is on. One click takes the row, as Enter would. The key
    list only shows keys, so taking a row closes the list.
 ```
@@ -139,7 +139,7 @@ a: Keys that are not in Sway's list of bindings go to what is in front, and an o
 
 ```quiz
 q: While a menu is open on this PC, the frames of the windows behind it are grey. What happened to those windows?
-a: Nothing but the colour of the frame. The helper asks Sway to paint the focused frame grey while a menu is in front, and green again afterwards. The windows keep their place and content, and their programs keep running.
+a: Nothing but the colour of the frame. The helper asks Sway to paint the focused frame grey while a menu is in front, and in its colour again afterwards. The windows keep their place and content, and their programs keep running.
 ```
 
 ```quiz
@@ -149,7 +149,7 @@ a: One program, rofi, draws all of them, and one helper opens all of them. They 
 
 ```quiz
 q: In a menu on this PC you move to the second row with Down, and then the mouse pointer drifts onto the fourth row. Which row does Enter take, and why?
-a: The fourth. The row under the pointer becomes the chosen one as soon as the pointer moves onto it, and Enter acts on the chosen row, whichever way it was chosen. Look for the green text before pressing Enter.
+a: The fourth. The row under the pointer becomes the chosen one as soon as the pointer moves onto it, and Enter acts on the chosen row, whichever way it was chosen. Look for the coloured text before pressing Enter.
 ```
 
 ```quiz
@@ -161,12 +161,12 @@ a: Esc, the chord or click that opened it, and Super+Shift+Q. All three mean "cl
 - Pressing `Enter` to look at a row. `Enter` does the row. Move with `Up` and `Down` to look, and press `Enter` only to choose.
 - Typing in the power menu or the clipboard history to find a row. Typing does nothing there. Use `Up` and `Down`.
 - Opening a second menu and expecting the first to wait behind it. The first is closed. Finish with one menu, then open the next.
-- Bumping the mouse while choosing with the arrows. The row under the pointer becomes the chosen one. Read the green row again before `Enter`.
+- Bumping the mouse while choosing with the arrows. The row under the pointer becomes the chosen one. Read the coloured row again before `Enter`.
 - Hunting through menus for a key you forgot. Open `Super+/` and type a word from what the key does.
 
 ## recap
 - One program draws every menu and one helper opens every one, so the same keys work in all: `Up`, `Down`, `Enter`, `Esc`.
-- Green text is the row `Enter` will take, whether the arrows or the mouse chose it.
+- Coloured text is the row `Enter` will take, whether the arrows or the mouse chose it.
 - Only one menu is open at a time; its own chord, `Esc` or `Super+Shift+Q` closes it.
 - An open menu holds the keyboard, and the grey frames behind it are only a sign that it is in front.
 

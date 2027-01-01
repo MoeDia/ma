@@ -41,7 +41,7 @@ Some chords open a window, which stays until you close it with `Super+Shift+Q`. 
 a short list in a box over the windows; the arrows move to a row, Enter does that row, Esc closes the menu
 ```
 
-While a menu is open its frame is green, and the frames of the windows behind it turn grey. Three things close it without choosing anything: `Esc`, the chord that opened it, and `Super+Shift+Q`.
+While a menu is open its frame is coloured, and the frames of the windows behind it turn grey. Three things close it without choosing anything: `Esc`, the chord that opened it, and `Super+Shift+Q`.
 
 The key list is made from Sway's own list each time you open it. So it is never out of date: if a chord is not in it, the desktop does nothing with that chord. The six above are in it, beside every other key of the desktop.
 
@@ -50,7 +50,7 @@ Start the file manager and close it, without the mouse:
 
 ```keys
 Super+D          the launcher opens: one empty line
-thun             one row shows, in green: Thunar File Manager
+thun             one row shows, in colour: Thunar File Manager
 Enter            Thunar opens, showing your home folder
 Super+Shift+Q    Thunar closes again
 ```

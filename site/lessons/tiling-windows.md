@@ -15,7 +15,7 @@ placing windows side by side like tiles, each with its own share of the screen a
 ```
 
 ```term focus
-the one window that receives your typing; a thin green frame marks it, and the other windows have grey frames
+the one window that receives your typing; a thin coloured frame marks it (the colour comes from your wallpaper), and the other windows have grey frames
 ```
 
 The first window fills the screen. A new window then takes half of the window that has the focus, and the others keep their size. Which half? The focused window is cut across its longer side. If it is wider than tall, the new one stands beside it. If it is taller than wide, the new one goes below it. So windows never become a row of thin columns.
@@ -38,7 +38,7 @@ Most days this is all you need. Four chords are for the times you want something
 `Super+F` lets the focused window fill the whole screen, and undoes it.
 
 ## example
-Start with this lesson's window alone on the screen. Before each line, look at the window with the green frame and ask: wider, or taller?
+Start with this lesson's window alone on the screen. Before each line, look at the window with the coloured frame and ask: wider, or taller?
 
 ```keys
 Super+Enter    terminal 1 takes the right half, beside the lesson
@@ -63,14 +63,14 @@ On this screen the lesson alone is 1856 pixels wide and 1064 high, so the cut ma
 Now the case that surprises. Move the focus, and open one more:
 
 ```keys
-Super+H        the green frame moves left, to terminal 2
+Super+H        the coloured frame moves left, to terminal 2
 Super+H        left again: the frame is on the lesson
 Super+Enter    a terminal opens below the lesson, not at the right
 ```
 
 The newest window is not what gets cut. The focused one is, wherever it is.
 
-Close terminals with `Super+Shift+Q` until only the lesson and one terminal are left, side by side. Look at the green frame before each press. The parts below begin like that, with the frame on the terminal, unless they say otherwise.
+Close terminals with `Super+Shift+Q` until only the lesson and one terminal are left, side by side. Look at the coloured frame before each press. The parts below begin like that, with the frame on the terminal, unless they say otherwise.
 
 **Super+B: the next one beside this one.** Use it for two long things to compare line by line, such as two files, where height matters more than width.
 
@@ -116,7 +116,7 @@ Super+Shift+H    nothing: the terminal is at the edge
 Super+Shift+L    both are back where they were
 ```
 
-The green frame stays on the terminal all the time.
+The coloured frame stays on the terminal all the time.
 
 **Super+Shift+R: sizes.** Use it when one window needs more room than its half.
 
@@ -158,7 +158,7 @@ Two things stand outside the tiles. Small pop-up windows, like the Bluetooth one
 ## exercise
 Start with this lesson's window alone on the screen.
 
-1. Open two terminals with `Super+Enter`, twice. Predict first: where does each one appear, and which window has the green frame at the end?
+1. Open two terminals with `Super+Enter`, twice. Predict first: where does each one appear, and which window has the coloured frame at the end?
 2. Predict: you press `Super+H` and then `Super+Enter`. Where does the third terminal appear, and what does the screen look like?
 3. Change one thing: press `Super+E`, and then `Super+Enter`. The third terminal is wider than tall. Predict where the fourth one goes now.
 4. Press `Super+Shift+R`, then `L` three times, then `Super+D`. Predict what each does, and which windows change size. Press `Esc`, and try `Super+D` again.
@@ -191,7 +191,7 @@ different, shorter list of keys.
    the short list. Esc ends the mode and SIZE goes; now Super+D
    opens the launcher, and Esc closes it.
 
-5. Super+Shift+Q closes the focused window, so look at the green
+5. Super+Shift+Q closes the focused window, so look at the coloured
    frame before each press. After a window closes, the focus goes
    to another one, which may be the lesson. Move the frame onto a
    terminal with Super and H, J, K or L, then close it.
@@ -229,7 +229,7 @@ a: It turned the box that holds the focused window, and that window was alone in
 ```
 
 ## mistakes
-- Typing into the wrong window. Keys go to the focused window, not to the one you are looking at. Find the green frame before you type or press `Super+Shift+Q`. A nudge of the mouse can move it.
+- Typing into the wrong window. Keys go to the focused window, not to the one you are looking at. Find the coloured frame before you type or press `Super+Shift+Q`. A nudge of the mouse can move it.
 - Waiting for `Super+B` to move something, or for `Super+W` to gather every window. The first is only an order for the next window; the second changes only the box of the focused one. Press the chord first, then open the windows.
 - Typing after `Super+A`. A box has the focus, so no window gets the letters, and `Super+Shift+Q` would close every window in the box. Give the focus back to a window with `Super+H J K L` or the mouse.
 - Expecting a window to keep its size when it changes places. It takes the size of the place it moves into. And at the edge of the screen `Super+Shift` with a direction does nothing, because there is no neighbour to exchange with.
@@ -240,7 +240,7 @@ a: It turned the box that holds the focused window, and that window was alone in
 - Sway keeps windows in a tree of boxes, each a row, a column or tabs; the helper only chooses row or column for the next split.
 - `Super+B` then a new window: beside. `Super+W` then new windows: tabs in this tile. `Super+E`: turn the box, or leave tabs; `Super+A` first, if nothing is seen to turn.
 - `Super+Shift+R`, then `H` and `L` for width, `K` and `J` for height, then `Enter`. A tile grows only at a neighbour's cost.
-- The green frame is the focus; `Super+H J K L` moves it, and with `Shift` the window changes places with its neighbour.
+- The coloured frame is the focus; `Super+H J K L` moves it, and with `Shift` the window changes places with its neighbour.
 
 ## next
 Next: more than one screen's worth of windows, kept on separate desks, each with a tree of its own.

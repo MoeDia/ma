@@ -1,22 +1,63 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Torrents and magnet links</title><link rel="stylesheet" href="../assets/style.css"></head>
+<title>Downloads, torrents and magnet links</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 24 min</p><h1>Torrents and magnet links</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two people watch a film together with Syncplay, each on their own PC. What is sent between them when one pauses, and why does the film not need a fast internet line? <span class="from">· <a href="syncplay-and-mpv.html">Films with mpv, together with Syncplay</a></span></p><details><summary>show answer</summary><p>Only a short message: who paused, and at which time. Each PC plays its own copy of the file, so the pictures and sound never travel. A few bytes are enough to keep the players in step.</p></details></div><div class="quiz"><p>A megabyte of random bytes and a megabyte of numbers counted upwards are compressed with gzip. Only one of them shrinks. Which, and why? <span class="from">· <a href="archives.html">Many files in one: tar and compression</a></span></p><details><summary>show answer</summary><p>The numbers. Compression replaces what repeats with short notes, and a list of numbers is full of repeats. Random bytes have none, so there is nothing to replace and the file stays the same size.</p></details></div><div class="quiz"><p>A program file named <code>report</code> is in your working folder. Typing <code>report</code> gives &quot;command not found&quot;, but <code>./report</code> runs it. Why? <span class="from">· <a href="how-a-command-runs.html">What happens when you press Enter</a></span></p><details><summary>show answer</summary><p>A bare name is searched only in the folders listed in PATH, and the working folder is not in that list. <code>./report</code> contains a <code>/</code>, so bash takes it as a path and runs that file without searching.</p></details></div><h2 id="idea">idea</h2>
-<p>A large file fetched from one server has three weak points. The server pays for every byte it sends, so it may be slow. If it goes away, the file is gone. And you must trust that what arrived is what was meant: one wrong byte in a film of a billion is hard to see.</p>
-<p>A torrent answers all three with one idea. The file is cut into pieces of equal size, and a short fingerprint is worked out for each piece.</p>
+<main><article><p class="label">linux and this system · 40 min</p><h1>Downloads, torrents and magnet links</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>Two people watch a film together with Syncplay, each on their own PC. What is sent between them when one pauses, and why does the film not need a fast internet line? <span class="from">· <a href="syncplay-and-mpv.html">Films with mpv, together with Syncplay</a></span></p><details><summary>show answer</summary><p>Only a short message: who paused, and at which time. Each PC plays its own copy of the file, so the pictures and sound never travel. A few bytes are enough to keep the players in step.</p></details></div><div class="quiz"><p>A megabyte of random bytes and a megabyte of numbers counted upwards are compressed with gzip. Only one of them shrinks. Which, and why? <span class="from">· <a href="archives.html">Many files in one: tar and compression</a></span></p><details><summary>show answer</summary><p>The numbers. Compression replaces what repeats with short notes, and a list of numbers is full of repeats. Random bytes have none, so there is nothing to replace and the file stays the same size.</p></details></div><div class="quiz"><p>A program file named <code>report</code> is in your working folder. Typing <code>report</code> gives &quot;command not found&quot;, but <code>./report</code> runs it. Why? <span class="from">· <a href="how-a-command-runs.html">What happens when you press Enter</a></span></p><details><summary>show answer</summary><p>A bare name is searched only in the folders listed in PATH, and the working folder is not in that list. <code>./report</code> contains a <code>/</code>, so bash takes it as a path and runs that file without searching.</p></details></div><h2 id="idea">idea</h2>
+<p>A download is one question and a long answer. Your PC asks another computer, a server, for a file by its address. The server answers with the size and then sends the bytes in order. Two things go wrong with large files: the line breaks near the end, or the server sends slowly.</p>
+<p>Most servers can also send a part: &quot;only bytes 4,000 to 7,999&quot;. That mends both. A broken download goes on where it stopped, and several parts can come at once.</p>
+<p>Firefox downloads in one part. For large files this PC has aria2, which asks for up to eight. Copy a link, press <code>Super+Shift+D</code>, and a pop-up starts it and shows it live:</p>
+<table class="keys"><tr><td><kbd>Enter</kbd></td><td>pause; go on; open a finished file; try a failed one again</td></tr><tr><td><kbd>F</kbd></td><td>open the folder: files go to ~/Downloads</td></tr><tr><td><kbd>D</kbd></td><td>remove from the list, and a half file from the disk too</td></tr><tr><td><kbd>A</kbd></td><td>add the link you copied meanwhile</td></tr><tr><td><kbd>Esc</kbd></td><td>close the pop-up; the download goes on</td></tr></table>
+<p>One server is still a weak point: if it goes away, so does the file. And was every byte right? A torrent answers both. The file is cut into pieces, and a fingerprint is worked out for each.</p>
 <p class="term"><dfn>hash</dfn> a short, fixed-size number worked out from some bytes. The same bytes always give the same hash; change one bit and the hash is quite different. It serves as a fingerprint of the bytes.</p>
 <p class="term"><dfn>torrent</dfn> a small file that describes a download: the names and sizes of the files, the size of a piece, and the hash of every piece.</p>
-<p>With the list of hashes in hand, you can take pieces from anyone. Each piece that arrives is hashed again on your PC; if the result is not the one on the list, the piece is thrown away and asked for elsewhere. So the pieces can come from many computers at once, strangers included.</p>
+<p>Each piece that arrives is hashed again on your PC. If the result is not the one on the list, the piece is thrown away and asked for elsewhere. So pieces can come from many computers at once, strangers included.</p>
 <p class="term"><dfn>peer</dfn> another computer that is fetching or offering the same torrent at this moment.</p>
-<p class="term"><dfn>seeding</dfn> sending pieces you already have to other peers. It goes on while the torrent stays in your list, during the download and after it.</p>
-<p class="term"><dfn>magnet link</dfn> a link that starts with magnet: and holds only the hash of a torrent&#x27;s description. The description itself is then fetched from peers and checked against that hash.</p>
-<p>Transmission is the program that does this. <code>Super+T</code> opens it: one window with a row for each torrent.</p>
+<p class="term"><dfn>seeding</dfn> sending pieces you already have to other peers, for as long as the torrent is in your list.</p>
+<p class="term"><dfn>magnet link</dfn> a link that starts with magnet: and holds only the hash of a torrent&#x27;s description. The description is then fetched from peers and checked against it.</p>
+<p>Transmission does this. <code>Super+T</code> opens it, with a row for each torrent.</p>
 <table class="keys"><tr><td><kbd>Ctrl+U</kbd></td><td>Open URL: paste a magnet link (a copied one is filled in)</td></tr><tr><td><kbd>Ctrl+E</kbd></td><td>Open Folder: Thunar opens where the files are</td></tr><tr><td><kbd>Alt+Enter</kbd></td><td>Properties of the chosen torrent: its files, peers, speed</td></tr><tr><td><kbd>Ctrl+P, Ctrl+S</kbd></td><td>pause and start the chosen torrent</td></tr><tr><td><kbd>Ctrl+V</kbd></td><td>Verify Local Data: hash every piece on the disk again</td></tr><tr><td><kbd>Delete</kbd></td><td>remove the torrent from the list; the files stay</td></tr><tr><td><kbd>Shift+Delete</kbd></td><td>remove it and delete its files</td></tr></table>
-<p>When you add a torrent, a window lists the files inside, each with a tick. Untick what you do not want, then press Open. Files go to <code>~/Downloads</code> unless you change the destination in that window. A click on a magnet link in Firefox, or opening a <code>.torrent</code> file in Thunar, leads to the same window. Closing Transmission stops everything; the next <code>Super+T</code> goes on where it stopped.</p>
-<p>Download only what you have the right to download, such as Void&#x27;s install images and freely licensed films.</p>
+<p>Adding a torrent shows its files, each with a tick; they go to <code>~/Downloads</code>. A magnet link clicked in Firefox leads to the same window. Closing Transmission stops everything until the next <code>Super+T</code>.</p>
+<p>Download only what you have the right to, such as Void&#x27;s install images.</p>
 <h2 id="example">example</h2>
-<p>Make a torrent yourself to see what is in one. <code>transmission-create</code> and <code>transmission-show</code> come with Transmission. <code>seq</code> writes the numbers from 1 to 20000, one a line: a quick way to get a file of some size.</p>
+<p><strong>A download by hand.</strong> The pop-up&#x27;s program can be used in a terminal too, where you see more of it. The file is one of Void&#x27;s own, 49 MB. Two names keep the lines short, and <code>curl -sI</code> asks only for the head of the answer, without the file:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/dl
+cd ~/try/dl
+site=https://repo-default.voidlinux.org/live/20250202
+file=void-x86_64-ROOTFS-20250202.tar.xz
+curl -sI $site/$file | rg &#x27;HTTP|length|ranges&#x27;</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>HTTP/2 200 
+content-length: 48895416
+accept-ranges: bytes</pre></figure>
+<p><code>200</code> means yes, I have it. Then comes the size in bytes, and the promise that parts may be asked for. Fetch the file in up to eight parts (<code>-x 8 -s 8</code>), none smaller than 4 MB (<code>-k 4M</code>), slowed down so that you have time to look. Press <code>Ctrl+C</code> after about ten seconds:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>aria2c -x 8 -s 8 -k 4M --max-download-limit=2M $site/$file</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>[#03ad5a 11MiB/46MiB(25%) CN:8 DL:1.7MiB ETA:20s]^C</pre></figure>
+<p><code>CN:8</code> counts the connections: eight parts are on the way at once. (46 MiB and 49 MB are the same size, counted in 1,048,576 bytes and in 1,000,000.) Your numbers will differ. Among the closing lines, <code>INPR</code> says the download is not finished. What is on the disk? Guess the size of the half file first.</p>
+<figure class="code"><figcaption>bash</figcaption><pre>ls
+wc -c $file</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>void-x86_64-ROOTFS-20250202.tar.xz
+void-x86_64-ROOTFS-20250202.tar.xz.aria2
+48895416 void-x86_64-ROOTFS-20250202.tar.xz</pre></figure>
+<p>The half file already has its full size. aria2 took the whole place on the disk at the start, and eight parts are filling it, with holes between them. So the size tells you nothing. The sign of a half file is the small note beside it, <code>.aria2</code>, in which aria2 writes down which parts it has.</p>
+<p>Void publishes a hash for each file, in one list. <code>sha256sum -c</code> hashes your copy and compares; <code>--ignore-missing</code> skips the files you do not have:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>curl -sO $site/sha256sum.txt
+sha256sum --ignore-missing -c sha256sum.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>void-x86_64-ROOTFS-20250202.tar.xz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+sha256sum: sha256sum.txt: no file was verified</pre></figure>
+<p>Right size, wrong bytes. Now run the same aria2c command again, without the limit. It reads the note, asks only for what is missing, and removes the note at the end:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>aria2c -x 8 -s 8 -k 4M $site/$file
+ls
+sha256sum --ignore-missing -c sha256sum.txt</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>sha256sum.txt
+void-x86_64-ROOTFS-20250202.tar.xz
+void-x86_64-ROOTFS-20250202.tar.xz: OK</pre></figure>
+<p>(aria2c&#x27;s own lines are left out.) <code>OK</code> means every byte is the one Void listed.</p>
+<p><strong>The same in the pop-up.</strong> Copy the link, here with a command, and press the keys:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo $site/$file | wl-copy</pre></figure>
+<table class="keys"><tr><td><kbd>Super+Shift+D</kbd></td><td>the pop-up opens; the download has already started</td></tr><tr><td><kbd>Enter</kbd></td><td>paused   6.4 MB of 49 MB</td></tr><tr><td><kbd>Enter</kbd></td><td>it goes on</td></tr><tr><td><kbd>Esc</kbd></td><td>the pop-up closes, the download does not stop</td></tr></table>
+<p>Be quick: on a fast line the file is complete within seconds, and then <code>Enter</code> opens it instead of pausing. A notice, &quot;downloaded&quot;, tells you when it is done. If you close the pop-up when nothing is running any more, aria2 ends too. What you paused is in the list at the next opening, even after a restart.</p>
+<p><strong>When Firefox is the better choice.</strong> A link that works only because you are logged in to a site is such a case. Firefox shows the site who you are with every request. aria2 knows only the address, so the site refuses it or sends a login page instead of the file. Small files gain nothing either: with parts of at least 4 MB, a file under 8 MB comes in one.</p>
+<p><strong>A torrent, from inside.</strong> Make a torrent yourself to see what is in one. <code>transmission-create</code> and <code>transmission-show</code> come with Transmission. <code>seq</code> writes the numbers from 1 to 20000, one a line: a quick way to get a file of some size.</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/torrent/trip
 cd ~/try/torrent
 seq 1 20000 &gt; trip/numbers.txt
@@ -64,8 +105,20 @@ Creating torrent &quot;changed.torrent&quot;
  done!
 magnet:?xt=urn:btih:88578bd6d3109a9f7a25fb8d14227a513863f4b1&amp;dn=trip</pre></figure>
 <p>Four letters changed in 108,913 bytes, and no part of the hash is alike. A magnet link is not an address where a file lives. It is the fingerprint of one exact content. The <code>dn=trip</code> at the end is only a name to show.</p>
+<p>You can check one piece by hand. The first piece is the first 16,384 bytes of <code>numbers.txt</code>. <code>sha1sum</code> works out the kind of hash that torrents use. <code>od</code>, which you met with bits and bytes, dumps the torrent file; here eight bytes a line, in hexadecimal, with the letters beside them:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>echo &quot;Kyoto, Osaka, Kobe&quot; &gt; trip/plan.txt
+head -c 16384 trip/numbers.txt | sha1sum
+od -A x -t x1z -w8 trip.torrent | rg -A 3 pieces</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>7795ef7550e551c3b44803c00b73cef0546c1dbd  -
+0000d8 3a 70 69 65 63 65 73 31  &gt;:pieces1&lt;
+0000e0 34 30 3a 77 95 ef 75 50  &gt;40:w..uP&lt;
+0000e8 e5 51 c3 b4 48 03 c0 0b  &gt;.Q..H...&lt;
+0000f0 73 ce f0 54 6c 1d bd 34  &gt;s..Tl..4&lt;</pre></figure>
+<p>After <code>pieces140:</code> come 140 bytes: seven hashes of 20 bytes. The first begins <code>77 95 ef 75</code>, as your own sum does. Transmission does this for every piece that arrives, and again for all of them when you press <code>Ctrl+V</code>.</p>
 <h2 id="deeper">deeper</h2>
-<p>The checks form a chain, from forty characters down to every byte:</p>
+<p>Are parts at once faster? Yes, when each connection is held back: some servers limit every connection, and on a long way a single one is slow to gain speed. No, when your own line is already full: eight parts then share the same road. And the server must allow parts. If it does not, aria2 takes the file in one connection, and a half file cannot be continued: remove it with <code>D</code> and start again.</p>
+<p>The pop-up is only a face. aria2 runs behind it and takes orders at the address 127.0.0.1, which means &quot;this same PC&quot;, so no other computer reaches it. A page in Firefox runs on this PC too, though. So each order must carry a random key, new each time aria2 starts, in a file that only you can read.</p>
+<p>In a torrent the checks form a chain, from forty characters down to every byte:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> magnet link          the hash of the description
       |  checks
       v
@@ -78,23 +131,12 @@ magnet:?xt=urn:btih:88578bd6d3109a9f7a25fb8d14227a513863f4b1&amp;dn=trip</pre></
  +-------+-------+-------+-------+-------+-------+----+
   \________________ numbers.txt ____________________/|
                              plan.txt, the last 19 bytes</pre></figure>
-<p>With a magnet link, Transmission first asks peers for the description and hashes it. Only a description with the right hash is believed. Then it asks for pieces, from many peers at once and in any order, and believes only pieces that match the description. This is why a magnet link sometimes sits for a long time and shows no files: no peer that has the description is online.</p>
-<p>You can do one link of the chain by hand. The first piece is the first 16,384 bytes of <code>numbers.txt</code>. <code>sha1sum</code> works out the kind of hash that torrents use. <code>od</code>, which you met with bits and bytes, dumps the torrent file; here eight bytes a line, in hexadecimal, with the letters beside them:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>echo &quot;Kyoto, Osaka, Kobe&quot; &gt; trip/plan.txt
-head -c 16384 trip/numbers.txt | sha1sum
-od -A x -t x1z -w8 trip.torrent | rg -A 3 pieces</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>7795ef7550e551c3b44803c00b73cef0546c1dbd  -
-0000d8 3a 70 69 65 63 65 73 31  &gt;:pieces1&lt;
-0000e0 34 30 3a 77 95 ef 75 50  &gt;40:w..uP&lt;
-0000e8 e5 51 c3 b4 48 03 c0 0b  &gt;.Q..H...&lt;
-0000f0 73 ce f0 54 6c 1d bd 34  &gt;s..Tl..4&lt;</pre></figure>
-<p>After <code>pieces140:</code> come 140 bytes: seven hashes of 20 bytes. The first begins <code>77 95 ef 75</code>, as your own sum does. Transmission does this for every piece that arrives, and again for all of them when you press <code>Ctrl+V</code>.</p>
-<p>Three limits of the story. A hash proves that a piece is the one the torrent&#x27;s maker described; it says nothing about whether the content is safe or is what its title claims. Second, peers find each other through a meeting point named in the torrent or by asking other peers, and either way every peer sees the internet address of every other: a torrent is not private. Third, while a file is unfinished Transmission keeps <code>.part</code> at the end of its name, so a name without it is a file whose every piece passed.</p>
-<p>The trade is plain: you receive from others, and you send to others the pieces you hold. Removing the torrent from the list ends the sending.</p>
+<p>With a magnet link, Transmission first asks peers for the description and believes only one with the right hash. Then it asks for pieces, in any order, and believes only those that match. If a magnet link shows no files for a long time, no peer that has the description is online.</p>
+<p>Three limits. A hash proves that a piece is the one the maker described, not that the content is safe. Every peer sees the internet address of every other: a torrent is not private. And you send while you receive; removing the torrent from the list ends that. An unfinished file has <code>.part</code> at the end of its name, as aria2&#x27;s has its note.</p>
 <h2 id="exercise">exercise</h2>
-<p>Work in <code>~/try/torrent</code>, where <code>trip</code> and <code>trip.torrent</code> are from the example.</p>
-<ol><li>Put the plan back as it was: <code>echo &quot;Kyoto, Osaka, Kobe&quot; &gt; trip/plan.txt</code>. Predict first: you run <code>transmission-create -o again.torrent trip</code> with every file as it was for <code>trip.torrent</code>. Is the magnet link of <code>again.torrent</code> the same as that of <code>trip.torrent</code>? The two files were made at different times. Try it.</li><li>Now change one thing: add a third file, <code>echo &quot;bring a map&quot; &gt; trip/map.txt</code>, make <code>third.torrent</code> and compare. Predict before you look.</li><li>A film torrent is 1.21 GB in pieces of 1 MiB. Without a computer: about how many pieces, and how many bytes of hashes?</li><li>In Transmission: a download has finished. You want to watch the film, give a friend its magnet link, then stop sending but keep the file. Which actions, in which order?</li></ol>
-<details class="hint"><summary>show hint</summary><pre>The hash covers names, sizes and piece hashes. Ask of each change whether it touches one of those. For step 3: 1 MiB is a little over a million bytes, and each hash is 20 bytes.</pre></details>
+<p>Steps 1 to 4 are in <code>~/try/torrent</code>, where <code>trip</code> and <code>trip.torrent</code> are from the example.</p>
+<ol><li>Put the plan back as it was: <code>echo &quot;Kyoto, Osaka, Kobe&quot; &gt; trip/plan.txt</code>. Predict first: you run <code>transmission-create -o again.torrent trip</code> with every file as it was for <code>trip.torrent</code>. Is the magnet link of <code>again.torrent</code> the same as that of <code>trip.torrent</code>? The two files were made at different times. Try it.</li><li>Now change one thing: add a third file, <code>echo &quot;bring a map&quot; &gt; trip/map.txt</code>, make <code>third.torrent</code> and compare. Predict before you look.</li><li>A film torrent is 1.21 GB in pieces of 1 MiB. Without a computer: about how many pieces, and how many bytes of hashes?</li><li>In Transmission: a download has finished. You want to watch the film, give a friend its magnet link, then stop sending but keep the file. Which actions, in which order?</li><li>Copy the link of the example again and start it with <code>Super+Shift+D</code>. Pause it at once with <code>Enter</code>, before it is complete. Predict what <code>ls ~/Downloads</code> shows, then look. Now press <code>D</code> in the pop-up. Predict again. Would <code>D</code> also delete a file that is finished?</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The hash covers names, sizes and piece hashes. Ask of each change whether it touches one of those. For step 3: 1 MiB is a little over a million bytes, and each hash is 20 bytes. For step 5, think of what `ls` showed after `Ctrl+C`. If the pop-up opens and nothing starts, the link was started before: press `A`.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>1. The same. transmission-show -m prints the same forty characters
    for both. The time of making is stored in the file but is not part
    of what is hashed: only the description of the content is.
@@ -117,18 +159,24 @@ od -A x -t x1z -w8 trip.torrent | rg -A 3 pieces</pre></figure>
    the sending stops and the file stays. Pause (Ctrl+P) also stops the
    sending but keeps the row.
 
-Afterwards, rm -r ~/try/torrent clears the folder.</pre></details>
+5. Paused, the folder holds the file and, beside it, the same name
+   with .aria2. D removes the row and both of them: half a file is of
+   no use. A finished file stays on the disk; D takes only its row
+   away. aria2 tells the two apart by the note.
+   (If the file came down before, the new one has .1 in its name.)
+
+Afterwards, rm -r ~/try/torrent ~/try/dl clears both folders.</pre></details>
 <h2 id="quiz">quiz</h2>
 <div class="quiz"><p>A torrent program accepts pieces of a file from computers it knows nothing about. Why is that safe against a peer that sends wrong bytes?</p><details><summary>show answer</summary><p>The torrent lists a hash for every piece. Each piece that arrives is hashed again locally and kept only if the result matches the list. A wrong piece gives a different hash, is thrown away, and is asked for from another peer.</p></details></div>
+<div class="quiz"><p>A download of 5 GB breaks off after 4 GB. What must the server be able to do so that only the last part has to come again, and what must your PC have kept?</p><details><summary>show answer</summary><p>The server must answer a request for a range of bytes instead of the whole file. Your PC must have kept the half file and a record of which parts are in it; aria2 writes that into a small file ending in .aria2 beside it.</p></details></div>
+<div class="quiz"><p>Fetching a file in eight parts at once is sometimes much faster and sometimes not at all. What decides?</p><details><summary>show answer</summary><p>Where the narrow place is. If the server or the long way holds back each single connection, eight connections carry more than one. If your own line is already full with one, eight only share it.</p></details></div>
 <div class="quiz"><p>A magnet link is about sixty characters, yet it lets you fetch a film of a gigabyte and be sure of every byte. What does the link hold, and how does so little check so much?</p><details><summary>show answer</summary><p>It holds the hash of the torrent&#x27;s description. The description, fetched from peers, is believed only if it has that hash. The description holds a hash for each piece, and each piece is believed only if it matches its hash. Each step checks the next.</p></details></div>
 <div class="quiz"><p>You change one letter in one file of a folder and make a torrent of it again. Is the magnet link the same as before? Explain from what the link is.</p><details><summary>show answer</summary><p>No. The changed piece has a new hash, so the description changes, so the hash of the description, which is the link, changes completely. A magnet link names one exact content, not a place or a title.</p></details></div>
-<div class="quiz"><p>A magnet link added to a torrent program shows no file names for an hour. What is the program waiting for?</p><details><summary>show answer</summary><p>The description of the torrent. A magnet link carries only its hash; the names, sizes and piece hashes must come from a peer that has them. If no such peer is online, nothing can start.</p></details></div>
-<div class="quiz"><p>In Transmission on this PC, a finished torrent is selected and you press Delete. Are the downloaded files erased, and what else stops?</p><details><summary>show answer</summary><p>No. Delete takes the torrent off the list and keeps the files; sending pieces to others stops with it. Shift+Delete is the action that also deletes the files.</p></details></div>
 <div class="quiz"><p>Every piece of a torrent passed its hash check. Does that show the file is safe to open? Say what the check does prove.</p><details><summary>show answer</summary><p>It proves only that you hold exactly the bytes that the torrent&#x27;s maker described. Whether those bytes are a harmless film or something else is not checked by anyone. Never run a program that came from a torrent of unknown origin.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Delete</code> to free disk space. The files stay, because removing a torrent and deleting files are two actions. Use <code>Shift+Delete</code>, or delete the files in Thunar.</li><li>Closing Transmission and expecting the download to go on. The window is the program; when it closes, fetching and sending stop until the next <code>Super+T</code>.</li><li>Waiting for hours on a magnet link that shows no files. No peer with the description is online. Remove it and look for another source.</li><li>Thinking nobody sees you. Every peer of a torrent sees your address while the torrent is in your list, and you send pieces to them.</li><li>Trusting a file because it &quot;verified&quot;. The hashes compare bytes with a description; they do not judge the content.</li></ul>
+<ul><li>Pressing <code>Delete</code> to free disk space. The files stay, because removing a torrent and deleting files are two actions. Use <code>Shift+Delete</code>, or delete the files in Thunar.</li><li>Closing Transmission and expecting the download to go on. That window is the program; fetching and sending stop until the next <code>Super+T</code>. The downloads pop-up is different: it may be closed.</li><li>Giving the pop-up a link that needs a login. It fails, or a small web page arrives under the file&#x27;s name. Let Firefox download it.</li><li>Deleting the <code>.aria2</code> file as rubbish, or opening the file beside it. The file is not finished, even if its size looks right, and without the note nobody knows which parts are missing.</li><li>Trusting a file because its hash was right. The hashes compare bytes with a description; they do not judge the content.</li></ul>
 <h2 id="recap">recap</h2>
-<ul><li>A torrent is a description: file names, sizes, and one hash for each fixed-size piece.</li><li>Every piece is hashed on arrival and kept only if it matches, so pieces can come from any peer, in any order.</li><li>A magnet link is the hash of the description: it names one exact content, and changes completely when one byte does.</li><li>While a torrent is in your list you also send pieces to others; <code>Delete</code> ends that and keeps the files.</li><li>In Transmission: <code>Ctrl+U</code> adds a link, <code>Ctrl+E</code> opens the folder, <code>Ctrl+V</code> checks every piece again.</li></ul>
+<ul><li>A server that allows ranges lets a download go on where it stopped, and lets several parts come at once.</li><li>Copy a link, then <code>Super+Shift+D</code>: aria2 fetches it into <code>~/Downloads</code>. A <code>.aria2</code> note beside a file means it is not finished. For links behind a login, use Firefox.</li><li><code>sha256sum -c</code> compares a download with the hash its maker published; the size alone proves nothing.</li><li>A torrent is a description with one hash for each piece, so pieces can come from any peer. A magnet link is the hash of that description: it names one exact content.</li><li>While a torrent is in your list you also send pieces to others; <code>Delete</code> ends that and keeps the files.</li></ul>
 <h2 id="next">next</h2>
 <p>Next: sound. Every program that makes a noise hands it to one program, PipeWire, and you learn the road from there to the speakers.</p><button class="finish" data-id="torrents" data-after="syncplay-and-mpv"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

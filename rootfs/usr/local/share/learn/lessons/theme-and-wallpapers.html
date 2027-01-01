@@ -2,34 +2,52 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>The look, and the picture behind</title><link rel="stylesheet" href="../assets/style.css"></head>
 <body data-root="../">
-<main><article><p class="label">linux and this system · 20 min</p><h1>The look, and the picture behind</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC a volume key acts at once, but after a brightness key the monitor may take up to a second. What is the difference between the two? <span class="from">· <a href="volume-and-brightness.html">Volume and brightness</a></span></p><details><summary>show answer</summary><p>The volume is a number inside PipeWire, a program on the PC, so changing it is immediate. The brightness is a setting inside the monitor: the PC sends a message over the video cable, and the monitor is slow to answer and to follow.</p></details></div><div class="quiz"><p>On this PC, why do Restart and Power off lose unsaved work, while Sleep does not? <span class="from">· <a href="power-and-session.html">Ways to leave the desktop</a></span></p><details><summary>show answer</summary><p>Unsaved work exists only in the PC&#x27;s memory, and memory keeps its contents only while powered. Sleep keeps the memory powered. Restart and Power off end every program and let the memory go, so only what is on the disk remains.</p></details></div><h2 id="idea">idea</h2>
+<main><article><p class="label">linux and this system · 25 min</p><h1>The look, and the picture behind</h1><h2 id="recall">recall</h2><p class="from">From earlier lessons. Answer each from memory, then open it.</p><div class="quiz"><p>On this PC a volume key acts at once, but after a brightness key the monitor may take up to a second. What is the difference between the two? <span class="from">· <a href="volume-and-brightness.html">Volume and brightness</a></span></p><details><summary>show answer</summary><p>The volume is a number inside PipeWire, a program on the PC, so changing it is immediate. The brightness is a setting inside the monitor: the PC sends a message over the video cable, and the monitor is slow to answer and to follow.</p></details></div><div class="quiz"><p>On this PC, why do Restart and Power off lose unsaved work, while Sleep does not? <span class="from">· <a href="power-and-session.html">Ways to leave the desktop</a></span></p><details><summary>show answer</summary><p>Unsaved work exists only in the PC&#x27;s memory, and memory keeps its contents only while powered. Sleep keeps the memory powered. Restart and Power off end every program and let the memory go, so only what is on the disk remains.</p></details></div><h2 id="idea">idea</h2>
 <p>The terminal, the menus, the bar, the notices and the file manager are separate programs, written by different people, each with its own idea of colours. Yet on this PC they look like one thing. The problem is how, when no program can reach into another.</p>
-<p>There is no switch that does it. The look is a few values, written again into each program&#x27;s own settings file:</p>
-<table class="keys"><tr><td><kbd>#000000</kbd></td><td>the ground: pitch black</td></tr><tr><td><kbd>#cccccc</kbd></td><td>text: light grey</td></tr><tr><td><kbd>#62b086</kbd></td><td>the accent, which means &quot;here&quot;; green until a picture gives its own</td></tr><tr><td><kbd>#f58e84</kbd></td><td>red, which means live or wrong</td></tr></table>
-<p>The accent marks the focused window, the desk you are on, the chosen row in a menu. Red marks a recording, a critical notice, a failed command. The desktop is dark only: there is no light mode.</p>
+<p>The look is a few values, written again into each program&#x27;s own settings file:</p>
+<table class="keys"><tr><td><kbd>#000000</kbd></td><td>the ground: pitch black</td></tr><tr><td><kbd>#cccccc</kbd></td><td>text: light grey</td></tr><tr><td><kbd>the accent</kbd></td><td>&quot;here&quot;; taken from your wallpaper</td></tr><tr><td><kbd>#f58e84</kbd></td><td>red, which means live or wrong</td></tr></table>
+<p class="term"><dfn>accent</dfn> the one colour that stands out from the greys. It marks where you are: the focused window, the desk you are on, the chosen row in a menu</p>
+<p>The accent is not fixed. Each time you choose a wallpaper, a small script, <code>accent</code>, finds the picture&#x27;s strongest hue and writes that colour into the settings files. With no wallpaper, or a grey one, the accent is Void&#x27;s green, <code>#62b086</code>.</p>
+<p>Red marks a recording, a critical notice, a failed command. Green that means &quot;good&quot; stays green whatever the picture: an added line, a passed test. So does this site, whose pages are not part of the desktop. The desktop is dark only: there is no light mode.</p>
 <p class="term"><dfn>GTK</dfn> the toolkit most desktop apps here are built with, such as the file manager; it draws their buttons, lists and text</p>
+<p>GTK apps are told to be dark in three places, as an app may read any of them: the line <code>GTK_THEME=Adwaita:dark</code> in <code>~/.bash_profile</code>, the file <code>~/.config/gtk-3.0/settings.ini</code>, and a small database under <code>/etc/dconf</code>.</p>
 <p>The fonts are part of the look: IBM Plex in windows, menus and notices, Iosevka on the bar, Fira Mono in the terminal, and IBM Plex Sans Arabic for Arabic. The pointer is white, 24 pixels. Each app keeps its own icon; folders are grey, since the accent is kept for &quot;here&quot;.</p>
 <p>Behind everything is the wallpaper.</p>
 <p class="term"><dfn>wallpaper</dfn> the picture behind your windows</p>
-<p><code>Super+Shift+W</code>, &quot;Wallpapers&quot; in the launcher, or the command <code>wallpaper</code> opens a menu of small pictures, four across, starting at the one in use, with its title and painter on top. Choose with the arrows and press <code>Enter</code>. The picture is set at once, remembered, and set again at every login. The lock screen shows it too.</p>
+<p><code>Super+Shift+W</code>, &quot;Wallpapers&quot; in the launcher, or the command <code>wallpaper</code> opens a menu of small pictures, four across, starting at the one in use, with its title and painter on top. Choose with the arrows and press <code>Enter</code>. The picture and its accent are set at once, remembered, and set again at every login. The lock screen shows it too.</p>
 <p>The menu shows every <code>.jpg</code>, <code>.png</code> or <code>.webp</code> in <code>~/Pictures/Wallpapers</code>. 163 dark old paintings come with this PC, already cut to the size of the screen. A picture you add is in the menu the next time you open it, under its file name.</p>
 <h2 id="example">example</h2>
 <p>Put a picture of your own into the folder, here one named <code>mountain.jpg</code> from <code>Downloads</code>, and open the menu:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cp ~/Downloads/mountain.jpg ~/Pictures/Wallpapers/
 wallpaper</pre></figure>
-<p><code>cp</code> copies a file: first the file, then the folder it goes into. The menu opens, and among the paintings is a row named <code>mountain</code>. Press <code>Enter</code> on it and the picture is behind your windows at once. Then ask what was remembered:</p>
+<p><code>cp</code> copies a file: first the file, then the folder it goes into. The menu opens, and among the paintings is a row named <code>mountain</code>. Press <code>Enter</code> on it and the picture is behind your windows at once, and the frames and the bar take its colour. Then ask what was remembered:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>cat ~/.local/state/wallpaper</pre></figure>
 <figure class="code"><figcaption>output</figcaption><pre>/home/you/Pictures/Wallpapers/mountain.jpg</pre></figure>
 <p>The whole memory of your choice is this one line in one small file: the place of the picture. At login a script reads the line and sets that picture. The lock screen reads the same file.</p>
-<p>Now look for the green. <code>grep -n</code> prints the lines of a file that hold a word, with their line numbers:</p>
-<figure class="code"><figcaption>bash</figcaption><pre>grep -n 62b086 ~/.config/sway/config
-grep -n 62b086 ~/.config/fnott/fnott.ini</pre></figure>
-<figure class="code"><figcaption>output</figcaption><pre>31:client.focused          #62b086  #000000    #cccccc  #62b086   #62b086
-32:progress-color=62b086ff</pre></figure>
-<p>The same green stands in the settings of Sway, for the frame of the focused window, and in those of fnott, for a notice&#x27;s progress line. Look how differently it is written: one with a <code>#</code> in front, the other with <code>ff</code> after it. Each program has its own way of writing settings. That is the reason no single switch could exist, and the reason the value is repeated by hand in every file.</p>
+<p>Beside it stands the accent that was taken from the picture:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>cat ~/.local/state/accent</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>d38a69</pre></figure>
+<p>Your six characters will differ, because your picture does. (If <code>cat</code> finds no such file, the accent has never been anything but the green, <code>62b086</code>.) Keep them in mind and look for them elsewhere. <code>grep -n</code> prints the lines of a file that hold some text, with their line numbers:</p>
+<figure class="code"><figcaption>bash</figcaption><pre>grep -n &#x27;client.focused &#x27; ~/.config/sway/config
+grep -n progress-color ~/.config/fnott/fnott.ini
+grep -n regular2 ~/.config/foot/foot.ini</pre></figure>
+<figure class="code"><figcaption>output</figcaption><pre>31:client.focused          #d38a69  #000000    #cccccc  #d38a69   #d38a69
+32:progress-color=d38a69ff
+36:regular2=62b086</pre></figure>
+<p>In the first two lines you find your own accent. The same colour stands in the settings of Sway, for the frame of the focused window, and in those of fnott, for a notice&#x27;s progress line. Look how differently it is written: one with a <code>#</code> in front, the other with <code>ff</code> after it. Each program has its own way of writing settings. That is why the value must be repeated in every file, and why a script does the repeating.</p>
+<p>The third line is green on every PC and under every picture. <code>regular2</code> is the terminal&#x27;s own green, the one a program asks for when it prints &quot;good&quot;, and the script leaves it alone.</p>
 <h2 id="deeper">deeper</h2>
-<p>A colour like <code>#62b086</code> is three numbers: how much red, how much green, how much blue, each from 0 to 255, written in a short form that a later lesson explains. <code>#000000</code> is no light at all. fnott&#x27;s extra <code>ff</code> is a fourth number: how solid the colour is.</p>
-<p>GTK apps take the dark look from three places, because an app may read any of them depending on how it was built and started: the line <code>GTK_THEME=Adwaita:dark</code>, set at login in <code>~/.bash_profile</code>; the file <code>~/.config/gtk-3.0/settings.ini</code>; and a small database of defaults under <code>/etc/dconf</code>. All three say the same thing.</p>
+<p>A colour like <code>#62b086</code> is three numbers: how much red, green and blue, each from 0 to 255, in a short form that a later lesson explains. fnott&#x27;s extra <code>ff</code> is a fourth: how solid the colour is.</p>
+<p>How does a script find &quot;the&quot; colour of a painting? It shrinks the picture to 96 by 54 points and sorts them by hue into 36 boxes, like slices of a colour wheel. Greys go into no box. A strong colour counts for more than a dull one, and brown for less, since old varnish browns everything. The fullest box wins:</p>
+<figure class="code"><figcaption>picture</figcaption><pre> red  orange  yellow  green   blue  violet
+  .     #       .       .      .      .
+  #     #       .       .      #      .
+  #     #       #       .      #      .
+        ^ the winner gives the hue</pre></figure>
+<p>Only the hue is taken. The lightness is always the same, about that of Void&#x27;s green. A navy blue taken as it is would be unreadable on black; lifted to that lightness, it reads as well as the green did.</p>
+<p>Then the script replaces the old accent by the new one in each file. A program sees that only when it reads its file:</p>
+<table class="keys"><tr><td><kbd>at once</kbd></td><td>window frames, the bar, the level pop-ups</td></tr><tr><td><kbd>when next shown</kbd></td><td>menus, notices, the lock screen</td></tr><tr><td><kbd>when next started</kbd></td><td>terminals, the editor, Firefox, GTK apps</td></tr></table>
+<p>The first group is told directly by the script. The others read their files when they start.</p>
 <p>The wallpaper is not a setting inside Sway. It is drawn by a small program, swaybg, that does nothing else. Sway stacks what programs draw in layers:</p>
 <figure class="code"><figcaption>picture</figcaption><pre> nearest to you
    +---------------------------------------------+
@@ -40,28 +58,30 @@ grep -n 62b086 ~/.config/fnott/fnott.ini</pre></figure>
    +---------------------------------------------+
  farthest</pre></figure>
 <p>The terminal is 90 % solid, so Sway mixes each of its pixels with the pixel of the layer below. That is the wallpaper you see faintly through it.</p>
-<p>When you choose a picture, the <code>wallpaper</code> script starts a new swaybg with it, waits half a second, and only then stops the old one, so the screen never flashes black between them. swaybg stretches the picture evenly until it covers the whole screen and cuts off what hangs over. A picture with the screen&#x27;s shape loses nothing; a tall photo loses its top and bottom.</p>
-<p>The small pictures in the menu are copies made to save time, kept in <code>~/.cache/wallpapers</code>. The script makes one for each new picture and removes those whose picture is gone. The menu never offers what you put in that folder by hand.</p>
-<p>swaybg reads the picture once and keeps it in memory. So if you delete the file of the wallpaper in use, the screen does not change. The next time the menu opens, the script sees that the remembered line points at nothing and forgets it. The next login starts with a black background, the same as on the first day.</p>
+<p>When you choose a picture, the <code>wallpaper</code> script starts a new swaybg with it, waits half a second, and only then stops the old one, so the screen never flashes black between them. swaybg stretches the picture evenly until it covers the screen and cuts off what hangs over: a tall photo loses its top and bottom.</p>
+<p>The small pictures in the menu are copies, kept in <code>~/.cache/wallpapers</code>. The script makes one for each new picture and removes those whose picture is gone.</p>
+<p>swaybg reads the picture once and keeps it in memory. So if you delete the file of the wallpaper in use, the screen does not change. The next time the menu opens, the script sees that the remembered line points at nothing and forgets it. The next login starts with a black background and the green accent, as on the first day.</p>
 <h2 id="exercise">exercise</h2>
-<ol><li>Print the remembered line with <code>cat ~/.local/state/wallpaper</code>. Predict what it prints after you choose another painting, then choose one and check.</li><li>Take a whole-screen shot with <code>Super+Shift+S</code>. Find its name with <code>ls ~/Pictures/Screenshots</code>, and copy it into the wallpapers folder under the name <code>my-desk.png</code>, with <code>cp</code> as in the example. Predict the name of its row in the menu. Open the menu and set it.</li><li>Predict, then try: delete the file with <code>rm ~/Pictures/Wallpapers/my-desk.png</code> (<code>rm</code> removes a file for good). Does the screen change? What does the remembered line say?</li><li>Change one thing: open the menu and close it with <code>Esc</code>, choosing nothing. Print the remembered line once more.</li></ol>
-<details class="hint"><summary>show hint</summary><pre>The menu names your own pictures after the file, without the ending, and with spaces for dashes. For step 3, ask where the picture on the screen comes from now: the file, or the program that already read it?</pre></details>
+<ol><li>Print the remembered line with <code>cat ~/.local/state/wallpaper</code>. Predict what it prints after you choose another painting, then choose one and check. Print <code>~/.local/state/accent</code> too.</li><li>Make a picture of one plain, very dark blue, with <code>magick</code>, a program that makes and changes pictures: <code>magick -size 1920x1080 xc:navy ~/Pictures/Wallpapers/deep-blue.png</code>. Predict the name of its row in the menu, and the colour of the window&#x27;s frame after you choose it: as dark as the picture, or not? Open the menu and set it.</li><li>Look at the terminal you typed in: is its <code>$</code> blue? Open a second one with <code>Super+Enter</code> and compare. Say why they differ.</li><li>Predict, then try: delete the file with <code>rm ~/Pictures/Wallpapers/deep-blue.png</code> (<code>rm</code> removes a file for good). Does the screen change? What does the remembered line say?</li><li>Change one thing: open the menu and close it with <code>Esc</code>, choosing nothing. Print the remembered line once more. Then choose the painting you like best.</li></ol>
+<details class="hint"><summary>show hint</summary><pre>The menu names your own pictures after the file, without the ending, and with spaces for dashes. The accent takes a hue from the picture, not its darkness. For steps 3 and 4, ask when a program read its file: again and again, or once, when it started?</pre></details>
 <details class="answer"><summary>show answer</summary><pre>1. It prints the place of the picture in use, and after you choose
-   another one, the place of that one. Choosing rewrites the line.
+   another one, the place of that one. Choosing rewrites the line,
+   and the accent file with it.
 
-2. ls ~/Pictures/Screenshots
-   cp ~/Pictures/Screenshots/2026-12-18_14-05-31.png \
-      ~/Pictures/Wallpapers/my-desk.png
-   (use the name ls showed; the \ lets one command go on two lines)
-   The row is named &quot;my desk&quot;. It stands among the paintings in
-   alphabetical order of the file names.
+2. The row is named &quot;deep blue&quot;. It stands among the paintings in
+   alphabetical order of the file names. The frame is a light blue:
+   cat ~/.local/state/accent  prints  789cec
+   The hue is the picture&#x27;s, the lightness is always the same.
 
-3. The screen does not change: swaybg read the picture once and
+3. The first $ keeps the old accent, the second is blue. bash read
+   the colour from ~/.bashrc when each terminal opened.
+
+4. The screen does not change: swaybg read the picture once and
    keeps it in memory. The line still says
-   /home/you/Pictures/Wallpapers/my-desk.png
+   /home/you/Pictures/Wallpapers/deep-blue.png
    because nothing has looked at it since.
 
-4. cat now answers
+5. cat now answers
    [bat error]: &#x27;/home/you/.local/state/wallpaper&#x27;: No such file or
    directory (os error 2)
    Opening the menu made the script tidy up: the thumbnail of the
@@ -69,16 +89,16 @@ grep -n 62b086 ~/.config/fnott/fnott.ini</pre></figure>
    forgotten. The old picture stays on the screen until you choose
    another; the next login would start black.</pre></details>
 <h2 id="quiz">quiz</h2>
-<div class="quiz"><p>On this PC the same green marks the focused window, the chosen menu row and a notice&#x27;s progress line. Why is there no single switch that changes this green everywhere?</p><details><summary>show answer</summary><p>Each of those is a separate program with its own settings file and its own way of writing a colour. The look is the same value written into every one of those files, so changing it means changing each file.</p></details></div>
+<div class="quiz"><p>On this PC you choose a blue painting as the wallpaper. The window frames turn blue at once, but a terminal that was already open keeps the old colour in its prompt. Why?</p><details><summary>show answer</summary><p>The script writes the new accent into every program&#x27;s settings file, but a program reads its file when it starts. The frames change at once because the script also tells Sway directly. A new terminal is blue.</p></details></div>
 <div class="quiz"><p>You delete the picture file that is set as your wallpaper. The screen still shows it. Why, and what happens at the next login?</p><details><summary>show answer</summary><p>swaybg, the program that draws the wallpaper, read the file once and keeps the picture in memory. At the next login the remembered line points at a file that is gone, so the background starts black until you choose another picture.</p></details></div>
 <div class="quiz"><p>You set a photo that is taller than it is wide as the wallpaper on this PC&#x27;s wide screen. What do you see, and why?</p><details><summary>show answer</summary><p>The photo fills the whole width and its top and bottom are cut off. swaybg stretches a picture evenly until it covers the screen and cuts what hangs over, so the shape is never squeezed.</p></details></div>
 <div class="quiz"><p>Where does this PC remember which wallpaper you chose, and what exactly is stored there?</p><details><summary>show answer</summary><p>In the small file <code>~/.local/state/wallpaper</code>: one line, the place of the picture file. The picture itself is not copied. The login script and the lock screen both read that line.</p></details></div>
 <div class="quiz"><p>The terminal on this PC shows the wallpaper faintly through its black ground. What makes that happen?</p><details><summary>show answer</summary><p>The terminal&#x27;s ground is 90 % solid. Sway stacks what programs draw in layers and mixes each not fully solid pixel with the pixel below it, and the wallpaper is the lowest layer.</p></details></div>
-<div class="quiz"><p>Which folder does the wallpaper menu on this PC read its pictures from?</p><details><summary>show answer</summary><p><code>~/Pictures/Wallpapers</code>. Every <code>.jpg</code>, <code>.png</code> or <code>.webp</code> in it is offered, the paintings that came with the PC and your own.</p></details></div>
+<div class="quiz"><p>This PC takes its accent colour from the wallpaper. Why does a nearly black painting still give an accent that is easy to read on a black ground?</p><details><summary>show answer</summary><p>Only the hue comes from the picture. The lightness is the same for every picture, about that of Void&#x27;s green, so words in the accent stand out from black equally well whichever painting is set.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Looking for a light mode or a theme switch. There is none: the look is written into each program&#x27;s settings, dark only.</li><li>Putting a picture into <code>~/.cache/wallpapers</code> by hand. That folder holds only the small copies, and the script removes any with no picture behind it. Put pictures in <code>~/Pictures/Wallpapers</code>.</li><li>Deleting the wallpaper&#x27;s file and expecting the screen to change. The picture in use stays in memory until you choose another or log in again.</li><li>Changing a colour in one program&#x27;s settings to &quot;fix&quot; the look. Only that program changes, and it no longer matches the others. Leave each app on the shared values.</li><li>Moving or renaming the wallpapers folder. The script looks only in <code>Wallpapers</code> inside your pictures folder, and makes a new, empty one if it is missing.</li></ul>
+<ul><li>Looking for a light mode or a list of themes. There is none: the desktop is dark, and the accent follows the picture. To change the accent, choose another wallpaper.</li><li>Putting a picture into <code>~/.cache/wallpapers</code> by hand. That folder holds only the small copies, and the script removes any with no picture behind it. Put pictures in <code>~/Pictures/Wallpapers</code>.</li><li>Deleting the wallpaper&#x27;s file and expecting the screen to change. The picture in use stays in memory until you choose another or log in again.</li><li>Writing another accent into one program&#x27;s settings by hand. Only that program changes, and the script, which looks for the old accent to replace it, no longer finds it there. Let the wallpaper decide.</li><li>Moving or renaming the wallpapers folder. The script looks only in <code>Wallpapers</code> inside your pictures folder, and makes a new, empty one if it is missing.</li></ul>
 <h2 id="recap">recap</h2>
-<ul><li>The look is not one setting: the same few colours and fonts are written into every program&#x27;s own settings file.</li><li>Green means &quot;here&quot; and red means live or wrong, everywhere.</li><li>The wallpaper is drawn by its own small program, swaybg, on the lowest layer; windows and the bar are stacked above it.</li><li>Your choice is one line in <code>~/.local/state/wallpaper</code>, the place of the picture, read again at every login and by the lock screen.</li><li>The menu offers what is in <code>~/Pictures/Wallpapers</code>; its thumbnails in <code>~/.cache/wallpapers</code> are copies the script makes and removes by itself.</li></ul>
+<ul><li>The look is not one setting: the same few colours and fonts are written into every program&#x27;s own settings file.</li><li>The accent means &quot;here&quot; and comes from the wallpaper: its strongest hue, always equally light. Red means live or wrong. Green that means &quot;good&quot; stays green.</li><li>Frames and the bar change at once; menus and notices when next shown; terminals, GTK apps and Firefox when next started.</li><li>The wallpaper is drawn by its own small program, swaybg, on the lowest layer; your choice is one line in <code>~/.local/state/wallpaper</code>.</li><li>The menu offers what is in <code>~/Pictures/Wallpapers</code>; its thumbnails in <code>~/.cache/wallpapers</code> are copies the script makes and removes by itself.</li></ul>
 <h2 id="next">next</h2>
 <p>Next, the terminal: the window where you type commands, opened with <code>Super+Enter</code>, and the program inside it that runs them.</p><button class="finish" data-id="theme-and-wallpapers" data-after="volume-and-brightness"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

@@ -28,6 +28,14 @@ rm -f "$tmp"
 ln -sf "$app/localsend_app" "$bin/localsend"
 ln -sf "$app/data/flutter_assets/assets/img/logo-256.png" ~/.local/share/icons/hicolor/256x256/apps/localsend.png
 
+# umu 1.4.4, pinned by checksum: runs Windows games with Proton outside Steam (the games script).
+# It fetches Proton itself, about 1.5 GB, when the first game starts.
+fetch umu https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar \
+    eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851
+tar -xOf "$tmp" umu/umu-run > "$bin/umu-run"
+chmod 755 "$bin/umu-run"
+rm -f "$tmp"
+
 # Claude Code, from its official installer, which verifies its own download. Saved first: a
 # failed download must stop the install, not run half a script.
 tmp=$(mktemp)

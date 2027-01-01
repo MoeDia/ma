@@ -13,7 +13,7 @@ Your own files go in five plain folders, made when this PC was set up. Programs 
 
 ```keys
 Documents    yours to fill
-Downloads    what Firefox, torrents and LocalSend save
+Downloads    what Firefox, the downloads pop-up, torrents and LocalSend save
 Music        what the music player reads; songs put here show in its library
 Pictures     Screenshots and Wallpapers are inside it
 Videos       Recordings is inside it

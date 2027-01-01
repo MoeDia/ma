@@ -10,7 +10,7 @@ needs: [launcher]
 ## idea
 A quick sum should not need a program of its own. On this PC the launcher's box works it out: press `Super+D`, type the sum, press `Enter`.
 
-One rule decides what `Enter` does. While a row shows under the line, `Enter` starts that program. When no name matches what you typed, there is no row, and `Enter` hands the line to Qalculate instead. The line then becomes the answer, in green.
+One rule decides what `Enter` does. While a row shows under the line, `Enter` starts that program. When no name matches what you typed, there is no row, and `Enter` hands the line to Qalculate instead. The line then becomes the answer, in colour.
 
 ```term Qalculate
 the calculator behind the launcher's sums; it understands numbers, units, percentages and currencies
@@ -20,7 +20,7 @@ the calculator behind the launcher's sums; it understands numbers, units, percen
 a measure that a number is counted in, such as h for hours, cm for centimetres or usd for dollars
 ```
 
-From a green answer you have four moves. Type more, such as `/ 2` or `to usd`, and `Enter` works out the longer line. `Backspace` turns the answer into ordinary text that you can change. `Enter` on the answer alone copies it, ready to paste somewhere else, and closes the box. `Esc` closes the box.
+From a coloured answer you have four moves. Type more, such as `/ 2` or `to usd`, and `Enter` works out the longer line. `Backspace` turns the answer into ordinary text that you can change. `Enter` on the answer alone copies it, ready to paste somewhere else, and closes the box. `Esc` closes the box.
 
 Qalculate reads a sum much as you would write it on paper:
 
@@ -38,7 +38,7 @@ Three and a half hours in minutes, and then a third of that:
 ```keys
 Super+D         the launcher opens: one empty line
 3.5 h to min    what you type; no row shows, as no name matches
-Enter           the line becomes 210 min, in green
+Enter           the line becomes 210 min, in colour
 / 3             typed after it: the line reads 210 min / 3
 Enter           the line becomes 1 h + 10 min
 Enter           the answer is copied, and the box closes
@@ -133,7 +133,7 @@ a: You get an answer, worked out from the rates file last fetched, so it is a we
 ```
 
 ```quiz
-q: This PC's launcher shows the answer 84 in green. You type 2 directly after it and press Enter. What do you get, and why?
+q: This PC's launcher shows the answer 84 in colour. You type 2 directly after it and press Enter. What do you get, and why?
 a: 842. The answer is plain text in the line, and what you type joins it. To halve or double an answer, type a sign first, such as `/ 2` or `* 2`.
 ```
 
@@ -155,7 +155,7 @@ a: `to`, as in `90 min to h`. Without it the two units are multiplied instead.
 - Trusting a currency answer after days without a network. The rates are as old as the last fetch. Connect the cable, open the launcher again, wait a moment and repeat the sum.
 
 ## recap
-- `Enter` with no matching row hands the line to Qalculate, and the line becomes the answer in green.
+- `Enter` with no matching row hands the line to Qalculate, and the line becomes the answer in colour.
 - An answer is text: typing after it extends the line, `Backspace` makes it editable, `Enter` alone copies it.
 - `to` converts between units and currencies; without it, units side by side are multiplied.
 - Letters are read as units, which is why a misspelt name gives a strange number.

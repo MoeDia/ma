@@ -112,7 +112,7 @@ A new picture is swapped in only between two repaints, never in the middle of on
 
 The wallpaper and the rail are not part of Sway. Each is a program with a buffer like any other: `swaybg` draws the wallpaper and `eww` the rail, and Sway places them behind and beside the windows. They are not windows you can tile, so the tree leaves them out.
 
-Keys follow the same wall. Sway sends each key press to the one window that has the green frame, and to no other. A program in the background does not learn what you type elsewhere.
+Keys follow the same wall. Sway sends each key press to the one window that has the coloured frame, and to no other. A program in the background does not learn what you type elsewhere.
 
 The wall has a door, and you should know where it is. Sway gives a copy of the screen to any program you run that asks as grim does, without a question to you. The protection is that a program must be started by you and must ask Sway; it cannot quietly read the screen's memory. Sharing the screen from Firefox goes a longer way and does ask, with a small menu of what to share.
 

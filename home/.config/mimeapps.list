@@ -59,3 +59,7 @@ application/x-xz=xarchiver.desktop
 application/zstd=xarchiver.desktop
 application/x-bzip2=xarchiver.desktop
 application/vnd.ms-cab-compressed=xarchiver.desktop
+application/vnd.microsoft.portable-executable=games.desktop
+application/x-ms-dos-executable=games.desktop
+application/x-msdownload=games.desktop
+application/x-dosexec=games.desktop

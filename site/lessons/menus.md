@@ -8,7 +8,7 @@ needs: [launcher]
 ---
 
 ## idea
-The launcher starts programs. Some things you ask of the desktop are not programs to start but choices to make: sleep or restart, how many minutes, which screen to share. For those there are menus. rofi draws them all, so each is a framed box with a short list, and the chosen row is green. `Up` and `Down` move, `Enter` does the chosen row, and `Esc` closes the menu and does nothing.
+The launcher starts programs. Some things you ask of the desktop are not programs to start but choices to make: sleep or restart, how many minutes, which screen to share. For those there are menus. rofi draws them all, so each is a framed box with a short list, and the chosen row is in the accent colour. `Up` and `Down` move, `Enter` does the chosen row, and `Esc` closes the menu and does nothing.
 
 Four menus are worth knowing now:
 
@@ -36,23 +36,23 @@ Set a timer and stop it again:
 Super+D            the launcher opens
 tim                one row shows: Timer
 Enter              the timer menu opens beside the clock
-Down               the green row moves from 5 min to 10 min
+Down               the coloured row moves from 5 min to 10 min
 Enter              the menu closes; ↓10:00 shows under the clock
 click the clock    the menu opens; its first row is now Stop timer
 Enter              the menu closes; the ↓ line is gone
 ```
 
-The menu opened beside the clock both times, whether the launcher or a click asked for it. The first `Enter` took the green row, 10 min. While the timer ran, the menu had one row more, on top, and because the first row is the chosen one when a menu opens, `Enter` alone stopped the timer.
+The menu opened beside the clock both times, whether the launcher or a click asked for it. The first `Enter` took the coloured row, 10 min. While the timer ran, the menu had one row more, on top, and because the first row is the chosen one when a menu opens, `Enter` alone stopped the timer.
 
 Now the case that surprises. Open the menu and type a number:
 
 ```keys
-click the clock    the timer menu opens; 5 min is green
+click the clock    the timer menu opens; 5 min is coloured
 3                  a 3 shows in the line; every row is still there
 Enter              ↓3:00 shows under the clock
 ```
 
-In the launcher, typing `3` would have narrowed the list to the rows that hold a 3, and `Enter` would have taken `30 min`. Here the rows did not narrow, and the timer runs for 3 minutes. In this menu what you type is never matched against the rows. It is read as a number of minutes, and it wins over the green row. Stop the timer as before.
+In the launcher, typing `3` would have narrowed the list to the rows that hold a 3, and `Enter` would have taken `30 min`. Here the rows did not narrow, and the timer runs for 3 minutes. In this menu what you type is never matched against the rows. It is read as a number of minutes, and it wins over the coloured row. Stop the timer as before.
 
 ## deeper
 The timer looks like a program that counts down. No program counts.
@@ -78,7 +78,7 @@ This is the pattern of the key list and of the launcher's list once more: one sm
 The screen sharing menu shows who is in charge of the screen. Firefox cannot take your screen for a call. It asks the desktop, and the desktop asks you, with a menu that Firefox does not draw and cannot answer. `Esc` there is a refusal that the program has to accept.
 
 ## exercise
-1. Open the power menu with `Super+Shift+E`. Predict first: which row is green? Press the keys `p` and `r`, and predict what they do. Move to Power off with `Down`, but do not press `Enter`. Press `Esc`.
+1. Open the power menu with `Super+Shift+E`. Predict first: which row is coloured? Press the keys `p` and `r`, and predict what they do. Move to Power off with `Down`, but do not press `Enter`. Press `Esc`.
 2. Open the key list and find the key that opens Bluetooth.
 3. Click the clock, type `2` and press `Enter`. Then open the menu again and start the stopwatch. Predict first: what stands under the clock now?
 4. Change one thing: open the menu, type `0` and press `Enter`. Predict what happens. Then stop the timer and the stopwatch.
@@ -90,7 +90,7 @@ from the first row goes round to it.
 ```
 
 ```answer
-1. Lock is green: the first row is always the chosen one. The
+1. Lock is coloured: the first row is always the chosen one. The
    letters do nothing, because this menu answers only to the
    arrows. Down three times reaches Power off. Esc closes the
    menu and nothing happens.
@@ -154,7 +154,7 @@ a: Lock, the first row, so Enter locks the screen. The mildest choice is first, 
 - Choosing Restart or Power off with unsaved work. Programs are closed without asking. Save first.
 
 ## recap
-- A menu is a short list drawn by rofi: arrows move, `Enter` does the green row, `Esc` leaves.
+- A menu is a short list drawn by rofi: arrows move, `Enter` does the coloured row, `Esc` leaves.
 - The power menu answers only to the arrows, so no stray key can choose a row.
 - The timer menu reads a typed number as minutes; the rows are 5, 10, 15, 30 and 60 minutes and the stopwatch.
 - A timer is one stored moment that the clock subtracts from: nothing runs, sleep counts, and a restart clears it.

@@ -9,14 +9,14 @@
 <p>Each desk has a tree of windows of its own, like the one in the last lesson, and the screen draws one tree at a time. The other desks are not closed and not paused. Their programs keep running; only their pictures are not drawn.</p>
 <p><code>Super+1</code> to <code>Super+9</code> go to a desk. <code>Super+Shift+1</code> to <code>Super+Shift+9</code> send the focused window to a desk, and you stay where you are.</p>
 <p>A desk is not a fixed place that waits empty. Sway makes a desk at the moment you go to it or send a window to it, and removes it when you leave it with no window on it. So at any moment the desks that exist are the one on the screen and those that hold a window.</p>
-<p>The top of the bar shows exactly those, under the small word <code>DESK</code>, as numbers one under another. The green number is the desk you are on, and the others are grey. A red number means a window on that desk asks for your attention. A click on a number takes you to that desk.</p>
+<p>The top of the bar shows exactly those, under the small word <code>DESK</code>, as numbers one under another. The coloured number, in the colour of the window frame, is the desk you are on, and the others are grey. A red number means a window on that desk asks for your attention. A click on a number takes you to that desk.</p>
 <p>Give each kind of work the same desk every day, for example 1 for the browser, 2 for terminals, 3 for games. Games from Steam open on desk 3 by themselves, whichever desk you are on. Your hands soon know the way.</p>
 <h2 id="example">example</h2>
 <p>Start on desk 1 with this lesson. If the lesson is on another desk, read &quot;1&quot; as that number.</p>
-<table class="keys"><tr><td><kbd>Super+2</kbd></td><td>desk 2: empty; a green 2 appears in the bar</td></tr><tr><td><kbd>Super+Enter</kbd></td><td>a terminal fills desk 2</td></tr><tr><td><kbd>Super+1</kbd></td><td>desk 1 and this lesson; the 2 is grey now</td></tr><tr><td><kbd>Super+2</kbd></td><td>back to the terminal, exactly as it was</td></tr></table>
+<table class="keys"><tr><td><kbd>Super+2</kbd></td><td>desk 2: empty; a coloured 2 appears in the bar</td></tr><tr><td><kbd>Super+Enter</kbd></td><td>a terminal fills desk 2</td></tr><tr><td><kbd>Super+1</kbd></td><td>desk 1 and this lesson; the 2 is grey now</td></tr><tr><td><kbd>Super+2</kbd></td><td>back to the terminal, exactly as it was</td></tr></table>
 <p><code>Super+2</code> made desk 2 and drew it. It had no window, so the screen showed only the wallpaper. The terminal went into the tree of desk 2, alone, so it took the whole desk. <code>Super+1</code> drew the tree of desk 1 again. Desk 2 stayed in existence because it holds a window, and the bar showed it in grey.</p>
 <p>Now the case that surprises. Go to a desk that has nothing on it, and leave again:</p>
-<table class="keys"><tr><td><kbd>Super+5</kbd></td><td>desk 5: empty; a green 5 appears in the bar</td></tr><tr><td><kbd>Super+2</kbd></td><td>back to the terminal; the 5 is gone from the bar</td></tr></table>
+<table class="keys"><tr><td><kbd>Super+5</kbd></td><td>desk 5: empty; a coloured 5 appears in the bar</td></tr><tr><td><kbd>Super+2</kbd></td><td>back to the terminal; the 5 is gone from the bar</td></tr></table>
 <p>Desk 5 existed only while you were on it. You left it without a window, so Sway removed it, and the bar shows only desks that exist. Nothing was lost: <code>Super+5</code> makes it again whenever you want it.</p>
 <p>Close the terminal with <code>Super+Shift+Q</code> and go back with <code>Super+1</code>. The 2 leaves the bar for the same reason.</p>
 <h2 id="deeper">deeper</h2>
@@ -39,34 +39,34 @@
 <p>The simple story has limits. The chords reach desks 1 to 9 and no further. And desks live only as long as your windows do: after a restart every window is closed, so every desk is gone, and you begin on desk 1.</p>
 <h2 id="exercise">exercise</h2>
 <p>Start on desk 1 with this lesson. Go to desk 2 and open one terminal.</p>
-<ol><li>Predict first: you press <code>Super+Shift+3</code>. Where are you, where is the terminal, and which numbers does the bar show? Write your guess down, then try it.</li><li>Predict: you press <code>Super+3</code>, and then <code>Super+Shift+2</code>. Which numbers does the bar show now, and which one is green?</li><li>Change one thing, and predict again: you press <code>Super+2</code>. What happened to the 3 in the bar?</li><li>Close the terminal and return to desk 1. What does the bar show at the end?</li></ol>
+<ol><li>Predict first: you press <code>Super+Shift+3</code>. Where are you, where is the terminal, and which numbers does the bar show? Write your guess down, then try it.</li><li>Predict: you press <code>Super+3</code>, and then <code>Super+Shift+2</code>. Which numbers does the bar show now, and which one is coloured?</li><li>Change one thing, and predict again: you press <code>Super+2</code>. What happened to the 3 in the bar?</li><li>Close the terminal and return to desk 1. What does the bar show at the end?</li></ol>
 <details class="hint"><summary>show hint</summary><pre>Sending moves the window, not you. A desk exists while it is on
 the screen or holds a window, and at no other time.</pre></details>
 <details class="answer"><summary>show answer</summary><pre>1. You stay on desk 2, which is now empty. The terminal is on
-   desk 3. The bar shows 1 (grey), 2 (green), 3 (grey).
+   desk 3. The bar shows 1 (grey), 2 (coloured), 3 (grey).
 
 2. Super+3 takes you to the terminal on desk 3. Desk 2 was left
    empty, so it is removed. Super+Shift+2 then sends the terminal
    to desk 2, which is made again, and you stay on desk 3, now
-   empty. The bar shows 1 (grey), 2 (grey), 3 (green).
+   empty. The bar shows 1 (grey), 2 (grey), 3 (coloured).
 
 3. Super+2 takes you to the terminal. Desk 3 was left empty, so
-   the 3 is gone. The bar shows 1 (grey), 2 (green).
+   the 3 is gone. The bar shows 1 (grey), 2 (coloured).
 
-4. Super+Shift+Q closes the terminal: 2 stays green, because you
+4. Super+Shift+Q closes the terminal: 2 stays coloured, because you
    are still on it. Super+1 goes back to the lesson, desk 2 is
-   removed, and the bar shows only a green 1.</pre></details>
+   removed, and the bar shows only a coloured 1.</pre></details>
 <h2 id="quiz">quiz</h2>
 <div class="quiz"><p>On this PC you are on desk 2 with a terminal focused, and you press Super+Shift+4. Where is the terminal, where are you, and why are the two not the same?</p><details><summary>show answer</summary><p>The terminal is on desk 4 and you are still on desk 2. Super+Shift+number sends the window: it moves it from one desk&#x27;s tree to another&#x27;s and leaves the screen on the desk it was showing. Super+4 follows it.</p></details></div>
-<div class="quiz"><p>This PC&#x27;s bar shows the desk numbers 1 and 3. You press Super+5, look at the bar, and press Super+1. What did the bar show in between, and why is the 5 gone afterwards?</p><details><summary>show answer</summary><p>In between it showed 1, 3 and a green 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.</p></details></div>
+<div class="quiz"><p>This PC&#x27;s bar shows the desk numbers 1 and 3. You press Super+5, look at the bar, and press Super+1. What did the bar show in between, and why is the 5 gone afterwards?</p><details><summary>show answer</summary><p>In between it showed 1, 3 and a coloured 5: Sway makes a desk when you go to it. Afterwards the 5 is gone, because a desk you leave with no window on it is removed, and the bar shows only desks that exist.</p></details></div>
 <div class="quiz"><p>On this PC a program on desk 2 is downloading a large file, and you switch to desk 1. Does the download go on? Why?</p><details><summary>show answer</summary><p>Yes. Switching desks only changes which tree of windows Sway draws. Programs on the other desks keep running; they are not paused or closed.</p></details></div>
 <div class="quiz"><p>A window has disappeared from this PC&#x27;s screen, but you did not close it. Where is it most likely, and how do you find it?</p><details><summary>show answer</summary><p>On another desk, sent there by a Super+Shift+number chord. The bar shows a grey number for every desk that holds a window; go there with Super and that number, or click the number.</p></details></div>
 <div class="quiz"><p>The desk numbers on this PC&#x27;s bar change the instant you switch desks. How does the bar learn of the change?</p><details><summary>show answer</summary><p>A small helper listens to Sway, which announces every change of desks as it happens, and passes the new list to the bar. The bar keeps no record of its own that could be late or wrong.</p></details></div>
 <div class="quiz"><p>On this PC, which chord goes to desk 4, and which sends the focused window there?</p><details><summary>show answer</summary><p>Super+4 goes there. Super+Shift+4 sends the focused window there while you stay where you are.</p></details></div>
 <h2 id="mistakes">mistakes</h2>
-<ul><li>Pressing <code>Super+Shift+2</code> and expecting to follow the window. Sending moves the window only, so you are left looking at the desk it came from. Press <code>Super+2</code> to go after it.</li><li>Believing a window was closed because it is no longer on the screen. It is on another desk and still running. Look for a grey number in the bar and go there.</li><li>Looking in the bar for a desk that is empty. Only desks that exist are shown, and an empty desk you are not on does not exist. <code>Super+5</code> still takes you to desk 5.</li><li>Sending the wrong window. <code>Super+Shift+number</code> acts on the focused window, the one with the green frame. Check the frame first.</li><li>Expecting the desks to be as you left them after a restart. A restart closes every window, and desks exist only while windows or you are on them. Open your programs again on the desks you like.</li></ul>
+<ul><li>Pressing <code>Super+Shift+2</code> and expecting to follow the window. Sending moves the window only, so you are left looking at the desk it came from. Press <code>Super+2</code> to go after it.</li><li>Believing a window was closed because it is no longer on the screen. It is on another desk and still running. Look for a grey number in the bar and go there.</li><li>Looking in the bar for a desk that is empty. Only desks that exist are shown, and an empty desk you are not on does not exist. <code>Super+5</code> still takes you to desk 5.</li><li>Sending the wrong window. <code>Super+Shift+number</code> acts on the focused window, the one with the coloured frame. Check the frame first.</li><li>Expecting the desks to be as you left them after a restart. A restart closes every window, and desks exist only while windows or you are on them. Open your programs again on the desks you like.</li></ul>
 <h2 id="recap">recap</h2>
-<ul><li>A desk is a whole screen with its own tree of windows; the screen draws one desk at a time and the rest keep running.</li><li><code>Super+number</code> goes to a desk; <code>Super+Shift+number</code> sends the focused window and leaves you where you are.</li><li>A desk exists only while it is on the screen or holds a window, and the bar shows exactly the desks that exist.</li><li>Green is the desk you are on, grey a desk with windows, red a window asking for attention.</li></ul>
+<ul><li>A desk is a whole screen with its own tree of windows; the screen draws one desk at a time and the rest keep running.</li><li><code>Super+number</code> goes to a desk; <code>Super+Shift+number</code> sends the focused window and leaves you where you are.</li><li>A desk exists only while it is on the screen or holds a window, and the bar shows exactly the desks that exist.</li><li>The accent colour marks the desk you are on, grey a desk with windows, red a window asking for attention.</li></ul>
 <h2 id="next">next</h2>
 <p>Next: the bar itself, read from top to bottom, and how each part of it stays up to date.</p><button class="finish" data-id="workspaces" data-after="tiling-windows"><kbd>enter</kbd>finish</button></article></main>
 <script src="../assets/app.js"></script>

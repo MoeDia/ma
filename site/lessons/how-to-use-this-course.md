@@ -48,7 +48,7 @@ Open the course from the keyboard. Super is the key with a logo on it, between `
 
 ```keys
 Super+D    the launcher opens: a small box with one empty line
-learn      one row shows under the line, in green: Learn
+learn      one row shows under the line, in colour: Learn
 Enter      Firefox opens the course: the day, and start
 Enter      today's lesson opens
 ```

@@ -10,7 +10,7 @@ needs: [six-keys]
 ## idea
 `Super+D` opens the launcher: a small box in the middle of the screen with one empty line. This lesson is about what stands behind that line. With no start button and no icons, the launcher has to know every program on the PC, also one installed tomorrow, and nobody keeps such a list by hand.
 
-The answer is a convention. Every program that is meant to be started from a menu comes with a small text file whose name ends in `.desktop`. Each time the launcher opens, it reads these files and collects the names. When you type, it keeps the names that match. `Enter` starts the green row by running the command from that row's file. `Down` and `Up` choose another row, and `Esc` closes the box and starts nothing.
+The answer is a convention. Every program that is meant to be started from a menu comes with a small text file whose name ends in `.desktop`. Each time the launcher opens, it reads these files and collects the names. When you type, it keeps the names that match. `Enter` starts the coloured row by running the command from that row's file. `Down` and `Up` choose another row, and `Esc` closes the box and starts nothing.
 
 ```term rofi
 the program that draws the launcher's box, and every other menu on this PC
@@ -41,12 +41,12 @@ Start a program by a word from the middle of its name:
 
 ```keys
 Super+D          the launcher opens: one empty line, no list
-file             one row shows, in green: Thunar File Manager
+file             one row shows, in colour: Thunar File Manager
 Enter            Thunar opens
 Super+Shift+Q    Thunar closes again
 ```
 
-In an earlier lesson `thun` found the same program by the start of its name. `file` finds it too, because a match may stand anywhere in the name. `Enter` did not start "file": it started the row that was green, by running the command in that row's desktop file.
+In an earlier lesson `thun` found the same program by the start of its name. `file` finds it too, because a match may stand anywhere in the name. `Enter` did not start "file": it started the row that was coloured, by running the command in that row's desktop file.
 
 Now the case that surprises. Look for the browser by what it is:
 
@@ -88,7 +88,7 @@ Each line is a word, an `=`, and a value. The launcher needs three of them. `Typ
  | Exec=learn                       |        |  Enter
  +----------------------------------+        v
  | ...                              |  runs the Exec line
- +----------------------------------+  of the green row
+ +----------------------------------+  of the coloured row
 ```
 
 The launcher looks in three folders, in this order: one in your home, `.local/share/applications`, then `/usr/local/share/applications`, then `/usr/share/applications`, where installed programs put theirs. When two folders hold a file with the same file name, the first one found wins.
@@ -113,7 +113,7 @@ looked up as a program.
 
 ```answer
 1. Four rows, the most the box shows. The other names are still
-   in the list: Down moves the green row through them.
+   in the list: Down moves the coloured row through them.
 
 2. One row: Timer. No other name holds the letters t and i side
    by side in that order. Esc closes the box and starts nothing.
@@ -162,14 +162,14 @@ a: `n:` followed by the note, then Enter. It is added to the end of the file not
 
 ## mistakes
 - Typing what a program does, such as `browser` or `music player`. Only names are matched, so no row shows. Type a piece of the name: `fox`, `mpv`.
-- Typing the whole name. Two or three letters are usually enough. Read the green row, then press `Enter`.
+- Typing the whole name. Two or three letters are usually enough. Read the coloured row, then press `Enter`.
 - Pressing `Enter` when no row shows. The line is then worked out as a sum, and a misspelt name turns into a strange number. Press `Backspace` to make it ordinary text again and correct it, or `Esc`.
 - Expecting the box to remember what you typed last time. Every opening starts empty.
 - Looking in the launcher for a command you have seen typed in a terminal. Most of those have no desktop file, so they are not listed.
 
 ## recap
 - The launcher reads the desktop files each time it opens: one small text file per program, with its name and its command.
-- Typing keeps the names that hold every word you typed; `Enter` runs the command of the green row.
+- Typing keeps the names that hold every word you typed; `Enter` runs the command of the coloured row.
 - Names are matched, not purposes: type a piece of the program's name.
 - A file in your home folder wins over the system's file of the same name, which is how entries are hidden or renamed.
 - With no match, `Enter` works out a sum; a line starting with `n:` becomes a note in `notes.md`.

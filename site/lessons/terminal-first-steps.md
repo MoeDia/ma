@@ -23,7 +23,7 @@ the program inside the terminal that reads each line you type and runs it; here 
 the text the shell prints when it is ready for your next line
 ```
 
-The prompt here is short: the name of the folder you are in, in green, then `$`. Your home folder shows as `~`. The `$` is green when the last command went well and red when it failed. You type after it and press `Enter`.
+The prompt here is short: the name of the folder you are in, in the accent colour taken from your wallpaper, then `$`. Your home folder shows as `~`. The `$` has the accent colour too when the last command went well, and is red when it failed. You type after it and press `Enter`.
 
 ```term command
 one line for the shell: the name of a program first, then the words it is given, with spaces between
@@ -138,7 +138,7 @@ The key that stops a program is the one that copies in other places. For step 4,
 
 3. bash: nothinghere: command not found
    bash answers, because it found no program of that name. The next
-   $ is red. After pwd it is green again: the colour tells only
+   $ is red. After pwd it has its colour back: the colour tells only
    about the last command.
 
 4. /home/you
@@ -156,8 +156,8 @@ a: foot is the terminal: it draws the text, scrolls, copies, and passes your key
 ```
 
 ```quiz
-q: The $ of the bash prompt on this PC is red. What does that tell you, and when does it turn green again?
-a: The command before it failed, or was stopped. The colour speaks only about the last command, so it is green again after the next command that goes well.
+q: The $ of the bash prompt on this PC is red. What does that tell you, and when does it change back?
+a: The command before it failed, or was stopped. The colour speaks only about the last command, so it takes the accent colour again after the next command that goes well.
 ```
 
 ```quiz
