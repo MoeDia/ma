@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+"""Downloads (Super+Shift+D): a pop-up that starts the link you copied and shows each download live.
+
+aria2 does the work, in up to eight parts at once, into ~/Downloads. It answers only this PC, and
+only with the key in its own settings file. It goes on while the pop-up is closed and stops with
+the pop-up once nothing is left to do; what was unfinished goes on at the next opening.
+  downloads            the pop-up's contents
+  downloads done GID   aria2's message that one has finished: a notice
+"""
+import contextlib
+import json
+import os
+import pathlib
+import re
+import secrets
+import select
+import shutil
+import signal
+import subprocess
+import sys
+import termios
+import time
+import tty
+import unicodedata
+import urllib.request
+
+HOME = pathlib.Path.home()
+STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
+KEEP = STATE / "downloads"             # the unfinished ones, and the last link started
+RUN = pathlib.Path(os.environ["XDG_RUNTIME_DIR"]) / "downloads"
+OURS = f"^aria2c --conf-path={RUN}/conf$"
+PORT = 6801
+LINK = re.compile(r"(https?|ftp)://\S+")
+WHAT = ["gid", "status", "totalLength", "completedLength", "downloadSpeed", "files", "errorMessage"]
+QUIET = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+
+
+def folder() -> pathlib.Path:
+    out = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip()
+    return pathlib.Path(out or HOME / "Downloads")
+
+
+def ask(method: str, *params):
+    """One question to aria2; None when it does not answer or says no."""
+    try:
+        key = (RUN / "key").read_text()
+        body = json.dumps({"jsonrpc": "2.0", "id": "1", "method": f"aria2.{method}", "params": [f"token:{key}", *params]})
+        with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/jsonrpc", body.encode(), timeout=3) as r:
+            return json.load(r)["result"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def start() -> None:
+    KEEP.mkdir(parents=True, exist_ok=True)
+    RUN.mkdir(mode=0o700, exist_ok=True)
+    for _ in range(100):                       # one that is just ending writes its list first
+        if ask("getVersion"):
+            return
+        if subprocess.run(["pgrep", "-f", OURS], **QUIET).returncode:
+            break
+        time.sleep(0.05)
+    (KEEP / "unfinished").touch()
+    key = secrets.token_hex(16)
+    settings = {
+        "dir": folder(), "enable-rpc": "true", "rpc-listen-port": PORT, "rpc-secret": key,
+        "input-file": KEEP / "unfinished", "save-session": KEEP / "unfinished", "save-session-interval": 10,
+        "continue": "true", "split": 8, "max-connection-per-server": 8, "min-split-size": "4M",
+        "file-allocation": "none", "user-agent": "Mozilla/5.0", "on-download-complete": RUN / "done", "quiet": "true",
+    }
+    desk = re.search(r"\.(\d+)\.sock$", os.environ.get("SWAYSOCK", ""))
+    if desk:                                   # it ends with the desktop, and saves first
+        settings["stop-with-process"] = desk[1]
+    for name, text, mode in (("key", key, 0o600), ("conf", "".join(f"{k}={v}\n" for k, v in settings.items()), 0o600),
+                             ("done", f'#!/bin/sh\nexec "{HOME}/.local/bin/downloads" done "$1"\n', 0o700)):
+        (RUN / name).unlink(missing_ok=True)
+        with open(os.open(RUN / name, os.O_WRONLY | os.O_CREAT, mode), "w") as f:
+            f.write(text)
+    subprocess.Popen(["aria2c", f"--conf-path={RUN}/conf"], start_new_session=True, stdin=subprocess.DEVNULL, **QUIET)
+    for _ in range(40):
+        if ask("getVersion"):
+            return
+        time.sleep(0.05)
+
+
+def every() -> list[dict]:
+    return [d for m in (("tellActive", WHAT), ("tellWaiting", 0, 99, WHAT), ("tellStopped", 0, 99, WHAT))
+            for d in ask(*m) or [] if d["status"] != "removed"]
+
+
+def links(d: dict) -> set[str]:
+    return {u["uri"] for f in d["files"] for u in f["uris"]}
+
+
+def add(again: bool) -> str:
+    """Start each copied link; one that was started before only when asked again."""
+    text = subprocess.run(["wl-paste", "-n", "-t", "text/plain"], capture_output=True, text=True, errors="replace").stdout
+    found = [w for w in text.split() if LINK.fullmatch(w)]
+    if not found or len(found) != len(text.split()):
+        return "no link copied" if again else ""
+    last = KEEP / "last"
+    if not again and last.exists() and last.read_text() == " ".join(found):
+        return ""
+    here = set().union(*map(links, every()))
+    new = [u for u in found if u not in here]
+    for uri in new:
+        ask("addUri", [uri])
+    last.write_text(" ".join(found))
+    return "" if new else "already in the list"
+
+
+def name(d: dict) -> str:
+    f = d["files"][0] if d["files"] else {"path": "", "uris": []}
+    if f["path"]:
+        return os.path.basename(f["path"])
+    return f["uris"][0]["uri"].split("?")[0].rstrip("/").split("/")[-1] if f["uris"] else "?"
+
+
+def size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1000 or unit == "GB":
+            return f"{n:.0f} {unit}" if n >= 10 or unit == "B" else f"{n:.1f} {unit}"
+        n /= 1000
+    return ""
+
+
+def span(s: int) -> str:
+    return f"{s // 3600}h{s // 60 % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+def fit(text: str, width: int) -> str:
+    """The text in exactly this many columns; control letters never reach the terminal."""
+    out, used = "", 0
+    for c in text:
+        kind = unicodedata.category(c)
+        if kind.startswith("C"):
+            continue
+        w = 0 if kind in ("Mn", "Me") else 2 if unicodedata.east_asian_width(c) in "WF" else 1
+        if used + w > width:
+            out = out[:-1] + "…"
+            break
+        out, used = out + c, used + w
+    return out + " " * (width - used)
+
+
+def state(d: dict) -> str:
+    total, have, speed = (int(d[k]) for k in ("totalLength", "completedLength", "downloadSpeed"))
+    if d["status"] == "complete":
+        return f"done   {size(total)}"
+    if d["status"] == "error":
+        return "failed   " + (d.get("errorMessage") or "")
+    if not total and d["files"] and os.path.isfile(d["files"][0]["path"]):      # paused since last time
+        have = os.stat(d["files"][0]["path"]).st_blocks * 512
+    so_far = f"{size(have)} of {size(total)}" if total else size(have)
+    if d["status"] != "active":
+        return ("paused   " if d["status"] == "paused" else "waiting   ") + so_far
+    left = f"   {span((total - have) // speed)} left" if total and speed else ""
+    return f"{so_far}   {size(speed)}/s{left}"
+
+
+def paint(rows: list[dict], at: int, note: str, accent: str) -> None:
+    columns, lines = shutil.get_terminal_size()
+    ink, grey, dark, red = ("\033[38;2;%d;%d;%dm" % c for c in ((204,) * 3, (143,) * 3, (74,) * 3, (245, 142, 132)))
+    width, room = columns - 4, max(1, (lines - 4) // 3)
+    first = max(0, min(at - room // 2, len(rows) - room))
+    out = [""]
+    for i, d in enumerate(rows[first:first + room], first):
+        total, have = int(d["totalLength"]), int(d["completedLength"])
+        part = 1 if d["status"] == "complete" else have / total if total else 0
+        full = int((width - 6) * part)
+        out += [f"  {accent if i == at else ink}{fit(name(d), width)}",
+                f"  {red if d['status'] == 'error' else grey}{fit(state(d), width)}",
+                f"  {accent if d['status'] == 'active' else grey}{'━' * full}{dark}{'━' * (width - 6 - full)}{grey}{f'{part:6.0%}' if total else ' ' * 6}"]
+    if not rows:
+        out += ["", f"{grey}{'Copy a link, then press A'.center(columns)}"]
+    out += [""] * (lines - 2 - len(out))
+    out.append(f"{grey}{(note or 'Enter pause, go on, open   F folder   D remove   A add the copied link   Esc close').center(columns)[:columns]}")
+    sys.stdout.write("\033[H" + "\r\n".join(line + "\033[0m\033[K" for line in out) + "\033[J")
+    sys.stdout.flush()
+
+
+def launch(path) -> None:
+    subprocess.Popen(["xdg-open", str(path)], start_new_session=True, stdin=subprocess.DEVNULL, **QUIET)
+
+
+def settle(gid: str, wanted: str) -> None:
+    """Wait, three seconds at most, until aria2 has let a download go."""
+    for _ in range(60):
+        if (ask("tellStatus", gid, ["status"]) or {}).get("status") in (None, wanted):
+            return
+        time.sleep(0.05)
+
+
+def pause(d: dict) -> None:
+    ask("forcePause", d["gid"])
+    settle(d["gid"], "paused")
+    if d["files"][0]["path"]:                  # aria2's own list would lose the file's name
+        ask("changeOption", d["gid"], {"out": name(d)})
+
+
+def remove(d: dict) -> None:
+    """Out of the list. What is half done goes from the disk too; a finished file stays."""
+    if d["status"] in ("complete", "error"):
+        ask("removeDownloadResult", d["gid"])
+    else:
+        ask("forceRemove", d["gid"])
+        settle(d["gid"], "removed")            # aria2 writes its note once more before that
+    if d["status"] == "complete":
+        return
+    for path in (pathlib.Path(f["path"]) for f in d["files"] if f["path"]):
+        half = path.with_name(path.name + ".aria2")
+        if half.exists():                      # only aria2's own unfinished file has this beside it
+            path.unlink(missing_ok=True)
+            half.unlink()
+
+
+def act(key: str, d: dict) -> bool:
+    """A key on a row; True when the pop-up should close."""
+    status, gid = d["status"], d["gid"]
+    if key == "d":
+        remove(d)
+    elif key == "f":
+        launch(os.path.dirname(d["files"][0]["path"]) or folder())
+        return True
+    elif status == "complete":
+        launch(d["files"][0]["path"])
+        return True
+    elif status == "paused":
+        ask("unpause", gid)
+    elif status == "error":
+        ask("removeDownloadResult", gid)
+        ask("addUri", list(links(d)))
+    else:
+        pause(d)
+    return False
+
+
+def closed(*_) -> None:
+    """The close key: the signal comes twice, and the second must not break into the tidying."""
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    sys.exit(0)
+
+
+def popup() -> int:
+    chosen = STATE / "accent"
+    hexa = chosen.read_text().strip() if chosen.exists() else "62b086"
+    accent = "\033[38;2;%d;%d;%dm" % tuple(bytes.fromhex(hexa))
+    start()
+    if not ask("getVersion"):
+        print("aria2 does not start")
+        time.sleep(3)
+        return 1
+    note, until, at = add(False), time.time() + 3, 0
+    signal.signal(signal.SIGHUP, closed)
+    before = termios.tcgetattr(0)
+    sys.stdout.write("\033[?1049h\033[?25l")
+    try:
+        tty.setcbreak(0)
+        while True:
+            rows = every()
+            at = max(0, min(at, len(rows) - 1))
+            paint(rows, at, note if time.time() < until else "", accent)
+            if not select.select([0], [], [], 0.5)[0]:
+                continue
+            key = os.read(0, 16).decode(errors="ignore")
+            if key in ("\033", "q", ""):
+                break
+            if key in ("\033[A", "\033OA", "k"):
+                at -= 1
+            elif key in ("\033[B", "\033OB", "j"):
+                at += 1
+            elif key in ("a", "A"):
+                note, until = add(True), time.time() + 3
+            elif rows and key.lower() in ("\n", "\r", "d", "f") and act(key.lower(), rows[at]):
+                break
+    finally:
+        if not any(d["status"] in ("active", "waiting") for d in every()):
+            subprocess.run(["pkill", "-INT", "-f", OURS], **QUIET)      # it keeps the paused and failed ones
+        with contextlib.suppress(OSError, termios.error):      # the close key took the window away
+            termios.tcsetattr(0, termios.TCSANOW, before)
+            sys.stdout.write("\033[?25h\033[?1049l")
+            sys.stdout.flush()
+    return 0
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["done"]:
+        d = ask("tellStatus", sys.argv[2], WHAT)
+        if d:
+            subprocess.run(["notify-send", "downloaded", name(d)])
+        return 0
+    return popup()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

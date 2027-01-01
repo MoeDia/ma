@@ -46,7 +46,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **Files on the PC:** plain files. `rootfs/` is copied to `/`, `home/` into the user's home; the installer keeps nothing else.
 
 ## Desktop
-- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Only the workspaces in use show on the bar; games open on 3. A new window splits the one in focus along its longer side (autotiling, Void's package), so the first keeps its half at full height and the rest share the other, never a row of thin columns (owner, 1 Jan 2027).
+- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Only the workspaces in use show on the bar; games open on 3. A new window splits the one in focus along its longer side (autotiling, Void's package), so the first keeps its half at full height and the rest share the other, never a row of thin columns; Super+Shift+H J K L exchanges a window with its neighbour in one press (the `swap` script) (owner, 1 Jan 2027).
 - **Keyboard layouts:** US and Arabic, Alt+Shift.
 - **Apps:**
 
@@ -68,6 +68,7 @@ What the system is and why, as it stands, with the design's measurements.
 | Screenshots / recording | grim + slurp + satty / wf-recorder |
 | Clipboard | cliphist, in rofi with thumbnails: arrows only, no typing field; Enter copies, D forgets, Shift+D forgets all (owner, 21 Dec 2026) |
 | Network / Bluetooth | dhcpcd / bluetui |
+| Downloads | aria2 with the `downloads` script's live pop-up (owner, 1 Jan 2027): copy a link, Super+Shift+D starts it, in up to eight parts, into ~/Downloads; Enter pauses, goes on or opens, F folder, D removes (the half-finished file too, a finished one stays), A adds the copied link. It goes on with the pop-up closed, answers only this PC behind a random key, and ends with the desktop. No Firefox extension: Firefox keeps its own downloads, and links that need a login may fail |
 | Torrents | Transmission (GTK), stock, in the desktop's look: magnet in (Ctrl+U), files ticked when added, Open Folder, Copy Magnet Link; no script (owner, 21 Dec 2026) |
 | Phone and PC files | LocalSend (owner, 19 Dec 2026) |
 | Office | LibreOffice Writer, Calc and Impress only (owner, 19 Dec 2026) + zathura |
@@ -79,7 +80,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **Clock:** 12-hour with seconds; the date as a short weekday and dd/mm (`Wed 16/12 9:41:07 PM`).
 - **Folders:** standard names. Screenshots go to `~/Pictures/Screenshots`, recordings to `~/Videos/Recordings`; both are also copied to the clipboard.
 - **Idle:** the screen never locks or blanks on its own.
-- **Not wanted:** night light, do-not-disturb, chat apps, weather, quick settings, a downloads tracker, a notes app (the launcher's `n:` notes are enough), a theme switch.
+- **Not wanted:** night light, do-not-disturb, chat apps, weather, quick settings, a notes app (the launcher's `n:` notes are enough), a theme switch.
 
 ## Features (small scripts)
 - **Media:** one mpv window reused; music and any MPRIS player controlled from the keys; no sign in the bar (owner, 19 Dec 2026). A YouTube video left paused on a page you have gone away from stays paused.
@@ -92,7 +93,7 @@ What the system is and why, as it stands, with the design's measurements.
   - Monitor on: every light steady Void green `#478061`, sent to the LEDs as 12, 64, 10, which the owner picked by eye on the real lights (19 Dec 2026); the cooler display shows the CPU temperature.
   - Monitor off or asleep: all of it off at the same moment. No transitions, no cycling.
   - Locked: the monitor turns off after 8 s without a key or the mouse, every time; a key wakes it and the lights with it (owner, 19 Dec 2026). A wrong password is refused at once, and there is no limit on tries. The cooler display takes 3 s to go dark, so it is told 3 s early, and Sleep in the power menu waits 3 s.
-- **Wallpapers (owner, 18 Dec 2026):** 94 dark, apocalyptic old-master works (public domain or CC0), cut to 1920 × 1080, kept in the repo (`home/Pictures/Wallpapers`, named after their titles, no metadata) and installed into `~/Pictures/Wallpapers`; the PC never downloads them. The picker keeps only thumbnails, and a deleted picture leaves nothing behind. The picker opens at the picture in use and shows its title and painter on top, from `~/.local/share/wallpapers.tsv`; it has no search (owner, 19 Dec 2026). Nothing names a source.
+- **Wallpapers (owner, 18 Dec 2026; 69 melancholy ones added 1 Jan 2027, "like the clown dressed in red"):** 163 dark paintings (public domain or CC0): apocalyptic old masters, and solitary, sad or haunting figures and landscapes, cut to 1920 × 1080, kept in the repo (`home/Pictures/Wallpapers`, named after their titles, no metadata) and installed into `~/Pictures/Wallpapers`; the PC never downloads them. The picker keeps only thumbnails, and a deleted picture leaves nothing behind. The picker opens at the picture in use and shows its title and painter on top, from `~/.local/share/wallpapers.tsv`; it has no search (owner, 19 Dec 2026). Nothing names a source.
 
 ## Keys (Super, plus Sway's defaults)
 - **Apps:** Super+D programs and sums, Super+V clipboard, Super+/ key help.
@@ -109,7 +110,7 @@ What the system is and why, as it stands, with the design's measurements.
 ## Look
 - **Dark only, Void's colours.** From Void's handbook theme (`void-docs/src/theme/css/variables.css`) and Void's deep green `#295340`:
   - ground pitch black `#000000` (owner, 17 Dec 2026), text `#cccccc` (13.1 : 1), muted `#8f8f8f` (6.5 : 1), faint `#727272` (4.4 : 1), only for marks that are not words: every label and number is in the muted grey (owner, 31 Dec 2026);
-  - accent, meaning "here": Void's dark-mode green `#62b086` (8.1 : 1);
+  - accent, meaning "here": taken from the wallpaper (owner, 1 Jan 2027): its strongest hue, as light as Void's dark-mode green `#62b086` (7.4 to 8.1 : 1 on black over the 94 paintings); without a picture, or in a grey one, that green. It colours the whole desktop (frames, rail, menus, notices, lock, terminal, editor, GTK programs, Firefox's own frame); where this file says Void green for "here", it means this accent. Running programs take it when next opened; frames, rail and menus at once. Stays green: what means "good" (added lines, passed tests), the learning site, the boot menu. The `accent` script does it;
   - Void's logo greens (`#478061`, `#295340`): only Void's logo and the PC's lights.
 - **One accent means "here":** the focused window, the active workspace, the text cursor, and the chosen item in any list or menu. Folders are grey (owner, 17 Dec 2026). Also green: a worked-out answer in the launcher and a notice's progress bar (owner, 21 Dec 2026).
 - **Red means live or wrong:** recording, critical notices (owner, 17 Dec 2026), typos, a failed command.

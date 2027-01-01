@@ -3,6 +3,8 @@
 ; windows 8 px to its right. Three groups, each centred across it: the desks at the top and the
 ; date and the layout at the foot, each 12 px inside the frame, and the time in the very middle,
 ; its own middle on the screen's (y 540). Nothing else: the rest is black.
+; the accent script sets it from the wallpaper
+(defvar accent "#62b086")
 (deflisten desks :initial '{"mode":"","desks":[]}' "~/.local/bin/desks")
 (deflisten clock :initial '{"h":"","m":"","s":"","p":"","down":"","up":""}' "~/.local/bin/clock")
 (deflisten drive :initial '{"text":""}' "~/.local/bin/drives status")
@@ -12,7 +14,7 @@
 (defwidget link [class do text]
   (eventbox :class "link ${class}" :onclick "${do} &" (label :justify "center" :text text)))
 (defwidget face []
-  (box :class "rail" (overlay
+  (box :class "rail" :style "color: ${accent}" (overlay
     (box)   ; the overlay takes its size from this one: the whole tile
     (box :class "top" :orientation "v" :valign "start" :space-evenly false
       (label :class "name" :text "DESK")
@@ -71,7 +73,7 @@
   :stacking "overlay"
   :exclusive false
   :focusable false
-  (box :class "calendar" :orientation "v" :space-evenly false
+  (box :class "calendar" :style "color: ${accent}" :orientation "v" :space-evenly false
     (box :class "head" :space-evenly false
       (press :class "step" :width 36 :do -1 :text "<")
       (press :class "name" :width 72 :do "today" :text {month.name ?: ""})
@@ -95,7 +97,7 @@
   :stacking "overlay"
   :exclusive false
   :focusable false
-  (box :class "drives" :orientation "v" :space-evenly false :spacing 16
+  (box :class "drives" :style "color: ${accent}" :orientation "v" :space-evenly false :spacing 16
     (for drive in drives
       (box :orientation "v" :space-evenly false
         (label :class "name" :halign "start" :limit-width 30 :text {drive.name})

@@ -7,14 +7,17 @@ HISTFILESIZE=50000
 HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend checkwinsize autocd cdspell
 PROMPT_COMMAND='history -a'
+# the prompt is in the accent colour (the accent script changes it here)
+_accent=62b086
+printf -v _ink '\e[38;2;%d;%d;%dm' "0x${_accent:0:2}" "0x${_accent:2:2}" "0x${_accent:4:2}"
 
 _prompt() {
     local s=$? dir=${PWD/#$HOME/\~} branch
     dir=${dir##*/}; [ -z "$dir" ] && dir=/
     branch=$(git symbolic-ref --short HEAD 2>/dev/null)
-    local mark='\[\e[32m\]$'
+    local mark="\[$_ink\]\$"
     [ "$s" -ne 0 ] && mark='\[\e[31m\]$'
-    PS1="\[\e[32m\]${dir}\[\e[0m\]${branch:+ \[\e[38;2;143;143;143m\]$branch} ${mark}\[\e[0m\] "
+    PS1="\[$_ink\]${dir}\[\e[0m\]${branch:+ \[\e[38;2;143;143;143m\]$branch} ${mark}\[\e[0m\] "
 }
 PROMPT_COMMAND="_prompt; $PROMPT_COMMAND"
 

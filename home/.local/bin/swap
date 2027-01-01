@@ -1,0 +1,9 @@
+#!/bin/sh
+# swap left|right|up|down: the window in focus changes places with its neighbour on that side and
+# keeps the focus; at the edge nothing happens. A floating window moves that way instead.
+# (Sway's own move pulls a window out of its tile, which takes two presses or does nothing once
+# every new window splits another.)
+set -eu
+side=${1:?left|right|up|down}
+if swaymsg "[con_id=__focused__ floating] move $side" >/dev/null 2>&1; then exit 0; fi
+swaymsg -q "focus_wrapping no; mark --add _swap; focus $side; swap container with mark _swap; [con_mark=_swap] focus; unmark _swap; focus_wrapping yes" 2>/dev/null || true

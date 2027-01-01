@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""The desktop's one accent colour, taken from the wallpaper.
+
+  accent PICTURE   the picture's strongest hue, as light as Void's green, so words in it stay
+                   readable on black; without a picture, or in a grey one, Void's green
+
+The settings files carry the colour itself. This changes it in each of them, then in what is
+running: window frames, the rail and the level pop-ups at once, notices from the next one on;
+terminals, GTK programs, the editor and Firefox when they next start. Green that means "good"
+(added lines, a passed test, the drawing colours) stays green. The colour in use is kept in
+~/.local/state/accent, for the scripts that draw with it.
+"""
+import math
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+GREEN = "62b086"
+HOME = pathlib.Path.home()
+CONFIG = HOME / ".config"
+STATE = pathlib.Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "accent"
+CHROME = pathlib.Path("/usr/local/share/firefox/userChrome.css")
+FILES = [CONFIG / f for f in (
+    "sway/config", "rofi/base.rasi", "fnott/fnott.ini", "foot/foot.ini", "gtklock/style.css",
+    "gtk-3.0/gtk.css", "gtk-4.0/gtk.css", "btop/themes/void.theme", "lazygit/config.yml",
+    "rmpc/themes/void.ron", "nvim/colors/void.lua")] + [HOME / ".bashrc"]
+GOOD = re.compile(r"^(regular2=|  red = )")    # the terminal's green, the editor's green
+LIGHT, LEAST, MOST = 0.70, 0.075, 0.125         # of the accent, in OKLCH; Void's green is 0.69, 0.10
+
+
+def oklab(r: float, g: float, b: float) -> tuple[float, float, float]:
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (r, g, b))
+    l = math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    m = math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    s = math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
+
+
+def rgb(light: float, chroma: float, hue: float) -> list[float]:
+    a, b = chroma * math.cos(hue), chroma * math.sin(hue)
+    l = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (light - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    linear = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+              -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+              -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    return [12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055 for c in linear]
+
+
+def strongest(picture: str) -> str:
+    """The hue that colours the picture most; strong colour counts for more than much of it."""
+    raw = subprocess.run(["magick", "-define", "jpeg:size=192x108", picture, "-resize", "96x54!", "-depth", "8", "rgb:-"],
+                         capture_output=True).stdout
+    bins, pull = [0.0] * 36, [0.0] * 36
+    for i in range(0, len(raw) - 2, 3):
+        light, a, b = oklab(*(c / 255 for c in raw[i:i + 3]))
+        chroma = math.hypot(a, b)
+        if chroma > 0.02:
+            k = int(math.degrees(math.atan2(b, a)) % 360 // 10) % 36
+            pure = chroma / max(light, 0.3)    # a dark blue is as blue as a light one
+            weight = pure ** 2 * (0.35 if 5 <= k <= 10 else 1)    # old varnish browns everything
+            bins[k] += weight
+            pull[k] += weight * pure * LIGHT
+    near = [bins[k - 1] + 2 * bins[k] + bins[(k + 1) % 36] for k in range(36)]
+    top = max(range(36), key=near.__getitem__)
+    if not bins[top]:
+        return GREEN
+    sides = [(top + d, bins[(top + d) % 36]) for d in (-1, 0, 1)]
+    hue = math.radians(10 * sum(k * w for k, w in sides) / sum(w for _, w in sides) + 5)
+    chroma = min(MOST, max(LEAST, pull[top] / bins[top]))
+    while any(not 0 <= c <= 1 for c in rgb(LIGHT, chroma, hue)):
+        chroma -= 0.002                        # the screen cannot show it that strong
+    return "".join(f"{round(c * 255):02x}" for c in rgb(LIGHT, chroma, hue))
+
+
+def put(path: pathlib.Path, text: str) -> None:
+    new = path.with_name(path.name + ".new")
+    new.write_text(text)
+    if path.exists() and not path.is_symlink():
+        new.chmod(path.stat().st_mode & 0o777)
+    new.replace(path)
+
+
+def main() -> int:
+    picture = sys.argv[1] if len(sys.argv) > 1 else ""
+    colour = strongest(picture) if os.path.isfile(picture) else GREEN
+    was = STATE.read_text().strip() if STATE.exists() else GREEN
+    quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    changed = was != colour
+    if changed:                                # what is on the screen first, in one step
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        put(STATE, colour + "\n")
+        shown = [subprocess.Popen(c, **quiet) for c in (
+            ["swaymsg", "-q", f"client.focused #{colour} #000000 #cccccc #{colour} #{colour}"],
+            ["eww", "--no-daemonize", "update", f"accent=#{colour}"])]
+        for program in shown:
+            program.wait()
+    old = re.compile(f"{GREEN}|{re.escape(was)}", re.I)
+    for path in FILES:
+        if not path.exists():
+            continue
+        text = path.read_text()
+        new = "".join(line if GOOD.match(line) else old.sub(colour, line) for line in text.splitlines(True))
+        if new != text:
+            put(path, new)
+    # Firefox reads its own copy in each profile (147 and later may keep them under ~/.config)
+    for profile in [*HOME.glob(".mozilla/firefox/*/"), *CONFIG.glob("mozilla/firefox/*/")]:
+        if (profile / "compatibility.ini").exists():
+            (profile / "chrome").mkdir(exist_ok=True)
+            css, text = profile / "chrome/userChrome.css", old.sub(colour, CHROME.read_text())
+            if css.is_symlink() or not css.exists() or css.read_text() != text:
+                put(css, text)
+    if changed:
+        subprocess.run(["pkill", "-x", "fnott"], **quiet)      # the next notice starts it again
+        subprocess.run([HOME / ".local/bin/render-levels"], **quiet)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

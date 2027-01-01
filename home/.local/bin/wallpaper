@@ -13,7 +13,8 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
 list=${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers.tsv
 mkdir -p "$src" "$thumbs" "${state%/*}"
 
-background() {   # the picture $1, or black without one
+background() {   # the picture $1, or black without one; the accent colour follows it
+    "$HOME/.local/bin/accent" "$1" &
     old=$(pgrep -x swaybg || true)
     if [ -n "$1" ]; then swaybg -m fill -i "$1"; else swaybg -c '#000000'; fi >/dev/null 2>&1 &
     # the old picture stays until the new one is drawn over it, so the screen never flashes black

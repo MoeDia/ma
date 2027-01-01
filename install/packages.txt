@@ -101,6 +101,7 @@ Thunar
 tumbler
 gvfs
 transmission-gtk
+aria2
 # only the word processor, spreadsheet and slides, with their GTK look
 libreoffice-writer
 libreoffice-calc

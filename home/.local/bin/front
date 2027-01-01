@@ -11,7 +11,8 @@ run=${XDG_RUNTIME_DIR:?}/front
 
 #                              border  background text    indicator child_border, as in Sway's config
 behind() { swaymsg -q 'client.focused #333333 #000000 #8f8f8f #333333 #333333'; }
-active() { swaymsg -q 'client.focused #62b086 #000000 #cccccc #62b086 #62b086'; }
+accent=#$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/accent" 2>/dev/null || echo 62b086)   # the accent script's
+active() { swaymsg -q "client.focused $accent #000000 #cccccc $accent $accent"; }
 close_menu() { pkill -x rofi; }   # every rofi is a menu of this script
 open_panel() { eww active-windows </dev/null | sed -nE 's/^(calendar|drives):.*/\1/p'; }
 close_panel() {

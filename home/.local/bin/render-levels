@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the volume and brightness pop-ups in 5 % steps.
 
-Each pop-up: its icon, a 2 px line filled in green to the level (dim grey while muted) and the
+Each pop-up: its icon, a 2 px line filled in the accent to the level (dim grey while muted) and the
 level as "40%" in ink, right-aligned 20 px from the frame.
 Pop-ups (240 x 48): square frame, 20 px icon slot at x 20, 2 px line x 56–175 on row 23.5, the level ending at x 220.
 Icons: ~/.local/share/levels/*.svg. Output: ~/.cache/levels/*.png, via rsvg-convert.
@@ -11,8 +11,10 @@ import pathlib
 import subprocess
 import sys
 
-INK, FAINT, STRONG, GROUND, ACCENT = "#cccccc", "#727272", "#4a4a4a", "#000000", "#62b086"
+INK, FAINT, STRONG, GROUND = "#cccccc", "#727272", "#4a4a4a", "#000000"
 HOME = pathlib.Path.home()
+CHOSEN = pathlib.Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "accent"   # the accent script's
+ACCENT = "#" + (CHOSEN.read_text().strip() if CHOSEN.exists() else "62b086")
 ICONS = pathlib.Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "levels"
 OUT = pathlib.Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "levels"
 

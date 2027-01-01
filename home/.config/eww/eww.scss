@@ -1,52 +1,56 @@
 // The level picture carries its own frame: windows themselves draw nothing.
 * { all: unset; }
+// The accent comes live from eww.yuck's variable: it is the colour of each frame, and every
+// accented word inherits it, so a new wallpaper's accent needs no reload.
 window { background-color: transparent; }
 
 .calendar {
     background-color: #000000;
-    border: 1px solid #62b086;
+    border: 1px solid;
     padding: 8px 16px;
     font-family: "IBM Plex Mono";
     font-size: 13px;
-    color: #cccccc;
 }
-.calendar .step { color: #8f8f8f; }
-.calendar .step:hover, .calendar .name:hover { color: #62b086; }
+.calendar label { color: #cccccc; }
+.calendar .step label { color: #8f8f8f; }
+.calendar .step:hover label, .calendar .name:hover label { color: inherit; }
 .calendar label { min-height: 26px; }
 .calendar .head label { min-height: 32px; }
-.calendar .names { color: #8f8f8f; }
-.calendar .out { color: #4a4a4a; }      // days of the months either side
-.calendar .today { color: #62b086; font-weight: 600; }
+.calendar .names label { color: #8f8f8f; }
+.calendar label.out { color: #4a4a4a; }      // days of the months either side
+.calendar label.today { color: inherit; font-weight: 600; }
 
 .drives {
     background-color: #000000;
-    border: 1px solid #62b086;
+    border: 1px solid;
     padding: 16px;
     font-family: "IBM Plex Mono";
     font-size: 13px;
-    color: #cccccc;
 }
-.drives .room { color: #8f8f8f; margin-top: 4px; }
+.drives label { color: #cccccc; }
+.drives label.room { color: #8f8f8f; margin-top: 4px; }
 .drives .buttons { margin-top: 12px; }
 .drives button { border: 1px solid #4a4a4a; min-height: 30px; }
-.drives button:hover { border-color: #62b086; color: #62b086; }
-.drives button:disabled { color: #727272; }
+.drives button:hover { border-color: currentColor; }
+.drives button:hover label { color: inherit; }
+.drives button:disabled label { color: #727272; }
 
 // The rail: a framed tile, all on black, in one font and three sizes: 17 px for the hour, the
 // minutes and the day, 13 for the desks, 11 for the rest. One grey for words. The words stand
 // 12 px inside the frame.
-.rail { border: 1px solid #62b086; background-color: #000000; font-family: "Iosevka Term"; font-size: 11px; font-weight: 500; color: #8f8f8f; }
+.rail { border: 1px solid; background-color: #000000; font-family: "Iosevka Term"; font-size: 11px; font-weight: 500; }
+.rail label { color: #8f8f8f; }
 .now { margin-top: 491px; }           // the time is 80 px tall: its middle 531 px inside the frame
 .top .name { margin-top: 9px; margin-bottom: 4px; }
 .desk label { min-height: 20px; font-size: 13px; }
-.desk.focused label { color: #62b086; font-weight: 600; }
+.desk.focused label { color: inherit; font-weight: 600; }
 .desk.urgent label { color: #f58e84; }
-.mode { color: #62b086; margin-top: 16px; }
-.recording { color: #f58e84; }
+.rail .mode { color: inherit; margin-top: 16px; }
+.rail .recording { color: #f58e84; }
 .recording, .drive label { margin-bottom: 16px; }
-.big, .now .h, .now .m { font-size: 17px; font-weight: 600; color: #ffffff; }
+.foot .big, .now .h, .now .m { font-size: 17px; font-weight: 600; color: #ffffff; }
 .now .h { padding-top: 3px; }
-.now .m { color: #62b086; margin-top: -1px; }      // the four lines 8 px apart
+.now .m { color: inherit; margin-top: -1px; }      // the four lines 8 px apart
 .now .p { padding-bottom: 3px; margin-top: 1px; }
 .more { margin-top: 6px; }            // a timer and the stopwatch: 16 px under the time, 8 px apart
 .more label { min-height: 16px; }
@@ -56,5 +60,5 @@ window { background-color: transparent; }
 .layout.ar .key { font-family: "IBM Plex Sans Arabic"; font-size: 9px; padding: 0 3px 2px 3px; }
 // one sign alone is an odd width in an even space: 1 px puts its middle on the rail's
 .desk.one label, .now .h.one { padding-left: 1px; }
-.link:hover label { color: #62b086; }
-.link.layout:hover .key { border-color: #62b086; }
+.link:hover label { color: inherit; }
+.link.layout:hover .key { border-color: currentColor; }

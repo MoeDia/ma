@@ -23,12 +23,6 @@ start udiskie --no-tray --no-notify   # the bar and the drives script tell you w
 # the rail, the level pop-up, the calendar and the drives
 stop eww
 eww daemon >/dev/null 2>&1 || true
+read -r accent 2>/dev/null < "${XDG_STATE_HOME:-$HOME/.local/state}/accent" && eww update "accent=#$accent" || true
 start rail
 wallpaper restore
-
-# Firefox's square corners: each profile reads chrome/userChrome.css (Firefox 147+ may keep
-# profiles under ~/.config/mozilla instead of ~/.mozilla)
-for p in "$HOME"/.mozilla/firefox/*/ "${XDG_CONFIG_HOME:-$HOME/.config}"/mozilla/firefox/*/; do
-    [ -f "$p/compatibility.ini" ] || continue
-    mkdir -p "$p/chrome" && ln -sf /usr/local/share/firefox/userChrome.css "$p/chrome/userChrome.css"
-done
