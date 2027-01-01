@@ -14,17 +14,17 @@ There is no switch that does it. The look is a few values, written again into ea
 ```keys
 #000000    the ground: pitch black
 #cccccc    text: light grey
-#62b086    green, which means "here"
+#62b086    the accent, which means "here"; green until a picture gives its own
 #f58e84    red, which means live or wrong
 ```
 
-Green marks the focused window, the desk you are on, the chosen row in a menu. Red marks a recording, a critical notice, a failed command. The desktop is dark only: there is no light mode.
+The accent marks the focused window, the desk you are on, the chosen row in a menu. Red marks a recording, a critical notice, a failed command. The desktop is dark only: there is no light mode.
 
 ```term GTK
 the toolkit most desktop apps here are built with, such as the file manager; it draws their buttons, lists and text
 ```
 
-The fonts are part of the look: IBM Plex in windows, menus and notices, Iosevka on the bar, Fira Mono in the terminal, and IBM Plex Sans Arabic for Arabic. The pointer is white, 24 pixels. Each app keeps its own icon; folders are grey, since green is kept for "here".
+The fonts are part of the look: IBM Plex in windows, menus and notices, Iosevka on the bar, Fira Mono in the terminal, and IBM Plex Sans Arabic for Arabic. The pointer is white, 24 pixels. Each app keeps its own icon; folders are grey, since the accent is kept for "here".
 
 Behind everything is the wallpaper.
 
@@ -34,7 +34,7 @@ the picture behind your windows
 
 `Super+Shift+W`, "Wallpapers" in the launcher, or the command `wallpaper` opens a menu of small pictures, four across, starting at the one in use, with its title and painter on top. Choose with the arrows and press `Enter`. The picture is set at once, remembered, and set again at every login. The lock screen shows it too.
 
-The menu shows every `.jpg`, `.png` or `.webp` in `~/Pictures/Wallpapers`. 94 dark old paintings come with this PC, already cut to the size of the screen. A picture you add is in the menu the next time you open it, under its file name.
+The menu shows every `.jpg`, `.png` or `.webp` in `~/Pictures/Wallpapers`. 163 dark old paintings come with this PC, already cut to the size of the screen. A picture you add is in the menu the next time you open it, under its file name.
 
 ## example
 Put a picture of your own into the folder, here one named `mountain.jpg` from `Downloads`, and open the menu:

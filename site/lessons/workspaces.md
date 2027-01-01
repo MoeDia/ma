@@ -8,7 +8,7 @@ needs: [tiling-windows]
 ---
 
 ## idea
-Tiling has a cost: every new window makes the others smaller. Five windows on one screen are five narrow strips. The answer is not to pile windows on top of each other again. It is to have more than one screen's worth of room.
+Tiling has a cost: every new window takes half of the one you were in. Open five in a row, each from the last, and the fifth has a quarter of the screen's width and a quarter of its height. The answer is not to pile windows on top of each other again. It is to have more than one screen's worth of room.
 
 ```term workspace
 a desk: a whole screen of its own that holds windows; the screen shows one desk at a time, and Sway calls a desk a workspace

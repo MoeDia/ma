@@ -24,7 +24,7 @@ one round of work on code: say what you want as a test, see it fail, change the 
 
 Each step is a check of a different kind, and each catches what the one before it cannot. The server catches a misspelt name in a second. The tests catch code that is well formed and wrong. The diff catches the stray edit in a file you only meant to read. The commit turns "it works now" into a state you can return to.
 
-Two terminals side by side are enough: Neovim in the left one, and a prompt in the right one for running the tests and for git. `Super+Enter` opens the second, and Sway puts it beside the first.
+Two terminals side by side are enough: Neovim in the left one, and a prompt in the right one for running the tests and for git. Start with the first terminal alone on a desk. `Super+Enter` then opens the second beside it, because a window that fills the screen is wider than tall.
 
 A repository should hold what you wrote, and nothing that programs made while running.
 

@@ -34,7 +34,7 @@ Output HDMI-A-1 &#x27;...&#x27; (focused)
       #5: con &quot;foot&quot; (xdg_shell, pid: 1480, app_id: &quot;foot&quot;, ...)
     #43: workspace &quot;2&quot;
       #44: con &quot;Mozilla Firefox&quot; (xdg_shell, pid: 7578, app_id: ...)</pre></figure>
-<p>It is a tree: the screen holds workspaces, and a workspace holds windows. Each <code>con</code> line is one window, with its title, the PID of the process that draws it, and the name it gave itself, <code>app_id</code>. The window on workspace 2 is there. Sway keeps every window; it only draws the ones in view. Your list also has two lines about a hidden workspace named <code>__i3</code>, left out here, and the long lines are cut.</p>
+<p>It is a tree: the screen holds workspaces, and a workspace holds windows. Each <code>con</code> line with a PID is one window, with its title, the PID of the process that draws it, and the name it gave itself, <code>app_id</code>. A line that says only <code>con &quot;(null)&quot;</code> is no window: it is a box of the lesson on tiling, and what it holds stands indented below it. You may see some. The window on workspace 2 is there. Sway keeps every window; it only draws the ones in view. Your list also has two lines about a hidden workspace named <code>__i3</code>, left out here, and the long lines are cut.</p>
 <p>Now the case that surprises. Take a picture of the screen from the terminal and ask what it is:</p>
 <figure class="code"><figcaption>bash</figcaption><pre>mkdir -p ~/try/screen &amp;&amp; cd ~/try/screen
 grim shot.png
@@ -73,10 +73,13 @@ file shot.png</pre></figure>
 
        #4: workspace &quot;1&quot;
          #5: con &quot;foot&quot; (xdg_shell, pid: 1480, app_id: &quot;foot&quot;, ...)
-         #9: con &quot;foot&quot; (xdg_shell, pid: 2210, app_id: &quot;foot&quot;, ...)
+         #10: con &quot;(null)&quot;
+           #9: con &quot;foot&quot; (xdg_shell, pid: 2210, app_id: &quot;foot&quot;, ...)
 
-   Two con lines under the same workspace, each with its own PID:
-   two processes, two buffers. Your numbers will differ.
+   Two windows under the same workspace, each with its own PID: two
+   processes, two buffers. The (null) line is the box made ready for
+   the next split of the focused window. Your numbers will differ,
+   and you may see more such boxes.
 
 3. A new line, workspace &quot;5&quot;, appears with the second con under it.
    Sway made the workspace because a window needed it, and the rail

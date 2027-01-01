@@ -3,182 +3,244 @@ id: tiling-windows
 title: Windows share the screen
 part: system
 order: 40
-minutes: 20
+minutes: 30
 needs: [six-keys]
 ---
 
 ## idea
-On many desktops a second window opens on top of the first, and you then drag and resize by hand to see both. This desktop does that work itself: no window lies over another, and no space is left unused.
-
-The first window fills the screen. A second takes half of it, beside the first. A third makes three equal columns. Between windows there is a gap of 8 pixels.
+On many desktops a second window opens on top of the first, and you then drag and resize by hand to see both. This desktop does that work itself: no tile lies over another, and no space is left unused.
 
 ```term tiling
 placing windows side by side like tiles, each with its own share of the screen and none on top of another
-```
-
-```term container
-a box in Sway's bookkeeping that holds windows, or other containers, in a row or in a column, and divides its own space among them
 ```
 
 ```term focus
 the one window that receives your typing; a thin green frame marks it, and the other windows have grey frames
 ```
 
-Sway keeps the windows of the screen in a container, in a row, and one window always has the focus. The rule for a new window follows from that: it is put into the container of the focused window, right after it, and the container shares its space out again. That is all "splitting" is.
+The first window fills the screen. A new window then takes half of the window that has the focus, and the others keep their size. Which half? The focused window is cut across its longer side. If it is wider than tall, the new one stands beside it. If it is taller than wide, the new one goes below it. So windows never become a row of thin columns.
 
-You move the focus with Super and `H`, `J`, `K`, `L`: left, down, up, right. The mouse does it too: the window the pointer moves onto takes the focus. Add `Shift`, and the focused window itself moves that way.
+```term container
+a box in Sway's bookkeeping that holds windows, or other containers, in a row or in a column, and divides its own space among them
+```
 
-A container can change shape:
+Two programs share this work. Sway keeps the boxes, puts each new window right after the focused one in the same box, and shares out the space. It does not look at shapes. A small helper, `autotiling`, runs in the background and does only that: it looks at the focused window and tells Sway "row" or "column" for the next split. It never moves or opens a window.
 
-- `Super+E` turns the row into a column, one window above the other, and back.
-- `Super+W` shows the windows as tabs: one is visible, under a strip of titles. `Super+E` returns to tiles.
-- `Super+B` makes the next window open beside the focused one, in a small row of their own.
-- `Super+F` lets the focused window fill the whole screen. Press it again to undo.
+You move the focus with Super and `H`, `J`, `K`, `L`: left, down, up, right. The mouse does it too: the window the pointer moves onto takes the focus. With `Shift` added, the window changes places with its neighbour on that side, and keeps the focus.
 
-Small pop-up windows, like the Bluetooth one, float in the middle instead of taking a tile. `Super+Shift+Space` makes any window float, or tile again.
+Most days this is all you need. Four chords are for the times you want something else:
 
-To change sizes, press `Super+Shift+R`. The word `SIZE` appears in the bar. Now `H` and `L` shrink and grow the width, `K` and `J` the height, 10 pixels a press. `Enter` or `Esc` ends it.
+- `Super+B`: the next window opens beside this one, even if this one is tall.
+- `Super+W`: this tile becomes tabs, so several windows share one place.
+- `Super+E`: a row becomes a column, a column a row, and tabs become tiles again.
+- `Super+Shift+R`: change sizes.
+
+`Super+F` lets the focused window fill the whole screen, and undoes it.
 
 ## example
-Start with this lesson's window alone on the screen. Predict each line before you press it.
+Start with this lesson's window alone on the screen. Before each line, look at the window with the green frame and ask: wider, or taller?
 
 ```keys
-Super+Enter    a terminal opens beside the lesson: two halves
-Super+Enter    a second terminal: three equal columns
-Super+E        the three become rows, one above the other
-Super+E        back to three columns
+Super+Enter    terminal 1 takes the right half, beside the lesson
+Super+Enter    terminal 2 opens below terminal 1
+Super+Enter    terminal 3 opens beside terminal 2
 ```
-
-At each `Super+Enter` the focus was on the newest window, so the new one was put after it, at the right end, and the row shared its width again: halves, then thirds. `Super+E` changed the direction of the container. The windows, their order and the focus stayed as they were.
-
-Now the case that surprises. Move the focus to the left, and open one more:
-
-```keys
-Super+H        the green frame moves left, to the first terminal
-Super+H        left again: the frame is on the lesson's window
-Super+Enter    a terminal opens right after the lesson, not at the end
-```
-
-A new window does not go to the end of the row. It goes after the focused window, wherever that is. The first three landed at the end only because the focus was there each time.
-
-Close the terminals one at a time. Before each `Super+Shift+Q`, look where the green frame is, and move it onto a terminal with `Super+H` or `Super+L` if it is on the lesson.
-
-## deeper
-Sway's bookkeeping is a tree: the screen holds a container, the container holds windows, and a container may hold another container. Every key of this lesson changes the tree, and the screen is drawn from it.
 
 ```picture
- the screen                      the tree
-
- +-----------------------+       screen (a column)
- |           A           |        |--- A
- +-----------------------+        |--- B
- |           B           |        +--- C
- +-----------------------+
- |           C           |
- +-----------------------+
-
- focus on C, Super+B, then a new window D:
-
- +-----------------------+       screen (a column)
- |           A           |        |--- A
- +-----------------------+        |--- B
- |           B           |        +--- a row
- +-----------+-----------+              |--- C
- |     C     |     D     |              +--- D
- +-----------+-----------+
+ +---------------------+---------------------+
+ |                     |                     |
+ |                     |     terminal 1      |
+ |                     |                     |
+ |       lesson        +----------+----------+
+ |                     |          |          |
+ |                     | terminal | terminal |
+ |                     |    2     |    3     |
+ +---------------------+----------+----------+
 ```
 
-`Super+B` wrapped C in a small row of its own. The new window D then followed the usual rule: into the container of the focused window, after it. That container was the small row, so C and D share the bottom strip, and A and B were not touched.
+On this screen the lesson alone is 1856 pixels wide and 1064 high, so the cut makes a left and a right half. Terminal 1 is 924 by 1064, taller than wide: it is cut into upper and lower. Terminal 2 is 924 by 528, wide again: left and right. Between tiles there is a gap of 8 pixels.
 
-The same reading tells you what `Super+E` does here. It changes the container that holds the focused window. With the focus on C or D, only the small row turns into a column.
+Now the case that surprises. Move the focus, and open one more:
 
-Resize mode is the binding list of the last lesson, used a second time. Sway looks every key up in a list; `Super+Shift+R` swaps that list for a short one that holds only `H`, `J`, `K`, `L`, the arrow keys, `Enter` and `Esc`. So in resize mode `H` is not typed into the window, and `Super+D` opens nothing, because it is not in the short list. `Enter` or `Esc` swaps the usual list back.
+```keys
+Super+H        the green frame moves left, to terminal 2
+Super+H        left again: the frame is on the lesson
+Super+Enter    a terminal opens below the lesson, not at the right
+```
 
-The simple story has two limits. A window grows only by taking space from a neighbour in its container, so a window alone on the screen cannot be resized. And two things stand outside the tiles: a floating window lies over them, and a window that fills the screen with `Super+F` covers everything, the bar and the gaps too, until `Super+F` is pressed again.
+The newest window is not what gets cut. The focused one is, wherever it is.
+
+Close terminals with `Super+Shift+Q` until only the lesson and one terminal are left, side by side. Look at the green frame before each press. The parts below begin like that, with the frame on the terminal, unless they say otherwise.
+
+**Super+B: the next one beside this one.** Use it for two long things to compare line by line, such as two files, where height matters more than width.
+
+```keys
+Super+B          nothing to see yet: it is an order for the next window
+Super+Enter      the terminal is cut into two tall, narrow halves
+Super+Shift+Q    the new one closes; the first has its half back
+```
+
+Without `Super+B` the new terminal would have opened below. Press it directly before you open the window: the helper decides again when the focus moves, and your order is then gone. On a window that is wider than tall, `Super+B` changes nothing, because "beside" is set already.
+
+**Super+W: tabs.** Use it when you want several windows at hand but need to see only one at a time, each as large as the whole tile.
+
+```keys
+Super+W        a strip with a title appears above the terminal
+Super+Enter    the new terminal covers the first; two titles in the strip
+Super+H        the first tab shows again
+Super+L        the second tab
+```
+
+Only this tile changed: the lesson stays where it is. What you open while a tab has the focus becomes another tab. A click on a title shows that tab.
+
+**Super+E: turn it.** Use it to leave tabs, or when a pair stands one above the other and you want it side by side. Go on from the two tabs:
+
+```keys
+Super+E        the strip goes; the two terminals stand in a column
+Super+E        the same two, now in a row
+Super+H        the frame moves to the left one of the two
+Super+A        the focus goes from the window to the box around it
+Super+E        the two stand in a column again
+Super+J        the focus is on a window again, the lower one
+```
+
+Why was `Super+A` needed the second time? `Super+E` turns the box that holds what has the focus. When the focus moves to a window whose box has the wrong direction for it, the helper puts that window into a small box of its own, ready for the next split. Turning a box with one window in it shows nothing. `Super+A` steps up one box, so `Super+E` then turns the one that holds the pair.
+
+Close one of the two terminals.
+
+**Super+Shift+H J K L: change places.** Use it when a window stands on the wrong side, or when a small one deserves the large place.
+
+```keys
+Super+Shift+H    the terminal is on the left, the lesson on the right
+Super+Shift+H    nothing: the terminal is at the edge
+Super+Shift+L    both are back where they were
+```
+
+The green frame stays on the terminal all the time.
+
+**Super+Shift+R: sizes.** Use it when one window needs more room than its half.
+
+```keys
+Super+Shift+R    SIZE appears in the bar: resize mode is on
+L                the terminal is 10 pixels wider, the lesson narrower
+L L L L          40 more; you can also hold the key
+H                10 pixels narrower
+Enter            the mode ends, SIZE goes, the new sizes stay
+```
+
+`L` always means wider and `H` narrower, on whichever side the window stands. `J` makes a window taller and `K` shorter; here they do nothing, as no window is above or below the terminal. The arrow keys work too, and `Esc` ends the mode like `Enter`.
+
+## deeper
+Sway's bookkeeping is a tree: a container holds windows, and may hold other containers. Every key of this lesson changes the tree, and the screen is drawn from it. This is the tree of the first picture:
+
+```picture
+ the screen, a row
+  |--- lesson
+  +--- a column
+        |--- terminal 1
+        +--- a row
+              |--- terminal 2
+              +--- terminal 3
+```
+
+Each new window made the tree one level deeper, because the helper asked for a new box in the other direction. (Boxes that hold a single window are left out here.) Without the helper all four would sit in the first row, as four thin columns.
+
+When does the helper act? Sway announces each change to a window: opened, focused, moved, a new title. Each time the helper compares the width and height of the focused window and sets the direction. So an order from `Super+B` lasts only until the next such change. Tabs, floating windows and a window that fills the screen it leaves alone.
+
+`Super+Shift` with `H`, `J`, `K` or `L` leaves the tree's shape alone. Two windows exchange their places in it, and a size belongs to the place, not to the window. If several windows stand on that side, the exchange is with the one that `Super` and the same letter would go to.
+
+A window gains size only from a neighbour. Sway climbs the tree from the focused window to the first box that has one in that direction, and moves that border. So making terminal 3 taller also makes terminal 2 taller: the whole lower row grows, and terminal 1 pays.
+
+Resize mode is the binding list of the last lesson, used a second time. `Super+Shift+R` swaps Sway's list for a short one with only the resize keys, `Enter` and `Esc`. So `Super+D` opens nothing until you leave.
+
+Two things stand outside the tiles. Small pop-up windows, like the Bluetooth one, float over them; `Super+Shift+Space` makes any window float, or tile again. And a window under `Super+F` covers everything, the bar too.
 
 ## exercise
 Start with this lesson's window alone on the screen.
 
-1. Open two terminals with `Super+Enter`, twice. Predict first: which window has the green frame after the second one opens?
-2. Predict: you press `Super+H` twice, then `Super+Shift+L` twice. What is the order of the three windows, from left to right?
-3. Predict: now you press `Super+H` once and then `Super+Enter`. Where does the new terminal appear?
-4. Change one thing: press `Super+Shift+R`, then `L` three times, then `Super+D`. Predict what each does. Press `Esc`, and try `Super+D` again.
-5. Close the three terminals, and only them.
+1. Open two terminals with `Super+Enter`, twice. Predict first: where does each one appear, and which window has the green frame at the end?
+2. Predict: you press `Super+H` and then `Super+Enter`. Where does the third terminal appear, and what does the screen look like?
+3. Change one thing: press `Super+E`, and then `Super+Enter`. The third terminal is wider than tall. Predict where the fourth one goes now.
+4. Press `Super+Shift+R`, then `L` three times, then `Super+D`. Predict what each does, and which windows change size. Press `Esc`, and try `Super+D` again.
+5. Close the four terminals, and only them.
 
 ```hint
-A new window goes after the focused one. Moving a window with
-Shift does not move the focus off it. In resize mode Sway uses
-a different, shorter list of keys.
+The focused window is cut across its longer side, unless you gave
+an order in between. Super+E turns the box of the focused window,
+even when that window is alone in it. In resize mode Sway uses a
+different, shorter list of keys.
 ```
 
 ```answer
-1. The second terminal, the newest window. The order is:
-   lesson, terminal 1, terminal 2.
+1. Terminal 1 takes the right half, because the lesson was wider
+   than tall. Terminal 2 opens below it, because terminal 1 was
+   taller than wide. The frame is on terminal 2, the newest.
 
-2. Super+H twice puts the frame on the lesson. Super+Shift+L
-   twice carries that window right, one place a press:
-   terminal 1, terminal 2, lesson. The frame is still on it.
+2. Super+H moves the frame to the lesson, which is now a tall
+   half. So terminal 3 opens below it, and the screen is four
+   equal quarters.
 
-3. Super+H moves the frame to terminal 2. The new terminal opens
-   after it: terminal 1, terminal 2, new terminal, lesson.
+3. Below terminal 3. The helper had set "beside", as terminal 3 is
+   wide. Super+E turned its box into a column. Nothing was to be
+   seen, because the box held one window, but the next window
+   followed the new direction: two low, wide strips.
 
-4. SIZE appears in the bar. Each L makes the focused terminal
-   10 pixels wider, and its neighbours give up that space.
-   Super+D does nothing: it is not in the short list of resize
-   mode. Esc ends the mode and SIZE goes; now Super+D opens the
-   launcher, and Esc closes it.
+4. SIZE appears in the bar. Each L makes the whole left half 10
+   pixels wider: the lesson, terminal 3 and terminal 4. Terminals
+   1 and 2 give up that space. Super+D does nothing: it is not in
+   the short list. Esc ends the mode and SIZE goes; now Super+D
+   opens the launcher, and Esc closes it.
 
 5. Super+Shift+Q closes the focused window, so look at the green
    frame before each press. After a window closes, the focus goes
-   back to the window that had it before, which may be the lesson.
-   Move the frame onto a terminal with Super+H or Super+L, then
-   press Super+Shift+Q.
+   to another one, which may be the lesson. Move the frame onto a
+   terminal with Super and H, J, K or L, then close it.
 ```
 
 ## quiz
 ```quiz
-q: On this PC three windows stand side by side and the focus is on the leftmost one. You open a new window. Where does it appear, and what rule decides that?
-a: Directly to the right of the leftmost window, second in the row. Sway puts a new window into the container of the focused window, right after it, not at the end.
+q: On this PC a window fills the left half of the screen and is taller than wide. It has the focus and you open a new window. Where does it appear, and what decides that?
+a: Below it, in the lower part of the left half. The focused window is the one that is cut, and it is cut across its longer side. The windows in the right half keep their place and size.
 ```
 
 ```quiz
-q: On this PC one window fills the screen. You open a second, and the first shrinks to half. What does Sway do that causes this?
-a: Both windows are in one container, and a container divides its space among what it holds. With two windows each gets half, so nothing overlaps and nothing is left empty.
+q: On this PC two programs decide together where a new window goes: Sway and the helper autotiling. What does each one do?
+a: The helper only compares the width and height of the focused window and tells Sway "row" or "column". Sway does the rest: it puts the new window right after the focused one in that box and shares the space out.
 ```
 
 ```quiz
-q: On this PC you press Super+Shift+R to resize, and then Super+D does not open the launcher. Why?
-a: Resize mode swaps Sway's list of bindings for a short one that holds only the resize keys, Enter and Esc. Super+D is not in that list. Enter or Esc brings the usual list back.
+q: On this PC you press Super+B on a tall window, then look at another window, come back and open a terminal. It opens below, not beside. Why?
+a: Super+B sets the direction for the next split, and the helper sets it again each time the focus changes. Coming back to the tall window made it "below" again. Press Super+B directly before opening the window.
+```
+
+```quiz
+q: On this PC you want three terminals in the right half of the screen, each as large as that half, seen one at a time. Which chord do you press, and when?
+a: Open the first terminal in the right half, press Super+W while it has the focus, and then open the other two. Super+W turns that tile into tabs, and windows opened from a tab become tabs in the same strip.
 ```
 
 ```quiz
 q: On this PC a window is alone on the screen and you try to make it narrower in resize mode. Nothing changes. Why?
-a: A tiled window changes size only by trading space with a neighbour in its container. Alone, it has no neighbour to give the space to, so it keeps the whole screen.
+a: A tile changes size only by trading space with a neighbour. Alone, it has none to give the space to, so it keeps the whole screen.
 ```
 
 ```quiz
-q: On this PC three windows are stacked in a column. With the focus on the lowest one you press Super+B and open a new window. What does the screen look like, and why?
-a: The two upper windows are unchanged, and the bottom strip is split in two, the new window beside the old one. Super+B wrapped the focused window in a small row, and the new window went into that row.
-```
-
-```quiz
-q: What does the thin green frame around one window mean on this PC?
-a: That window has the focus: it receives your typing, and keys such as Super+Shift+Q act on it. All other windows have grey frames.
+q: In Sway on this PC you press Super+E and nothing seems to happen. What did it turn, and how do you turn the pair of windows you see?
+a: It turned the box that holds the focused window, and that window was alone in its box, so nothing could be seen. Super+A moves the focus to that box; Super+E then turns the box around it, which holds the pair.
 ```
 
 ## mistakes
-- Typing into the wrong window. Keys go to the focused window, not to the one you are looking at. Find the green frame before you type.
-- Pressing `Super+Shift+Q` without looking. It closes the focused window, and after a close the focus may have gone to a window you wanted to keep. Check the frame before every press.
-- Moving the mouse by accident. The window the pointer moves onto takes the focus, so the frame jumps. Move the pointer back, or use `Super+H` and `Super+L`.
+- Typing into the wrong window. Keys go to the focused window, not to the one you are looking at. Find the green frame before you type or press `Super+Shift+Q`. A nudge of the mouse can move it.
+- Waiting for `Super+B` to move something, or for `Super+W` to gather every window. The first is only an order for the next window; the second changes only the box of the focused one. Press the chord first, then open the windows.
+- Typing after `Super+A`. A box has the focus, so no window gets the letters, and `Super+Shift+Q` would close every window in the box. Give the focus back to a window with `Super+H J K L` or the mouse.
+- Expecting a window to keep its size when it changes places. It takes the size of the place it moves into. And at the edge of the screen `Super+Shift` with a direction does nothing, because there is no neighbour to exchange with.
 - Wondering why letters are not typed and chords do nothing. Resize mode is still on, and `SIZE` shows in the bar. Press `Esc`.
-- Looking for a button that makes a window large. There is none. `Super+F` fills the screen with the focused window, and `Super+F` again puts it back.
 
 ## recap
-- Windows are tiles: Sway keeps them in containers, and a container divides its space among what it holds.
-- A new window goes into the container of the focused window, right after it.
-- The green frame is the focus; `Super+H J K L` moves it, and with `Shift` moves the window.
-- `Super+E` turns a row into a column and back, `Super+B` starts a small row inside, `Super+F` fills the screen.
-- `Super+Shift+R` swaps the key list for a resize list until `Enter` or `Esc`.
+- A new window cuts the focused window in two, across its longer side; the other windows keep their size.
+- Sway keeps windows in a tree of boxes, each a row, a column or tabs; the helper only chooses row or column for the next split.
+- `Super+B` then a new window: beside. `Super+W` then new windows: tabs in this tile. `Super+E`: turn the box, or leave tabs; `Super+A` first, if nothing is seen to turn.
+- `Super+Shift+R`, then `H` and `L` for width, `K` and `J` for height, then `Enter`. A tile grows only at a neighbour's cost.
+- The green frame is the focus; `Super+H J K L` moves it, and with `Shift` the window changes places with its neighbour.
 
 ## next
 Next: more than one screen's worth of windows, kept on separate desks, each with a tree of its own.

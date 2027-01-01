@@ -72,7 +72,7 @@ swaymsg -t get_tree
       #44: con "Mozilla Firefox" (xdg_shell, pid: 7578, app_id: ...)
 ```
 
-It is a tree: the screen holds workspaces, and a workspace holds windows. Each `con` line is one window, with its title, the PID of the process that draws it, and the name it gave itself, `app_id`. The window on workspace 2 is there. Sway keeps every window; it only draws the ones in view. Your list also has two lines about a hidden workspace named `__i3`, left out here, and the long lines are cut.
+It is a tree: the screen holds workspaces, and a workspace holds windows. Each `con` line with a PID is one window, with its title, the PID of the process that draws it, and the name it gave itself, `app_id`. A line that says only `con "(null)"` is no window: it is a box of the lesson on tiling, and what it holds stands indented below it. You may see some. The window on workspace 2 is there. Sway keeps every window; it only draws the ones in view. Your list also has two lines about a hidden workspace named `__i3`, left out here, and the long lines are cut.
 
 Now the case that surprises. Take a picture of the screen from the terminal and ask what it is:
 
@@ -138,10 +138,13 @@ A workspace exists while it holds a window. For step 4: is grim given a window's
 
        #4: workspace "1"
          #5: con "foot" (xdg_shell, pid: 1480, app_id: "foot", ...)
-         #9: con "foot" (xdg_shell, pid: 2210, app_id: "foot", ...)
+         #10: con "(null)"
+           #9: con "foot" (xdg_shell, pid: 2210, app_id: "foot", ...)
 
-   Two con lines under the same workspace, each with its own PID:
-   two processes, two buffers. Your numbers will differ.
+   Two windows under the same workspace, each with its own PID: two
+   processes, two buffers. The (null) line is the box made ready for
+   the next split of the focused window. Your numbers will differ,
+   and you may see more such boxes.
 
 3. A new line, workspace "5", appears with the second con under it.
    Sway made the workspace because a window needed it, and the rail

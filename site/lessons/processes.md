@@ -112,7 +112,7 @@ When a process ends, it leaves its exit code in the record. The kernel keeps tha
 Three limits of the simple picture. Names in square brackets in `ps -e`, such as `[kthreadd]`, are parts of the kernel shown as processes; they have no program file. A process can hold several rows of instructions at once, called threads, and the scheduler really shares the cores among threads. And PIDs are not for ever: on this PC they count up to 32768 and then start again from the low numbers that are free, so a number seen yesterday may mean another process today.
 
 ## exercise
-You need two terminals side by side: press `Super+Enter` twice. Call them A and B.
+You need two terminals in view at once: press `Super+Enter` twice. Call them A and B.
 
 1. Predict: does `echo $$` print the same number in A and in B? Try it.
 2. In A, run `sleep 300`. Predict the state of `sleep` and its PPID. In B, run `ps -C sleep -o pid,ppid,stat,args`; `-C` keeps the processes with that name.

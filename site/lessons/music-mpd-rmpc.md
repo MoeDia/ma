@@ -142,7 +142,7 @@ ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=20" \
 1. Predict first: in rmpc, under which name will these files show on the Artists tab, and under which on the Folders tab?
 2. Put both in the queue and play the first, using rmpc.
 3. Quit rmpc while the tone sounds. Predict what you hear. Then stop the sound without opening any window.
-4. Change one thing: start rmpc in two terminals side by side, and delete a song from the queue in one. Predict what the other shows.
+4. Change one thing: start rmpc in two terminals, both in view, and delete a song from the queue in one. Predict what the other shows.
 5. Clean up: empty the queue and remove the folder.
 
 ```hint
