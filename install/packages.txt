@@ -46,6 +46,7 @@ ddcutil
 
 # desktop
 sway
+autotiling
 swaybg
 swayidle
 gtklock

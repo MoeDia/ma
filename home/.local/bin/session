@@ -18,6 +18,7 @@ start() { stop "$1"; "$@" >/dev/null & }
 stop fnott
 pkill -f "^wl-paste --watch cliphist" 2>/dev/null || true
 wl-paste --watch cliphist store >/dev/null &
+start autotiling   # a new window splits the one in focus along its longer side
 start udiskie --no-tray --no-notify   # the bar and the drives script tell you what matters
 # the rail, the level pop-up, the calendar and the drives
 stop eww

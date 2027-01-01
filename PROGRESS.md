@@ -81,6 +81,13 @@ step is the reminder to discuss updating (checklist § 13).
   editor plugin is removed; shellcheck ships; labels brighter; Caps Lock warning on; the site
   stops at "finished."; adaptive sync off; the four old test items under /var/tmp deleted. The
   installer already asked before erasing. All built in (lessons.md has the proofs).
+- New wishes of the owner (1 Jan 2027), with their card answers, in work now: (1) the accent
+  follows the wallpaper over the whole desktop, the course site stays green; (2) downloads:
+  aria2 with our small rofi menu (copy a link, press a key; no browser extension); (3) games:
+  umu with our small menu: point at the .exe once, it finds the game, applies the known fixes,
+  shows the ProtonDB rating, then starts from Super+D; (4) about 60 more paintings, melancholy
+  (like the seated jester in red), out of copyright; (5) a better window layout: done
+  (autotiling); (6) teach Super+Shift+R and Super+B/E/W: explain, then ask the keys card again.
 - Next: the walkthrough from Part 3 (calculator, clipboard), then parts 4-8, the first real
   `update` (checklist § 13), remove the checking tool of the lights, the final ISO, clean the
   PC, close the repo.

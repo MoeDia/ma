@@ -46,7 +46,7 @@ What the system is and why, as it stands, with the design's measurements.
 - **Files on the PC:** plain files. `rootfs/` is copied to `/`, `home/` into the user's home; the installer keeps nothing else.
 
 ## Desktop
-- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Only the workspaces in use show on the bar; games open on 3.
+- **Windows:** Sway, thin borders, 8 px gaps, no animation; nothing appears in two steps, flashes or jumps (owner, 19 Dec 2026). The screen's rate stands in Sway's config, so a reload keeps 144 Hz. Scrolling is smooth where the app can do it: Firefox and Neovim; the terminal, Thunar, Zathura and LibreOffice move by lines (owner, 19 Dec 2026). Only the workspaces in use show on the bar; games open on 3. A new window splits the one in focus along its longer side (autotiling, Void's package), so the first keeps its half at full height and the rest share the other, never a row of thin columns (owner, 1 Jan 2027).
 - **Keyboard layouts:** US and Arabic, Alt+Shift.
 - **Apps:**
 
